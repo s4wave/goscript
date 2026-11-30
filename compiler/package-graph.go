@@ -4,6 +4,7 @@ import (
 	"context"
 	"go/ast"
 	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strconv"
@@ -25,6 +26,12 @@ type PackageGraph struct {
 	// SourceOverrides are the override packages this program compiles from
 	// their Go source, per their sourceWhenImported metadata.
 	SourceOverrides []string
+	// GOROOT is the Go tree the standard library packages loaded from, or ""
+	// when the graph holds none (graphGOROOT).
+	GOROOT string
+	// GoVersion is the Go version of that standard library
+	// (stdlibGoVersion), which the program reports as runtime.Version.
+	GoVersion string
 
 	packagesByPath map[string]*packages.Package
 	// checker holds the file set and parsed syntax Check shares across checks.
@@ -198,6 +205,8 @@ func (o *PackageGraphOwner) LoadIdentity(ctx context.Context, req *CompileReques
 		}
 		return strings.Compare(a.PkgPath, b.PkgPath)
 	})
+	graph.GOROOT = graphGOROOT(graph.Nodes)
+	graph.GoVersion = stdlibGoVersion(graph.GOROOT)
 
 	// Lowering assumes complete type information, so every lowered node must
 	// load cleanly, including dependencies the request did not name. Override
@@ -219,6 +228,48 @@ func (o *PackageGraphOwner) LoadIdentity(ctx context.Context, req *CompileReques
 		diagnostics = append(diagnostics, packageBlocklistDiagnostics(graph, req.PackageBlocklist)...)
 	}
 	return graph, diagnostics
+}
+
+// graphGOROOT returns the Go tree the nodes' standard library packages loaded
+// from: the directory whose src directory holds a package outside every module
+// at its import path. Both loaders place the standard library this way, so
+// the tree is read from the packages themselves rather than from the loader
+// environment.
+func graphGOROOT(nodes []*PackageGraphNode) string {
+	for _, node := range nodes {
+		if node.ModuleDir != "" || len(node.GoFiles) == 0 {
+			continue
+		}
+		pkgDir := cleanAbs(filepath.Dir(node.GoFiles[0]))
+		src, ok := strings.CutSuffix(pkgDir, "/"+node.PkgPath)
+		if ok && filepath.Base(src) == "src" {
+			return filepath.Dir(src)
+		}
+	}
+	return ""
+}
+
+// develGoVersion is the version a Go tree without a release version reports,
+// the prefix Go gives the versions of its development builds.
+const develGoVersion = "devel"
+
+// stdlibGoVersion returns the Go version of the tree at goroot: the first line
+// of its VERSION file, which cmd/dist reads for the toolchain's own version.
+// A graph without a standard library reports "", and a tree without a VERSION
+// file, such as a development checkout, reports develGoVersion.
+func stdlibGoVersion(goroot string) string {
+	if goroot == "" {
+		return ""
+	}
+	data, err := os.ReadFile(filepath.Join(goroot, "VERSION"))
+	if err != nil {
+		return develGoVersion
+	}
+	version, _, _ := strings.Cut(string(data), "\n")
+	if version = strings.TrimSpace(version); version == "" {
+		return develGoVersion
+	}
+	return version
 }
 
 // packageGraphLoadMode asks go list for package identity only. Check parses

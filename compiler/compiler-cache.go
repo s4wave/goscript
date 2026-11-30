@@ -118,11 +118,16 @@ func (o *CompilerCacheOwner) Entries(
 		return compilerCacheSources{}
 	}
 
+	// Key the program by the schema and the standard library's version, which
+	// the override parity check compares exports against.
 	keyOwner := newCompilerCacheKeyOwner(req, graph)
 	var sources compilerCacheSources
 	var program strings.Builder
 	writeKeyField(&program, "schema", compilerCacheSchema)
 	writeKeyField(&program, "kind", string(compilerCacheEntryProgram))
+	writeKeyField(&program, "go-version", graph.GoVersion)
+
+	// Key it by each package it emits or copies.
 	for _, node := range graph.Nodes {
 		// Override candidates emit no package, but the override parity check
 		// reads their types, so their sources identify the program.
@@ -855,15 +860,12 @@ func newCompilerCacheKeyOwner(req *CompileRequest, graph *PackageGraph) *compile
 func compilerCacheKeyRoots(graph *PackageGraph) []compilerCacheKeyRoot {
 	names := make(map[string]string)
 	for _, node := range graph.Nodes {
-		switch {
-		case node.ModuleDir != "":
+		if node.ModuleDir != "" {
 			names[cleanAbs(node.ModuleDir)] = node.ModulePath
-		case len(node.GoFiles) != 0:
-			pkgDir := cleanAbs(filepath.Dir(node.GoFiles[0]))
-			if root, ok := strings.CutSuffix(pkgDir, "/"+node.PkgPath); ok {
-				names[root] = "std"
-			}
 		}
+	}
+	if graph.GOROOT != "" {
+		names[filepath.Join(graph.GOROOT, "src")] = "std"
 	}
 	roots := make([]compilerCacheKeyRoot, 0, len(names))
 	for dir, name := range names {

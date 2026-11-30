@@ -3,6 +3,7 @@ package compiler
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -400,13 +401,39 @@ func TestPackageGraphDetectsOverrideCandidates(t *testing.T) {
 		"go.mod":  "module example.test/override\n\ngo 1.27\n",
 		"main.go": "package main\nimport (\n\"encoding/json\"\n\"fmt\"\n)\nfunc main() { fmt.Println(json.Valid(nil)) }\n",
 	})
-	graph := loadPackageGraph(t, &CompileRequest{
+	req := &CompileRequest{
 		Patterns:            []string{"."},
 		Dir:                 moduleDir,
 		OutputPath:          filepath.Join(t.TempDir(), "out"),
 		DependencyMode:      DependencyModeAll,
 		RuntimeEmissionMode: RuntimeEmissionModeEmit,
-	})
+	}
+	graph := loadPackageGraph(t, req)
+
+	// The graph reports the version of the standard library the go command
+	// loaded, and the emitted builtin build module carries it.
+	goVersion, err := exec.Command("go", "env", "GOVERSION").Output()
+	if err != nil {
+		t.Fatalf("go env GOVERSION: %v", err)
+	}
+	if want := strings.TrimSpace(string(goVersion)); graph.GoVersion != want {
+		t.Fatalf("graph Go version %q, want %q", graph.GoVersion, want)
+	}
+	plan, diagnostics := NewOverrideRegistryOwner().CopyPlan(context.Background(), req, graph)
+	if diagnosticsHaveErrors(diagnostics) {
+		t.Fatalf("copy plan failed: %#v", diagnostics)
+	}
+	var buildModule string
+	for _, pkg := range plan.packages {
+		for _, file := range pkg.files {
+			if file.path == builtinBuildModulePath {
+				buildModule = string(file.data)
+			}
+		}
+	}
+	if !strings.Contains(buildModule, lowerGoStringLiteral(graph.GoVersion)) {
+		t.Fatalf("builtin build module does not carry %q:\n%s", graph.GoVersion, buildModule)
+	}
 
 	// A program that imports only encoding/json keeps its override.
 	for _, pkgPath := range []string{"fmt", "encoding/json"} {

@@ -5,10 +5,10 @@ export const GOOS: string = 'js'
 export const GOARCH: string = 'wasm'
 export const Compiler: string = 'gc'
 
-// GOVERSION Version returns the Go version as a string.
-export const GOVERSION: string = 'go1.25.3'
+// Version returns the Go version of the standard library the program was
+// compiled against.
 export function Version(): string {
-  return GOVERSION
+  return $.buildVersion
 }
 
 // GOROOT returns the root of the Go tree, from the GOROOT environment

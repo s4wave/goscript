@@ -9,6 +9,7 @@ import "embed"
 // pattern cannot exclude files, so each input is named here and the package
 // tests stay out of every binary that embeds the compiler.
 //
+//go:embed gs/builtin/build.ts
 //go:embed gs/builtin/builtin.ts
 //go:embed gs/builtin/byte-layout.ts
 //go:embed gs/builtin/callback.ts

@@ -165,7 +165,36 @@ func (o *OverrideRegistryOwner) CopyPlan(
 	if diagnosticsHaveErrors(diagnostics) {
 		return nil, diagnostics
 	}
+	plan.stampBuildModule(graph)
 	return plan, diagnostics
+}
+
+// builtinBuildModulePath is the builtin module that holds the facts the
+// compiler supplies to each program it emits a runtime for, as Go's linker
+// writes runtime.buildVersion. The override source holds the copy a runtime
+// referenced without emission keeps.
+const builtinBuildModulePath = "builtin/build.ts"
+
+// stampBuildModule replaces the builtin build module with one that holds the
+// graph's facts. The module is an ordinary planned file, so the copied
+// package's cache key covers its content.
+func (p *overrideCopyPlan) stampBuildModule(graph *PackageGraph) {
+	for _, pkg := range p.packages {
+		for idx := range pkg.files {
+			if pkg.files[idx].path == builtinBuildModulePath {
+				pkg.files[idx].data = builtinBuildModule(graph)
+				return
+			}
+		}
+	}
+}
+
+// builtinBuildModule returns the builtin build module for a program built from
+// graph.
+func builtinBuildModule(graph *PackageGraph) []byte {
+	return []byte("// buildVersion is the Go version of the standard library the program was\n" +
+		"// compiled against, which runtime.Version reports.\n" +
+		"export const buildVersion: string = " + lowerGoStringLiteral(graph.GoVersion) + "\n")
 }
 
 // CopyPackages writes override packages from a copy plan to the request output tree.

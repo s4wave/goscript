@@ -7,7 +7,6 @@ import (
 	goversion "go/version"
 	"path"
 	"regexp"
-	"runtime"
 	"slices"
 	"strings"
 
@@ -101,7 +100,7 @@ func (v *OverrideParityVerifier) Verify(
 			continue
 		}
 		diagnostics = append(diagnostics, verifyOverrideParityPackage(
-			runtime.Version(),
+			graph.GoVersion,
 			node.PkgPath,
 			pkg.Types,
 			ledger,

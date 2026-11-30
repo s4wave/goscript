@@ -42,8 +42,7 @@
     }
   },
   "scripts": {
-    "build": "bun run build:updategover && tsrs -p tsconfig.build.json",
-    "build:updategover": "bun run scripts/update-go-version.ts",
+    "build": "tsrs -p tsconfig.build.json",
     "prepublishOnly": "bun run build",
     "example": "cd ./example/simple && bash run.bash",
     "test": "bun run test:go && bun run test:js",
