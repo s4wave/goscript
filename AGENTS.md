@@ -49,7 +49,7 @@ When working on compliance tests:
 
    **For a specific test:**
    ```bash
-   go test -timeout 60s -run ^TestCompliance/if_statement$ ./compiler
+   go test -timeout 60s -run '^TestCompliance/.*/if_statement$' ./compiler
    ```
 
    **For a full local suite (optional; useful for deliberate breadth checks):**
@@ -61,7 +61,7 @@ When working on compliance tests:
    grep -E "^--- FAIL:" .tmp/test_output.txt
 
    # Then run specific failing tests with -v for details:
-   go test -v -timeout 60s -run ^TestCompliance/failing_test_name$ ./compiler
+   go test -v -timeout 60s -run '^TestCompliance/.*/failing_test_name$' ./compiler
    ```
 
    **IMPORTANT:** Do NOT pipe test output directly to grep/tail during the test run. The test framework may produce verbose output that looks like errors but isn't. Always check the exit code first, then analyze the output file if needed. The `.tmp/` directory is gitignored.
