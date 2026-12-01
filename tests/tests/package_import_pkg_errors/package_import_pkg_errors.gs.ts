@@ -26,6 +26,10 @@ export async function main(): globalThis.Promise<void> {
 	let err5 = errors.Wrapf($.pointerValueOrNil(baseErr)!, "wrapped with format: %s", "test")
 	await $.println("Wrapf error:", (__goscriptAwait = (err5 !== null && (err5 as any).__isVarRef !== true && ((err5 as any).__goValue === undefined || (err5 as any).__goType?.charCodeAt(0) !== 42) ? (err5 as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err5)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
+	// Test Wrapf with a byte slice in hex before another operand
+	let err5x = errors.Wrapf($.pointerValueOrNil(baseErr)!, "change %x in phase %s", $.interfaceValue(new Uint8Array([171, 1]) as $.Slice<number>, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), "reconciling")
+	await $.println("Wrapf hex error:", (__goscriptAwait = (err5x !== null && (err5x as any).__isVarRef !== true && ((err5x as any).__goValue === undefined || (err5x as any).__goType?.charCodeAt(0) !== 42) ? (err5x as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err5x)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+
 	// Test WithMessage
 	let err6 = errors.WithMessage($.pointerValueOrNil(baseErr)!, "additional message")
 	await $.println("WithMessage error:", (__goscriptAwait = (err6 !== null && (err6 as any).__isVarRef !== true && ((err6 as any).__goValue === undefined || (err6 as any).__goType?.charCodeAt(0) !== 42) ? (err6 as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err6)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))

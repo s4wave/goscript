@@ -24,6 +24,10 @@ func main() {
 	err5 := errors.Wrapf(baseErr, "wrapped with format: %s", "test")
 	println("Wrapf error:", err5.Error())
 
+	// Test Wrapf with a byte slice in hex before another operand
+	err5x := errors.Wrapf(baseErr, "change %x in phase %s", []byte{0xab, 0x01}, "reconciling")
+	println("Wrapf hex error:", err5x.Error())
+
 	// Test WithMessage
 	err6 := errors.WithMessage(baseErr, "additional message")
 	println("WithMessage error:", err6.Error())

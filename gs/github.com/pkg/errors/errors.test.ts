@@ -59,4 +59,19 @@ describe('error construction', () => {
     expect(Unwrap(annotated)).toBe(base)
     expect(Is(wrapped, base)).toBe(true)
   })
+
+  it('formats every fmt verb, so one verb never shifts the operands after it', () => {
+    const base = New('deadline')
+    const revision = new Uint8Array([0xab, 0x01])
+    expect(
+      Wrapf(base, 'change %x in phase %s', revision, 'reconciling')!.Error(),
+    ).toBe('change ab01 in phase reconciling: deadline')
+    expect(Errorf('%5.2f|%t', 3.14159, true).Error()).toBe(' 3.14|true')
+  })
+
+  it('resolves an operand whose Error is async', async () => {
+    const asyncErr: $.GoError = { Error: () => Promise.resolve('late') }
+    const wrapped = Wrapf(New('root'), 'cause %v', asyncErr)
+    expect(await wrapped!.Error()).toBe('cause late: root')
+  })
 })

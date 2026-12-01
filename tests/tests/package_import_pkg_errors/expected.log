@@ -3,6 +3,7 @@ Errorf error: formatted error: 42
 WithStack error: base error
 Wrap error: wrapped message: base error
 Wrapf error: wrapped with format: test: base error
+Wrapf hex error: change ab01 in phase reconciling: base error
 WithMessage error: additional message: base error
 WithMessagef error: additional formatted message: 123: base error
 Cause error: base error

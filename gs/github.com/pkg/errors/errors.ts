@@ -1,31 +1,21 @@
 import * as $ from '@goscript/builtin/index.js'
 
+import * as fmt from '@goscript/fmt/index.js'
+
 import type { StackTrace } from './stack.js'
 
-// fmt formats the verbs supported by this package override.
-const fmt = {
-  Sprintf: (format: string, ...args: any[]): string => {
-    let result = format
-    let argIndex = 0
-    result = result.replace(/%[sdqv%]/g, (match) => {
-      if (match === '%%') return '%'
-      if (argIndex >= args.length) return match
-      const arg = args[argIndex++]
-      switch (match) {
-        case '%s':
-          return String(arg)
-        case '%d':
-          return String(Number(arg))
-        case '%q':
-          return JSON.stringify(String(arg))
-        case '%v':
-          return String(arg)
-        default:
-          return match
-      }
-    })
-    return result
-  },
+// Text is an error message. fmt.Sprintf returns a Promise only when an
+// operand's Error, String, Format or GoString method is async, so a message is
+// a string unless such an operand formatted it.
+type Text = string | PromiseLike<string>
+
+// annotate joins msg to the cause text inner as "msg: inner", resolving
+// whichever of the two is async.
+function annotate(msg: Text, inner: Text): Text {
+  if (typeof msg === 'string' && typeof inner === 'string') {
+    return msg + ': ' + inner
+  }
+  return Promise.all([msg, inner]).then(([m, i]) => m + ': ' + i)
 }
 
 // New returns an error with the supplied message.
@@ -44,9 +34,9 @@ export function Errorf(format: string, ...args: any[]): $.GoError {
 }
 
 class fundamental {
-  declare public msg: string
+  declare public msg: Text
 
-  constructor(init?: Partial<{ msg?: string }>) {
+  constructor(init?: Partial<{ msg?: Text }>) {
     this.msg = init?.msg ?? ''
   }
 
@@ -56,7 +46,7 @@ class fundamental {
     return cloned
   }
 
-  public Error(): string {
+  public Error(): Text {
     return this.msg
   }
 
@@ -256,9 +246,9 @@ export function WithMessagef(
 class withMessage {
   declare public cause: $.GoError
 
-  declare public msg: string
+  declare public msg: Text
 
-  constructor(init?: Partial<{ cause?: $.GoError; msg?: string }>) {
+  constructor(init?: Partial<{ cause?: $.GoError; msg?: Text }>) {
     this.cause = init?.cause ?? null
     this.msg = init?.msg ?? ''
   }
@@ -270,13 +260,9 @@ class withMessage {
     return cloned
   }
 
-  // Error preserves synchronous messages and awaits asynchronous causes.
-  public Error(): string | PromiseLike<string> {
-    const inner = this.cause!.Error()
-    if (typeof inner === 'string') {
-      return this.msg + ': ' + inner
-    }
-    return Promise.resolve(inner).then((text) => this.msg + ': ' + text)
+  // Error is synchronous unless the message or the cause's Error is async.
+  public Error(): Text {
+    return annotate(this.msg, this.cause!.Error())
   }
 
   public Cause(): $.GoError {

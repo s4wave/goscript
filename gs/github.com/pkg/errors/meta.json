@@ -1,5 +1,11 @@
 {
   "asyncWhenMethods": {
+    "fundamental.Error": [
+      "Error",
+      "Format",
+      "GoString",
+      "String"
+    ],
     "withStack.Error": [
       "Error",
       "Format",
