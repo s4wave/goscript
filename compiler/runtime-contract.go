@@ -193,6 +193,7 @@ const (
 	RuntimeHelperIndexRef                     RuntimeHelper = "slice.indexRef"
 	RuntimeHelperIndexAddress                 RuntimeHelper = "slice.indexAddress"
 	RuntimeHelperIndexByteAddress             RuntimeHelper = "slice.indexByteAddress"
+	RuntimeHelperArrayPointerByteAddress      RuntimeHelper = "slice.arrayPointerByteAddress"
 	RuntimeHelperUnsafePointerRef             RuntimeHelper = "slice.unsafePointerRef"
 	RuntimeHelperUnsafeNumericRef             RuntimeHelper = "slice.unsafeNumericRef"
 
@@ -538,6 +539,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperIndexRef, "indexRef", RuntimeHelperCategorySlice),
 		runtimeHelper(RuntimeHelperIndexAddress, "indexAddress", RuntimeHelperCategorySlice),
 		runtimeHelper(RuntimeHelperIndexByteAddress, "indexByteAddress", RuntimeHelperCategorySlice),
+		runtimeHelper(RuntimeHelperArrayPointerByteAddress, "arrayPointerByteAddress", RuntimeHelperCategorySlice),
 		runtimeHelper(RuntimeHelperUnsafePointerRef, "unsafePointerRef", RuntimeHelperCategorySlice),
 		runtimeHelper(RuntimeHelperUnsafeNumericRef, "unsafeNumericRef", RuntimeHelperCategorySlice),
 		runtimeHelper(RuntimeHelperMakeMap, "makeMap", RuntimeHelperCategoryMap),

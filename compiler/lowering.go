@@ -14074,7 +14074,35 @@ func (o *LoweringOwner) lowerUnsafePointerIntegerExpr(
 	if !ok || len(call.Args) != 1 || !isUnsafePointerType(typeFromExpr(ctx, call.Fun)) {
 		return "", nil, false
 	}
+	if value, diagnostics, ok := o.lowerArrayPointerByteAddressExpr(ctx, call.Args[0]); ok {
+		return value, diagnostics, true
+	}
 	return o.lowerIndexByteAddressIntegerExpr(ctx, call.Args[0])
+}
+
+// lowerArrayPointerByteAddressExpr lowers a pointer to a non-empty array of
+// fixed-size elements, the operand of uintptr(unsafe.Pointer(p)), to the
+// synthetic address of the array's first element, so uintptr arithmetic from
+// it can address any element, as zeebo/blake3's transposed chain vectors do.
+func (o *LoweringOwner) lowerArrayPointerByteAddressExpr(
+	ctx lowerFileContext,
+	expr ast.Expr,
+) (string, []Diagnostic, bool) {
+	pointer, _ := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(expr)).Underlying().(*types.Pointer)
+	if pointer == nil {
+		return "", nil, false
+	}
+	array, _ := types.Unalias(pointer.Elem()).Underlying().(*types.Array)
+	if array == nil || array.Len() == 0 {
+		return "", nil, false
+	}
+	if _, size := fixedSizeNumericKind(array.Elem()); size == 0 {
+		return "", nil, false
+	}
+	value, diagnostics := o.lowerExpr(ctx, expr)
+	elementSize := goScriptElementByteSize(ctx, array.Elem())
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperArrayPointerByteAddress) +
+		"(" + value + ", " + strconv.FormatInt(elementSize, 10) + ")", diagnostics, true
 }
 
 func (o *LoweringOwner) lowerUnsafePointerIdentityExpr(
@@ -14941,8 +14969,13 @@ func (o *LoweringOwner) lowerUnsafePointerRefExpr(
 		return ref, diagnostics, true
 	}
 	value, diagnostics := o.lowerExpr(ctx, call.Args[0])
+	// A fixed-size numeric target reads and writes all of its bytes.
+	kind := ""
+	if name, size := fixedSizeNumericKind(pointer.Elem()); size != 0 {
+		kind = ", " + strconv.Quote(name)
+	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerRef) +
-		"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + value + ")", diagnostics, true
+		"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + value + kind + ")", diagnostics, true
 }
 
 // lowerUnsafeNumericRefExpr lowers the unsafe.Pointer(&x) argument of a

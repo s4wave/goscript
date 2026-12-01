@@ -9,6 +9,7 @@ import {
   isSliceProxy,
   sliceRange,
   typedElements,
+  stringToBytes,
   unsafeNumericRef,
   arrayPointerFromIndexRef,
   type NumericKind,
@@ -132,6 +133,13 @@ export function unsafeByteView<T>(
       (origin === undefined && prior.layout.kind === 'array' ?
         offset * prior.layout.element.size
       : 0)
+  } else if (typeof value === 'string') {
+    // A string's data pointer, read through its header, views its bytes.
+    // Strings are immutable, so a copy of the bytes the layout covers reads
+    // the same as the string's storage. Every UTF-16 code unit encodes to at
+    // least one byte, so the prefix of offset+size code units covers the
+    // layout; one more unit keeps a surrogate pair at the cut whole.
+    bytes = stringToBytes(value.slice(0, offset + (layout?.size ?? 0) + 1))
   } else {
     const typed = typedElements(value)
     if (typed instanceof Uint8Array) {

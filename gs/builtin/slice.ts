@@ -2983,15 +2983,38 @@ export function indexByteAddress<T>(
 }
 
 /**
- * unsafePointerRef resolves a byte-addressed synthetic unsafe pointer created
- * by indexByteAddress back to an addressable byte reference.
+ * arrayPointerByteAddress returns the byte-addressed synthetic address of the
+ * array a pointer refers to, which is the address of its first element, or 0
+ * for a nil pointer, as uintptr(unsafe.Pointer(p)) is for a pointer p to a
+ * non-empty array.
  */
-export function unsafePointerRef<T>(address: unknown): VarRef<T> {
+export function arrayPointerByteAddress<T>(
+  ref: VarRef<T[] | Uint8Array> | null,
+  elementByteSize: number,
+): number {
+  if (ref === null) {
+    return 0
+  }
+  return indexByteAddress(ref.value, 0, elementByteSize)
+}
+
+/**
+ * unsafePointerRef resolves a byte-addressed synthetic unsafe pointer created
+ * by indexByteAddress back to an addressable reference. Without kind, or
+ * with uint8, the reference is to one byte. Otherwise it is to a value of the
+ * fixed-size numeric kind, stored little-endian in the bytes at the address, as
+ * (*uint32)(unsafe.Pointer(addr)) reads and writes in Go.
+ */
+export function unsafePointerRef<T>(
+  address: unknown,
+  kind?: NumericKind,
+): VarRef<T> {
   // A pointer converted to unsafe.Pointer, such as by reflect's
   // Value.UnsafePointer, is still the variable reference itself.
   if (isVarRef(address)) {
     return address as VarRef<T>
   }
+  const size = kind === undefined ? 1 : numericKindSizes[kind]
   const numericAddress = Number(address as number | bigint)
   const base = Math.floor(numericAddress / addressStride) * addressStride
   const source = byteAddressSources.get(base)
@@ -3001,15 +3024,34 @@ export function unsafePointerRef<T>(address: unknown): VarRef<T> {
     )
   }
   const offset = numericAddress - base
-  if (offset < 0 || offset >= source.byteLength) {
+  if (offset < 0 || offset + size > source.byteLength) {
     runtimePanic('runtime error: unsafe pointer address out of range')
   }
+  if (kind === undefined || kind === 'uint8') {
+    return {
+      get value(): T {
+        return source.getByte(offset) as T
+      },
+      set value(value: T) {
+        source.setByte(offset, value as number)
+      },
+      __isVarRef: true,
+    }
+  }
+  // numericBits is big-endian, so the byte of significance i sits at
+  // position size-1-i.
   return {
     get value(): T {
-      return source.getByte(offset) as T
+      for (let i = 0; i < size; i++) {
+        numericBits.setUint8(size - 1 - i, source.getByte(offset + i))
+      }
+      return loadNumericBits(kind) as T
     },
     set value(value: T) {
-      source.setByte(offset, value as number)
+      storeNumericBits(kind, value)
+      for (let i = 0; i < size; i++) {
+        source.setByte(offset + i, numericBits.getUint8(size - 1 - i))
+      }
     },
     __isVarRef: true,
   }
@@ -3027,6 +3069,20 @@ export type NumericKind =
   | 'uint64'
   | 'float32'
   | 'float64'
+
+// numericKindSizes holds the byte size of each fixed-size numeric kind.
+const numericKindSizes: Record<NumericKind, number> = {
+  int8: 1,
+  uint8: 1,
+  int16: 2,
+  uint16: 2,
+  int32: 4,
+  uint32: 4,
+  float32: 4,
+  int64: 8,
+  uint64: 8,
+  float64: 8,
+}
 
 // numericBits holds the bits of one value being reinterpreted.
 const numericBits = new DataView(new ArrayBuffer(8))

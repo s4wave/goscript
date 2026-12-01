@@ -32,6 +32,7 @@ func TestRuntimeContractOwnsBuiltinImportAndHelpers(t *testing.T) {
 		RuntimeHelperAppendSlice:                    RuntimeHelperCategorySlice,
 		RuntimeHelperIndexAddress:                   RuntimeHelperCategorySlice,
 		RuntimeHelperIndexByteAddress:               RuntimeHelperCategorySlice,
+		RuntimeHelperArrayPointerByteAddress:        RuntimeHelperCategorySlice,
 		RuntimeHelperUnsafePointerRef:               RuntimeHelperCategorySlice,
 		RuntimeHelperMakeMap:                        RuntimeHelperCategoryMap,
 		RuntimeHelperMapGet:                         RuntimeHelperCategoryMap,

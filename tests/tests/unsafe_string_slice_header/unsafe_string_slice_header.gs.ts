@@ -77,6 +77,11 @@ export async function arrayStringBounds(__goscriptParam2: string): globalThis.Pr
 	}
 }
 
+export function dataBlock(__goscriptParam3: string): $.VarRef<Uint8Array> | null {
+	let s: $.VarRef<string> = $.varRef(__goscriptParam3)
+	return $.unsafeByteView<$.VarRef<Uint8Array> | null>($.unsafePointerRef<any>((s as any)).value, __goscriptStatic0())
+}
+
 export function samePointers(s: $.VarRef<string> | null, b: $.VarRef<$.Slice<number>> | null): [$.VarRef<string> | null, $.VarRef<$.Slice<number>> | null] {
 	return [s, b]
 }
@@ -98,6 +103,16 @@ export async function main(): globalThis.Promise<void> {
 	let array = arrayStringBytes("array")
 	await $.println("array:", $.sliceLen(array), $.cap(array), $.typedSliceIndex(array!, 0), $.typedSliceIndex(array!, 4))
 	await arrayStringBounds("array")
+
+	// A data pointer read through the header views the string's bytes.
+	let data = "header data"
+	let block = dataBlock($.sliceStringOrBytes(data, 7, undefined))
+	await $.println("data:", $.arrayIndex($.pointerValue<Uint8Array>(block), 0), $.arrayIndex($.pointerValue<Uint8Array>(block), 3))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
 }
 
 if ($.isMainScript(import.meta)) {

@@ -36,6 +36,12 @@ func arrayStringBounds(s string) {
 	_ = (*[2]byte)(unsafe.Pointer((*reflect.StringHeader)(unsafe.Pointer(&s)).Data))[:len(s):len(s)]
 }
 
+// dataBlock reads the first four bytes of s through the data pointer that
+// opens its header, as zeebo/blake3 reads whole blocks of a long input.
+func dataBlock(s string) *[4]byte {
+	return (*[4]byte)(*(*unsafe.Pointer)(unsafe.Pointer(&s)))
+}
+
 func samePointers(s *string, b *[]byte) (*string, *[]byte) {
 	return (*string)(s), (*[]byte)(b)
 }
@@ -56,4 +62,9 @@ func main() {
 	array := arrayStringBytes("array")
 	println("array:", len(array), cap(array), array[0], array[4])
 	arrayStringBounds("array")
+
+	// A data pointer read through the header views the string's bytes.
+	data := "header data"
+	block := dataBlock(data[7:])
+	println("data:", block[0], block[3])
 }

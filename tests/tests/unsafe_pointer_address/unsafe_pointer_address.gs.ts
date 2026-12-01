@@ -5,6 +5,8 @@ import * as $ from "@goscript/builtin/index.js"
 import * as unsafe from "@goscript/unsafe/index.js"
 import "@goscript/unsafe/index.js"
 
+export type words = number[]
+
 export function anyOverlap(x: $.Slice<number>, y: $.Slice<number>): boolean {
 	return ((($.sliceLen(x) > 0) && ($.sliceLen(y) > 0)) && ($.indexByteAddress(x!, 0, 1) <= $.indexByteAddress(y!, $.sliceLen(y) - 1, 1))) && ($.indexByteAddress(y!, 0, 1) <= $.indexByteAddress(x!, $.sliceLen(x) - 1, 1))
 }
@@ -15,6 +17,19 @@ export function sameStart(x: $.Slice<number>, y: $.Slice<number>): boolean {
 
 export function parenIndexValue(x: $.Slice<number>, i: number): number {
 	return $.pointerValue<number>(($.indexRef(x!, i)))
+}
+
+export function readColumn(_in: $.VarRef<words> | null, col: number, out: $.VarRef<number[]> | null): void {
+	let i = ($.wideUintAdd($.arrayPointerByteAddress(_in, 4), $.uint(col * 4, 64)) as any)
+	$.pointerValue<number[]>(out)[0] = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 0) as any), "uint32").value, 32)
+	$.pointerValue<number[]>(out)[1] = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 16) as any), "uint32").value, 32)
+}
+
+export function copyColumn(_in: $.VarRef<words> | null, icol: number, out: $.VarRef<words> | null, ocol: number): void {
+	let i = ($.wideUintAdd($.arrayPointerByteAddress(_in, 4), $.uint(icol * 4, 64)) as any)
+	let o = ($.wideUintAdd($.arrayPointerByteAddress(out, 4), $.uint(ocol * 4, 64)) as any)
+	$.unsafePointerRef<number>(($.wideUintAdd((o as any), 0) as any), "uint32").value = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 0) as any), "uint32").value, 32)
+	$.unsafePointerRef<number>(($.wideUintAdd((o as any), 16) as any), "uint32").value = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 16) as any), "uint32").value, 32)
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -28,6 +43,16 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("same:", sameStart(left, $.goSlice(buf, 1, undefined)))
 	await $.println("different:", sameStart(left, right))
 	await $.println("paren:", parenIndexValue(buf, 2))
+
+	let m = $.varRef($.arrayValue([0, 1, 2, 0xfffffffe, 4, 5, 6, 0x80000007]))
+	let col: $.VarRef<number[]> = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)))
+	readColumn(m, 3, col)
+	await $.println("column:", col.value[0], col.value[1])
+	let dst: $.VarRef<words> = $.varRef($.arrayValue(globalThis.Array.from({ length: 8 }, () => 0)))
+	copyColumn(m, 3, dst, 1)
+	await $.println("copied:", dst.value[0], dst.value[1], dst.value[4], dst.value[5])
+	let nilWords: $.VarRef<words> | null = null! as $.VarRef<words> | null
+	await $.println("nil address:", $.arrayPointerByteAddress(nilWords, 4))
 }
 
 if ($.isMainScript(import.meta)) {
