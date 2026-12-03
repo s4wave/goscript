@@ -6640,7 +6640,7 @@ func (o *LoweringOwner) lowerMapIndexUpdateStmts(
 	mapExpr, mapDiagnostics := o.lowerExpr(ctx, index.X)
 	keyExpr, keyDiagnostics := o.lowerExpr(ctx, index.Index)
 	diagnostics := append(mapDiagnostics, keyDiagnostics...)
-	if mapType, ok := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(index.X)).Underlying().(*types.Map); ok {
+	if mapType, ok := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(index.X)).(*types.Map); ok {
 		keyExpr = o.lowerValueForTarget(ctx, index.Index, mapType.Key(), keyExpr)
 	}
 	if tok == token.ASSIGN {
@@ -7738,7 +7738,7 @@ func (o *LoweringOwner) mapIndexDefaultUsesShortDeclName(
 	if !ok || ctx.semPkg == nil || ctx.semPkg.source == nil {
 		return false
 	}
-	mapType, _ := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(index.X)).Underlying().(*types.Map)
+	mapType, _ := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(index.X)).(*types.Map)
 	if mapType == nil {
 		return false
 	}
@@ -12190,7 +12190,8 @@ func (o *LoweringOwner) lowerMakeExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 	if targetType == nil {
 		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, expr.Args[0], "call", ctx.semPkg.pkgPath, "make requires a type expression")}
 	}
-	switch typed := types.Unalias(targetType).Underlying().(type) {
+	// A type parameter such as S ~[]E makes a value of its core type.
+	switch typed := coreUnderlying(targetType).(type) {
 	case *types.Slice:
 		length := "0"
 		capacity := ""
@@ -13916,7 +13917,7 @@ func (o *LoweringOwner) lowerAssignmentTarget(
 
 		// A slice element is written in its backing array; an array element
 		// in the array itself.
-		if _, ok := types.Unalias(targetType).Underlying().(*types.Slice); ok {
+		if _, ok := coreUnderlying(targetType).(*types.Slice); ok {
 			return o.lowerSliceElementTarget(ctx, typed, target, targetType, index), diagnostics
 		}
 		return o.lowerIndexTarget(ctx, target, targetType) + "[" + o.lowerNumberIndexValue(ctx, typed.Index, index) + "]", diagnostics
@@ -15295,6 +15296,13 @@ func typeParamCoreType(typ types.Type) types.Type {
 	return core
 }
 
+// coreUnderlying returns the underlying type of typ, or of its core type when
+// typ is a type parameter, which is the type that make, indexing and range
+// operate on.
+func coreUnderlying(typ types.Type) types.Type {
+	return types.Unalias(typeParamCoreType(typ)).Underlying()
+}
+
 // collectTypeSetTerms appends the type terms of the given constraint to terms,
 // and reports false if the constraint has no type terms to collect.
 func collectTypeSetTerms(typ types.Type, terms *[]types.Type) bool {
@@ -15981,7 +15989,7 @@ func (o *LoweringOwner) lowerMapGetValue(ctx lowerFileContext, expr *ast.IndexEx
 }
 
 func (o *LoweringOwner) lowerMapGetTuple(ctx lowerFileContext, expr *ast.IndexExpr, target string, index string) string {
-	mapType, _ := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(expr.X)).Underlying().(*types.Map)
+	mapType, _ := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(expr.X)).(*types.Map)
 	defaultValue := "undefined"
 	if mapType != nil {
 		// A lookup only reads its key, so a struct key of the map's key type
@@ -18653,7 +18661,7 @@ func isMapType(typ types.Type) bool {
 	if typ == nil {
 		return false
 	}
-	_, ok := types.Unalias(typ).Underlying().(*types.Map)
+	_, ok := coreUnderlying(typ).(*types.Map)
 	return ok
 }
 
@@ -18661,7 +18669,7 @@ func indexElementType(typ types.Type) types.Type {
 	if pointer, ok := types.Unalias(typ).Underlying().(*types.Pointer); ok {
 		typ = pointer.Elem()
 	}
-	switch typed := types.Unalias(typ).Underlying().(type) {
+	switch typed := coreUnderlying(typ).(type) {
 	case *types.Slice:
 		return typed.Elem()
 	case *types.Array:
