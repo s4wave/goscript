@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "strict": true,
+  "symbols": {
+    "Digest": { "status": "real" },
+    "New224": { "status": "real" },
+    "New256": { "status": "real" },
+    "New384": { "status": "real" },
+    "New512": { "status": "real" },
+    "NewCShake128": { "status": "real" },
+    "NewCShake256": { "status": "real" },
+    "NewLegacyKeccak256": { "status": "real" },
+    "NewLegacyKeccak512": { "status": "real" },
+    "NewShake128": { "status": "real" },
+    "NewShake256": { "status": "real" },
+    "SHAKE": { "status": "real" }
+  }
+}

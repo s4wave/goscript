@@ -1,0 +1,13 @@
+sha3-256 len 32 first 58 last 50
+sha3-256 stream eq true
+shake128 eq true
+mlkem768 keygen ok true
+mlkem768 ek len 1184 first 101 last 158
+mlkem768 parse ek ok true
+mlkem768 decap ok true ss eq true ct len 1088
+mldsa65 keygen ok true
+mldsa65 pk len 1952 first 157 last 213
+mldsa65 sign ok true sig len 3309
+mldsa65 parse pk ok true
+mldsa65 verify ok true
+mldsa65 tamper rejected true

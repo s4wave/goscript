@@ -55,6 +55,8 @@ import "embed"
 //go:embed gs/crypto/ed25519/index.ts
 //go:embed gs/crypto/ed25519/meta.json
 //go:embed gs/crypto/internal/constanttime/index.ts
+//go:embed gs/crypto/internal/fips140/sha3/index.ts
+//go:embed gs/crypto/internal/fips140/sha3/parity.json
 //go:embed gs/crypto/internal/fips140/subtle/index.ts
 //go:embed gs/crypto/internal/fips140/subtle/parity.json
 //go:embed gs/crypto/internal/fips140deps/byteorder/index.ts
