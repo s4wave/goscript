@@ -954,6 +954,50 @@ function methodString(value: any): MaybeString | undefined {
   return undefined
 }
 
+// signFloat applies the + and space flags to a float formatted with an
+// explicit precision: + marks a value without a sign, and space stands in for
+// a + sign unless + is also set. A formatted infinity already carries its sign.
+function signFloat(text: string, flags: string): string {
+  if (text.startsWith('-') || text.startsWith('+')) {
+    if (text.startsWith('+') && flags.includes(' ') && !flags.includes('+')) {
+      return ' ' + text.slice(1)
+    }
+    return text
+  }
+  if (flags.includes('+')) return '+' + text
+  if (flags.includes(' ')) return ' ' + text
+  return text
+}
+
+// zeroPad pads text to width runes for the 0 flag. A real number keeps its
+// sign first and, for an integer verb with the # flag, its base prefix before
+// the zeros, which then fill only the digits to width less the sign, as Go's
+// fmt does. An infinity or NaN pads with spaces. Other operands pad with zeros
+// in front.
+function zeroPad(
+  text: string,
+  width: number,
+  verb: string,
+  flags: string,
+  arg: unknown,
+): string {
+  const value = basicValue(arg)
+  if (typeof value !== 'number' && typeof value !== 'bigint') {
+    return padRunes(text, width, '0', true)
+  }
+  if (/^[+\- ]?(Inf|NaN)$/.test(text)) {
+    return padRunes(text, width, ' ', true)
+  }
+  const sign = /^[+\- ]/.test(text) ? text[0] : ''
+  const rest = text.slice(sign.length)
+  if (flags.includes('#') && 'bdoOxX'.includes(verb)) {
+    const prefix = /^0[bBoOxX]/.exec(rest)?.[0] ?? ''
+    const digits = rest.slice(prefix.length)
+    return sign + prefix + padRunes(digits, width - sign.length, '0', true)
+  }
+  return sign + padRunes(rest, width - sign.length, '0', true)
+}
+
 function applyFormatOptions(
   formatted: MaybeString,
   arg: any,
@@ -963,27 +1007,25 @@ function applyFormatOptions(
   precision: string,
 ): MaybeString {
   const apply = (text: string): string => {
-    let result = text
-    if (width && !precision) {
-      const w = parseInt(width)
-      if (flags.includes('-')) {
-        result = padRunes(result, w, ' ', false)
-      } else {
-        result = padRunes(result, w, flags.includes('0') ? '0' : ' ', true)
-      }
-    } else if (precision && 'eEfFgG'.includes(verb)) {
-      result = formatFloatVerb(arg, verb, precision)
-
-      if (width) {
-        const w = parseInt(width)
-        if (flags.includes('-')) {
-          result = padRunes(result, w, ' ', false)
-        } else {
-          result = padRunes(result, w, ' ', true)
-        }
-      }
+    // Precision is applied here only to the float verbs.
+    const floatPrecision = precision !== '' && 'eEfFgG'.includes(verb)
+    const result =
+      floatPrecision ?
+        signFloat(formatFloatVerb(arg, verb, precision), flags)
+      : text
+    if (!width || (precision && !floatPrecision)) {
+      return result
     }
-    return result
+
+    // The - flag overrides the 0 flag.
+    const w = parseInt(width)
+    if (flags.includes('-')) {
+      return padRunes(result, w, ' ', false)
+    }
+    if (flags.includes('0')) {
+      return zeroPad(result, w, verb, flags, arg)
+    }
+    return padRunes(result, w, ' ', true)
   }
   if (isPromiseLike(formatted)) {
     return formatted.then(apply)
