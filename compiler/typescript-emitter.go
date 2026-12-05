@@ -233,8 +233,16 @@ func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *lower
 		b.WriteString("// @ts-nocheck\n")
 	}
 
-	// Each import binds the namespace of its package.
+	// Each import binds the namespace of its package. Omit the default
+	// @goscript/builtin namespace import when the file body never references it.
+	builtinImp := o.runtimeOwner.BuiltinImport()
+	usesBuiltin := bodyReferencesIdentifier(body, builtinImp.Alias)
+	wroteImport := false
 	for _, imp := range file.imports {
+		if !imp.bare && !imp.typeOnly && !imp.sideEffect && imp.alias == builtinImp.Alias && imp.source == builtinImp.Source && !usesBuiltin {
+			continue
+		}
+		wroteImport = true
 		if imp.bare {
 			b.WriteString("import \"")
 			b.WriteString(imp.source)
@@ -262,11 +270,12 @@ func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *lower
 			continue
 		}
 		sideEffectImports[imp.source] = true
+		wroteImport = true
 		b.WriteString("import \"")
 		b.WriteString(imp.source)
 		b.WriteString("\"\n")
 	}
-	if len(file.imports) != 0 {
+	if wroteImport {
 		b.WriteString("\n")
 	}
 	b.WriteString(body)
@@ -394,6 +403,49 @@ func calledNamespaces(code string, imports []loweredImport) map[string]bool {
 		}
 	}
 	return called
+}
+
+// bodyReferencesIdentifier reports whether code contains ident as a standalone
+// non-member identifier outside single/double-quoted strings and comments.
+// Template literals are scanned conservatively so ${...} expressions are never
+// missed.
+func bodyReferencesIdentifier(code, ident string) bool {
+	if ident == "" {
+		return false
+	}
+
+	// Scan tokens while skipping quoted strings and comments.
+	for idx := 0; idx < len(code); {
+		switch char := code[idx]; {
+		case char == '"' || char == '\'':
+			idx = skipTSString(code, idx)
+		case strings.HasPrefix(code[idx:], "//"):
+			end := strings.IndexByte(code[idx:], '\n')
+			if end < 0 {
+				return false
+			}
+			idx += end
+		case strings.HasPrefix(code[idx:], "/*"):
+			end := strings.Index(code[idx+2:], "*/")
+			if end < 0 {
+				return false
+			}
+			idx += end + 4
+		case isTSIdentByte(char):
+			end := idx
+			for end < len(code) && isTSIdentByte(code[end]) {
+				end++
+			}
+			afterMember := idx > 0 && code[idx-1] == '.'
+			if !afterMember && code[idx:end] == ident {
+				return true
+			}
+			idx = end
+		default:
+			idx++
+		}
+	}
+	return false
 }
 
 // skipTSString returns the index after the string or template literal that

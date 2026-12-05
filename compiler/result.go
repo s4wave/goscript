@@ -13,4 +13,7 @@ type CompilationResult struct {
 	// AsyncReport tells where the program's async functions come from, when
 	// the request asked for it.
 	AsyncReport *AsyncReport
+	// InitPlan is the condensed acyclic package initialization graph for the
+	// compiled program.
+	InitPlan *PackageInitPlan
 }

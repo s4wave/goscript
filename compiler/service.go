@@ -103,6 +103,7 @@ func (s *CompileService) Compile(ctx context.Context, req *CompileRequest) (*Com
 	diagnostics = append(diagnostics, graphDiagnostics...)
 	if graph != nil {
 		result.OriginalPackages = slices.Clone(graph.RequestedPackagePaths)
+		result.InitPlan = BuildPackageInitPlan(graph)
 	}
 	if diagnosticsHaveErrors(diagnostics) {
 		result.Diagnostics = diagnostics
@@ -124,6 +125,7 @@ func (s *CompileService) Compile(ctx context.Context, req *CompileRequest) (*Com
 	if req.DependencyMode == DependencyModeAll && !programReplayTried {
 		if cached, ok := s.cacheOwner.ReplayProgram(ctx, req, sources); ok {
 			cached.OriginalPackages = slices.Clone(result.OriginalPackages)
+			cached.InitPlan = result.InitPlan
 			cached.Diagnostics = diagnostics
 			return cached, nil
 		}
