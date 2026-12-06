@@ -4,6 +4,7 @@ import {
   basicInterfaceValue,
   basicType,
   methodSignature,
+  overrideTypeMethods,
   registerInterfaceType,
   registerStructType,
   type MethodSignature,
@@ -152,6 +153,31 @@ describe('deferred struct metadata', () => {
     info.fields = []
     expect(info.fields).toEqual([])
     expect(fieldReads).toBe(1)
+  })
+
+  it('defers interface and overrideTypeMethods factories until inspected', () => {
+    let ifaceReads = 0
+    let overrideReads = 0
+    const initial = [methodSignature('Old')]
+    const replaced = [methodSignature('New')]
+
+    const iface = registerInterfaceType('test.DeferredIface', null, () => {
+      ifaceReads++
+      return initial
+    })
+    expect(ifaceReads).toBe(0)
+    expect(iface.methods).toBe(initial)
+    expect(iface.methods).toBe(initial)
+    expect(ifaceReads).toBe(1)
+
+    overrideTypeMethods(iface, 'test.DeferredIface', () => {
+      overrideReads++
+      return replaced
+    })
+    expect(overrideReads).toBe(0)
+    expect(iface.methods).toBe(replaced)
+    expect(iface.methods).toBe(replaced)
+    expect(overrideReads).toBe(1)
   })
 })
 

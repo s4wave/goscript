@@ -941,38 +941,47 @@ func renderStructBody(b *strings.Builder, structType *loweredStruct, runtimeOwne
 	b.WriteString(strconvQuote(structType.typeName))
 	b.WriteString(",\n\t\t() => new ")
 	b.WriteString(structType.name)
-	b.WriteString("(),\n\t\t() => [")
-	for idx, method := range structType.methods {
-		if idx != 0 {
-			b.WriteString(", ")
+	b.WriteString("(),\n\t\t")
+	if len(structType.methods) == 0 {
+		b.WriteString("[]")
+	} else {
+		b.WriteString("() => [")
+		for idx, method := range structType.methods {
+			if idx != 0 {
+				b.WriteString(", ")
+			}
+			b.WriteString(runtimeMethodSignatureExpr(method, trimTypeInfo))
 		}
-		b.WriteString(runtimeMethodSignatureExpr(method, trimTypeInfo))
+		b.WriteString("]")
 	}
-	b.WriteString("],\n\t\t")
+	b.WriteString(",\n\t\t")
 	b.WriteString(structType.name)
-	b.WriteString(",\n\t\t() => [")
-	for idx, field := range structType.fields {
-		if idx != 0 {
-			b.WriteString(", ")
+	if len(structType.fields) > 0 {
+		b.WriteString(",\n\t\t() => [")
+		for idx, field := range structType.fields {
+			if idx != 0 {
+				b.WriteString(", ")
+			}
+			if trimTypeInfo {
+				b.WriteString(trimmedRuntimeStructFieldInfoExpr(field.runtimeType, field.name, field.runtimeName, field.tag, field.anonymous))
+			} else {
+				b.WriteString(runtimeStructFieldInfoExpr(
+					runtimeOwner.QualifiedHelper(RuntimeHelperStructField),
+					field.runtimeType,
+					field.name,
+					field.runtimeName,
+					field.tag,
+					field.pkgPath,
+					field.anonymous,
+					field.index,
+					field.offset,
+					field.exported,
+				))
+			}
 		}
-		if trimTypeInfo {
-			b.WriteString(trimmedRuntimeStructFieldInfoExpr(field.runtimeType, field.name, field.runtimeName, field.tag, field.anonymous))
-		} else {
-			b.WriteString(runtimeStructFieldInfoExpr(
-				runtimeOwner.QualifiedHelper(RuntimeHelperStructField),
-				field.runtimeType,
-				field.name,
-				field.runtimeName,
-				field.tag,
-				field.pkgPath,
-				field.anonymous,
-				field.index,
-				field.offset,
-				field.exported,
-			))
-		}
+		b.WriteString("]")
 	}
-	b.WriteString("]\n\t)\n")
+	b.WriteString("\n\t)\n")
 	b.WriteString("}\n")
 }
 

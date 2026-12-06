@@ -3873,9 +3873,13 @@ func (o *LoweringOwner) lowerInterfaceType(ctx lowerFileContext, semType *semant
 		code = "export " + code
 		typeIndexExport = typeName
 	}
-	methodSignatures := o.runtimeMethodSignatures(iface)
-	if ctx.trimTypeInfo {
-		methodSignatures = o.runtimeTrimmedMethodSignatures(iface)
+	methodSignatures := "[]"
+	if iface.NumMethods() > 0 {
+		if ctx.trimTypeInfo {
+			methodSignatures = "() => " + o.runtimeTrimmedMethodSignatures(iface)
+		} else {
+			methodSignatures = "() => " + o.runtimeMethodSignatures(iface)
+		}
 	}
 	code = code + "\n\n" + o.runtimeOwner.QualifiedHelper(RuntimeHelperRegisterInterfaceType) +
 		"(\n\t" + strconv.Quote(runtimeNamedTypeName(semType.named)) +

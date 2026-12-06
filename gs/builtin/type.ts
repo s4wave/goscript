@@ -425,6 +425,32 @@ export function registerNamedType(
 }
 
 /**
+ * defineLazyArrayProp attaches a lazily-evaluated array property to target.
+ * A factory is evaluated once on first read and then replaced by its result;
+ * assigning a new array or factory overwrites the backing value.
+ */
+function defineLazyArrayProp<T>(
+  target: object,
+  prop: string,
+  initial: T[] | (() => T[]),
+): void {
+  let backing: T[] | (() => T[]) = initial
+  Object.defineProperty(target, prop, {
+    configurable: true,
+    enumerable: true,
+    get(): T[] {
+      if (typeof backing === 'function') {
+        backing = backing()
+      }
+      return backing
+    },
+    set(value: T[] | (() => T[])) {
+      backing = value
+    },
+  })
+}
+
+/**
  * registerStructType Registers a struct type with the runtime type system.
  *
  * @param name The name of the type.
@@ -441,26 +467,14 @@ export const registerStructType = (
   ctor: new (...args: any[]) => any,
   fields: StructFieldInfo[] | (() => StructFieldInfo[]) = [],
 ): StructTypeInfo => {
-  const typeInfo: StructTypeInfo = {
+  const typeInfo = {
     name,
     kind: TypeKind.Struct,
     zeroValue,
-    get methods() {
-      if (typeof methods === 'function') methods = methods()
-      return methods
-    },
-    set methods(value) {
-      methods = value
-    },
     ctor,
-    get fields() {
-      if (typeof fields === 'function') fields = fields()
-      return fields
-    },
-    set fields(value) {
-      fields = value
-    },
-  }
+  } as StructTypeInfo
+  defineLazyArrayProp(typeInfo, 'methods', methods)
+  defineLazyArrayProp(typeInfo, 'fields', fields)
   registerTypeInfo(name, typeInfo)
   return typeInfo
 }
@@ -469,7 +483,7 @@ export const registerStructType = (
  * overrideTypeMethods gives the method signatures of the struct or interface
  * type name, which an override package registers by hand, possibly without
  * them or with inexact ones, so that reflection finds its methods. The Go
- * signatures replace the registered ones the first time they are given.
+ * signatures replace the registered ones lazily on first inspection.
  *
  * @param typeInfo The type information of a value of the type or a pointer to it.
  * @param name The name of the type.
@@ -481,7 +495,7 @@ export function overrideTypeMethods<T>(
   name: string,
   methods: () => MethodSignature[],
 ): T {
-  // A registered struct or interface takes the signatures once.
+  // A registered struct or interface takes the signatures once, lazily.
   const registered = typeRegistry.get(name)
   if (
     registered === undefined ||
@@ -491,7 +505,7 @@ export function overrideTypeMethods<T>(
     return typeInfo
   }
   overriddenMethodTypes.add(registered)
-  registered.methods = methods()
+  defineLazyArrayProp(registered, 'methods', methods)
   return typeInfo
 }
 
@@ -511,20 +525,20 @@ function resolveZeroValue<T>(zeroValue: any): T {
  *
  * @param name The name of the type.
  * @param zeroValue The zero value for the type (usually null).
- * @param methods Array of method signatures for the interface.
+ * @param methods Method signatures, or a factory evaluated once on first inspection.
  * @returns The interface type information object.
  */
 export const registerInterfaceType = (
   name: string,
   zeroValue: any,
-  methods: MethodSignature[],
+  methods: MethodSignature[] | (() => MethodSignature[]) = [],
 ): InterfaceTypeInfo => {
-  const typeInfo: InterfaceTypeInfo = {
+  const typeInfo = {
     name,
     kind: TypeKind.Interface,
     zeroValue,
-    methods,
-  }
+  } as InterfaceTypeInfo
+  defineLazyArrayProp(typeInfo, 'methods', methods)
   registerTypeInfo(name, typeInfo)
   return typeInfo
 }
