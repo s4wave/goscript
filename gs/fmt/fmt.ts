@@ -43,6 +43,21 @@ function padRunes(
   return left ? pad + s : s + pad
 }
 
+// truncateRunes returns the prefix of Go string s of at most prec runes,
+// matching Go's fmt.truncateString.
+function truncateRunes(s: string, prec: number): string {
+  let n = prec
+  for (let i = 0; i < s.length; ) {
+    n--
+    if (n < 0) {
+      return s.slice(0, i)
+    }
+    const [, size] = $.decodeRuneInString(s, i)
+    i += size
+  }
+  return s
+}
+
 // Stringer Basic interfaces.
 export interface Stringer {
   String(): string
@@ -144,10 +159,19 @@ function formatInt(
   radix: number,
   flags: string,
   upper: boolean,
+  precision = '',
 ): string {
   const primitive = basicValue(value)
   const neg =
     typeof primitive === 'bigint' ? primitive < 0n : Number(primitive) < 0
+  const isZero =
+    typeof primitive === 'bigint' ?
+      primitive === 0n
+    : Math.trunc(Number(primitive)) === 0
+  const prec = precision === '' ? -1 : parseInt(precision)
+  if (prec === 0 && isZero) {
+    return ''
+  }
   let digits =
     typeof primitive === 'bigint' ?
       (neg ? -primitive : primitive).toString(radix)
@@ -155,12 +179,17 @@ function formatInt(
   if (upper) {
     digits = digits.toUpperCase()
   }
+  if (prec > digits.length) {
+    digits = '0'.repeat(prec - digits.length) + digits
+  }
   let prefix = ''
   if (flags.includes('#')) {
     if (radix === 16) {
       prefix = upper ? '0X' : '0x'
     } else if (radix === 8 && !digits.startsWith('0')) {
       prefix = '0'
+    } else if (radix === 2) {
+      prefix = '0b'
     }
   }
   let sign = ''
@@ -180,9 +209,12 @@ function formatHexBytes(
   value: Uint8Array | string,
   flags: string,
   upper: boolean,
+  precision = '',
 ): string {
   // Read the bytes and the prefix and spacing the flags ask for.
   const bytes = typeof value === 'string' ? $.stringToBytes(value) : value
+  const length =
+    precision !== '' ? Math.min(bytes.length, parseInt(precision)) : bytes.length
   const prefix =
     flags.includes('#') ?
       upper ? '0X'
@@ -192,7 +224,7 @@ function formatHexBytes(
 
   // Write two digits per byte, prefixing each spaced byte or only the first.
   let result = ''
-  for (let i = 0; i < bytes.length; i++) {
+  for (let i = 0; i < length; i++) {
     if (space && i > 0) {
       result += ' '
     }
@@ -227,16 +259,19 @@ const elementwiseVerbs = new Set([
 // formatQuoted applies %q with Go's quoting rules: an integer is a rune
 // literal, anything else a string literal. The + flag escapes non-ASCII and
 // the # flag prefers a raw string literal.
-function formatQuoted(value: any, flags: string): string {
+function formatQuoted(value: any, flags: string, precision = ''): string {
   const ascii = flags.includes('+')
   const primitive = basicValue(value)
   if (typeof primitive === 'number' && Number.isInteger(primitive)) {
     return ascii ? QuoteRuneToASCII(primitive) : QuoteRune(primitive)
   }
-  const str =
+  let str =
     primitive instanceof Uint8Array ?
       $.bytesToString(primitive)
     : String(primitive)
+  if (precision !== '') {
+    str = truncateRunes(str, parseInt(precision))
+  }
   if (flags.includes('#') && CanBackquote(str)) {
     return '`' + str + '`'
   }
@@ -246,21 +281,30 @@ function formatQuoted(value: any, flags: string): string {
 // Simple printf-style formatting implementation for verbs that cannot
 // produce async results (numbers, runes, booleans). Value formatting that can
 // consult Error/String/GoString goes through formatValueMaybe instead.
-function formatValue(value: any, verb: string, flags = ''): string {
+function formatValue(
+  value: any,
+  verb: string,
+  flags = '',
+  precision = '',
+): string {
   if (value === null || value === undefined) {
     return '<nil>'
   }
 
   switch (verb) {
     case 'd': // decimal integer
-      return formatInt(value, 10, flags, false)
+      return formatInt(value, 10, flags, false, precision)
     case 'f': // decimal point, no exponent
     case 'F':
       return formatFloatVerb(value, verb, '')
-    case 's': // string
-      if (typeof value === 'string') return value
-      if (value instanceof Uint8Array) return $.bytesToString(value)
-      return String(defaultFormatMaybe(value))
+    case 's': {
+      // string
+      const str =
+        typeof value === 'string' ? value
+        : value instanceof Uint8Array ? $.bytesToString(value)
+        : String(defaultFormatMaybe(value))
+      return precision !== '' ? truncateRunes(str, parseInt(precision)) : str
+    }
     case 't': // boolean
       return value ? 'true' : 'false'
     case 'T': // type (approximate Go names for primitives we need)
@@ -284,25 +328,25 @@ function formatValue(value: any, verb: string, flags = ''): string {
       return $.runeToString(Number(value))
     case 'x': // hexadecimal lowercase
       if (value instanceof Uint8Array || typeof value === 'string') {
-        return formatHexBytes(value, flags, false)
+        return formatHexBytes(value, flags, false, precision)
       }
-      return formatInt(value, 16, flags, false)
+      return formatInt(value, 16, flags, false, precision)
     case 'X': // hexadecimal uppercase
       if (value instanceof Uint8Array || typeof value === 'string') {
-        return formatHexBytes(value, flags, true)
+        return formatHexBytes(value, flags, true, precision)
       }
-      return formatInt(value, 16, flags, true)
+      return formatInt(value, 16, flags, true, precision)
     case 'o': // octal
-      return formatInt(value, 8, flags, false)
+      return formatInt(value, 8, flags, false, precision)
     case 'b': // binary
-      return formatInt(value, 2, flags, false)
+      return formatInt(value, 2, flags, false, precision)
     case 'e': // scientific notation
     case 'E':
     case 'g': // %e for large exponents, %f otherwise
     case 'G':
       return formatFloatVerb(value, verb, '')
     case 'q': // quoted string / rune
-      return formatQuoted(value, flags)
+      return formatQuoted(value, flags, precision)
     case 'p': {
       return formatPointer(value)
     }
@@ -905,7 +949,12 @@ function defaultFormatMaybe(
   return String(value)
 }
 
-function formatValueMaybe(value: any, verb: string, flags = ''): MaybeString {
+function formatValueMaybe(
+  value: any,
+  verb: string,
+  flags = '',
+  precision = '',
+): MaybeString {
   switch (verb) {
     case 'v':
       if (flags.includes('#') && hasGoString(value)) {
@@ -914,10 +963,17 @@ function formatValueMaybe(value: any, verb: string, flags = ''): MaybeString {
       return defaultFormatMaybe(value, flags)
     case 'w':
       return defaultFormatMaybe(value)
-    case 's':
-      if (typeof value === 'string') return value
-      if (value instanceof Uint8Array) return $.bytesToString(value)
-      return defaultFormatMaybe(value)
+    case 's': {
+      const str =
+        typeof value === 'string' ? value
+        : value instanceof Uint8Array ? $.bytesToString(value)
+        : defaultFormatMaybe(value)
+      if (precision !== '') {
+        const prec = parseInt(precision)
+        return thenMaybe(str, (s) => truncateRunes(s, prec))
+      }
+      return str
+    }
     case 'q':
     case 'x':
     case 'X': {
@@ -925,12 +981,12 @@ function formatValueMaybe(value: any, verb: string, flags = ''): MaybeString {
       // Error or String result.
       const str = methodString(value)
       if (str !== undefined) {
-        return thenMaybe(str, (s) => formatValue(s, verb, flags))
+        return thenMaybe(str, (s) => formatValue(s, verb, flags, precision))
       }
-      return formatValue(value, verb, flags)
+      return formatValue(value, verb, flags, precision)
     }
     default:
-      return formatValue(value, verb, flags)
+      return formatValue(value, verb, flags, precision)
   }
 }
 
@@ -1007,22 +1063,27 @@ function applyFormatOptions(
   precision: string,
 ): MaybeString {
   const apply = (text: string): string => {
-    // Precision is applied here only to the float verbs.
     const floatPrecision = precision !== '' && 'eEfFgG'.includes(verb)
     const result =
       floatPrecision ?
         signFloat(formatFloatVerb(arg, verb, precision), flags)
       : text
-    if (!width || (precision && !floatPrecision)) {
+    if (!width) {
       return result
     }
 
-    // The - flag overrides the 0 flag.
+    // The - flag overrides the 0 flag, and an explicit precision on an
+    // integer verb ignores the 0 flag as Go's fmt does.
     const w = parseInt(width)
     if (flags.includes('-')) {
       return padRunes(result, w, ' ', false)
     }
-    if (flags.includes('0')) {
+    const val = basicValue(arg)
+    const intWithPrecision =
+      precision !== '' &&
+      'bdoOxX'.includes(verb) &&
+      (typeof val === 'number' || typeof val === 'bigint')
+    if (flags.includes('0') && !intWithPrecision) {
       return zeroPad(result, w, verb, flags, arg)
     }
     return padRunes(result, w, ' ', true)
@@ -1104,7 +1165,7 @@ function formatOperandMaybe(
     return custom
   }
   return applyFormatOptions(
-    formatValueMaybe(arg, verb, flags),
+    formatValueMaybe(arg, verb, flags, precision),
     arg,
     verb,
     flags,
@@ -1174,6 +1235,9 @@ function parseFormatMaybe(format: string, args: any[]): MaybeString {
             while (j < format.length && format[j] >= '0' && format[j] <= '9') {
               precision += format[j]
               j++
+            }
+            if (precision === '') {
+              precision = '0'
             }
           }
         }
