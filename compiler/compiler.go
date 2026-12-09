@@ -74,6 +74,6 @@ func (c *Compiler) CompilePackages(ctx context.Context, patterns ...string) (*Co
 	if c.le != nil {
 		c.le.Debugf("goscript v2 compile request: %v", patterns)
 	}
-	request := c.service.RequestOwner().NewRequest(c.config, patterns)
+	request := c.service.NewRequest(c.config, patterns)
 	return c.service.Compile(ctx, request)
 }

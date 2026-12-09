@@ -6310,20 +6310,11 @@ func TestTypeScriptEmitOwnerEmitsToMemoryOnDiskPath(t *testing.T) {
 		RuntimeEmissionMode: RuntimeEmissionModeReference,
 	}
 	service := NewCompileService()
-	graph, diagnostics := service.PackageGraphOwner().Load(context.Background(), req)
+	graph, diagnostics := service.graphOwner.Load(context.Background(), req)
 	if diagnosticsHaveErrors(diagnostics) {
 		t.Fatalf("graph diagnostics: %#v", diagnostics)
 	}
-	model, diagnostics := service.SemanticModelOwner().Build(context.Background(), graph, SemanticBuildOptions{})
-	if diagnosticsHaveErrors(diagnostics) {
-		t.Fatalf("semantic diagnostics: %#v", diagnostics)
-	}
-	program, diagnostics := service.LoweringOwner().Build(context.Background(), model)
-	if diagnosticsHaveErrors(diagnostics) {
-		t.Fatalf("lowering diagnostics: %#v", diagnostics)
-	}
-
-	files, diagnostics := service.TypeScriptEmitOwner().EmitToMemory(context.Background(), program)
+	files, program, diagnostics := service.CompileGraphToMemory(context.Background(), graph, LoweringOptions{})
 	if diagnosticsHaveErrors(diagnostics) {
 		t.Fatalf("memory emit diagnostics: %#v", diagnostics)
 	}
@@ -6331,7 +6322,7 @@ func TestTypeScriptEmitOwnerEmitsToMemoryOnDiskPath(t *testing.T) {
 	if !strings.Contains(files[path], "$.println(\"memory\")") {
 		t.Fatalf("missing in-memory output: %#v", files)
 	}
-	if _, diagnostics := service.TypeScriptEmitOwner().Emit(context.Background(), req, program, nil); diagnosticsHaveErrors(diagnostics) {
+	if _, diagnostics := service.emitterOwner.Emit(context.Background(), req, program, nil); diagnosticsHaveErrors(diagnostics) {
 		t.Fatalf("disk emit diagnostics: %#v", diagnostics)
 	}
 	content, err := os.ReadFile(filepath.Join(outputDir, filepath.FromSlash(path)))

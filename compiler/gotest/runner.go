@@ -123,7 +123,7 @@ func (r *Runner) Run(ctx context.Context, req *Request) (*Result, error) {
 		RuntimeEmissionMode:       compiler.RuntimeEmissionModeEmit,
 		Tests:                     true,
 	}
-	testGraph, loadDiagnostics := r.service.PackageGraphOwner().LoadTestGraph(ctx, testGraphReq)
+	testGraph, loadDiagnostics := r.service.LoadTestGraph(ctx, testGraphReq)
 	result.Diagnostics = append(result.Diagnostics, loadDiagnostics...)
 	result.Packages = packageResults(testGraph, runPattern, benchPattern)
 	if diagnosticsHaveErrors(loadDiagnostics) && len(result.Packages) == 0 {

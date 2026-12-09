@@ -40,7 +40,7 @@ func BenchmarkCompilePipelineStages(b *testing.B) {
 
 	// Resolve the dependency graph once outside the timer to confirm the
 	// patterns load cleanly and fail fast before measuring.
-	if _, diagnostics := NewCompileService().PackageGraphOwner().Load(context.Background(), req); diagnosticsHaveErrors(diagnostics) {
+	if _, diagnostics := NewCompileService().graphOwner.Load(context.Background(), req); diagnosticsHaveErrors(diagnostics) {
 		b.Fatalf("load representative dependency graph: %v", diagnostics)
 	}
 
@@ -58,28 +58,28 @@ func BenchmarkCompilePipelineStages(b *testing.B) {
 		serviceInit += time.Since(start)
 
 		start = time.Now()
-		graph, graphDiagnostics := service.PackageGraphOwner().Load(context.Background(), req)
+		graph, graphDiagnostics := service.graphOwner.Load(context.Background(), req)
 		graphLoad += time.Since(start)
 		if diagnosticsHaveErrors(graphDiagnostics) {
 			b.Fatalf("graph load: %v", graphDiagnostics)
 		}
 
 		start = time.Now()
-		model, semanticDiagnostics := service.SemanticModelOwner().Build(context.Background(), graph, SemanticBuildOptions{})
+		model, semanticDiagnostics := service.semanticOwner.Build(context.Background(), graph, SemanticBuildOptions{})
 		semantic += time.Since(start)
 		if diagnosticsHaveErrors(semanticDiagnostics) {
 			b.Fatalf("semantic build: %v", semanticDiagnostics)
 		}
 
 		start = time.Now()
-		program, loweringDiagnostics := service.LoweringOwner().Build(context.Background(), model, loweringOpts)
+		program, loweringDiagnostics := service.loweringOwner.Build(context.Background(), model, loweringOpts)
 		lowering += time.Since(start)
 		if diagnosticsHaveErrors(loweringDiagnostics) {
 			b.Fatalf("lowering: %v", loweringDiagnostics)
 		}
 
 		start = time.Now()
-		_, emitDiagnostics := service.TypeScriptEmitOwner().EmitToMemory(context.Background(), program)
+		_, emitDiagnostics := service.emitterOwner.EmitToMemory(context.Background(), program)
 		emit += time.Since(start)
 		if diagnosticsHaveErrors(emitDiagnostics) {
 			b.Fatalf("emit: %v", emitDiagnostics)

@@ -154,11 +154,11 @@ func newLoweringBenchFixture(tb testing.TB) *loweringBenchFixture {
 		OutputPath: filepath.Join(dir, "out"),
 		Patterns:   []string{"."},
 	}
-	graph, graphDiagnostics := service.PackageGraphOwner().Load(context.Background(), req)
+	graph, graphDiagnostics := service.graphOwner.Load(context.Background(), req)
 	if diagnosticsHaveErrors(graphDiagnostics) {
 		tb.Fatal(graphDiagnostics)
 	}
-	model, semanticDiagnostics := service.SemanticModelOwner().Build(context.Background(), graph, SemanticBuildOptions{})
+	model, semanticDiagnostics := service.semanticOwner.Build(context.Background(), graph, SemanticBuildOptions{})
 	if diagnosticsHaveErrors(semanticDiagnostics) {
 		tb.Fatal(semanticDiagnostics)
 	}
@@ -166,7 +166,7 @@ func newLoweringBenchFixture(tb testing.TB) *loweringBenchFixture {
 	if semPkg == nil {
 		tb.Fatal("missing benchmark semantic package")
 	}
-	owner := service.LoweringOwner()
+	owner := service.loweringOwner
 	declFiles := packageDeclFiles(semPkg)
 	outputNames := packageOutputNames(semPkg)
 	methodIndex := buildPackageMethodIndex(semPkg)

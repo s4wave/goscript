@@ -96,13 +96,13 @@ func TestRuntimeContractCoversPhaseFiveCategories(t *testing.T) {
 
 func TestCompileServiceSharesRuntimeContractOwner(t *testing.T) {
 	service := NewCompileService()
-	if service.LoweringOwner().runtimeOwner != service.RuntimeContractOwner() {
+	if service.loweringOwner.runtimeOwner != service.runtimeOwner {
 		t.Fatalf("lowering owner does not share the compile service runtime contract")
 	}
-	if service.TypeScriptEmitOwner().runtimeOwner != service.RuntimeContractOwner() {
+	if service.emitterOwner.runtimeOwner != service.runtimeOwner {
 		t.Fatalf("emitter owner does not share the compile service runtime contract")
 	}
-	if got := service.RuntimeContractOwner().QualifiedHelper(RuntimeHelperPrintln); got != "$.println" {
+	if got := service.runtimeOwner.QualifiedHelper(RuntimeHelperPrintln); got != "$.println" {
 		t.Fatalf("qualified println helper = %q, want $.println", got)
 	}
 }

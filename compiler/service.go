@@ -38,44 +38,40 @@ func NewCompileService(overrideDirs ...string) *CompileService {
 	}
 }
 
-// RequestOwner returns the compile request owner.
-func (s *CompileService) RequestOwner() *CompileRequestOwner {
-	return s.requestOwner
+// NewRequest builds a compile request from a Config and package patterns.
+func (s *CompileService) NewRequest(cfg Config, patterns []string) *CompileRequest {
+	return s.requestOwner.NewRequest(cfg, patterns)
 }
 
-// PackageGraphOwner returns the package graph owner.
-func (s *CompileService) PackageGraphOwner() *PackageGraphOwner {
-	return s.graphOwner
+// LoadTestGraph loads the package test graph for one compile request.
+func (s *CompileService) LoadTestGraph(ctx context.Context, req *CompileRequest) (*PackageTestGraph, []Diagnostic) {
+	return s.graphOwner.LoadTestGraph(ctx, req)
 }
 
-// SemanticModelOwner returns the semantic model owner.
-func (s *CompileService) SemanticModelOwner() *SemanticModelOwner {
-	return s.semanticOwner
-}
+// CompileGraphToMemory runs semantic analysis, lowering, and in-memory
+// TypeScript emission for an already-loaded package graph.
+func (s *CompileService) CompileGraphToMemory(
+	ctx context.Context,
+	graph *PackageGraph,
+	loweringOpts LoweringOptions,
+) (map[string]string, *LoweredProgram, []Diagnostic) {
+	// Build the semantic model for the loaded package graph.
+	model, diagnostics := s.semanticOwner.Build(ctx, graph, SemanticBuildOptions{})
+	if diagnosticsHaveErrors(diagnostics) {
+		return nil, nil, diagnostics
+	}
 
-// LoweringOwner returns the lowering owner.
-func (s *CompileService) LoweringOwner() *LoweringOwner {
-	return s.loweringOwner
-}
+	// Lower the semantic model into a TypeScript-ready program.
+	program, loweringDiagnostics := s.loweringOwner.Build(ctx, model, loweringOpts)
+	diagnostics = append(diagnostics, loweringDiagnostics...)
+	if diagnosticsHaveErrors(diagnostics) {
+		return nil, program, diagnostics
+	}
 
-// TypeScriptEmitOwner returns the TypeScript emit owner.
-func (s *CompileService) TypeScriptEmitOwner() *TypeScriptEmitOwner {
-	return s.emitterOwner
-}
-
-// CompilerCacheOwner returns the compiler cache owner.
-func (s *CompileService) CompilerCacheOwner() *CompilerCacheOwner {
-	return s.cacheOwner
-}
-
-// RuntimeContractOwner returns the runtime contract owner.
-func (s *CompileService) RuntimeContractOwner() *RuntimeContractOwner {
-	return s.runtimeOwner
-}
-
-// OverrideRegistryOwner returns the override registry owner.
-func (s *CompileService) OverrideRegistryOwner() *OverrideRegistryOwner {
-	return s.overrideOwner
+	// Emit the lowered program to in-memory TypeScript files.
+	files, emitDiagnostics := s.emitterOwner.EmitToMemory(ctx, program)
+	diagnostics = append(diagnostics, emitDiagnostics...)
+	return files, program, diagnostics
 }
 
 // Compile runs one request through the v2 pipeline.

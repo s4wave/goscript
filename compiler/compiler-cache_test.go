@@ -1236,7 +1236,7 @@ func cacheFactsArtifactKeys(t *testing.T, moduleDir string) map[string]string {
 	t.Helper()
 	ctx := context.Background()
 	service := NewCompileService()
-	req := service.RequestOwner().NewRequest(Config{
+	req := service.NewRequest(Config{
 		Dir:        moduleDir,
 		OutputPath: t.TempDir(),
 		CacheRoot:  t.TempDir(),

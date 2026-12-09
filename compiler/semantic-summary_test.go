@@ -35,7 +35,7 @@ func TestBodySummaryRoundTrip(t *testing.T) {
 func testBodySummaryRoundTrip(t *testing.T, dir, pattern string, wholeProgram bool) {
 	ctx := context.Background()
 	service := NewCompileService()
-	req := service.RequestOwner().NewRequest(Config{
+	req := service.NewRequest(Config{
 		Dir:        dir,
 		OutputPath: t.TempDir(),
 	}, []string{pattern})

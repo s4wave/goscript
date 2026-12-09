@@ -24,16 +24,10 @@ func CompileSourceToTypeScript(source string, packageName string) (string, error
 
 	ctx := context.Background()
 	service := NewCompileService()
-	model, modelDiagnostics := service.semanticOwner.Build(ctx, graph, SemanticBuildOptions{})
-	diagnostics = append(diagnostics, modelDiagnostics...)
-	if diagnosticsHaveErrors(diagnostics) {
-		return "", NewCompileError(diagnostics)
-	}
-
-	program, loweringDiagnostics := service.loweringOwner.Build(ctx, model, LoweringOptions{
+	files, program, compileDiagnostics := service.CompileGraphToMemory(ctx, graph, LoweringOptions{
 		DisplayRoot: ".",
 	})
-	diagnostics = append(diagnostics, loweringDiagnostics...)
+	diagnostics = append(diagnostics, compileDiagnostics...)
 	if diagnosticsHaveErrors(diagnostics) {
 		return "", NewCompileError(diagnostics)
 	}
@@ -43,12 +37,6 @@ func CompileSourceToTypeScript(source string, packageName string) (string, error
 			Code:     "goscript/wasm:invalid-output",
 			Message:  "browser source compilation produced an invalid output shape",
 		})
-		return "", NewCompileError(diagnostics)
-	}
-
-	files, emitDiagnostics := service.emitterOwner.EmitToMemory(ctx, program)
-	diagnostics = append(diagnostics, emitDiagnostics...)
-	if diagnosticsHaveErrors(diagnostics) {
 		return "", NewCompileError(diagnostics)
 	}
 	filePath := "@goscript/" + program.packages[0].pkgPath + "/" + program.packages[0].files[0].outputName
