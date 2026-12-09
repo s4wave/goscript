@@ -1,15 +1,11 @@
 package compiler
 
 import (
-	"go/token"
-
 	"github.com/pkg/errors"
 )
 
 // Config is the public compiler configuration.
 type Config struct {
-	fset *token.FileSet
-
 	// Dir is the working directory for the compiler.
 	Dir string
 	// OutputPath is the output path root.
@@ -51,13 +47,10 @@ type Config struct {
 	ExternalEmbedMinSize int64
 }
 
-// Validate checks the config and initializes owned defaults.
+// Validate checks that the config is non-nil.
 func (c *Config) Validate() error {
 	if c == nil {
 		return errors.New("config cannot be nil")
-	}
-	if c.fset == nil {
-		c.fset = token.NewFileSet()
 	}
 	return nil
 }

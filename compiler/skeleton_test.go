@@ -41,7 +41,7 @@ func TestConfigValidate(t *testing.T) {
 			errMsg:  "config cannot be nil",
 		},
 		{
-			name: "nil fset gets initialized",
+			name: "valid config",
 			config: &Config{
 				OutputPath: "/output/path",
 			},
@@ -56,9 +56,6 @@ func TestConfigValidate(t *testing.T) {
 			}
 			if err != nil && err.Error() != tt.errMsg {
 				t.Fatalf("Config.Validate() error = %q, want %q", err.Error(), tt.errMsg)
-			}
-			if err == nil && tt.config.fset == nil {
-				t.Fatalf("Config.Validate() did not initialize fset")
 			}
 		})
 	}
