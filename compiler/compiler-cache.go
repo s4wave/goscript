@@ -190,7 +190,7 @@ func (o *CompilerCacheOwner) ArtifactEntries(
 			writeKeyField(&b, "kind", "artifact")
 			writeKeyField(&b, "source-key", entry.key)
 			writeKeyField(&b, "closure-facts", facts.digest(entry.packagePath))
-			writeKeyField(&b, "universe-facts", facts.facts[universeFactsPackage])
+			writeKeyField(&b, "universe-facts", facts.universeDigest())
 			writeKeyField(&b, "trim-type-info", strconv.FormatBool(trimTypeInfo))
 			entry.key = sha256String(b.String())
 		}
@@ -773,6 +773,11 @@ func newClosureFactsDigester(graph *PackageGraph, facts map[string]string) *clos
 		facts:   facts,
 		digests: make(map[string]string),
 	}
+}
+
+// universeDigest returns the digest of universe-wide facts.
+func (d *closureFactsDigester) universeDigest() string {
+	return d.facts[universeFactsPackage]
 }
 
 // digest returns the facts digest of pkgPath and its transitive imports.

@@ -78,13 +78,7 @@ func (o *PackageGraphOwner) LoadTestGraph(ctx context.Context, req *CompileReque
 			continue
 		}
 		facts := graph.packageFacts(pkg.ForTest)
-		variant := newPackageTestGraphVariant(pkg, pkgDiagnostics)
-		if strings.HasSuffix(pkg.Name, "_test") {
-			facts.ExternalPackageTests = variant
-		} else {
-			facts.SamePackageTests = variant
-		}
-		facts.appendDiagnostics(pkgDiagnostics)
+		facts.addTestVariant(pkg, pkgDiagnostics)
 	}
 	if len(graph.Packages) == 0 {
 		diagnostics = append(diagnostics, Diagnostic{

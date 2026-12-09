@@ -2,6 +2,7 @@ package compiler
 
 import (
 	"slices"
+	"strings"
 
 	"golang.org/x/tools/go/packages"
 )
@@ -41,4 +42,14 @@ func (p *PackageTestGraphPackage) setPackage(pkg *packages.Package) {
 	p.PackageID = pkg.ID
 	p.GoFiles = slices.Clone(pkg.GoFiles)
 	p.CompiledGoFiles = slices.Clone(pkg.CompiledGoFiles)
+}
+
+func (p *PackageTestGraphPackage) addTestVariant(pkg *packages.Package, diagnostics []Diagnostic) {
+	variant := newPackageTestGraphVariant(pkg, diagnostics)
+	if strings.HasSuffix(pkg.Name, "_test") {
+		p.ExternalPackageTests = variant
+	} else {
+		p.SamePackageTests = variant
+	}
+	p.appendDiagnostics(diagnostics)
 }

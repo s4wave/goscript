@@ -53,7 +53,29 @@ func (o *PackageGraphOwner) Check(ctx context.Context, graph *PackageGraph, bodi
 		}
 	}
 	checker := graph.checker
+	if err := checker.checkPackages(ctx, graph, pkgs, bodiless); err != nil {
+		return []Diagnostic{contextCanceledDiagnostic(err)}
+	}
 
+	// Lowering assumes complete type information, so every lowered node must
+	// check cleanly.
+	var diagnostics []Diagnostic
+	for _, node := range graph.Nodes {
+		if !node.OverrideCandidate {
+			diagnostics = append(diagnostics, packageDiagnostics(graph.packagesByPath[node.PkgPath])...)
+		}
+	}
+	return diagnostics
+}
+
+// checkPackages parses and type-checks pkgs concurrently, reusing cached
+// results for any package whose mode and imports are unchanged.
+func (c *packageChecker) checkPackages(
+	ctx context.Context,
+	graph *PackageGraph,
+	pkgs []*packages.Package,
+	bodiless map[string]bool,
+) error {
 	// Check each package in its own goroutine once its imports are done. Each
 	// goroutine writes only its own pass entry, and readers wait for done.
 	passes := make(map[*packages.Package]*packagePass, len(pkgs))
@@ -83,32 +105,23 @@ func (o *PackageGraphOwner) Check(ctx context.Context, graph *PackageGraph, bodi
 
 			// Keep a package checked in this mode whose imports were kept. A
 			// package never checked in this mode parses while its imports check.
-			if bodies, ok := checker.modes[pkg]; ok && bodies == pass.bodies && waitImports() {
+			if bodies, ok := c.modes[pkg]; ok && bodies == pass.bodies && waitImports() {
 				return
 			}
 			pass.checked = true
-			checker.check(ctx, pkg, pass.lowered, pass.bodies, func() { waitImports() })
+			c.check(ctx, pkg, pass.lowered, pass.bodies, func() { waitImports() })
 		})
 	}
 	wg.Wait()
 	if err := ctx.Err(); err != nil {
 		// A canceled check leaves packages incomplete, so none is kept.
-		clear(checker.modes)
-		return []Diagnostic{contextCanceledDiagnostic(err)}
+		clear(c.modes)
+		return err
 	}
 	for pkg, pass := range passes {
-		checker.modes[pkg] = pass.bodies
+		c.modes[pkg] = pass.bodies
 	}
-
-	// Lowering assumes complete type information, so every lowered node must
-	// check cleanly.
-	var diagnostics []Diagnostic
-	for _, node := range graph.Nodes {
-		if !node.OverrideCandidate {
-			diagnostics = append(diagnostics, packageDiagnostics(graph.packagesByPath[node.PkgPath])...)
-		}
-	}
-	return diagnostics
+	return nil
 }
 
 // reachablePackages returns every package the graph nodes import, directly or
