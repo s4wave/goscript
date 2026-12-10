@@ -1,5 +1,9 @@
 import { runtimePanic } from './panic.js'
-import { isVarRef, type VarRef } from './varRef.js'
+import {
+  byteLayoutHooks,
+  isVarRef,
+  type VarRef,
+} from './varRef.js'
 import {
   indexByteAddress,
   sliceLen,
@@ -87,6 +91,9 @@ export function byteLayoutFieldRef(
     layout: field.layout,
   })
 }
+
+byteLayoutHooks.fieldRef = byteLayoutFieldRef
+byteLayoutHooks.pointer = byteLayoutPointer
 
 /** unsafeByteView reinterprets bytes while preserving their storage and aliases.
  * Array strides and field offsets come from the compiler's Go layout. Reads are

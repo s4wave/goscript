@@ -2,24 +2,38 @@ import {
   arrayValue,
   copyElement,
   generatedStructClass,
+  goSliceMarker,
   isArrayValue,
   isMarkedAsStructValue,
   isTypedNilValue,
+  isTypedSlice,
   markAsStructValue,
   resolveTypeInfo,
   structValueTypeInfo,
+  typedSliceConstructors,
+  typedSliceHintNames,
+  typedSliceHintOfBasic,
   TypeKind,
   type StructTypeInfo,
+  type TypedSlice,
+  type TypedSliceConstructor,
 } from './type.js'
 import { runtimePanic } from './panic.js'
-import { byteLayoutPointer } from './byte-layout.js'
 import {
+  byteLayoutHooks,
   isOwnedPointerHandle,
   isVarRef,
   varRef,
   type OwnedPointerHandle,
   type VarRef,
 } from './varRef.js'
+
+export {
+  isTypedSlice,
+  typedSliceHintOfBasic,
+  type TypedSlice,
+  type TypedSliceConstructor,
+}
 
 type GoStringBytes = string | Slice<number> | Uint8Array
 
@@ -198,6 +212,7 @@ interface ByteAddressSource {
  * read its window.
  */
 export class GoSlice<T> {
+  readonly [goSliceMarker] = true
   target?: T[]
   constructor(
     public backing: T[],
@@ -205,6 +220,19 @@ export class GoSlice<T> {
     public length: number,
     public capacity: number,
   ) {}
+
+  public appendOneInPlace(value: T): Slice<T> | undefined {
+    if (this.length >= this.capacity) {
+      return undefined
+    }
+    this.backing[this.offset + this.length] = value
+    return sliceProxyFromBacking(
+      this.backing,
+      this.offset,
+      this.length + 1,
+      this.capacity,
+    )
+  }
 
   get __meta__(): GoSliceObject<T> {
     return this
@@ -382,37 +410,6 @@ export type SliceProxy<T> = GoSlice<T>
  * it has spare capacity, since byte strings and I/O pass byte slices to
  * JavaScript APIs as they are.
  */
-export type TypedSlice =
-  | Uint8Array
-  | Int8Array
-  | Int16Array
-  | Uint16Array
-  | Int32Array
-  | Uint32Array
-  | Float32Array
-  | Float64Array
-
-// TypedSliceConstructor makes the typed arrays of one element kind.
-export interface TypedSliceConstructor {
-  new (length: number): TypedSlice
-  new (buffer: ArrayBufferLike, byteOffset: number, length: number): TypedSlice
-  from(values: ArrayLike<number>): TypedSlice
-  readonly BYTES_PER_ELEMENT: number
-}
-
-// typedSliceConstructors maps the element type hints of the compiler to the
-// typed arrays that hold slices of those elements.
-const typedSliceConstructors: Record<string, TypedSliceConstructor> = {
-  byte: Uint8Array,
-  int8: Int8Array,
-  int16: Int16Array,
-  uint16: Uint16Array,
-  int32: Int32Array,
-  uint32: Uint32Array,
-  float32: Float32Array,
-  float64: Float64Array,
-}
-
 /**
  * typedSliceConstructor returns the typed array that holds slices of the
  * elements a compiler type hint names, or undefined for other elements.
@@ -422,11 +419,6 @@ export function typedSliceConstructor(
 ): TypedSliceConstructor | undefined {
   return typeHint === undefined ? undefined : typedSliceConstructors[typeHint]
 }
-
-// typedSliceHintNames maps each typed array to the type hint that names it.
-const typedSliceHintNames = new globalThis.Map<unknown, string>(
-  Object.entries(typedSliceConstructors).map(([hint, ctor]) => [ctor, hint]),
-)
 
 /**
  * typedSliceOf returns a typed array of ctor holding values, for a slice
@@ -469,34 +461,6 @@ export function typedElements(slice: unknown): TypedSlice | undefined {
       : undefined
   }
   return isTypedSlice(slice) ? slice : undefined
-}
-
-/**
- * typedSliceHintOfBasic returns the type hint of the typed array that holds
- * slices of elements of the Go basic type of the given name, or undefined for
- * elements held in plain arrays.
- */
-export function typedSliceHintOfBasic(
-  name: string | undefined,
-): string | undefined {
-  switch (name) {
-    case 'uint8':
-    case 'byte':
-      return 'byte'
-    case 'rune':
-      return 'int32'
-    case undefined:
-      return undefined
-  }
-  return name in typedSliceConstructors ? name : undefined
-}
-
-/**
- * isTypedSlice reports whether value is a slice held in a typed array. No
- * slice is a DataView, the only other view of an ArrayBuffer.
- */
-export function isTypedSlice(value: unknown): value is TypedSlice {
-  return ArrayBuffer.isView(value)
 }
 
 /**
@@ -1702,14 +1666,9 @@ export function appendOne<T>(
   // A window object with spare capacity takes the value in place, tested
   // first without reading __meta__ (see sliceLen); a plain array has none.
   if (slice instanceof GoSlice) {
-    if (slice.length < slice.capacity) {
-      slice.backing[slice.offset + slice.length] = value as T
-      return sliceProxyFromBacking(
-        slice.backing,
-        slice.offset,
-        slice.length + 1,
-        slice.capacity,
-      )
+    const appended = slice.appendOneInPlace(value as T)
+    if (appended !== undefined) {
+      return appended
     }
   } else if (
     slice !== null &&
@@ -2697,7 +2656,7 @@ class SliceIndexReference<T> implements VarRef<T> {
 // elements share: the array itself, or the ArrayBuffer of a typed array,
 // which typed slices of the same memory view.
 function elementBacking(array: object): object {
-  const view = byteLayoutPointer(array, 0)
+  const view = byteLayoutHooks.pointer?.(array, 0)
   if (view !== undefined) return view.backing
   return ArrayBuffer.isView(array) ? array.buffer : array
 }
@@ -2706,7 +2665,7 @@ function elementBacking(array: object): object {
 // element of array at index: the index itself, or the byte offset of a typed
 // array element.
 function elementBackingIndex(array: object, index: number): number {
-  const view = byteLayoutPointer(array, index)
+  const view = byteLayoutHooks.pointer?.(array, index)
   if (view !== undefined) return view.index
   // An array element is at its own index.
   if (!ArrayBuffer.isView(array)) {
@@ -2827,7 +2786,7 @@ export function indexAddress<T>(
   index: number,
 ): number {
   if (typeof collection === 'object' && collection !== null) {
-    const view = byteLayoutPointer(collection, index)
+    const view = byteLayoutHooks.pointer?.(collection, index)
     if (view !== undefined) return view.address
   }
   if (collection === null || collection === undefined) {
@@ -2932,7 +2891,7 @@ export function indexByteAddress<T>(
   elementByteSize: number,
 ): number {
   if (typeof collection === 'object' && collection !== null) {
-    const view = byteLayoutPointer(collection, index)
+    const view = byteLayoutHooks.pointer?.(collection, index)
     if (view !== undefined) return view.address
   }
   if (collection === null || collection === undefined) {

@@ -1,12 +1,68 @@
-import {
-  isArrayOrGoSlice,
-  isTypedSlice,
-  typedSliceHintOf,
-  typedSliceHintOfBasic,
-  type TypedSlice,
-} from './slice.js'
 import { isVarRef, pointerAddress, varRef, type VarRef } from './varRef.js'
 import { runtimePanic } from './panic.js'
+
+// goSliceMarker identifies GoSlice instances without importing slice.ts.
+export const goSliceMarker = Symbol.for('goscript.goSlice')
+
+export type TypedSlice =
+  | Uint8Array
+  | Int8Array
+  | Int16Array
+  | Uint16Array
+  | Int32Array
+  | Uint32Array
+  | Float32Array
+  | Float64Array
+
+export interface TypedSliceConstructor {
+  new (length: number): TypedSlice
+  new (buffer: ArrayBufferLike, byteOffset: number, length: number): TypedSlice
+  from(values: ArrayLike<number>): TypedSlice
+  readonly BYTES_PER_ELEMENT: number
+}
+
+export const typedSliceConstructors: Record<string, TypedSliceConstructor> = {
+  byte: Uint8Array,
+  int8: Int8Array,
+  int16: Int16Array,
+  uint16: Uint16Array,
+  int32: Int32Array,
+  uint32: Uint32Array,
+  float32: Float32Array,
+  float64: Float64Array,
+}
+
+export const typedSliceHintNames = new globalThis.Map<unknown, string>(
+  Object.entries(typedSliceConstructors).map(([hint, ctor]) => [ctor, hint]),
+)
+
+export function isTypedSlice(value: unknown): value is TypedSlice {
+  return ArrayBuffer.isView(value)
+}
+
+export function typedSliceHintOfBasic(
+  name: string | undefined,
+): string | undefined {
+  switch (name) {
+    case 'uint8':
+    case 'byte':
+      return 'byte'
+    case 'rune':
+      return 'int32'
+    case undefined:
+      return undefined
+  }
+  return name in typedSliceConstructors ? name : undefined
+}
+
+function isArrayOrGoSlice(value: unknown): value is any[] {
+  return (
+    Array.isArray(value) ||
+    (typeof value === 'object' &&
+      value !== null &&
+      (value as Record<symbol, unknown>)[goSliceMarker] === true)
+  )
+}
 
 /**
  * TypeKind Represents the kinds of Go types that can be registered at runtime.
@@ -1515,7 +1571,7 @@ function typedElementMatches(
     info.name === 'byte' ? 'uint8'
     : info.name === 'rune' ? 'int32'
     : info.name
-  const hint = typedSliceHintOf(value)
+  const hint = typedSliceHintNames.get(value.constructor)
   return (
     !predeclaredBasicNames.has(name) ||
     name === (hint === 'byte' ? 'uint8' : hint)

@@ -1,5 +1,20 @@
 import { runtimePanic } from './panic.js'
-import { byteLayoutFieldRef } from './byte-layout.js'
+
+export type ByteLayoutPointerResult = {
+  backing: object
+  index: number
+  address: number
+}
+
+// byteLayoutHooks lets byte-layout.ts register its view lookup hooks without
+// creating a circular import from varRef.ts or slice.ts.
+export const byteLayoutHooks: {
+  fieldRef?: (target: object, key: PropertyKey) => VarRef<unknown> | undefined
+  pointer?: (
+    value: object,
+    key: PropertyKey,
+  ) => ByteLayoutPointerResult | undefined
+} = {}
 
 export interface OwnedPointerHandle<T = unknown> {
   readonly __goOwnedPointer: true
@@ -158,7 +173,7 @@ function fieldRefLookup<T extends object, K extends keyof T>(
   const existing = references.get(key)
   if (existing !== undefined) return existing as VarRef<T[K]>
   const ref =
-    (byteLayoutFieldRef(target, key) as VarRef<T[K]> | undefined) ??
+    (byteLayoutHooks.fieldRef?.(target, key) as VarRef<T[K]> | undefined) ??
     new FieldReference(target, key)
   references.set(key, ref)
   return ref
@@ -175,7 +190,7 @@ export function transientFieldRef<T extends object, K extends keyof T>(
   key: K,
 ): VarRef<T[K]> {
   return (
-    (byteLayoutFieldRef(target, key) as VarRef<T[K]> | undefined) ??
+    (byteLayoutHooks.fieldRef?.(target, key) as VarRef<T[K]> | undefined) ??
     new FieldReference(target, key)
   )
 }
