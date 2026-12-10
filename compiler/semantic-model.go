@@ -246,10 +246,10 @@ func (o *SemanticModelOwner) colorAsync(
 	var closed map[*types.Named]bool
 	if wholeProgram {
 		boundary := newOverrideBoundary(overridePkgs, overrideFacts)
-		closed = closedInterfaces(model, interfaceGraph, boundary)
+		closed = boundary.closedInterfaces(model, interfaceGraph)
 		model.syncOverrideInterfaces = make(map[*types.Named]bool)
 		for named := range closed {
-			if boundary.pkgPaths[named.Obj().Pkg().Path()] {
+			if boundary.hasPackage(named.Obj().Pkg().Path()) {
 				model.syncOverrideInterfaces[named] = true
 			}
 		}
@@ -1374,9 +1374,7 @@ func (o *SemanticModelOwner) resolveInterfaceImplementationGraph(
 	model *SemanticModel,
 	methodSets []semanticImplementationMethodSet,
 ) ([]semanticInterfaceImplementationGraphEntry, []Diagnostic) {
-	candidates := newInterfaceCandidates()
-	candidates.collectModel(model)
-	interfaces := candidates.interfaces
+	interfaces := collectInterfaceCandidates(model)
 	sortNamedTypes(interfaces)
 
 	methodSetIndexByName := indexImplementationMethodSets(methodSets)
@@ -1538,11 +1536,13 @@ type interfaceCandidates struct {
 	interfaces []*types.Named
 }
 
-func newInterfaceCandidates() *interfaceCandidates {
-	return &interfaceCandidates{
+func collectInterfaceCandidates(model *SemanticModel) []*types.Named {
+	candidates := &interfaceCandidates{
 		seen:      make(map[string]bool),
 		seenTypes: make(map[types.Type]bool),
 	}
+	candidates.collectModel(model)
+	return candidates.interfaces
 }
 
 // add records named's origin when it is a package-level interface.

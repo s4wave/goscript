@@ -292,6 +292,15 @@ func (r *asyncReporter) addOwnRoots() {
 	r.cur = noReportNode
 }
 
+// seedImplementationRoot selects or records the async report root for implFn.
+func (r *asyncReporter) seedImplementationRoot(implFn *semanticFunction) {
+	if r.model.functions[implFn.function] == implFn {
+		r.cur = r.semFnNode(implFn)
+		return
+	}
+	r.addOverrideMethodRoot(implFn)
+}
+
 // addOverrideMethodRoot records an async override method that implements
 // interface methods as a root.
 func (r *asyncReporter) addOverrideMethodRoot(implFn *semanticFunction) {
@@ -354,7 +363,7 @@ func (r *asyncReporter) openMethodCause(method *types.Func) (string, string) {
 	iface, _ := named.Underlying().(*types.Interface)
 
 	// An override package's interface, or a library build, stays open.
-	if pkg := named.Obj().Pkg(); pkg != nil && r.boundary.pkgPaths[pkg.Path()] {
+	if pkg := named.Obj().Pkg(); pkg != nil && r.boundary.hasPackage(pkg.Path()) {
 		return asyncCauseOverrideInterface, "interface declared by override package " + pkg.Path()
 	}
 	if !r.wholeProgram {

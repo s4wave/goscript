@@ -89,6 +89,11 @@ type overrideBoundary struct {
 	facts          *OverrideFacts
 }
 
+// hasPackage reports whether pkgPath is one of the override packages in the boundary.
+func (b *overrideBoundary) hasPackage(pkgPath string) bool {
+	return b.pkgPaths[pkgPath]
+}
+
 // newOverrideBoundary collects the boundary of the override packages in the
 // graph.
 func newOverrideBoundary(overridePkgs []*types.Package, overrideFacts *OverrideFacts) *overrideBoundary {
@@ -332,10 +337,9 @@ func (b *overrideBoundary) witness(iface *types.Interface) string {
 // An implementation that is itself an interface method, promoted from an
 // embedded interface field, is as closed as that interface, so the set is
 // narrowed to a fixed point.
-func closedInterfaces(
+func (b *overrideBoundary) closedInterfaces(
 	model *SemanticModel,
 	interfaceGraph []semanticInterfaceImplementationGraphEntry,
-	boundary *overrideBoundary,
 ) map[*types.Named]bool {
 	// Group the implementations by interface. An interface that metadata
 	// declares sync may have only override implementations, none of them in
@@ -345,7 +349,7 @@ func closedInterfaces(
 		origin := namedOriginOrSelf(graphEntry.iface)
 		entries[origin] = append(entries[origin], graphEntry)
 	}
-	for _, named := range boundary.syncInterfaces {
+	for _, named := range b.syncInterfaces {
 		if _, ok := entries[named]; !ok {
 			entries[named] = nil
 		}
@@ -355,10 +359,10 @@ func closedInterfaces(
 	closed := make(map[*types.Named]bool)
 	forwards := make(map[*types.Named][]*types.Named)
 	for named, list := range entries {
-		if !closedInterfaceCandidate(named, boundary) {
+		if !closedInterfaceCandidate(named, b) {
 			continue
 		}
-		deps, ok := implementationForwards(model, boundary, list)
+		deps, ok := implementationForwards(model, b, list)
 		if ok {
 			closed[named] = true
 			forwards[named] = deps
@@ -390,7 +394,7 @@ func closedInterfaceCandidate(named *types.Named, boundary *overrideBoundary) bo
 	if iface == nil || named.Obj().Pkg() == nil {
 		return false
 	}
-	override := boundary.pkgPaths[named.Obj().Pkg().Path()]
+	override := boundary.hasPackage(named.Obj().Pkg().Path())
 	if override && !boundary.syncDeclared(named) {
 		return false
 	}

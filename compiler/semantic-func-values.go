@@ -497,13 +497,13 @@ func (w *funcFactsWalker) visitFormatCall(node *semanticFunction, call *ast.Call
 	if !w.overrideFacts.IsAsyncWhenOperands(called) {
 		return false
 	}
-	deps := formatCallDeps(w.pkg, called, call.Args)
-	if deps.global {
+	methods, global := formatCallDeps(w.pkg, called, call.Args)
+	if global {
 		return false
 	}
 
 	// Each method is a call, or an override method by its metadata.
-	for _, method := range deps.methods {
+	for _, method := range methods {
 		switch {
 		case formatDepIsCall(w.overrideFacts, method):
 			node.calls[method] = true

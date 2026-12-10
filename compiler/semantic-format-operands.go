@@ -62,7 +62,7 @@ type formatOperandDeps struct {
 // sort.Interface, is decided by its static type's methods of that
 // interface, and any other by the methods fmt calls on the values it
 // formats.
-func formatCallDeps(pkg *packages.Package, called *types.Func, args []ast.Expr) *formatOperandDeps {
+func formatCallDeps(pkg *packages.Package, called *types.Func, args []ast.Expr) ([]*types.Func, bool) {
 	deps := &formatOperandDeps{seen: make(map[types.Type]bool), added: make(map[*types.Func]bool)}
 	signature, _ := called.Type().(*types.Signature)
 	for idx, arg := range args {
@@ -72,7 +72,7 @@ func formatCallDeps(pkg *packages.Package, called *types.Func, args []ast.Expr) 
 		}
 		deps.walk(pkg.TypesInfo.TypeOf(arg))
 	}
-	return deps
+	return deps.methods, deps.global
 }
 
 // operandInterfaceParam returns the non-empty interface type of the
@@ -247,13 +247,13 @@ func (m *SemanticModel) formatCallAsync(
 	call *ast.CallExpr,
 ) bool {
 	// An operand that may hold anything leaves the function's own coloring.
-	deps := formatCallDeps(pkg, called, call.Args)
-	if deps.global {
+	methods, global := formatCallDeps(pkg, called, call.Args)
+	if global {
 		return m.functionAsync(called)
 	}
 
 	// Otherwise any of its methods decides.
-	for _, method := range deps.methods {
+	for _, method := range methods {
 		if !formatDepIsCall(overrideFacts, method) {
 			if overrideMethodAsync(overrideFacts, method) {
 				return true

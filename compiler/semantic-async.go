@@ -572,11 +572,7 @@ func (c *asyncColoring) seedImplementations(ifaceEdges interfaceAsyncEdges) {
 			continue
 		}
 		c.reportRoot(func(r *asyncReporter) {
-			if r.model.functions[implFn.function] == implFn {
-				r.cur = r.semFnNode(implFn)
-			} else {
-				r.addOverrideMethodRoot(implFn)
-			}
+			r.seedImplementationRoot(implFn)
 		})
 		for _, ifaceMethod := range ifaceMethods {
 			c.markInterfaceMethod(ifaceMethod)

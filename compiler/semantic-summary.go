@@ -455,9 +455,7 @@ func summarizeBody(shard *SemanticModel, semPkg *semanticPackage, objects *summa
 	slices.Sort(summary.varRefNames)
 	summary.varRefNames = slices.Compact(summary.varRefNames)
 
-	candidates := newInterfaceCandidates()
-	candidates.collectModel(shard)
-	for _, named := range candidates.interfaces {
+	for _, named := range collectInterfaceCandidates(shard) {
 		key, ok := k.key(named.Obj())
 		if !ok {
 			return nil, false
