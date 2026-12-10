@@ -2,7 +2,6 @@ import * as $ from '@goscript/builtin/index.js'
 import * as bytes from '@goscript/bytes/index.js'
 import * as context from '@goscript/context/index.js'
 import * as errors from '@goscript/errors/index.js'
-import * as fs from '@goscript/io/fs/fs.js'
 import * as io from '@goscript/io/index.js'
 import * as url from '@goscript/net/url/index.js'
 
@@ -36,17 +35,13 @@ import {
   StatusText,
   badHTTPMessageError,
   headerEntries,
-  headerMap,
   isToken,
-  noBody,
   parseHTTPBody,
   parseHTTPWire,
   requestBodyInfo,
   responseBody,
   shouldClose,
   splitRequestLine,
-  type CloseNotifier,
-  type CookieJar,
   type ResponseWriter,
 } from './wire.js'
 

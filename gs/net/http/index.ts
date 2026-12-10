@@ -13,7 +13,6 @@ import {
   cleanPath,
   exactMatch,
   parsePattern,
-  pathUnescape,
   RoutingTree,
   type Leaf,
   type Pattern,
@@ -1174,30 +1173,7 @@ export function TimeoutHandler(
 }
 
 
-function redirectLocation(req: Request | null, url: string): string {
-  if (
-    req?.URL == null ||
-    url === '' ||
-    url.startsWith('/') ||
-    /^[A-Za-z][A-Za-z0-9+.-]*:/.test(url)
-  ) {
-    return url
-  }
-  const [dir] = path.Split(req.URL.Path || '/')
-  let pathPart = dir + url
-  let query = ''
-  const queryIndex = pathPart.indexOf('?')
-  if (queryIndex >= 0) {
-    query = pathPart.slice(queryIndex)
-    pathPart = pathPart.slice(0, queryIndex)
-  }
-  const trailingSlash = pathPart.endsWith('/')
-  pathPart = path.Clean(pathPart)
-  if (trailingSlash && !pathPart.endsWith('/')) {
-    pathPart += '/'
-  }
-  return pathPart + query
-}
+
 
 
 export async function ServeContent(
