@@ -627,19 +627,31 @@ func runtimeHelper(
 }
 
 func scanBuiltinRuntimeExports() (map[string]bool, error) {
-	index, err := gs.GsOverrides.ReadFile("gs/builtin/index.ts")
-	if err != nil {
-		return nil, err
-	}
 	exports := make(map[string]bool)
-	for _, module := range builtinReexportModules(string(index)) {
+	visited := make(map[string]bool)
+	var scan func(module string) error
+	scan = func(module string) error {
+		if visited[module] {
+			return nil
+		}
+		visited[module] = true
 		data, err := gs.GsOverrides.ReadFile("gs/builtin/" + module + ".ts")
 		if err != nil {
-			return nil, errors.Wrapf(err, "read builtin export module %s", module)
+			return errors.Wrapf(err, "read builtin export module %s", module)
 		}
-		for _, name := range sourceExportNames(string(data)) {
+		src := string(data)
+		for _, name := range sourceExportNames(src) {
 			exports[name] = true
 		}
+		for _, child := range builtinReexportModules(src) {
+			if err := scan(child); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := scan("index"); err != nil {
+		return nil, err
 	}
 	return exports, nil
 }
@@ -678,8 +690,28 @@ func quotedModulePath(line string) string {
 
 func sourceExportNames(data string) []string {
 	names := make(map[string]bool)
+	inExportBlock := false
 	for line := range strings.SplitSeq(data, "\n") {
 		line = strings.TrimSpace(line)
+		if inExportBlock {
+			if idx := strings.IndexByte(line, '}'); idx >= 0 {
+				addNamedExports(names, line[:idx])
+				inExportBlock = false
+			} else {
+				addNamedExports(names, line)
+			}
+			continue
+		}
+		if strings.HasPrefix(line, "export {") || strings.HasPrefix(line, "export type {") {
+			_, after, _ := strings.Cut(line, "{")
+			if idx := strings.IndexByte(after, '}'); idx >= 0 {
+				addNamedExports(names, after[:idx])
+			} else {
+				addNamedExports(names, after)
+				inExportBlock = true
+			}
+			continue
+		}
 		for _, prefix := range []string{
 			"export async function ",
 			"export function ",
@@ -705,6 +737,23 @@ func sourceExportNames(data string) []string {
 	}
 	slices.Sort(result)
 	return result
+}
+
+func addNamedExports(names map[string]bool, clause string) {
+	for item := range strings.SplitSeq(clause, ",") {
+		item = strings.TrimSpace(item)
+		item = strings.TrimPrefix(item, "type ")
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		if _, alias, ok := strings.Cut(item, " as "); ok {
+			item = strings.TrimSpace(alias)
+		}
+		if name := exportNameAfterPrefix(item, ""); name != "" {
+			names[name] = true
+		}
+	}
 }
 
 func exportNameAfterPrefix(line, prefix string) string {
