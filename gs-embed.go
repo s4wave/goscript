@@ -31,6 +31,8 @@ import "embed"
 //go:embed gs/builtin/slice-core.ts
 //go:embed gs/builtin/slice-ops.ts
 //go:embed gs/builtin/slice.ts
+//go:embed gs/builtin/type-match.ts
+//go:embed gs/builtin/type-registry.ts
 //go:embed gs/builtin/type.ts
 //go:embed gs/builtin/varRef.ts
 //go:embed gs/bytes/buffer.gs.ts
