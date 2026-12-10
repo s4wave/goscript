@@ -119,7 +119,12 @@ export class Rat {
   public _b: Int = new Int()
 
   // __typeInfo registers Rat with the runtime type system (see below).
-  static __typeInfo: $.StructTypeInfo
+  static __typeInfo = $.registerStructType(
+    'big.Rat',
+    () => new Rat(),
+    [],
+    Rat,
+  )
 
   constructor(_init?: Partial<{}>, _isArrayElement?: boolean) {}
 
@@ -655,8 +660,6 @@ export class Rat {
     return null
   }
 }
-
-Rat.__typeInfo = $.registerStructType('big.Rat', new Rat(), [], Rat)
 
 // NewRat creates a new Rat with numerator a and denominator b.
 export function NewRat(a: bigint, b: bigint): Rat {

@@ -139,7 +139,12 @@ export class Int {
   private _dirty: boolean = false
 
   // __typeInfo registers Int with the runtime type system (see below).
-  static __typeInfo: $.StructTypeInfo
+  static __typeInfo = $.registerStructType(
+    'big.Int',
+    () => new Int(),
+    [],
+    Int,
+  )
 
   constructor(_init?: Partial<{}>, _isArrayElement?: boolean) {}
 
@@ -990,8 +995,6 @@ export class Int {
     return null
   }
 }
-
-Int.__typeInfo = $.registerStructType('big.Int', new Int(), [], Int)
 
 const intGobVersion = 1
 

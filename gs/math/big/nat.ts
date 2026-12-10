@@ -175,6 +175,11 @@ export class StringReader implements ByteReader {
   public consumed(): boolean {
     return this.pos >= this.s.length
   }
+
+  // nonEOFError returns the reader error when it is neither null nor EOF.
+  public nonEOFError(): $.GoError | null {
+    return this.err !== null && this.err.Error() !== 'EOF' ? this.err : null
+  }
 }
 
 interface ScanResult {

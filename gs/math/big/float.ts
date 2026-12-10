@@ -132,7 +132,12 @@ export class Float {
   public _exp = 0
 
   // __typeInfo registers Float with the runtime type system (see below).
-  static __typeInfo: $.StructTypeInfo
+  static __typeInfo = $.registerStructType(
+    'big.Float',
+    () => new Float(),
+    [],
+    Float,
+  )
 
   constructor(_init?: Partial<{}>, _isArrayElement?: boolean) {}
 
@@ -1711,8 +1716,9 @@ export class Float {
         $.newError('expected end of string, found ' + quoteByte(ch)),
       ]
     }
-    if (r.err !== null && r.err.Error() !== 'EOF') {
-      return [res[0], res[1], r.err]
+    const readErr = r.nonEOFError()
+    if (readErr !== null) {
+      return [res[0], res[1], readErr]
     }
     return res
   }
@@ -1885,8 +1891,6 @@ export class Float {
     return null
   }
 }
-
-Float.__typeInfo = $.registerStructType('big.Float', new Float(), [], Float)
 
 // NewFloat allocates and returns a new Float set to x, with precision 53 and
 // rounding mode ToNearestEven. NewFloat panics with ErrNaN if x is a NaN.
