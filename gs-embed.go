@@ -330,6 +330,10 @@ import "embed"
 //go:embed gs/reflect/meta.json
 //go:embed gs/reflect/parity.json
 //go:embed gs/reflect/swapper.ts
+//go:embed gs/reflect/type-composite.ts
+//go:embed gs/reflect/type-core.ts
+//go:embed gs/reflect/type-kinds.ts
+//go:embed gs/reflect/type-value.ts
 //go:embed gs/reflect/type.ts
 //go:embed gs/reflect/types.ts
 //go:embed gs/reflect/value.ts
