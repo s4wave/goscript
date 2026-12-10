@@ -914,7 +914,7 @@ func (a *bodyApplier) apply(shard *SemanticModel, semPkg *semanticPackage) bool 
 		if mutex == nil {
 			return false
 		}
-		semPkg.recordMutexEscape(mutex, mutex.Pos())
+		recordPackageMutexEscape(semPkg, mutex, mutex.Pos())
 	}
 	if !a.applyDeadCode(semPkg) {
 		return false

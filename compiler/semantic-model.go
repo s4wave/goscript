@@ -351,7 +351,9 @@ func (o *SemanticModelOwner) buildPackage(
 	collectCallFacts(shard, semPkg, pkg, overrideFacts)
 	semPkg.lazyVars = lazyPackageVars(semPkg)
 	collectFunctionFacts(shard, semPkg, pkg, overrideFacts, directives)
-	semPkg.asyncArgumentCalls = collectAsyncArgumentCalls(pkg, semPkg.literalKey, directives)
+	semPkg.asyncArgumentCalls = collectAsyncArgumentCalls(pkg, func(lit *ast.FuncLit) *types.Func {
+		return packageLiteralKey(semPkg, lit)
+	}, directives)
 	if deadCode {
 		semPkg.deadCode = collectPackageDeadCodeRefs(pkg)
 	}

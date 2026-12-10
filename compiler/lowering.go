@@ -164,7 +164,7 @@ func (o *LoweringOwner) Lower(
 			runtimeMethodSets,
 			options,
 		)
-		semPkg.releaseSources()
+		releasePackageSources(semPkg)
 		results[idx] = pkgDiagnostics
 		if loweredPkg != nil && !diagnosticsHaveErrors(pkgDiagnostics) {
 			sink(loweredPkg)

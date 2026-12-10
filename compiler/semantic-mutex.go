@@ -206,7 +206,7 @@ func collectLockSites(pkg *packages.Package, semPkg *semanticPackage, body *ast.
 		for _, lock := range []string{mutexLock, mutexRLock} {
 			_, locked := names[lock]
 			if pos, unlocked := names[mutexUnlockOf[lock]]; unlocked && !locked {
-				semPkg.recordMutexEscape(mutex, pos)
+				recordPackageMutexEscape(semPkg, mutex, pos)
 			}
 		}
 	}
@@ -316,8 +316,8 @@ func recordLock(node *semanticFunction, mutex types.Object) {
 	node.locks[mutex] = true
 }
 
-// recordMutexEscape records that a mutex escapes the analysis at pos.
-func (p *semanticPackage) recordMutexEscape(mutex types.Object, pos token.Pos) {
+// recordPackageMutexEscape records that a mutex escapes the analysis at pos.
+func recordPackageMutexEscape(p *semanticPackage, mutex types.Object, pos token.Pos) {
 	if p.mutexEscapes == nil {
 		p.mutexEscapes = make(map[types.Object]token.Pos)
 	}

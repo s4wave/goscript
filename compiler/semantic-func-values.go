@@ -255,7 +255,7 @@ func (w *funcFactsWalker) visit(node *semanticFunction, n ast.Node) bool {
 			markOwnAsync(node, typed.Pos(), asyncCauseChannel, "channel receive")
 		}
 		if mutex := mutexOperand(w.pkg, typed.X); typed.Op == token.AND && mutex != nil {
-			w.semPkg.recordMutexEscape(mutex, typed.Pos())
+			recordPackageMutexEscape(w.semPkg, mutex, typed.Pos())
 		}
 	case *ast.RangeStmt:
 		w.visitRange(node, typed)
@@ -321,7 +321,7 @@ func (w *funcFactsWalker) visitSelector(node *semanticFunction, sel *ast.Selecto
 
 	// A mutex method taken as a value may lock it anywhere.
 	if _, mutex := mutexMethodCall(w.pkg, sel); mutex != nil {
-		w.semPkg.recordMutexEscape(mutex, sel.Pos())
+		recordPackageMutexEscape(w.semPkg, mutex, sel.Pos())
 	}
 
 	// A method value or method expression takes the method's value.
@@ -461,7 +461,7 @@ func (w *funcFactsWalker) visitLock(node *semanticFunction, call *ast.CallExpr) 
 	// A TryLock takes the lock without a section the analysis finds.
 	name, mutex := mutexMethodCall(w.pkg, call.Fun)
 	if mutex != nil && (name == mutexTryLock || name == mutexTryRLock) {
-		w.semPkg.recordMutexEscape(mutex, call.Pos())
+		recordPackageMutexEscape(w.semPkg, mutex, call.Pos())
 		return false
 	}
 
@@ -471,7 +471,7 @@ func (w *funcFactsWalker) visitLock(node *semanticFunction, call *ast.CallExpr) 
 	}
 	site, ok := w.lockSites[call]
 	if !ok || !site.ok {
-		w.semPkg.recordMutexEscape(mutex, call.Pos())
+		recordPackageMutexEscape(w.semPkg, mutex, call.Pos())
 		return false
 	}
 
