@@ -257,8 +257,7 @@ export async function openFileNolog(name: string, flag: number, perm: number): P
 		if (err !== null) {
 			return [null, err]
 		}
-		const f = createHostFile(name, Number(fd))
-		f.callback = { append: (flag & O_APPEND) !== 0, pos: 0 }
+		const f = createHostFile(name, Number(fd), null, { append: (flag & O_APPEND) !== 0, pos: 0 })
 		return [f, null]
 	}
 	return [null, ErrUnimplemented]

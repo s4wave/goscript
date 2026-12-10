@@ -369,8 +369,14 @@ function consumeDirectoryEntries<T>(entries: T[], offset: number, n: number): [$
 	return [$.arrayToSlice(entries.slice(offset, next)), next, null]
 }
 
-export function createHostFile(name: string, fd: number = -1, handle: DenoFileLike | null = null): File {
+export function createHostFile(
+	name: string,
+	fd: number = -1,
+	handle: DenoFileLike | null = null,
+	callback: callbackFileState | null = null,
+): File {
 	return new File({
+		callback,
 		fd,
 		file: new file({ handle: handle ?? getHostRuntime().getStdioHandle(fd), path: name }),
 		name,
@@ -413,7 +419,7 @@ export class File {
 	// whose reads and writes take an explicit position, or null.
 	public callback: callbackFileState | null
 
-	constructor(init?: Partial<{closed?: boolean, fd?: number, file?: file | null, name?: string}>) {
+	constructor(init?: Partial<{callback?: callbackFileState | null, closed?: boolean, fd?: number, file?: file | null, name?: string}>) {
 		this.name = init?.name ?? ""
 		this.closed = init?.closed ?? false
 		this.fd = init?.fd ?? -1
@@ -421,7 +427,7 @@ export class File {
 		this.dirInfoOffset = 0
 		this.cachedDirEntries = null
 		this.cachedDirInfos = null
-		this.callback = null
+		this.callback = init?.callback ?? null
 		this.file = init?.file ?? null
 	}
 

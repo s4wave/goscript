@@ -597,7 +597,7 @@ function makeGenericReplacer(oldnew: $.Slice<string>): genericReplacer | null {
     }
   }
   // Ensure root node uses a lookup table (for performance).
-  r!.root.table = $.makeSlice<trieNode | null>(r!.tableSize)
+  r!.root = new trieNode({ table: $.makeSlice<trieNode | null>(r!.tableSize) })
 
   for (let i = 0; i < $.len(oldnew); i += 2) {
     r!.root.add(

@@ -384,7 +384,10 @@ export class Inflater {
     }))
   }
 
-  Multistream(enabled: boolean): void { this.multistream = enabled }
+  Multistream(enabled: boolean): void {
+    if (this.format !== 'gzip') return
+    this.multistream = enabled
+  }
 
   Read(p: $.Bytes): io.Awaitable<io.IOResult> {
     return this.queue.run(() => io.runIO(this.read(p)))

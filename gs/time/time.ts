@@ -7,8 +7,22 @@ const zeroTimeMillis = -62135596800000
 
 // Time represents a time instant with nanosecond precision.
 export class Time {
-  // __typeInfo registers Time with the runtime type system (see below).
-  static __typeInfo: $.StructTypeInfo
+  // __typeInfo registers Time with the runtime type system. Its fields are the
+  // unexported state that == compares and map keys hash, as Go compares the
+  // wall clock, monotonic reading and location of a Time; the cached Date of
+  // the wall clock is not one.
+  static __typeInfo = $.registerStructType(
+    'time.Time',
+    () => new Time(),
+    [],
+    Time,
+    () => [
+      timeField('_wallMs', $.basicType('float64'), 0),
+      timeField('_nsec', $.basicType('int'), 1),
+      timeField('_monotonic', $.basicType('float64'), 2),
+      timeField('_locationField', $.pointerType('time.Location'), 3),
+    ],
+  )
 
   // The wall clock is the whole milliseconds since the zero time and the
   // nanoseconds within the millisecond, kept as numbers so that arithmetic
@@ -1306,21 +1320,19 @@ export class ParseError {
     return 'parsing time ' + quoteParseValue(this.Value) + this.Message
   }
 
-  static __typeInfo: $.StructTypeInfo
+  // ParseError registers with the runtime type system, so that *ParseError
+  // implements error for type assertions and errors.As.
+  static __typeInfo = $.registerStructType(
+    'time.ParseError',
+    () => new ParseError(),
+    [{ name: 'Error', args: [], returns: [{ type: $.basicType('string') }] }],
+    ParseError,
+    () =>
+      ['Layout', 'Value', 'LayoutElem', 'ValueElem', 'Message'].map((name, i) =>
+        $.structField(name, $.basicType('string'), [i], i * 16, true),
+      ),
+  )
 }
-
-// ParseError registers with the runtime type system, so that *ParseError
-// implements error for type assertions and errors.As.
-ParseError.__typeInfo = $.registerStructType(
-  'time.ParseError',
-  new ParseError(),
-  [{ name: 'Error', args: [], returns: [{ type: $.basicType('string') }] }],
-  ParseError,
-  () =>
-    ['Layout', 'Value', 'LayoutElem', 'ValueElem', 'Message'].map((name, i) =>
-      $.structField(name, $.basicType('string'), [i], i * 16, true),
-    ),
-)
 
 // Timer represents a single event timer. A Timer made without a duration is
 // the zero Timer, which does not run until it is Reset.
@@ -1471,23 +1483,6 @@ export function Date(
 
 // UTC Common locations.
 export const UTC = new Location('UTC', 0)
-
-// Time is registered after UTC is defined, since its zero value uses UTC.
-// Its fields are the unexported state that == compares and map keys hash, as
-// Go compares the wall clock, monotonic reading and location of a Time; the
-// cached Date of the wall clock is not one.
-Time.__typeInfo = $.registerStructType(
-  'time.Time',
-  new Time(),
-  [],
-  Time,
-  () => [
-    timeField('_wallMs', $.basicType('float64'), 0),
-    timeField('_nsec', $.basicType('int'), 1),
-    timeField('_monotonic', $.basicType('float64'), 2),
-    timeField('_locationField', $.pointerType('time.Location'), 3),
-  ],
-)
 
 // timeField describes the unexported field of Time at index.
 function timeField(

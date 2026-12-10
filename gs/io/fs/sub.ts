@@ -126,7 +126,7 @@ class subFS {
         {
           let [short, ok] = f!.shorten(e!.Path)
           if (ok) {
-            e!.Path = short
+            return new PathError({ Err: e!.Err, Op: e!.Op, Path: short })
           }
         }
       }

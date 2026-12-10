@@ -183,9 +183,7 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 	const [un, err] = ParseUint(s, base, bitSize);
 	if (err !== null && (err as NumError).Err !== ErrRange) {
 		const numErr = err as NumError;
-		numErr.Func = "ParseInt";
-		numErr.Num = s0;
-		return [0n, numErr];
+		return [0n, new NumError({ Func: "ParseInt", Num: s0, Err: numErr.Err })];
 	}
 
 	if (bitSize === 0) {
