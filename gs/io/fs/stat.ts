@@ -32,17 +32,7 @@ $.registerInterfaceType(
       returns: [
         { type: 'fs.FileInfo' },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },

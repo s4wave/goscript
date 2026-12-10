@@ -36,17 +36,7 @@ $.registerInterfaceType(
       returns: [
         { type: { kind: $.TypeKind.Slice, elemType: 'fs.DirEntry' } },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -163,19 +153,7 @@ class dirInfo {
         returns: [
           { type: 'fs.FileInfo' },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },

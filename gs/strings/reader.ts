@@ -222,19 +222,7 @@ export class Reader {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -253,19 +241,7 @@ export class Reader {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -275,19 +251,7 @@ export class Reader {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -296,19 +260,7 @@ export class Reader {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -319,19 +271,7 @@ export class Reader {
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -340,19 +280,7 @@ export class Reader {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -365,19 +293,7 @@ export class Reader {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'int64' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -387,19 +303,7 @@ export class Reader {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'int64' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },

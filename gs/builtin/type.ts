@@ -197,6 +197,22 @@ export interface InterfaceTypeInfo extends BaseTypeInfo {
 }
 
 /**
+ * errorInterfaceType is the shared runtime TypeInfo for Go's predeclared error
+ * interface (GoError).
+ */
+export const errorInterfaceType: InterfaceTypeInfo = {
+  kind: TypeKind.Interface,
+  name: 'GoError',
+  methods: [
+    {
+      name: 'Error',
+      args: [],
+      returns: [{ type: { kind: TypeKind.Basic, name: 'string' } }],
+    },
+  ],
+}
+
+/**
  * BasicTypeInfo Type information for basic types (string, number, boolean).
  */
 export interface BasicTypeInfo extends BaseTypeInfo {

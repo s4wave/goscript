@@ -135,19 +135,7 @@ class withStack {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -156,19 +144,7 @@ class withStack {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -178,17 +154,7 @@ class withStack {
       {
         name: 'error',
         key: 'error',
-        type: {
-          kind: $.TypeKind.Interface,
-          name: 'GoError',
-          methods: [
-            {
-              name: 'Error',
-              args: [],
-              returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-            },
-          ],
-        },
+        type: $.errorInterfaceType,
       },
     ],
   )
@@ -288,19 +254,7 @@ class withMessage {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -309,19 +263,7 @@ class withMessage {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -331,17 +273,7 @@ class withMessage {
       {
         name: 'cause',
         key: 'cause',
-        type: {
-          kind: $.TypeKind.Interface,
-          name: 'GoError',
-          methods: [
-            {
-              name: 'Error',
-              args: [],
-              returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-            },
-          ],
-        },
+        type: $.errorInterfaceType,
       },
       {
         name: 'msg',
@@ -367,19 +299,7 @@ export function Cause(err: $.GoError): $.GoError {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },

@@ -144,19 +144,7 @@ export class Builder {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -165,19 +153,7 @@ export class Builder {
         args: [{ name: 'c', type: { kind: $.TypeKind.Basic, name: 'number' } }],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -187,19 +163,7 @@ export class Builder {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -209,19 +173,7 @@ export class Builder {
         returns: [
           { type: { kind: $.TypeKind.Basic, name: 'number' } },
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },

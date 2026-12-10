@@ -45,17 +45,7 @@ $.registerInterfaceType(
       returns: [
         { type: 'fs.File' },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -122,17 +112,7 @@ $.registerInterfaceType(
       args: [],
       returns: [
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -150,17 +130,7 @@ $.registerInterfaceType(
       returns: [
         { type: { kind: $.TypeKind.Basic, name: 'number' } },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -170,17 +140,7 @@ $.registerInterfaceType(
       returns: [
         { type: 'fs.FileInfo' },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -216,17 +176,7 @@ $.registerInterfaceType(
       returns: [
         { type: 'fs.FileInfo' },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -275,17 +225,7 @@ $.registerInterfaceType(
       returns: [
         { type: { kind: $.TypeKind.Slice, elemType: 'fs.DirEntry' } },
         {
-          type: {
-            kind: $.TypeKind.Interface,
-            name: 'GoError',
-            methods: [
-              {
-                name: 'Error',
-                args: [],
-                returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-              },
-            ],
-          },
+          type: $.errorInterfaceType,
         },
       ],
     },
@@ -580,19 +520,7 @@ export class PathError {
         args: [],
         returns: [
           {
-            type: {
-              kind: $.TypeKind.Interface,
-              name: 'GoError',
-              methods: [
-                {
-                  name: 'Error',
-                  args: [],
-                  returns: [
-                    { type: { kind: $.TypeKind.Basic, name: 'string' } },
-                  ],
-                },
-              ],
-            },
+            type: $.errorInterfaceType,
           },
         ],
       },
@@ -617,17 +545,7 @@ export class PathError {
       {
         name: 'Err',
         key: 'Err',
-        type: {
-          kind: $.TypeKind.Interface,
-          name: 'GoError',
-          methods: [
-            {
-              name: 'Error',
-              args: [],
-              returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-            },
-          ],
-        },
+        type: $.errorInterfaceType,
       },
     ],
   )

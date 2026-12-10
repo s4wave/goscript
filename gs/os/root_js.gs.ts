@@ -225,7 +225,7 @@ export class Root {
 		new Root(),
 		[
 			{ name: "Name", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }] },
-			{ name: "Close", args: [], returns: [{ type: { kind: $.TypeKind.Interface, name: 'GoError', methods: [{ name: 'Error', args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }] }] } }] }
+			{ name: "Close", args: [], returns: [{ type: $.errorInterfaceType }] }
 		],
 		Root,
 		[{ name: "name", key: "name", type: { kind: $.TypeKind.Basic, name: "string" } }]
