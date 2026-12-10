@@ -46,21 +46,8 @@ func TestCompilePackagesInfersGenericTypeArgsFromNamedArgument(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "genericnamedarg", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "genericnamedarg", "main.gs.ts")
 	for _, want := range []string{
 		"await Get(__goscriptStatic",
 		"??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: \"genericnamedarg.Source\", zero: () => null, methods: {Load: (receiver: any) => receiver.Load()} }})",
@@ -97,21 +84,8 @@ func TestCompilePackagesAttachesFunctionLiteralTypeInfo(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "function-type-info", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "function-type-info", "main.gs.ts")
 	for _, want := range []string{
 		"export type Callback = ((value: number) => string | globalThis.Promise<string>) | null",
 		"export function call(cb: Callback | null): string {\n\treturn (cb!(1) as string)",
@@ -139,21 +113,8 @@ func TestCompilePackagesEmitsRecursiveFunctionTypeInfo(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "recursive-function-type", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "recursive-function-type", "main.gs.ts")
 	for _, want := range []string{
 		"export type Handler = ((_p0: ((_p0: Handler | null) => Handler | null | globalThis.Promise<Handler | null>) | null) => Handler | null | globalThis.Promise<Handler | null>) | null",
 		"{ name: \"Next\", key: \"Next\", type: ({ kind: $.TypeKind.Function, name: \"main.Handler\"",
@@ -203,21 +164,8 @@ func TestCompilePackagesPacksVariadicCalls(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "variadic", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "variadic", "main.gs.ts")
 	for _, want := range []string{
 		"export type Collector = ((label: string, parts: $.Slice<string>) => string | globalThis.Promise<string>) | null",
 		"Join(parts: $.Slice<string>): string",
@@ -255,21 +203,8 @@ func TestCompilePackagesPacksVariadicCallsInGeneratedSubpackage(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "./json"); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "variadic-subpackage", "json", "json.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir, "./json")
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "variadic-subpackage", "json", "json.gs.ts")
 	want := "State.prototype.SetErrorf.call(s, \"bad %q\", $.arrayToSlice<any>([key]))"
 	if !strings.Contains(text, want) {
 		t.Fatalf("missing %q in generated output:\n%s", want, text)
@@ -292,21 +227,8 @@ func TestCompilePackagesBoxesNumericVariadicInterfaceArgs(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "numeric-interface", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "numeric-interface", "main.gs.ts")
 	for _, want := range []string{
 		"$.basicInterfaceValue(version, \"int32\")",
 		"$.basicInterfaceValue(3, \"uint32\")",
@@ -346,21 +268,8 @@ func TestCompilePackagesAwaitsFmtWriterOverrides(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "fmt-writer", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "fmt-writer", "main.gs.ts")
 	for _, want := range []string{
 		"export function Use(",
 		"\"%s\", \"ok\") as [number, $.GoError])",
@@ -401,21 +310,8 @@ func TestCompilePackagesImportsSelectedExternalFieldTypes(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "selected-field-import", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "selected-field-import", "main.gs.ts")
 	for _, want := range []string{
 		"import * as dep from \"@goscript/example.test/selected-field-import/dep/index.js\"",
 		"$.pointerValue<dep.URL>($.pointerValue<api.Request>(r).URL).Path",
@@ -469,12 +365,7 @@ func TestCompilePackagesErasesUnavailableOverrideFieldTypes(t *testing.T) {
 	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
 		t.Fatal(err.Error())
 	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "override-field-type", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "override-field-type", "main.gs.ts")
 	if !strings.Contains(text, "$.pointerValue<any>($.pointerValue<api.Request>(r).URL).Path") {
 		t.Fatalf("missing erased override field type in generated output:\n%s", text)
 	}
@@ -529,21 +420,8 @@ func TestCompilePackagesLowersRangeOverFunctionIterators(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "iterators", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "iterators", "main.gs.ts")
 	for _, want := range []string{
 		"if (!(__goscriptAwait = _yield!(i, v), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))",
 		"break",
@@ -577,21 +455,8 @@ func TestCompilePackagesPreservesNamedFunctionResultTypes(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "namedfuncresult", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "namedfuncresult", "main.gs.ts")
 	for _, want := range []string{
 		"export type Seq = ((_p0: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null",
 		"export function values(): Seq | null",
@@ -659,21 +524,8 @@ func TestCompilePackagesLowersFunctionIteratorControlFlow(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "iterator-control", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "iterator-control", "main.gs.ts")
 	for _, want := range []string{
 		"let __goscriptRangeReturn",
 		"let __goscriptRangeReturnValue",
@@ -736,21 +588,8 @@ func TestCompilePackagesEmitsAsyncChannelsSelectAndDefer(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "async", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "async", "main.gs.ts")
 	for _, want := range []string{
 		"Process(v: number): number | globalThis.Promise<number>",
 		"public async Process(v: number): globalThis.Promise<number>",
@@ -786,21 +625,8 @@ func TestCompilePackagesKeepsTailAwaitBeforeDefer(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "asyncdeferreturn", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "asyncdeferreturn", "main.gs.ts")
 	for _, want := range []string{
 		// The deferred closure awaits an async print helper, so disposal
 		// uses the async stack and still completes before Use returns.
@@ -839,21 +665,8 @@ func TestCompilePackagesPropagatesAsyncGenericInterfaceMethods(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "genericasynciface", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "genericasynciface", "main.gs.ts")
 	for _, want := range []string{
 		"Wait(__typeArgs: $.GenericTypeArgs | undefined, ctx: context.Context | null, old: any): any | globalThis.Promise<any>",
 		"public async Wait(__typeArgs: $.GenericTypeArgs | undefined, ctx: context.Context | null, old: any): globalThis.Promise<any>",
@@ -1010,14 +823,7 @@ func init() {
 }
 `,
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
+	outputDir := compileModuleOutput(t, moduleDir)
 
 	content, err := os.ReadFile(filepath.Join(outputDir, "@goscript", "example.test", "protosync", "main.gs.ts"))
 	if err != nil {
@@ -1084,21 +890,8 @@ func TestCompilePackagesPropagatesAsyncAnonymousInterfaceMethods(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "anonymousasynciface", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "anonymousasynciface", "main.gs.ts")
 	for _, want := range []string{
 		"export async function Use(ctx: context.Context | null, w: any, old: Snapshot): globalThis.Promise<[Snapshot, $.GoError]>",
 		"return (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as any) : $.pointerValue<any>(w)).WaitValueChange(ctx, old, null)",
@@ -1139,21 +932,8 @@ func TestCompilePackagesPropagatesAsyncThroughInstantiatedNamedInterface(t *test
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "instantiatedasynciface", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "instantiatedasynciface", "main.gs.ts")
 	for _, want := range []string{
 		"export async function Use(ctx: context.Context | null, w: any, old: Snapshot): globalThis.Promise<[Snapshot, $.GoError]>",
 		"return (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as any) : $.pointerValue<any>(w)).WaitValueChange(ctx, old, null)",
@@ -1236,21 +1016,8 @@ func TestCompilePackagesAwaitsUnmarkedAnonymousInterfaceMethodInsideAsyncCaller(
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "anonymousifaceawait", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "anonymousifaceawait", "main.gs.ts")
 	if !strings.Contains(text, "return (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as any) : $.pointerValue<any>(w)).WaitValueChange(ctx, old, null)") {
 		t.Fatalf("anonymous interface method tail call inside async caller was not returned:\n%s", text)
 	}
@@ -1281,21 +1048,8 @@ func TestCompilePackagesDoesNotInheritAsyncIntoSyncFunctionLiteral(t *testing.T)
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "syncfunclit", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "syncfunclit", "main.gs.ts")
 	if strings.Contains(text, "await Directive.prototype.GetDirective.call(di)") {
 		t.Fatalf("sync function literal inherited async await:\n%s", text)
 	}
@@ -1322,21 +1076,8 @@ func TestCompilePackagesMarksFunctionLiteralAsyncForInterfaceMethodCall(t *testi
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "funclitifaceawait", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "funclitifaceawait", "main.gs.ts")
 	for _, want := range []string{
 		"$.functionValue(async (block: BlockWithRefs | null): globalThis.Promise<$.GoError> => {",
 		"let err = (__goscriptAwait = (block !== null && (block as any).__isVarRef !== true && ((block as any).__goValue === undefined || (block as any).__goType?.charCodeAt(0) !== 42) ? (block as Exclude<BlockWithRefs, null>) : $.pointerValue<Exclude<BlockWithRefs, null>>(block)).ApplyBlockRef(7, ref), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)",
@@ -1372,21 +1113,8 @@ func TestCompilePackagesMarksFunctionLiteralAsyncForSwitchCaseMethodCall(t *test
 			"}",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "funclitswitchawait", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "funclitswitchawait", "main.gs.ts")
 	for _, want := range []string{
 		"export async function Each(",
 		"export async function Use(",
@@ -1420,21 +1148,8 @@ func TestCompilePackagesMarksFunctionLiteralAsyncForInterfaceMethodTypeSwitch(t 
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "funclittypeswitchawait", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "funclittypeswitchawait", "main.gs.ts")
 	for _, want := range []string{
 		"$.functionValue(async (di: Directive | null): globalThis.Promise<[boolean, $.GoError]> => {",
 		"const __goscriptTypeSwitchValue = (__goscriptAwait = (di !== null && (di as any).__isVarRef !== true && ((di as any).__goValue === undefined || (di as any).__goType?.charCodeAt(0) !== 42) ? (di as Exclude<Directive, null>) : $.pointerValue<Exclude<Directive, null>>(di)).GetDirective(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)",
@@ -1474,21 +1189,8 @@ func TestCompilePackagesMarksRangeFuncAsyncWhenBodyAwaits(t *testing.T) {
 			"",
 		}, "\n"),
 	})
-	outputDir := filepath.Join(t.TempDir(), "output")
-	comp, err := NewCompiler(&Config{Dir: moduleDir, OutputPath: outputDir}, nil, nil)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-
-	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
-		t.Fatal(err.Error())
-	}
-	outputFile := filepath.Join(outputDir, "@goscript", "example.test", "rangefuncawaitbody", "main.gs.ts")
-	content, err := os.ReadFile(outputFile)
-	if err != nil {
-		t.Fatal(err.Error())
-	}
-	text := string(content)
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "rangefuncawaitbody", "main.gs.ts")
 	for _, want := range []string{
 		";await (async () => {",
 		"await v.value.Release(ch)",
