@@ -41,13 +41,13 @@ import {
   type SliceProxy,
   isComplexSlice,
   indexString,
-} from './slice-core.js'
+} from './slice/slice-core.js'
 import {
   copy,
   goSlice,
   len,
   makeSlice,
-} from './slice-ops.js'
+} from './slice/slice-ops.js'
 export {
   GoSlice,
   stringLen,
@@ -69,12 +69,12 @@ export {
   typedSliceIndex,
   typedSliceOf,
   windowSlot,
-} from './slice-core.js'
+} from './slice/slice-core.js'
 export type {
   Slice,
   SliceProxy,
   SliceRange,
-} from './slice-core.js'
+} from './slice/slice-core.js'
 export {
   append,
   appendOne,
@@ -97,7 +97,7 @@ export {
   sliceToArray,
   sliceToArrayPointer,
   zeroLike,
-} from './slice-ops.js'
+} from './slice/slice-ops.js'
 
 let nextAddressBase = 1
 

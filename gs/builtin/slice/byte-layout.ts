@@ -1,9 +1,9 @@
-import { runtimePanic } from './panic.js'
+import { runtimePanic } from '../panic.js'
 import {
   byteLayoutHooks,
   isVarRef,
   type VarRef,
-} from './varRef.js'
+} from '../varRef.js'
 import {
   indexByteAddress,
   sliceLen,
@@ -17,8 +17,8 @@ import {
   unsafeNumericRef,
   arrayPointerFromIndexRef,
   type NumericKind,
-} from './slice.js'
-import { markPointerAlias } from './type.js'
+} from '../slice.js'
+import { markPointerAlias } from '../type.js'
 
 /** ByteLayout describes the Go layout of data with no managed references. */
 export type ByteLayout = { size: number; align: number } & (

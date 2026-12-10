@@ -1,6 +1,6 @@
-import { asArray, isSliceProxy, type Slice } from './slice.js'
-import { isStructObject, ownKeys } from './type.js'
-import { isVarRef } from './varRef.js'
+import { asArray, isSliceProxy, type Slice } from '../slice.js'
+import { isStructObject, ownKeys } from '../type.js'
+import { isVarRef } from '../varRef.js'
 
 // A transpiled Go Error(), String(), or GoString() method may be async, so
 // printed operands render through the MaybePromise convention: text when the

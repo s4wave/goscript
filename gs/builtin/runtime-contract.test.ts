@@ -1,7 +1,7 @@
 import { arrayIndex, sliceElems, sliceSlot } from './slice.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { queueTask } from './scheduler.js'
+import { queueTask } from './runtime/scheduler.js'
 
 import {
   anonymousStructValue,

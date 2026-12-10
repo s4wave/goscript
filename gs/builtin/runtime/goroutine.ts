@@ -1,4 +1,4 @@
-import { panicMessage } from './panic.js'
+import { panicMessage } from '../panic.js'
 
 // GoroutineFatal describes the goroutine failure that ended the program.
 export interface GoroutineFatal {

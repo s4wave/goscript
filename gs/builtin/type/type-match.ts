@@ -1,4 +1,4 @@
-import { isVarRef } from './varRef.js'
+import { isVarRef } from '../varRef.js'
 import {
   TypeKind,
   areTypeInfosIdentical,

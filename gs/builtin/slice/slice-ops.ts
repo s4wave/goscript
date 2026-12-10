@@ -12,12 +12,12 @@ import {
   type StructTypeInfo,
   type TypedSlice,
   type TypedSliceConstructor,
-} from './type.js'
-import { runtimePanic } from './panic.js'
+} from '../type.js'
+import { runtimePanic } from '../panic.js'
 import {
   varRef,
   type VarRef,
-} from './varRef.js'
+} from '../varRef.js'
 import {
   GoSlice,
   TypedSliceHint,

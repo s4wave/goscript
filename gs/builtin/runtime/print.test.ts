@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { formatPrintedArgs } from './print.js'
-import { fieldRef, varRef } from './varRef.js'
+import { fieldRef, varRef } from '../varRef.js'
 
 describe('builtin println formatting', () => {
   it('writes print operands with nothing between them', () => {

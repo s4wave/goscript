@@ -17,13 +17,13 @@ import {
   type StructFieldInfo,
   type StructTypeInfo,
   type TypeInfo,
-} from './type-registry.js'
+} from './type/type-registry.js'
 import {
   isMarkedAsStructValue,
   isPrimitiveValue,
   markPointerAlias,
   structValueMarker,
-} from './type-match.js'
+} from './type/type-match.js'
 export {
   TypeKind,
   areTypeInfosIdentical,
@@ -64,7 +64,7 @@ export {
   typedSliceConstructors,
   typedSliceHintNames,
   typedSliceHintOfBasic,
-} from './type-registry.js'
+} from './type/type-registry.js'
 export type {
   ArrayTypeInfo,
   BaseTypeInfo,
@@ -86,7 +86,7 @@ export type {
   TypedNilValue,
   TypedSlice,
   TypedSliceConstructor,
-} from './type-registry.js'
+} from './type/type-registry.js'
 export {
   anonymousStructValue,
   arrayValue,
@@ -118,11 +118,11 @@ export {
   typeSwitchSite,
   unsafePointerCast,
   withUnwrapSignature,
-} from './type-match.js'
+} from './type/type-match.js'
 export type {
   TypeSwitchCase,
   TypeSwitchSite,
-} from './type-match.js'
+} from './type/type-match.js'
 
 
 

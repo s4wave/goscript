@@ -4,13 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { GoroutineFatal } from './goroutine.js'
 
-type Builtin = typeof import('./index.js')
+type Builtin = typeof import('../index.js')
 
 // load imports a fresh runtime, so the dead state of one case does not leak
 // into the next, and records the failures its fatal handler receives.
 async function load(): Promise<{ $: Builtin; fatals: GoroutineFatal[] }> {
   vi.resetModules()
-  const $ = await import('./index.js')
+  const $ = await import('../index.js')
   const fatals: GoroutineFatal[] = []
   $.setFatalHandler((fatal) => fatals.push(fatal))
   return { $, fatals }
@@ -95,7 +95,7 @@ describe('goroutine failures', () => {
 
   it('ends only the goroutine on runtime.Goexit', async () => {
     const { $, fatals } = await load()
-    const { Goexit } = await import('../runtime/runtime.js')
+    const { Goexit } = await import('../../runtime/runtime.js')
     const ran: string[] = []
 
     $.go(() => {
@@ -113,7 +113,7 @@ describe('goroutine failures', () => {
   })
 
   it('exits 2 with the report on standard error by default in a JavaScript runtime', () => {
-    const entry = fileURLToPath(new URL('./index.ts', import.meta.url))
+    const entry = fileURLToPath(new URL('../index.ts', import.meta.url))
     const script = `const $ = await import(${JSON.stringify(entry)}); $.go(() => $.panic('boom'))`
     const run = spawnSync('bun', ['-e', script], { encoding: 'utf8' })
 

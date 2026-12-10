@@ -6,11 +6,11 @@ import {
   typedSliceHintNames,
   type TypedSlice,
   type TypedSliceConstructor,
-} from './type.js'
-import { runtimePanic } from './panic.js'
+} from '../type.js'
+import { runtimePanic } from '../panic.js'
 import {
   isVarRef,
-} from './varRef.js'
+} from '../varRef.js'
 
 // sliceMeta returns the window of a slice proxy, or of an array with one, or
 // undefined for a plain array.
@@ -855,7 +855,7 @@ export function goStringFromBytes(bytes: Uint8Array): string {
  * stringToBytes copies Go string bytes and preserves existing byte-array inputs.
  */
 export function stringToBytes(
-  s: string | import('./builtin.js').Bytes,
+  s: string | import('../builtin.js').Bytes,
 ): Uint8Array {
   if (typeof s === 'string') {
     return goStringBytes(s)
@@ -890,7 +890,7 @@ export function isComplexSlice<T>(slice: unknown): slice is SliceProxy<T> {
 }
 
 export const indexString = (
-  str: string | import('./builtin.js').Bytes,
+  str: string | import('../builtin.js').Bytes,
   index: number,
 ): number => {
   // A string's bytes are its character codes, and a fractional index reads

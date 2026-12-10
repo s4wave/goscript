@@ -9,8 +9,8 @@ import {
   uint64Value,
   type ByteData,
   type Bytes,
-} from './numeric.js'
-export * from './numeric.js'
+} from './runtime/numeric.js'
+export * from './runtime/numeric.js'
 import {
   GoSlice,
   isArrayOrGoSlice,
@@ -38,7 +38,7 @@ import {
 } from './type.js'
 import { writeHostStdoutText } from './hostio.js'
 import { notImplemented, runtimePanic } from './panic.js'
-import { formatPrintedArgs } from './print.js'
+import { formatPrintedArgs } from './runtime/print.js'
 import { isSliceProxy, runeToString, sliceRange, zeroLike } from './slice.js'
 import { isVarRef, type VarRef } from './varRef.js'
 

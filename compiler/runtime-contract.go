@@ -2,6 +2,7 @@ package compiler
 
 import (
 	"cmp"
+	"path"
 	"slices"
 	"strings"
 
@@ -644,7 +645,8 @@ func scanBuiltinRuntimeExports() (map[string]bool, error) {
 			exports[name] = true
 		}
 		for _, child := range builtinReexportModules(src) {
-			if err := scan(child); err != nil {
+			resolved := path.Clean(path.Join(path.Dir(module), child))
+			if err := scan(resolved); err != nil {
 				return err
 			}
 		}

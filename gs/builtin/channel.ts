@@ -1,5 +1,5 @@
 import { GoPanic, RuntimeError, runtimePanic } from './panic.js'
-import { queueTask } from './scheduler.js'
+import { queueTask } from './runtime/scheduler.js'
 
 /**
  * ChannelReceiveResult Represents the result of a channel receive operation with 'ok' value.

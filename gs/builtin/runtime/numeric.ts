@@ -1,15 +1,15 @@
-import { runtimePanic } from './panic.js'
+import { runtimePanic } from '../panic.js'
 import {
   resolveTypeInfo,
   TypeKind,
   type GenericTypeArgs,
-} from './type.js'
+} from '../type.js'
 import type {
   Slice,
   SliceProxy,
   StringHeaderData,
   TypedSlice,
-} from './slice.js'
+} from '../slice.js'
 
 
 export interface Complex {
