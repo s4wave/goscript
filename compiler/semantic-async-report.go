@@ -270,11 +270,11 @@ func (r *asyncReporter) edge(to int) {
 func (r *asyncReporter) addOwnRoots() {
 	// Every node async before the coloring is async by its own code.
 	var nodes []*semanticFunction
-	for fn, semFn := range r.model.functions {
+	r.model.forEachFunction(func(fn *types.Func, semFn *semanticFunction) {
 		if semFn.async && fn == semFn.function {
 			nodes = append(nodes, semFn)
 		}
-	}
+	})
 	for _, node := range r.model.valueNodes {
 		if node.async {
 			nodes = append(nodes, node)
@@ -294,7 +294,7 @@ func (r *asyncReporter) addOwnRoots() {
 
 // seedImplementationRoot selects or records the async report root for implFn.
 func (r *asyncReporter) seedImplementationRoot(implFn *semanticFunction) {
-	if r.model.functions[implFn.function] == implFn {
+	if r.model.isCompiledFunction(implFn) {
 		r.cur = r.semFnNode(implFn)
 		return
 	}

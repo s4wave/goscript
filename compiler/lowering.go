@@ -130,8 +130,8 @@ func (o *LoweringOwner) Lower(
 	asyncLazyCache := newAsyncLazyCache()
 	runtimeMethodSets := newRuntimeMethodSetCache()
 	o.findProtobufAsyncMethods(model, asyncLazyCache)
-	semPkgs := make([]*semanticPackage, 0, len(model.packages))
-	for _, semPkg := range model.packages {
+	var semPkgs []*semanticPackage
+	for _, semPkg := range model.allPackages() {
 		if !options.SkipPackages[semPkg.pkgPath] {
 			semPkgs = append(semPkgs, semPkg)
 		}
@@ -1036,7 +1036,7 @@ func (o *LoweringOwner) addGeneratedImportPath(
 }
 
 func (o *LoweringOwner) hasGeneratedImportPackage(model *SemanticModel, pkgPath string) bool {
-	if model != nil && model.packages[pkgPath] != nil {
+	if model.packageByPath(pkgPath) != nil {
 		return true
 	}
 	return o.facts.HasPackage(pkgPath)
@@ -1044,7 +1044,7 @@ func (o *LoweringOwner) hasGeneratedImportPackage(model *SemanticModel, pkgPath 
 
 func generatedImportAlias(model *SemanticModel, pkgPath string) string {
 	if model != nil {
-		if semPkg := model.packages[pkgPath]; semPkg != nil && semPkg.name != "" {
+		if semPkg := model.packageByPath(pkgPath); semPkg != nil && semPkg.name != "" {
 			return safeIdentifier(semPkg.name)
 		}
 	}
@@ -2260,7 +2260,7 @@ func (o *LoweringOwner) lowerGenDecl(ctx lowerFileContext, decl *ast.GenDecl) ([
 						value = embedded
 					}
 				}
-				if _, ok := obj.(*types.Const); !ok && ctx.model.needsVarRef[obj] {
+				if _, ok := obj.(*types.Const); !ok && ctx.model.objectNeedsVarRef(obj) {
 					value = o.runtimeOwner.QualifiedHelper(RuntimeHelperVarRef) + "(" + value + ")"
 				}
 				keyword := strings.TrimSpace(declarationKeyword(ctx))
@@ -2337,7 +2337,7 @@ func (o *LoweringOwner) lowerGenDecl(ctx lowerFileContext, decl *ast.GenDecl) ([
 					setterName := packageVarSetterName(name.Name)
 					setterType := o.tsPackageVarSetterValueTypeFor(ctx, obj.Type())
 					setterTarget := declName
-					if ctx.model.needsVarRef[obj] {
+					if ctx.model.objectNeedsVarRef(obj) {
 						if lazy {
 							setterTarget = packageVarGetterName(name.Name) + "().value"
 						} else {
@@ -2825,7 +2825,7 @@ func packageVarIsLazy(ctx lowerFileContext, obj types.Object) bool {
 	if obj == nil || obj.Pkg() == nil || ctx.model == nil {
 		return false
 	}
-	semPkg := ctx.model.packages[obj.Pkg().Path()]
+	semPkg := ctx.model.packageByPath(obj.Pkg().Path())
 	return semPkg != nil && semPkg.lazyVars[obj]
 }
 
@@ -2849,7 +2849,7 @@ func (o *LoweringOwner) packageVarHasAsyncLazyInit(ctx lowerFileContext, obj typ
 	if varObj == nil || varObj.Pkg() == nil || ctx.model == nil {
 		return false
 	}
-	semPkg := ctx.model.packages[varObj.Pkg().Path()]
+	semPkg := ctx.model.packageByPath(varObj.Pkg().Path())
 	if semPkg == nil || semPkg.source == nil {
 		return false
 	}
@@ -3213,7 +3213,7 @@ func (o *LoweringOwner) lowerTupleValueSpec(
 		if _, ok := obj.(*types.Const); ok || decl.Tok == token.CONST {
 			keyword = "const"
 		}
-		variableType := o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.needsVarRef[obj])
+		variableType := o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.objectNeedsVarRef(obj))
 		code := keyword + " " + o.lowerIdent(ctx, name, true) + ": " + variableType + " = " + value
 		lazy := lazyTuple || ctx.topLevel && ctx.lazyPackageVars[obj]
 		if lazy {
@@ -4749,7 +4749,7 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 	if len(decl.Recv.List) != 0 && len(decl.Recv.List[0].Names) != 0 {
 		receiverObj := ctx.semPkg.source.TypesInfo.Defs[decl.Recv.List[0].Names[0]]
 		_, receiverPointer := signature.Recv().Type().(*types.Pointer)
-		needsVarRef := !receiverPointer && receiverObj != nil && ctx.model.needsVarRef[receiverObj]
+		needsVarRef := !receiverPointer && receiverObj != nil && ctx.model.objectNeedsVarRef(receiverObj)
 		// An array value receiver is a copy, so it is cloned when the method
 		// can modify it, as callers pass their array itself.
 		cloneArray := !receiverPointer && receiverObj != nil && isArrayType(receiverObj.Type()) &&
@@ -5046,7 +5046,7 @@ func (o *LoweringOwner) lowerMethodReceiver(ctx lowerFileContext, lowered *lower
 	// A receiver whose address is taken lives in a variable reference, which
 	// is typed as the receiver type for the same reason. Assignments set the
 	// value of the reference, so its local stays a const.
-	if recvObj != nil && ctx.model.needsVarRef[recvObj] {
+	if recvObj != nil && ctx.model.objectNeedsVarRef(recvObj) {
 		lowered.receiverValue = o.runtimeOwner.QualifiedHelper(RuntimeHelperVarRef) + "<" + o.tsReceiverTypeFor(ctx, signature.Recv().Type()) + ">(this)"
 		lowered.receiverType = ""
 		lowered.receiverMutable = false
@@ -5115,7 +5115,7 @@ func (o *LoweringOwner) lowerMapRangeBinding(
 	}
 	if declare {
 		obj := rangeBindingObject(ctx, expr)
-		if name != "" && obj != nil && !ctx.model.needsVarRef[obj] &&
+		if name != "" && obj != nil && !ctx.model.objectNeedsVarRef(obj) &&
 			isValueCopyType(obj.Type()) && rangeValueBindingMayChange(ctx, obj, body) {
 			// A map holds its own keys and values, so a struct or array
 			// that the body changes is a copy.
@@ -5124,7 +5124,7 @@ func (o *LoweringOwner) lowerMapRangeBinding(
 				text: "let " + name + " = " + o.lowerValueForTargetTypes(ctx, obj.Type(), obj.Type(), rawName, true),
 			}}, nil
 		}
-		if name == "" || obj == nil || !ctx.model.needsVarRef[obj] {
+		if name == "" || obj == nil || !ctx.model.objectNeedsVarRef(obj) {
 			if name != "" {
 				return name, nil, nil
 			}
@@ -5257,7 +5257,7 @@ func (o *LoweringOwner) appendLoweredParam(
 		return append(params, loweredParam{name: name, typ: "unknown"}), bindings
 	}
 	typ := o.tsFuncParamTypeFor(ctx, param.Type(), asyncCompatible)
-	if param.Name() == "" || param.Name() == "_" || !ctx.model.needsVarRef[param] {
+	if param.Name() == "" || param.Name() == "_" || !ctx.model.objectNeedsVarRef(param) {
 		return append(params, loweredParam{name: name, typ: typ}), bindings
 	}
 	rawName := ctx.tempName("Param")
@@ -6367,7 +6367,7 @@ func fixedPointerReceiver(ctx lowerFileContext, x ast.Expr, selection *types.Sel
 		// The receiver is the variable's address.
 		return true
 	}
-	if ctx.model.needsVarRef[obj] {
+	if ctx.model.objectNeedsVarRef(obj) {
 		return false
 	}
 
@@ -7082,16 +7082,16 @@ func (o *LoweringOwner) shortDeclTypeAnnotation(ctx lowerFileContext, lhs ast.Ex
 	}
 	if signature := unnamedSignatureForType(obj.Type()); signature != nil {
 		typ := o.tsAsyncCompatibleFunctionTypeFor(ctx, signature)
-		if ctx.model.needsVarRef[obj] {
+		if ctx.model.objectNeedsVarRef(obj) {
 			typ = "$.VarRef<" + typ + ">"
 		}
 		return ": " + typ
 	}
 	if rhs != nil && isInterfaceType(obj.Type()) && (isIdentLikeExpr(rhs) || (o.callsOverridePackage(ctx, rhs) && isReassignedLocal(ctx, obj))) {
-		return ": " + o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.needsVarRef[obj])
+		return ": " + o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.objectNeedsVarRef(obj))
 	}
 	if rhs != nil && shortDeclFeedsOwnInit(ctx, obj, rhs) {
-		return ": " + o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.needsVarRef[obj])
+		return ": " + o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.objectNeedsVarRef(obj))
 	}
 
 	// A value without its own expression, such as an element of an untyped
@@ -7099,12 +7099,12 @@ func (o *LoweringOwner) shortDeclTypeAnnotation(ctx lowerFileContext, lhs ast.Ex
 	// type. Otherwise a nil-able local takes its Go type, so a later nil
 	// assignment typechecks, and one that is never assigned again keeps the
 	// type inferred from its value.
-	typ := ": " + o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.needsVarRef[obj])
+	typ := ": " + o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.objectNeedsVarRef(obj))
 	if rhs == nil {
 		return typ
 	}
 	if !shortDeclNeedsTypeAnnotation(obj.Type()) ||
-		(!ctx.model.needsVarRef[obj] && !isReassignedLocal(ctx, obj)) {
+		(!ctx.model.objectNeedsVarRef(obj) && !isReassignedLocal(ctx, obj)) {
 		return ""
 	}
 	return typ
@@ -7193,7 +7193,7 @@ func isReassignedLocal(ctx lowerFileContext, obj types.Object) bool {
 // never referenced by pointer.
 func fixedLocalValue(ctx lowerFileContext, obj types.Object) ast.Expr {
 	assignments := localAssignmentsFor(ctx)
-	if assignments.reassigned[obj] || ctx.model.needsVarRef[obj] {
+	if assignments.reassigned[obj] || ctx.model.objectNeedsVarRef(obj) {
 		return nil
 	}
 	return assignments.values[obj]
@@ -7765,7 +7765,7 @@ func (o *LoweringOwner) lowerDeclaredValue(ctx lowerFileContext, lhs ast.Expr, v
 		return value
 	}
 	obj := ctx.semPkg.source.TypesInfo.Defs[ident]
-	if obj == nil || !ctx.model.needsVarRef[obj] {
+	if obj == nil || !ctx.model.objectNeedsVarRef(obj) {
 		return value
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperVarRef) + "(" + value + ")"
@@ -7827,7 +7827,7 @@ func tupleDeclarationNeedsElementStatements(ctx lowerFileContext, exprs []ast.Ex
 			continue
 		}
 		obj := ctx.semPkg.source.TypesInfo.Defs[ident]
-		if obj != nil && (ctx.model.needsVarRef[obj] || shortDeclNeedsTypeAnnotation(obj.Type())) {
+		if obj != nil && (ctx.model.objectNeedsVarRef(obj) || shortDeclNeedsTypeAnnotation(obj.Type())) {
 			return true
 		}
 	}
@@ -8039,7 +8039,7 @@ func (o *LoweringOwner) lowerNamedResultDeferReturnStmt(ctx lowerFileContext, st
 				continue
 			}
 			target := safeIdentifier(name)
-			if ctx.model.needsVarRef[result] {
+			if ctx.model.objectNeedsVarRef(result) {
 				target += ".value"
 			}
 			source := temp
@@ -8413,7 +8413,7 @@ func (o *LoweringOwner) lowerNamedResults(ctx lowerFileContext, signature *types
 		if name == "" || name == "_" {
 			continue
 		}
-		needsVarRef := ctx.model.needsVarRef[result]
+		needsVarRef := ctx.model.objectNeedsVarRef(result)
 		zero := o.lowerDeclarationZeroValueExpr(ctx, result.Type())
 		returnExpr := safeIdentifier(name)
 		if needsVarRef {
@@ -8469,7 +8469,7 @@ func (o *LoweringOwner) lowerNamedResultReturn(ctx lowerFileContext) (string, bo
 func (o *LoweringOwner) lowerNamedResultValue(ctx lowerFileContext, result *types.Var) string {
 	// A variable reference result is read through its value.
 	value := safeIdentifier(result.Name())
-	if ctx.model.needsVarRef[result] {
+	if ctx.model.objectNeedsVarRef(result) {
 		value += ".value"
 	}
 
@@ -8477,7 +8477,7 @@ func (o *LoweringOwner) lowerNamedResultValue(ctx lowerFileContext, result *type
 	if !isStructValueType(result.Type()) && !isArrayType(result.Type()) {
 		return value
 	}
-	if !ctx.model.needsVarRef[result] && !namedResultUsedInFuncLit(ctx, result) {
+	if !ctx.model.objectNeedsVarRef(result) && !namedResultUsedInFuncLit(ctx, result) {
 		return value
 	}
 	return o.lowerValueForTargetTypes(ctx, result.Type(), result.Type(), value, true)
@@ -9018,7 +9018,7 @@ func (o *LoweringOwner) rangeCounter(ctx lowerFileContext, stmt *ast.RangeStmt, 
 		return keyName, body
 	}
 	key := rangeBindingObject(ctx, stmt.Key)
-	if key == nil || (!ctx.model.needsVarRef[key] && !objectAssignedInBlock(ctx, key, stmt.Body)) {
+	if key == nil || (!ctx.model.objectNeedsVarRef(key) && !objectAssignedInBlock(ctx, key, stmt.Body)) {
 		return keyName, body
 	}
 
@@ -9055,11 +9055,11 @@ func rangeElementAccessFor(ctx lowerFileContext, stmt *ast.RangeStmt, rangeType 
 	// Both variables are plain locals that need no variable reference.
 	slice, ok := info.Uses[sliceIdent].(*types.Var)
 	keyIdent, keyOK := stmt.Key.(*ast.Ident)
-	if !ok || !keyOK || keyIdent.Name == "_" || ctx.model.needsVarRef[slice] {
+	if !ok || !keyOK || keyIdent.Name == "_" || ctx.model.objectNeedsVarRef(slice) {
 		return rangeElementAccess{}, false
 	}
 	index := info.Defs[keyIdent]
-	if index == nil || ctx.model.needsVarRef[index] || ctx.lazyPackageVars[slice] {
+	if index == nil || ctx.model.objectNeedsVarRef(index) || ctx.lazyPackageVars[slice] {
 		return rangeElementAccess{}, false
 	}
 
@@ -9932,9 +9932,9 @@ func (o *LoweringOwner) lowerTypeSwitchAssign(ctx lowerFileContext, stmt ast.Stm
 		if ident, ok := typed.Lhs[0].(*ast.Ident); ok && ident.Name != "_" {
 			varName = safeIdentifier(ident.Name)
 			if obj := ctx.semPkg.source.TypesInfo.Defs[ident]; obj != nil {
-				varRef = ctx.model.needsVarRef[obj]
+				varRef = ctx.model.objectNeedsVarRef(obj)
 			} else if obj := ctx.semPkg.source.TypesInfo.Uses[ident]; obj != nil {
-				varRef = ctx.model.needsVarRef[obj]
+				varRef = ctx.model.objectNeedsVarRef(obj)
 			}
 		}
 		value, name, _, diagnostics := o.lowerTypeSwitchGuard(ctx, typed.Rhs[0], varName)
@@ -10977,7 +10977,7 @@ func (o *LoweringOwner) lowerIdent(ctx lowerFileContext, ident *ast.Ident, raw b
 	// Resolve aliases, constants, and imported objects.
 	obj := objectForIdent(ctx, ident)
 	if alias := ctx.identAliases[obj]; alias != "" {
-		if !raw && obj != nil && ctx.identAliasRefs[obj] && ctx.model.needsVarRef[obj] {
+		if !raw && obj != nil && ctx.identAliasRefs[obj] && ctx.model.objectNeedsVarRef(obj) {
 			return alias + ".value"
 		}
 		return alias
@@ -11011,7 +11011,7 @@ func (o *LoweringOwner) lowerIdent(ctx lowerFileContext, ident *ast.Ident, raw b
 	if ctx.lazyPackageVars[obj] {
 		return o.lowerPackageVarReadValue(ctx, obj, o.lazyPackageVarRead(ctx, "", obj))
 	}
-	if obj != nil && ctx.model.needsVarRef[obj] {
+	if obj != nil && ctx.model.objectNeedsVarRef(obj) {
 		return value + ".value"
 	}
 	return value
@@ -11041,7 +11041,7 @@ func (o *LoweringOwner) lowerImportedIdent(ctx lowerFileContext, obj types.Objec
 }
 
 func (o *LoweringOwner) lowerPackageVarReadValue(ctx lowerFileContext, obj types.Object, value string) string {
-	if obj == nil || ctx.model == nil || !ctx.model.needsVarRef[obj] {
+	if obj == nil || ctx.model == nil || !ctx.model.objectNeedsVarRef(obj) {
 		return value
 	}
 	if varObj, ok := obj.(*types.Var); ok && packageVarReadNeedsPointerValue(varObj.Type()) {
@@ -11082,13 +11082,13 @@ func objectNeedsVarRef(ctx lowerFileContext, obj types.Object) bool {
 	if obj == nil || ctx.model == nil {
 		return false
 	}
-	if ctx.model.needsVarRef[obj] {
+	if ctx.model.objectNeedsVarRef(obj) {
 		return true
 	}
 	if obj.Pkg() == nil {
 		return false
 	}
-	semPkg := ctx.model.packages[obj.Pkg().Path()]
+	semPkg := ctx.model.packageByPath(obj.Pkg().Path())
 	return semPkg != nil && semPkg.varRefNames[obj.Name()]
 }
 
@@ -12111,7 +12111,7 @@ func (o *LoweringOwner) callUsesOverridePackage(ctx lowerFileContext, expr ast.E
 	if fn == nil || fn.Pkg() == nil {
 		return false
 	}
-	if ctx.model != nil && ctx.model.functions[fn] != nil {
+	if ctx.model.hasCompiledFunction(fn) {
 		return false
 	}
 	return o.facts.HasPackage(fn.Pkg().Path())
@@ -13150,7 +13150,7 @@ func (o *LoweringOwner) lowerNamedReceiverForMethod(
 			return o.lowerExpr(ctx, expr)
 		}
 		if ident, ok := expr.(*ast.Ident); ok {
-			if obj := objectForIdent(ctx, ident); obj != nil && ctx.model.needsVarRef[obj] {
+			if obj := objectForIdent(ctx, ident); obj != nil && ctx.model.objectNeedsVarRef(obj) {
 				return o.lowerIdent(ctx, ident, true), nil
 			}
 		}
@@ -13225,7 +13225,7 @@ func (o *LoweringOwner) lowerSelectorExpr(ctx lowerFileContext, expr *ast.Select
 				if obj != nil && packageVarReadNeedsPointerValue(obj.Type()) {
 					value = o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
 						"<" + o.tsNonNilTypeFor(ctx, obj.Type()) + ">(" + value + ")"
-				} else if obj != nil && ctx.model.needsVarRef[obj] {
+				} else if obj != nil && ctx.model.objectNeedsVarRef(obj) {
 					// A variable whose address is taken is stored in a pointer box.
 					value += ".value"
 				}
@@ -13888,7 +13888,7 @@ func (o *LoweringOwner) lowerAssignmentTarget(
 		}
 		if obj := objectForIdent(ctx, typed); obj != nil && ctx.lazyPackageVars[obj] {
 			target := o.lowerIdent(ctx, typed, true)
-			if ctx.model.needsVarRef[obj] {
+			if ctx.model.objectNeedsVarRef(obj) {
 				target += ".value"
 			}
 			return target, nil
@@ -14295,7 +14295,7 @@ func (o *LoweringOwner) pointerTargetLocals(ctx lowerFileContext, decl *ast.Func
 func (o *LoweringOwner) addPointerTargetCandidate(ctx lowerFileContext, candidates map[types.Object]string, ident *ast.Ident, name string) bool {
 	// The variable is a plain pointer to a struct.
 	obj := ctx.semPkg.source.TypesInfo.Defs[ident]
-	if obj == nil || ident.Name == "_" || ctx.model.needsVarRef[obj] || !isPointerToStructType(obj.Type()) {
+	if obj == nil || ident.Name == "_" || ctx.model.objectNeedsVarRef(obj) || !isPointerToStructType(obj.Type()) {
 		return false
 	}
 
@@ -14816,7 +14816,7 @@ func stringHeaderDataSource(ctx lowerFileContext, expr ast.Expr) (ast.Expr, bool
 
 func (o *LoweringOwner) lowerAddressedValueRef(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {
 	if ident, ok := unwrapParenExpr(expr).(*ast.Ident); ok {
-		if obj := objectForIdent(ctx, ident); obj != nil && ctx.model.needsVarRef[obj] {
+		if obj := objectForIdent(ctx, ident); obj != nil && ctx.model.objectNeedsVarRef(obj) {
 			return o.lowerIdent(ctx, ident, true), nil
 		}
 	}
@@ -18364,7 +18364,7 @@ func (o *LoweringOwner) methodSelectionUsesOverridePackage(ctx lowerFileContext,
 	if method == nil || method.Pkg() == nil {
 		return false
 	}
-	if ctx.model != nil && ctx.model.functions[method] != nil {
+	if ctx.model.hasCompiledFunction(method) {
 		return false
 	}
 	return o.facts.HasPackage(method.Pkg().Path())
@@ -19243,7 +19243,7 @@ func (o *LoweringOwner) walkAsyncLazyFunctionBody(
 	fn *types.Func,
 	seen map[*types.Func]bool,
 ) bool {
-	semFn := ctx.model.functions[fn]
+	semFn := ctx.model.semanticFunction(fn)
 	if semFn == nil {
 		return false
 	}
@@ -20239,7 +20239,7 @@ func isUnaliasedLocalValue(ctx lowerFileContext, expr ast.Expr) bool {
 	// The variable is a struct or array local of this file.
 	obj, ok := info.Uses[ident].(*types.Var)
 	if !ok || obj.Pkg() == nil || obj.Parent() == nil || obj.Parent() == obj.Pkg().Scope() ||
-		!isValueCopyType(obj.Type()) || ctx.model.needsVarRef[obj] || ctx.file == nil {
+		!isValueCopyType(obj.Type()) || ctx.model.objectNeedsVarRef(obj) || ctx.file == nil {
 		return false
 	}
 	if obj.Pos() < ctx.file.Pos() || obj.Pos() >= ctx.file.End() {

@@ -520,7 +520,7 @@ func (d deferredInitializer) reads(v *types.Var) (int, bool, bool) {
 // compiledVar reports whether v is declared by a package compiled from Go
 // source, whose initializer the model knows.
 func (d deferredInitializer) compiledVar(v *types.Var) bool {
-	semPkg := d.model.packages[v.Pkg().Path()]
+	semPkg := d.model.packageByPath(v.Pkg().Path())
 	return semPkg != nil && semPkg.source != nil
 }
 

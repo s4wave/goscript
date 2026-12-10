@@ -67,7 +67,7 @@ func (o *LoweringOwner) stableTupleTargets(ctx lowerFileContext, lhs []ast.Expr)
 			if obj != nil {
 				assigned[obj] = true
 			}
-			stores = stores || obj != nil && ctx.model.needsVarRef[obj]
+			stores = stores || obj != nil && ctx.model.objectNeedsVarRef(obj)
 			continue
 		}
 		stores = true
@@ -105,7 +105,7 @@ func tupleOperandMayChange(ctx lowerFileContext, expr ast.Expr, assigned map[typ
 			changes = stores && info.Selections[typed] != nil
 		case *ast.Ident:
 			obj := info.Uses[typed]
-			changes = obj != nil && (assigned[obj] || stores && ctx.model.needsVarRef[obj])
+			changes = obj != nil && (assigned[obj] || stores && ctx.model.objectNeedsVarRef(obj))
 		}
 		return !changes
 	})

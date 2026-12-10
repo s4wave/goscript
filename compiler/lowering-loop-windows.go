@@ -137,7 +137,7 @@ func loopWindowCandidate(ctx lowerFileContext, slice *types.Var) bool {
 	if slice.Parent() == nil || slice.Pkg() == nil || slice.Parent() == slice.Pkg().Scope() {
 		return false
 	}
-	if ctx.model.needsVarRef[slice] || ctx.lazyPackageVars[slice] {
+	if ctx.model.objectNeedsVarRef(slice) || ctx.lazyPackageVars[slice] {
 		return false
 	}
 	_, held := loopWindowFor(ctx, slice)

@@ -24,7 +24,7 @@ func rangeValueSharesElement(ctx lowerFileContext, stmt *ast.RangeStmt, rangeTyp
 		return false
 	}
 	obj := rangeBindingObject(ctx, stmt.Value)
-	if obj == nil || ctx.model.needsVarRef[obj] || !isValueCopyType(obj.Type()) || typeParamMayHoldValueType(obj.Type()) {
+	if obj == nil || ctx.model.objectNeedsVarRef(obj) || !isValueCopyType(obj.Type()) || typeParamMayHoldValueType(obj.Type()) {
 		return false
 	}
 

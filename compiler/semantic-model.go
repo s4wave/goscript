@@ -154,11 +154,7 @@ func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opt
 
 	// A hand-written override package exports its variables as plain
 	// values, so taking the address of one does not box it in a VarRef.
-	for obj := range model.needsVarRef {
-		if pkg := obj.Pkg(); pkg != nil && overrideFacts.HasPackage(pkg.Path()) && obj.Parent() == pkg.Scope() {
-			delete(model.needsVarRef, obj)
-		}
-	}
+	model.dropOverrideVarRefs(overrideFacts)
 	model.collectVarRefNames()
 	markTransientPointers(model)
 
@@ -335,7 +331,7 @@ func (o *SemanticModelOwner) buildPackage(
 		generatedImports: make(map[string]map[string]bool),
 		functionDecls:    make(map[*types.Func]*ast.FuncDecl),
 	}
-	shard.packages[node.PkgPath] = semPkg
+	shard.registerPackage(node.PkgPath, semPkg)
 	if stored != nil {
 		applied := o.applyBodySummary(shard, semPkg, pkg, objects, stored)
 		return shard, nil, applied && (!deadCode || semPkg.deadCode != nil)
@@ -685,7 +681,7 @@ func (o *SemanticModelOwner) recordFuncLitAssignedCapture(
 	if signatureForType(obj.Type()) == nil {
 		return
 	}
-	model.needsVarRef[obj] = true
+	model.markNeedsVarRef(obj)
 }
 
 // recordCallSignatureImports records types required by call parameters and results.
@@ -819,10 +815,7 @@ func (o *SemanticModelOwner) addFunction(
 		return nil
 	}
 	if existing := model.existingFunction(fn); existing != nil {
-		model.functions[fn] = existing
-		if origin := fn.Origin(); origin != nil && model.functions[origin] == nil {
-			model.functions[origin] = existing
-		}
+		model.aliasExistingFunction(fn, existing)
 		return existing
 	}
 	signature, _ := fn.Type().(*types.Signature)
@@ -1110,7 +1103,7 @@ func semanticFunctionFor(model *SemanticModel, fn *types.Func) *semanticFunction
 	if model == nil || fn == nil {
 		return nil
 	}
-	if semFn := model.functions[fn]; semFn != nil {
+	if semFn := model.semanticFunction(fn); semFn != nil {
 		return semFn
 	}
 	if semFn := model.valueNodes[fn]; semFn != nil {
@@ -1130,7 +1123,7 @@ func semanticFunctionFor(model *SemanticModel, fn *types.Func) *semanticFunction
 	}
 	var resolved *semanticFunction
 	if origin := fn.Origin(); origin != nil {
-		resolved = model.functions[origin]
+		resolved = model.semanticFunction(origin)
 	}
 	if resolved == nil {
 		if fullName := model.functionFullName(fn); fullName != "" {
@@ -1564,13 +1557,13 @@ func (c *interfaceCandidates) collectModel(model *SemanticModel) {
 			c.collect(field.typ)
 		}
 	})
-	for _, semFn := range model.functions {
+	model.forEachFunction(func(_ *types.Func, semFn *semanticFunction) {
 		c.collect(semFn.signature)
-	}
+	})
 	model.forEachValue(func(semValue *semanticValue) {
 		c.collect(semValue.typ)
 	})
-	for _, semPkg := range model.packages {
+	model.forEachPackage(func(semPkg *semanticPackage) {
 		for _, assertion := range semPkg.typeAssertions {
 			c.collect(assertion.source)
 			c.collect(assertion.target)
@@ -1581,7 +1574,7 @@ func (c *interfaceCandidates) collectModel(model *SemanticModel) {
 		for _, named := range semPkg.bodyInterfaces {
 			c.add(named)
 		}
-	}
+	})
 }
 
 // openInterfaceMethods returns the interface methods called or taken as
@@ -2551,7 +2544,7 @@ func funcParamsReadOnly(pkg *packages.Package, decl *ast.FuncDecl, effectFree ma
 // bodies takes them from its summary.
 func collectCallFacts(model *SemanticModel, semPkg *semanticPackage, pkg *packages.Package, overrideFacts *OverrideFacts) {
 	for fn, decl := range semPkg.functionDecls {
-		semFn := model.functions[fn]
+		semFn := model.semanticFunction(fn)
 		if semFn == nil {
 			continue
 		}

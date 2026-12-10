@@ -43,11 +43,11 @@ type transientCandidate struct {
 func markTransientPointers(model *SemanticModel) {
 	// Each pointer parameter whose uses all may be transient is a candidate.
 	candidates := make(map[transientSlot]*transientCandidate)
-	for _, semFn := range model.functions {
+	model.forEachFunction(func(_ *types.Func, semFn *semanticFunction) {
 		for _, candidate := range semFn.transientCandidates {
 			candidates[candidate.slot] = candidate
 		}
-	}
+	})
 
 	// A candidate with a dependency that is not one is not transient.
 	for changed := true; changed; {
@@ -65,7 +65,7 @@ func markTransientPointers(model *SemanticModel) {
 
 	// The remaining candidates are marked on their functions.
 	for slot := range candidates {
-		semFn := model.functions[slot.fn]
+		semFn := model.semanticFunction(slot.fn)
 		if semFn == nil {
 			continue
 		}

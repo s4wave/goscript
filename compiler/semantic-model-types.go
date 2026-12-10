@@ -715,3 +715,141 @@ func (m *SemanticModel) forEachValue(fn func(*semanticValue)) {
 		fn(semValue)
 	}
 }
+
+// objectNeedsVarRef reports whether obj requires VarRef boxing.
+func (m *SemanticModel) objectNeedsVarRef(obj types.Object) bool {
+	return m != nil && obj != nil && m.needsVarRef[obj]
+}
+
+// markNeedsVarRef marks obj as requiring VarRef boxing.
+func (m *SemanticModel) markNeedsVarRef(obj types.Object) {
+	m.needsVarRef[obj] = true
+}
+
+// dropOverrideVarRefs clears VarRef marks on package-level variables exported by override packages.
+func (m *SemanticModel) dropOverrideVarRefs(overrideFacts *OverrideFacts) {
+	for obj := range m.needsVarRef {
+		if pkg := obj.Pkg(); pkg != nil && overrideFacts.HasPackage(pkg.Path()) && obj.Parent() == pkg.Scope() {
+			delete(m.needsVarRef, obj)
+		}
+	}
+}
+
+// summarizeBodyMarks extracts summary marks for addressTaken, needsVarRef,
+// changedVars, effectFreeFuncs, localFacts, and varRefNames from a package shard.
+func (m *SemanticModel) summarizeBodyMarks(
+	k *summaryKeys,
+	region *bodyRegion,
+	semPkg *semanticPackage,
+	localFacts []string,
+) (addressTaken, needsVarRef, changedVars, effectFreeFuncs, outLocalFacts, varRefNames []string, ok bool) {
+	addressTaken, localFacts, ok = summarizeMarks(k, region, semPkg, m.addressTaken, "address-taken", localFacts)
+	if !ok {
+		return nil, nil, nil, nil, nil, nil, false
+	}
+	needsVarRef, localFacts, ok = summarizeMarks(k, region, semPkg, m.needsVarRef, "var-ref", localFacts)
+	if !ok {
+		return nil, nil, nil, nil, nil, nil, false
+	}
+	changedVars, ok = keys(k, m.changedVars)
+	if !ok {
+		return nil, nil, nil, nil, nil, nil, false
+	}
+	effectFreeFuncs, ok = keys(k, m.effectFreeFuncs)
+	if !ok {
+		return nil, nil, nil, nil, nil, nil, false
+	}
+	for _, value := range semPkg.values {
+		if region.locals[value.object] && m.needsVarRef[value.object] {
+			varRefNames = append(varRefNames, value.name)
+		}
+	}
+	return addressTaken, needsVarRef, changedVars, effectFreeFuncs, localFacts, varRefNames, true
+}
+
+// applyBodyMarks restores summarized object marks onto a package shard.
+func (m *SemanticModel) applyBodyMarks(
+	resolve func(string) types.Object,
+	addressTaken, needsVarRef, changedVars, effectFreeFuncs []string,
+) bool {
+	for _, marks := range []struct {
+		keys []string
+		set  map[types.Object]bool
+	}{
+		{addressTaken, m.addressTaken},
+		{needsVarRef, m.needsVarRef},
+		{changedVars, m.changedVars},
+		{effectFreeFuncs, m.effectFreeFuncs},
+	} {
+		for _, key := range marks.keys {
+			obj := resolve(key)
+			if obj == nil {
+				return false
+			}
+			marks.set[obj] = true
+		}
+	}
+	return true
+}
+
+// semanticFunction returns the recorded semanticFunction for fn, or nil.
+func (m *SemanticModel) semanticFunction(fn *types.Func) *semanticFunction {
+	if m == nil || fn == nil {
+		return nil
+	}
+	return m.functions[fn]
+}
+
+// hasCompiledFunction reports whether fn has a compiled semanticFunction entry.
+func (m *SemanticModel) hasCompiledFunction(fn *types.Func) bool {
+	return m != nil && fn != nil && m.functions[fn] != nil
+}
+
+// isCompiledFunction reports whether semFn is the model's canonical entry for its function.
+func (m *SemanticModel) isCompiledFunction(semFn *semanticFunction) bool {
+	return m != nil && semFn != nil && m.functions[semFn.function] == semFn
+}
+
+// aliasExistingFunction maps fn (and its origin if unset) to an existing semanticFunction.
+func (m *SemanticModel) aliasExistingFunction(fn *types.Func, existing *semanticFunction) {
+	m.functions[fn] = existing
+	if origin := fn.Origin(); origin != nil && m.functions[origin] == nil {
+		m.functions[origin] = existing
+	}
+}
+
+// forEachFunction visits every function entry recorded on the model.
+func (m *SemanticModel) forEachFunction(fn func(*types.Func, *semanticFunction)) {
+	for f, semFn := range m.functions {
+		fn(f, semFn)
+	}
+}
+
+// packageByPath returns the semanticPackage for pkgPath, or nil.
+func (m *SemanticModel) packageByPath(pkgPath string) *semanticPackage {
+	if m == nil {
+		return nil
+	}
+	return m.packages[pkgPath]
+}
+
+// registerPackage stores semPkg under pkgPath on the model.
+func (m *SemanticModel) registerPackage(pkgPath string, semPkg *semanticPackage) {
+	m.packages[pkgPath] = semPkg
+}
+
+// forEachPackage visits every semanticPackage recorded on the model.
+func (m *SemanticModel) forEachPackage(fn func(*semanticPackage)) {
+	for _, semPkg := range m.packages {
+		fn(semPkg)
+	}
+}
+
+// allPackages returns a slice of all semanticPackages recorded on the model.
+func (m *SemanticModel) allPackages() []*semanticPackage {
+	pkgs := make([]*semanticPackage, 0, len(m.packages))
+	for _, semPkg := range m.packages {
+		pkgs = append(pkgs, semPkg)
+	}
+	return pkgs
+}

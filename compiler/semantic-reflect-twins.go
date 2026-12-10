@@ -218,14 +218,14 @@ func callbackCallArg(pkg *packages.Package, stack []ast.Node, at int, call *ast.
 func markCallbackParams(model *SemanticModel, values []funcValue) {
 	// Each func parameter whose uses all may be callback uses is a candidate.
 	candidates := make(map[callbackSlot]*callbackCandidate)
-	for _, semFn := range model.functions {
+	model.forEachFunction(func(_ *types.Func, semFn *semanticFunction) {
 		if semFn.deferred || semFn.function.Pkg() == nil || model.isDeferredPackage(semFn.function.Pkg().Path()) {
-			continue
+			return
 		}
 		for _, candidate := range semFn.callbackCandidates {
 			candidates[candidate.slot] = candidate
 		}
-	}
+	})
 	dropMethodValueCandidates(candidates, values)
 
 	// A candidate with a dependency that is not one is not a callback.
@@ -241,7 +241,7 @@ func markCallbackParams(model *SemanticModel, values []funcValue) {
 
 	// The remaining candidates are marked on their functions.
 	for slot, candidate := range candidates {
-		semFn := model.functions[slot.fn]
+		semFn := model.semanticFunction(slot.fn)
 		if semFn.paramsCallback == nil {
 			semFn.paramsCallback = make([]*callbackCandidate, semFn.signature.Params().Len())
 		}
@@ -283,10 +283,10 @@ func reflectCallable(fn *types.Func) bool {
 // calls of their func types stay open.
 func escapingReflectParamShapes(model *SemanticModel) map[string]bool {
 	shapes := make(map[string]bool)
-	for fn, semFn := range model.functions {
+	model.forEachFunction(func(fn *types.Func, semFn *semanticFunction) {
 		// Only a declared function that reflection can call qualifies.
 		if semFn.function != fn || !reflectCallable(fn) {
-			continue
+			return
 		}
 
 		// Each func parameter that is not a callback parameter escapes.
@@ -299,7 +299,7 @@ func escapingReflectParamShapes(model *SemanticModel) map[string]bool {
 				shapes[funcValueShape(param.Type())] = true
 			}
 		}
-	}
+	})
 	return shapes
 }
 

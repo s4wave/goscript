@@ -83,7 +83,7 @@ func addLocalLiteral(ctx lowerFileContext, literals map[*types.Var]*ast.Composit
 		return
 	}
 	v, ok := ctx.semPkg.source.TypesInfo.Defs[ident].(*types.Var)
-	if !ok || ctx.model.needsVarRef[v] {
+	if !ok || ctx.model.objectNeedsVarRef(v) {
 		return
 	}
 

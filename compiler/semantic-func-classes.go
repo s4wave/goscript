@@ -7,6 +7,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // funcValueGraph holds the edges from function values to the classes of
@@ -173,7 +174,7 @@ func buildFuncValueGraph(
 		return graph
 	}
 	model.markMakesFuncValues()
-	for _, semPkg := range model.packages {
+	for _, semPkg := range model.allPackages() {
 		for shape := range semPkg.assertedFuncShapes {
 			graph.open = appendUniqueFuncs(graph.open, index.classes(shape))
 		}
@@ -257,9 +258,11 @@ func appendUniqueFuncs(list, add []*types.Func) []*types.Func {
 
 // programFuncValues returns the function values every package takes.
 func programFuncValues(model *SemanticModel) []funcValue {
+	pkgs := model.allPackages()
+	slices.SortFunc(pkgs, func(a, b *semanticPackage) int { return strings.Compare(a.pkgPath, b.pkgPath) })
 	var values []funcValue
-	for _, pkgPath := range slices.Sorted(maps.Keys(model.packages)) {
-		values = append(values, model.packages[pkgPath].funcValues...)
+	for _, semPkg := range pkgs {
+		values = append(values, semPkg.funcValues...)
 	}
 	return values
 }

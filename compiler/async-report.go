@@ -215,14 +215,14 @@ func (r *asyncReporter) build() *AsyncReport {
 	// Count the functions of the program.
 	g := newAsyncReportGraph(r)
 	report := &AsyncReport{WholeProgram: r.wholeProgram}
-	for fn, semFn := range r.model.functions {
+	r.model.forEachFunction(func(fn *types.Func, semFn *semanticFunction) {
 		if fn == semFn.function && semFn.hasBody && !isInterfaceMethod(fn) {
 			report.Functions++
 			if semFn.async {
 				report.AsyncFunctions++
 			}
 		}
-	}
+	})
 	for _, node := range r.model.valueNodes {
 		if node.async && node.name == funcLitNodeName {
 			report.AsyncLiterals++
@@ -354,10 +354,14 @@ func (r *asyncReporter) shapeList(shapes map[string]bool) string {
 // enclosingName returns " in F" for the declared function whose body holds
 // a literal, or "".
 func (r *asyncReporter) enclosingName(lit *types.Func) string {
-	if lit.Pkg() == nil || r.model.packages[lit.Pkg().Path()] == nil {
+	if lit.Pkg() == nil {
 		return ""
 	}
-	for fn, decl := range r.model.packages[lit.Pkg().Path()].functionDecls {
+	semPkg := r.model.packageByPath(lit.Pkg().Path())
+	if semPkg == nil {
+		return ""
+	}
+	for fn, decl := range semPkg.functionDecls {
 		if decl.Body != nil && decl.Body.Pos() <= lit.Pos() && lit.Pos() < decl.Body.End() {
 			return " in " + r.model.functionFullName(fn)
 		}
@@ -487,7 +491,7 @@ func newAsyncReportGraph(r *asyncReporter) *asyncReportGraph {
 func (g *asyncReportGraph) isFunction(id int) bool {
 	semFn := g.r.nodes[id].semFn
 	return semFn != nil && semFn.hasBody && semFn.function != nil &&
-		g.r.model.functions[semFn.function] == semFn
+		g.r.model.isCompiledFunction(semFn)
 }
 
 // isLiteral reports whether a node is a function literal.

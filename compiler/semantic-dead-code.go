@@ -432,7 +432,7 @@ func collectLiveCode(model *SemanticModel, roots deadCodeRoots) *liveCode {
 		byName:     make(map[string][]*types.Named),
 		methodSets: make(map[*types.Named]*types.MethodSet),
 	}
-	for _, semPkg := range model.packages {
+	for _, semPkg := range model.allPackages() {
 		a.live.fset = semPkg.source.Fset
 		if semPkg.deadCode != nil {
 			maps.Copy(a.refs, semPkg.deadCode.funcs)
@@ -443,7 +443,7 @@ func collectLiveCode(model *SemanticModel, roots deadCodeRoots) *liveCode {
 	for name := range roots.names {
 		a.addName(name)
 	}
-	for _, semPkg := range model.packages {
+	for _, semPkg := range model.allPackages() {
 		a.markPackageRoots(semPkg, roots)
 	}
 	a.markFunctionRoots(model, roots.functions)
@@ -506,7 +506,7 @@ func (a *deadCodeAnalysis) markFunctionRoots(model *SemanticModel, functions []s
 		if idx < 0 {
 			continue
 		}
-		semPkg := model.packages[function[:idx]]
+		semPkg := model.packageByPath(function[:idx])
 		if semPkg == nil || semPkg.source.Types == nil {
 			continue
 		}

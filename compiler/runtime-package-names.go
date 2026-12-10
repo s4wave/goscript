@@ -101,7 +101,7 @@ var localTypeNames sync.Map
 func setLocalTypeNames(model *SemanticModel) func() {
 	// Record the hashed local types of each package to forget them later.
 	var recorded []*types.TypeName
-	for _, semPkg := range model.packages {
+	for _, semPkg := range model.allPackages() {
 		if semPkg == nil || semPkg.source == nil || semPkg.source.Types == nil || semPkg.source.TypesInfo == nil {
 			continue
 		}

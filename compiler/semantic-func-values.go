@@ -145,7 +145,7 @@ func collectFunctionFacts(
 // walkFuncDecl walks the body of a declared function.
 func (w *funcFactsWalker) walkFuncDecl(decl *ast.FuncDecl) {
 	fn, _ := w.pkg.TypesInfo.Defs[decl.Name].(*types.Func)
-	if semFn := w.model.functions[fn]; semFn != nil && decl.Body != nil {
+	if semFn := w.model.semanticFunction(fn); semFn != nil && decl.Body != nil {
 		w.walk(semFn, decl.Body)
 	}
 }

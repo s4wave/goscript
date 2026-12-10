@@ -297,7 +297,7 @@ func borrowResultLocal(ctx lowerFileContext, facts *borrowVarFacts, node ast.Nod
 	}
 
 	// Nothing changes or aliases it.
-	if len(facts.changes[local]) != 0 || facts.captured[local] || ctx.model.needsVarRef[local] {
+	if len(facts.changes[local]) != 0 || facts.captured[local] || ctx.model.objectNeedsVarRef(local) {
 		return nil, false
 	}
 	return local, true
@@ -319,7 +319,7 @@ func borrowStableArg(ctx lowerFileContext, decl *ast.FuncDecl, facts *borrowVarF
 	if !ok || obj.Pos() < decl.Pos() || obj.Pos() >= decl.End() {
 		return nil, false
 	}
-	if facts.aliased[obj] || facts.captured[obj] || facts.rangeVars[obj] || ctx.model.needsVarRef[obj] {
+	if facts.aliased[obj] || facts.captured[obj] || facts.rangeVars[obj] || ctx.model.objectNeedsVarRef(obj) {
 		return nil, false
 	}
 

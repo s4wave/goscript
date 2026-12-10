@@ -81,7 +81,7 @@ func collectMoves(ctx lowerFileContext, decl *ast.FuncDecl, state *borrowState) 
 // declared in the body, and is neither boxed nor a local that holds a
 // borrowed result.
 func ownsValue(ctx lowerFileContext, decl *ast.FuncDecl, state *borrowState, v *types.Var) bool {
-	return !ctx.model.needsVarRef[v] && state.locals[v] == nil &&
+	return !ctx.model.objectNeedsVarRef(v) && state.locals[v] == nil &&
 		v.Pos() > decl.Body.Lbrace && v.Pos() < decl.Body.Rbrace
 }
 

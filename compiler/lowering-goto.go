@@ -63,7 +63,7 @@ func gotoHoistsAny(ctx lowerFileContext, lhs []ast.Expr) bool {
 // variable obj.
 func (o *LoweringOwner) declaredVariableType(ctx lowerFileContext, obj types.Object) string {
 	// A function value is typed to hold both sync and async functions.
-	needsVarRef := ctx.model.needsVarRef[obj]
+	needsVarRef := ctx.model.objectNeedsVarRef(obj)
 	signature := unnamedSignatureForType(obj.Type())
 	if signature == nil {
 		return o.tsVariableTypeFor(ctx, obj.Type(), needsVarRef)

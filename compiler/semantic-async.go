@@ -718,7 +718,7 @@ func (c *asyncColoring) checkSyncFunctionBodies() []Diagnostic {
 func (c *asyncColoring) checkSyncFunctionCalls() []Diagnostic {
 	// Index the initializer of each lazily initialized variable.
 	lazyInits := make(map[types.Object]*semanticFunction)
-	for _, semPkg := range c.model.packages {
+	for _, semPkg := range c.model.allPackages() {
 		maps.Copy(lazyInits, semPkg.lazyInits)
 	}
 

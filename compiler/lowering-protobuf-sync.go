@@ -33,7 +33,7 @@ func (o *LoweringOwner) findProtobufAsyncMethods(model *SemanticModel, asyncLazy
 		ctx  lowerFileContext
 	}
 	var methods []generatedMethod
-	for _, semPkg := range model.packages {
+	for _, semPkg := range model.allPackages() {
 		if semPkg.source == nil {
 			continue
 		}
@@ -88,7 +88,7 @@ func (o *LoweringOwner) protobufGeneratedSyncMethod(ctx lowerFileContext, fn *ty
 	if fn == nil || fn.Pkg() == nil || ctx.model == nil || o.protobufAsync[fn] {
 		return false
 	}
-	semPkg := ctx.model.packages[fn.Pkg().Path()]
+	semPkg := ctx.model.packageByPath(fn.Pkg().Path())
 	decl := functionDeclForObject(semPkg, fn)
 	return decl != nil && protobufGeneratedMethodDecl(semPkg, decl)
 }

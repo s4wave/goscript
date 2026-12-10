@@ -411,7 +411,7 @@ func summarizeBody(shard *SemanticModel, semPkg *semanticPackage, objects *summa
 				continue
 			}
 			fn, _ := pkg.TypesInfo.Defs[fnDecl.Name].(*types.Func)
-			semFn := shard.functions[fn]
+			semFn := shard.semanticFunction(fn)
 			if semFn == nil {
 				continue
 			}
@@ -426,32 +426,14 @@ func summarizeBody(shard *SemanticModel, semPkg *semanticPackage, objects *summa
 	}
 
 	var ok bool
-	summary.addressTaken, summary.localFacts, ok = summarizeMarks(k, region, semPkg, shard.addressTaken, "address-taken", summary.localFacts)
-	if !ok {
-		return nil, false
-	}
-	summary.needsVarRef, summary.localFacts, ok = summarizeMarks(k, region, semPkg, shard.needsVarRef, "var-ref", summary.localFacts)
-	if !ok {
-		return nil, false
-	}
-
-	// Record the changed variables and effect-free functions by key.
-	summary.changedVars, ok = keys(k, shard.changedVars)
-	if !ok {
-		return nil, false
-	}
-	summary.effectFreeFuncs, ok = keys(k, shard.effectFreeFuncs)
+	summary.addressTaken, summary.needsVarRef, summary.changedVars, summary.effectFreeFuncs, summary.localFacts, summary.varRefNames, ok =
+		shard.summarizeBodyMarks(k, region, semPkg, summary.localFacts)
 	if !ok {
 		return nil, false
 	}
 
 	// Record the reference names of marked body locals.
 	slices.Sort(summary.localFacts)
-	for _, value := range semPkg.values {
-		if region.locals[value.object] && shard.needsVarRef[value.object] {
-			summary.varRefNames = append(summary.varRefNames, value.name)
-		}
-	}
 	slices.Sort(summary.varRefNames)
 	summary.varRefNames = slices.Compact(summary.varRefNames)
 
@@ -844,22 +826,8 @@ func (a *bodyApplier) apply(shard *SemanticModel, semPkg *semanticPackage) bool 
 	if !a.applyNodes(shard, semPkg) {
 		return false
 	}
-	for _, marks := range []struct {
-		keys []string
-		set  map[types.Object]bool
-	}{
-		{a.summary.addressTaken, shard.addressTaken},
-		{a.summary.needsVarRef, shard.needsVarRef},
-		{a.summary.changedVars, shard.changedVars},
-		{a.summary.effectFreeFuncs, shard.effectFreeFuncs},
-	} {
-		for _, key := range marks.keys {
-			obj := a.keys.resolve(key)
-			if obj == nil {
-				return false
-			}
-			marks.set[obj] = true
-		}
+	if !shard.applyBodyMarks(a.keys.resolve, a.summary.addressTaken, a.summary.needsVarRef, a.summary.changedVars, a.summary.effectFreeFuncs) {
+		return false
 	}
 	semPkg.localFacts = a.summary.localFacts
 	if len(a.summary.varRefNames) != 0 {
@@ -1024,7 +992,7 @@ func (a *bodyApplier) node(shard *SemanticModel, semPkg *semanticPackage, summar
 		semPkg.lockSections[pos] = node
 		return node
 	}
-	return shard.functions[a.resolveFunc(summaryFn.key)]
+	return shard.semanticFunction(a.resolveFunc(summaryFn.key))
 }
 
 // applyNode adds a summary record's facts to its node.

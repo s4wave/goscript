@@ -542,7 +542,7 @@ func addOverrideFuncValues(model *SemanticModel, overridePkgs []*types.Package) 
 func addSuspendingFuncValues(model *SemanticModel) []funcValue {
 	// Collect the shapes of every package.
 	shapes := make(map[string]bool)
-	for _, semPkg := range model.packages {
+	for _, semPkg := range model.allPackages() {
 		maps.Copy(shapes, semPkg.suspendingValueShapes)
 	}
 	if len(shapes) == 0 {
