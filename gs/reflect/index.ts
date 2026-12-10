@@ -1,4 +1,5 @@
 // Export the main reflect functions organized like Go stdlib
+import './iter.js'
 export {
   TypeOf,
   TypeFor,

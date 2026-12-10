@@ -1,16 +1,31 @@
-import { Method, ReflectValue, StructField, ValueError } from './types.js'
-export { StructField }
-import { MapIter } from './map.js'
+import {
+  Kind_String,
+  Method,
+  ReflectValue,
+  StructField,
+  ValueError,
+  type ChanDir,
+  type Kind,
+  type MapIter,
+} from './types.js'
+export { Kind_String, StructField, type ChanDir, type Kind }
 import {
   getTypeByName as builtinGetTypeByName,
   isStructTypeInfo,
   isInterfaceTypeInfo,
   structFieldRuntimeKey,
 } from '../builtin/type.js'
-import { Zero } from './value.js'
-import { valueSeq, valueSeq2 } from './iter.js'
 import type * as iter from '@goscript/iter/index.js'
 import * as $ from '../builtin/index.js'
+
+// reflectHooks lets value.ts, map.ts, and iter.ts register their helpers on
+// type.ts without creating a circular import.
+export const reflectHooks: {
+  zero?: (typ: Type) => Value
+  mapRange?: (map: globalThis.Map<unknown, unknown>, typ: Type) => MapIter
+  valueSeq?: (v: Value) => iter.Seq<Value>
+  valueSeq2?: (v: Value) => iter.Seq2<Value, Value>
+} = {}
 
 // rtype is the common implementation of most values.
 export class rtype {
@@ -82,49 +97,6 @@ export class bitVector {
     return (this.bits[wordIndex] & (1 << bitIndex)) !== 0
   }
 }
-
-// Kind represents the specific kind of type that a Type represents.
-export type Kind = number
-
-// Kind_String returns the string representation of a Kind (wrapper function naming).
-export function Kind_String(k: Kind): string {
-  const kindNames = [
-    'invalid',
-    'bool',
-    'int',
-    'int8',
-    'int16',
-    'int32',
-    'int64',
-    'uint',
-    'uint8',
-    'uint16',
-    'uint32',
-    'uint64',
-    'uintptr',
-    'float32',
-    'float64',
-    'complex64',
-    'complex128',
-    'array',
-    'chan',
-    'func',
-    'interface',
-    'map',
-    'ptr',
-    'slice',
-    'string',
-    'struct',
-    'unsafe.Pointer',
-  ]
-  if (k >= 0 && k < kindNames.length) {
-    return kindNames[k]
-  }
-  return 'invalid'
-}
-
-// ChanDir Channel direction constants and type.
-export type ChanDir = number
 
 export const RecvDir: ChanDir = 1
 export const SendDir: ChanDir = 2
@@ -852,9 +824,14 @@ function isEmptyObject(value: object): boolean {
 // refers to in place: setters write through to its storage, as the copies of
 // a Go reflect.Value share the variable it refers to.
 export class Value {
-  // __typeInfo is the runtime type of reflect.Value, registered after the
-  // class is defined.
-  static __typeInfo: $.StructTypeInfo
+  // __typeInfo registers Value so a type assertion to reflect.Value matches a
+  // Value and yields the zero Value when it fails.
+  static __typeInfo = $.registerStructType(
+    'reflect.Value',
+    () => new Value(),
+    [],
+    Value,
+  )
 
   private _value: ReflectValue
   private _type: Type
@@ -1216,7 +1193,7 @@ export class Value {
     // A closed channel yields the zero value and false.
     const result = await $.chanRecvWithOk(this.recvChan())
     if (!result.ok) {
-      return [Zero(this._type.Elem()), false]
+      return [reflectHooks.zero!(this._type.Elem()), false]
     }
     return [new Value(result.value, this._type.Elem()), true]
   }
@@ -1224,13 +1201,13 @@ export class Value {
   // Seq returns an iter.Seq[Value] that loops over the elements of v, as a
   // range loop would.
   public Seq(): iter.Seq<Value> {
-    return valueSeq(this)
+    return reflectHooks.valueSeq!(this)
   }
 
   // Seq2 returns an iter.Seq2[Value, Value] that loops over the elements of
   // v, as a range loop with two variables would.
   public Seq2(): iter.Seq2<Value, Value> {
-    return valueSeq2(this)
+    return reflectHooks.valueSeq2!(this)
   }
 
   public Bytes(): $.Slice<number> {
@@ -1829,18 +1806,18 @@ export class Value {
     return 0
   }
 
-  public MapRange(): MapIter<unknown, unknown> | null {
+  public MapRange(): MapIter | null {
     if (this.Kind() !== Map) {
       throw new ValueError({ Kind: this.Kind(), Method: 'MapRange' })
     }
     const value = this.currentValue()
     if (value === null || value === undefined) {
-      return new MapIter(new globalThis.Map(), this._type)
+      return reflectHooks.mapRange!(new globalThis.Map(), this._type)
     }
     if (!(value instanceof globalThis.Map)) {
       throw new ValueError({ Kind: this.Kind(), Method: 'MapRange' })
     }
-    return new MapIter(value, this._type)
+    return reflectHooks.mapRange!(value, this._type)
   }
 
   public MapIndex(key: Value): Value {
@@ -2101,13 +2078,13 @@ export class Value {
   // SetZero sets v to be the zero value of v's type
   // SetIterKey assigns to v the key of iter's current map entry, as
   // v.Set(iter.Key()) does.
-  public SetIterKey(iter: MapIter<unknown, unknown> | null): void {
+  public SetIterKey(iter: MapIter | null): void {
     this.Set(iter!.Key())
   }
 
   // SetIterValue assigns to v the value of iter's current map entry, as
   // v.Set(iter.Value()) does.
-  public SetIterValue(iter: MapIter<unknown, unknown> | null): void {
+  public SetIterValue(iter: MapIter | null): void {
     this.Set(iter!.Value())
   }
 
@@ -2283,7 +2260,7 @@ export class Value {
         'reflect: call of reflect.Value.SetZero on unaddressable value',
       )
     }
-    const zeroVal = Zero(this.Type())
+    const zeroVal = reflectHooks.zero!(this.Type())
     this.storeValue((zeroVal as { value: ReflectValue }).value)
   }
 
@@ -2363,7 +2340,7 @@ export class Value {
       len,
       Math.max(len + n, 2 * cap),
       sliceTypeHint(elemType),
-      () => Zero(elemType).value,
+      () => reflectHooks.zero!(elemType).value,
     )
     $.copy(grown, value)
     this.storeValue(grown)
@@ -6961,15 +6938,6 @@ export function funcLayout(
     OutCount: 0,
   }
 }
-
-// Register Value so a type assertion to reflect.Value matches a Value and
-// yields the zero Value when it fails.
-Value.__typeInfo = $.registerStructType(
-  'reflect.Value',
-  () => new Value(),
-  [],
-  Value,
-)
 
 // isNamedStructObject reports whether value is an instance of a generated
 // struct class, which has the methods of its named type.

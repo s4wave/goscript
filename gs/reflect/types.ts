@@ -38,8 +38,51 @@ export type ReflectValue =
   | Float32Array
   | Float64Array
 
-// Import Type and Kind from the main type module
-import { Type, Kind, Value, Kind_String, ChanDir } from './type.js'
+// Kind represents the specific kind of type that a Type represents.
+export type Kind = number
+
+// Kind_String returns the string representation of a Kind (wrapper function naming).
+export function Kind_String(k: Kind): string {
+  const kindNames = [
+    'invalid',
+    'bool',
+    'int',
+    'int8',
+    'int16',
+    'int32',
+    'int64',
+    'uint',
+    'uint8',
+    'uint16',
+    'uint32',
+    'uint64',
+    'uintptr',
+    'float32',
+    'float64',
+    'complex64',
+    'complex128',
+    'array',
+    'chan',
+    'func',
+    'interface',
+    'map',
+    'ptr',
+    'slice',
+    'string',
+    'struct',
+    'unsafe.Pointer',
+  ]
+  if (k >= 0 && k < kindNames.length) {
+    return kindNames[k]
+  }
+  return 'invalid'
+}
+
+// ChanDir Channel direction constants and type.
+export type ChanDir = number
+
+// Import Type and Value types only (no runtime cycle).
+import type { Type, Value } from './type.js'
 
 type StructFieldInit = Partial<StructField>
 
@@ -261,7 +304,7 @@ export interface MapIter<K = unknown, V = unknown> {
   Key(): Value
   Value(): Value
   Next(): boolean
-  Reset(m: Map<K, V>): void
+  Reset(v: Value): void
 }
 
 // bitVector Bit vector for tracking pointers.

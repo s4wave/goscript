@@ -24,6 +24,7 @@ import {
   Uintptr,
   Value,
   ValueOf,
+  reflectHooks,
 } from './type.js'
 import { uintptr } from './types.js'
 
@@ -178,3 +179,6 @@ export function valueSeq2(v: Value): iter.Seq2<Value, Value> {
     `reflect: ${t.String()} cannot produce iter.Seq2[Value, Value]`,
   )
 }
+
+reflectHooks.valueSeq = valueSeq
+reflectHooks.valueSeq2 = valueSeq2

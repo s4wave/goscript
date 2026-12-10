@@ -1,4 +1,4 @@
-import { Type, Value, TypeOf } from './type.js'
+import { Type, Value, TypeOf, reflectHooks } from './type.js'
 import type { ReflectValue } from './types.js'
 
 export { MapOf } from './type.js'
@@ -68,3 +68,5 @@ export function MakeMapWithSize(typ: Type, _n: number): Value {
   // JavaScript Map doesn't have initial size, so we ignore n
   return MakeMap(typ)
 }
+
+reflectHooks.mapRange = (map, typ) => new MapIter(map, typ)

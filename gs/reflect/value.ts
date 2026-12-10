@@ -25,6 +25,7 @@ import {
   Uintptr,
   Value,
   Chan,
+  reflectHooks,
   structFieldStorageKey,
   sliceAppendHint,
   interfaceStoreValue,
@@ -474,3 +475,5 @@ export async function Select(
   await $.selectStatement(selectCases, hasDefault)
   return [chosen, recv, recvOK]
 }
+
+reflectHooks.zero = Zero
