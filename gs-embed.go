@@ -23,6 +23,7 @@ import "embed"
 //go:embed gs/builtin/index.ts
 //go:embed gs/builtin/map.ts
 //go:embed gs/builtin/meta.json
+//go:embed gs/builtin/numeric.ts
 //go:embed gs/builtin/panic.ts
 //go:embed gs/builtin/print.ts
 //go:embed gs/builtin/rand.ts
@@ -182,6 +183,7 @@ import "embed"
 //go:embed gs/math/atan2.gs.ts
 //go:embed gs/math/atanh.gs.ts
 //go:embed gs/math/big/float.ts
+//go:embed gs/math/big/ftoa.ts
 //go:embed gs/math/big/index.ts
 //go:embed gs/math/big/int.ts
 //go:embed gs/math/big/meta.json
