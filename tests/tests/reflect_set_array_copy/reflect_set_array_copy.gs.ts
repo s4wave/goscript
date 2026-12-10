@@ -32,7 +32,7 @@ export class Pose {
 	static __typeInfo = $.registerStructType(
 		"main.Pose",
 		() => new Pose(),
-		() => [],
+		[],
 		Pose,
 		() => [/* @__PURE__ */ $.structField("M", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4), [0], 0, true), /* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), [1], 16, true), /* @__PURE__ */ $.structField("Inner", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), [0], 0, true)] }, [2], 32, true)]
 	)

@@ -12,7 +12,7 @@ export type Value = {
 $.registerInterfaceType(
 	"helper.Value",
 	null,
-	[{ name: "GetValue", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "GetValue", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class Box {
@@ -35,7 +35,7 @@ export class Box {
 	static __typeInfo = $.registerStructType(
 		"helper.Box",
 		() => new Box(),
-		() => [],
+		[],
 		Box,
 		() => [{ name: "Value", key: "Value", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)

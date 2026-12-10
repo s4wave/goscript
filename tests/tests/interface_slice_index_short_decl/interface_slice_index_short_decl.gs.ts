@@ -43,7 +43,7 @@ export type Shape = {
 $.registerInterfaceType(
 	"main.Shape",
 	null,
-	[{ name: "Mark", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }]
+	() => [{ name: "Mark", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }]
 );
 
 export class Action {

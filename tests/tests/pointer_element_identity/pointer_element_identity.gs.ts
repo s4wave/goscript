@@ -33,7 +33,7 @@ export class T {
 	static __typeInfo = $.registerStructType(
 		"main.T",
 		() => new T(),
-		() => [],
+		[],
 		T,
 		() => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("int"), [1], 8, true)]
 	)
@@ -59,7 +59,7 @@ export class Inner {
 	static __typeInfo = $.registerStructType(
 		"main.Inner",
 		() => new Inner(),
-		() => [],
+		[],
 		Inner,
 		() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("float32"), [0], 0, true)]
 	)
@@ -93,7 +93,7 @@ export class Outer {
 	static __typeInfo = $.registerStructType(
 		"main.Outer",
 		() => new Outer(),
-		() => [],
+		[],
 		Outer,
 		() => [/* @__PURE__ */ $.structField("N", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("In", "main.Inner", [1], 8, true), /* @__PURE__ */ $.structField("Ts", /* @__PURE__ */ $.arrayType("main.T", 2), [2], 16, true)]
 	)
@@ -119,7 +119,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [/* @__PURE__ */ $.structField("p", /* @__PURE__ */ $.pointerType("main.T"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/pointer_element_identity" })]
 	)
@@ -209,7 +209,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.pair",
 			() => new pair(),
-			() => [],
+			[],
 			pair,
 			() => [/* @__PURE__ */ $.structField("p", /* @__PURE__ */ $.pointerType("main.T"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/pointer_element_identity" })]
 		)

@@ -10,7 +10,7 @@ export type connRunner = {
 $.registerInterfaceType(
 	"main.connRunner",
 	null,
-	[{ name: "Add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "Add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export type sourceRunner = {
@@ -20,7 +20,7 @@ export type sourceRunner = {
 $.registerInterfaceType(
 	"main.sourceRunner",
 	null,
-	[{ name: "SourceOnly", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "SourceOnly", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export type connRunners = globalThis.Map<connRunner | null, connRunnerCallbacks> | null
@@ -121,7 +121,7 @@ export class connRunnerCallbacks {
 	static __typeInfo = $.registerStructType(
 		"main.connRunnerCallbacks",
 		() => new connRunnerCallbacks(),
-		() => [],
+		[],
 		connRunnerCallbacks,
 		() => [{ name: "AddConnectionID", key: "AddConnectionID", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo) }]
 	)

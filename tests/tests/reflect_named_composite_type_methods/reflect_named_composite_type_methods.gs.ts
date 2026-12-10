@@ -69,7 +69,7 @@ export class Rule {
 	static __typeInfo = $.registerStructType(
 		"main.Rule",
 		() => new Rule(),
-		() => [],
+		[],
 		Rule,
 		() => [/* @__PURE__ */ $.structField("Pattern", /* @__PURE__ */ $.basicType("string"), [0], 0, true, { tag: "xml:\"pattern,attr\"" })]
 	)
@@ -99,7 +99,7 @@ export class xmlState {
 	static __typeInfo = $.registerStructType(
 		"main.xmlState",
 		() => new xmlState(),
-		() => [],
+		[],
 		xmlState,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true, { tag: "xml:\"name,attr\"" }), /* @__PURE__ */ $.structField("Rules", /* @__PURE__ */ $.sliceType("main.Rule"), [1], 16, true, { tag: "xml:\"rule\"" })]
 	)
@@ -125,7 +125,7 @@ export class xmlRules {
 	static __typeInfo = $.registerStructType(
 		"main.xmlRules",
 		() => new xmlRules(),
-		() => [],
+		[],
 		xmlRules,
 		() => [/* @__PURE__ */ $.structField("States", /* @__PURE__ */ $.sliceType("main.xmlState"), [0], 0, true, { tag: "xml:\"state\"" })]
 	)
@@ -155,7 +155,7 @@ export class Lexer {
 	static __typeInfo = $.registerStructType(
 		"main.Lexer",
 		() => new Lexer(),
-		() => [],
+		[],
 		Lexer,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true, { tag: "xml:\"name\"" }), /* @__PURE__ */ $.structField("Rules", "main.Rules", [1], 16, true, { tag: "xml:\"rules\"" })]
 	)

@@ -25,7 +25,7 @@ export class Inner {
 	static __typeInfo = $.registerStructType(
 		"main.Inner",
 		() => new Inner(),
-		() => [],
+		[],
 		Inner,
 		() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
 	)
@@ -94,7 +94,7 @@ export class Outer {
 	static __typeInfo = $.registerStructType(
 		"main.Outer",
 		() => new Outer(),
-		() => [],
+		[],
 		Outer,
 		() => [/* @__PURE__ */ $.structField("Inner", "main.Inner", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [1], 8, true)]
 	)

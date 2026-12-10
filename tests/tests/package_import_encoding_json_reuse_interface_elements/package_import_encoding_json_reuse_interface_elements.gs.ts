@@ -12,7 +12,7 @@ export type Named = {
 $.registerInterfaceType(
 	"main.Named",
 	null,
-	[{ name: "GetName", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "GetName", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Node {
@@ -103,7 +103,7 @@ export class Holder {
 	static __typeInfo = $.registerStructType(
 		"main.Holder",
 		() => new Holder(),
-		() => [],
+		[],
 		Holder,
 		() => [{ name: "Items", key: "Items", type: /* @__PURE__ */ $.sliceType("main.Named") }]
 	)

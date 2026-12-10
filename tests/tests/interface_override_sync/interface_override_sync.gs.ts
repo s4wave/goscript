@@ -29,7 +29,7 @@ export type Namer = {
 $.registerInterfaceType(
 	"main.Namer",
 	null,
-	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type byLen = $.Slice<string>

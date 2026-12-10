@@ -10,7 +10,7 @@ export type Getter = {
 $.registerInterfaceType(
 	"main.Getter",
 	null,
-	[{ name: "Get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class T {
@@ -112,7 +112,7 @@ export class Pair {
 	static __typeInfo = $.registerStructType(
 		"main.Pair",
 		() => new Pair(),
-		() => [],
+		[],
 		Pair,
 		() => [{ name: "A", key: "A", type: "main.T" }, { name: "B", key: "B", type: "main.T" }]
 	)

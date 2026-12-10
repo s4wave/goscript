@@ -10,7 +10,7 @@ export type Shape = {
 $.registerInterfaceType(
 	"main.Shape",
 	null,
-	[{ name: "Area", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Area", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Namer = {
@@ -20,7 +20,7 @@ export type Namer = {
 $.registerInterfaceType(
 	"main.Namer",
 	null,
-	[{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type Celsius = number

@@ -25,7 +25,7 @@ export class MyStruct {
 	static __typeInfo = $.registerStructType(
 		"main.MyStruct",
 		() => new MyStruct(),
-		() => [],
+		[],
 		MyStruct,
 		() => [/* @__PURE__ */ $.structField("MyInt", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
 	)
@@ -62,7 +62,7 @@ export class Outer {
 	static __typeInfo = $.registerStructType(
 		"main.Outer",
 		() => new Outer(),
-		() => [],
+		[],
 		Outer,
 		() => [/* @__PURE__ */ $.structField("Child", "main.MyStruct", [0], 0, true), /* @__PURE__ */ $.structField("Items", /* @__PURE__ */ $.arrayType("main.MyStruct", 2), [1], 8, true), /* @__PURE__ */ $.structField("Ptr", /* @__PURE__ */ $.pointerType("main.MyStruct"), [2], 24, true)]
 	)

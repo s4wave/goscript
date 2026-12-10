@@ -11,7 +11,7 @@ export type Node = {
 $.registerInterfaceType(
 	"main.Node",
 	null,
-	[$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type Props = globalThis.Map<string, number> | null
@@ -58,7 +58,7 @@ export class Tree {
 	static __typeInfo = $.registerStructType(
 		"main.Tree",
 		() => new Tree(),
-		() => [],
+		[],
 		Tree,
 		() => [/* @__PURE__ */ $.structField("Children", /* @__PURE__ */ $.sliceType("main.Node"), [0], 0, true), /* @__PURE__ */ $.structField("Parent", /* @__PURE__ */ $.pointerType("main.Node"), [1], 24, true), /* @__PURE__ */ $.structField("ByName", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.Node"), [2], 32, true), /* @__PURE__ */ $.structField("Props", /* @__PURE__ */ $.sliceType("main.Props"), [3], 40, true), /* @__PURE__ */ $.structField("Grids", /* @__PURE__ */ $.sliceType("main.Grid"), [4], 64, true)]
 	)

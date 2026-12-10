@@ -24,8 +24,7 @@ export class embedded {
 		"main.embedded",
 		() => new embedded(),
 		() => [{ name: "Database", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		embedded,
-		() => []
+		embedded
 	)
 }
 
@@ -53,7 +52,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [{ name: "Database", key: "Database", type: /* @__PURE__ */ $.basicType("string") }, { name: "embedded", key: "embedded", type: "main.embedded", anonymous: true }]
 	)

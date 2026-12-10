@@ -30,7 +30,7 @@ export class Sub {
 	static __typeInfo = $.registerStructType(
 		"main.Sub",
 		() => new Sub(),
-		() => [],
+		[],
 		Sub,
 		() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("string"), [1], 8, true)]
 	)
@@ -64,7 +64,7 @@ export class T {
 	static __typeInfo = $.registerStructType(
 		"main.T",
 		() => new T(),
-		() => [],
+		[],
 		T,
 		() => [/* @__PURE__ */ $.structField("Mbr1", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Mbr2", /* @__PURE__ */ $.basicType("int"), [1], 16, true), /* @__PURE__ */ $.structField("S", "main.Sub", [2], 24, true)]
 	)
@@ -133,7 +133,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.holder",
 			() => new holder(),
-			() => [],
+			[],
 			holder,
 			() => [/* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
 		)

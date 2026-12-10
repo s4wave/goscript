@@ -25,7 +25,7 @@ export class matcher {
 	static __typeInfo = $.registerStructType(
 		"main.matcher",
 		() => new matcher(),
-		() => [],
+		[],
 		matcher,
 		() => [{ name: "match", key: "match", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo) }]
 	)

@@ -11,7 +11,7 @@ export type Stringer = {
 $.registerInterfaceType(
 	"main.Stringer",
 	null,
-	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export class MyType {
@@ -36,8 +36,7 @@ export class MyType {
 		"main.MyType",
 		() => new MyType(),
 		() => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])],
-		MyType,
-		() => []
+		MyType
 	)
 }
 

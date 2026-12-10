@@ -27,7 +27,7 @@ export class unit {
 	static __typeInfo = $.registerStructType(
 		"main.unit",
 		() => new unit(),
-		() => [],
+		[],
 		unit,
 		() => [{ name: "V", key: "V", type: /* @__PURE__ */ $.basicType("float32") }, { name: "U", key: "U", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -142,7 +142,7 @@ export class pair {
 	static __typeInfo = $.registerStructType(
 		"main.pair",
 		() => new pair(),
-		() => [],
+		[],
 		pair,
 		() => [{ name: "Key", key: "Key", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Val", key: "Val", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)

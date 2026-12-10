@@ -11,7 +11,7 @@ export type Resolver = {
 $.registerInterfaceType(
 	"main.Resolver",
 	null,
-	[{ name: "Resolve", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
+	() => [{ name: "Resolve", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
 );
 
 export type Handler = {
@@ -21,7 +21,7 @@ export type Handler = {
 $.registerInterfaceType(
 	"main.Handler",
 	null,
-	[{ name: "Mark", args: [], returns: [] }]
+	() => [{ name: "Mark", args: [], returns: [] }]
 );
 
 export type ValueReader = {
@@ -31,7 +31,7 @@ export type ValueReader = {
 $.registerInterfaceType(
 	"main.ValueReader",
 	null,
-	[{ name: "Get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class handler {
@@ -54,8 +54,7 @@ export class handler {
 		"main.handler",
 		() => new handler(),
 		() => [{ name: "Mark", args: [], returns: [] }],
-		handler,
-		() => []
+		handler
 	)
 }
 
@@ -84,8 +83,7 @@ export class genericResolver {
 		"main.genericResolver",
 		() => new genericResolver(),
 		() => [{ name: "Resolve", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }],
-		genericResolver,
-		() => []
+		genericResolver
 	)
 }
 

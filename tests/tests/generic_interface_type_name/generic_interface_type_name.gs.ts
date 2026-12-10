@@ -11,7 +11,7 @@ export type node = {
 $.registerInterfaceType(
 	"main.node",
 	null,
-	[{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type sizer = {
@@ -21,7 +21,7 @@ export type sizer = {
 $.registerInterfaceType(
 	"main.sizer",
 	null,
-	[{ name: "Size", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Size", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class label {

@@ -27,7 +27,7 @@ export class entry {
 	static __typeInfo = $.registerStructType(
 		"main.entry",
 		() => new entry(),
-		() => [],
+		[],
 		entry,
 		() => [{ name: "key", key: "key", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 	)

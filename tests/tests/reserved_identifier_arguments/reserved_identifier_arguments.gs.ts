@@ -26,8 +26,7 @@ export class Parser {
 		"main.Parser",
 		() => new Parser(),
 		() => [{ name: "Parse", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }],
-		Parser,
-		() => []
+		Parser
 	)
 }
 

@@ -26,7 +26,7 @@ export class pooledElement {
 	static __typeInfo = $.registerStructType(
 		"main.pooledElement",
 		() => new pooledElement(),
-		() => [],
+		[],
 		pooledElement,
 		() => [{ name: "Value", key: "Value", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)

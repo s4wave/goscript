@@ -29,7 +29,7 @@ export class FuncContainer {
 	static __typeInfo = $.registerStructType(
 		"main.FuncContainer",
 		() => new FuncContainer(),
-		() => [],
+		[],
 		FuncContainer,
 		() => [{ name: "myFunc", key: "myFunc", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)

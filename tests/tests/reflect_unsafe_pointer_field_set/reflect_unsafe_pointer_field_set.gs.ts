@@ -30,7 +30,7 @@ export class config {
 	static __typeInfo = $.registerStructType(
 		"main.config",
 		() => new config(),
-		() => [],
+		[],
 		config,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("UsesCgo", /* @__PURE__ */ $.basicType("bool"), [1], 16, true)]
 	)

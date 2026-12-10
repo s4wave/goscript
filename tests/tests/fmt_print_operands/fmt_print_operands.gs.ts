@@ -77,7 +77,7 @@ export class reading {
 	static __typeInfo = $.registerStructType(
 		"main.reading",
 		() => new reading(),
-		() => [],
+		[],
 		reading,
 		() => [{ name: "Name", key: "Name", type: "main.slowName" }, { name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -142,7 +142,7 @@ export class plain {
 	static __typeInfo = $.registerStructType(
 		"main.plain",
 		() => new plain(),
-		() => [],
+		[],
 		plain,
 		() => [{ name: "Tag", key: "Tag", type: "main.tag" }, { name: "Count", key: "Count", type: /* @__PURE__ */ $.basicType("int") }, { name: "Tags", key: "Tags", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
 	)

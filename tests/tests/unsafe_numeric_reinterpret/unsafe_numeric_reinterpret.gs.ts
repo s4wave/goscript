@@ -60,7 +60,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.pair",
 			() => new pair(),
-			() => [],
+			[],
 			pair,
 			() => [{ name: "f", key: "f", type: /* @__PURE__ */ $.basicType("float64") }]
 		)

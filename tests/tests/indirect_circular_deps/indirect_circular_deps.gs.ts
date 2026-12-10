@@ -23,7 +23,7 @@ export class A {
 	static __typeInfo = $.registerStructType(
 		"main.A",
 		() => new A(),
-		() => [],
+		[],
 		A,
 		() => [{ name: "BB", key: "BB", type: /* @__PURE__ */ $.sliceType("main.B") }]
 	)
@@ -49,7 +49,7 @@ export class B {
 	static __typeInfo = $.registerStructType(
 		"main.B",
 		() => new B(),
-		() => [],
+		[],
 		B,
 		() => [{ name: "AA", key: "AA", type: /* @__PURE__ */ $.sliceType("main.A") }]
 	)

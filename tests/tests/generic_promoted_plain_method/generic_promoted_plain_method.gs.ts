@@ -10,7 +10,7 @@ export type namer = {
 $.registerInterfaceType(
 	"main.namer",
 	null,
-	[{ name: "Name", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type labeler = {
@@ -20,7 +20,7 @@ export type labeler = {
 $.registerInterfaceType(
 	"main.labeler",
 	null,
-	[{ name: "Label", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Label", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Meta {

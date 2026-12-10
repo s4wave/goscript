@@ -23,7 +23,7 @@ export class node {
 	static __typeInfo = $.registerStructType(
 		"main.node",
 		() => new node(),
-		() => [],
+		[],
 		node,
 		() => [{ name: "next", key: "next", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -49,7 +49,7 @@ export class queue {
 	static __typeInfo = $.registerStructType(
 		"main.queue",
 		() => new queue(),
-		() => [],
+		[],
 		queue,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -79,7 +79,7 @@ export class link {
 	static __typeInfo = $.registerStructType(
 		"main.link",
 		() => new link(),
-		() => [],
+		[],
 		link,
 		() => [{ name: "next", key: "next", type: /* @__PURE__ */ $.pointerType("main.link") }, { name: "id", key: "id", type: /* @__PURE__ */ $.basicType("int") }]
 	)

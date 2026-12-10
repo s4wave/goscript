@@ -11,7 +11,7 @@ export type shape = {
 $.registerInterfaceType(
 	"main.shape",
 	null,
-	[$.methodSignature("Area", [], [/* @__PURE__ */ $.basicType("int")])]
+	() => [$.methodSignature("Area", [], [/* @__PURE__ */ $.basicType("int")])]
 );
 
 export type node = {
@@ -21,7 +21,7 @@ export type node = {
 $.registerInterfaceType(
 	"main.node",
 	null,
-	[$.methodSignature("AsBase", [], [/* @__PURE__ */ $.pointerType("main.base")])]
+	() => [$.methodSignature("AsBase", [], [/* @__PURE__ */ $.pointerType("main.base")])]
 );
 
 export class T {
@@ -50,7 +50,7 @@ export class T {
 	static __typeInfo = $.registerStructType(
 		"main.T",
 		() => new T(),
-		() => [],
+		[],
 		T,
 		() => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("float32"), [1], 16, true)]
 	)
@@ -114,7 +114,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [/* @__PURE__ */ $.structField("S", "main.shape", [0], 0, true), /* @__PURE__ */ $.structField("A", { kind: $.TypeKind.Interface, methods: [] }, [1], 16, true)]
 	)

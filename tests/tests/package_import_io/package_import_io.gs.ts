@@ -26,7 +26,7 @@ export class writerHolder {
 	static __typeInfo = $.registerStructType(
 		"main.writerHolder",
 		() => new writerHolder(),
-		() => [],
+		[],
 		writerHolder,
 		() => [{ name: "w", key: "w", type: "io.Writer" }]
 	)
@@ -64,8 +64,7 @@ export class asyncBuffer {
 		"main.asyncBuffer",
 		() => new asyncBuffer(),
 		() => [{ name: "Reset", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }],
-		asyncBuffer,
-		() => []
+		asyncBuffer
 	)
 }
 
@@ -216,7 +215,7 @@ export class pipeReadResult {
 	static __typeInfo = $.registerStructType(
 		"main.pipeReadResult",
 		() => new pipeReadResult(),
-		() => [],
+		[],
 		pipeReadResult,
 		() => [{ name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }, { name: "data", key: "data", type: /* @__PURE__ */ $.basicType("string") }, { name: "errNil", key: "errNil", type: /* @__PURE__ */ $.basicType("bool") }, { name: "errEOF", key: "errEOF", type: /* @__PURE__ */ $.basicType("bool") }]
 	)

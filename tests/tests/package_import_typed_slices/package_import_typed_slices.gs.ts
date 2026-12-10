@@ -36,7 +36,7 @@ export class mesh {
 	static __typeInfo = $.registerStructType(
 		"main.mesh",
 		() => new mesh(),
-		() => [],
+		[],
 		mesh,
 		() => [/* @__PURE__ */ $.structField("Pos", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")), [0], 0, true), /* @__PURE__ */ $.structField("Index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")), [1], 24, true)]
 	)

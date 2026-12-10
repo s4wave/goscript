@@ -10,7 +10,7 @@ export type closer = {
 $.registerInterfaceType(
 	"main.closer",
 	null,
-	[{ name: "Close", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Close", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class stream {

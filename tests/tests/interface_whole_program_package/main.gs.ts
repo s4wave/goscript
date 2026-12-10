@@ -25,8 +25,7 @@ export class doubler {
 		"main.doubler",
 		() => new doubler(),
 		() => [{ name: "Visit", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }],
-		doubler,
-		() => []
+		doubler
 	)
 }
 

@@ -28,7 +28,7 @@ export class inner {
 	static __typeInfo = $.registerStructType(
 		"main.inner",
 		() => new inner(),
-		() => [],
+		[],
 		inner,
 		() => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)]
 	)
@@ -62,7 +62,7 @@ export class outer {
 	static __typeInfo = $.registerStructType(
 		"main.outer",
 		() => new outer(),
-		() => [],
+		[],
 		outer,
 		() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("float64"), [0], 0, true), /* @__PURE__ */ $.structField("In", "main.inner", [1], 8, true), /* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.pointerType("main.inner"), [2], 32, true)]
 	)

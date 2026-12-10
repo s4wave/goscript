@@ -27,8 +27,7 @@ export class zeroReader {
 		"main.zeroReader",
 		() => new zeroReader(),
 		() => [{ name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }],
-		zeroReader,
-		() => []
+		zeroReader
 	)
 }
 

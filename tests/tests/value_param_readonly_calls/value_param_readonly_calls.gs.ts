@@ -27,7 +27,7 @@ export class Pos {
 	static __typeInfo = $.registerStructType(
 		"main.Pos",
 		() => new Pos(),
-		() => [],
+		[],
 		Pos,
 		() => [{ name: "Line", key: "Line", type: /* @__PURE__ */ $.basicType("int") }, { name: "Char", key: "Char", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -89,7 +89,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [{ name: "r", key: "r", type: "main.Region" }]
 	)

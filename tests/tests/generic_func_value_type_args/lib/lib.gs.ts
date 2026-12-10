@@ -13,7 +13,7 @@ export type Config = {
 $.registerInterfaceType(
 	"lib.Config",
 	null,
-	[{ name: "AsBaseConfig", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("lib.BaseConfig") }] }, { name: "Defaults", args: [], returns: [] }]
+	() => [{ name: "AsBaseConfig", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("lib.BaseConfig") }] }, { name: "Defaults", args: [], returns: [] }]
 );
 
 export class BaseConfig {

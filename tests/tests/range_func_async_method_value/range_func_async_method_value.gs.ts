@@ -12,7 +12,7 @@ export type provider = {
 $.registerInterfaceType(
 	"main.provider",
 	null,
-	[{ name: "Items", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.Group")) }] }]
+	() => [{ name: "Items", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.Group")) }] }]
 );
 
 export class listProvider {

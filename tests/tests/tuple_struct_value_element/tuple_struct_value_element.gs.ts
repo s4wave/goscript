@@ -27,7 +27,7 @@ export class order {
 	static __typeInfo = $.registerStructType(
 		"main.order",
 		() => new order(),
-		() => [],
+		[],
 		order,
 		() => [{ name: "keys", key: "keys", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))) }, { name: "done", key: "done", type: /* @__PURE__ */ $.basicType("int") }]
 	)

@@ -42,7 +42,7 @@ export class first {
 	static __typeInfo = $.registerStructType(
 		"main.first",
 		() => new first(),
-		() => [],
+		[],
 		first,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -69,7 +69,7 @@ export class second {
 	static __typeInfo = $.registerStructType(
 		"main.second",
 		() => new second(),
-		() => [],
+		[],
 		second,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int") }]
 	)

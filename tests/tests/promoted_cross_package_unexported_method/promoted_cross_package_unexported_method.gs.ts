@@ -11,7 +11,7 @@ export type blocker = {
 $.registerInterfaceType(
 	"main.blocker",
 	null,
-	[{ name: "block", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "block", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class cell {
@@ -115,8 +115,7 @@ export class local {
 		"main.local",
 		() => new local(),
 		() => [{ name: "block", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		local,
-		() => []
+		local
 	)
 }
 

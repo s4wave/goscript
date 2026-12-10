@@ -14,5 +14,5 @@ export type Base = {
 $.registerInterfaceType(
 	"dep1.Base",
 	null,
-	[{ name: "Use", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "dep2.Result" }] }]
+	() => [{ name: "Use", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "dep2.Result" }] }]
 );

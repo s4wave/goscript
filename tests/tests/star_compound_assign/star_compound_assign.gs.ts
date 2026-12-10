@@ -23,7 +23,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [{ name: "values", key: "values", type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))) }]
 	)

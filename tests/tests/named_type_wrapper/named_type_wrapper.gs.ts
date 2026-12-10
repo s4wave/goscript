@@ -41,7 +41,7 @@ export class FileStatus {
 	static __typeInfo = $.registerStructType(
 		"main.FileStatus",
 		() => new FileStatus(),
-		() => [],
+		[],
 		FileStatus,
 		() => [{ name: "mode", key: "mode", type: /* @__PURE__ */ $.basicType("int", "main.MyFileMode") }, { name: "size", key: "size", type: /* @__PURE__ */ $.basicType("int64") }]
 	)

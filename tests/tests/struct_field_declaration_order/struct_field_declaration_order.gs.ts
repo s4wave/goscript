@@ -23,7 +23,7 @@ export class inner {
 	static __typeInfo = $.registerStructType(
 		"main.inner",
 		() => new inner(),
-		() => [],
+		[],
 		inner,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -49,7 +49,7 @@ export class outer {
 	static __typeInfo = $.registerStructType(
 		"main.outer",
 		() => new outer(),
-		() => [],
+		[],
 		outer,
 		() => [{ name: "inner", key: "inner", type: "main.inner" }]
 	)
@@ -83,7 +83,7 @@ export class pair {
 	static __typeInfo = $.registerStructType(
 		"main.pair",
 		() => new pair(),
-		() => [],
+		[],
 		pair,
 		() => [{ name: "first", key: "first", type: "main.inner" }, { name: "second", key: "second", type: /* @__PURE__ */ $.basicType("int") }, { name: "third", key: "third", type: /* @__PURE__ */ $.basicType("string") }]
 	)

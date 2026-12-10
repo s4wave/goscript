@@ -27,7 +27,7 @@ export class file {
 	static __typeInfo = $.registerStructType(
 		"main.file",
 		() => new file(),
-		() => [],
+		[],
 		file,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }, { name: "data", key: "data", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }]
 	)

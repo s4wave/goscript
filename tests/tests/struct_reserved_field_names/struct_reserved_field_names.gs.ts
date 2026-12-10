@@ -34,7 +34,7 @@ export class odd {
 	static __typeInfo = $.registerStructType(
 		"main.odd",
 		() => new odd(),
-		() => [],
+		[],
 		odd,
 		() => [/* @__PURE__ */ $.structField("__proto__", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { key: "___proto__", pkgPath: "github.com/s4wave/goscript/tests/tests/struct_reserved_field_names" }), /* @__PURE__ */ $.structField("constructor", /* @__PURE__ */ $.basicType("string"), [1], 8, false, { key: "_constructor", pkgPath: "github.com/s4wave/goscript/tests/tests/struct_reserved_field_names" }), /* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [2], 24, true, { tag: "json:\"name\"" })]
 	)

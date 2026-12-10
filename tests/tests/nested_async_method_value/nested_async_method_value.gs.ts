@@ -10,7 +10,7 @@ export type Spawner = {
 $.registerInterfaceType(
 	"main.Spawner",
 	null,
-	[{ name: "Spawn", args: [], returns: [{ type: "error" }] }]
+	() => [{ name: "Spawn", args: [], returns: [{ type: "error" }] }]
 );
 
 export class Worker {

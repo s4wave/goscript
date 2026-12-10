@@ -12,7 +12,7 @@ export type runner = {
 $.registerInterfaceType(
 	"main.runner",
 	null,
-	[{ name: "Run", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Run", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type mode = number

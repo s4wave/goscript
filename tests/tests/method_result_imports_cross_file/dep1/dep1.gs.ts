@@ -28,8 +28,7 @@ export class maker {
 		"dep1.maker",
 		() => new maker(),
 		() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		maker,
-		() => []
+		maker
 	)
 }
 

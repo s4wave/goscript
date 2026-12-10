@@ -10,7 +10,7 @@ export type Logger = {
 $.registerInterfaceType(
 	"main.Logger",
 	null,
-	[{ name: "Log", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Log", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type Sink = {
@@ -20,7 +20,7 @@ export type Sink = {
 $.registerInterfaceType(
 	"main.Sink",
 	null,
-	[{ name: "Put", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Put", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Transform = ((_p0: number) => number | globalThis.Promise<number>) | null
@@ -147,7 +147,7 @@ export class Button {
 	static __typeInfo = $.registerStructType(
 		"main.Button",
 		() => new Button(),
-		() => [],
+		[],
 		Button,
 		() => [{ name: "OnClick", key: "OnClick", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo) }, { name: "OnHover", key: "OnHover", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo) }]
 	)

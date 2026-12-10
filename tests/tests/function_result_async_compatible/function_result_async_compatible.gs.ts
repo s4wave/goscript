@@ -10,7 +10,7 @@ export type Value = {
 $.registerInterfaceType(
 	"main.Value",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class box {

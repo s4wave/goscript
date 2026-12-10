@@ -23,7 +23,7 @@ export class frame {
 	static __typeInfo = $.registerStructType(
 		"main.frame",
 		() => new frame(),
-		() => [],
+		[],
 		frame,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }]
 	)

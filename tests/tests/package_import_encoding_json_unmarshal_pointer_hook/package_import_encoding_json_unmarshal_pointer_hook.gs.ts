@@ -84,7 +84,7 @@ export class Box {
 	static __typeInfo = $.registerStructType(
 		"main.Box",
 		() => new Box(),
-		() => [],
+		[],
 		Box,
 		() => [{ name: "Value", key: "Value", type: /* @__PURE__ */ $.pointerType("main.Hooked"), tag: "json:\"value\"" }]
 	)
@@ -114,7 +114,7 @@ export class MapItem {
 	static __typeInfo = $.registerStructType(
 		"main.MapItem",
 		() => new MapItem(),
-		() => [],
+		[],
 		MapItem,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Map", key: "Map", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")) }]
 	)

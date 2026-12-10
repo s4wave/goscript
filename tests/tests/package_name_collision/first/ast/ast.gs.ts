@@ -12,7 +12,7 @@ export type Node = {
 $.registerInterfaceType(
 	"ast·122t5xq.Node",
 	null,
-	[$.methodSignature("AsContainer", [], [/* @__PURE__ */ $.pointerType("ast·122t5xq.Container")])]
+	() => [$.methodSignature("AsContainer", [], [/* @__PURE__ */ $.pointerType("ast·122t5xq.Container")])]
 );
 
 export class Container {
@@ -164,7 +164,7 @@ export class Type {
 	static __typeInfo = $.registerStructType(
 		"ast·122t5xq.Type",
 		() => new Type(),
-		() => [],
+		[],
 		Type,
 		() => [/* @__PURE__ */ $.structField("IDName", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 	)

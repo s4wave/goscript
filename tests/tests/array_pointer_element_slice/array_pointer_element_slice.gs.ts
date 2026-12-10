@@ -27,7 +27,7 @@ export class node {
 	static __typeInfo = $.registerStructType(
 		"main.node",
 		() => new node(),
-		() => [],
+		[],
 		node,
 		() => [{ name: "sub", key: "sub", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.node")) }, { name: "sub0", key: "sub0", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.pointerType("main.node"), 1) }]
 	)

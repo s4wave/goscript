@@ -10,7 +10,7 @@ export type Window = {
 $.registerInterfaceType(
 	"main.Window",
 	null,
-	[{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type App = {
@@ -21,7 +21,7 @@ export type App = {
 $.registerInterfaceType(
 	"main.App",
 	null,
-	[{ name: "FirstName", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }, { name: "Window", args: [], returns: [{ type: "main.Window" }] }]
+	() => [{ name: "FirstName", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }, { name: "Window", args: [], returns: [{ type: "main.Window" }] }]
 );
 
 export class AppBase {

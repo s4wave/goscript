@@ -29,8 +29,7 @@ export class Holder {
 		"main.Holder",
 		() => new Holder(),
 		() => [{ name: "Run", args: [], returns: [] }],
-		Holder,
-		() => []
+		Holder
 	)
 }
 

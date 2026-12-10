@@ -12,7 +12,7 @@ export type Namer = {
 $.registerInterfaceType(
 	"main.Namer",
 	null,
-	[{ name: "Is", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Register", args: [], returns: [] }]
+	() => [{ name: "Is", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Register", args: [], returns: [] }]
 );
 
 export class Node {

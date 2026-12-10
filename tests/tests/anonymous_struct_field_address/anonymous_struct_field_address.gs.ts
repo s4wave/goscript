@@ -55,7 +55,7 @@ export class config {
 	static __typeInfo = $.registerStructType(
 		"main.config",
 		() => new config(),
-		() => [],
+		[],
 		config,
 		() => [{ name: "core", key: "core", type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("bare", /* @__PURE__ */ $.basicType("bool"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_field_address" }), /* @__PURE__ */ $.structField("name", /* @__PURE__ */ $.basicType("string"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_field_address" })] } }]
 	)

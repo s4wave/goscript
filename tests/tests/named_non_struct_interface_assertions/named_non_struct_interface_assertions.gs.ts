@@ -10,7 +10,7 @@ export type adder = {
 $.registerInterfaceType(
 	"main.adder",
 	null,
-	[{ name: "Add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type namedSlice = $.Slice<number>

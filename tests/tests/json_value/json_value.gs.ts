@@ -32,7 +32,7 @@ export class Person {
 	static __typeInfo = $.registerStructType(
 		"main.Person",
 		() => new Person(),
-		() => [],
+		[],
 		Person,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true, { tag: "json:\"name\"" }), /* @__PURE__ */ $.structField("Age", /* @__PURE__ */ $.basicType("int"), [1], 16, true, { tag: "json:\"age\"" }), /* @__PURE__ */ $.structField("Active", /* @__PURE__ */ $.basicType("bool"), [2], 24, true, { tag: "json:\"active\"" })]
 	)

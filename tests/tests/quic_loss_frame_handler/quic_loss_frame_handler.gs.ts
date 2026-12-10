@@ -10,7 +10,7 @@ export type wireFrame = {
 $.registerInterfaceType(
 	"main.wireFrame",
 	null,
-	[{ name: "Write", args: [], returns: [] }]
+	() => [{ name: "Write", args: [], returns: [] }]
 );
 
 export type FrameHandler = {
@@ -21,7 +21,7 @@ export type FrameHandler = {
 $.registerInterfaceType(
 	"main.FrameHandler",
 	null,
-	[{ name: "OnAcked", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "OnLost", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "OnAcked", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "OnLost", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export class pingFrame {
@@ -44,8 +44,7 @@ export class pingFrame {
 		"main.pingFrame",
 		() => new pingFrame(),
 		() => [{ name: "Write", args: [], returns: [] }],
-		pingFrame,
-		() => []
+		pingFrame
 	)
 }
 
@@ -73,7 +72,7 @@ export class Frame {
 	static __typeInfo = $.registerStructType(
 		"main.Frame",
 		() => new Frame(),
-		() => [],
+		[],
 		Frame,
 		() => [{ name: "Frame", key: "Frame", type: "main.wireFrame" }, { name: "Handler", key: "Handler", type: "main.FrameHandler" }]
 	)
@@ -99,7 +98,7 @@ export class packet {
 	static __typeInfo = $.registerStructType(
 		"main.packet",
 		() => new packet(),
-		() => [],
+		[],
 		packet,
 		() => [{ name: "Frames", key: "Frames", type: /* @__PURE__ */ $.sliceType("main.Frame") }]
 	)

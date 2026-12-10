@@ -24,7 +24,7 @@ export type Ranker = {
 $.registerInterfaceType(
 	"main.Ranker",
 	null,
-	[{ name: "Rank", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Rank", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type Tags = $.Slice<string>
@@ -44,7 +44,7 @@ export type Adder = {
 $.registerInterfaceType(
 	"main.Adder",
 	null,
-	[{ name: "Add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class Engineer {

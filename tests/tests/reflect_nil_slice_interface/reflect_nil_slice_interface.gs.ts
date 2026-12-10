@@ -24,7 +24,7 @@ export class S1 {
 	static __typeInfo = $.registerStructType(
 		"main.S1",
 		() => new S1(),
-		() => [],
+		[],
 		S1,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 	)
@@ -62,7 +62,7 @@ export class S5 {
 	static __typeInfo = $.registerStructType(
 		"main.S5",
 		() => new S5(),
-		() => [],
+		[],
 		S5,
 		() => [/* @__PURE__ */ $.structField("K", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.S1")), [0], 0, true), /* @__PURE__ */ $.structField("M", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [1], 24, true), /* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.pointerType("main.S1"), [2], 32, true), /* @__PURE__ */ $.structField("F", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), [3], 40, true)]
 	)

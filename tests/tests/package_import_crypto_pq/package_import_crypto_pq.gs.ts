@@ -34,7 +34,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = kemSeed, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
 		kemSeed[i] = $.uint(i + 1, 8)
 	}
-	let __goscriptTuple0: any = await mlkem.NewDecapsulationKey768($.goSlice(kemSeed, undefined, undefined))
+	let __goscriptTuple0: any = mlkem.NewDecapsulationKey768($.goSlice(kemSeed, undefined, undefined))
 	let dk: mlkem.DecapsulationKey768 | $.VarRef<mlkem.DecapsulationKey768> | null = __goscriptTuple0[0]
 	let err: $.GoError = __goscriptTuple0[1]
 	await $.println("mlkem768 keygen ok", err == null)

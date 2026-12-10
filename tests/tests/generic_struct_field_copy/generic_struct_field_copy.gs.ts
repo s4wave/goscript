@@ -27,7 +27,7 @@ export class Value {
 	static __typeInfo = $.registerStructType(
 		"main.Value",
 		() => new Value(),
-		() => [],
+		[],
 		Value,
 		() => [{ name: "V", key: "V", type: /* @__PURE__ */ $.basicType("int") }, { name: "Unit", key: "Unit", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -65,7 +65,7 @@ export class Sides {
 	static __typeInfo = $.registerStructType(
 		"main.Sides",
 		() => new Sides(),
-		() => [],
+		[],
 		Sides,
 		() => [{ name: "Top", key: "Top", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Right", key: "Right", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Bottom", key: "Bottom", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Left", key: "Left", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)
@@ -91,7 +91,7 @@ export class Values {
 	static __typeInfo = $.registerStructType(
 		"main.Values",
 		() => new Values(),
-		() => [],
+		[],
 		Values,
 		() => [{ name: "Sides", key: "Sides", type: /* @__PURE__ */ $.genericStructType("main.Sides", "main.Sides[main.Value]", () => [/* @__PURE__ */ $.structField("Top", "main.Value", [0], 0, true), /* @__PURE__ */ $.structField("Right", "main.Value", [1], 16, true), /* @__PURE__ */ $.structField("Bottom", "main.Value", [2], 32, true), /* @__PURE__ */ $.structField("Left", "main.Value", [3], 48, true)]), anonymous: true }]
 	)
@@ -121,7 +121,7 @@ export class Pair {
 	static __typeInfo = $.registerStructType(
 		"main.Pair",
 		() => new Pair(),
-		() => [],
+		[],
 		Pair,
 		() => [{ name: "Key", key: "Key", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Val", key: "Val", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)
@@ -151,7 +151,7 @@ export class withClone {
 	static __typeInfo = $.registerStructType(
 		"main.withClone",
 		() => new withClone(),
-		() => [],
+		[],
 		withClone,
 		() => [{ name: "clone", key: "clone", type: ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo) }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 	)

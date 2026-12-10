@@ -29,7 +29,7 @@ export class Codec {
 	static __typeInfo = $.registerStructType(
 		"tables.Codec",
 		() => new Codec(),
-		() => [],
+		[],
 		Codec,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Decode", key: "Decode", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 256) }]
 	)

@@ -76,8 +76,7 @@ export class failingReader {
 		"main.failingReader",
 		() => new failingReader(),
 		() => [{ name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }],
-		failingReader,
-		() => []
+		failingReader
 	)
 }
 

@@ -27,7 +27,7 @@ export class Format {
 	static __typeInfo = $.registerStructType(
 		"main.Format",
 		() => new Format(),
-		() => [],
+		[],
 		Format,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Ext", key: "Ext", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
 	)

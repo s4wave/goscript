@@ -23,7 +23,7 @@ export class Match {
 	static __typeInfo = $.registerStructType(
 		"main.Match",
 		() => new Match(),
-		() => [],
+		[],
 		Match,
 		() => [{ name: "Size", key: "Size", type: /* @__PURE__ */ $.basicType("int") }]
 	)

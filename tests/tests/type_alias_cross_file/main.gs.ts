@@ -27,8 +27,7 @@ export class source {
 		"main.source",
 		() => new source(),
 		() => [{ name: "Val", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"), "subpkg.Value") }] }],
-		source,
-		() => []
+		source
 	)
 }
 

@@ -13,7 +13,7 @@ export type scanner = {
 $.registerInterfaceType(
 	"main.scanner",
 	null,
-	[{ name: "Scan", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
+	() => [{ name: "Scan", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
 );
 
 export type stageOpener = {
@@ -23,7 +23,7 @@ export type stageOpener = {
 $.registerInterfaceType(
 	"main.stageOpener",
 	null,
-	[{ name: "Open", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo) }, { type: "error" }] }]
+	() => [{ name: "Open", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo) }, { type: "error" }] }]
 );
 
 export class listScanner {
@@ -47,8 +47,7 @@ export class listScanner {
 		"main.listScanner",
 		() => new listScanner(),
 		() => [{ name: "Scan", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }],
-		listScanner,
-		() => []
+		listScanner
 	)
 }
 
@@ -75,8 +74,7 @@ export class stageStore {
 		"main.stageStore",
 		() => new stageStore(),
 		() => [{ name: "Open", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo) }, { type: "error" }] }],
-		stageStore,
-		() => []
+		stageStore
 	)
 }
 

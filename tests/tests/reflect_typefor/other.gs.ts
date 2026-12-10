@@ -23,7 +23,7 @@ export class OtherStruct {
 	static __typeInfo = $.registerStructType(
 		"main.OtherStruct",
 		() => new OtherStruct(),
-		() => [],
+		[],
 		OtherStruct,
 		() => [/* @__PURE__ */ $.structField("Label", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 	)

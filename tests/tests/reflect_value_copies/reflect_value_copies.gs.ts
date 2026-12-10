@@ -28,7 +28,7 @@ export class slot {
 	static __typeInfo = $.registerStructType(
 		"main.slot",
 		() => new slot(),
-		() => [],
+		[],
 		slot,
 		() => [/* @__PURE__ */ $.structField("n", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_value_copies" }), /* @__PURE__ */ $.structField("ref", "reflect.Value", [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_value_copies" })]
 	)
@@ -81,7 +81,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.pair",
 			() => new pair(),
-			() => [],
+			[],
 			pair,
 			() => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("int"), [1], 8, true)]
 		)

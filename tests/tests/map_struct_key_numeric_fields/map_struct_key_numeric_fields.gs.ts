@@ -27,7 +27,7 @@ export class Pos {
 	static __typeInfo = $.registerStructType(
 		"main.Pos",
 		() => new Pos(),
-		() => [],
+		[],
 		Pos,
 		() => [{ name: "Ln", key: "Ln", type: /* @__PURE__ */ $.basicType("int") }, { name: "Ch", key: "Ch", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -65,7 +65,7 @@ export class Key {
 	static __typeInfo = $.registerStructType(
 		"main.Key",
 		() => new Key(),
-		() => [],
+		[],
 		Key,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "At", key: "At", type: "main.Pos" }, { name: "On", key: "On", type: /* @__PURE__ */ $.basicType("bool") }, { name: "F", key: "F", type: /* @__PURE__ */ $.basicType("float64") }]
 	)
@@ -91,7 +91,7 @@ export class Rule {
 	static __typeInfo = $.registerStructType(
 		"main.Rule",
 		() => new Rule(),
-		() => [],
+		[],
 		Rule,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -121,7 +121,7 @@ export class ScopeRule {
 	static __typeInfo = $.registerStructType(
 		"main.ScopeRule",
 		() => new ScopeRule(),
-		() => [],
+		[],
 		ScopeRule,
 		() => [{ name: "Scope", key: "Scope", type: "main.Pos" }, { name: "Rule", key: "Rule", type: /* @__PURE__ */ $.pointerType("main.Rule") }]
 	)
@@ -151,7 +151,7 @@ export class Pair {
 	static __typeInfo = $.registerStructType(
 		"main.Pair",
 		() => new Pair(),
-		() => [],
+		[],
 		Pair,
 		() => [{ name: "A", key: "A", type: /* @__PURE__ */ $.basicType("string") }, { name: "B", key: "B", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -181,7 +181,7 @@ export class Other {
 	static __typeInfo = $.registerStructType(
 		"main.Other",
 		() => new Other(),
-		() => [],
+		[],
 		Other,
 		() => [{ name: "A", key: "A", type: /* @__PURE__ */ $.basicType("string") }, { name: "B", key: "B", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -211,7 +211,7 @@ export class Vec {
 	static __typeInfo = $.registerStructType(
 		"main.Vec",
 		() => new Vec(),
-		() => [],
+		[],
 		Vec,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("float32") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("float32") }]
 	)
@@ -241,7 +241,7 @@ export class Cplx {
 	static __typeInfo = $.registerStructType(
 		"main.Cplx",
 		() => new Cplx(),
-		() => [],
+		[],
 		Cplx,
 		() => [{ name: "C", key: "C", type: /* @__PURE__ */ $.basicType("complex128") }, { name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int") }]
 	)

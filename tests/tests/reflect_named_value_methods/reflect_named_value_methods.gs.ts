@@ -26,7 +26,7 @@ export type stringer = {
 $.registerInterfaceType(
 	"main.stringer",
 	null,
-	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type setStringer = {
@@ -36,7 +36,7 @@ export type setStringer = {
 $.registerInterfaceType(
 	"main.setStringer",
 	null,
-	[$.methodSignature("SetString", [["s", /* @__PURE__ */ $.basicType("string")]], ["error"])]
+	() => [$.methodSignature("SetString", [["s", /* @__PURE__ */ $.basicType("string")]], ["error"])]
 );
 
 export const Apple: Fruits = 0

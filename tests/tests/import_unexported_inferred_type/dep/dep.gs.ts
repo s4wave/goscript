@@ -26,8 +26,7 @@ export class hiddenError {
 		"dep.hiddenError",
 		() => new hiddenError(),
 		() => [{ name: "Error", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		hiddenError,
-		() => []
+		hiddenError
 	)
 }
 

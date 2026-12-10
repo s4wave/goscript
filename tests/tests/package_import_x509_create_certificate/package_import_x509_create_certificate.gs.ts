@@ -40,7 +40,7 @@ export class signedKey {
 	static __typeInfo = $.registerStructType(
 		"main.signedKey",
 		() => new signedKey(),
-		() => [],
+		[],
 		signedKey,
 		() => [/* @__PURE__ */ $.structField("PubKey", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), [0], 0, true), /* @__PURE__ */ $.structField("Signature", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), [1], 24, true)]
 	)

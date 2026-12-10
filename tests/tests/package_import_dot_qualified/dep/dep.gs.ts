@@ -25,7 +25,7 @@ export class Box {
 	static __typeInfo = $.registerStructType(
 		"dep.Box",
 		() => new Box(),
-		() => [],
+		[],
 		Box,
 		() => [{ name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int") }]
 	)

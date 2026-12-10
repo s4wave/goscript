@@ -10,7 +10,7 @@ export type Animal = {
 $.registerInterfaceType(
 	"main.Animal",
 	null,
-	[{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Dog {

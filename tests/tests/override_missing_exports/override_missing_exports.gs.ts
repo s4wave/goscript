@@ -15,7 +15,7 @@ export type encoder = {
 $.registerInterfaceType(
 	"main.encoder",
 	null,
-	[{ name: "Encode", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Encode", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export async function encode(__typeArgs: $.GenericTypeArgs | undefined, e: any, s: string): globalThis.Promise<string> {

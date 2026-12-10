@@ -27,7 +27,7 @@ export class Pos {
 	static __typeInfo = $.registerStructType(
 		"main.Pos",
 		() => new Pos(),
-		() => [],
+		[],
 		Pos,
 		() => [{ name: "Line", key: "Line", type: /* @__PURE__ */ $.basicType("int") }, { name: "Char", key: "Char", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -57,7 +57,7 @@ export class Region {
 	static __typeInfo = $.registerStructType(
 		"main.Region",
 		() => new Region(),
-		() => [],
+		[],
 		Region,
 		() => [{ name: "Start", key: "Start", type: "main.Pos" }, { name: "End", key: "End", type: "main.Pos" }]
 	)
@@ -127,7 +127,7 @@ export class key {
 	static __typeInfo = $.registerStructType(
 		"main.key",
 		() => new key(),
-		() => [],
+		[],
 		key,
 		() => [{ name: "a", key: "a", type: /* @__PURE__ */ $.basicType("int") }, { name: "b", key: "b", type: /* @__PURE__ */ $.basicType("int") }]
 	)

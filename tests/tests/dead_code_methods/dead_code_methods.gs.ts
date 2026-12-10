@@ -14,7 +14,7 @@ export type Speaker = {
 $.registerInterfaceType(
 	"main.Speaker",
 	null,
-	[$.methodSignature("Speak", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Speak", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type checker = {
@@ -24,7 +24,7 @@ export type checker = {
 $.registerInterfaceType(
 	"main.checker",
 	null,
-	[$.methodSignature("Check")]
+	() => [$.methodSignature("Check")]
 );
 
 export type Labeler = {
@@ -34,7 +34,7 @@ export type Labeler = {
 $.registerInterfaceType(
 	"main.Labeler",
 	null,
-	[$.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type Celsius = number
@@ -58,7 +58,7 @@ export type Named = {
 $.registerInterfaceType(
 	"main.Named",
 	null,
-	[$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type byLen = $.Slice<string>
@@ -263,8 +263,7 @@ export class Cat {
 		"main.Cat",
 		() => new Cat(),
 		() => [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Other", [], [/* @__PURE__ */ $.basicType("string")])],
-		Cat,
-		() => []
+		Cat
 	)
 }
 

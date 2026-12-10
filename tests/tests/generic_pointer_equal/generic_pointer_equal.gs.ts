@@ -32,7 +32,7 @@ export class node {
 	static __typeInfo = $.registerStructType(
 		"main.node",
 		() => new node(),
-		() => [],
+		[],
 		node,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }, { name: "parent", key: "parent", type: /* @__PURE__ */ $.pointerType("main.node") }, { name: "children", key: "children", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.node")) }]
 	)
@@ -62,7 +62,7 @@ export class point {
 	static __typeInfo = $.registerStructType(
 		"main.point",
 		() => new point(),
-		() => [],
+		[],
 		point,
 		() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("int") }, { name: "y", key: "y", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -92,7 +92,7 @@ export class pair {
 	static __typeInfo = $.registerStructType(
 		"main.pair",
 		() => new pair(),
-		() => [],
+		[],
 		pair,
 		() => [{ name: "a", key: "a", type: "main.point" }, { name: "b", key: "b", type: "main.point" }]
 	)

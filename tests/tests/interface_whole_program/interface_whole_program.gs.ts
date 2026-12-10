@@ -10,7 +10,7 @@ export type Shape = {
 $.registerInterfaceType(
 	"main.Shape",
 	null,
-	[{ name: "Area", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Area", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Source = {
@@ -20,7 +20,7 @@ export type Source = {
 $.registerInterfaceType(
 	"main.Source",
 	null,
-	[{ name: "Next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Valuer = {
@@ -30,7 +30,7 @@ export type Valuer = {
 $.registerInterfaceType(
 	"main.Valuer",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Getter = {
@@ -40,7 +40,7 @@ export type Getter = {
 $.registerInterfaceType(
 	"main.Getter",
 	null,
-	[{ name: "Get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Labeler = {
@@ -50,7 +50,7 @@ export type Labeler = {
 $.registerInterfaceType(
 	"main.Labeler",
 	null,
-	[{ name: "Label", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Label", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type Namer = {
@@ -60,7 +60,7 @@ export type Namer = {
 $.registerInterfaceType(
 	"main.Namer",
 	null,
-	[{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type fixedLabel = string

@@ -25,7 +25,7 @@ export class person {
 	static __typeInfo = $.registerStructType(
 		"main.person",
 		() => new person(),
-		() => [],
+		[],
 		person,
 		() => [/* @__PURE__ */ $.structField("ID", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
 	)
@@ -65,7 +65,7 @@ export function a(): any {
 		static __typeInfo = $.registerStructType(
 			"main.person·w2tu5a",
 			() => new person(),
-			() => [],
+			[],
 			person,
 			() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Age", /* @__PURE__ */ $.basicType("int"), [1], 16, true)]
 		)
@@ -94,7 +94,7 @@ export function b(): any {
 		static __typeInfo = $.registerStructType(
 			"main.person·qyqnq0",
 			() => new person(),
-			() => [],
+			[],
 			person,
 			() => [/* @__PURE__ */ $.structField("Title", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 		)

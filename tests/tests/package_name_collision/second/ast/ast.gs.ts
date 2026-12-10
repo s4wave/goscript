@@ -12,7 +12,7 @@ export type Node = {
 $.registerInterfaceType(
 	"ast·123smei.Node",
 	null,
-	[$.methodSignature("Pos", [], [/* @__PURE__ */ $.basicType("int")])]
+	() => [$.methodSignature("Pos", [], [/* @__PURE__ */ $.basicType("int")])]
 );
 
 export class Type {
@@ -35,7 +35,7 @@ export class Type {
 	static __typeInfo = $.registerStructType(
 		"ast·123smei.Type",
 		() => new Type(),
-		() => [],
+		[],
 		Type,
 		() => [/* @__PURE__ */ $.structField("Kind", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
 	)

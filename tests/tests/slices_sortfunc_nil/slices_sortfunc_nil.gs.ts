@@ -24,7 +24,7 @@ export class field {
 	static __typeInfo = $.registerStructType(
 		"main.field",
 		() => new field(),
-		() => [],
+		[],
 		field,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }]
 	)

@@ -11,7 +11,7 @@ export type runner = {
 $.registerInterfaceType(
 	"main.runner",
 	null,
-	[{ name: "Run", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Run", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class raw {
@@ -279,8 +279,7 @@ export class runnable {
 		"main.runnable",
 		() => new runnable(),
 		() => [{ name: "Run", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		runnable,
-		() => []
+		runnable
 	)
 }
 

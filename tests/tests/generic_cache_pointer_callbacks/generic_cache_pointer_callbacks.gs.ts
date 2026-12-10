@@ -63,7 +63,7 @@ export class key {
 	static __typeInfo = $.registerStructType(
 		"main.key",
 		() => new key(),
-		() => [],
+		[],
 		key,
 		() => [{ name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -89,7 +89,7 @@ export class privateKey {
 	static __typeInfo = $.registerStructType(
 		"main.privateKey",
 		() => new privateKey(),
-		() => [],
+		[],
 		privateKey,
 		() => [{ name: "D", key: "D", type: /* @__PURE__ */ $.basicType("int") }]
 	)

@@ -11,7 +11,7 @@ export type Setter = {
 $.registerInterfaceType(
 	"main.Setter",
 	null,
-	[$.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")])]
+	() => [$.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")])]
 );
 
 export type Getter = {
@@ -21,7 +21,7 @@ export type Getter = {
 $.registerInterfaceType(
 	"main.Getter",
 	null,
-	[$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])]
+	() => [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])]
 );
 
 export type Count = number

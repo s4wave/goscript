@@ -23,7 +23,7 @@ export class token {
 	static __typeInfo = $.registerStructType(
 		"main.token",
 		() => new token(),
-		() => [],
+		[],
 		token,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)

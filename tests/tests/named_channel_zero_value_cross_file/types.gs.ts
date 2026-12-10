@@ -25,7 +25,7 @@ export class Job {
 	static __typeInfo = $.registerStructType(
 		"main.Job",
 		() => new Job(),
-		() => [],
+		[],
 		Job,
 		() => [{ name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("string") }]
 	)

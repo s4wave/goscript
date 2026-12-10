@@ -10,7 +10,7 @@ export type A = {
 $.registerInterfaceType(
 	"main.A",
 	null,
-	[{ name: "MethodA", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "MethodA", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export type C = {
@@ -20,7 +20,7 @@ export type C = {
 $.registerInterfaceType(
 	"main.C",
 	null,
-	[{ name: "MethodC", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "MethodC", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export type D = {
@@ -30,7 +30,7 @@ export type D = {
 $.registerInterfaceType(
 	"main.D",
 	null,
-	[{ name: "MethodD", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "MethodD", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export class B {
@@ -54,8 +54,7 @@ export class B {
 		"main.B",
 		() => new B(),
 		() => [{ name: "MethodB", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
-		B,
-		() => []
+		B
 	)
 }
 

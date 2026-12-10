@@ -10,7 +10,7 @@ export type Stringer = {
 $.registerInterfaceType(
 	"main.Stringer",
 	null,
-	[{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Base {
@@ -34,8 +34,7 @@ export class Base {
 		"main.Base",
 		() => new Base(),
 		() => [{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		Base,
-		() => []
+		Base
 	)
 }
 
@@ -60,8 +59,7 @@ export class Derived {
 		"main.Derived",
 		() => new Derived(),
 		() => [{ name: "Own", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		Derived,
-		() => []
+		Derived
 	)
 }
 

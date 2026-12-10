@@ -53,7 +53,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.T",
 			() => new T(),
-			() => [],
+			[],
 			T,
 			() => [/* @__PURE__ */ $.structField("S", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 		)

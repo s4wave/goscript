@@ -27,7 +27,7 @@ export class Pos {
 	static __typeInfo = $.registerStructType(
 		"main.Pos",
 		() => new Pos(),
-		() => [],
+		[],
 		Pos,
 		() => [{ name: "Line", key: "Line", type: /* @__PURE__ */ $.basicType("int") }, { name: "Char", key: "Char", type: /* @__PURE__ */ $.basicType("int") }]
 	)

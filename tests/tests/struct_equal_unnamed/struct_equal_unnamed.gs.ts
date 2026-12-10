@@ -66,7 +66,7 @@ export class Box {
 	static __typeInfo = $.registerStructType(
 		"main.Box",
 		() => new Box(),
-		() => [],
+		[],
 		Box,
 		() => [{ name: "Min", key: "Min", type: "main.Point" }, { name: "Max", key: "Max", type: "main.Point" }, { name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -96,7 +96,7 @@ export class Pair {
 	static __typeInfo = $.registerStructType(
 		"main.Pair",
 		() => new Pair(),
-		() => [],
+		[],
 		Pair,
 		() => [{ name: "A", key: "A", type: "main.Point" }, { name: "B", key: "B", type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("int"), [1], 8, true)] } }]
 	)

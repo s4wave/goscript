@@ -10,7 +10,7 @@ export type sizer = {
 $.registerInterfaceType(
 	"main.sizer",
 	null,
-	[{ name: "Len", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Len", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type bytesEncoder = $.Slice<number>

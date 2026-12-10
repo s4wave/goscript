@@ -33,7 +33,7 @@ export class Item {
 	static __typeInfo = $.registerStructType(
 		"main.Item",
 		() => new Item(),
-		() => [],
+		[],
 		Item,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Done", /* @__PURE__ */ $.basicType("bool"), [1], 16, true), /* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [2], 24, true)]
 	)

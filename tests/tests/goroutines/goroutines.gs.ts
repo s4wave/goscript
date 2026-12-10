@@ -27,7 +27,7 @@ export class Message {
 	static __typeInfo = $.registerStructType(
 		"main.Message",
 		() => new Message(),
-		() => [],
+		[],
 		Message,
 		() => [{ name: "priority", key: "priority", type: /* @__PURE__ */ $.basicType("int") }, { name: "text", key: "text", type: /* @__PURE__ */ $.basicType("string") }]
 	)

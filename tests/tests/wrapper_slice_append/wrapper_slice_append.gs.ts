@@ -28,7 +28,7 @@ export class parser {
 	static __typeInfo = $.registerStructType(
 		"main.parser",
 		() => new parser(),
-		() => [],
+		[],
 		parser,
 		() => [{ name: "errors", key: "errors", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "errlist.ErrorList") }, { name: "astruct", key: "astruct", type: "errlist.AStruct" }]
 	)

@@ -27,7 +27,7 @@ export class RawValue {
 	static __typeInfo = $.registerStructType(
 		"main.RawValue",
 		() => new RawValue(),
-		() => [],
+		[],
 		RawValue,
 		() => [{ name: "Tag", key: "Tag", type: /* @__PURE__ */ $.basicType("int") }]
 	)

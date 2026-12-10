@@ -88,7 +88,7 @@ export class _number {
 	static __typeInfo = $.registerStructType(
 		"main.number",
 		() => new _number(),
-		() => [],
+		[],
 		_number,
 		() => [{ name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -118,7 +118,7 @@ export class Holder {
 	static __typeInfo = $.registerStructType(
 		"main.Holder",
 		() => new Holder(),
-		() => [],
+		[],
 		Holder,
 		() => [{ name: "number", key: "_number", type: /* @__PURE__ */ $.pointerType("main.number"), anonymous: true }, { name: "string", key: "_string", type: /* @__PURE__ */ $.basicType("string") }]
 	)

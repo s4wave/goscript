@@ -27,7 +27,7 @@ export class point {
 	static __typeInfo = $.registerStructType(
 		"main.point",
 		() => new point(),
-		() => [],
+		[],
 		point,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -61,7 +61,7 @@ export class box {
 	static __typeInfo = $.registerStructType(
 		"main.box",
 		() => new box(),
-		() => [],
+		[],
 		box,
 		() => [{ name: "Min", key: "Min", type: "main.point" }, { name: "Max", key: "Max", type: "main.point" }, { name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
 	)

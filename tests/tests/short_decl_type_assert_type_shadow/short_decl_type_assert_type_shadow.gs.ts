@@ -10,7 +10,7 @@ export type dumper = {
 $.registerInterfaceType(
 	"main.dumper",
 	null,
-	[{ name: "Dump", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Dump", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class item {
@@ -34,8 +34,7 @@ export class item {
 		"main.item",
 		() => new item(),
 		() => [{ name: "Dump", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		item,
-		() => []
+		item
 	)
 }
 

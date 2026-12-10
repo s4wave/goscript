@@ -10,7 +10,7 @@ export type clonable = {
 $.registerInterfaceType(
 	"main.clonable",
 	null,
-	[{ name: "CloneVT", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
+	() => [{ name: "CloneVT", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
 );
 
 export class item {

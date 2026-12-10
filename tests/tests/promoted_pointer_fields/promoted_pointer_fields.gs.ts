@@ -58,7 +58,7 @@ export class inner {
 	static __typeInfo = $.registerStructType(
 		"main.inner",
 		() => new inner(),
-		() => [],
+		[],
 		inner,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }, { name: "count", key: "count", type: "main.counter" }]
 	)
@@ -84,7 +84,7 @@ export class outer {
 	static __typeInfo = $.registerStructType(
 		"main.outer",
 		() => new outer(),
-		() => [],
+		[],
 		outer,
 		() => [{ name: "inner", key: "inner", type: /* @__PURE__ */ $.pointerType("main.inner"), anonymous: true }]
 	)

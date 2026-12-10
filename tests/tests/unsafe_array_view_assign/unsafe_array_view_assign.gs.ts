@@ -29,7 +29,7 @@ export class digest {
 	static __typeInfo = $.registerStructType(
 		"main.digest",
 		() => new digest(),
-		() => [],
+		[],
 		digest,
 		() => [{ name: "chain", key: "chain", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint32"), 8) }, { name: "block", key: "block", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint32"), 16) }]
 	)

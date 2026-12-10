@@ -32,7 +32,7 @@ export class LocalTime {
 	static __typeInfo = $.registerStructType(
 		"main.LocalTime",
 		() => new LocalTime(),
-		() => [],
+		[],
 		LocalTime,
 		() => [{ name: "wall", key: "wall", type: /* @__PURE__ */ $.basicType("uint64") }, { name: "ext", key: "ext", type: /* @__PURE__ */ $.basicType("int64") }, { name: "loc", key: "loc", type: /* @__PURE__ */ $.pointerType("time.Location") }]
 	)

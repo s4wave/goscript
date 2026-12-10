@@ -24,7 +24,7 @@ export class Holder {
 	static __typeInfo = $.registerStructType(
 		"main.Holder",
 		() => new Holder(),
-		() => [],
+		[],
 		Holder,
 		() => [{ name: "Box", key: "Box", type: /* @__PURE__ */ $.pointerType("unique.Box") }]
 	)

@@ -24,7 +24,7 @@ export class local {
 	static __typeInfo = $.registerStructType(
 		"main.local",
 		() => new local(),
-		() => [],
+		[],
 		local,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)

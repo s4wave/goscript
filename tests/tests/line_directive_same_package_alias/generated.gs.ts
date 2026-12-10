@@ -23,7 +23,7 @@ export class yySymType {
 	static __typeInfo = $.registerStructType(
 		"main.yySymType",
 		() => new yySymType(),
-		() => [],
+		[],
 		yySymType,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -45,9 +45,8 @@ export class yyParserImpl {
 	static __typeInfo = $.registerStructType(
 		"main.yyParserImpl",
 		() => new yyParserImpl(),
-		() => [],
-		yyParserImpl,
-		() => []
+		[],
+		yyParserImpl
 	)
 }
 

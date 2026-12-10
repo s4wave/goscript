@@ -10,7 +10,7 @@ export type counter = {
 $.registerInterfaceType(
 	"main.counter",
 	null,
-	[{ name: "Next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class point {
@@ -53,7 +53,7 @@ export class point {
 	static __typeInfo = $.registerStructType(
 		"main.point",
 		() => new point(),
-		() => [],
+		[],
 		point,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int") }, { name: "S", key: "S", type: /* @__PURE__ */ $.basicType("string") }, { name: "U8", key: "U8", type: /* @__PURE__ */ $.basicType("uint8") }, { name: "I64", key: "I64", type: /* @__PURE__ */ $.basicType("int64") }, { name: "U32", key: "U32", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "F32", key: "F32", type: /* @__PURE__ */ $.basicType("float32") }]
 	)

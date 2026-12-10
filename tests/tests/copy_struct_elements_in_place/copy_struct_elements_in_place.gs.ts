@@ -28,7 +28,7 @@ export class inner {
 	static __typeInfo = $.registerStructType(
 		"main.inner",
 		() => new inner(),
-		() => [],
+		[],
 		inner,
 		() => [{ name: "N", key: "N", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2) }]
 	)
@@ -62,7 +62,7 @@ export class item {
 	static __typeInfo = $.registerStructType(
 		"main.item",
 		() => new item(),
-		() => [],
+		[],
 		item,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("int") }, { name: "In", key: "In", type: "main.inner" }]
 	)

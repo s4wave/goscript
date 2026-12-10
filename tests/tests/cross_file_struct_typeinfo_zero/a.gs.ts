@@ -24,7 +24,7 @@ export class aValue {
 	static __typeInfo = $.registerStructType(
 		"main.aValue",
 		() => new aValue(),
-		() => [],
+		[],
 		aValue,
 		() => [{ name: "next", key: "next", type: /* @__PURE__ */ $.pointerType("main.bValue") }]
 	)

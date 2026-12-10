@@ -10,7 +10,7 @@ export type matcher = {
 $.registerInterfaceType(
 	"main.matcher",
 	null,
-	[{ name: "match", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }, { type: "main.Region" }, { type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "match", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }, { type: "main.Region" }, { type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Lines = $.Slice<Region>
@@ -53,7 +53,7 @@ export class Pos {
 	static __typeInfo = $.registerStructType(
 		"main.Pos",
 		() => new Pos(),
-		() => [],
+		[],
 		Pos,
 		() => [{ name: "Line", key: "Line", type: /* @__PURE__ */ $.basicType("int") }, { name: "Char", key: "Char", type: /* @__PURE__ */ $.basicType("int") }]
 	)

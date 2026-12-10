@@ -29,7 +29,7 @@ export class Inner {
 	static __typeInfo = $.registerStructType(
 		"main.Inner",
 		() => new Inner(),
-		() => [],
+		[],
 		Inner,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -67,7 +67,7 @@ export class Outer {
 	static __typeInfo = $.registerStructType(
 		"main.Outer",
 		() => new Outer(),
-		() => [],
+		[],
 		Outer,
 		() => [{ name: "In", key: "In", type: "main.Inner" }, { name: "Arr", key: "Arr", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2) }, { name: "Ptr", key: "Ptr", type: /* @__PURE__ */ $.pointerType("main.Inner") }, { name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -97,7 +97,7 @@ export class Pair {
 	static __typeInfo = $.registerStructType(
 		"main.Pair",
 		() => new Pair(),
-		() => [],
+		[],
 		Pair,
 		() => [{ name: "Key", key: "Key", type: /* @__PURE__ */ $.basicType("string") }, { name: "Val", key: "Val", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)
@@ -123,7 +123,7 @@ export class Holder {
 	static __typeInfo = $.registerStructType(
 		"main.Holder",
 		() => new Holder(),
-		() => [],
+		[],
 		Holder,
 		() => [{ name: "P", key: "P", type: "main.Pair" }]
 	)
@@ -149,7 +149,7 @@ export class Event {
 	static __typeInfo = $.registerStructType(
 		"main.Event",
 		() => new Event(),
-		() => [],
+		[],
 		Event,
 		() => [{ name: "Kind", key: "Kind", type: /* @__PURE__ */ $.basicType("int", "main.Kind") }]
 	)

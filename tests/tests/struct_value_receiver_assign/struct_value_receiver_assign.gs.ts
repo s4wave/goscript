@@ -69,7 +69,7 @@ export class outer {
 	static __typeInfo = $.registerStructType(
 		"main.outer",
 		() => new outer(),
-		() => [],
+		[],
 		outer,
 		() => [{ name: "t", key: "t", type: "main.tag" }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 	)

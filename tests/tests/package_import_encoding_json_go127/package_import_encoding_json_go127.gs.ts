@@ -114,7 +114,7 @@ export class shape {
 	static __typeInfo = $.registerStructType(
 		"main.shape",
 		() => new shape(),
-		() => [],
+		[],
 		shape,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true, { tag: "json:\"name\"" }), /* @__PURE__ */ $.structField("Points", /* @__PURE__ */ $.sliceType("main.point"), [1], 16, true, { tag: "json:\"points\"" }), /* @__PURE__ */ $.structField("Tags", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [2], 40, true, { tag: "json:\"tags,omitempty\"" })]
 	)

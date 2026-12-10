@@ -28,7 +28,7 @@ export class Item {
 	static __typeInfo = $.registerStructType(
 		"main.Item",
 		() => new Item(),
-		() => [],
+		[],
 		Item,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("N", /* @__PURE__ */ $.basicType("int"), [1], 16, true)]
 	)
@@ -58,7 +58,7 @@ export class Option {
 	static __typeInfo = $.registerStructType(
 		"main.Option",
 		() => new Option(),
-		() => [],
+		[],
 		Option,
 		() => [/* @__PURE__ */ $.structField("Value", { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 0, true)]
 	)
@@ -92,7 +92,7 @@ export class List {
 	static __typeInfo = $.registerStructType(
 		"main.List",
 		() => new List(),
-		() => [],
+		[],
 		List,
 		() => [/* @__PURE__ */ $.structField("Values", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }), [0], 0, true), /* @__PURE__ */ $.structField("Keys", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }), [1], 24, true), /* @__PURE__ */ $.structField("index", /* @__PURE__ */ $.mapType({ kind: $.TypeKind.Interface, methods: [] }, /* @__PURE__ */ $.basicType("int")), [2], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_generic_field_types" })]
 	)
@@ -126,7 +126,7 @@ export class Pair {
 	static __typeInfo = $.registerStructType(
 		"main.Pair",
 		() => new Pair(),
-		() => [],
+		[],
 		Pair,
 		() => [/* @__PURE__ */ $.structField("First", { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true), /* @__PURE__ */ $.structField("Second", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }), [1], 0, true), /* @__PURE__ */ $.structField("Both", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), [2], 0, true)]
 	)
@@ -164,7 +164,7 @@ export class Data {
 	static __typeInfo = $.registerStructType(
 		"main.Data",
 		() => new Data(),
-		() => [],
+		[],
 		Data,
 		() => [/* @__PURE__ */ $.structField("Opt", /* @__PURE__ */ $.genericStructType("main.Option", "main.Option[[]main.Item]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.sliceType("main.Item"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 24, true)]), [0], 0, true), /* @__PURE__ */ $.structField("List", /* @__PURE__ */ $.genericStructType("main.List", "main.List[string,*main.Item]", () => [/* @__PURE__ */ $.structField("Values", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.Item")), [0], 0, true), /* @__PURE__ */ $.structField("Keys", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")), [1], 24, true), /* @__PURE__ */ $.structField("index", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [2], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_generic_field_types" })]), [1], 32, true), /* @__PURE__ */ $.structField("Pair", /* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[int,main.Item]", () => [/* @__PURE__ */ $.structField("First", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Second", /* @__PURE__ */ $.pointerType("main.Item"), [1], 8, true), /* @__PURE__ */ $.structField("Both", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [2], 16, true)]), [2], 88, true), /* @__PURE__ */ $.structField("OptP", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Option", "main.Option[float64]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("float64"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 8, true)])), [3], 112, true)]
 	)

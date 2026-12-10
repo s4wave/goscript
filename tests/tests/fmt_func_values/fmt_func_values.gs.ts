@@ -29,7 +29,7 @@ export class Tiered {
 	static __typeInfo = $.registerStructType(
 		"main.Tiered",
 		() => new Tiered(),
-		() => [],
+		[],
 		Tiered,
 		() => [{ name: "First", key: "First", type: /* @__PURE__ */ $.sliceType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)) }, { name: "Normal", key: "Normal", type: /* @__PURE__ */ $.sliceType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)) }]
 	)

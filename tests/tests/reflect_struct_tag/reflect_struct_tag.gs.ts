@@ -33,7 +33,7 @@ export class item {
 	static __typeInfo = $.registerStructType(
 		"main.item",
 		() => new item(),
-		() => [],
+		[],
 		item,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true, { tag: "json:\"name\" desc:\"the name of the item, with spaces\" default:\"a b\"" }), /* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [1], 16, true, { tag: "json:\"count,omitempty\"" }), /* @__PURE__ */ $.structField("Plain", /* @__PURE__ */ $.basicType("int"), [2], 24, true)]
 	)

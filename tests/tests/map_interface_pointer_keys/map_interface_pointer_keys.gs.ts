@@ -10,7 +10,7 @@ export type namer = {
 $.registerInterfaceType(
 	"main.namer",
 	null,
-	[{ name: "name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class node {
@@ -76,7 +76,7 @@ export class tree {
 	static __typeInfo = $.registerStructType(
 		"main.tree",
 		() => new tree(),
-		() => [],
+		[],
 		tree,
 		() => [{ name: "Kids", key: "Kids", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.tree")) }, { name: "Attrs", key: "Attrs", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")) }, { name: "Up", key: "Up", type: /* @__PURE__ */ $.pointerType("main.tree") }]
 	)

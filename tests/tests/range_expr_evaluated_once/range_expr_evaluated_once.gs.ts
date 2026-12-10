@@ -23,7 +23,7 @@ export class pt {
 	static __typeInfo = $.registerStructType(
 		"main.pt",
 		() => new pt(),
-		() => [],
+		[],
 		pt,
 		() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("int") }]
 	)

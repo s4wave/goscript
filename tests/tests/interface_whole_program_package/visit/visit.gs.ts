@@ -12,7 +12,7 @@ export type Visitor = {
 $.registerInterfaceType(
 	"visit.Visitor",
 	null,
-	[{ name: "Visit", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Visit", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type Fetcher = {
@@ -22,7 +22,7 @@ export type Fetcher = {
 $.registerInterfaceType(
 	"visit.Fetcher",
 	null,
-	[{ name: "Fetch", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Fetch", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export function Walk(v: Visitor | null, values: $.Slice<number>): number {

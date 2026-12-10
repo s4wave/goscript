@@ -27,7 +27,7 @@ export class Promise {
 	static __typeInfo = $.registerStructType(
 		"main.Promise",
 		() => new Promise(),
-		() => [],
+		[],
 		Promise,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -57,7 +57,7 @@ export class point {
 	static __typeInfo = $.registerStructType(
 		"main.point",
 		() => new point(),
-		() => [],
+		[],
 		point,
 		() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("int") }, { name: "y", key: "y", type: /* @__PURE__ */ $.basicType("int") }]
 	)

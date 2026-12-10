@@ -40,7 +40,7 @@ export class Grid {
 	static __typeInfo = $.registerStructType(
 		"main.Grid",
 		() => new Grid(),
-		() => [],
+		[],
 		Grid,
 		() => [/* @__PURE__ */ $.structField("N", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), [0], 0, true), /* @__PURE__ */ $.structField("F", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3), [1], 16, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("bool"), 2), [2], 28, true)]
 	)

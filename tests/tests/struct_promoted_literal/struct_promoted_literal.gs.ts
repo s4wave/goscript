@@ -29,7 +29,7 @@ export class Person {
 	static __typeInfo = $.registerStructType(
 		"main.Person",
 		() => new Person(),
-		() => [],
+		[],
 		Person,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Age", key: "Age", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -60,7 +60,7 @@ export class Employee {
 	static __typeInfo = $.registerStructType(
 		"main.Employee",
 		() => new Employee(),
-		() => [],
+		[],
 		Employee,
 		() => [{ name: "Person", key: "Person", type: "main.Person", anonymous: true }, { name: "ID", key: "ID", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -92,7 +92,7 @@ export class Address {
 	static __typeInfo = $.registerStructType(
 		"main.Address",
 		() => new Address(),
-		() => [],
+		[],
 		Address,
 		() => [{ name: "Street", key: "Street", type: /* @__PURE__ */ $.basicType("string") }, { name: "City", key: "City", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -132,7 +132,7 @@ export class Manager {
 	static __typeInfo = $.registerStructType(
 		"main.Manager",
 		() => new Manager(),
-		() => [],
+		[],
 		Manager,
 		() => [{ name: "Person", key: "Person", type: "main.Person", anonymous: true }, { name: "Address", key: "Address", type: "main.Address", anonymous: true }, { name: "Phone", key: "Phone", type: /* @__PURE__ */ $.basicType("string") }, { name: "Level", key: "Level", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -163,7 +163,7 @@ export class Team {
 	static __typeInfo = $.registerStructType(
 		"main.Team",
 		() => new Team(),
-		() => [],
+		[],
 		Team,
 		() => [{ name: "Employee", key: "Employee", type: "main.Employee", anonymous: true }, { name: "Active", key: "Active", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
@@ -195,7 +195,7 @@ export class LiteralValue {
 	static __typeInfo = $.registerStructType(
 		"main.LiteralValue",
 		() => new LiteralValue(),
-		() => [],
+		[],
 		LiteralValue,
 		() => [{ name: "Value", key: "Value", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Zero", key: "Zero", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	)
@@ -221,7 +221,7 @@ export class LiteralContainer {
 	static __typeInfo = $.registerStructType(
 		"main.LiteralContainer",
 		() => new LiteralContainer(),
-		() => [],
+		[],
 		LiteralContainer,
 		() => [{ name: "LiteralValue", key: "LiteralValue", type: "main.LiteralValue", anonymous: true }]
 	)

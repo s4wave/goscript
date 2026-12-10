@@ -25,7 +25,7 @@ export class Item {
 	static __typeInfo = $.registerStructType(
 		"main.Item",
 		() => new Item(),
-		() => [],
+		[],
 		Item,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 	)
@@ -55,7 +55,7 @@ export class Holder {
 	static __typeInfo = $.registerStructType(
 		"main.Holder",
 		() => new Holder(),
-		() => [],
+		[],
 		Holder,
 		() => [/* @__PURE__ */ $.structField("S", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), [0], 0, true), /* @__PURE__ */ $.structField("T", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), [1], 24, true)]
 	)
@@ -81,7 +81,7 @@ export class Doc {
 	static __typeInfo = $.registerStructType(
 		"main.Doc",
 		() => new Doc(),
-		() => [],
+		[],
 		Doc,
 		() => [/* @__PURE__ */ $.structField("Items", /* @__PURE__ */ $.sliceType("main.Item"), [0], 0, true, { tag: "xml:\"item\"" })]
 	)

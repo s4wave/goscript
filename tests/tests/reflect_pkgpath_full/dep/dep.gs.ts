@@ -15,7 +15,7 @@ export type Namer = {
 $.registerInterfaceType(
 	"dep.Namer",
 	null,
-	[$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export class Node {
@@ -38,7 +38,7 @@ export class Node {
 	static __typeInfo = $.registerStructType(
 		"dep.Node",
 		() => new Node(),
-		() => [],
+		[],
 		Node,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]
 	)
@@ -64,7 +64,7 @@ export class Box {
 	static __typeInfo = $.registerStructType(
 		"dep.Box",
 		() => new Box(),
-		() => [],
+		[],
 		Box,
 		() => [/* @__PURE__ */ $.structField("Value", { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true)]
 	)
@@ -91,7 +91,7 @@ export function LocalType(): reflect.Type | null {
 		static __typeInfo = $.registerStructType(
 			"dep.local",
 			() => new local(),
-			() => [],
+			[],
 			local,
 			() => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
 		)

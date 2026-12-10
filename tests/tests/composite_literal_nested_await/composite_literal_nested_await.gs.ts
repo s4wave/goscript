@@ -31,7 +31,7 @@ export class command {
 	static __typeInfo = $.registerStructType(
 		"main.command",
 		() => new command(),
-		() => [],
+		[],
 		command,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }, { name: "flags", key: "flags", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "action", key: "action", type: ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo) }]
 	)
@@ -57,7 +57,7 @@ export class config {
 	static __typeInfo = $.registerStructType(
 		"main.config",
 		() => new config(),
-		() => [],
+		[],
 		config,
 		() => [{ name: "flags", key: "flags", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))] } as $.FunctionTypeInfo) }]
 	)

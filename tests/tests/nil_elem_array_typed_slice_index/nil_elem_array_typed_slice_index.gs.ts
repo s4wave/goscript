@@ -25,7 +25,7 @@ export class R {
 	static __typeInfo = $.registerStructType(
 		"main.R",
 		() => new R(),
-		() => [],
+		[],
 		R,
 		() => [{ name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int") }]
 	)

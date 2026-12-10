@@ -29,7 +29,7 @@ export class Inner {
 	static __typeInfo = $.registerStructType(
 		"main.Inner",
 		() => new Inner(),
-		() => [],
+		[],
 		Inner,
 		() => [/* @__PURE__ */ $.structField("Ready", /* @__PURE__ */ $.basicType("bool"), [0], 0, true)]
 	)
@@ -66,7 +66,7 @@ export class Record {
 	static __typeInfo = $.registerStructType(
 		"main.Record",
 		() => new Record(),
-		() => [],
+		[],
 		Record,
 		() => [/* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("name", /* @__PURE__ */ $.basicType("string"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/fmt_struct_values" }), /* @__PURE__ */ $.structField("Inner", "main.Inner", [2], 24, true)]
 	)
@@ -103,7 +103,7 @@ export class Pointers {
 	static __typeInfo = $.registerStructType(
 		"main.Pointers",
 		() => new Pointers(),
-		() => [],
+		[],
 		Pointers,
 		() => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), [0], 0, true), /* @__PURE__ */ $.structField("Next", /* @__PURE__ */ $.pointerType("main.Pointers"), [1], 8, true), /* @__PURE__ */ $.structField("Dynamic", { kind: $.TypeKind.Interface, methods: [] }, [2], 16, true)]
 	)
@@ -137,7 +137,7 @@ export class Node {
 	static __typeInfo = $.registerStructType(
 		"main.Node",
 		() => new Node(),
-		() => [],
+		[],
 		Node,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Parent", /* @__PURE__ */ $.pointerType("main.Node"), [1], 16, true), /* @__PURE__ */ $.structField("Kids", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.Node")), [2], 24, true)]
 	)
@@ -167,7 +167,7 @@ export class Base {
 	static __typeInfo = $.registerStructType(
 		"main.Base",
 		() => new Base(),
-		() => [],
+		[],
 		Base,
 		() => [/* @__PURE__ */ $.structField("Windows", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }), [0], 0, true), /* @__PURE__ */ $.structField("Active", { kind: $.TypeKind.Interface, methods: [] }, [1], 0, true)]
 	)
@@ -197,7 +197,7 @@ export class App {
 	static __typeInfo = $.registerStructType(
 		"main.App",
 		() => new App(),
-		() => [],
+		[],
 		App,
 		() => [/* @__PURE__ */ $.structField("Base", /* @__PURE__ */ $.genericStructType("main.Base", "main.Base[*main.Win]", () => [/* @__PURE__ */ $.structField("Windows", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.Win")), [0], 0, true), /* @__PURE__ */ $.structField("Active", /* @__PURE__ */ $.pointerType("main.Win"), [1], 24, true)]), [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [1], 32, true)]
 	)
@@ -227,7 +227,7 @@ export class Win {
 	static __typeInfo = $.registerStructType(
 		"main.Win",
 		() => new Win(),
-		() => [],
+		[],
 		Win,
 		() => [/* @__PURE__ */ $.structField("App", /* @__PURE__ */ $.pointerType("main.App"), [0], 0, true), /* @__PURE__ */ $.structField("Title", /* @__PURE__ */ $.basicType("string"), [1], 8, true)]
 	)

@@ -23,7 +23,7 @@ export class queue {
 	static __typeInfo = $.registerStructType(
 		"main.queue",
 		() => new queue(),
-		() => [],
+		[],
 		queue,
 		() => [{ name: "buf", key: "buf", type: /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }) }]
 	)

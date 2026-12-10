@@ -23,7 +23,7 @@ export class Foo {
 	static __typeInfo = $.registerStructType(
 		"main.Foo",
 		() => new Foo(),
-		() => [],
+		[],
 		Foo,
 		() => [{ name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("string") }]
 	)

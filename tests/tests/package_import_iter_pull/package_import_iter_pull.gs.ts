@@ -28,7 +28,7 @@ export class pullIterator {
 	static __typeInfo = $.registerStructType(
 		"main.pullIterator",
 		() => new pullIterator(),
-		() => [],
+		[],
 		pullIterator,
 		() => [{ name: "next", key: "next", type: ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo) }, { name: "stop", key: "stop", type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo) }]
 	)

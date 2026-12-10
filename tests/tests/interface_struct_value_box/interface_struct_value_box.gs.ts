@@ -10,7 +10,7 @@ export type Summer = {
 $.registerInterfaceType(
 	"main.Summer",
 	null,
-	[{ name: "Sum", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("float32") }] }]
+	() => [{ name: "Sum", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("float32") }] }]
 );
 
 export class Vec {
@@ -76,7 +76,7 @@ export class Named {
 	static __typeInfo = $.registerStructType(
 		"main.Named",
 		() => new Named(),
-		() => [],
+		[],
 		Named,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Tags", key: "Tags", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "Next", key: "Next", type: /* @__PURE__ */ $.pointerType("main.Named") }]
 	)
@@ -106,7 +106,7 @@ export class Outer {
 	static __typeInfo = $.registerStructType(
 		"main.Outer",
 		() => new Outer(),
-		() => [],
+		[],
 		Outer,
 		() => [{ name: "In", key: "In", type: "main.Vec" }, { name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -136,7 +136,7 @@ export class Celsius {
 	static __typeInfo = $.registerStructType(
 		"main.Celsius",
 		() => new Celsius(),
-		() => [],
+		[],
 		Celsius,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("float32") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("float32") }]
 	)

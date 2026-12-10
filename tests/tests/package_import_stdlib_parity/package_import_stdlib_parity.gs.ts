@@ -54,8 +54,7 @@ export class xof {
 		"main.xof",
 		() => new xof(),
 		() => [{ name: "BlockSize", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "Reset", args: [], returns: [] }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }],
-		xof,
-		() => []
+		xof
 	)
 }
 

@@ -22,9 +22,8 @@ export class Sim {
 	static __typeInfo = $.registerStructType(
 		"main.Sim",
 		() => new Sim(),
-		() => [],
-		Sim,
-		() => []
+		[],
+		Sim
 	)
 }
 

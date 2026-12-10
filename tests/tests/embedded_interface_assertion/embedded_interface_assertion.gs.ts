@@ -10,7 +10,7 @@ export type Reader = {
 $.registerInterfaceType(
 	"main.Reader",
 	null,
-	[{ name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }]
+	() => [{ name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }]
 );
 
 export type Closer = {
@@ -20,7 +20,7 @@ export type Closer = {
 $.registerInterfaceType(
 	"main.Closer",
 	null,
-	[{ name: "Close", args: [], returns: [{ type: "error" }] }]
+	() => [{ name: "Close", args: [], returns: [{ type: "error" }] }]
 );
 
 export type ReadCloser = {
@@ -31,7 +31,7 @@ export type ReadCloser = {
 $.registerInterfaceType(
 	"main.ReadCloser",
 	null,
-	[{ name: "Close", args: [], returns: [{ type: "error" }] }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }]
+	() => [{ name: "Close", args: [], returns: [{ type: "error" }] }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }]
 );
 
 export class MyStruct {
@@ -63,8 +63,7 @@ export class MyStruct {
 		"main.MyStruct",
 		() => new MyStruct(),
 		() => [{ name: "Close", args: [], returns: [{ type: "error" }] }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }],
-		MyStruct,
-		() => []
+		MyStruct
 	)
 }
 

@@ -10,7 +10,7 @@ export type MyInterface = {
 $.registerInterfaceType(
 	"main.MyInterface",
 	null,
-	[{ name: "MyMethod", args: [], returns: [] }]
+	() => [{ name: "MyMethod", args: [], returns: [] }]
 );
 
 export async function main(): globalThis.Promise<void> {

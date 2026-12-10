@@ -28,7 +28,7 @@ export class Inner {
 	static __typeInfo = $.registerStructType(
 		"main.Inner",
 		() => new Inner(),
-		() => [],
+		[],
 		Inner,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("N", /* @__PURE__ */ $.basicType("int"), [1], 16, true)]
 	)
@@ -78,7 +78,7 @@ export class Outer {
 	static __typeInfo = $.registerStructType(
 		"main.Outer",
 		() => new Outer(),
-		() => [],
+		[],
 		Outer,
 		() => [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.pointerType("main.Inner"), [0], 0, true), /* @__PURE__ */ $.structField("IP", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), [1], 8, true), /* @__PURE__ */ $.structField("SP", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("string")), [2], 16, true), /* @__PURE__ */ $.structField("PS", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.Inner")), [3], 24, true), /* @__PURE__ */ $.structField("PM", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.pointerType("main.Inner")), [4], 48, true), /* @__PURE__ */ $.structField("In", "main.Inner", [5], 56, true), /* @__PURE__ */ $.structField("Ptrs", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), [6], 80, true)]
 	)
@@ -168,7 +168,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.Holder",
 			() => new Holder(),
-			() => [],
+			[],
 			Holder,
 			() => [/* @__PURE__ */ $.structField("A", { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true), /* @__PURE__ */ $.structField("B", { kind: $.TypeKind.Interface, methods: [] }, [1], 16, true)]
 		)

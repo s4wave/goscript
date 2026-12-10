@@ -27,7 +27,7 @@ export class P {
 	static __typeInfo = $.registerStructType(
 		"main.P",
 		() => new P(),
-		() => [],
+		[],
 		P,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("float32") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("float32") }]
 	)

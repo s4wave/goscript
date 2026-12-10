@@ -25,7 +25,7 @@ export class S {
 	static __typeInfo = $.registerStructType(
 		"main.S",
 		() => new S(),
-		() => [],
+		[],
 		S,
 		() => [/* @__PURE__ */ $.structField("V", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")), [0], 0, true)]
 	)

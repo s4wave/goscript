@@ -12,7 +12,7 @@ export type Factory = {
 $.registerInterfaceType(
 	"dep.Factory",
 	null,
-	[{ name: "GetConfigID", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "GetConfigID", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Bus {
@@ -31,9 +31,8 @@ export class Bus {
 	static __typeInfo = $.registerStructType(
 		"dep.Bus",
 		() => new Bus(),
-		() => [],
-		Bus,
-		() => []
+		[],
+		Bus
 	)
 }
 
@@ -59,8 +58,7 @@ export class factory {
 		"dep.factory",
 		() => new factory(),
 		() => [{ name: "GetConfigID", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }],
-		factory,
-		() => []
+		factory
 	)
 }
 

@@ -10,7 +10,7 @@ export type Node = {
 $.registerInterfaceType(
 	"main.Node",
 	null,
-	[{ name: "Key", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Key", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Table {

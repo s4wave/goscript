@@ -37,7 +37,7 @@ export class Data {
 	static __typeInfo = $.registerStructType(
 		"main.Data",
 		() => new Data(),
-		() => [],
+		[],
 		Data,
 		() => [{ name: "A", key: "A", type: /* @__PURE__ */ $.basicType("float32") }, { name: "B", key: "B", type: /* @__PURE__ */ $.basicType("float32") }, { name: "C", key: "C", type: /* @__PURE__ */ $.basicType("float32") }, { name: "D", key: "D", type: /* @__PURE__ */ $.basicType("float32") }]
 	)
@@ -71,7 +71,7 @@ export class Mixed {
 	static __typeInfo = $.registerStructType(
 		"main.Mixed",
 		() => new Mixed(),
-		() => [],
+		[],
 		Mixed,
 		() => [{ name: "Flag", key: "Flag", type: /* @__PURE__ */ $.basicType("bool") }, { name: "N", key: "N", type: /* @__PURE__ */ $.basicType("int32") }, { name: "V", key: "V", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3) }]
 	)

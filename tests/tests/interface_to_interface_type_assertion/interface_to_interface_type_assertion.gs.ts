@@ -10,7 +10,7 @@ export type MyInterface = {
 $.registerInterfaceType(
 	"main.MyInterface",
 	null,
-	[{ name: "Method1", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Method1", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type MyOtherInterface = {
@@ -20,7 +20,7 @@ export type MyOtherInterface = {
 $.registerInterfaceType(
 	"main.MyOtherInterface",
 	null,
-	[{ name: "Method1", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Method1", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class MyStruct {

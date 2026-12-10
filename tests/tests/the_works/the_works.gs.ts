@@ -24,7 +24,7 @@ export type Report = {
 $.registerInterfaceType(
 	"main.Report",
 	null,
-	[{ name: "Program", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Program", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class Instr {
@@ -51,7 +51,7 @@ export class Instr {
 	static __typeInfo = $.registerStructType(
 		"main.Instr",
 		() => new Instr(),
-		() => [],
+		[],
 		Instr,
 		() => [{ name: "Op", key: "Op", type: /* @__PURE__ */ $.basicType("int", "main.Op") }, { name: "Arg", key: "Arg", type: /* @__PURE__ */ $.basicType("int64") }]
 	)

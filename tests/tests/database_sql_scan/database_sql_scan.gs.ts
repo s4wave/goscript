@@ -271,7 +271,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.tagged",
 			() => new tagged(),
-			() => [],
+			[],
 			tagged,
 			() => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("int"), [0], 0, true, { tag: "json:\"first\"" })]
 		)
@@ -296,7 +296,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.retagged",
 			() => new retagged(),
-			() => [],
+			[],
 			retagged,
 			() => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("int"), [0], 0, true, { tag: "json:\"second\"" })]
 		)

@@ -57,7 +57,7 @@ export class parent {
 	static __typeInfo = $.registerStructType(
 		"main.parent",
 		() => new parent(),
-		() => [],
+		[],
 		parent,
 		() => [{ name: "child", key: "child", type: /* @__PURE__ */ $.pointerType("main.child") }]
 	)

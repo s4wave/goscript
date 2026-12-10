@@ -37,7 +37,7 @@ export class Base {
 	static __typeInfo = $.registerStructType(
 		"main.Base",
 		() => new Base(),
-		() => [],
+		[],
 		Base,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Kids", key: "Kids", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "hidden", key: "hidden", type: /* @__PURE__ */ $.basicType("int") }, { name: "Shadowed", key: "Shadowed", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -63,7 +63,7 @@ export class inner {
 	static __typeInfo = $.registerStructType(
 		"main.inner",
 		() => new inner(),
-		() => [],
+		[],
 		inner,
 		() => [{ name: "Deep", key: "Deep", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -89,7 +89,7 @@ export class Extra {
 	static __typeInfo = $.registerStructType(
 		"main.Extra",
 		() => new Extra(),
-		() => [],
+		[],
 		Extra,
 		() => [{ name: "Note", key: "Note", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -139,7 +139,7 @@ export class Node {
 	static __typeInfo = $.registerStructType(
 		"main.Node",
 		() => new Node(),
-		() => [],
+		[],
 		Node,
 		() => [{ name: "Base", key: "Base", type: "main.Base", anonymous: true }, { name: "Extra", key: "Extra", type: /* @__PURE__ */ $.pointerType("main.Extra"), anonymous: true }, { name: "inner", key: "inner", type: "main.inner", anonymous: true }, { name: "Tagged", key: "Tagged", type: "main.Base", tag: "json:\"tagged\"" }, { name: "Shadowed", key: "Shadowed", type: /* @__PURE__ */ $.basicType("string") }, { name: "Size", key: "Size", type: /* @__PURE__ */ $.basicType("int") }, { name: "private", key: "_private", type: /* @__PURE__ */ $.basicType("bool") }]
 	)

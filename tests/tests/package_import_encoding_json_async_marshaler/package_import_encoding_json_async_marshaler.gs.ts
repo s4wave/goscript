@@ -94,7 +94,7 @@ export class Doc {
 	static __typeInfo = $.registerStructType(
 		"main.Doc",
 		() => new Doc(),
-		() => [],
+		[],
 		Doc,
 		() => [{ name: "Title", key: "Title", type: /* @__PURE__ */ $.basicType("string") }, { name: "Image", key: "Image", type: /* @__PURE__ */ $.pointerType("main.Image") }, { name: "Note", key: "Note", type: /* @__PURE__ */ $.basicType("string") }]
 	)

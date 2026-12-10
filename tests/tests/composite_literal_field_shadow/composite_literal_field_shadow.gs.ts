@@ -23,7 +23,7 @@ export class buffer {
 	static __typeInfo = $.registerStructType(
 		"main.buffer",
 		() => new buffer(),
-		() => [],
+		[],
 		buffer,
 		() => [{ name: "buf", key: "buf", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }]
 	)

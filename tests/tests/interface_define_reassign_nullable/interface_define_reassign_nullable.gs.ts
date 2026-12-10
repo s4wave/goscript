@@ -11,7 +11,7 @@ export type Shape = {
 $.registerInterfaceType(
 	"main.Shape",
 	null,
-	[$.methodSignature("Area", [], [/* @__PURE__ */ $.basicType("int")])]
+	() => [$.methodSignature("Area", [], [/* @__PURE__ */ $.basicType("int")])]
 );
 
 export class Square {

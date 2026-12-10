@@ -34,7 +34,7 @@ export type Enum = {
 $.registerInterfaceType(
 	"main.Enum",
 	null,
-	[{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type EnumConstraint = {
@@ -44,7 +44,7 @@ export type EnumConstraint = {
 $.registerInterfaceType(
 	"main.EnumConstraint",
 	null,
-	[{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export type Base = number

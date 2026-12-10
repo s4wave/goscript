@@ -1,7 +1,6 @@
 // Generated file based on zero.go
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
-import * as $ from "@goscript/builtin/index.js"
 import * as __goscript_types from "./types.gs.ts"
 
 export function zero(): __goscript_types.Foo {

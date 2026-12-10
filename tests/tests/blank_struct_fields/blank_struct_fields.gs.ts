@@ -31,7 +31,7 @@ export class padded {
 	static __typeInfo = $.registerStructType(
 		"main.padded",
 		() => new padded(),
-		() => [],
+		[],
 		padded,
 		() => [{ name: "_", key: "_blank0", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2) }, { name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("int") }, { name: "_", key: "_blank2", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 3) }]
 	)

@@ -25,7 +25,7 @@ export class hidden {
 	static __typeInfo = $.registerStructType(
 		"dep.hidden",
 		() => new hidden(),
-		() => [],
+		[],
 		hidden,
 		() => [{ name: "label", key: "label", type: /* @__PURE__ */ $.basicType("string") }]
 	)

@@ -10,7 +10,7 @@ export type reader = {
 $.registerInterfaceType(
 	"main.reader",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
 );
 
 export class box {

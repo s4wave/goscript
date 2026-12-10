@@ -10,7 +10,7 @@ export type MyInterface = {
 $.registerInterfaceType(
 	"main.MyInterface",
 	null,
-	[{ name: "Method", args: [], returns: [] }]
+	() => [{ name: "Method", args: [], returns: [] }]
 );
 
 export class MyStruct {
@@ -37,7 +37,7 @@ export class MyStruct {
 	static __typeInfo = $.registerStructType(
 		"main.MyStruct",
 		() => new MyStruct(),
-		() => [],
+		[],
 		MyStruct,
 		() => [{ name: "PointerField", key: "PointerField", type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")) }, { name: "interfaceField", key: "interfaceField", type: "main.MyInterface" }]
 	)

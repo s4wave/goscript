@@ -60,7 +60,7 @@ export class Doc {
 	static __typeInfo = $.registerStructType(
 		"main.Doc",
 		() => new Doc(),
-		() => [],
+		[],
 		Doc,
 		() => [{ name: "Kind", key: "Kind", type: /* @__PURE__ */ $.basicType("int32", "main.Tokens") }, { name: "Kinds", key: "Kinds", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32", "main.Tokens")) }, { name: "Styles", key: "Styles", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.Style") }, { name: "Counts", key: "Counts", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")) }, { name: "Big", key: "Big", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int64"), /* @__PURE__ */ $.basicType("string")) }]
 	)

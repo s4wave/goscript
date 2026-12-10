@@ -28,7 +28,7 @@ export class pos {
 	static __typeInfo = $.registerStructType(
 		"main.pos",
 		() => new pos(),
-		() => [],
+		[],
 		pos,
 		() => [{ name: "Line", key: "Line", type: /* @__PURE__ */ $.basicType("int") }, { name: "Char", key: "Char", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -58,7 +58,7 @@ export class stamp {
 	static __typeInfo = $.registerStructType(
 		"main.stamp",
 		() => new stamp(),
-		() => [],
+		[],
 		stamp,
 		() => [{ name: "Sec", key: "Sec", type: /* @__PURE__ */ $.basicType("int64") }, { name: "NSec", key: "NSec", type: /* @__PURE__ */ $.basicType("uint32") }]
 	)
@@ -92,7 +92,7 @@ export class region {
 	static __typeInfo = $.registerStructType(
 		"main.region",
 		() => new region(),
-		() => [],
+		[],
 		region,
 		() => [{ name: "Start", key: "Start", type: "main.pos" }, { name: "End", key: "End", type: "main.pos" }, { name: "Time", key: "Time", type: "main.stamp" }]
 	)
@@ -118,7 +118,7 @@ export class node {
 	static __typeInfo = $.registerStructType(
 		"main.node",
 		() => new node(),
-		() => [],
+		[],
 		node,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -168,7 +168,7 @@ export class mixed {
 	static __typeInfo = $.registerStructType(
 		"main.mixed",
 		() => new mixed(),
-		() => [],
+		[],
 		mixed,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "F", key: "F", type: /* @__PURE__ */ $.basicType("float64") }, { name: "OK", key: "OK", type: /* @__PURE__ */ $.basicType("bool") }, { name: "Ptr", key: "Ptr", type: /* @__PURE__ */ $.pointerType("main.node") }, { name: "Any", key: "Any", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "_", key: "_blank5", type: /* @__PURE__ */ $.basicType("int") }, { name: "Inner", key: "Inner", type: "main.pos" }]
 	)
@@ -194,7 +194,7 @@ export class withArray {
 	static __typeInfo = $.registerStructType(
 		"main.withArray",
 		() => new withArray(),
-		() => [],
+		[],
 		withArray,
 		() => [{ name: "Vals", key: "Vals", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2) }]
 	)

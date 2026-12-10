@@ -23,7 +23,7 @@ export class Map {
 	static __typeInfo = $.registerStructType(
 		"main.Map",
 		() => new Map(),
-		() => [],
+		[],
 		Map,
 		() => [{ name: "values", key: "values", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")) }]
 	)

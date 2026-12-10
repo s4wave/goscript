@@ -26,7 +26,7 @@ export class Simple {
 	static __typeInfo = $.registerStructType(
 		"main.Simple",
 		() => new Simple(),
-		() => [],
+		[],
 		Simple,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int"), tag: "json:\"x\"" }]
 	)
@@ -56,7 +56,7 @@ export class Object {
 	static __typeInfo = $.registerStructType(
 		"main.Object",
 		() => new Object(),
-		() => [],
+		[],
 		Object,
 		() => [{ name: "SHA", key: "SHA", type: /* @__PURE__ */ $.basicType("string") }, { name: "Type", key: "Type", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -86,7 +86,7 @@ export class Ref {
 	static __typeInfo = $.registerStructType(
 		"main.Ref",
 		() => new Ref(),
-		() => [],
+		[],
 		Ref,
 		() => [{ name: "Object", key: "Object", type: "main.Object" }, { name: "Label", key: "Label", type: /* @__PURE__ */ $.basicType("string"), tag: "json:\"label\"" }]
 	)

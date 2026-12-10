@@ -24,7 +24,7 @@ export class cell {
 	static __typeInfo = $.registerStructType(
 		"main.cell",
 		() => new cell(),
-		() => [],
+		[],
 		cell,
 		() => [{ name: "width", key: "width", type: /* @__PURE__ */ $.basicType("int") }]
 	)

@@ -37,8 +37,7 @@ export class localReadWriteCloser {
 		"main.localReadWriteCloser",
 		() => new localReadWriteCloser(),
 		() => [{ name: "Close", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }],
-		localReadWriteCloser,
-		() => []
+		localReadWriteCloser
 	)
 }
 

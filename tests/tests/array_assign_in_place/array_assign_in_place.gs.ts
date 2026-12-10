@@ -58,7 +58,7 @@ export class S {
 	static __typeInfo = $.registerStructType(
 		"main.S",
 		() => new S(),
-		() => [],
+		[],
 		S,
 		() => [{ name: "A", key: "A", type: /* @__PURE__ */ $.arrayType("main.T", 2) }, { name: "N", key: "N", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3) }]
 	)

@@ -31,7 +31,7 @@ export class requestKey {
 	static __typeInfo = $.registerStructType(
 		"main.requestKey",
 		() => new requestKey(),
-		() => [],
+		[],
 		requestKey,
 		() => [{ name: "soID", key: "soID", type: /* @__PURE__ */ $.basicType("string") }, { name: "inviteID", key: "inviteID", type: /* @__PURE__ */ $.basicType("string") }, { name: "peerID", key: "peerID", type: /* @__PURE__ */ $.basicType("string") }]
 	)
@@ -61,7 +61,7 @@ export class node {
 	static __typeInfo = $.registerStructType(
 		"main.node",
 		() => new node(),
-		() => [],
+		[],
 		node,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("string") }, { name: "next", key: "next", type: /* @__PURE__ */ $.pointerType("main.node") }]
 	)

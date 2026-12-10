@@ -25,7 +25,7 @@ export class Thing {
 	static __typeInfo = $.registerStructType(
 		"dep.Thing",
 		() => new Thing(),
-		() => [],
+		[],
 		Thing,
 		() => [{ name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("int") }]
 	)

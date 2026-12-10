@@ -29,7 +29,7 @@ export class interval {
 	static __typeInfo = $.registerStructType(
 		"main.interval",
 		() => new interval(),
-		() => [],
+		[],
 		interval,
 		() => [{ name: "start", key: "start", type: /* @__PURE__ */ $.basicType("int") }, { name: "end", key: "end", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -55,7 +55,7 @@ export class sorter {
 	static __typeInfo = $.registerStructType(
 		"main.sorter",
 		() => new sorter(),
-		() => [],
+		[],
 		sorter,
 		() => [{ name: "gaps", key: "gaps", type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("list.List", "list.List[main.interval]", () => [/* @__PURE__ */ $.structField("root", /* @__PURE__ */ $.genericStructType("list.Element", "list.Element[main.interval]", () => [/* @__PURE__ */ $.structField("next", /* @__PURE__ */ $.pointerType("list.Element[main.interval]"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_pool_pointer_assert/list" }), /* @__PURE__ */ $.structField("prev", /* @__PURE__ */ $.pointerType("list.Element[main.interval]"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_pool_pointer_assert/list" }), /* @__PURE__ */ $.structField("list", /* @__PURE__ */ $.pointerType("list.List[main.interval]"), [2], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_pool_pointer_assert/list" }), /* @__PURE__ */ $.structField("Value", "main.interval", [3], 24, true)]), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_pool_pointer_assert/list" }), /* @__PURE__ */ $.structField("len", /* @__PURE__ */ $.basicType("int"), [1], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_pool_pointer_assert/list" }), /* @__PURE__ */ $.structField("pool", /* @__PURE__ */ $.pointerType("sync.Pool"), [2], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_pool_pointer_assert/list" })])) }]
 	)

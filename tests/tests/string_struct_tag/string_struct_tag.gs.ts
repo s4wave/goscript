@@ -29,7 +29,7 @@ export class Item {
 	static __typeInfo = $.registerStructType(
 		"main.Item",
 		() => new Item(),
-		() => [],
+		[],
 		Item,
 		() => [/* @__PURE__ */ $.structField("Size", /* @__PURE__ */ $.basicType("int"), [0], 0, true, { tag: "label:\"Gr\xc3\xb6\xc3\x9fe\" json:\"gr\xc3\xb6\xc3\x9fe\"" }), /* @__PURE__ */ $.structField("Plain", /* @__PURE__ */ $.basicType("string"), [1], 8, true, { tag: "json:\"plain\"" })]
 	)

@@ -44,7 +44,7 @@ export class state {
 	static __typeInfo = $.registerStructType(
 		"main.state",
 		() => new state(),
-		() => [],
+		[],
 		state,
 		() => [{ name: "fl", key: "fl", type: /* @__PURE__ */ $.basicType("int64", "main.flags") }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }, { name: "m", key: "m", type: /* @__PURE__ */ $.basicType("int") }, { name: "c", key: "c", type: /* @__PURE__ */ $.basicType("int64") }]
 	)

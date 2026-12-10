@@ -30,7 +30,7 @@ export class inner {
 	static __typeInfo = $.registerStructType(
 		"main.inner",
 		() => new inner(),
-		() => [],
+		[],
 		inner,
 		() => [{ name: "A", key: "A", type: /* @__PURE__ */ $.basicType("uint16") }, { name: "B", key: "B", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2) }]
 	)
@@ -68,7 +68,7 @@ export class vec4 {
 	static __typeInfo = $.registerStructType(
 		"main.vec4",
 		() => new vec4(),
-		() => [],
+		[],
 		vec4,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("float32") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("float32") }, { name: "Z", key: "Z", type: /* @__PURE__ */ $.basicType("float32") }, { name: "W", key: "W", type: /* @__PURE__ */ $.basicType("float32") }]
 	)
@@ -110,7 +110,7 @@ export class item {
 	static __typeInfo = $.registerStructType(
 		"main.item",
 		() => new item(),
-		() => [],
+		[],
 		item,
 		() => [{ name: "Matrix", key: "Matrix", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4) }, { name: "Colors", key: "Colors", type: /* @__PURE__ */ $.arrayType("main.vec4", 2) }, { name: "Index", key: "Index", type: /* @__PURE__ */ $.basicType("int32") }, { name: "Flags", key: "Flags", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "_", key: "_blank4", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 2) }]
 	)
@@ -152,7 +152,7 @@ export class header {
 	static __typeInfo = $.registerStructType(
 		"main.header",
 		() => new header(),
-		() => [],
+		[],
 		header,
 		() => [{ name: "Sig", key: "Sig", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2) }, { name: "Size", key: "Size", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "Res", key: "Res", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 2) }, { name: "In", key: "In", type: "main.inner" }, { name: "Width", key: "Width", type: /* @__PURE__ */ $.basicType("int32") }]
 	)

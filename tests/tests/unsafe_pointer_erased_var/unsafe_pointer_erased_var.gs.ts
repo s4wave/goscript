@@ -55,7 +55,7 @@ export class entry {
 	static __typeInfo = $.registerStructType(
 		"main.entry",
 		() => new entry(),
-		() => [],
+		[],
 		entry,
 		() => [{ name: "tag", key: "tag", type: /* @__PURE__ */ $.basicType("uint8") }, { name: "delta", key: "delta", type: /* @__PURE__ */ $.basicType("int16") }, { name: "__proto__", key: "___proto__", type: /* @__PURE__ */ $.basicType("uint16") }, { name: "words", key: "words", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint64"), 2) }, { name: "weight", key: "weight", type: /* @__PURE__ */ $.basicType("float32") }, { name: "live", key: "live", type: /* @__PURE__ */ $.basicType("bool") }]
 	)

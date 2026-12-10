@@ -53,7 +53,7 @@ export type Inter = {
 $.registerInterfaceType(
 	"main.Inter",
 	null,
-	[{ name: "Int64", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int64") }] }, { name: "Plus", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int64") }] }]
+	() => [{ name: "Int64", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int64") }] }, { name: "Plus", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int64") }] }]
 );
 
 export type Namer = {
@@ -63,7 +63,7 @@ export type Namer = {
 $.registerInterfaceType(
 	"main.Namer",
 	null,
-	[{ name: "Upper", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Upper", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export const FlagA: Flag = 0n

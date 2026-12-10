@@ -27,7 +27,7 @@ export class namedItem {
 	static __typeInfo = $.registerStructType(
 		"main.namedItem",
 		() => new namedItem(),
-		() => [],
+		[],
 		namedItem,
 		() => [{ name: "key", key: "key", type: /* @__PURE__ */ $.basicType("string") }, { name: "data", key: "data", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }]
 	)

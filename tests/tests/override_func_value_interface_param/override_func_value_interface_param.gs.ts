@@ -16,7 +16,7 @@ export type Decoder = {
 $.registerInterfaceType(
 	"main.Decoder",
 	null,
-	[{ name: "Decode", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
+	() => [{ name: "Decode", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
 );
 
 export type DecoderFunc = ((r: io.Reader | null) => Decoder | null | globalThis.Promise<Decoder | null>) | null
@@ -28,7 +28,7 @@ export type Encoder = {
 $.registerInterfaceType(
 	"main.Encoder",
 	null,
-	[{ name: "Encode", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
+	() => [{ name: "Encode", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }]
 );
 
 export type EncoderFunc = ((w: io.Writer | null) => Encoder | null | globalThis.Promise<Encoder | null>) | null

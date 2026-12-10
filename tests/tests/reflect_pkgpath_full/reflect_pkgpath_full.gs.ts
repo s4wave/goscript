@@ -21,9 +21,8 @@ export class mainType {
 	static __typeInfo = $.registerStructType(
 		"main.mainType",
 		() => new mainType(),
-		() => [],
-		mainType,
-		() => []
+		[],
+		mainType
 	)
 }
 

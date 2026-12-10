@@ -99,7 +99,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.item",
 			() => new item(),
-			() => [],
+			[],
 			item,
 			() => [{ name: "group", key: "group", type: /* @__PURE__ */ $.basicType("int") }, { name: "label", key: "label", type: /* @__PURE__ */ $.basicType("string") }]
 		)
@@ -202,7 +202,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.cell",
 			() => new cell(),
-			() => [],
+			[],
 			cell,
 			() => [{ name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 		)

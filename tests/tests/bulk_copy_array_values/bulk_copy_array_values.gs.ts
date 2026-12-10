@@ -25,7 +25,7 @@ export class point {
 	static __typeInfo = $.registerStructType(
 		"main.point",
 		() => new point(),
-		() => [],
+		[],
 		point,
 		() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("int") }]
 	)

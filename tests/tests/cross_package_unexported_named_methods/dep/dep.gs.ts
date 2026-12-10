@@ -23,7 +23,7 @@ export type adder = {
 $.registerInterfaceType(
 	"dep.adder",
 	null,
-	[{ name: "Len", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }, { name: "add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "Len", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }, { name: "add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export function list_add(l: $.VarRef<list> | null, v: number): void {

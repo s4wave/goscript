@@ -40,7 +40,7 @@ export class Node {
 	static __typeInfo = $.registerStructType(
 		"main.Node",
 		() => new Node(),
-		() => [],
+		[],
 		Node,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string"), tag: "copier:\"-\"" }, { name: "Parent", key: "Parent", type: /* @__PURE__ */ $.pointerType("main.Node"), tag: "copier:\"-\" json:\"-\" xml:\"-\"" }, { name: "Label", key: "Label", type: /* @__PURE__ */ $.basicType("string"), tag: "xml:\"label\" json:\"title\"" }, { name: "Empty", key: "Empty", type: /* @__PURE__ */ $.basicType("string"), tag: "display:\"-\" json:\"empty,omitempty\"" }, { name: "Kept", key: "Kept", type: /* @__PURE__ */ $.basicType("int"), tag: "table:\"-\" json:\",omitempty\"" }]
 	)

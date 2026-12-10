@@ -10,7 +10,7 @@ export type runner = {
 $.registerInterfaceType(
 	"main.runner",
 	null,
-	[{ name: "Run", args: [], returns: [] }]
+	() => [{ name: "Run", args: [], returns: [] }]
 );
 
 export class task {
@@ -34,8 +34,7 @@ export class task {
 		"main.task",
 		() => new task(),
 		() => [{ name: "Run", args: [], returns: [] }],
-		task,
-		() => []
+		task
 	)
 }
 

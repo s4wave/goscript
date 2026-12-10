@@ -31,7 +31,7 @@ export class Vec {
 	static __typeInfo = $.registerStructType(
 		"main.Vec",
 		() => new Vec(),
-		() => [],
+		[],
 		Vec,
 		() => [{ name: "X", key: "X", type: /* @__PURE__ */ $.basicType("int32") }, { name: "Y", key: "Y", type: /* @__PURE__ */ $.basicType("int32") }, { name: "Z", key: "Z", type: /* @__PURE__ */ $.basicType("int32") }]
 	)
@@ -61,7 +61,7 @@ export class Pos {
 	static __typeInfo = $.registerStructType(
 		"main.Pos",
 		() => new Pos(),
-		() => [],
+		[],
 		Pos,
 		() => [{ name: "I", key: "I", type: /* @__PURE__ */ $.basicType("int") }, { name: "J", key: "J", type: /* @__PURE__ */ $.basicType("int") }]
 	)

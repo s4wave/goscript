@@ -22,7 +22,7 @@ export type Cloner = {
 $.registerInterfaceType(
 	"main.Cloner",
 	null,
-	[{ name: "Clone", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
+	() => [{ name: "Clone", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
 );
 
 export class Stack {

@@ -25,8 +25,7 @@ export class emptyFS {
 		"main.emptyFS",
 		() => new emptyFS(),
 		() => [{ name: "Open", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "fs.File" }, { type: "error" }] }],
-		emptyFS,
-		() => []
+		emptyFS
 	)
 }
 
@@ -59,8 +58,7 @@ export class linkFS {
 		"main.linkFS",
 		() => new linkFS(),
 		() => [{ name: "Lstat", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "fs.FileInfo" }, { type: "error" }] }, { name: "Open", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "fs.File" }, { type: "error" }] }, { name: "ReadLink", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }, { type: "error" }] }],
-		linkFS,
-		() => []
+		linkFS
 	)
 }
 

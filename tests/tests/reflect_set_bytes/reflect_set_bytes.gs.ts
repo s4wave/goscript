@@ -36,7 +36,7 @@ export class Doc {
 	static __typeInfo = $.registerStructType(
 		"main.Doc",
 		() => new Doc(),
-		() => [],
+		[],
 		Doc,
 		() => [/* @__PURE__ */ $.structField("Data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), [0], 0, true), /* @__PURE__ */ $.structField("Named", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"), "main.Blob"), [1], 24, true), /* @__PURE__ */ $.structField("Parts", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), [2], 48, true)]
 	)

@@ -55,7 +55,7 @@ export async function marshalElements(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.item",
 			() => new item(),
-			() => [],
+			[],
 			item,
 			() => [{ name: "Values", key: "Values", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"), "jsontext.Value")) }, { name: "Items", key: "Items", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("main.item")), tag: "json:\",omitempty\"" }]
 		)

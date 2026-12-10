@@ -10,7 +10,7 @@ export type MultiParamReturner = {
 $.registerInterfaceType(
 	"main.MultiParamReturner",
 	null,
-	[{ name: "Process", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }, { type: "error" }] }]
+	() => [{ name: "Process", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }, { type: "error" }] }]
 );
 
 export class MyProcessor {
@@ -41,8 +41,7 @@ export class MyProcessor {
 		"main.MyProcessor",
 		() => new MyProcessor(),
 		() => [{ name: "Process", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }, { type: "error" }] }],
-		MyProcessor,
-		() => []
+		MyProcessor
 	)
 }
 

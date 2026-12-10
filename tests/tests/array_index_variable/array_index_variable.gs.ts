@@ -27,7 +27,7 @@ export class point {
 	static __typeInfo = $.registerStructType(
 		"main.point",
 		() => new point(),
-		() => [],
+		[],
 		point,
 		() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("int") }, { name: "y", key: "y", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -57,7 +57,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [{ name: "points", key: "points", type: /* @__PURE__ */ $.arrayType("main.point", 2) }, { name: "names", key: "names", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("string"), 3) }]
 	)

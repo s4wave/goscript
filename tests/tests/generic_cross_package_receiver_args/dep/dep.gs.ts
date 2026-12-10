@@ -12,7 +12,7 @@ export type Provider = {
 $.registerInterfaceType(
 	"dep.Provider",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
 );
 
 export class Impl {
@@ -69,8 +69,7 @@ export class Keyed {
 		"dep.Keyed",
 		() => new Keyed(),
 		() => [{ name: "SetValues", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }], pointerReceiver: true }],
-		Keyed,
-		() => []
+		Keyed
 	)
 }
 

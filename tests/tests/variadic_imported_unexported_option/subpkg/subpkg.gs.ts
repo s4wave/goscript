@@ -31,7 +31,7 @@ export class Thing {
 	static __typeInfo = $.registerStructType(
 		"subpkg.Thing",
 		() => new Thing(),
-		() => [],
+		[],
 		Thing,
 		() => [{ name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("int") }, { name: "Label", key: "Label", type: /* @__PURE__ */ $.basicType("string") }]
 	)

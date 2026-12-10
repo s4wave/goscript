@@ -21,7 +21,7 @@ export type MyInterface = {
 $.registerInterfaceType(
 	"main.MyInterface",
 	null,
-	[$.methodSignature("SomeMethod")]
+	() => [$.methodSignature("SomeMethod")]
 );
 
 export type Stringy = string
@@ -45,7 +45,7 @@ export type namer = {
 $.registerInterfaceType(
 	"main.namer",
 	null,
-	[$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export class MyStruct {
@@ -72,7 +72,7 @@ export class MyStruct {
 	static __typeInfo = $.registerStructType(
 		"main.MyStruct",
 		() => new MyStruct(),
-		() => [],
+		[],
 		MyStruct,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Age", /* @__PURE__ */ $.basicType("int"), [1], 16, true)]
 	)
@@ -99,8 +99,7 @@ export class myErr {
 		"main.myErr",
 		() => new myErr(),
 		() => [$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")], true)],
-		myErr,
-		() => []
+		myErr
 	)
 }
 

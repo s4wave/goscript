@@ -69,7 +69,7 @@ export class holder {
 	static __typeInfo = $.registerStructType(
 		"main.holder",
 		() => new holder(),
-		() => [],
+		[],
 		holder,
 		() => [{ name: "pos", key: "pos", type: "main.vec" }]
 	)

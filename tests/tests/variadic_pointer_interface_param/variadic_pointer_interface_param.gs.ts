@@ -10,7 +10,7 @@ export type Expr = {
 $.registerInterfaceType(
 	"main.Expr",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class lit {

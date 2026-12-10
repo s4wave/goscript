@@ -26,7 +26,6 @@ export class Server {
 		"main.Server",
 		() => new Server(),
 		() => [{ name: "Handle", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
-		Server,
-		() => []
+		Server
 	)
 }

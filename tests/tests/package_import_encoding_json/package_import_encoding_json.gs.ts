@@ -30,7 +30,7 @@ export class Holder {
 	static __typeInfo = $.registerStructType(
 		"main.Holder",
 		() => new Holder(),
-		() => [],
+		[],
 		Holder,
 		() => [{ name: "Tags", key: "Tags", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")) }]
 	)
@@ -72,7 +72,7 @@ export class Enc {
 	static __typeInfo = $.registerStructType(
 		"main.Enc",
 		() => new Enc(),
-		() => [],
+		[],
 		Enc,
 		() => [{ name: "Width", key: "Width", type: /* @__PURE__ */ $.basicType("int") }, { name: "Image", key: "Image", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { name: "Frames", key: "Frames", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))) }, { name: "Named", key: "Named", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))) }, { name: "Nested", key: "Nested", type: /* @__PURE__ */ $.pointerType("main.Enc") }]
 	)
@@ -102,7 +102,7 @@ export class Event {
 	static __typeInfo = $.registerStructType(
 		"main.Event",
 		() => new Event(),
-		() => [],
+		[],
 		Event,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "At", key: "At", type: "time.Time" }]
 	)
@@ -136,7 +136,7 @@ export class Person {
 	static __typeInfo = $.registerStructType(
 		"main.Person",
 		() => new Person(),
-		() => [],
+		[],
 		Person,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string"), tag: "json:\"name\"" }, { name: "Age", key: "Age", type: /* @__PURE__ */ $.basicType("int"), tag: "json:\"age\"" }, { name: "Active", key: "Active", type: /* @__PURE__ */ $.basicType("bool"), tag: "json:\"active\"" }]
 	)

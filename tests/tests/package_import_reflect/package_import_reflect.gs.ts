@@ -11,7 +11,7 @@ export type Stringer = {
 $.registerInterfaceType(
 	"main.Stringer",
 	null,
-	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export class Person {
@@ -38,7 +38,7 @@ export class Person {
 	static __typeInfo = $.registerStructType(
 		"main.Person",
 		() => new Person(),
-		() => [],
+		[],
 		Person,
 		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Age", /* @__PURE__ */ $.basicType("int"), [1], 16, true)]
 	)

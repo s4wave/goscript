@@ -31,7 +31,7 @@ export class localSliceHeader {
 	static __typeInfo = $.registerStructType(
 		"main.localSliceHeader",
 		() => new localSliceHeader(),
-		() => [],
+		[],
 		localSliceHeader,
 		() => [/* @__PURE__ */ $.structField("s", /* @__PURE__ */ $.basicType("string"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_string_slice_header" }), /* @__PURE__ */ $.structField("cap", /* @__PURE__ */ $.basicType("int"), [1], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_string_slice_header" })]
 	)

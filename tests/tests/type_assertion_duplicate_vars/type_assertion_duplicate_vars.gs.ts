@@ -10,7 +10,7 @@ export type Interface = {
 $.registerInterfaceType(
 	"main.Interface",
 	null,
-	[{ name: "Method", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Method", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class ConcreteA {
@@ -35,8 +35,7 @@ export class ConcreteA {
 		"main.ConcreteA",
 		() => new ConcreteA(),
 		() => [{ name: "Method", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		ConcreteA,
-		() => []
+		ConcreteA
 	)
 }
 
@@ -62,8 +61,7 @@ export class ConcreteB {
 		"main.ConcreteB",
 		() => new ConcreteB(),
 		() => [{ name: "Method", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		ConcreteB,
-		() => []
+		ConcreteB
 	)
 }
 
@@ -91,7 +89,7 @@ export class Container {
 	static __typeInfo = $.registerStructType(
 		"main.Container",
 		() => new Container(),
-		() => [],
+		[],
 		Container,
 		() => [{ name: "hasA", key: "hasA", type: /* @__PURE__ */ $.basicType("bool") }, { name: "hasB", key: "hasB", type: /* @__PURE__ */ $.basicType("bool") }]
 	)

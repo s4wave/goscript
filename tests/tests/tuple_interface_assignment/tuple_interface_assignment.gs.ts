@@ -10,7 +10,7 @@ export type reader = {
 $.registerInterfaceType(
 	"main.reader",
 	null,
-	[{ name: "Read", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Read", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class concrete {
@@ -34,8 +34,7 @@ export class concrete {
 		"main.concrete",
 		() => new concrete(),
 		() => [{ name: "Read", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }],
-		concrete,
-		() => []
+		concrete
 	)
 }
 

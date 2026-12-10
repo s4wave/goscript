@@ -12,7 +12,7 @@ export type Source = {
 $.registerInterfaceType(
 	"main.Source",
 	null,
-	[{ name: "Next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export type labeler = ((_p0: number) => string | globalThis.Promise<string>) | null
@@ -41,7 +41,7 @@ export class Rule {
 	static __typeInfo = $.registerStructType(
 		"main.Rule",
 		() => new Rule(),
-		() => [],
+		[],
 		Rule,
 		() => [{ name: "name", key: "name", type: /* @__PURE__ */ $.basicType("string") }, { name: "act", key: "act", type: ({ kind: $.TypeKind.Function, name: "main.Action", params: [/* @__PURE__ */ $.pointerType("main.Rule"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo) }]
 	)

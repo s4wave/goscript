@@ -28,7 +28,7 @@ export class P {
 	static __typeInfo = $.registerStructType(
 		"main.P",
 		() => new P(),
-		() => [],
+		[],
 		P,
 		() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("string"), [1], 8, true)]
 	)
@@ -88,7 +88,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.Z",
 			() => new Z(),
-			() => [],
+			[],
 			Z,
 			() => [/* @__PURE__ */ $.structField("S", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), [0], 0, true), /* @__PURE__ */ $.structField("M", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [1], 24, true), /* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), [2], 32, true), /* @__PURE__ */ $.structField("F", /* @__PURE__ */ $.basicType("float64"), [3], 40, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("bool"), [4], 48, true), /* @__PURE__ */ $.structField("T", /* @__PURE__ */ $.basicType("string"), [5], 56, true)]
 		)

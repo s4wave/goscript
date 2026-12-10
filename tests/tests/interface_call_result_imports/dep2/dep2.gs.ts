@@ -12,5 +12,5 @@ export type Value = {
 $.registerInterfaceType(
 	"dep2.Value",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );

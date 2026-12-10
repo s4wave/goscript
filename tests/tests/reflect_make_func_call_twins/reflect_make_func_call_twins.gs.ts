@@ -13,7 +13,7 @@ export type Walker = {
 $.registerInterfaceType(
 	"main.Walker",
 	null,
-	[$.methodSignature("Walk", [["fun", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)]])]
+	() => [$.methodSignature("Walk", [["fun", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)]])]
 );
 
 export class Node {

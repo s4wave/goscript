@@ -11,7 +11,7 @@ export type kinder = {
 $.registerInterfaceType(
 	"main.kinder",
 	null,
-	[$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export type stringer = {
@@ -21,7 +21,7 @@ export type stringer = {
 $.registerInterfaceType(
 	"main.stringer",
 	null,
-	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+	() => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 export class Base {
@@ -248,7 +248,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.holder",
 			() => new holder(),
-			() => [],
+			[],
 			holder,
 			() => [/* @__PURE__ */ $.structField("N", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Number", "main.Number[float32]", () => [/* @__PURE__ */ $.structField("Base", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Base", "main.Base[float32]", () => [/* @__PURE__ */ $.structField("Vals", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")), [0], 0, true)])), [0], 0, true, { anonymous: true })])), [0], 0, true)]
 		)

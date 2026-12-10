@@ -11,7 +11,7 @@ export type reader = {
 $.registerInterfaceType(
 	"main.reader",
 	null,
-	[$.methodSignature("Read", [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], [/* @__PURE__ */ $.basicType("int"), "error"])]
+	() => [$.methodSignature("Read", [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], [/* @__PURE__ */ $.basicType("int"), "error"])]
 );
 
 export class source {
@@ -35,8 +35,7 @@ export class source {
 		"main.source",
 		() => new source(),
 		() => [$.methodSignature("Read", [["value", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true)],
-		source,
-		() => []
+		source
 	)
 }
 

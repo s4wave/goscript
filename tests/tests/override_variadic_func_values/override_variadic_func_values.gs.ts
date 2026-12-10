@@ -27,7 +27,7 @@ export class printer {
 	static __typeInfo = $.registerStructType(
 		"main.printer",
 		() => new printer(),
-		() => [],
+		[],
 		printer,
 		() => [/* @__PURE__ */ $.structField("print", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.basicType("string")], isVariadic: true } as $.FunctionTypeInfo), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/override_variadic_func_values" })]
 	)

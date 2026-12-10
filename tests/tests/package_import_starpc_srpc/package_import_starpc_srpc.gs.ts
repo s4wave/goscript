@@ -63,8 +63,7 @@ export class handler {
 		"main.handler",
 		() => new handler(),
 		() => [$.methodSignature("GetMethodIDs", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))]), $.methodSignature("GetServiceID", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("InvokeMethod", [["serviceID", /* @__PURE__ */ $.basicType("string")], ["methodID", /* @__PURE__ */ $.basicType("string")], ["strm", "srpc.Stream"]], [/* @__PURE__ */ $.basicType("bool"), "error"])],
-		handler,
-		() => []
+		handler
 	)
 }
 
@@ -138,7 +137,7 @@ export class streamOpenResult {
 	static __typeInfo = $.registerStructType(
 		"main.streamOpenResult",
 		() => new streamOpenResult(),
-		() => [],
+		[],
 		streamOpenResult,
 		() => [/* @__PURE__ */ $.structField("stream", "srpc.Stream", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("err", "error", [1], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" })]
 	)
@@ -168,7 +167,7 @@ export class streamProbeResult {
 	static __typeInfo = $.registerStructType(
 		"main.streamProbeResult",
 		() => new streamProbeResult(),
-		() => [],
+		[],
 		streamProbeResult,
 		() => [/* @__PURE__ */ $.structField("total", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("err", /* @__PURE__ */ $.basicType("string"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" })]
 	)
@@ -194,7 +193,7 @@ export class rpcStreamServerResult {
 	static __typeInfo = $.registerStructType(
 		"main.rpcStreamServerResult",
 		() => new rpcStreamServerResult(),
-		() => [],
+		[],
 		rpcStreamServerResult,
 		() => [/* @__PURE__ */ $.structField("err", /* @__PURE__ */ $.basicType("string"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" })]
 	)

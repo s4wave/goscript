@@ -79,7 +79,7 @@ export class pos {
 	static __typeInfo = $.registerStructType(
 		"main.pos",
 		() => new pos(),
-		() => [],
+		[],
 		pos,
 		() => [/* @__PURE__ */ $.structField("Line", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Char", /* @__PURE__ */ $.basicType("int"), [1], 8, true)]
 	)
@@ -186,7 +186,7 @@ export async function main(): globalThis.Promise<void> {
 		static __typeInfo = $.registerStructType(
 			"main.pt",
 			() => new pt(),
-			() => [],
+			[],
 			pt,
 			() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("int"), [1], 8, true)]
 		)

@@ -10,7 +10,7 @@ export type Block = {
 $.registerInterfaceType(
 	"main.Block",
 	null,
-	[{ name: "Size", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Size", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class blockImpl {

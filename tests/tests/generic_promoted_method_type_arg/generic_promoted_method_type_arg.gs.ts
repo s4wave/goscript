@@ -13,7 +13,7 @@ export type Flagger = {
 $.registerInterfaceType(
 	"main.Flagger",
 	null,
-	[{ name: "Is", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Set", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
+	() => [{ name: "Is", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Set", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }]
 );
 
 export class Base {
@@ -77,7 +77,7 @@ export class App {
 	static __typeInfo = $.registerStructType(
 		"main.App",
 		() => new App(),
-		() => [],
+		[],
 		App,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
 	)

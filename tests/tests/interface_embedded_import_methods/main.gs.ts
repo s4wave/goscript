@@ -14,7 +14,7 @@ export type Combined = {
 $.registerInterfaceType(
 	"main.Combined",
 	null,
-	[{ name: "Extra", args: [], returns: [] }, { name: "Use", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "dep2.Result" }] }]
+	() => [{ name: "Extra", args: [], returns: [] }, { name: "Use", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "dep2.Result" }] }]
 );
 
 export async function main(): globalThis.Promise<void> {

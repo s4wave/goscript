@@ -10,7 +10,7 @@ export type named = {
 $.registerInterfaceType(
 	"main.named",
 	null,
-	[{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+	() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
 );
 
 export class lateType {
@@ -34,8 +34,7 @@ export class lateType {
 		"main.lateType",
 		() => new lateType(),
 		() => [{ name: "Name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
-		lateType,
-		() => []
+		lateType
 	)
 }
 

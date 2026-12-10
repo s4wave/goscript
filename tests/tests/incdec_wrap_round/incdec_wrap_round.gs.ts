@@ -31,7 +31,7 @@ export class counters {
 	static __typeInfo = $.registerStructType(
 		"main.counters",
 		() => new counters(),
-		() => [],
+		[],
 		counters,
 		() => [{ name: "I8", key: "I8", type: /* @__PURE__ */ $.basicType("int8") }, { name: "U16", key: "U16", type: /* @__PURE__ */ $.basicType("uint16") }, { name: "F", key: "F", type: /* @__PURE__ */ $.basicType("float32") }]
 	)

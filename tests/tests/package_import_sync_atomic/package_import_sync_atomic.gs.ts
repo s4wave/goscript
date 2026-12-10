@@ -24,7 +24,7 @@ export class pointerNode {
 	static __typeInfo = $.registerStructType(
 		"main.pointerNode",
 		() => new pointerNode(),
-		() => [],
+		[],
 		pointerNode,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("string") }]
 	)

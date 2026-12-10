@@ -23,7 +23,7 @@ export class item {
 	static __typeInfo = $.registerStructType(
 		"main.item",
 		() => new item(),
-		() => [],
+		[],
 		item,
 		() => [{ name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
@@ -53,7 +53,7 @@ export class arrays {
 	static __typeInfo = $.registerStructType(
 		"main.arrays",
 		() => new arrays(),
-		() => [],
+		[],
 		arrays,
 		() => [{ name: "slices", key: "slices", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), 1) }, { name: "items", key: "items", type: /* @__PURE__ */ $.arrayType("main.item", 1) }]
 	)

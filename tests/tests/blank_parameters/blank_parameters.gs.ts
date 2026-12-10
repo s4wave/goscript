@@ -10,7 +10,7 @@ export type blankInterface = {
 $.registerInterfaceType(
 	"main.blankInterface",
 	null,
-	[{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
+	() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class blankImpl {
@@ -65,8 +65,7 @@ export class Packer {
 		"main.Packer",
 		() => new Packer(),
 		() => [{ name: "pack", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }] }],
-		Packer,
-		() => []
+		Packer
 	)
 }
 

@@ -27,7 +27,7 @@ export class Symbol {
 	static __typeInfo = $.registerStructType(
 		"main.Symbol",
 		() => new Symbol(),
-		() => [],
+		[],
 		Symbol,
 		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "Kind", key: "Kind", type: /* @__PURE__ */ $.basicType("int") }]
 	)

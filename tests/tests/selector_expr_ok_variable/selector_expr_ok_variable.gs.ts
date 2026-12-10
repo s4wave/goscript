@@ -23,7 +23,7 @@ export class Result {
 	static __typeInfo = $.registerStructType(
 		"main.Result",
 		() => new Result(),
-		() => [],
+		[],
 		Result,
 		() => [{ name: "ok", key: "ok", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
