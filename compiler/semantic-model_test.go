@@ -609,7 +609,7 @@ func TestSemanticModelAsyncPropagationObservesContext(t *testing.T) {
 	cancel()
 
 	// The coloring reports the canceled context.
-	diagnostics := colorAsyncFunctions(ctx, newSemanticModel(), asyncRoots{}, nil, nil, nil)
+	diagnostics := newSemanticModel().colorAsyncFunctions(ctx, asyncRoots{}, nil, nil, nil)
 	if !diagnosticsHaveErrors(diagnostics) {
 		t.Fatalf("expected canceled context diagnostic")
 	}

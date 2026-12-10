@@ -25,25 +25,25 @@ type funcValueGraph struct {
 
 // internFuncValueClasses gives each shape the program calls through a value
 // a class key.
-func internFuncValueClasses(model *SemanticModel) {
+func (m *SemanticModel) internFuncValueClasses() {
 	// Each class key is a synthetic function.
 	intern := func(shapes map[string]bool) {
 		for shape := range shapes {
-			if model.funcValueClasses[shape] == nil {
-				model.funcValueClasses[shape] = newSyntheticNode(token.NoPos, nil, funcValueNodeName).function
+			if m.funcValueClasses[shape] == nil {
+				m.funcValueClasses[shape] = newSyntheticNode(token.NoPos, nil, funcValueNodeName).function
 			}
 		}
 	}
 
 	// Functions, value nodes, package initialization and argument sites call
 	// through values.
-	for _, semFn := range model.functions {
+	for _, semFn := range m.functions {
 		intern(semFn.valueCalls)
 	}
-	for _, node := range model.valueNodes {
+	for _, node := range m.valueNodes {
 		intern(node.valueCalls)
 	}
-	for _, semPkg := range model.packages {
+	for _, semPkg := range m.packages {
 		intern(semPkg.topValueCalls)
 		for _, call := range semPkg.asyncArgumentCalls {
 			for _, shape := range call.shapes {
@@ -71,18 +71,18 @@ type funcValueClassEntry struct {
 }
 
 // newFuncValueClassIndex indexes the model's classes.
-func newFuncValueClassIndex(model *SemanticModel) *funcValueClassIndex {
+func (m *SemanticModel) newFuncValueClassIndex() *funcValueClassIndex {
 	index := &funcValueClassIndex{
 		exact:   make(map[string]*types.Func),
 		byOp:    make(map[string][]funcValueClassEntry),
 		matches: make(map[string][]*types.Func),
 	}
-	for _, shape := range slices.Sorted(maps.Keys(model.funcValueClasses)) {
+	for _, shape := range slices.Sorted(maps.Keys(m.funcValueClasses)) {
 		node := parseFuncShape(shape)
 		if node == nil {
 			continue
 		}
-		key := model.funcValueClasses[shape]
+		key := m.funcValueClasses[shape]
 		if !node.wild {
 			index.exact[shape] = key
 		}
@@ -152,7 +152,7 @@ func buildFuncValueGraph(
 	}
 
 	// Connect each value to the classes it matches.
-	index := newFuncValueClassIndex(model)
+	index := model.newFuncValueClassIndex()
 	for _, value := range values {
 		classes := index.classes(value.shape)
 		if len(classes) == 0 {
@@ -169,7 +169,7 @@ func buildFuncValueGraph(
 
 	// Asserted func types open their classes when the program can make
 	// function values by reflection.
-	if !programMakesFuncValues(model, overrideFacts, values) {
+	if !model.programMakesFuncValues(overrideFacts, values) {
 		return graph
 	}
 	model.markMakesFuncValues()
@@ -190,7 +190,7 @@ func buildFuncValueGraph(
 // programMakesFuncValues reports whether the program calls or takes the
 // value of an override function or method that metadata names as a maker of
 // function values.
-func programMakesFuncValues(model *SemanticModel, overrideFacts *OverrideFacts, values []funcValue) bool {
+func (m *SemanticModel) programMakesFuncValues(overrideFacts *OverrideFacts, values []funcValue) bool {
 	// A maker is named by its function name or Type.Method key.
 	isMaker := func(fn *types.Func) bool {
 		if fn == nil || fn.Pkg() == nil {
@@ -208,7 +208,7 @@ func programMakesFuncValues(model *SemanticModel, overrideFacts *OverrideFacts, 
 	}
 
 	// Look for one among the called functions and the values.
-	for called := range model.functionCallers {
+	for called := range m.functionCallers {
 		if isMaker(called) {
 			return true
 		}

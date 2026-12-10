@@ -3751,7 +3751,7 @@ func (o *LoweringOwner) lowerTypeSpec(ctx lowerFileContext, spec *ast.TypeSpec) 
 	if named == nil {
 		return loweredDecl{}, nil
 	}
-	semType := ctx.model.types[named]
+	semType := ctx.model.semanticType(named)
 	if semType == nil {
 		return loweredDecl{}, nil
 	}
@@ -4311,10 +4311,7 @@ func (o *LoweringOwner) protobufTypeScriptAdapterTypeHasCustomJSON(
 			return true
 		}
 		if obj := named.Obj(); obj != nil && obj.Pkg() != nil && obj.Pkg().Path() == ctx.semPkg.pkgPath {
-			semType := ctx.model.types[named]
-			if semType == nil {
-				semType = ctx.model.types[named.Origin()]
-			}
+			semType := ctx.model.semanticTypeOrOrigin(named)
 			if semType != nil && o.protobufTypeScriptAdapterPreserveJSON(ctx, semType, seen) {
 				return true
 			}

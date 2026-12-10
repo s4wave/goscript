@@ -295,7 +295,7 @@ func escapingReflectParamShapes(model *SemanticModel) map[string]bool {
 			if _, ok := types.Unalias(param.Type()).Underlying().(*types.Signature); !ok {
 				continue
 			}
-			if semFn.callbackParam(idx) == nil {
+			if callbackParam(semFn, idx) == nil {
 				shapes[funcValueShape(param.Type())] = true
 			}
 		}
@@ -305,7 +305,7 @@ func escapingReflectParamShapes(model *SemanticModel) map[string]bool {
 
 // callbackParam returns the candidate of the parameter at idx when it is a
 // callback parameter, or nil.
-func (semFn *semanticFunction) callbackParam(idx int) *callbackCandidate {
+func callbackParam(semFn *semanticFunction, idx int) *callbackCandidate {
 	if idx >= len(semFn.paramsCallback) {
 		return nil
 	}

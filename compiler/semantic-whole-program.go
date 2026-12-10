@@ -552,7 +552,7 @@ func addSuspendingFuncValues(model *SemanticModel) []funcValue {
 	// The node is async by its own code.
 	node := newSyntheticNode(token.NoPos, nil, funcValueNodeName)
 	markOwnAsync(node, token.NoPos, asyncCauseOverrideValue, "override metadata says the function values of a call suspend (suspendingValues)")
-	model.valueNodes[node.function] = node
+	model.addValueNode(node)
 
 	// Each shape is a value of the node.
 	values := make([]funcValue, 0, len(shapes))
@@ -681,6 +681,6 @@ func (w *overrideValueWalker) addValue(signature, producer *types.Signature) {
 		node.valueCalls = shapes
 	}
 	w.nodes[nodeKey] = node
-	w.model.valueNodes[node.function] = node
+	w.model.addValueNode(node)
 	w.values = append(w.values, funcValue{shape: shape, key: node.function})
 }

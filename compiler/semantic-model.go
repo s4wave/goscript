@@ -209,10 +209,10 @@ func (o *SemanticModelOwner) colorAsync(
 	// that pass functions.
 	overrideValues := addOverrideFuncValues(model, overridePkgs)
 	overrideValues = append(overrideValues, addSuspendingFuncValues(model)...)
-	internFuncValueClasses(model)
+	model.internFuncValueClasses()
 	model.addMutexNodes()
-	model.functionCallers = semanticFunctionCallers(model)
-	asyncArgumentSites := asyncArgumentCallSites(model)
+	model.computeFunctionCallers()
+	asyncArgumentSites := model.asyncArgumentCallSites()
 
 	// Pair the interfaces with the method sets that implement them.
 	methodSets, diagnostics := o.resolveImplementationMethodSets(ctx, model, overrideFacts, overridePkgs)
@@ -256,7 +256,7 @@ func (o *SemanticModelOwner) colorAsync(
 
 	// A mutex that escapes the analysis is locked async.
 	model.markMutexEscapes(embeddedMutexesExposed(interfaceGraph, anonymousInterfaceGraph,
-		programMakesFuncValues(model, overrideFacts, values)))
+		model.programMakesFuncValues(overrideFacts, values)))
 
 	// Propagate the async marks to their fixed point.
 	interfaceAsyncEdges, markDiagnostics := o.buildInterfaceAsyncEdges(ctx, model, overrideFacts, interfaceGraph)
@@ -264,7 +264,7 @@ func (o *SemanticModelOwner) colorAsync(
 	if diagnosticsHaveErrors(diagnostics) {
 		return diagnostics
 	}
-	return append(diagnostics, colorAsyncFunctions(ctx, model, asyncRoots{
+	return append(diagnostics, model.colorAsyncFunctions(ctx, asyncRoots{
 		sites:            asyncArgumentSites,
 		openMethods:      openMethods,
 		values:           valueGraph,
@@ -782,26 +782,13 @@ func (o *SemanticModelOwner) addType(
 	if named == nil {
 		return nil
 	}
-	if existing := model.types[named]; existing != nil {
-		if typeExpr != nil && len(existing.fields) == 0 {
-			existing.fields = semanticFields(named, typeExpr, sizes)
-		}
-		return existing
-	}
-	_, isInterface := named.Underlying().(*types.Interface)
-	semType := &semanticType{
-		name:        obj.Name(),
-		named:       named,
-		isInterface: isInterface,
-		fields:      semanticFields(named, typeExpr, sizes),
-		position:    position,
-	}
-	model.types[named] = semType
-	semPkg.types = append(semPkg.types, semType)
-	if iface, ok := named.Underlying().(*types.Interface); ok {
-		iface.Complete()
-		for method := range iface.Methods() {
-			o.addFunction(model, semPkg, method, sourcePosition{})
+	semType, created := model.registerType(semPkg, named, obj.Name(), typeExpr, sizes, position)
+	if created {
+		if iface, ok := named.Underlying().(*types.Interface); ok {
+			iface.Complete()
+			for method := range iface.Methods() {
+				o.addFunction(model, semPkg, method, sourcePosition{})
+			}
 		}
 	}
 	return semType
@@ -817,23 +804,7 @@ func (o *SemanticModelOwner) addValue(
 	if obj == nil {
 		return nil
 	}
-	if existing := model.values[obj]; existing != nil {
-		if topLevel {
-			existing.topLevel = true
-		}
-		return existing
-	}
-	value := &semanticValue{
-		name:          obj.Name(),
-		object:        obj,
-		typ:           obj.Type(),
-		zeroValueKind: zeroValueKind(obj.Type()),
-		position:      position,
-		topLevel:      topLevel,
-	}
-	model.values[obj] = value
-	semPkg.values = append(semPkg.values, value)
-	return value
+	return model.registerValue(semPkg, obj, position, topLevel)
 }
 
 func (o *SemanticModelOwner) addFunction(
@@ -1289,10 +1260,10 @@ func receiverNamedType(typ types.Type) *types.Named {
 // declared function, literal or initializer node calls the functions it
 // names, the classes of the values it calls through, and the initializers of
 // the lazily initialized variables it reads.
-func semanticFunctionCallers(model *SemanticModel) map[*types.Func][]*semanticFunction {
+func (m *SemanticModel) computeFunctionCallers() {
 	// Index the initializer of each lazily initialized variable.
 	initKeys := make(map[types.Object]*types.Func)
-	for _, semPkg := range model.packages {
+	for _, semPkg := range m.packages {
 		for obj, node := range semPkg.lazyInits {
 			initKeys[obj] = node.function
 		}
@@ -1307,7 +1278,7 @@ func semanticFunctionCallers(model *SemanticModel) map[*types.Func][]*semanticFu
 			}
 		}
 		for shape := range semFn.valueCalls {
-			class := model.funcValueClasses[shape]
+			class := m.funcValueClasses[shape]
 			callers[class] = append(callers[class], semFn)
 		}
 		for v := range semFn.packageVars {
@@ -1316,18 +1287,18 @@ func semanticFunctionCallers(model *SemanticModel) map[*types.Func][]*semanticFu
 			}
 		}
 		for mutex := range semFn.locks {
-			if node := model.mutexNode(mutex); node != nil {
+			if node := m.mutexNode(mutex); node != nil {
 				callers[node.function] = append(callers[node.function], semFn)
 			}
 		}
 	}
-	for _, semFn := range model.functions {
+	for _, semFn := range m.functions {
 		addCalls(semFn)
 	}
-	for _, node := range model.valueNodes {
+	for _, node := range m.valueNodes {
 		addCalls(node)
 	}
-	return callers
+	m.functionCallers = callers
 }
 
 // markFunctionAsync marks fn async and reports whether it was synchronous.
@@ -1452,14 +1423,9 @@ func (o *SemanticModelOwner) resolveImplementationMethodSets(
 	overrideFacts *OverrideFacts,
 	overridePkgs []*types.Package,
 ) ([]semanticImplementationMethodSet, []Diagnostic) {
-	var concretes []*types.Named
-	for named, semType := range model.types {
-		if err := ctx.Err(); err != nil {
-			return nil, []Diagnostic{contextCanceledDiagnostic(err)}
-		}
-		if !semType.isInterface {
-			concretes = append(concretes, namedOriginOrSelf(named))
-		}
+	concretes, err := model.concreteNamedTypes(ctx)
+	if err != nil {
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 	for _, pkg := range overridePkgs {
 		for _, name := range pkg.Scope().Names() {
@@ -1590,18 +1556,18 @@ func (c *interfaceCandidates) collectTuple(tuple *types.Tuple) {
 // collectModel records the interfaces model reaches, including those a
 // package's body summary names.
 func (c *interfaceCandidates) collectModel(model *SemanticModel) {
-	for _, semType := range model.types {
+	model.forEachNamedType(func(semType *semanticType) {
 		c.collect(semType.named)
 		for _, field := range semType.fields {
 			c.collect(field.typ)
 		}
-	}
+	})
 	for _, semFn := range model.functions {
 		c.collect(semFn.signature)
 	}
-	for _, semValue := range model.values {
+	model.forEachValue(func(semValue *semanticValue) {
 		c.collect(semValue.typ)
-	}
+	})
 	for _, semPkg := range model.packages {
 		for _, assertion := range semPkg.typeAssertions {
 			c.collect(assertion.source)

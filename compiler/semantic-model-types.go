@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"context"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -607,4 +608,110 @@ func (m *SemanticModel) appendInterfaceImplementation(impl semanticInterfaceImpl
 // mutexNode returns the async analysis node for mutex, or nil.
 func (m *SemanticModel) mutexNode(mutex types.Object) *semanticFunction {
 	return m.mutexNodes[mutex]
+}
+
+// addValueNode registers a synthetic function-value or override node on the model.
+func (m *SemanticModel) addValueNode(node *semanticFunction) {
+	m.valueNodes[node.function] = node
+}
+
+// semanticType returns the recorded semanticType for named, or nil.
+func (m *SemanticModel) semanticType(named *types.Named) *semanticType {
+	if m == nil || named == nil {
+		return nil
+	}
+	return m.types[named]
+}
+
+// semanticTypeOrOrigin returns the semanticType for named or its generic origin.
+func (m *SemanticModel) semanticTypeOrOrigin(named *types.Named) *semanticType {
+	if m == nil || named == nil {
+		return nil
+	}
+	if semType := m.types[named]; semType != nil {
+		return semType
+	}
+	return m.types[named.Origin()]
+}
+
+// registerType records or updates a named type on the model and package.
+func (m *SemanticModel) registerType(
+	semPkg *semanticPackage,
+	named *types.Named,
+	name string,
+	typeExpr ast.Expr,
+	sizes types.Sizes,
+	position sourcePosition,
+) (*semanticType, bool) {
+	if existing := m.types[named]; existing != nil {
+		if typeExpr != nil && len(existing.fields) == 0 {
+			existing.fields = semanticFields(named, typeExpr, sizes)
+		}
+		return existing, false
+	}
+	_, isInterface := named.Underlying().(*types.Interface)
+	semType := &semanticType{
+		name:        name,
+		named:       named,
+		isInterface: isInterface,
+		fields:      semanticFields(named, typeExpr, sizes),
+		position:    position,
+	}
+	m.types[named] = semType
+	semPkg.types = append(semPkg.types, semType)
+	return semType, true
+}
+
+// registerValue records or updates a value object on the model and package.
+func (m *SemanticModel) registerValue(
+	semPkg *semanticPackage,
+	obj types.Object,
+	position sourcePosition,
+	topLevel bool,
+) *semanticValue {
+	if existing := m.values[obj]; existing != nil {
+		if topLevel {
+			existing.topLevel = true
+		}
+		return existing
+	}
+	value := &semanticValue{
+		name:          obj.Name(),
+		object:        obj,
+		typ:           obj.Type(),
+		zeroValueKind: zeroValueKind(obj.Type()),
+		position:      position,
+		topLevel:      topLevel,
+	}
+	m.values[obj] = value
+	semPkg.values = append(semPkg.values, value)
+	return value
+}
+
+// concreteNamedTypes returns the origin of every non-interface named type in m.
+func (m *SemanticModel) concreteNamedTypes(ctx context.Context) ([]*types.Named, error) {
+	var concretes []*types.Named
+	for named, semType := range m.types {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !semType.isInterface {
+			concretes = append(concretes, namedOriginOrSelf(named))
+		}
+	}
+	return concretes, nil
+}
+
+// forEachNamedType visits every named type recorded on the model.
+func (m *SemanticModel) forEachNamedType(fn func(*semanticType)) {
+	for _, semType := range m.types {
+		fn(semType)
+	}
+}
+
+// forEachValue visits every value recorded on the model.
+func (m *SemanticModel) forEachValue(fn func(*semanticValue)) {
+	for _, semValue := range m.values {
+		fn(semValue)
+	}
 }

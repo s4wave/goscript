@@ -78,7 +78,7 @@ func collectAsyncArgumentCalls(
 
 // asyncArgumentCallSites resolves every package's async argument calls to the
 // callees with a body, and their shapes to the value classes.
-func asyncArgumentCallSites(model *SemanticModel) []asyncArgumentCallSite {
+func (model *SemanticModel) asyncArgumentCallSites() []asyncArgumentCallSite {
 	var sites []asyncArgumentCallSite
 	for _, semPkg := range model.packages {
 		for _, call := range semPkg.asyncArgumentCalls {
@@ -405,9 +405,8 @@ type asyncRoots struct {
 // Every mark goes through asyncColoring.markFunction or markInterfaceMethod,
 // from a root in the seeding below or along one edge kind in the worklist
 // loop, so the cause of each mark is known at the point it is made.
-func colorAsyncFunctions(
+func (model *SemanticModel) colorAsyncFunctions(
 	ctx context.Context,
-	model *SemanticModel,
 	roots asyncRoots,
 	ifaceEdges interfaceAsyncEdges,
 	anonymousInterfaceGraph []semanticAnonymousInterfaceImplementation,
