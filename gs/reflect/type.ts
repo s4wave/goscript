@@ -6,9 +6,9 @@ import {
   ValueError,
   type ChanDir,
   type Kind,
-  type MapIter,
 } from './types.js'
 export { Kind_String, StructField, type ChanDir, type Kind }
+import type { MapIter } from './map.js'
 import {
   getTypeByName as builtinGetTypeByName,
   isStructTypeInfo,
