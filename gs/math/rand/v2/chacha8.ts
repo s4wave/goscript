@@ -69,14 +69,7 @@ export class ChaCha8 {
 
   public [nextWords](): void {
     // Take the next uint64 of the buffer, refilling it when used up.
-    const s = this.state
-    if (s.i >= s.n) {
-      s.Refill()
-    }
-    const k = 2 * (s.i & 31)
-    s.i++
-    words[0] = s.bufWords[k]
-    words[1] = s.bufWords[k + 1]
+    this.state.nextWords(words)
   }
 
   // Read reads exactly len(p) bytes into p. It always returns len(p) and a
@@ -232,6 +225,6 @@ function writeWords(b: Uint8Array, at: number): void {
 export function NewChaCha8(seed: Uint8Array): ChaCha8 {
   // Seed the generator of a new ChaCha8.
   const c = new ChaCha8()
-  c.state.Init(seed)
+  c.Seed(seed)
   return c
 }

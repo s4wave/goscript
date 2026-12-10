@@ -173,6 +173,68 @@ export class State {
     state.Init64(seed)
   }
 
+  public nextWords(out: Int32Array | Uint32Array): void {
+    const state = $.pointerValue<State>(this)
+    if (state.i >= state.n) {
+      state.Refill()
+    }
+    const k = 2 * (state.i & 31)
+    state.i++
+    out[0] = state.bufWords[k]
+    out[1] = state.bufWords[k + 1]
+  }
+
+  public unmarshal(data: $.Slice<number>): $.GoError {
+    // The encoding is the "chacha8:" tag, the count of used values and the
+    // seed.
+    const state = $.pointerValue<State>(this)
+    if (
+      $.len(data) !== 6 * 8 ||
+      !$.stringEqual($.bytesToString($.goSlice(data, undefined, 8)), 'chacha8:')
+    ) {
+      return $.interfaceValue<$.GoError>(
+        new errUnmarshalChaCha8(),
+        '*chacha8rand.errUnmarshalChaCha8',
+        {
+          kind: $.TypeKind.Pointer,
+          elemType: 'chacha8rand.errUnmarshalChaCha8',
+        },
+      )
+    }
+
+    // The count must leave values before the next reseed.
+    const used = byteorder.BEUint64($.goSlice(data, 1 * 8, undefined))
+    if (used > (ctrMax / ctrInc) * chunk - reseed) {
+      return $.interfaceValue<$.GoError>(
+        new errUnmarshalChaCha8(),
+        '*chacha8rand.errUnmarshalChaCha8',
+        {
+          kind: $.TypeKind.Pointer,
+          elemType: 'chacha8rand.errUnmarshalChaCha8',
+        },
+      )
+    }
+
+    // Restore the seed and recompute the blocks that held the next value.
+    const usedNum = $.uint(used, 32)
+    for (let i = 0; i < 4; i++) {
+      state.seed[i] = byteorder.LEUint64(
+        $.goSlice(data, (2 + i) * 8, undefined),
+      )
+    }
+    state.c = ctrInc * Math.trunc(usedNum / chunk)
+    $.chacha8Block(state.seedWords, state.c, state.bufWords)
+
+    // Continue from the next value; the last blocks before a reseed keep
+    // their reseed words.
+    state.i = usedNum % chunk
+    state.n = chunk
+    if (state.c === ctrMax - ctrInc) {
+      state.n = chunk - reseed
+    }
+    return null
+  }
+
   static __typeInfo = $.registerStructType(
     'chacha8rand.State',
     () => new State(),
@@ -327,44 +389,5 @@ export function Unmarshal(
   s: State | $.VarRef<State> | null,
   data: $.Slice<number>,
 ): $.GoError {
-  // The encoding is the "chacha8:" tag, the count of used values and the
-  // seed.
-  const state = $.pointerValue<State>(s)
-  if (
-    $.len(data) !== 6 * 8 ||
-    !$.stringEqual($.bytesToString($.goSlice(data, undefined, 8)), 'chacha8:')
-  ) {
-    return $.interfaceValue<$.GoError>(
-      new errUnmarshalChaCha8(),
-      '*chacha8rand.errUnmarshalChaCha8',
-      { kind: $.TypeKind.Pointer, elemType: 'chacha8rand.errUnmarshalChaCha8' },
-    )
-  }
-
-  // The count must leave values before the next reseed.
-  const used = byteorder.BEUint64($.goSlice(data, 1 * 8, undefined))
-  if (used > (ctrMax / ctrInc) * chunk - reseed) {
-    return $.interfaceValue<$.GoError>(
-      new errUnmarshalChaCha8(),
-      '*chacha8rand.errUnmarshalChaCha8',
-      { kind: $.TypeKind.Pointer, elemType: 'chacha8rand.errUnmarshalChaCha8' },
-    )
-  }
-
-  // Restore the seed and recompute the blocks that held the next value.
-  const usedNum = $.uint(used, 32)
-  for (let i = 0; i < 4; i++) {
-    state.seed[i] = byteorder.LEUint64($.goSlice(data, (2 + i) * 8, undefined))
-  }
-  state.c = ctrInc * Math.trunc(usedNum / chunk)
-  $.chacha8Block(state.seedWords, state.c, state.bufWords)
-
-  // Continue from the next value; the last blocks before a reseed keep
-  // their reseed words.
-  state.i = usedNum % chunk
-  state.n = chunk
-  if (state.c === ctrMax - ctrInc) {
-    state.n = chunk - reseed
-  }
-  return null
+  return $.pointerValue<State>(s).unmarshal(data)
 }
