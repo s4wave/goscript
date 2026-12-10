@@ -28,6 +28,8 @@ import "embed"
 //go:embed gs/builtin/print.ts
 //go:embed gs/builtin/rand.ts
 //go:embed gs/builtin/scheduler.ts
+//go:embed gs/builtin/slice-core.ts
+//go:embed gs/builtin/slice-ops.ts
 //go:embed gs/builtin/slice.ts
 //go:embed gs/builtin/type.ts
 //go:embed gs/builtin/varRef.ts
