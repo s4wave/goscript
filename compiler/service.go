@@ -265,7 +265,7 @@ func (s *CompileService) Compile(ctx context.Context, req *CompileRequest) (*Com
 	// The lowered program holds what emit needs, so the syntax and the
 	// model are freed before the output is rendered.
 	graph.ReleaseSyntax(nil)
-	asyncReport, bodySummaries := semanticModel.asyncReport, semanticModel.summaries
+	asyncReport, bodySummaries := semanticModel.asyncReportRelativeTo(req.Dir), semanticModel.summaries
 	semanticModel = nil
 
 	// Each package is stored in the cache as it is written.
@@ -277,7 +277,7 @@ func (s *CompileService) Compile(ctx context.Context, req *CompileRequest) (*Com
 		return result, NewCompileError(diagnostics)
 	}
 	result.CompiledPackages = append(result.CompiledPackages, compiledPackages...)
-	result.AsyncReport = asyncReport.relativeTo(req.Dir)
+	result.AsyncReport = asyncReport
 	result.CompiledPackages = slices.AppendSeq(result.CompiledPackages, maps.Keys(replayed))
 	slices.Sort(result.CompiledPackages)
 	artifactEntries = generated.entries

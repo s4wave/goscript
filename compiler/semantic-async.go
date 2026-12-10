@@ -557,9 +557,7 @@ func colorAsyncFunctions(
 	// A function that //goscript:sync marks must not call one that the
 	// coloring made async.
 	diagnostics = append(diagnostics, c.checkSyncFunctionCalls()...)
-	if c.report != nil {
-		model.asyncReport = c.report.build()
-	}
+	model.buildAsyncReport(c.report)
 	return diagnostics
 }
 
@@ -653,10 +651,9 @@ func (c *asyncColoring) markAsyncWhenTarget(target *types.Func) {
 // it, so that its callers follow.
 func (c *asyncColoring) markClass(class *types.Func) {
 	c.report.edgeToKey(class)
-	if class == nil || c.model.asyncValueClasses[class] {
+	if !c.model.markAsyncValueClass(class) {
 		return
 	}
-	c.model.asyncValueClasses[class] = true
 	c.visit(class)
 }
 
@@ -737,7 +734,7 @@ func (c *asyncColoring) checkSyncFunctionCalls() []Diagnostic {
 			}
 		}
 		for mutex := range semFn.locks {
-			if node := c.model.mutexNodes[mutex]; node != nil && node.async {
+			if node := c.model.mutexNode(mutex); node != nil && node.async {
 				diagnostics = append(diagnostics, c.syncFunctionError(semFn, semFn.function.Pos(),
 					"it locks "+mutex.Name()+", which another goroutine may hold across a suspension"))
 			}

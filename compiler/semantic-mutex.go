@@ -328,15 +328,15 @@ func (p *semanticPackage) recordMutexEscape(mutex types.Object, pos token.Pos) {
 
 // addMutexNodes gives each mutex with a known critical section a node that
 // calls its sections, in a model whose packages are merged.
-func addMutexNodes(model *SemanticModel) {
-	model.mutexNodes = make(map[types.Object]*semanticFunction)
-	for _, semPkg := range model.packages {
+func (m *SemanticModel) addMutexNodes() {
+	m.mutexNodes = make(map[types.Object]*semanticFunction)
+	for _, semPkg := range m.packages {
 		for _, section := range semPkg.lockSections {
-			node := model.mutexNodes[section.mutex]
+			node := m.mutexNodes[section.mutex]
 			if node == nil {
 				node = newMutexNode(section.mutex)
-				model.mutexNodes[section.mutex] = node
-				model.valueNodes[node.function] = node
+				m.mutexNodes[section.mutex] = node
+				m.valueNodes[node.function] = node
 			}
 			node.calls[section.function] = true
 		}
@@ -376,17 +376,17 @@ func embeddedMutexesExposed(
 // markMutexEscapes marks the node of each mutex that escapes the analysis
 // async by itself, and of each embedded mutex when embedded mutexes are
 // exposed.
-func markMutexEscapes(model *SemanticModel, embeddedExposed bool) {
+func (m *SemanticModel) markMutexEscapes(embeddedExposed bool) {
 	// Every package's escapes count.
 	escapes := make(map[types.Object]token.Pos)
-	for _, semPkg := range model.packages {
+	for _, semPkg := range m.packages {
 		for mutex, pos := range semPkg.mutexEscapes {
 			escapes[mutex] = pos
 		}
 	}
 
 	// Each escaping mutex's Lock suspends.
-	for mutex, node := range model.mutexNodes {
+	for mutex, node := range m.mutexNodes {
 		field, _ := mutex.(*types.Var)
 		pos, escaped := escapes[mutex]
 		switch {

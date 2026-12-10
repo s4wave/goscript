@@ -4785,7 +4785,7 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 	}
 	if decl.Body != nil {
 		bodyCtx := functionCtx.withAsyncFunction(async).withProtobufGeneratedSyncFunction(protobufSync).withDeferState(deferState).
-			withSyncDirectiveFunction(ctx.model.syncDirective(fnObj)).withCallSiteFunction(ctx.model.callSiteFunctions[fnObj])
+			withSyncDirectiveFunction(ctx.model.syncDirective(fnObj)).withCallSiteFunction(ctx.model.isCallSiteFunction(fnObj))
 		bodyCtx = o.withBorrowedResults(bodyCtx, decl, fnObj)
 		targets, targetDecls, prelude := o.pointerTargetLocals(bodyCtx, decl, lowered.receiverAlias)
 		if len(targets) != 0 {
@@ -4962,7 +4962,7 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 	}
 	if decl.Body != nil {
 		bodyCtx := functionCtx.withAsyncFunction(async).withProtobufGeneratedSyncFunction(protobufSync).withDeferState(deferState).
-			withSyncDirectiveFunction(ctx.model.syncDirective(fnObj) && ctx.reflectTwin == nil).withCallSiteFunction(ctx.model.callSiteFunctions[fnObj])
+			withSyncDirectiveFunction(ctx.model.syncDirective(fnObj) && ctx.reflectTwin == nil).withCallSiteFunction(ctx.model.isCallSiteFunction(fnObj))
 		bodyCtx = o.withBorrowedResults(bodyCtx, decl, fnObj)
 		targets, targetDecls, prelude := o.pointerTargetLocals(bodyCtx, decl, lowered.receiverAlias)
 		if len(targets) != 0 {
@@ -19301,7 +19301,7 @@ func (o *LoweringOwner) valueCallAsync(ctx lowerFileContext, fun ast.Expr) bool 
 	if ctx.model == nil || reflectTwinParamCall(ctx, fun) {
 		return true
 	}
-	switch directive, _ := ctx.model.asyncDirectives.valueCall(ctx.semPkg.source, fun); directive {
+	switch directive, _ := ctx.model.valueCallDirective(ctx.semPkg.source, fun); directive {
 	case asyncDirectiveAsync:
 		return true
 	case asyncDirectiveSync:

@@ -143,12 +143,7 @@ func (r *AsyncReport) relativeTo(dir string) *AsyncReport {
 // buildCuts describes each declaration that //goscript:sync marks.
 func (r *asyncReporter) buildCuts() []AsyncCut {
 	// The declarations are listed in source order.
-	var objs []types.Object
-	for obj, directive := range r.model.asyncDirectives {
-		if directive == asyncDirectiveSync {
-			objs = append(objs, obj)
-		}
-	}
+	objs := r.model.syncDirectiveObjects()
 	slices.SortFunc(objs, func(a, b types.Object) int { return cmp.Compare(a.Pos(), b.Pos()) })
 
 	// Each says what it changed.
@@ -284,7 +279,7 @@ func (r *asyncReporter) amplifierKind(id int) string {
 	if node.fn == nil || r.rootNodes[id] {
 		return ""
 	}
-	if r.model.asyncValueClasses[node.fn] {
+	if r.model.isAsyncValueClass(node.fn) {
 		return asyncCauseShapeClass
 	}
 	if isInterfaceMethod(node.fn) && r.model.interfaceMethodAsync(node.fn) {

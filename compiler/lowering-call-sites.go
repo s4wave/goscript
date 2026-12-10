@@ -97,7 +97,7 @@ func hasDirectiveLine(doc *ast.CommentGroup, line string) bool {
 // that //goscript:callsite marks, and whether fn has one.
 func (o *LoweringOwner) callSiteParam(ctx lowerFileContext, fn *types.Func) (loweredParam, bool) {
 	// Only a marked function takes the parameter, which callers may omit.
-	if ctx.model == nil || fn == nil || !ctx.model.callSiteFunctions[fn] {
+	if !ctx.model.isCallSiteFunction(fn) {
 		return loweredParam{}, false
 	}
 	return loweredParam{name: callSiteParamName + "?", typ: "$.CallSite"}, true
@@ -121,7 +121,7 @@ func (o *LoweringOwner) callSiteArg(ctx lowerFileContext, call *ast.CallExpr) (s
 	// function, as the frames of other functions come from the JavaScript
 	// stack, which also names their functions.
 	fn := calledFunction(pkg, ast.Unparen(call.Fun))
-	marked := fn != nil && ctx.model != nil && ctx.model.callSiteFunctions[fn.Origin()]
+	marked := fn != nil && ctx.model.isCallSiteFunction(fn.Origin())
 	if !marked && !(ctx.callSiteFunction && o.facts.TakesCallSite(fn)) {
 		return "", false
 	}

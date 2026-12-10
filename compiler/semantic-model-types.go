@@ -490,3 +490,121 @@ func (m *SemanticModel) setRuntimePackageNames(graph *PackageGraph) {
 func (m *SemanticModel) computeLiveCode(roots deadCodeRoots) {
 	m.liveCode = collectLiveCode(m, roots)
 }
+
+// collectDirectives populates async and callsite directives from sources.
+func (m *SemanticModel) collectDirectives(sources []*packages.Package) (asyncDirectives, []Diagnostic) {
+	directives, directiveDiagnostics := collectAsyncDirectives(sources)
+	m.asyncDirectives = directives
+	callSites, callSiteDiagnostics := collectCallSiteDirectives(sources)
+	m.callSiteFunctions = callSites
+	return directives, append(directiveDiagnostics, callSiteDiagnostics...)
+}
+
+// isCallSiteFunction reports whether fn is marked with //goscript:callsite.
+func (m *SemanticModel) isCallSiteFunction(fn *types.Func) bool {
+	return m != nil && fn != nil && m.callSiteFunctions[fn]
+}
+
+// asyncInterfaceDirectiveMethods returns interface methods marked //goscript:async.
+func (m *SemanticModel) asyncInterfaceDirectiveMethods() []*types.Func {
+	return m.asyncDirectives.asyncInterfaceMethods()
+}
+
+// valueCallDirective returns any async/sync directive governing a function value call.
+func (m *SemanticModel) valueCallDirective(pkg *packages.Package, fun ast.Expr) (asyncDirective, types.Object) {
+	return m.asyncDirectives.valueCall(pkg, fun)
+}
+
+// syncDirectiveObjects returns all objects marked //goscript:sync in source order.
+func (m *SemanticModel) syncDirectiveObjects() []types.Object {
+	var objs []types.Object
+	for obj, directive := range m.asyncDirectives {
+		if directive == asyncDirectiveSync {
+			objs = append(objs, obj)
+		}
+	}
+	return objs
+}
+
+// buildAsyncReport stores the built async report from reporter on the model.
+func (m *SemanticModel) buildAsyncReport(r *asyncReporter) {
+	if r != nil {
+		m.asyncReport = r.build()
+	}
+}
+
+// asyncReportRelativeTo returns the model's async report with paths relative to dir.
+func (m *SemanticModel) asyncReportRelativeTo(dir string) *AsyncReport {
+	if m == nil {
+		return nil
+	}
+	return m.asyncReport.relativeTo(dir)
+}
+
+// isAsyncValueClass reports whether class is colored async.
+func (m *SemanticModel) isAsyncValueClass(class *types.Func) bool {
+	return m != nil && m.asyncValueClasses[class]
+}
+
+// markAsyncValueClass marks class async and reports whether it was newly marked.
+func (m *SemanticModel) markAsyncValueClass(class *types.Func) bool {
+	if class == nil || m.asyncValueClasses[class] {
+		return false
+	}
+	m.asyncValueClasses[class] = true
+	return true
+}
+
+// recordSyncOverrideInterfaces records override interfaces closed as sync in a whole program.
+func (m *SemanticModel) recordSyncOverrideInterfaces(closed map[*types.Named]bool, boundary *overrideBoundary) {
+	m.syncOverrideInterfaces = make(map[*types.Named]bool)
+	for named := range closed {
+		if boundary.hasPackage(named.Obj().Pkg().Path()) {
+			m.syncOverrideInterfaces[named] = true
+		}
+	}
+}
+
+// computeOpenMethods records the open interface methods for async coloring and returns both slice and set.
+func (m *SemanticModel) computeOpenMethods(
+	interfaceGraph []semanticInterfaceImplementationGraphEntry,
+	anonymousInterfaceGraph []semanticAnonymousInterfaceImplementation,
+	closed map[*types.Named]bool,
+	conditional map[*types.Func]bool,
+	values []funcValue,
+) ([]*types.Func, map[*types.Func]bool) {
+	openMethods := openInterfaceMethods(m, interfaceGraph, anonymousInterfaceGraph, closed, conditional, values)
+	openMethodSet := make(map[*types.Func]bool, len(openMethods))
+	for _, method := range openMethods {
+		openMethodSet[method] = true
+	}
+	m.openMethods = openMethodSet
+	return openMethods, openMethodSet
+}
+
+// registerFunction stores semFn in the model's function indexes and package list.
+func (m *SemanticModel) registerFunction(semPkg *semanticPackage, fn *types.Func, semFn *semanticFunction) {
+	m.functions[fn] = semFn
+	if origin := fn.Origin(); origin != nil {
+		m.functions[origin] = semFn
+	}
+	if fullName := m.functionFullName(fn); fullName != "" {
+		m.functionsByFullName[fullName] = semFn
+	}
+	semPkg.functions = append(semPkg.functions, semFn)
+}
+
+// resetInterfaceImplementations prepares the model's interface implementation slice.
+func (m *SemanticModel) resetInterfaceImplementations(capacity int) {
+	m.interfaceImplementations = make([]semanticInterfaceImplementation, 0, capacity)
+}
+
+// appendInterfaceImplementation appends one resolved interface implementation.
+func (m *SemanticModel) appendInterfaceImplementation(impl semanticInterfaceImplementation) {
+	m.interfaceImplementations = append(m.interfaceImplementations, impl)
+}
+
+// mutexNode returns the async analysis node for mutex, or nil.
+func (m *SemanticModel) mutexNode(mutex types.Object) *semanticFunction {
+	return m.mutexNodes[mutex]
+}

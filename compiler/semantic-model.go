@@ -111,15 +111,8 @@ func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opt
 	for idx, node := range nodes {
 		sources[idx] = graph.packagesByPath[node.PkgPath]
 	}
-	directives, directiveDiagnostics := collectAsyncDirectives(sources)
+	directives, directiveDiagnostics := model.collectDirectives(sources)
 	diagnostics = append(diagnostics, directiveDiagnostics...)
-	model.asyncDirectives = directives
-
-	// So are the functions that //goscript:callsite marks, whose calls in any
-	// package pass their positions.
-	callSites, callSiteDiagnostics := collectCallSiteDirectives(sources)
-	diagnostics = append(diagnostics, callSiteDiagnostics...)
-	model.callSiteFunctions = callSites
 
 	var objects *summaryObjects
 	if len(opts.Summaries) != 0 || len(opts.Summarize) != 0 {
@@ -217,7 +210,7 @@ func (o *SemanticModelOwner) colorAsync(
 	overrideValues := addOverrideFuncValues(model, overridePkgs)
 	overrideValues = append(overrideValues, addSuspendingFuncValues(model)...)
 	internFuncValueClasses(model)
-	addMutexNodes(model)
+	model.addMutexNodes()
 	model.functionCallers = semanticFunctionCallers(model)
 	asyncArgumentSites := asyncArgumentCallSites(model)
 
@@ -242,12 +235,7 @@ func (o *SemanticModelOwner) colorAsync(
 	if wholeProgram {
 		boundary := newOverrideBoundary(overridePkgs, overrideFacts)
 		closed = boundary.closedInterfaces(model, interfaceGraph)
-		model.syncOverrideInterfaces = make(map[*types.Named]bool)
-		for named := range closed {
-			if boundary.hasPackage(named.Obj().Pkg().Path()) {
-				model.syncOverrideInterfaces[named] = true
-			}
-		}
+		model.recordSyncOverrideInterfaces(closed, boundary)
 	}
 
 	// Metadata makes some override functions and methods, and interface
@@ -261,18 +249,13 @@ func (o *SemanticModelOwner) colorAsync(
 	}
 
 	// The graph does not color the methods of open interfaces.
-	openMethods := openInterfaceMethods(model, interfaceGraph, anonymousInterfaceGraph, closed, conditional, values)
+	openMethods, openMethodSet := model.computeOpenMethods(interfaceGraph, anonymousInterfaceGraph, closed, conditional, values)
 
 	// Function values reach the classes of calls that match them.
-	openMethodSet := make(map[*types.Func]bool, len(openMethods))
-	for _, method := range openMethods {
-		openMethodSet[method] = true
-	}
-	model.openMethods = openMethodSet
 	valueGraph := buildFuncValueGraph(model, overrideFacts, values, openMethodSet, wholeProgram)
 
 	// A mutex that escapes the analysis is locked async.
-	markMutexEscapes(model, embeddedMutexesExposed(interfaceGraph, anonymousInterfaceGraph,
+	model.markMutexEscapes(embeddedMutexesExposed(interfaceGraph, anonymousInterfaceGraph,
 		programMakesFuncValues(model, overrideFacts, values)))
 
 	// Propagate the async marks to their fixed point.
@@ -286,7 +269,7 @@ func (o *SemanticModelOwner) colorAsync(
 		openMethods:      openMethods,
 		values:           valueGraph,
 		asyncWhenSeeds:   asyncWhenSeeds(asyncWhen, overrideFacts, overridePkgs),
-		directiveMethods: model.asyncDirectives.asyncInterfaceMethods(),
+		directiveMethods: model.asyncInterfaceDirectiveMethods(),
 		report:           report,
 	}, interfaceAsyncEdges, anonymousInterfaceGraph, asyncWhen)...)
 }
@@ -884,14 +867,7 @@ func (o *SemanticModelOwner) addFunction(
 		}
 		semFn.receiver = receiverNamedType(recv)
 	}
-	model.functions[fn] = semFn
-	if origin := fn.Origin(); origin != nil {
-		model.functions[origin] = semFn
-	}
-	if fullName := model.functionFullName(fn); fullName != "" {
-		model.functionsByFullName[fullName] = semFn
-	}
-	semPkg.functions = append(semPkg.functions, semFn)
+	model.registerFunction(semPkg, fn, semFn)
 	return semFn
 }
 
@@ -1340,7 +1316,7 @@ func semanticFunctionCallers(model *SemanticModel) map[*types.Func][]*semanticFu
 			}
 		}
 		for mutex := range semFn.locks {
-			if node := model.mutexNodes[mutex]; node != nil {
+			if node := model.mutexNode(mutex); node != nil {
 				callers[node.function] = append(callers[node.function], semFn)
 			}
 		}
@@ -1730,7 +1706,7 @@ func (o *SemanticModelOwner) buildInterfaceAsyncEdges(
 	overrideFacts *OverrideFacts,
 	interfaceGraph []semanticInterfaceImplementationGraphEntry,
 ) (interfaceAsyncEdges, []Diagnostic) {
-	model.interfaceImplementations = make([]semanticInterfaceImplementation, 0, len(interfaceGraph))
+	model.resetInterfaceImplementations(len(interfaceGraph))
 	edges := make(interfaceAsyncEdges)
 	overrideNodes := make(map[*types.Func]*semanticFunction)
 	for _, graphEntry := range interfaceGraph {
@@ -1747,7 +1723,7 @@ func (o *SemanticModelOwner) buildInterfaceAsyncEdges(
 				edges.add(asyncOverrideMethodNode(overrideNodes, implMethod), ifaceMethod)
 			}
 		}
-		model.interfaceImplementations = append(model.interfaceImplementations, semanticInterfaceImplementation{
+		model.appendInterfaceImplementation(semanticInterfaceImplementation{
 			typ:     graphEntry.typ,
 			iface:   graphEntry.iface,
 			pointer: graphEntry.pointer,
@@ -2385,7 +2361,7 @@ func (o *SemanticModelOwner) recordTypeImports(
 
 	if alias, ok := typ.(*types.Alias); ok {
 		if obj := alias.Obj(); obj != nil && obj.Pkg() != nil && obj.Pkg().Path() != currentPkg {
-			addGeneratedImport(model, semPkg, file, obj.Pkg().Path())
+			model.addGeneratedImport(semPkg, file, obj.Pkg().Path())
 		}
 		if args := alias.TypeArgs(); args != nil {
 			for t := range args.Types() {
@@ -2399,7 +2375,7 @@ func (o *SemanticModelOwner) recordTypeImports(
 	switch typed := types.Unalias(typ).(type) {
 	case *types.Named:
 		if obj := typed.Obj(); obj != nil && obj.Pkg() != nil && obj.Pkg().Path() != currentPkg {
-			addGeneratedImport(model, semPkg, file, obj.Pkg().Path())
+			model.addGeneratedImport(semPkg, file, obj.Pkg().Path())
 		}
 		if args := typed.TypeArgs(); args != nil {
 			for t := range args.Types() {
@@ -2454,11 +2430,11 @@ func (o *SemanticModelOwner) recordTupleImports(
 	}
 }
 
-func addGeneratedImport(model *SemanticModel, semPkg *semanticPackage, file string, pkgPath string) {
-	if model.generatedImports[file] == nil {
-		model.generatedImports[file] = make(map[string]bool)
+func (m *SemanticModel) addGeneratedImport(semPkg *semanticPackage, file string, pkgPath string) {
+	if m.generatedImports[file] == nil {
+		m.generatedImports[file] = make(map[string]bool)
 	}
-	model.generatedImports[file][pkgPath] = true
+	m.generatedImports[file][pkgPath] = true
 	if semPkg.generatedImports[file] == nil {
 		semPkg.generatedImports[file] = make(map[string]bool)
 	}
