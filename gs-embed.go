@@ -249,6 +249,7 @@ import "embed"
 //go:embed gs/mime/index.ts
 //go:embed gs/mime/parity.json
 //go:embed gs/mime/stubs.gs.ts
+//go:embed gs/net/http/client.ts
 //go:embed gs/net/http/httptest/index.ts
 //go:embed gs/net/http/httptest/parity.json
 //go:embed gs/net/http/index.ts
@@ -257,6 +258,7 @@ import "embed"
 //go:embed gs/net/http/pattern.ts
 //go:embed gs/net/http/pprof/index.ts
 //go:embed gs/net/http/stubs.gs.ts
+//go:embed gs/net/http/wire.ts
 //go:embed gs/os/callbackfs.ts
 //go:embed gs/os/dir.gs.ts
 //go:embed gs/os/dir_unix.gs.ts
