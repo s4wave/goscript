@@ -284,12 +284,16 @@ abstract class EmbeddedValue {
   }
 }
 
+let panicJSError: (err: unknown) => never
+
+const jsFuncMarker = Symbol('js.Func')
+
 export class Error extends EmbeddedValue {
   public Value: Value
 
   constructor(init?: Partial<Error>) {
     super()
-    this.Value = init?.Value?.clone() ?? Undefined()
+    this.Value = init?.Value?.clone() ?? new Value({ raw: undefined })
   }
 
   public clone(): Error {
@@ -299,6 +303,13 @@ export class Error extends EmbeddedValue {
   public Error(): string {
     return `JavaScript error: ${this.Value.Get('message').String()}`
   }
+}
+
+panicJSError = (err: unknown): never => {
+  const thrown = $.markAsStructValue(
+    new Error({ Value: new Value({ raw: err }) }),
+  )
+  $.panic($.interfaceValue(thrown, 'js.Error', 'js.Error'))
 }
 
 // callJS runs a JavaScript call and wraps its result. A thrown JavaScript value
@@ -312,10 +323,7 @@ function callJS(call: () => unknown): Value {
     if (err instanceof $.GoPanic) {
       throw err
     }
-    const thrown = $.markAsStructValue(
-      new Error({ Value: new Value({ raw: err }) }),
-    )
-    $.panic($.interfaceValue(thrown, 'js.Error', 'js.Error'))
+    panicJSError(err)
   }
   return new Value({ raw })
 }
@@ -339,6 +347,7 @@ export class ValueError {
 }
 
 export class Func extends EmbeddedValue {
+  public readonly [jsFuncMarker] = true
   public Value: Value
   private _released = false
 
@@ -401,7 +410,7 @@ export function ValueOf(x: unknown): Value {
   if (x instanceof Value) {
     return x.clone()
   }
-  if (x instanceof Func) {
+  if (x instanceof EmbeddedValue && jsFuncMarker in x) {
     return x.Value.clone()
   }
   if ($.isTypedNilValue(x)) {
