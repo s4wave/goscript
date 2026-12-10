@@ -325,10 +325,10 @@ func TestCompilePackagesLowersUnsafeBytePointerArithmetic(t *testing.T) {
 	if !strings.Contains(text, "$.indexByteAddress(bits!, $.uint64ToNumber($.uint64Shr(idx, 6)), 8)") {
 		t.Fatalf("missing byte-addressed unsafe pointer root:\n%s", text)
 	}
-	if !strings.Contains(text, "$.unsafePointerRef<number>(ptr).value |=") {
+	if !strings.Contains(text, "$.unsafePointerRef<number>(ptr, \"uint8\").value |=") {
 		t.Fatalf("missing unsafe pointer storage ref:\n%s", text)
 	}
-	if !strings.Contains(text, "return $.uint($.unsafePointerRef<number>(ptr).value, 8)") {
+	if !strings.Contains(text, "return $.uint($.unsafePointerRef<number>(ptr, \"uint8\").value, 8)") {
 		t.Fatalf("missing unsafe pointer value ref:\n%s", text)
 	}
 	if !strings.Contains(text, "$.arrayPointerFromIndexRef<number>($.indexRef($.pointerValue<number[]>(words), 0), 64, 4, 1)") {

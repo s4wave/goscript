@@ -105,8 +105,8 @@ func TestCompilePackagesCacheReplaysAcrossCheckouts(t *testing.T) {
 
 	// Another program of the same checkout, requested from its package
 	// directory, replays the package artifact it shares and adds only its
-	// program manifest and its own body summary, which another request's
-	// facts would not let it use.
+	// program manifest, its own body summary, and the "devel" builtin copy
+	// manifest (sub loads no stdlib package, unlike main which imports embed).
 	comp, err := NewCompiler(&Config{
 		Dir:        filepath.Join(second, "sub"),
 		OutputPath: filepath.Join(t.TempDir(), "sub"),
@@ -118,8 +118,8 @@ func TestCompilePackagesCacheReplaysAcrossCheckouts(t *testing.T) {
 	if _, err := comp.CompilePackages(context.Background(), "."); err != nil {
 		t.Fatal(err)
 	}
-	if got := countCacheManifests(t, cacheRoot); got != manifests+2 {
-		t.Fatalf("cache manifests after second program = %d, want %d", got, manifests+2)
+	if got := countCacheManifests(t, cacheRoot); got != manifests+3 {
+		t.Fatalf("cache manifests after second program = %d, want %d", got, manifests+3)
 	}
 }
 

@@ -72,7 +72,7 @@ func TestDiagnosticPositionFromSourceUsesDisplayRoot(t *testing.T) {
 func TestLoweringUnsupportedDiagnosticIncludesSourcePosition(t *testing.T) {
 	moduleDir := writePackageGraphFixture(t, map[string]string{
 		"go.mod":  "module example.test/loweringdiag\n\ngo 1.25.3\n",
-		"main.go": "package loweringdiag\n\nfunc Make[T ~[]int]() T {\n\treturn make(T, 1)\n}\n",
+		"main.go": "package loweringdiag\n\nfunc Jump(seq func(func() bool)) {\n\tfor range seq {\n\t\tgoto done\n\t}\ndone:\n}\n",
 	})
 	service := NewCompileService()
 	_, err := service.Compile(context.Background(), &CompileRequest{
