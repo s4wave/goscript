@@ -227,7 +227,7 @@ func funcValueAsyncByItself(
 	openMethods map[*types.Func]bool,
 ) bool {
 	// A compiled function or a value node decides itself.
-	if semanticFunctionFor(model, key) != nil || key.Pkg() == nil {
+	if model.semanticFunctionFor(key) != nil || key.Pkg() == nil {
 		return false
 	}
 

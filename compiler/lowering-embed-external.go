@@ -32,11 +32,11 @@ func (p *ExternalEmbedPolicy) enabled() bool {
 }
 
 // external reports whether the embedded file is written as a separate file.
-func (p *ExternalEmbedPolicy) external(file goEmbedFile) bool {
-	if !p.enabled() || int64(len(file.data)) < p.MinSize {
+func (p *ExternalEmbedPolicy) external(filePath string, size int64) bool {
+	if !p.enabled() || size < p.MinSize {
 		return false
 	}
-	base := path.Base(file.path)
+	base := path.Base(filePath)
 	return slices.ContainsFunc(p.Patterns, func(pattern string) bool {
 		matched, err := path.Match(pattern, base)
 		return err == nil && matched

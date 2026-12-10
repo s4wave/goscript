@@ -527,10 +527,39 @@ func (m *SemanticModel) syncDirectiveObjects() []types.Object {
 	return objs
 }
 
-// buildAsyncReport stores the built async report from reporter on the model.
-func (m *SemanticModel) buildAsyncReport(r *asyncReporter) {
-	if r != nil {
-		m.asyncReport = r.build()
+// recordAsyncReport stores the built async report on the model when non-nil.
+func (m *SemanticModel) recordAsyncReport(report *AsyncReport) {
+	if m == nil || report == nil {
+		return
+	}
+	m.asyncReport = report
+}
+
+// forEachCaller visits every function that calls key.
+func (m *SemanticModel) forEachCaller(key *types.Func, fn func(*semanticFunction)) {
+	for _, caller := range m.functionCallers[key] {
+		fn(caller)
+	}
+}
+
+// forEachCallerKey visits every called function key tracked by the model.
+func (m *SemanticModel) forEachCallerKey(fn func(*types.Func)) {
+	for called := range m.functionCallers {
+		fn(called)
+	}
+}
+
+// forEachValueNode visits every function-value node tracked by the model.
+func (m *SemanticModel) forEachValueNode(fn func(*types.Func, *semanticFunction)) {
+	for key, node := range m.valueNodes {
+		fn(key, node)
+	}
+}
+
+// forEachFuncValueClass visits every interned function-value class key.
+func (m *SemanticModel) forEachFuncValueClass(fn func(string, *types.Func)) {
+	for shape, class := range m.funcValueClasses {
+		fn(shape, class)
 	}
 }
 
@@ -557,10 +586,10 @@ func (m *SemanticModel) markAsyncValueClass(class *types.Func) bool {
 }
 
 // recordSyncOverrideInterfaces records override interfaces closed as sync in a whole program.
-func (m *SemanticModel) recordSyncOverrideInterfaces(closed map[*types.Named]bool, boundary *overrideBoundary) {
+func (m *SemanticModel) recordSyncOverrideInterfaces(closed map[*types.Named]bool, isOverridePkg func(string) bool) {
 	m.syncOverrideInterfaces = make(map[*types.Named]bool)
 	for named := range closed {
-		if boundary.hasPackage(named.Obj().Pkg().Path()) {
+		if isOverridePkg(named.Obj().Pkg().Path()) {
 			m.syncOverrideInterfaces[named] = true
 		}
 	}

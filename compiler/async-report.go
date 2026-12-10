@@ -223,11 +223,11 @@ func (r *asyncReporter) build() *AsyncReport {
 			}
 		}
 	})
-	for _, node := range r.model.valueNodes {
+	r.model.forEachValueNode(func(_ *types.Func, node *semanticFunction) {
 		if node.async && node.name == funcLitNodeName {
 			report.AsyncLiterals++
 		}
-	}
+	})
 
 	// Describe each root and amplifier with its spread.
 	only := g.dominatedFunctions(r.roots)
@@ -334,12 +334,13 @@ func (r *asyncReporter) classShape(fn *types.Func) string {
 	if fn == nil || fn.Name() != funcValueNodeName {
 		return ""
 	}
-	for shape, class := range r.model.funcValueClasses {
-		if class == fn {
-			return readableFuncShape(shape)
+	var found string
+	r.model.forEachFuncValueClass(func(shape string, class *types.Func) {
+		if found == "" && class == fn {
+			found = readableFuncShape(shape)
 		}
-	}
-	return ""
+	})
+	return found
 }
 
 // shapeList returns the readable shapes of a shape set.

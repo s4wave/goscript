@@ -82,7 +82,7 @@ func (model *SemanticModel) asyncArgumentCallSites() []asyncArgumentCallSite {
 	var sites []asyncArgumentCallSite
 	for _, semPkg := range model.packages {
 		for _, call := range semPkg.asyncArgumentCalls {
-			semFn := semanticFunctionFor(model, call.called)
+			semFn := model.semanticFunctionFor(call.called)
 			if semFn == nil || !semFn.hasBody {
 				continue
 			}
@@ -405,8 +405,9 @@ type asyncRoots struct {
 // Every mark goes through asyncColoring.markFunction or markInterfaceMethod,
 // from a root in the seeding below or along one edge kind in the worklist
 // loop, so the cause of each mark is known at the point it is made.
-func (model *SemanticModel) colorAsyncFunctions(
+func (o *SemanticModelOwner) colorAsyncFunctions(
 	ctx context.Context,
+	model *SemanticModel,
 	roots asyncRoots,
 	ifaceEdges interfaceAsyncEdges,
 	anonymousInterfaceGraph []semanticAnonymousInterfaceImplementation,
@@ -431,19 +432,17 @@ func (model *SemanticModel) colorAsyncFunctions(
 		values:                roots.values,
 		report:                roots.report,
 	}
-	for fn, semFn := range model.functions {
+	model.forEachFunction(func(fn *types.Func, semFn *semanticFunction) {
 		signature, _ := fn.Type().(*types.Signature)
 		if !semFn.hasBody || signature == nil || signature.Recv() == nil {
-			continue
+			return
 		}
 		if funcs := asyncWhen[fn.Name()]; len(funcs) != 0 {
 			c.register(fn)
 			c.overrideFuncsByMethod[fn] = funcs
 		}
-	}
-	for called := range model.functionCallers {
-		c.register(called)
-	}
+	})
+	model.forEachCallerKey(c.register)
 	for _, graphEntry := range anonymousInterfaceGraph {
 		for methodName, ifaceMethod := range graphEntry.ifaceMethods {
 			implMethod := graphEntry.implMethods[methodName]
@@ -459,15 +458,15 @@ func (model *SemanticModel) colorAsyncFunctions(
 	}
 
 	// Register the value nodes, the function values and the classes.
-	for key := range model.valueNodes {
+	model.forEachValueNode(func(key *types.Func, _ *semanticFunction) {
 		c.register(key)
-	}
+	})
 	for _, key := range roots.values.members {
 		c.register(key)
 	}
-	for _, class := range model.funcValueClasses {
+	model.forEachFuncValueClass(func(_ string, class *types.Func) {
 		c.register(class)
-	}
+	})
 
 	// A function that //goscript:sync marks does not suspend by itself; a
 	// suspending operation in its body is an error.
@@ -514,9 +513,7 @@ func (model *SemanticModel) colorAsyncFunctions(
 			continue
 		}
 		c.reportRoot(func(r *asyncReporter) { r.addOpenMethodRoot(method) })
-		for _, caller := range model.functionCallers[method] {
-			c.markFunction(caller)
-		}
+		model.forEachCaller(method, c.markFunction)
 	}
 
 	// Propagate each new mark along its edges: to callers, to the anonymous
@@ -530,9 +527,7 @@ func (model *SemanticModel) colorAsyncFunctions(
 		key := c.queue[len(c.queue)-1]
 		c.queue = c.queue[:len(c.queue)-1]
 		c.report.fromKey(key)
-		for _, caller := range model.functionCallers[key] {
-			c.markFunction(caller)
-		}
+		model.forEachCaller(key, c.markFunction)
 		for _, ifaceMethod := range c.anonMethodsByImpl[key] {
 			if c.cutBySync(ifaceMethod) {
 				continue
@@ -556,7 +551,9 @@ func (model *SemanticModel) colorAsyncFunctions(
 	// A function that //goscript:sync marks must not call one that the
 	// coloring made async.
 	diagnostics = append(diagnostics, c.checkSyncFunctionCalls()...)
-	model.buildAsyncReport(c.report)
+	if c.report != nil {
+		model.recordAsyncReport(c.report.build())
+	}
 	return diagnostics
 }
 
@@ -590,7 +587,7 @@ func (c *asyncColoring) register(key *types.Func) {
 		return
 	}
 	c.registered[key] = true
-	if semFn := semanticFunctionFor(c.model, key); semFn != nil {
+	if semFn := c.model.semanticFunctionFor(key); semFn != nil {
 		c.keysBySemFn[semFn] = append(c.keysBySemFn[semFn], key)
 	}
 	if interfaceMethodHasNamedReceiver(key) {
@@ -665,7 +662,7 @@ func (c *asyncColoring) markInterfaceMethod(ifaceMethod *types.Func) {
 	if c.model.markInterfaceMethodAsync(ifaceMethod) {
 		c.visitInterfaceMethod(ifaceMethod)
 	}
-	c.markFunction(semanticFunctionFor(c.model, ifaceMethod))
+	c.markFunction(c.model.semanticFunctionFor(ifaceMethod))
 }
 
 // visitInterfaceMethod visits the keys an async interface method mark decides.
@@ -726,7 +723,7 @@ func (c *asyncColoring) checkSyncFunctionCalls() []Diagnostic {
 	var diagnostics []Diagnostic
 	for _, semFn := range c.model.syncFunctions() {
 		for _, called := range slices.SortedFunc(maps.Keys(semFn.calls), compareFuncPos) {
-			callee := semanticFunctionFor(c.model, called)
+			callee := c.model.semanticFunctionFor(called)
 			if callee != nil && callee.async && callee.hasBody && !isInterfaceMethod(called) {
 				diagnostics = append(diagnostics, c.syncFunctionError(semFn, semFn.function.Pos(),
 					"it calls "+c.model.functionFullName(called)+", which may suspend"))

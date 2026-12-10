@@ -387,7 +387,7 @@ func (o *SemanticModelOwner) buildInterfaceAsyncEdges(
 			implMethod := graphEntry.implMethods[methodName]
 			// A pair with no semantic implementation can never fire, so it is
 			// dropped here rather than resolved again on every pass.
-			if implFn := semanticFunctionFor(model, implMethod); implFn != nil {
+			if implFn := model.semanticFunctionFor(implMethod); implFn != nil {
 				edges.add(implFn, ifaceMethod)
 			} else if overrideMethodAsync(overrideFacts, implMethod) {
 				edges.add(asyncOverrideMethodNode(overrideNodes, implMethod), ifaceMethod)
@@ -453,7 +453,7 @@ func (m *SemanticModel) syncFunctions() []*semanticFunction {
 }
 
 func (m *SemanticModel) functionAsync(fn *types.Func) bool {
-	semFn := semanticFunctionFor(m, fn)
+	semFn := m.semanticFunctionFor(fn)
 	if semFn != nil && semFn.async {
 		return true
 	}

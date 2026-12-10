@@ -33,7 +33,7 @@ func (m *SemanticModel) deferFunctions(names []string) []Diagnostic {
 }
 
 func (m *SemanticModel) functionDeferred(fn *types.Func) bool {
-	semFn := semanticFunctionFor(m, fn)
+	semFn := m.semanticFunctionFor(fn)
 	return semFn != nil && semFn.deferred
 }
 

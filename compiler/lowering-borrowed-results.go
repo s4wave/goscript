@@ -75,7 +75,7 @@ type borrowVarFacts struct {
 // and whether the function has one.
 func (o *LoweringOwner) borrowFlagParam(ctx lowerFileContext, fn *types.Func) (loweredParam, bool) {
 	// Only a function with borrowed results takes the parameter.
-	semFn := semanticFunctionFor(ctx.model, fn)
+	semFn := ctx.model.semanticFunctionFor(fn)
 	if semFn == nil || semFn.resultBorrows == nil {
 		return loweredParam{}, false
 	}
@@ -88,7 +88,7 @@ func (o *LoweringOwner) borrowFlagParam(ctx lowerFileContext, fn *types.Func) (l
 func (o *LoweringOwner) withBorrowedResults(ctx lowerFileContext, decl *ast.FuncDecl, fn *types.Func) lowerFileContext {
 	// The function's own borrowed results, if any.
 	state := &borrowState{deferred: bodyHasDefer(decl.Body)}
-	if semFn := semanticFunctionFor(ctx.model, fn); semFn != nil {
+	if semFn := ctx.model.semanticFunctionFor(fn); semFn != nil {
 		state.results = semFn.resultBorrows
 		state.paramsReadOnly = semFn.paramsReadOnly
 	}
@@ -130,7 +130,7 @@ func (o *LoweringOwner) collectBorrowCalls(ctx lowerFileContext, decl *ast.FuncD
 			return true
 		}
 		if facts == nil {
-			facts = collectBorrowVarFacts(ctx, decl.Body)
+			facts = ctx.collectBorrowVarFacts(decl.Body)
 		}
 		if flag, ok := o.borrowCallFlag(ctx, decl, facts, node, call, uses, borrows, state); ok {
 			if state.calls == nil {
@@ -192,7 +192,7 @@ func (o *LoweringOwner) calledResultBorrows(ctx lowerFileContext, call *ast.Call
 		(signature.Recv() != nil && types.IsInterface(signature.Recv().Type())) {
 		return nil
 	}
-	semFn := semanticFunctionFor(ctx.model, fn)
+	semFn := ctx.model.semanticFunctionFor(fn)
 	if semFn == nil || o.callUsesOverridePackage(ctx, call.Fun) {
 		return nil
 	}
@@ -339,7 +339,7 @@ func borrowStableArg(ctx lowerFileContext, decl *ast.FuncDecl, facts *borrowVarF
 
 // collectBorrowVarFacts records what body does with its variables (see
 // borrowVarFacts).
-func collectBorrowVarFacts(ctx lowerFileContext, body *ast.BlockStmt) *borrowVarFacts {
+func (ctx lowerFileContext) collectBorrowVarFacts(body *ast.BlockStmt) *borrowVarFacts {
 	// The facts start empty for each variable.
 	info := ctx.semPkg.source.TypesInfo
 	facts := &borrowVarFacts{

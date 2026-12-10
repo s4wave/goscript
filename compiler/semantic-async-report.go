@@ -208,7 +208,7 @@ func (r *asyncReporter) keyNode(key *types.Func) int {
 	if isInterfaceMethod(key) {
 		return r.interfaceNode(key)
 	}
-	if semFn := semanticFunctionFor(r.model, key); semFn != nil {
+	if semFn := r.model.semanticFunctionFor(key); semFn != nil {
 		return r.semFnNode(semFn)
 	}
 	return r.node(key, asyncReportNode{fn: key})
@@ -275,11 +275,11 @@ func (r *asyncReporter) addOwnRoots() {
 			nodes = append(nodes, semFn)
 		}
 	})
-	for _, node := range r.model.valueNodes {
+	r.model.forEachValueNode(func(_ *types.Func, node *semanticFunction) {
 		if node.async {
 			nodes = append(nodes, node)
 		}
-	}
+	})
 
 	// Each is a root of its cause's kind.
 	for _, semFn := range nodes {

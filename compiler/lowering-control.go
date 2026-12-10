@@ -156,7 +156,7 @@ func (o *LoweringOwner) lowerRangeStmt(ctx lowerFileContext, stmt *ast.RangeStmt
 	if isFunctionType(rangeType) {
 		signature := rangeFunctionSignature(rangeType)
 		if signature == nil {
-			return loweredStmt{}, append(diagnostics, loweringUnsupportedAt(ctx, stmt, "statement", ctx.semPkg.pkgPath, "unsupported function range signature"))
+			return loweredStmt{}, append(diagnostics, ctx.unsupportedAt(stmt, "statement", ctx.semPkg.pkgPath, "unsupported function range signature"))
 		}
 		// An async call that returns the iterator is awaited before the
 		// iterator is called.
@@ -452,7 +452,7 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 	// Derive yield parameters from the iterator's checked signature.
 	yieldSignature, ok := types.Unalias(signature.Params().At(0).Type()).Underlying().(*types.Signature)
 	if !ok {
-		return loweredStmt{}, []Diagnostic{loweringUnsupportedAt(ctx, stmt, "statement", ctx.semPkg.pkgPath, "unsupported function range yield signature")}
+		return loweredStmt{}, []Diagnostic{ctx.unsupportedAt(stmt, "statement", ctx.semPkg.pkgPath, "unsupported function range yield signature")}
 	}
 	keyName := rangeKeyName(stmt.Key)
 	valueName := rangeKeyName(stmt.Value)
@@ -559,7 +559,7 @@ func (o *LoweringOwner) lowerSelectStmt(ctx lowerFileContext, stmt *ast.SelectSt
 	for _, raw := range stmt.Body.List {
 		clause, ok := raw.(*ast.CommClause)
 		if !ok {
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, raw, "statement", ctx.semPkg.pkgPath, "unsupported select clause"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(raw, "statement", ctx.semPkg.pkgPath, "unsupported select clause"))
 			continue
 		}
 		switch comm := clause.Comm.(type) {
@@ -612,7 +612,7 @@ func (o *LoweringOwner) lowerSelectStmt(ctx lowerFileContext, stmt *ast.SelectSt
 			})
 			caseID++
 		default:
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, comm, "statement", ctx.semPkg.pkgPath, "unsupported select communication"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(comm, "statement", ctx.semPkg.pkgPath, "unsupported select communication"))
 		}
 	}
 	lowered.returns = selectCasesReturn(lowered.cases)
@@ -749,7 +749,7 @@ func (o *LoweringOwner) lowerSelectReceiveComm(
 	}
 	receive, ok := receiveExpr.(*ast.UnaryExpr)
 	if !ok || receive.Op != token.ARROW {
-		return "null", nil, []Diagnostic{loweringUnsupportedAt(ctx, receiveExpr, "statement", ctx.semPkg.pkgPath, "unsupported select receive")}
+		return "null", nil, []Diagnostic{ctx.unsupportedAt(receiveExpr, "statement", ctx.semPkg.pkgPath, "unsupported select receive")}
 	}
 	channel, diagnostics := o.lowerExpr(ctx, receive.X)
 	if assign == nil {
@@ -819,7 +819,7 @@ func (o *LoweringOwner) lowerSwitchStmt(ctx lowerFileContext, stmt *ast.SwitchSt
 	for _, raw := range stmt.Body.List {
 		clause, ok := raw.(*ast.CaseClause)
 		if !ok {
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, raw, "statement", ctx.semPkg.pkgPath, "unsupported switch clause"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(raw, "statement", ctx.semPkg.pkgPath, "unsupported switch clause"))
 			continue
 		}
 		bodyStmts, fallsThrough := splitSwitchFallthrough(clause.Body)
@@ -969,7 +969,7 @@ func (o *LoweringOwner) lowerTypeSwitchStmt(ctx lowerFileContext, stmt *ast.Type
 	valueExpr, varName, varRef, assignDiagnostics := o.lowerTypeSwitchAssign(ctx, stmt.Assign)
 	diagnostics = append(diagnostics, assignDiagnostics...)
 	if valueExpr == "" {
-		return lowered, append(diagnostics, loweringUnsupportedAt(ctx, stmt.Assign, "statement", ctx.semPkg.pkgPath, "unsupported type switch assignment"))
+		return lowered, append(diagnostics, ctx.unsupportedAt(stmt.Assign, "statement", ctx.semPkg.pkgPath, "unsupported type switch assignment"))
 	}
 
 	switchIR := &loweredTypeSwitch{
@@ -986,7 +986,7 @@ func (o *LoweringOwner) lowerTypeSwitchStmt(ctx lowerFileContext, stmt *ast.Type
 	for _, clauseStmt := range stmt.Body.List {
 		clause, ok := clauseStmt.(*ast.CaseClause)
 		if !ok {
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, clauseStmt, "statement", ctx.semPkg.pkgPath, "unsupported type switch clause"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(clauseStmt, "statement", ctx.semPkg.pkgPath, "unsupported type switch clause"))
 			continue
 		}
 		body, bodyDiagnostics := o.lowerStmtList(ctx.withoutRangeBreak().withSwitchBreak(switchIR.label), clause.Body)

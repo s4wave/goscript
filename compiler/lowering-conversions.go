@@ -17,7 +17,7 @@ func (o *LoweringOwner) lowerConversionExpr(
 ) (string, []Diagnostic) {
 	// A conversion lowers its single operand.
 	if len(expr.Args) != 1 {
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, expr, "call", ctx.semPkg.pkgPath, "unsupported conversion arity")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(expr, "call", ctx.semPkg.pkgPath, "unsupported conversion arity")}
 	}
 	value, diagnostics := o.lowerExpr(ctx, expr.Args[0])
 	sourceType := ctx.semPkg.source.TypesInfo.TypeOf(expr.Args[0])
@@ -826,7 +826,7 @@ func (o *LoweringOwner) transientReceiverField(ctx lowerFileContext, selector *a
 	if isPointerType(ctx.semPkg.source.TypesInfo.TypeOf(selector.X)) {
 		return nil, nil
 	}
-	semFn := semanticFunctionFor(ctx.model, method)
+	semFn := ctx.model.semanticFunctionFor(method)
 	if semFn == nil || !semFn.receiverTransient {
 		return nil, nil
 	}
@@ -1457,7 +1457,7 @@ func (o *LoweringOwner) lowerMethodReceiverExpr(
 		// suspend while other code could modify the caller's value, is
 		// passed the value without a copy.
 		if method, _ := selection.Obj().(*types.Func); method != nil && !ctx.copyValues {
-			if semFn := semanticFunctionFor(ctx.model, method); semFn != nil &&
+			if semFn := ctx.model.semanticFunctionFor(method); semFn != nil &&
 				valueReadOnlyArg(ctx, semFn.receiverReadOnly, o.functionAsync(ctx, method), expr) {
 				return receiver, diagnostics
 			}
@@ -1679,7 +1679,7 @@ func (o *LoweringOwner) lowerAddressExpr(ctx lowerFileContext, expr ast.Expr) (s
 		// pointer, not a copy, so emit the pointer expression directly.
 		return o.lowerExpr(ctx, typed.X)
 	default:
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, typed, "expression", ctx.semPkg.pkgPath, "unsupported address expression")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(typed, "expression", ctx.semPkg.pkgPath, "unsupported address expression")}
 	}
 }
 
@@ -1757,7 +1757,7 @@ func (o *LoweringOwner) lowerIndexAddressExpr(ctx lowerFileContext, expr *ast.In
 	diagnostics := append(targetDiagnostics, indexDiagnostics...)
 	targetType := ctx.semPkg.source.TypesInfo.TypeOf(expr.X)
 	if isStringType(targetType) || isMapType(targetType) {
-		return "undefined", append(diagnostics, loweringUnsupportedAt(ctx, expr, "expression", ctx.semPkg.pkgPath, "unsupported address expression"))
+		return "undefined", append(diagnostics, ctx.unsupportedAt(expr, "expression", ctx.semPkg.pkgPath, "unsupported address expression"))
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexRef) + "(" + o.lowerIndexTarget(ctx, target, targetType) + ", " + o.lowerNumberIndexValue(ctx, expr.Index, index) + ")", diagnostics
 }

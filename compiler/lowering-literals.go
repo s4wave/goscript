@@ -101,7 +101,7 @@ func (o *LoweringOwner) lowerMapCompositeLit(
 	for _, elt := range lit.Elts {
 		keyed, ok := elt.(*ast.KeyValueExpr)
 		if !ok {
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, elt, "expression", ctx.semPkg.pkgPath, "unsupported map literal entry"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(elt, "expression", ctx.semPkg.pkgPath, "unsupported map literal entry"))
 			continue
 		}
 		key, keyDiagnostics := o.lowerExpr(ctx, keyed.Key)

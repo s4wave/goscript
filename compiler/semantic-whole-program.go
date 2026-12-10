@@ -435,7 +435,7 @@ func implementationForwards(
 
 			// Any other implementation must be a compiled method with a body,
 			// or a trusted override method.
-			semFn := semanticFunctionFor(model, implMethod)
+			semFn := model.semanticFunctionFor(implMethod)
 			if (semFn == nil || !semFn.hasBody) && !boundary.trustsImplementation(graphEntry, implMethod) {
 				return nil, false
 			}

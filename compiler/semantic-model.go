@@ -227,7 +227,7 @@ func (o *SemanticModelOwner) colorAsync(
 	if wholeProgram {
 		boundary := newOverrideBoundary(overridePkgs, overrideFacts)
 		closed = boundary.closedInterfaces(model, interfaceGraph)
-		model.recordSyncOverrideInterfaces(closed, boundary)
+		model.recordSyncOverrideInterfaces(closed, boundary.hasPackage)
 	}
 
 	// Metadata makes some override functions and methods, and interface
@@ -256,7 +256,7 @@ func (o *SemanticModelOwner) colorAsync(
 	if diagnosticsHaveErrors(diagnostics) {
 		return diagnostics
 	}
-	return append(diagnostics, model.colorAsyncFunctions(ctx, asyncRoots{
+	return append(diagnostics, o.colorAsyncFunctions(ctx, model, asyncRoots{
 		sites:            asyncArgumentSites,
 		openMethods:      openMethods,
 		values:           valueGraph,
@@ -968,7 +968,7 @@ func rangeFunctionExprNeedsAwait(
 		return false
 	}
 	if called := calledFunction(pkg, expr); called != nil {
-		if semFn := semanticFunctionFor(model, called); semFn != nil && semFn.async {
+		if semFn := model.semanticFunctionFor(called); semFn != nil && semFn.async {
 			return true
 		}
 		if called.Pkg() != nil && overrideFacts.IsFunctionAsync(called.Pkg().Path(), called.Name()) {
@@ -1095,7 +1095,7 @@ func overrideFunctionCallName(pkg *packages.Package, expr ast.Expr) string {
 	return fn.Name()
 }
 
-func semanticFunctionFor(model *SemanticModel, fn *types.Func) *semanticFunction {
+func (model *SemanticModel) semanticFunctionFor(fn *types.Func) *semanticFunction {
 	if model == nil || fn == nil {
 		return nil
 	}

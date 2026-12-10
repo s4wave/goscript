@@ -323,9 +323,9 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 				if jump, ok := ctx.gotoJumps[label]; ok {
 					return jump.appendTo(out), nil
 				}
-				return out, []Diagnostic{loweringUnsupportedAt(ctx, typed, "statement", ctx.semPkg.pkgPath, "unsupported goto branch to "+label)}
+				return out, []Diagnostic{ctx.unsupportedAt(typed, "statement", ctx.semPkg.pkgPath, "unsupported goto branch to "+label)}
 			default:
-				return out, []Diagnostic{loweringUnsupportedAt(ctx, typed, "statement", ctx.semPkg.pkgPath, "unsupported labeled branch")}
+				return out, []Diagnostic{ctx.unsupportedAt(typed, "statement", ctx.semPkg.pkgPath, "unsupported labeled branch")}
 			}
 		}
 		switch typed.Tok {
@@ -349,12 +349,12 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 		case token.FALLTHROUGH:
 			return append(out, loweredStmt{text: "fallthrough"}), nil
 		default:
-			return out, []Diagnostic{loweringUnsupportedAt(ctx, typed, "statement", ctx.semPkg.pkgPath, "unsupported branch")}
+			return out, []Diagnostic{ctx.unsupportedAt(typed, "statement", ctx.semPkg.pkgPath, "unsupported branch")}
 		}
 	case *ast.EmptyStmt:
 		return out, nil
 	default:
-		return out, []Diagnostic{loweringUnsupportedAt(ctx, typed, "statement", ctx.semPkg.pkgPath, "unsupported statement kind")}
+		return out, []Diagnostic{ctx.unsupportedAt(typed, "statement", ctx.semPkg.pkgPath, "unsupported statement kind")}
 	}
 }
 
@@ -414,7 +414,7 @@ func (o *LoweringOwner) lowerElse(ctx lowerFileContext, stmt ast.Stmt) ([]lowere
 	case *ast.IfStmt:
 		return o.lowerStmt(ctx, typed)
 	default:
-		return nil, []Diagnostic{loweringUnsupportedAt(ctx, typed, "statement", ctx.semPkg.pkgPath, "unsupported else statement")}
+		return nil, []Diagnostic{ctx.unsupportedAt(typed, "statement", ctx.semPkg.pkgPath, "unsupported else statement")}
 	}
 }
 

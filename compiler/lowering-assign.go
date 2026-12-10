@@ -131,14 +131,14 @@ func isQualifiedTSName(name string) bool {
 // after its declaration, by an assignment, a redeclaring :=, an increment or
 // a range assignment.
 func isReassignedLocal(ctx lowerFileContext, obj types.Object) bool {
-	return localAssignmentsFor(ctx).reassigned[obj]
+	return ctx.localAssignments().reassigned[obj]
 }
 
 // fixedLocalValue returns the expression that the local variable obj always
 // holds: obj is declared by := to the expression, never assigned again and
 // never referenced by pointer.
 func fixedLocalValue(ctx lowerFileContext, obj types.Object) ast.Expr {
-	assignments := localAssignmentsFor(ctx)
+	assignments := ctx.localAssignments()
 	if assignments.reassigned[obj] || ctx.model.objectNeedsVarRef(obj) {
 		return nil
 	}
@@ -175,7 +175,7 @@ func isMadeLocal(ctx lowerFileContext, expr ast.Expr) bool {
 	return ok && builtin.Name() == "make"
 }
 
-func localAssignmentsFor(ctx lowerFileContext) *localAssignments {
+func (ctx lowerFileContext) localAssignments() *localAssignments {
 	pkg := ctx.semPkg
 	pkg.assignmentsOnce.Do(func() {
 		pkg.assignments = collectLocalAssignments(pkg.source)

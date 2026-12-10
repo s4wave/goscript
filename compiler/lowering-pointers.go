@@ -1397,7 +1397,7 @@ func (o *LoweringOwner) lowerCompositeLit(
 	if typ != nil {
 		detail += " of type " + typ.String()
 	}
-	return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, lit, "expression", ctx.semPkg.pkgPath, detail)}
+	return "undefined", []Diagnostic{ctx.unsupportedAt(lit, "expression", ctx.semPkg.pkgPath, detail)}
 }
 
 // lowerUnnamedCompositeLit lowers lit as a literal of typ, an anonymous
@@ -1439,7 +1439,7 @@ func (o *LoweringOwner) lowerStructCompositeLit(
 	for idx, elt := range lit.Elts {
 		fieldIndex, valueExpr := structLiteralField(structType, idx, elt)
 		if fieldIndex < 0 {
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, elt, "expression", ctx.semPkg.pkgPath, "unsupported struct literal field"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(elt, "expression", ctx.semPkg.pkgPath, "unsupported struct literal field"))
 			continue
 		}
 		value, valueDiagnostics := o.lowerExpr(ctx, valueExpr)
@@ -1629,7 +1629,7 @@ func (o *LoweringOwner) lowerAnonymousStructCompositeLit(
 			fieldType = field.Type()
 		}
 		if fieldName == "" {
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, elt, "expression", ctx.semPkg.pkgPath, "unsupported anonymous struct literal field"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(elt, "expression", ctx.semPkg.pkgPath, "unsupported anonymous struct literal field"))
 			continue
 		}
 		value, valueDiagnostics := o.lowerExpr(ctx, valueExpr)

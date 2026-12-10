@@ -28,7 +28,7 @@ func (o *LoweringOwner) observesReceiver(ctx lowerFileContext, method *types.Fun
 	}
 
 	// A transient receiver needs no reference.
-	semFn := semanticFunctionFor(ctx.model, method)
+	semFn := ctx.model.semanticFunctionFor(method)
 	return semFn == nil || !semFn.receiverTransient
 }
 

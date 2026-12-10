@@ -324,7 +324,7 @@ func (ctx lowerFileContext) diagnosticPosition(pos token.Pos) *DiagnosticPositio
 	return diagnosticPositionFromSource(sourcePos(ctx.semPkg.source, pos), ctx.displayRoot)
 }
 
-func loweringUnsupportedAt(ctx lowerFileContext, node ast.Node, kind string, subject string, detail string) Diagnostic {
+func (ctx lowerFileContext) unsupportedAt(node ast.Node, kind string, subject string, detail string) Diagnostic {
 	diag := loweringUnsupported(kind, subject, detail)
 	if node != nil {
 		diag.Position = ctx.diagnosticPosition(node.Pos())
@@ -332,7 +332,7 @@ func loweringUnsupportedAt(ctx lowerFileContext, node ast.Node, kind string, sub
 	return diag
 }
 
-func loweringUnsupportedPos(ctx lowerFileContext, pos token.Pos, kind string, subject string, detail string) Diagnostic {
+func (ctx lowerFileContext) unsupportedPos(pos token.Pos, kind string, subject string, detail string) Diagnostic {
 	diag := loweringUnsupported(kind, subject, detail)
 	diag.Position = ctx.diagnosticPosition(pos)
 	return diag
@@ -429,7 +429,7 @@ func (o *LoweringOwner) lowerDecl(ctx lowerFileContext, decl ast.Decl) ([]lowere
 			if receiver := receiverNamedTypeFromDecl(ctx, typed); receiver != nil && namedStructType(receiver) == nil {
 				fn, diagnostics := o.lowerNamedReceiverMethodDecl(ctx, typed, receiver)
 				if fn == nil {
-					return nil, []Diagnostic{loweringUnsupportedAt(ctx, typed, "function", typed.Name.Name, "missing type information")}
+					return nil, []Diagnostic{ctx.unsupportedAt(typed, "function", typed.Name.Name, "missing type information")}
 				}
 				return []loweredDecl{{function: fn}}, diagnostics
 			}
@@ -437,11 +437,11 @@ func (o *LoweringOwner) lowerDecl(ctx lowerFileContext, decl ast.Decl) ([]lowere
 		}
 		fn, diagnostics := o.lowerFuncDecl(ctx, typed)
 		if fn == nil {
-			return nil, []Diagnostic{loweringUnsupportedAt(ctx, typed, "function", typed.Name.Name, "missing type information")}
+			return nil, []Diagnostic{ctx.unsupportedAt(typed, "function", typed.Name.Name, "missing type information")}
 		}
 		return []loweredDecl{{function: fn}}, diagnostics
 	default:
-		return nil, []Diagnostic{loweringUnsupportedAt(ctx, decl, "declaration", ctx.semPkg.pkgPath, "unsupported declaration kind")}
+		return nil, []Diagnostic{ctx.unsupportedAt(decl, "declaration", ctx.semPkg.pkgPath, "unsupported declaration kind")}
 	}
 }
 
@@ -596,7 +596,7 @@ func (o *LoweringOwner) lowerGenDecl(ctx lowerFileContext, decl *ast.GenDecl) ([
 				}
 			}
 		default:
-			diagnostics = append(diagnostics, loweringUnsupportedAt(ctx, typed, "declaration", ctx.semPkg.pkgPath, "unsupported general declaration"))
+			diagnostics = append(diagnostics, ctx.unsupportedAt(typed, "declaration", ctx.semPkg.pkgPath, "unsupported general declaration"))
 		}
 	}
 	return decls, diagnostics
@@ -1616,7 +1616,7 @@ func (o *LoweringOwner) lowerGoEmbedValue(
 		return o.lowerGoEmbedFSValue(ctx, diagPos, patterns)
 	}
 	if len(patterns) != 1 {
-		return "", []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern list")}
+		return "", []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern list")}
 	}
 	cleanPattern, diagnostics := cleanGoEmbedFilePattern(ctx, diagPos, patterns[0])
 	if len(diagnostics) != 0 {
@@ -1632,7 +1632,7 @@ func (o *LoweringOwner) lowerGoEmbedValue(
 	if slice, ok := types.Unalias(typ).Underlying().(*types.Slice); ok && isByteType(slice.Elem()) {
 		return o.embeddedBytesLiteral(data), nil
 	}
-	diag := loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed target type")
+	diag := ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed target type")
 	diag.Detail = "target type: " + types.TypeString(typ, func(pkg *types.Package) string {
 		if pkg == nil {
 			return ""
@@ -1645,10 +1645,10 @@ func (o *LoweringOwner) lowerGoEmbedValue(
 func (o *LoweringOwner) lowerGoEmbedFSValue(ctx lowerFileContext, diagPos token.Pos, patterns []string) (string, []Diagnostic) {
 	embedAlias := ctx.importPaths["embed"]
 	if embedAlias == "" {
-		return "", []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed FS import")}
+		return "", []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed FS import")}
 	}
 	if len(patterns) == 0 {
-		return "", []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern list")}
+		return "", []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern list")}
 	}
 
 	filesByPath := make(map[string][]byte)
@@ -1673,7 +1673,7 @@ func (o *LoweringOwner) lowerGoEmbedFSValue(ctx lowerFileContext, diagPos token.
 	var external []string
 	for _, path := range paths {
 		file := goEmbedFile{path: path, data: filesByPath[path]}
-		if ctx.externalEmbeds.external(file) {
+		if ctx.externalEmbeds.external(file.path, int64(len(file.data))) {
 			external = append(external, externalEmbedEntry(file, ctx.embedAssets))
 			continue
 		}
@@ -1700,14 +1700,14 @@ func cleanGoEmbedFilePattern(ctx lowerFileContext, diagPos token.Pos, pattern st
 		return "", diagnostics
 	}
 	if strings.Contains(cleanPattern, "*") {
-		return "", []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern")}
+		return "", []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern")}
 	}
 	info, err := os.Stat(filepath.Join(filepath.Dir(ctx.sourcePath), filepath.FromSlash(cleanPattern)))
 	if err != nil {
-		return "", []Diagnostic{goEmbedReadDiagnostic(ctx, err)}
+		return "", []Diagnostic{ctx.goEmbedReadDiagnostic(err)}
 	}
 	if info.IsDir() {
-		return "", []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed directory target")}
+		return "", []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed directory target")}
 	}
 	return cleanPattern, nil
 }
@@ -1725,7 +1725,7 @@ func cleanGoEmbedPattern(ctx lowerFileContext, diagPos token.Pos, pattern string
 		cleanPattern == "." ||
 		cleanPattern == ".." ||
 		strings.HasPrefix(cleanPattern, "../") {
-		return "", false, []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern")}
+		return "", false, []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern")}
 	}
 	return cleanPattern, all, nil
 }
@@ -1740,10 +1740,10 @@ func expandGoEmbedPattern(ctx lowerFileContext, diagPos token.Pos, pattern strin
 	if strings.Contains(cleanPattern, "*") {
 		matches, err := filepath.Glob(filepath.Join(pkgDir, filepath.FromSlash(cleanPattern)))
 		if err != nil {
-			return nil, []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern")}
+			return nil, []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "unsupported go:embed pattern")}
 		}
 		if len(matches) == 0 {
-			return nil, []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "go:embed pattern matched no files")}
+			return nil, []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "go:embed pattern matched no files")}
 		}
 		paths = matches
 	}

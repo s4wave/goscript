@@ -18,10 +18,10 @@ import (
 func collectGoEmbedPath(ctx lowerFileContext, diagPos token.Pos, pkgDir, absPath string, all bool) ([]goEmbedFile, []Diagnostic) {
 	info, err := os.Stat(absPath)
 	if err != nil {
-		return nil, []Diagnostic{goEmbedReadDiagnostic(ctx, err)}
+		return nil, []Diagnostic{ctx.goEmbedReadDiagnostic(err)}
 	}
 	if !info.IsDir() {
-		file, diagnostics := readGoEmbedAbsFile(ctx, pkgDir, absPath)
+		file, diagnostics := ctx.readGoEmbedAbsFile(pkgDir, absPath)
 		if len(diagnostics) != 0 {
 			return nil, diagnostics
 		}
@@ -43,7 +43,7 @@ func collectGoEmbedPath(ctx lowerFileContext, diagPos token.Pos, pkgDir, absPath
 		if entry.IsDir() {
 			return nil
 		}
-		file, diagnostics := readGoEmbedAbsFile(ctx, pkgDir, path)
+		file, diagnostics := ctx.readGoEmbedAbsFile(pkgDir, path)
 		if len(diagnostics) != 0 {
 			readDiagnostics = diagnostics
 			return errGoEmbedRead
@@ -54,35 +54,35 @@ func collectGoEmbedPath(ctx lowerFileContext, diagPos token.Pos, pkgDir, absPath
 		if len(readDiagnostics) != 0 {
 			return nil, readDiagnostics
 		}
-		return nil, []Diagnostic{goEmbedReadDiagnostic(ctx, err)}
+		return nil, []Diagnostic{ctx.goEmbedReadDiagnostic(err)}
 	}
 	if len(files) == 0 {
-		return nil, []Diagnostic{loweringUnsupportedPos(ctx, diagPos, "declaration", ctx.semPkg.pkgPath, "go:embed directory matched no files")}
+		return nil, []Diagnostic{ctx.unsupportedPos(diagPos, "declaration", ctx.semPkg.pkgPath, "go:embed directory matched no files")}
 	}
 	return files, nil
 }
 
 func readGoEmbedFile(ctx lowerFileContext, cleanPattern string) ([]byte, []Diagnostic) {
-	file, diagnostics := readGoEmbedAbsFile(ctx, filepath.Dir(ctx.sourcePath), filepath.Join(filepath.Dir(ctx.sourcePath), filepath.FromSlash(cleanPattern)))
+	file, diagnostics := ctx.readGoEmbedAbsFile(filepath.Dir(ctx.sourcePath), filepath.Join(filepath.Dir(ctx.sourcePath), filepath.FromSlash(cleanPattern)))
 	if len(diagnostics) != 0 {
 		return nil, diagnostics
 	}
 	return file.data, nil
 }
 
-func readGoEmbedAbsFile(ctx lowerFileContext, pkgDir, absPath string) (goEmbedFile, []Diagnostic) {
+func (ctx lowerFileContext) readGoEmbedAbsFile(pkgDir, absPath string) (goEmbedFile, []Diagnostic) {
 	relPath, err := filepath.Rel(pkgDir, absPath)
 	if err != nil {
-		return goEmbedFile{}, []Diagnostic{goEmbedReadDiagnostic(ctx, err)}
+		return goEmbedFile{}, []Diagnostic{ctx.goEmbedReadDiagnostic(err)}
 	}
 	data, err := os.ReadFile(absPath)
 	if err != nil {
-		return goEmbedFile{}, []Diagnostic{goEmbedReadDiagnostic(ctx, err)}
+		return goEmbedFile{}, []Diagnostic{ctx.goEmbedReadDiagnostic(err)}
 	}
 	return goEmbedFile{path: filepath.ToSlash(relPath), data: data}, nil
 }
 
-func goEmbedReadDiagnostic(ctx lowerFileContext, err error) Diagnostic {
+func (ctx lowerFileContext) goEmbedReadDiagnostic(err error) Diagnostic {
 	return Diagnostic{
 		Severity: DiagnosticSeverityError,
 		Code:     "goscript/lowering:embed",
@@ -1286,7 +1286,7 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 			}
 		}
 		if deferState.async && bodyCtx.syncDirectiveFunction {
-			diagnostics = append(diagnostics, syncDirectiveSuspendsAt(bodyCtx, decl.Pos(), "a call it defers may suspend"))
+			diagnostics = append(diagnostics, bodyCtx.syncDirectiveSuspendsAt(decl.Pos(), "a call it defers may suspend"))
 		}
 		if deferState.async && !lowered.async {
 			lowered.async = true
@@ -1463,7 +1463,7 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 			}
 		}
 		if deferState.async && bodyCtx.syncDirectiveFunction {
-			diagnostics = append(diagnostics, syncDirectiveSuspendsAt(bodyCtx, decl.Pos(), "a call it defers may suspend"))
+			diagnostics = append(diagnostics, bodyCtx.syncDirectiveSuspendsAt(decl.Pos(), "a call it defers may suspend"))
 		}
 		if deferState.async && !lowered.async {
 			lowered.async = true

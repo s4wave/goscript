@@ -204,7 +204,7 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 			}
 			return "~" + value, diagnostics
 		}
-		return value, append(diagnostics, loweringUnsupportedAt(ctx, typed, "expression", ctx.semPkg.pkgPath, "unsupported unary operator"))
+		return value, append(diagnostics, ctx.unsupportedAt(typed, "expression", ctx.semPkg.pkgPath, "unsupported unary operator"))
 	case *ast.StarExpr:
 		return o.lowerPointerValueExpr(ctx, typed.X)
 	case *ast.ParenExpr:
@@ -233,7 +233,7 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 		}
 		return o.lowerExpr(ctx, typed.X)
 	default:
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, typed, "expression", ctx.semPkg.pkgPath, "unsupported expression kind")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(typed, "expression", ctx.semPkg.pkgPath, "unsupported expression kind")}
 	}
 }
 
@@ -332,14 +332,14 @@ func (o *LoweringOwner) lowerFuncLitWithAsyncCalls(
 func (o *LoweringOwner) lowerFuncLitCallCallee(ctx lowerFileContext, lit *ast.FuncLit) (string, bool, []Diagnostic) {
 	function, async, _, diagnostics := o.lowerFuncLitArrowWithAsyncCalls(ctx, lit, true)
 	if async && ctx.syncDirectiveFunction {
-		diagnostics = append(diagnostics, syncDirectiveSuspendsAt(ctx, lit.Pos(), "a function literal it calls may suspend"))
+		diagnostics = append(diagnostics, ctx.syncDirectiveSuspendsAt(lit.Pos(), "a function literal it calls may suspend"))
 	}
 	return function, async, diagnostics
 }
 
 // syncDirectiveSuspendsAt returns the error for code at pos that may suspend
 // in a function that //goscript:sync marks.
-func syncDirectiveSuspendsAt(ctx lowerFileContext, pos token.Pos, detail string) Diagnostic {
+func (ctx lowerFileContext) syncDirectiveSuspendsAt(pos token.Pos, detail string) Diagnostic {
 	return Diagnostic{
 		Severity: DiagnosticSeverityError,
 		Code:     "goscript/directive:sync-suspends",
@@ -835,7 +835,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 				return o.runtimeOwner.QualifiedHelper(RuntimeHelperRecover) + "(" + strings.Join(args, ", ") + ")", diagnostics
 			case "close":
 				if len(args) != 1 {
-					return "undefined", append(diagnostics, loweringUnsupportedAt(ctx, expr, "call", ctx.semPkg.pkgPath, "close requires one argument"))
+					return "undefined", append(diagnostics, ctx.unsupportedAt(expr, "call", ctx.semPkg.pkgPath, "close requires one argument"))
 				}
 				if isMadeLocal(ctx, expr.Args[0]) {
 					return args[0] + ".close()", diagnostics
@@ -967,9 +967,9 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 			call := o.lowerCallableExpr(ctx, expr.Fun, callee) + "(" + strings.Join(args, ", ") + ")"
 			return o.awaitCallIfNeeded(ctx, expr, call), append(diagnostics, calleeDiagnostics...)
 		}
-		return "undefined", append(diagnostics, loweringUnsupportedAt(ctx, expr.Fun, "call", ctx.semPkg.pkgPath, errors.Errorf("unsupported call target %T", expr.Fun).Error()))
+		return "undefined", append(diagnostics, ctx.unsupportedAt(expr.Fun, "call", ctx.semPkg.pkgPath, errors.Errorf("unsupported call target %T", expr.Fun).Error()))
 	}
-	return "undefined", append(diagnostics, loweringUnsupportedAt(ctx, expr.Fun, "call", ctx.semPkg.pkgPath, errors.Errorf("unsupported call target %T", expr.Fun).Error()))
+	return "undefined", append(diagnostics, ctx.unsupportedAt(expr.Fun, "call", ctx.semPkg.pkgPath, errors.Errorf("unsupported call target %T", expr.Fun).Error()))
 }
 
 func (o *LoweringOwner) lowerCallableExpr(ctx lowerFileContext, expr ast.Expr, callee string) string {
@@ -1345,7 +1345,7 @@ func (o *LoweringOwner) lowerFixedCallArgs(
 	var paramsTransient []bool
 	calleeAsync := false
 	if fn := calledFunction(ctx.semPkg.source, ast.Unparen(call.Fun)); fn != nil && !overrideCall {
-		if semFn := semanticFunctionFor(ctx.model, fn); semFn != nil {
+		if semFn := ctx.model.semanticFunctionFor(fn); semFn != nil {
 			paramsReadOnly = semFn.paramsReadOnly
 			calleeAsync = o.functionAsync(ctx, fn)
 			if !isMethodExprCall(ctx.semPkg.source, call) {
@@ -1727,11 +1727,11 @@ func unsafePackageFunction(ctx lowerFileContext, expr ast.Expr, name string) boo
 
 func (o *LoweringOwner) lowerMakeExpr(ctx lowerFileContext, expr *ast.CallExpr) (string, []Diagnostic) {
 	if len(expr.Args) < 1 {
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, expr, "call", ctx.semPkg.pkgPath, "make requires a type argument")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(expr, "call", ctx.semPkg.pkgPath, "make requires a type argument")}
 	}
 	targetType := typeFromExpr(ctx, expr.Args[0])
 	if targetType == nil {
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, expr.Args[0], "call", ctx.semPkg.pkgPath, "make requires a type expression")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(expr.Args[0], "call", ctx.semPkg.pkgPath, "make requires a type expression")}
 	}
 	// A type parameter such as S ~[]E makes a value of its core type.
 	switch typed := coreUnderlying(targetType).(type) {
@@ -1800,7 +1800,7 @@ func (o *LoweringOwner) lowerMakeExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 			"<" + o.tsTypeFor(ctx, typed.Elem()) + ">(" + capacity + ", " +
 			o.lowerDeclarationZeroValueExpr(ctx, typed.Elem()) + ", " + strconv.Quote(channelDirectionString(typed.Dir())) + ")", diagnostics
 	default:
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, expr.Args[0], "call", ctx.semPkg.pkgPath, "unsupported make type")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(expr.Args[0], "call", ctx.semPkg.pkgPath, "unsupported make type")}
 	}
 }
 
@@ -1809,7 +1809,7 @@ func (o *LoweringOwner) lowerMakeExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 func (o *LoweringOwner) lowerNewExpr(ctx lowerFileContext, expr *ast.CallExpr) (string, []Diagnostic) {
 	// new takes a single type or value.
 	if len(expr.Args) != 1 {
-		return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, expr, "call", ctx.semPkg.pkgPath, "new requires one argument")}
+		return "undefined", []Diagnostic{ctx.unsupportedAt(expr, "call", ctx.semPkg.pkgPath, "new requires one argument")}
 	}
 
 	// A value argument is allocated as a VarRef holding that value.
@@ -1817,11 +1817,11 @@ func (o *LoweringOwner) lowerNewExpr(ctx lowerFileContext, expr *ast.CallExpr) (
 	typ := typeFromExpr(ctx, argument)
 	if typ == nil {
 		if ctx.semPkg == nil || ctx.semPkg.source == nil || ctx.semPkg.source.TypesInfo == nil {
-			return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, argument, "call", "new", "missing type information for new expression argument")}
+			return "undefined", []Diagnostic{ctx.unsupportedAt(argument, "call", "new", "missing type information for new expression argument")}
 		}
 		typ = types.Default(ctx.semPkg.source.TypesInfo.TypeOf(argument))
 		if typ == nil || isUntypedNilType(typ) {
-			return "undefined", []Diagnostic{loweringUnsupportedAt(ctx, argument, "call", ctx.semPkg.pkgPath, "missing type information for new expression argument")}
+			return "undefined", []Diagnostic{ctx.unsupportedAt(argument, "call", ctx.semPkg.pkgPath, "missing type information for new expression argument")}
 		}
 		value, diagnostics := o.lowerExpr(ctx, argument)
 		value = o.lowerValueForTarget(ctx, argument, typ, value)
