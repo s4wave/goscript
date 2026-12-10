@@ -405,3 +405,88 @@ func (m *modelLateMemo) storeAlias(fn *types.Func, semFn *semanticFunction) {
 	defer m.mu.Unlock()
 	m.aliases[fn] = semFn
 }
+
+// markAddressTaken marks obj as having its address taken and needing a VarRef.
+func (m *SemanticModel) markAddressTaken(obj types.Object) {
+	m.addressTaken[obj] = true
+	m.needsVarRef[obj] = true
+}
+
+// markChangedVar records that package variable obj may be mutated after init.
+func (m *SemanticModel) markChangedVar(obj types.Object) {
+	m.changedVars[obj] = true
+}
+
+// markEffectFreeFunc records that function obj has no observable side effects.
+func (m *SemanticModel) markEffectFreeFunc(obj types.Object) {
+	m.effectFreeFuncs[obj] = true
+}
+
+// isEffectFreeFunc reports whether function obj was proven effect-free.
+func (m *SemanticModel) isEffectFreeFunc(obj types.Object) bool {
+	return m != nil && m.effectFreeFuncs[obj]
+}
+
+// markMakesFuncValues records that the whole program can create func values by reflection.
+func (m *SemanticModel) markMakesFuncValues() {
+	m.makesFuncValues = true
+}
+
+// isDeferredPackage reports whether pkgPath initializes lazily on first call.
+func (m *SemanticModel) isDeferredPackage(pkgPath string) bool {
+	return m != nil && m.deferredPackages[pkgPath]
+}
+
+// computeAsyncWhen computes the conditional async-when mappings for override
+// metadata, stores their target set on the model, and returns the map.
+func (m *SemanticModel) computeAsyncWhen(
+	overrideFacts *OverrideFacts,
+	values []funcValue,
+) map[string][]*types.Func {
+	asyncWhen := asyncWhenMethodFunctions(m, overrideFacts, values)
+	m.asyncWhenTargets = asyncWhenTargetSet(asyncWhen)
+	return asyncWhen
+}
+
+// isAsyncWhenTarget reports whether fn is conditionally async by override metadata.
+func (m *SemanticModel) isAsyncWhenTarget(fn *types.Func) bool {
+	return m != nil && m.asyncWhenTargets[fn]
+}
+
+// recordSummaryResult records a package's extracted summary or marks it stale.
+func (m *SemanticModel) recordSummaryResult(pkgPath string, applied bool, summary []byte) {
+	if !applied {
+		m.staleSummaries = append(m.staleSummaries, pkgPath)
+	}
+	if summary != nil {
+		m.summaries[pkgPath] = summary
+	}
+}
+
+// hasStaleSummaries reports whether any package summary failed to apply.
+func (m *SemanticModel) hasStaleSummaries() bool {
+	return m != nil && len(m.staleSummaries) != 0
+}
+
+// evictStaleSummaries removes stale packages from summaries, schedules them in
+// summarize, and reports whether any stale summaries were found.
+func (m *SemanticModel) evictStaleSummaries(summaries map[string][]byte, summarize map[string]bool) bool {
+	if len(m.staleSummaries) == 0 {
+		return false
+	}
+	for _, pkgPath := range m.staleSummaries {
+		delete(summaries, pkgPath)
+		summarize[pkgPath] = true
+	}
+	return true
+}
+
+// setRuntimePackageNames computes and stores disambiguated runtime package names.
+func (m *SemanticModel) setRuntimePackageNames(graph *PackageGraph) {
+	m.runtimePackageNames = sharedPackageNames(graph)
+}
+
+// computeLiveCode populates reachable function information from roots.
+func (m *SemanticModel) computeLiveCode(roots deadCodeRoots) {
+	m.liveCode = collectLiveCode(m, roots)
+}

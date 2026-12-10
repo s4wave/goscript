@@ -123,7 +123,7 @@ func (o *LoweringOwner) Lower(
 	// Lower with the override facts of the model's program, which leave out
 	// the overrides it compiles from source.
 	o = &LoweringOwner{runtimeOwner: o.runtimeOwner, facts: model.overrideFacts}
-	defer setRuntimePackageNames(model)()
+	defer model.activateRuntimePackageNames()()
 	defer setLocalTypeNames(model)()
 
 	// Share the caches across package workers and list the packages to lower.
@@ -2403,7 +2403,7 @@ func (o *LoweringOwner) topLevelInitializerNeedsAwait(ctx lowerFileContext, expr
 		// A function of another package is awaited, unless it is effect free
 		// and so makes no calls.
 		fn := calledFunction(ctx.semPkg.source, call.Fun)
-		if fn != nil && fn.Pkg() != nil && fn.Pkg().Path() != ctx.semPkg.pkgPath && !ctx.model.effectFreeFuncs[fn] {
+		if fn != nil && fn.Pkg() != nil && fn.Pkg().Path() != ctx.semPkg.pkgPath && !ctx.model.isEffectFreeFunc(fn) {
 			needsAwait = true
 			return false
 		}
@@ -19476,7 +19476,7 @@ func (o *LoweringOwner) awaitCallIfNeeded(ctx lowerFileContext, call *ast.CallEx
 	valueCall := callUsesFunctionValue(pkg, fun) || callUsesFunctionIdentifier(pkg, fun)
 	called := calledFunction(pkg, fun)
 	if valueCall && !o.valueCallAsync(ctx, fun) ||
-		ctx.model != nil && (ctx.model.asyncWhenTargets[called] || ctx.model.syncOverrideInterfaceMethod(called) ||
+		ctx.model != nil && (ctx.model.isAsyncWhenTarget(called) || ctx.model.syncOverrideInterfaceMethod(called) ||
 			o.facts.IsAsyncWhenOperands(called) ||
 			ctx.model.syncDirective(called) && isInterfaceMethod(called)) {
 		return "(" + lowered + " as " + o.tsSignatureResultFor(ctx, signature) + ")"

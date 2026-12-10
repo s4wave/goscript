@@ -219,7 +219,7 @@ func markCallbackParams(model *SemanticModel, values []funcValue) {
 	// Each func parameter whose uses all may be callback uses is a candidate.
 	candidates := make(map[callbackSlot]*callbackCandidate)
 	for _, semFn := range model.functions {
-		if semFn.deferred || semFn.function.Pkg() == nil || model.deferredPackages[semFn.function.Pkg().Path()] {
+		if semFn.deferred || semFn.function.Pkg() == nil || model.isDeferredPackage(semFn.function.Pkg().Path()) {
 			continue
 		}
 		for _, candidate := range semFn.callbackCandidates {
@@ -318,28 +318,28 @@ func (semFn *semanticFunction) callbackParam(idx int) *callbackCandidate {
 // pass callback parameters to. Only a whole program that makes function
 // values by reflection has twins; in any other, every call of a func type
 // awaits or no such value exists.
-func markReflectTwins(model *SemanticModel) {
+func (m *SemanticModel) markReflectTwins() {
 	// Collect the functions that reflection calls with values it made.
-	if !model.makesFuncValues {
+	if !m.makesFuncValues {
 		return
 	}
 	var queue []*types.Func
-	for fn, semFn := range model.functions {
-		if semFn.function == fn && reflectCallable(fn) && model.needsReflectTwin(semFn) {
+	for fn, semFn := range m.functions {
+		if semFn.function == fn && reflectCallable(fn) && m.needsReflectTwin(semFn) {
 			queue = append(queue, fn)
 		}
 	}
 
 	// Their twins call the twins of the functions they pass callbacks to.
-	model.reflectTwins = make(map[*types.Func]bool)
+	m.reflectTwins = make(map[*types.Func]bool)
 	for len(queue) != 0 {
 		fn := queue[len(queue)-1]
 		queue = queue[:len(queue)-1]
-		if model.reflectTwins[fn] {
+		if m.reflectTwins[fn] {
 			continue
 		}
-		model.reflectTwins[fn] = true
-		for _, candidate := range model.functions[fn].paramsCallback {
+		m.reflectTwins[fn] = true
+		for _, candidate := range m.functions[fn].paramsCallback {
 			if candidate == nil {
 				continue
 			}

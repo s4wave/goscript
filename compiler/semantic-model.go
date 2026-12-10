@@ -72,14 +72,14 @@ func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opt
 		}}
 	}
 
-	model := newSemanticModel()
 	overrideFacts, diagnostics := o.overrideOwner.Facts(ctx)
 	if diagnosticsHaveErrors(diagnostics) {
+		model := newSemanticModel()
 		model.freeze()
 		return model, diagnostics
 	}
 	overrideFacts = graph.overrideFacts(overrideFacts)
-	model.overrideFacts = overrideFacts
+	model := newSemanticModel(overrideFacts)
 
 	// Separate the override packages from the packages the model compiles.
 	var nodes []*PackageGraphNode
@@ -149,14 +149,9 @@ func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opt
 		return model, diagnostics
 	}
 	for idx, node := range nodes {
-		if !applied[idx] {
-			model.staleSummaries = append(model.staleSummaries, node.PkgPath)
-		}
-		if summaries[idx] != nil {
-			model.summaries[node.PkgPath] = summaries[idx]
-		}
+		model.recordSummaryResult(node.PkgPath, applied[idx], summaries[idx])
 	}
-	if len(model.staleSummaries) != 0 {
+	if model.hasStaleSummaries() {
 		model.freeze()
 		return model, diagnostics
 	}
@@ -200,7 +195,7 @@ func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opt
 	diagnostics = append(diagnostics, o.colorAsync(ctx, model, overrideFacts, overridePkgs, opts.WholeProgram, report)...)
 
 	// Functions that reflection calls with callbacks get twins.
-	markReflectTwins(model)
+	model.markReflectTwins()
 	model.freeze()
 	return model, diagnostics
 }
@@ -259,8 +254,7 @@ func (o *SemanticModelOwner) colorAsync(
 	// methods, async only in a program with async methods of given names.
 	// In a whole program such an interface method is conditional, not open.
 	values := append(programFuncValues(model), overrideValues...)
-	asyncWhen := asyncWhenMethodFunctions(model, overrideFacts, values)
-	model.asyncWhenTargets = asyncWhenTargetSet(asyncWhen)
+	asyncWhen := model.computeAsyncWhen(overrideFacts, values)
 	var conditional map[*types.Func]bool
 	if wholeProgram {
 		conditional = asyncWhenInterfaceMethods(asyncWhen)
@@ -297,8 +291,13 @@ func (o *SemanticModelOwner) colorAsync(
 	}, interfaceAsyncEdges, anonymousInterfaceGraph, asyncWhen)...)
 }
 
-func newSemanticModel() *SemanticModel {
+func newSemanticModel(overrideFacts ...*OverrideFacts) *SemanticModel {
+	var facts *OverrideFacts
+	if len(overrideFacts) != 0 {
+		facts = overrideFacts[0]
+	}
 	return &SemanticModel{
+		overrideFacts:            facts,
 		packages:                 make(map[string]*semanticPackage),
 		addressTaken:             make(map[types.Object]bool),
 		needsVarRef:              make(map[types.Object]bool),
@@ -760,8 +759,7 @@ func (o *SemanticModelOwner) recordPointerReceiverUse(
 	if obj == nil {
 		return
 	}
-	model.addressTaken[obj] = true
-	model.needsVarRef[obj] = true
+	model.markAddressTaken(obj)
 }
 
 // addDefinedObject records the value, type, or function defined by ident.
@@ -991,8 +989,7 @@ func (o *SemanticModelOwner) recordAddressTaken(model *SemanticModel, pkg *packa
 	if obj == nil {
 		return
 	}
-	model.addressTaken[obj] = true
-	model.needsVarRef[obj] = true
+	model.markAddressTaken(obj)
 }
 
 func objectForAddress(pkg *packages.Package, expr ast.Expr) types.Object {

@@ -210,19 +210,15 @@ func (s *CompileService) Compile(ctx context.Context, req *CompileRequest) (*Com
 			result.Diagnostics = diagnostics
 			return result, NewCompileError(diagnostics)
 		}
-		semanticModel.runtimePackageNames = sharedPackageNames(graph)
-		if len(semanticModel.staleSummaries) != 0 {
-			for _, pkgPath := range semanticModel.staleSummaries {
-				delete(summaries, pkgPath)
-				summarize[pkgPath] = true
-			}
+		semanticModel.setRuntimePackageNames(graph)
+		if semanticModel.evictStaleSummaries(summaries, summarize) {
 			// The next pass builds a new model; free this one first.
 			semanticModel = nil
 			continue
 		}
 
 		if eliminateDeadCode {
-			semanticModel.liveCode = collectLiveCode(semanticModel, deadCodeRoots)
+			semanticModel.computeLiveCode(deadCodeRoots)
 		}
 
 		// Packages whose closure sources and closure facts are unchanged,

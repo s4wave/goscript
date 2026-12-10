@@ -117,7 +117,7 @@ func recordChangedPackageVars(model *SemanticModel, pkg *packages.Package, node 
 			continue
 		}
 		if v := storageRootVar(info, expr); v != nil {
-			model.changedVars[v] = true
+			model.markChangedVar(v)
 		}
 	}
 }
@@ -170,7 +170,7 @@ func collectEffectFreeFunctions(shard *SemanticModel, pkg *packages.Package) {
 			// Its result is built without effects.
 			pure := effectFreeExpr{info: pkg.TypesInfo, pkg: pkg.Types, changed: shard.changedVars, inits: inits}
 			if pure.check(ret.Results[0]) {
-				shard.effectFreeFuncs[fn] = true
+				shard.markEffectFreeFunc(fn)
 			}
 		}
 	}

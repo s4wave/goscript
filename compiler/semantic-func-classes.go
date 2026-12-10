@@ -172,7 +172,7 @@ func buildFuncValueGraph(
 	if !programMakesFuncValues(model, overrideFacts, values) {
 		return graph
 	}
-	model.makesFuncValues = true
+	model.markMakesFuncValues()
 	for _, semPkg := range model.packages {
 		for shape := range semPkg.assertedFuncShapes {
 			graph.open = appendUniqueFuncs(graph.open, index.classes(shape))

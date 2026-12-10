@@ -65,13 +65,13 @@ func packagePathHash(pkgPath string) string {
 // keyed by the type-checked package, which is distinct for each compile.
 var runtimePackageNames sync.Map
 
-// setRuntimePackageNames records the runtime names of the packages of model,
+// activateRuntimePackageNames records the runtime names of the packages of m,
 // and returns a function that forgets them.
-func setRuntimePackageNames(model *SemanticModel) func() {
+func (m *SemanticModel) activateRuntimePackageNames() func() {
 	// Only the renamed packages are recorded.
 	var recorded []*types.Package
-	for pkgPath, name := range model.runtimePackageNames {
-		semPkg := model.packages[pkgPath]
+	for pkgPath, name := range m.runtimePackageNames {
+		semPkg := m.packages[pkgPath]
 		if semPkg == nil || semPkg.source == nil || semPkg.source.Types == nil {
 			continue
 		}
