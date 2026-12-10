@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib runtime/pprof Profile API
 import * as $ from '@goscript/builtin/index.js'
 import * as context from '@goscript/context/index.js'
 import * as errors from '@goscript/errors/index.js'

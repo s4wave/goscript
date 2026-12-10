@@ -1,3 +1,4 @@
+//nolint:tangle // recursive loweredStmt AST union
 package compiler
 
 import (

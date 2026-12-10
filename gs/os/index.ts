@@ -1,3 +1,4 @@
+//nolint:nosplit // mirrors Go stdlib os package layout
 export { CopyFS, ReadDir } from './dir.gs.js'
 export {
   Clearenv,

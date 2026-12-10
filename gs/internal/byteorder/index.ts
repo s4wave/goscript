@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib internal/byteorder API
 import * as $ from '@goscript/builtin/index.js'
 
 export function LittleEndian(): boolean {

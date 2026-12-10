@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib internal/godebug API
 import * as $ from '@goscript/builtin/index.js'
 
 export class Setting {

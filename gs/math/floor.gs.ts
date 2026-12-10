@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib math floor/ceil/round API
 import * as $ from "@goscript/builtin/index.js";
 import { IsInf, IsNaN } from "./bits.gs.js";
 // archCeil, archFloor, archTrunc imports removed - using optimized implementation

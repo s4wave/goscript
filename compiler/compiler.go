@@ -1,3 +1,4 @@
+//nolint:nosplit // single Go compiler package kept flat by design
 // Package compiler translates Go packages into TypeScript.
 //
 // Compiler is the public adapter: NewCompiler validates a Config and

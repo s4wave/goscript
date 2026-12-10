@@ -1,3 +1,4 @@
+//nolint:tangle // mutually recursive statement AST renderer
 package compiler
 
 import (

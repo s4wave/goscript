@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib os error predicates API
 import * as $ from "@goscript/builtin/index.js";
 
 // import * as poll from "@goscript/internal/poll/index.js" // Not available in JavaScript

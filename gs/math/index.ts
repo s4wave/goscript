@@ -1,3 +1,4 @@
+//nolint:nosplit // mirrors Go stdlib math package layout
 export { Abs } from './abs.gs.js'
 export { Acosh } from './acosh.gs.js'
 export { Acos, Asin } from './asin.gs.js'

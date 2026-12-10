@@ -1,0 +1,1 @@
+//nolint:nosplit // top-level Go stdlib override package tree

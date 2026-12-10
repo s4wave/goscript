@@ -1,3 +1,4 @@
+//nolint:tangle // recursive Go TypeInfo discriminated union
 
 
 // goSliceMarker identifies GoSlice instances without importing slice.ts.

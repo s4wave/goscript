@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib os Process API
 import * as $ from "@goscript/builtin/index.js";
 import { ErrUnimplemented } from "./error.gs.js";
 

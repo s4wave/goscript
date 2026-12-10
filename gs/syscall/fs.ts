@@ -1,3 +1,4 @@
+//nolint:shallow-module // Go stdlib syscall filesystem API
 import * as $ from '@goscript/builtin/index.js'
 import { RWMutex } from '@goscript/sync/index.js'
 import { ENOSYS } from './errors.js'
