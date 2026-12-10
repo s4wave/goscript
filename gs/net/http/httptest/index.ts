@@ -98,16 +98,11 @@ export function NewRequestWithContext(
       err ?? errors.New('net/http/httptest: NewRequest returned nil request')
     )
   }
-  req.Body ??= http.NoBody
-  req.ContentLength = requestBodyContentLength(body)
-  req.RemoteAddr = '192.0.2.1:1234'
-  req.RequestURI = target
-  if (req.Host === '') {
-    req.Host = 'example.com'
-  }
-  if (target.startsWith('https://')) {
-    req.TLS = {}
-  }
+  req.configureTestRequest(
+    requestBodyContentLength(body),
+    target,
+    target.startsWith('https://'),
+  )
   return req
 }
 
@@ -158,7 +153,9 @@ export class Server {
 
   public Start(): void {}
 
-  public StartTLS(): void {}
+  public StartTLS(): void {
+    this.URL = this.URL.replace(/^http:\/\//, 'https://')
+  }
 
   public ServeHTTP(
     w: http.ResponseWriter | null,
@@ -193,25 +190,14 @@ class serverTransport implements http.RoundTripper {
     }
     const response = recorder.Result()
     if (request.Method === http.MethodHead) {
-      response.Body = http.NoBody
+      response.clearBodyForHead()
     }
     return [response, null]
   }
 }
 
 function serverRequest(request: http.Request): http.Request {
-  const req = Object.assign(
-    Object.create(Object.getPrototypeOf(request)),
-    request,
-  ) as http.Request
-  req.RequestURI = request.URL?.RequestURI() ?? '/'
-  req.Host = request.Host === '' ? (request.URL?.Host ?? '') : request.Host
-  if (request.URL != null) {
-    req.URL = request.URL.clone()
-    req.URL.Scheme = ''
-    req.URL.Host = ''
-  }
-  return req
+  return request.asServerRequest()
 }
 
 export function NewServer(handler: http.Handler | null): Server {
@@ -244,7 +230,7 @@ export function NewTestServer(
 
 export function NewTLSServer(handler: http.Handler | null): Server {
   const server = new Server({ Handler: handler })
-  server.URL = server.URL.replace(/^http:\/\//, 'https://')
+  server.StartTLS()
   return server
 }
 

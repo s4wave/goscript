@@ -449,6 +449,27 @@ class RoutingNode<H> {
       }
     }
   }
+
+  // addMultiChild creates and returns the multi-wildcard child node.
+  public addMultiChild(): RoutingNode<H> {
+    this.multiChild = new RoutingNode<H>()
+    return this.multiChild
+  }
+
+  // setLeaf stores the matched pattern and handler on this node.
+  public setLeaf(pattern: Pattern, handler: H): void {
+    this.leaf = { pattern, handler }
+  }
+
+  // matchEmptyHost matches method and path against the hostless subtree.
+  public matchEmptyHost(method: string, p: string): [Leaf<H> | null, string[]] {
+    return this.emptyChild?.matchMethodAndPath(method, p) ?? [null, []]
+  }
+
+  // matchingEmptyHostMethods records matching methods from the hostless subtree.
+  public matchingEmptyHostMethods(p: string, set: Set<string>): void {
+    this.emptyChild?.matchingMethods(p, set)
+  }
 }
 
 // firstSegment splits a path beginning with "/" into its first unescaped
@@ -475,12 +496,12 @@ export class RoutingTree<H> {
     let node = this.root.addChild(pattern.host).addChild(pattern.method)
     for (const seg of pattern.segments) {
       if (seg.multi) {
-        node = node.multiChild = new RoutingNode<H>()
+        node = node.addMultiChild()
       } else {
         node = node.addChild(seg.wild ? '' : seg.s)
       }
     }
-    node.leaf = { pattern, handler }
+    node.setLeaf(pattern, handler)
   }
 
   /**
@@ -499,7 +520,7 @@ export class RoutingTree<H> {
         return hosted
       }
     }
-    return this.root.emptyChild?.matchMethodAndPath(method, p) ?? [null, []]
+    return this.root.matchEmptyHost(method, p)
   }
 
   /**
@@ -510,7 +531,7 @@ export class RoutingTree<H> {
     if (host !== '') {
       this.root.findChild(host)?.matchingMethods(p, set)
     }
-    this.root.emptyChild?.matchingMethods(p, set)
+    this.root.matchingEmptyHostMethods(p, set)
     if (set.has('GET')) {
       set.add('HEAD')
     }

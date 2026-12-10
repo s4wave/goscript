@@ -711,19 +711,7 @@ export function UnregisterInProcessServer(rawURL: string): void {
 }
 
 function inProcessServerRequest(request: Request): Request {
-  const req = Object.assign(
-    Object.create(Object.getPrototypeOf(request)),
-    request,
-  ) as Request
-  req.RequestURI = request.URL?.RequestURI() ?? '/'
-  req.Host = request.Host === '' ? (request.URL?.Host ?? '') : request.Host
-  req.Body = request.Body ?? NoBody
-  if (request.URL != null) {
-    req.URL = request.URL.clone()
-    req.URL.Scheme = ''
-    req.URL.Host = ''
-  }
-  return req
+  return request.asServerRequest()
 }
 
 export interface ResponseWriter {
@@ -939,6 +927,65 @@ export class Request {
         ''
       : String($.arrayIndex(values, 0))
   }
+
+  public contextErr(): $.GoError {
+    return this.Context()?.Err?.() ?? null
+  }
+
+  public asServerRequest(): Request {
+    const req = Object.assign(
+      Object.create(Object.getPrototypeOf(this)),
+      this,
+    ) as Request
+    req.RequestURI = this.URL?.RequestURI() ?? '/'
+    req.Host = this.Host === '' ? (this.URL?.Host ?? '') : this.Host
+    req.Body = this.Body ?? NoBody
+    if (this.URL != null) {
+      req.URL = this.URL.clone()
+      req.URL.Scheme = ''
+      req.URL.Host = ''
+    }
+    return req
+  }
+
+  public configureTestRequest(
+    contentLength: bigint,
+    target: string,
+    isTLS: boolean,
+  ): void {
+    this.Body ??= NoBody
+    this.ContentLength = contentLength
+    this.RemoteAddr = '192.0.2.1:1234'
+    this.RequestURI = target
+    if (this.Host === '') {
+      this.Host = 'example.com'
+    }
+    if (isTLS) {
+      this.TLS = {}
+    }
+  }
+
+  public setPatternMatch(
+    pattern: string,
+    pat: Pattern | null,
+    matches: string[],
+  ): void {
+    this.Pattern = pattern
+    this.pat = pat
+    this.matches = matches
+  }
+
+  public withBodyLimit(w: ResponseWriter | null, n: number): Request {
+    if (this.Body == null) {
+      return this
+    }
+    const reqCopy = Object.assign(
+      Object.create(Object.getPrototypeOf(this)),
+      this,
+    ) as Request
+    reqCopy.Body = MaxBytesReader(w, this.Body, n)
+    return reqCopy
+  }
 }
 
 export class Response {
@@ -977,6 +1024,10 @@ export class Response {
       this.Status =
         text === '' ? String(this.StatusCode) : `${this.StatusCode} ${text}`
     }
+  }
+
+  public clearBodyForHead(): void {
+    this.Body = NoBody
   }
 
   public clone(): Response {
@@ -1354,7 +1405,7 @@ export class Transport implements RoundTripper {
     }
     const response = recorder.Result()
     if (request.Method === MethodHead) {
-      response.Body = NoBody
+      response.clearBodyForHead()
     }
     return [response, null]
   }
@@ -1438,7 +1489,7 @@ async function fetchRoundTrip(
       errors.New('net/http: Client.Do is not implemented in GoScript'),
     ]
   }
-  const ctxErr = request.Context()?.Err?.()
+  const ctxErr = request.contextErr()
   if (ctxErr != null) {
     await closeRequestBody()
     return [null, ctxErr]
@@ -2443,9 +2494,7 @@ export class ServeMux implements Handler {
 
     // Record the match on the request for Pattern and PathValue, then dispatch.
     const [handler, pattern, pat, matches] = this.findHandler(req)
-    req.Pattern = pattern
-    req.pat = pat
-    req.matches = matches
+    req.setPatternMatch(pattern, pat, matches)
     await handler.ServeHTTP(w, r)
   }
 
@@ -2671,15 +2720,7 @@ export function MaxBytesHandler(handler: Handler | null, n: number): Handler {
   return {
     ServeHTTP(w, r) {
       const req = $.pointerValue<Request | null>(r)
-      let wrappedReq = req
-      if (req != null && req.Body != null) {
-        const reqCopy = Object.assign(
-          Object.create(Object.getPrototypeOf(req)),
-          req,
-        ) as Request
-        reqCopy.Body = MaxBytesReader(w, req.Body, n)
-        wrappedReq = reqCopy
-      }
+      const wrappedReq = req != null ? req.withBodyLimit(w, n) : req
       return handler?.ServeHTTP(w, wrappedReq)
     },
   }
