@@ -50,8 +50,8 @@ import {
   UnixMicro,
   UnixMilli,
   UnixNano,
-} from './time.js'
-import type { Month } from './time.js'
+} from './index.js'
+import type { Month } from './index.js'
 
 afterEach(() => {
   vi.useRealTimers()

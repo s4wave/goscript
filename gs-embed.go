@@ -98,6 +98,7 @@ import "embed"
 //go:embed gs/fmt/fmt.ts
 //go:embed gs/fmt/index.ts
 //go:embed gs/fmt/meta.json
+//go:embed gs/github.com/aperturerobotics/protobuf-go-lite/bound-message.ts
 //go:embed gs/github.com/aperturerobotics/protobuf-go-lite/index.ts
 //go:embed gs/github.com/aperturerobotics/protobuf-go-lite/json/index.ts
 //go:embed gs/github.com/aperturerobotics/protobuf-go-lite/meta.json
@@ -399,6 +400,7 @@ import "embed"
 //go:embed gs/time/index.ts
 //go:embed gs/time/meta.json
 //go:embed gs/time/parity.json
+//go:embed gs/time/parse.ts
 //go:embed gs/time/time.ts
 //go:embed gs/unicode/index.ts
 //go:embed gs/unicode/meta.json
