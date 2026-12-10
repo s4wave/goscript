@@ -47,8 +47,11 @@ describe('GoScript Compiler API', () => {
       [
         'package apierr',
         '',
-        'func Make[T ~[]int]() T {',
-        '  return make(T, 1)',
+        'func Jump(seq func(func() bool)) {',
+        '  for range seq {',
+        '    goto done',
+        '  }',
+        'done:',
         '}',
         '',
       ].join('\n'),
