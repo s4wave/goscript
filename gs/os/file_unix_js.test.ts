@@ -4,25 +4,11 @@ import * as io from '@goscript/io/index.js'
 
 import { NewFile, Stderr, Stdin, Stdout } from './file_unix_js.gs.js'
 import { ErrClosed } from './error.gs.js'
+import { restoreHostGlobalsForTests } from '@goscript/builtin/hostio.js'
 import { createHostFile, resetHostRuntimeForTests } from './types_js.gs.js'
 
-const originalDeno = (globalThis as any).Deno
-const originalProcess = (globalThis as any).process
-
 afterEach(() => {
-  if (originalDeno === undefined) {
-    delete (globalThis as any).Deno
-  } else {
-    ;(globalThis as any).Deno = originalDeno
-  }
-
-  if (originalProcess === undefined) {
-    delete (globalThis as any).process
-  } else {
-    ;(globalThis as any).process = originalProcess
-  }
-
-  resetHostRuntimeForTests()
+  restoreHostGlobalsForTests()
 })
 
 describe('os stdio', () => {

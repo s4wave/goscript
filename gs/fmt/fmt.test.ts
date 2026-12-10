@@ -1,27 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resetHostRuntimeForTests } from '@goscript/builtin/hostio.js'
+import {
+  resetHostRuntimeForTests,
+  restoreHostGlobalsForTests,
+} from '@goscript/builtin/hostio.js'
 import * as $ from '@goscript/builtin/index.js'
 import * as errors from '@goscript/errors/index.js'
 import * as os from '@goscript/os/index.js'
 import * as fmt from './fmt.js'
 
-const originalDeno = (globalThis as any).Deno
-const originalProcess = (globalThis as any).process
-
 afterEach(() => {
-  if (originalDeno === undefined) {
-    delete (globalThis as any).Deno
-  } else {
-    ;(globalThis as any).Deno = originalDeno
-  }
-
-  if (originalProcess === undefined) {
-    delete (globalThis as any).process
-  } else {
-    ;(globalThis as any).process = originalProcess
-  }
-
-  resetHostRuntimeForTests()
+  restoreHostGlobalsForTests()
 })
 
 // Helper to capture stdout via the hostio text output path. Print functions

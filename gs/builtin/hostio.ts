@@ -427,7 +427,24 @@ export function getHostRuntime(): HostRuntime {
   return hostRuntimeOwner.current()
 }
 
+const initialDeno = (globalThis as any).Deno
+const initialProcess = (globalThis as any).process
+
 export function resetHostRuntimeForTests(): void {
+  hostRuntimeOwner.reset()
+}
+
+export function restoreHostGlobalsForTests(): void {
+  if (initialDeno === undefined) {
+    delete (globalThis as any).Deno
+  } else {
+    ;(globalThis as any).Deno = initialDeno
+  }
+  if (initialProcess === undefined) {
+    delete (globalThis as any).process
+  } else {
+    ;(globalThis as any).process = initialProcess
+  }
   hostRuntimeOwner.reset()
 }
 

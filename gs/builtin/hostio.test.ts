@@ -6,29 +6,14 @@ import {
   type HostRuntime,
   isMainScript,
   resetHostRuntimeForTests,
+  restoreHostGlobalsForTests,
   writeHostStderrText,
   writeHostStdoutText,
 } from './hostio.js'
 
-const originalDeno = (globalThis as any).Deno
-const originalProcess = (globalThis as any).process
-
 afterEach(() => {
   vi.restoreAllMocks()
-
-  if (originalDeno === undefined) {
-    delete (globalThis as any).Deno
-  } else {
-    ;(globalThis as any).Deno = originalDeno
-  }
-
-  if (originalProcess === undefined) {
-    delete (globalThis as any).process
-  } else {
-    ;(globalThis as any).process = originalProcess
-  }
-
-  resetHostRuntimeForTests()
+  restoreHostGlobalsForTests()
 })
 
 function runtimeFixture(platform: string): HostRuntime {
