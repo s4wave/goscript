@@ -535,7 +535,10 @@ func protobufTypeScriptBindingOneofGroups(parent *loweredStruct) map[string]stri
 			groups[field.name] = protobufTypeScriptBindingFieldLocalName(field)
 			continue
 		}
-		groups[field.name] = protobufTypeScriptBindingProtoCamel(localName)
+		// The codec names a oneof by its proto name (value_blob_presence), and
+		// the runtime looks the member constructors up by that name, so the
+		// group keeps it rather than a camel-cased local name.
+		groups[field.name] = localName
 	}
 	return groups
 }

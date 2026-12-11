@@ -241,7 +241,7 @@ func (x *Inner) CloneVT() *Inner {
 
 type Wrapper struct {
 	Inner *Inner `+"`"+`protobuf:"bytes,1,opt,name=inner,proto3" json:"inner,omitempty"`+"`"+`
-	Choice isWrapper_Choice `+"`"+`protobuf_oneof:"choice"`+"`"+`
+	ValueChoice isWrapper_ValueChoice `+"`"+`protobuf_oneof:"value_choice"`+"`"+`
 }
 
 func (x *Wrapper) CloneMessageVT() protobuf_go_lite.CloneMessage {
@@ -264,13 +264,13 @@ func (x *Wrapper) SizeVT() int {
 	return 0
 }
 
-type isWrapper_Choice interface { isWrapper_Choice() }
+type isWrapper_ValueChoice interface { isWrapper_ValueChoice() }
 
 type Wrapper_StringValue struct {
 	StringValue string `+"`"+`protobuf:"bytes,2,opt,name=string_value,json=stringValue,proto3,oneof"`+"`"+`
 }
 
-func (*Wrapper_StringValue) isWrapper_Choice() {}
+func (*Wrapper_StringValue) isWrapper_ValueChoice() {}
 
 func (x *Wrapper_StringValue) CloneVT() *Wrapper_StringValue {
 	println("inline branch CloneVT marker")
@@ -281,7 +281,7 @@ type Wrapper_InnerValue struct {
 	InnerValue *Inner `+"`"+`protobuf:"bytes,3,opt,name=inner_value,json=innerValue,proto3,oneof"`+"`"+`
 }
 
-func (*Wrapper_InnerValue) isWrapper_Choice() {}
+func (*Wrapper_InnerValue) isWrapper_ValueChoice() {}
 `)
 	writeTestFile(t, dir, "foo.pb.ts", `export interface Inner {
   name?: string
@@ -310,7 +310,7 @@ export const Wrapper = {} as any
 	if !strings.Contains(binding, `import * as __protobuf_ts`) ||
 		!strings.Contains(binding, `(Wrapper as any).__protobufTypeScriptMessage = __protobuf_ts.Wrapper;`) ||
 		!strings.Contains(binding, `(Wrapper as any).__protobufTypeScriptFields = {"inner": Inner, "innerValue": Inner};`) ||
-		!strings.Contains(binding, `(Wrapper as any).__protobufTypeScriptOneofFields = {"choice": {"innerValue": Wrapper_InnerValue, "stringValue": Wrapper_StringValue}};`) {
+		!strings.Contains(binding, `(Wrapper as any).__protobufTypeScriptOneofFields = {"value_choice": {"innerValue": Wrapper_InnerValue, "stringValue": Wrapper_StringValue}};`) {
 		t.Fatalf("oneof-preserved protobuf file should still expose TypeScript metadata, got:\n%s", binding)
 	}
 	wantSnippets := []string{
