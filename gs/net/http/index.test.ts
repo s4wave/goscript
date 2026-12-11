@@ -6,6 +6,7 @@ import * as bytes from '../../bytes/index.js'
 import * as context from '../../context/index.js'
 import * as io from '../../io/index.js'
 import * as strings from '../../strings/index.js'
+import * as url from '@goscript/net/url/index.js'
 import {
   AllowQuerySemicolons,
   CanonicalHeaderKey,
@@ -1386,6 +1387,125 @@ describe('net/http override', () => {
     } finally {
       DefaultClient.Transport = oldTransport
     }
+  })
+
+  it('bounds a Client.Timeout exchange until the body closes', async () => {
+    let sent: context.Context | null = null
+    const client = new Client({
+      Timeout: 60_000_000_000n,
+      Transport: {
+        RoundTrip: (got) => {
+          sent = $.pointerValue(got).Context()
+          return [
+            new Response({
+              StatusCode: StatusOK,
+              Body: io.NopCloser(strings.NewReader('ok')),
+            }),
+            null,
+          ]
+        },
+      },
+    })
+    const [req] = NewRequest(MethodGet, 'https://example.invalid/t', null)
+
+    const [resp, err] = await client.Do(req)
+    expect(err).toBeNull()
+    expect(req!.Context().Deadline()[1]).toBe(false)
+    expect(sent!.Deadline()[1]).toBe(true)
+    const [data] = await io.ReadAll(resp!.Body!)
+    expect($.bytesToString(data)).toBe('ok')
+    expect(sent!.Err()).toBeNull()
+    await resp!.Body!.Close()
+    expect(sent!.Err()).toBe(context.Canceled)
+  })
+
+  it('cancels the Client.Timeout context when the exchange fails', async () => {
+    let sent: context.Context | null = null
+    const failed = new Error('transport down')
+    const client = new Client({
+      Timeout: 60_000_000_000n,
+      Transport: {
+        RoundTrip: (got) => {
+          sent = $.pointerValue(got).Context()
+          return [null, failed as unknown as $.GoError]
+        },
+      },
+    })
+    const [req] = NewRequest(MethodGet, 'https://example.invalid/t', null)
+
+    const [, err] = await client.Do(req)
+    expect(err).toBe(failed)
+    expect(sent!.Err()).toBe(context.Canceled)
+  })
+
+  it('sends and stores Client.Jar cookies on a custom transport', async () => {
+    const stored: string[] = []
+    const client = new Client({
+      Jar: {
+        Cookies: () => $.arrayToSlice([new Cookie({ Name: 'a', Value: '1' })]),
+        SetCookies: (_u, cookies) => {
+          for (const c of $.asArray(cookies)) {
+            stored.push($.pointerValue(c).Name)
+          }
+        },
+      },
+      Transport: {
+        RoundTrip: (got) => {
+          expect(Header_Get($.pointerValue(got).Header, 'Cookie')).toBe('a=1')
+          const header = new Header()
+          Header_Add(header, 'Set-Cookie', 'b=2')
+          return [new Response({ StatusCode: StatusOK, Header: header }), null]
+        },
+      },
+    })
+    const [req] = NewRequest(MethodGet, 'https://example.invalid/j', null)
+
+    const [, err] = await client.Do(req)
+    expect(err).toBeNull()
+    expect(stored).toEqual(['b'])
+    expect(Header_Get(req!.Header, 'Cookie')).toBe('')
+  })
+
+  it('refuses a Client policy the browser cannot apply', async () => {
+    const [req] = NewRequest(MethodGet, 'https://example.invalid/p', null)
+    const jar = {
+      Cookies: () => null,
+      SetCookies: () => {},
+    }
+
+    const [, jarErr] = await new Client({ Jar: jar }).Do(req)
+    expect(jarErr?.Error()).toContain('Client.Jar is not supported')
+    const [, redirectErr] = await new Client({
+      CheckRedirect: () => null,
+      Transport: {
+        RoundTrip: () => [new Response({ StatusCode: StatusOK }), null],
+      },
+    }).Do(req)
+    expect(redirectErr?.Error()).toContain('Client.CheckRedirect')
+  })
+
+  it('parses url-encoded bodies and queries with ParseForm', async () => {
+    const [req] = NewRequest(
+      MethodPost,
+      'https://example.invalid/token?a=query&q=1',
+      strings.NewReader('a=body&grant_type=refresh_token'),
+    )
+    Header_Set(
+      req!.Header,
+      'Content-Type',
+      'application/x-www-form-urlencoded; charset=utf-8',
+    )
+
+    expect(await req!.ParseForm()).toBeNull()
+    expect(url.Values_Get(req!.PostForm, 'grant_type')).toBe('refresh_token')
+    expect(url.Values_Get(req!.PostForm, 'q')).toBe('')
+    expect($.asArray(req!.Form.get('a'))).toEqual(['body', 'query'])
+    expect(req!.FormValue('q')).toBe('1')
+
+    const [get] = NewRequest(MethodGet, 'https://example.invalid/?x=1', null)
+    expect(await get!.ParseForm()).toBeNull()
+    expect(get!.PostForm.size).toBe(0)
+    expect(url.Values_Get(get!.Form, 'x')).toBe('1')
   })
 
   it('canonicalizes header keys for case-insensitive lookup', () => {

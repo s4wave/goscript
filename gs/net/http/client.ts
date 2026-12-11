@@ -4,10 +4,12 @@ import * as context from '@goscript/context/index.js'
 import * as errors from '@goscript/errors/index.js'
 import * as io from '@goscript/io/index.js'
 import * as url from '@goscript/net/url/index.js'
+import * as time from '@goscript/time/index.js'
 
 import { cleanPath, type Pattern } from './pattern.js'
 import {
   Cookie,
+  type CookieJar,
   ErrBodyReadAfterClose,
   ErrNoCookie,
   ErrNoLocation,
@@ -94,7 +96,6 @@ export class fetchResponseBody implements io.ReadCloser {
     return null
   }
 }
-
 
 export class memoryResponseWriter implements ResponseWriter {
   public Code = StatusOK
@@ -353,10 +354,47 @@ export class Request {
   }
 
   public FormValue(key: string): string {
+    if (this.Form != null) {
+      return url.Values_Get(this.Form, key)
+    }
     const values = this.URL?.Query()?.get(key)
     return values == null || values.length === 0 ?
         ''
       : String($.arrayIndex(values, 0))
+  }
+
+  // ParseForm fills PostForm from an application/x-www-form-urlencoded
+  // body of a POST, PUT or PATCH, read up to maxFormSize as net/http
+  // does, and Form from PostForm followed by the URL query. Each map is
+  // parsed once; a later call keeps it. The first parse error is
+  // returned after both maps are set.
+  public async ParseForm(): Promise<$.GoError> {
+    let err: $.GoError = null
+    if (this.PostForm == null) {
+      if (
+        this.Method === 'POST' ||
+        this.Method === 'PUT' ||
+        this.Method === 'PATCH'
+      ) {
+        ;[this.PostForm, err] = await parsePostForm(this)
+      }
+      if (this.PostForm == null) {
+        this.PostForm = new Map<string, $.Slice<string>>()
+      }
+    }
+    if (this.Form == null) {
+      const form: url.Values = new Map<string, $.Slice<string>>()
+      appendValues(form, this.PostForm)
+      if (this.URL != null) {
+        const [query, queryErr] = url.ParseQuery(this.URL.RawQuery)
+        if (err == null) {
+          err = queryErr
+        }
+        appendValues(form, query)
+      }
+      this.Form = form
+    }
+    return err
   }
 
   public contextErr(): $.GoError {
@@ -572,15 +610,72 @@ export class Response {
 
 export class Client {
   public Transport: RoundTripper | null
+  // CheckRedirect must stay nil: this Client never follows redirects
+  // itself (the browser follows them inside fetch), so Do fails with
+  // errCheckRedirectUnsupported instead of ignoring the policy.
+  public CheckRedirect:
+    | ((req: Request | null, via: $.Slice<Request | null>) => $.GoError)
+    | null
+  // Jar adds its cookies for the request URL to each request and stores
+  // the cookies each response sets for that URL. The fetch Transport can
+  // neither send a Cookie header nor read Set-Cookie, so Do fails with
+  // errJarUnsupported when a Jar meets it.
+  public Jar: CookieJar | null
+  // Timeout bounds one exchange including reading the response body.
+  // Zero means no limit.
+  public Timeout: time.Duration
 
   constructor(init?: Partial<Client>) {
     this.Transport = init?.Transport ?? null
+    this.CheckRedirect = init?.CheckRedirect ?? null
+    this.Jar = init?.Jar ?? null
+    this.Timeout = init?.Timeout ?? 0n
   }
 
+  // Do sends req through Transport. With a Timeout it sends a copy of req
+  // under a deadline context and cancels that context when the response
+  // body closes or the exchange fails. With a Jar it sends a copy carrying
+  // the jar's cookies, so the caller's request is never modified.
   public async Do(
     _req: Request | $.VarRef<Request> | null,
   ): Promise<[Response | null, $.GoError]> {
-    return await (this.Transport ?? DefaultTransport).RoundTrip(_req)
+    const transport = this.Transport ?? DefaultTransport
+    if (this.CheckRedirect != null) {
+      return [null, errCheckRedirectUnsupported]
+    }
+    if (this.Jar != null && transport instanceof Transport) {
+      return [null, errJarUnsupported]
+    }
+    const req = $.pointerValueOrNil(_req)
+    if (req == null || (this.Jar == null && this.Timeout <= 0n)) {
+      return await transport.RoundTrip(_req)
+    }
+    let cancel: context.CancelFunc | null = null
+    let ctx = req.Context()
+    if (this.Timeout > 0n) {
+      ;[ctx, cancel] = context.WithTimeout(ctx, this.Timeout)
+    }
+    const send = req.Clone(ctx)
+    if (this.Jar != null) {
+      for (const cookie of $.asArray(this.Jar.Cookies(send.URL))) {
+        send.AddCookie(cookie)
+      }
+    }
+    const [resp, err] = await transport.RoundTrip(send)
+    if (err != null || resp == null) {
+      cancel?.()
+      return [resp, err]
+    }
+    if (this.Jar != null) {
+      const cookies = resp.Cookies()
+      if ($.asArray(cookies).length !== 0) {
+        this.Jar.SetCookies(send.URL, cookies)
+      }
+    }
+    if (cancel != null) {
+      resp.Body = new cancelOnCloseBody(resp.Body ?? NoBody, cancel)
+    }
+    return [resp, null]
   }
 
   public async Get(url: string): Promise<[Response | null, $.GoError]> {
@@ -632,6 +727,74 @@ export class Client {
 }
 
 export const DefaultClient = new Client()
+
+// errCheckRedirectUnsupported reports a Client.CheckRedirect policy this
+// Client cannot apply, because the browser follows redirects inside fetch.
+const errCheckRedirectUnsupported = errors.New(
+  'net/http: Client.CheckRedirect is not supported: the browser follows redirects',
+)
+
+// errJarUnsupported reports a Client.Jar on the fetch Transport, which
+// cannot send Cookie headers or read Set-Cookie headers.
+const errJarUnsupported = errors.New(
+  'net/http: Client.Jar is not supported by the fetch Transport: the browser owns cookies',
+)
+
+// maxFormSize caps the url-encoded body ParseForm reads, as net/http does.
+const maxFormSize = 10n << 20n
+
+// parsePostForm reads and parses an application/x-www-form-urlencoded
+// body. Other content types yield no values and no error.
+async function parsePostForm(req: Request): Promise<[url.Values, $.GoError]> {
+  if (req.Body == null) {
+    return [null, errors.New('missing form body')]
+  }
+  const contentType = Header_Get(req.Header, 'Content-Type')
+  const mediaType = contentType.split(';', 1)[0].trim().toLowerCase()
+  if (mediaType !== 'application/x-www-form-urlencoded') {
+    return [null, null]
+  }
+  const [body, readErr] = await io.ReadAll(
+    io.LimitReader(req.Body, maxFormSize + 1n),
+  )
+  if (readErr != null) {
+    return [null, readErr]
+  }
+  if (BigInt($.len(body)) > maxFormSize) {
+    return [null, errors.New('http: POST too large')]
+  }
+  return url.ParseQuery($.bytesToString(body))
+}
+
+// appendValues adds every value of src to dst in key order of src.
+function appendValues(dst: url.Values, src: url.Values): void {
+  for (const [key, values] of src ?? []) {
+    for (const value of $.asArray(values)) {
+      url.Values_Add(dst, key, value)
+    }
+  }
+}
+
+// cancelOnCloseBody releases a Client.Timeout deadline when the response
+// body closes, as net/http stops its timer.
+class cancelOnCloseBody implements io.ReadCloser {
+  constructor(
+    private body: io.ReadCloser,
+    private cancel: context.CancelFunc,
+  ) {}
+
+  public async Read(p: $.Bytes): Promise<[number, $.GoError]> {
+    return await this.body.Read(p)
+  }
+
+  public async Close(): Promise<$.GoError> {
+    try {
+      return await this.body.Close()
+    } finally {
+      this.cancel?.()
+    }
+  }
+}
 
 export class ClientConn {}
 
@@ -874,7 +1037,6 @@ export class Transport implements RoundTripper {
 
 export const DefaultTransport: RoundTripper = new Transport()
 
-
 export async function fetchRoundTrip(
   request: Request,
 ): Promise<[Response | null, $.GoError]> {
@@ -1082,7 +1244,6 @@ export type httpRange = {
   length: number
 }
 
-
 export interface Handler {
   ServeHTTP(
     w: ResponseWriter | null,
@@ -1197,7 +1358,6 @@ export function HandlerFunc_ServeHTTP(
   return h(w, r)
 }
 
-
 export class maxBytesReader implements io.ReadCloser {
   private initialLimit: number
   private remaining: number
@@ -1255,7 +1415,6 @@ export function MaxBytesReader(
   return new maxBytesReader(r ?? NoBody, n)
 }
 
-
 export function Error(
   w: ResponseWriter | null,
   error: string,
@@ -1307,7 +1466,6 @@ export async function Redirect(
     )
   }
 }
-
 
 export function redirectLocation(req: Request | null, url: string): string {
   if (
@@ -1536,4 +1694,3 @@ export async function readHTTPWire(reader: any): Promise<[string, $.GoError]> {
   }
   return [$.bytesToString(data), null]
 }
-

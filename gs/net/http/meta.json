@@ -35,6 +35,9 @@
     "Header.WriteSubset": true,
     "Response.Write": true,
     "maxBytesReader.Read": true,
-    "maxBytesReader.Close": true
+    "maxBytesReader.Close": true,
+    "Request.ParseForm": true,
+    "cancelOnCloseBody.Read": true,
+    "cancelOnCloseBody.Close": true
   }
 }
