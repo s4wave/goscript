@@ -4,7 +4,11 @@
       "*": [
         "./*"
       ],
+      "@go/github.com/s4wave/goscript/*": [
+        "../../../*"
+      ],
       "@goscript/*": [
+        "../../../tests/tests/linkname_alias/run/output/@goscript/*",
         "../../../gs/*",
         "../../../tests/deps/*"
       ],
