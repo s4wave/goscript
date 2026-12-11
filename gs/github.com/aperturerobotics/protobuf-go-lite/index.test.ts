@@ -332,6 +332,47 @@ const oneofMessageType = createMessageType<{
   node: { tabSet: OneofBoundMessage_TabSet },
 }
 
+// PresenceBoundMessage holds a oneof with a multi-word proto name, whose Go
+// field name (ValueBlobPresence) differs from the capitalized proto name
+// (Value_blob_presence).
+class PresenceBoundMessage_ValueBlob {
+  declare public ValueBlob: OneofLeafBoundMessage | null
+
+  constructor(init?: Partial<{ ValueBlob?: OneofLeafBoundMessage | null }>) {
+    this.ValueBlob = init?.ValueBlob ?? null
+  }
+}
+
+class PresenceBoundMessage {
+  declare public Size: bigint
+  declare public ValueBlobPresence: PresenceBoundMessage_ValueBlob | null
+
+  constructor(
+    init?: Partial<{
+      Size?: bigint
+      ValueBlobPresence?: PresenceBoundMessage_ValueBlob | null
+    }>,
+  ) {
+    this.Size = init?.Size ?? 0n
+    this.ValueBlobPresence = init?.ValueBlobPresence ?? null
+  }
+}
+
+const presenceMessageType = createMessageType<{
+  size?: bigint
+  value_blob_presence?: { case: 'valueBlob'; value: { label?: string } }
+}>('test.PresenceBoundMessage', () => [
+  [4, 'size', 4],
+  [8, 'value_blob', 11, 0, oneofLeafMessageType.codec, 'value_blob_presence'],
+])
+;(PresenceBoundMessage as any).__protobufTypeScriptMessage = presenceMessageType
+;(PresenceBoundMessage as any).__protobufTypeScriptFields = {
+  valueBlob: OneofLeafBoundMessage,
+}
+;(PresenceBoundMessage as any).__protobufTypeScriptOneofFields = {
+  value_blob_presence: { valueBlob: PresenceBoundMessage_ValueBlob },
+}
+
 // StartBoundMessage has the shape of a plugin's start info: several string
 // fields whose Go names differ from their proto names.
 class StartBoundMessage {
@@ -725,6 +766,42 @@ describe('protobuf-go-lite TypeScript binding helpers', () => {
     expect(target.Node).toBeInstanceOf(OneofBoundMessage_TabSet)
     expect(target.Node?.TabSet).toBeInstanceOf(OneofLeafBoundMessage)
     expect(target.Node?.TabSet?.Label).toBe('files')
+  })
+
+  it('maps a multi-word oneof name to its Go field', () => {
+    // Encode the set member of a oneof named value_blob_presence, which Go
+    // holds in the ValueBlobPresence field.
+    const source = new PresenceBoundMessage({
+      Size: 1n,
+      ValueBlobPresence: new PresenceBoundMessage_ValueBlob({
+        ValueBlob: new OneofLeafBoundMessage({ Label: 'inline' }),
+      }),
+    })
+    const wire = presenceMessageType.toBinary({
+      size: 1n,
+      value_blob_presence: { case: 'valueBlob', value: { label: 'inline' } },
+    })
+    const [bytes, marshalErr] = MarshalBoundMessageVT(
+      PresenceBoundMessage as any,
+      source,
+    )
+    expect(marshalErr).toBeNull()
+    expect(Array.from(bytes ?? [])).toEqual(Array.from(wire))
+
+    // Decode them back into the ValueBlobPresence wrapper.
+    const target = new PresenceBoundMessage()
+    expect(
+      UnmarshalBoundMessageVT(PresenceBoundMessage as any, target, wire),
+    ).toBeNull()
+    expect(target.ValueBlobPresence).toBeInstanceOf(
+      PresenceBoundMessage_ValueBlob,
+    )
+    expect(target.ValueBlobPresence?.ValueBlob?.Label).toBe('inline')
+    expect((target as any).Value_blob_presence).toBeUndefined()
+
+    // A clone keeps the member.
+    const clone = CloneBoundMessage(PresenceBoundMessage as any, source) as any
+    expect(clone.ValueBlobPresence?.ValueBlob?.Label).toBe('inline')
   })
 })
 

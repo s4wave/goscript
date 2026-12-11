@@ -85,6 +85,47 @@ function goFieldName(local: string): string {
   return local.length === 0 ? local : local[0].toUpperCase() + local.slice(1)
 }
 
+// goOneofFieldName returns the Go struct field name protoc-gen-go gives the
+// oneof named name, following its GoCamelCase: an underscore before a
+// lowercase letter is dropped and the letter capitalized, so
+// value_blob_presence becomes ValueBlobPresence. A codec names a oneof by its
+// proto name, not a camel-cased local name, so goFieldName would give
+// Value_blob_presence, miss the Go field, and drop the set member.
+function goOneofFieldName(name: string): string {
+  let out = ''
+  for (let i = 0; i < name.length; i++) {
+    const c = name[i]
+    if (c === '.' && i + 1 < name.length && isAsciiLower(name[i + 1])) {
+      continue
+    }
+    if (c === '.') {
+      out += '_'
+      continue
+    }
+    if (c === '_' && (i === 0 || name[i - 1] === '.')) {
+      out += 'X'
+      continue
+    }
+    if (c === '_' && i + 1 < name.length && isAsciiLower(name[i + 1])) {
+      continue
+    }
+    if (c >= '0' && c <= '9') {
+      out += c
+      continue
+    }
+    out += isAsciiLower(c) ? c.toUpperCase() : c
+    while (i + 1 < name.length && isAsciiLower(name[i + 1])) {
+      out += name[++i]
+    }
+  }
+  return out
+}
+
+// isAsciiLower reports whether c is an ASCII lowercase letter.
+function isAsciiLower(c: string): boolean {
+  return c >= 'a' && c <= 'z'
+}
+
 // toTypeScriptMessage converts the Go message value to the protobuf-es-lite
 // message of codec, leaving unset fields out.
 function toTypeScriptMessage(value: any, codec: BoundCodec): any {
@@ -97,7 +138,7 @@ function toTypeScriptMessage(value: any, codec: BoundCodec): any {
   for (const field of codec.fields().list) {
     // A oneof holds its set member as a struct with that member's field.
     if (field.shape === shapeOneof) {
-      const group = $.pointerValueOrNil(value[goFieldName(field.oneof)])
+      const group = $.pointerValueOrNil(value[goOneofFieldName(field.oneof)])
       const raw = group?.[goFieldName(field.local)]
       if (raw == null || out[field.oneof] !== undefined) {
         continue
@@ -191,7 +232,7 @@ function fromTypeScriptMessage(
         ),
       }
       const memberCtor = oneofCtors[field.oneof]?.[field.local]
-      out[goFieldName(field.oneof)] =
+      out[goOneofFieldName(field.oneof)] =
         memberCtor == null ? member : new memberCtor(member)
       continue
     }
