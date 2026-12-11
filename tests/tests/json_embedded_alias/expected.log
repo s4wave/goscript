@@ -1,0 +1,7 @@
+device: dc uc https://x/device 5 2800
+value: x 2 true
+marshal: {"a":"x","B":2,"c":true}
+clash decode: 0 0 0 0 3 0
+clash marshal: {"M":3}
+tagged decode: 4 0
+tagged marshal: {"V":4}

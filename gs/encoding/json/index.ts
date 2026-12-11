@@ -16,6 +16,7 @@ import {
   UnsupportedValueError,
   anonymousStructFields,
   anonymousStructValueFields,
+  hasEmbeddedField,
   base64Decode,
   base64Encode,
   type decodeOptions,
@@ -659,7 +660,6 @@ function textUnmarshalerSliceInfo(target: unknown): $.TypeInfo | null {
   return elem && hasTextMethod(elem, 'UnmarshalText') ? slice : null
 }
 
-
 // goTypeInfoOf returns the type information that a boxed or typed value
 // carries in its __goType property, or null.
 function goTypeInfoOf(v: unknown): unknown {
@@ -796,8 +796,10 @@ function marshalValue(
 
   // The fields are listed with their JSON names, and the object is built in that order.
   const out: Record<string, unknown> = {}
+  // An anonymous struct with an embedded field encodes the promoted fields
+  // in its place, as a named struct does.
   const fields =
-    anonymousFields !== null ?
+    anonymousFields !== null && !anonymousFields.some((f) => f.anonymous) ?
       anonymousFields.map((field) => ({
         jsonName: jsonFieldName(field.name, field.tag),
         owner: fieldValues,
@@ -1044,6 +1046,19 @@ function assignDecodedValue(
     }
     if (isStructValue(target.value) && isPlainObject(decoded)) {
       assignStructFields(target.value, decoded, opts)
+      return
+    }
+    // An anonymous struct with an embedded field, such as oauth2's
+    // struct{ ExpiresIn int64; *Alias } decode helper, decodes in place by
+    // the descriptor it carries, so the fields promoted from the embedded
+    // value follow Go's rules (jsonStructFields) and land in the value the
+    // embedded pointer already refers to. The target is the struct itself
+    // (Unmarshal(&v)) or a pointer to it (Unmarshal(&p) with p non-nil),
+    // which Go also decodes into in place.
+    const anonTarget =
+      $.isVarRef(target.value) ? target.value.value : target.value
+    if (hasEmbeddedField(anonTarget) && isPlainObject(decoded)) {
+      assignStructFields(anonTarget as Record<string, unknown>, decoded, opts)
       return
     }
     if (target.value instanceof Uint8Array && typeof decoded === 'string') {
@@ -1355,7 +1370,10 @@ function assignDecodedFieldValue(
   }
   // A field with the string option, which is not supported, keeps its value.
   const stringOption = (fieldTag ?? '').includes(',string')
-  if (!stringOption && skipBasicValue(decoded, basicTypeName(fieldType), opts)) {
+  if (
+    !stringOption &&
+    skipBasicValue(decoded, basicTypeName(fieldType), opts)
+  ) {
     return
   }
   // Decode Map/Slice-typed fields (including nested combinations, e.g.
@@ -1438,7 +1456,6 @@ function unmarshalTargetElemTypeInfo(target: unknown): $.TypeInfo | null {
   }
   return resolveTypeInfo(info.elemType)
 }
-
 
 // isFloat32Type reports whether info is float32, whose values are float64
 // numbers rounded to float32 precision.
@@ -1838,4 +1855,3 @@ function assignAnonymousStructFields(
     target[field.name] = ref.value
   }
 }
-

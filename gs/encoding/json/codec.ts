@@ -277,7 +277,6 @@ export const decoderReadSize = 32 * 1024
 // needMore is returned by a Decoder step that needs more input.
 export const needMore = Symbol('needMore')
 
-
 // RawJSON wraps a pre-serialized JSON fragment (from a Marshaler or RawMessage)
 // so the encoder can emit its exact token spelling instead of round-tripping it
 // through JSON.parse/stringify, which would normalize numbers like 1e+00 to 1.
@@ -321,7 +320,6 @@ export async function resolvePendingMarshals(
 
 // pendingUnmarshals is held on pendingState.unmarshals.
 
-
 // stripJSONWhitespace removes insignificant whitespace from a JSON document
 // while leaving string contents and every number/literal token byte-for-byte
 // intact, matching Go's json.Compact.
@@ -356,7 +354,11 @@ export function stripJSONWhitespace(text: string): string {
 // spelling, matching Go's json.Indent layout: a space after a colon, newlines
 // with prefix + indent*depth after structural characters, and empty {} / []
 // left inline.
-export function indentJSON(compact: string, prefix: string, indent: string): string {
+export function indentJSON(
+  compact: string,
+  prefix: string,
+  indent: string,
+): string {
   let out = ''
   let depth = 0
   let inStr = false
@@ -680,7 +682,6 @@ export function scanJSONValue(
   return [value, i]
 }
 
-
 // jsonOmitEmpty reports whether the struct tag carries the `,omitempty` option.
 export function jsonOmitEmpty(tag: string | undefined): boolean {
   const value = jsonTagValue(tag)
@@ -745,7 +746,6 @@ export function jsonTagValue(tag: string | undefined): string | undefined {
   return undefined
 }
 
-
 // parseJSONStringLiteral returns the Go string of a JSON string literal in a
 // Go string (a string of UTF-8 bytes), validating it with JSON.parse, which
 // keeps the bytes of the literal as they are. A \u escape gives JavaScript
@@ -806,7 +806,6 @@ export function jsonUnicodeEscape(raw: string, i: number): [number, number] {
   }
   return [0xfffd, i]
 }
-
 
 // unmarshalTargetGoType returns the Go type spelling the runtime's
 // $.interfaceValue boxes onto an Unmarshal target as __goType (e.g.
@@ -882,7 +881,9 @@ export function goTypeDescriptor(spelling: string): unknown {
 // spelling ("Name Type" or "Name Type \"tag\"" decls separated by ';') into
 // fieldMetadata. Embedded and unexported fields are skipped because
 // encoding/json cannot address promoted fields from this spelling alone and
-// ignores unexported fields even when they carry json tags.
+// ignores unexported fields even when they carry json tags. A target value
+// that carries its descriptor resolves embedded fields from it instead (see
+// hasEmbeddedField and assignDecodedValue).
 export function parseAnonymousStructFields(body: string): fieldMetadata[] {
   const fields: fieldMetadata[] = []
   for (const decl of splitGoFieldDecls(body)) {
@@ -978,7 +979,6 @@ export function anonymousStructFields(desc: unknown): fieldMetadata[] | null {
   return Array.isArray(fields) ? (fields as fieldMetadata[]) : null
 }
 
-
 // isAnonymousStructType reports whether `t` (a field's parsed type
 // descriptor, from parseAnonymousStructFields) denotes struct{...} or
 // *struct{...} — the shapes decodeValueForType constructs via
@@ -1012,11 +1012,15 @@ export function matchingBracketIndex(s: string, open: number): number {
   return -1
 }
 
-export function isStructValue(value: unknown): value is Record<string, unknown> {
+export function isStructValue(
+  value: unknown,
+): value is Record<string, unknown> {
   return $.isStructObject(value)
 }
 
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
+export function isPlainObject(
+  value: unknown,
+): value is Record<string, unknown> {
   return (
     value !== null &&
     typeof value === 'object' &&
@@ -1027,10 +1031,17 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
   )
 }
 
+// structFields returns the fields of a struct value: a named struct's from
+// its class, an anonymous struct's from the descriptor it carries, else its
+// own keys.
 export function structFields(value: Record<string, unknown>): fieldMetadata[] {
   const fields = structFieldMetadata(value)
   if (fields.length !== 0) {
     return fields
+  }
+  const anonymous = anonymousStructValueFields(value)
+  if (anonymous !== null) {
+    return anonymous
   }
   return $.ownKeys(value).map((key) => ({ key, name: key }))
 }
@@ -1038,7 +1049,9 @@ export function structFields(value: Record<string, unknown>): fieldMetadata[] {
 // anonymousStructValueFields returns the fields of an anonymous struct
 // value, which carries its descriptor instead of a class, or null for any
 // other value.
-export function anonymousStructValueFields(value: unknown): fieldMetadata[] | null {
+export function anonymousStructValueFields(
+  value: unknown,
+): fieldMetadata[] | null {
   if (
     value === null ||
     typeof value !== 'object' ||
@@ -1055,7 +1068,18 @@ export function anonymousStructValueFields(value: unknown): fieldMetadata[] | nu
     name: field.name,
     type: field.type,
     ...(typeof field.tag === 'string' ? { tag: field.tag } : {}),
+    ...(field.anonymous ? { anonymous: true } : {}),
+    ...(typeof field.exported === 'boolean' ?
+      { exported: field.exported }
+    : {}),
   }))
+}
+
+// hasEmbeddedField reports whether an anonymous struct value's descriptor
+// declares an embedded field, whose promoted fields encoding/json resolves
+// through jsonStructFields as it does a named struct's.
+export function hasEmbeddedField(value: unknown): boolean {
+  return anonymousStructValueFields(value)?.some((f) => f.anonymous) ?? false
 }
 
 export function structFieldMetadata(value: unknown): fieldMetadata[] {
@@ -1193,7 +1217,10 @@ export function escapeHTMLString(text: string): string {
 
 // jsonFieldName returns the JSON name of a struct field: the name in its json
 // tag, or the field name without one, or "" when the tag omits the field.
-export function jsonFieldName(fieldName: string, tag: string | undefined): string {
+export function jsonFieldName(
+  fieldName: string,
+  tag: string | undefined,
+): string {
   // Without a json tag the field keeps its name.
   const value = jsonTagValue(tag)
   if (value === undefined) {
@@ -1355,7 +1382,10 @@ export function isValidFloat(value: string): boolean {
 }
 
 // marshalerResult returns the RawJSON for the result of a MarshalJSON call.
-export function marshalerResult(data: $.Slice<number>, err: $.GoError): RawJSON {
+export function marshalerResult(
+  data: $.Slice<number>,
+  err: $.GoError,
+): RawJSON {
   if (err !== null) {
     throw new MarshalerError({ Err: err })
   }
@@ -1410,7 +1440,11 @@ export function integerKeyBits(kind: string): [number, boolean] | null {
 // encoding/json does, and passes it to assign: through UnmarshalText when a
 // pointer to the key type implements encoding.TextUnmarshaler, as is for
 // string kinds, and parsed as a decimal integer for integer kinds.
-export function decodeMapKey(key: string, keyType: unknown, assign: Assign): void {
+export function decodeMapKey(
+  key: string,
+  keyType: unknown,
+  assign: Assign,
+): void {
   // A key that is not of a basic type stays a string.
   const info = resolveTypeInfo(keyType)
   if (info === null || info.kind !== $.TypeKind.Basic) {
@@ -1470,7 +1504,11 @@ export type Assign = (value: unknown) => void
 // the value to assign. When UnmarshalText suspends, inside a Unmarshal that
 // awaits its unmarshalers (see pendingUnmarshals), assign is called once it
 // completes.
-export function unmarshalText(text: string, info: $.TypeInfo, assign: Assign): void {
+export function unmarshalText(
+  text: string,
+  info: $.TypeInfo,
+  assign: Assign,
+): void {
   // UnmarshalText is called on a pointer to a zero value of the type.
   const typeName = mapKeyTypeName(info)
   const method = $.namedValueMethods('*' + typeName)!.methods.UnmarshalText
@@ -1537,7 +1575,6 @@ export function encodeMapKey(key: unknown, keyType: unknown): string {
   // Any other key is its string value.
   return String(key)
 }
-
 
 // hasTextMethod reports whether the named basic type described by info (or
 // a pointer to it, for UnmarshalText) has the given encoding.TextMarshaler
