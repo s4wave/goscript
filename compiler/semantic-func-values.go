@@ -145,8 +145,18 @@ func collectFunctionFacts(
 // walkFuncDecl walks the body of a declared function.
 func (w *funcFactsWalker) walkFuncDecl(decl *ast.FuncDecl) {
 	fn, _ := w.pkg.TypesInfo.Defs[decl.Name].(*types.Func)
-	if semFn := w.model.semanticFunction(fn); semFn != nil && decl.Body != nil {
+	semFn := w.model.semanticFunction(fn)
+	if semFn == nil {
+		return
+	}
+	if decl.Body != nil {
 		w.walk(semFn, decl.Body)
+		return
+	}
+
+	// A bodyless function linked to a Go function calls it.
+	if target := linknameGoTarget(w.pkg, decl); target != nil {
+		semFn.calls[target] = true
 	}
 }
 

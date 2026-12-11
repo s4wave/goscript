@@ -406,8 +406,10 @@ func summarizeBody(shard *SemanticModel, semPkg *semanticPackage, objects *summa
 
 	for _, file := range pkg.Syntax {
 		for _, decl := range file.Decls {
+			// A bodyless function has facts only when linked to a Go
+			// function, which it calls (see linknameGoTarget).
 			fnDecl, ok := decl.(*ast.FuncDecl)
-			if !ok || fnDecl.Body == nil {
+			if !ok || fnDecl.Body == nil && linknameGoTarget(pkg, fnDecl) == nil {
 				continue
 			}
 			fn, _ := pkg.TypesInfo.Defs[fnDecl.Name].(*types.Func)

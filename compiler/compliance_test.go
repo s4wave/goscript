@@ -398,7 +398,6 @@ var expectedV2ComplianceGaps = map[string]bool{
 	"json_numfield":                     true,
 	"json_typefields":                   true,
 	"json_typefields_flow":              true,
-	"linkname_alias":                    true,
 	"map_const_key":                     true,
 	"method_async_dependency":           true,
 	"method_binding":                    true,

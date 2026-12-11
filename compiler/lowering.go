@@ -1608,6 +1608,31 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 		}
 		ast.Inspect(methodDecl, inspect)
 	}
+
+	// A bodyless function linked to a Go function imports the module that
+	// declares the target, which exports it even when Go does not, and the
+	// target's package for its initialization (see linknameGoTarget).
+	for _, decl := range file.Decls {
+		fnDecl, ok := decl.(*ast.FuncDecl)
+		if !ok {
+			continue
+		}
+		target := linknameGoTarget(semPkg.source, fnDecl)
+		if target == nil || o.facts.HasPackage(target.Pkg().Path()) {
+			continue
+		}
+		declFile := semPkg.source.Fset.Position(target.Pos()).Filename
+		if declFile == "" {
+			continue
+		}
+		path := target.Pkg().Path()
+		module := strings.TrimSuffix(sourceOutputName(declFile), ".ts")
+		alias := "__goscript_linkname_" + safeIdentifier(path+"/"+strings.TrimSuffix(module, ".gs"))
+		analysis.aliases[target] = alias
+		analysis.aliasSources[alias] = "@goscript/" + path + "/" + module + ".js"
+		analysis.implicitImports[path] = true
+		analysis.implicitRuntime[path] = true
+	}
 	return analysis
 }
 

@@ -472,6 +472,12 @@ func (a *deadCodeAnalysis) markPackageRoots(semPkg *semanticPackage, roots deadC
 		for _, decl := range file.Decls {
 			if fnDecl, ok := decl.(*ast.FuncDecl); ok {
 				a.markFuncDeclRoot(semPkg, info, fnDecl, keepAll || linknamed[declFuncName(decl)])
+
+				// The Go function a bodyless declaration links to is
+				// reached through it.
+				if target := linknameGoTarget(semPkg.source, fnDecl); target != nil {
+					a.markFunc(target)
+				}
 			}
 		}
 	}

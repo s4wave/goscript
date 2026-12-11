@@ -1435,10 +1435,12 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 			typ:  "$.GenericTypeArgs | undefined",
 		})
 	}
+	firstParam := len(lowered.params)
 	for idx := range signature.Params().Len() {
 		param := signature.Params().At(idx)
 		lowered.params, lowered.paramBindings = o.appendLoweredParam(functionCtx, lowered.params, lowered.paramBindings, param, idx, decl.Body == nil || async)
 	}
+	params := lowered.params[firstParam:len(lowered.params):len(lowered.params)]
 	if site, ok := o.callSiteParam(ctx, fnObj); ok {
 		lowered.params = append(lowered.params, site)
 	}
@@ -1475,6 +1477,10 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 		lowered.body = []loweredStmt{{text: linked}}
 		return lowered, nil
 	}
+	if linked, ok := o.linknameGoBody(ctx, decl, lowered, params); ok {
+		lowered.body = []loweredStmt{{text: linked}}
+		return lowered, nil
+	}
 	if zeroReturn, ok := o.lowerBodylessReturnStmt(functionCtx, signature); ok {
 		lowered.body = []loweredStmt{{text: zeroReturn}}
 	}
@@ -1494,23 +1500,60 @@ var linknameRuntimeBodies = map[string]string{
 // linked by a go:linkname directive to a runtime function in
 // linknameRuntimeBodies.
 func linknameRuntimeBody(decl *ast.FuncDecl) (string, bool) {
-	if decl.Body != nil || decl.Doc == nil {
+	if decl.Body != nil {
 		return "", false
 	}
-	for _, comment := range decl.Doc.List {
-		directive, ok := strings.CutPrefix(comment.Text, "//go:linkname ")
-		if !ok {
-			continue
-		}
-		fields := strings.Fields(directive)
-		if len(fields) != 2 || fields[0] != decl.Name.Name {
-			continue
-		}
-		if body, ok := linknameRuntimeBodies[fields[1]]; ok {
-			return body, true
-		}
+	body, ok := linknameRuntimeBodies[linknameDirectiveTarget(decl)]
+	return body, ok
+}
+
+// linknameGoBody returns the body of a bodyless function linked to a Go
+// function (see linknameGoTarget): a call of the target in the module that
+// declares it, passing the parameters through and awaiting it when the
+// function is async, which the semantic model derives from the target. A
+// target whose call needs arguments beyond its parameters, such as a call
+// site or borrow flag, a variadic or generic target, or a parameter without a
+// name keeps the zero-value body.
+func (o *LoweringOwner) linknameGoBody(ctx lowerFileContext, decl *ast.FuncDecl, lowered *loweredFunction, params []loweredParam) (string, bool) {
+	// Resolve a target that lowering can call with the parameters alone.
+	target := linknameGoTarget(ctx.semPkg.source, decl)
+	if target == nil || ctx.model == nil || o.facts.HasPackage(target.Pkg().Path()) {
+		return "", false
 	}
-	return "", false
+	if semFn := ctx.model.semanticFunctionFor(target); semFn == nil || !semFn.hasBody {
+		return "", false
+	}
+	signature, _ := target.Type().(*types.Signature)
+	if signature == nil || signature.Variadic() || signature.TypeParams().Len() != 0 || len(params) != signature.Params().Len() {
+		return "", false
+	}
+	if _, ok := o.callSiteParam(ctx, target); ok {
+		return "", false
+	}
+	if _, ok := o.borrowFlagParam(ctx, target); ok {
+		return "", false
+	}
+	alias := ctx.localValueAlias(target)
+	if alias == "" {
+		return "", false
+	}
+	args := make([]string, 0, len(params))
+	for _, param := range params {
+		if param.name == "" || param.name == "_" {
+			return "", false
+		}
+		args = append(args, param.name)
+	}
+
+	// Call it, returning its results.
+	call := alias + "." + safeIdentifier(target.Name()) + "(" + strings.Join(args, ", ") + ")"
+	if lowered.async {
+		call = "await " + call
+	}
+	if signature.Results().Len() == 0 {
+		return call, true
+	}
+	return "return " + call, true
 }
 
 // lowerMethodReceiver sets the local that binds the named receiver of the
