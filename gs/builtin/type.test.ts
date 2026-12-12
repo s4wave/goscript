@@ -80,6 +80,14 @@ describe('a Go slice is never a map (structural type matching)', () => {
     expect(is([], sliceAny)).toBe(true)
     expect(is(new Uint8Array(0), mapStringAny)).toBe(false)
   })
+
+  it('a boxed number does not match a map type by the fields of its box', () => {
+    // A case of several types (case string, map[string]any:) uses is(), which
+    // must match a boxed value by its own type, as typeAssert does.
+    expect(is(basicInterfaceValue(1, 'int'), mapStringAny)).toBe(false)
+    expect(is(basicInterfaceValue(1.5, 'float64'), mapStringAny)).toBe(false)
+    expect(is(basicInterfaceValue(1, 'int'), basicType('int'))).toBe(true)
+  })
 })
 
 describe('compact basic descriptors', () => {

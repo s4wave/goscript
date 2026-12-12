@@ -18,3 +18,10 @@ nil or int true
 typed nil case
 non-nil case
 nil or int false
+other
+other
+other
+string or map
+other
+string or map
+string or map
