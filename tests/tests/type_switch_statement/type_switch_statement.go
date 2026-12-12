@@ -115,6 +115,17 @@ func main() {
 			println("nil or int", v == nil)
 		}
 	}
+
+	// A case of several types that includes a map type matches only maps,
+	// not the boxed values of other types in the interface.
+	for _, v := range []any{1, 1.5, Ref(2), "s", true, Dict{"a": 1}, Dict{}} {
+		switch v.(type) {
+		case string, Dict:
+			println("string or map")
+		default:
+			println("other")
+		}
+	}
 }
 
 func getInterface() any {
@@ -122,6 +133,10 @@ func getInterface() any {
 }
 
 type ObjectIdentifier []int
+
+type Ref int
+
+type Dict map[string]any
 
 type RawValue struct {
 	Tag int

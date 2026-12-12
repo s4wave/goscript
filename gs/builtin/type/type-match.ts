@@ -1566,16 +1566,9 @@ export function typeAssertUncached<T>(
   }
   // A boxed concrete value carries its exact dynamic Go type. Its contents
   // cannot establish identity, especially for pointers to nil named slices.
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    value.__goTypeInfo !== undefined &&
-    !isInterfaceTypeInfo(normalizedType)
-  ) {
-    const ok =
-      (typeof typeInfo === 'string' && value.__goType === typeInfo) ||
-      areTypeInfosIdentical(value.__goTypeInfo, normalizedType)
-    if (!ok) {
+  const boxedMatch = boxedValueHasType(value, typeInfo, normalizedType)
+  if (boxedMatch !== undefined) {
+    if (!boxedMatch) {
       return failedTypeAssert<T>(typeInfo, normalizedType)
     }
     return {
@@ -1770,7 +1763,36 @@ export function is(value: any, typeInfo: string | TypeInfo): boolean {
   if (isRawValueOfNamedBasicType(value, normalizedType)) {
     return false
   }
+  // As in typeAssert: a boxed value has exactly its own type, so a boxed
+  // number never matches a map type by the shape of its fields.
+  const boxedMatch = boxedValueHasType(value, typeInfo, normalizedType)
+  if (boxedMatch !== undefined) {
+    return boxedMatch
+  }
   return matchesType(value, normalizedType)
+}
+
+// boxedValueHasType reports whether a boxed concrete value, which carries its
+// exact dynamic Go type, has the given non-interface type, or undefined if
+// value is not such a box or info is an interface type, which is matched by
+// the methods of the value instead.
+export function boxedValueHasType(
+  value: any,
+  typeInfo: string | TypeInfo,
+  info: TypeInfo,
+): boolean | undefined {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    value.__goTypeInfo === undefined ||
+    isInterfaceTypeInfo(info)
+  ) {
+    return undefined
+  }
+  return (
+    (typeof typeInfo === 'string' && value.__goType === typeInfo) ||
+    areTypeInfosIdentical(value.__goTypeInfo, info)
+  )
 }
 
 // isRawValueOfNamedBasicType reports whether value is a raw primitive and

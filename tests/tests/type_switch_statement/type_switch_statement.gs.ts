@@ -7,6 +7,12 @@ export type ObjectIdentifier = $.Slice<number>
 
 $.registerNamedType("main.ObjectIdentifier", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")));
 
+export type Ref = number
+
+export type Dict = globalThis.Map<string, any> | null
+
+$.registerNamedType("main.Dict", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }));
+
 export class RawValue {
 	public declare Tag: number
 
@@ -270,6 +276,27 @@ export async function main(): globalThis.Promise<void> {
 					{
 						let v = __goscriptTypeSwitchValue
 						await $.println("nil or int", v == null)
+					}
+					break
+			}
+		}
+	}
+
+	// A case of several types that includes a map type matches only maps,
+	// not the boxed values of other types in the interface.
+	for (let __goscriptRangeTarget3 = $.arrayToSlice<any>([$.basicInterfaceValue(1, "int"), $.basicInterfaceValue(1.5, "float64"), $.namedValueInterfaceValue<any>(2, "main.Ref", {}, /* @__PURE__ */ $.basicType("int", "main.Ref")), "s", true, $.interfaceValue($.makeMap<string, any>([["a", $.basicInterfaceValue(1, "int")]]), "main.Dict", "main.Dict"), $.interfaceValue($.makeMap<string, any>([]), "main.Dict", "main.Dict")]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
+		let v = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as any)
+		{
+			const __goscriptTypeSwitchValue = v
+			switch (true) {
+				case $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("string")) || $.is(__goscriptTypeSwitchValue, "main.Dict"):
+					{
+						await $.println("string or map")
+					}
+					break
+				default:
+					{
+						await $.println("other")
 					}
 					break
 			}
