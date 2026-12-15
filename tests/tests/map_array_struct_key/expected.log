@@ -1,0 +1,55 @@
+bytes len: 300
+bytes hits: 300
+bytes miss: false
+bytes overwrite: 700 300
+bytes mutated lookup: false
+bytes original lookup: 1
+bytes after mutation: 1 2 302
+bytes deleted: false 301
+bytes range: 301 45545
+bytes after range: true 301
+bytes drained: 1
+struct len: 200
+struct hits: 200
+struct miss: false false
+struct overwrite: second 201
+struct mutated lookup: false
+struct original lookup: second
+struct after mutation: second third 202
+struct deleted: false 201
+struct range: 201 201
+struct after range: second
+struct zero: true zero 201
+split: 3 1 2 3
+split miss: false
+short: 2 1 2
+words: 8 1 2 3 4 5 6 7 8
+words miss: false
+ints: 4 a b c d
+bools: 3 1 2 3
+empty bytes: 1 2
+empty bytes deleted: 0
+empty ints: 1 again
+empty field: 2 3 2
+any keys: 6 7 2 3 4 5 6
+zeros: 1 2 2
+floats: 3 3 4
+nan: 3 false
+nan after delete: 3
+nan range: 6
+nan with number: 4 10
+nan cleared: 0
+nan field: 3 false 4
+grid: 3 d b c
+grid mutated: false g
+grid deleted: 3
+pairs: 3 4 2 3
+pairs mutated: false 5
+anon: 2 2
+mixed: 3 4 2 3
+ptrs: 3 4 2 3 0
+any: 4 5 2 3 4
+any composite: 5 6
+any insert recovered: true 5
+any lookup recovered: true 5
+any intact: 5 5 2

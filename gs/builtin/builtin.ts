@@ -434,7 +434,11 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
     }
   }
   // Arrays compare element by element, read through the window of a slice.
+  // Two arrays held in interfaces as different types are not equal.
   if (isArrayLike(a) && isArrayLike(b)) {
+    if (hasGoType(a) && hasGoType(b) && a.__goType !== b.__goType) {
+      return false
+    }
     if (a.length !== b.length) {
       return false
     }
@@ -485,6 +489,12 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
       return false
     }
     return fieldsEqual(a, b)
+  }
+
+  // Two values of unnamed struct types, which are plain objects, compare by
+  // their fields.
+  if (isStructOperand(a) && isStructOperand(b)) {
+    return !isStructObject(a) && !isStructObject(b) && fieldsEqual(a, b)
   }
   return false
 }

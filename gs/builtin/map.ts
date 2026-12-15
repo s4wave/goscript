@@ -1,7 +1,10 @@
 import { comparableEqual } from './builtin.js'
 import { runtimePanic } from './panic.js'
+import { isComplexValue } from './runtime/numeric.js'
 import {
+  arrayValueTypeInfo,
   canonicalPointerIdentity,
+  isMarkedAsStructValue,
   isStructObject,
   isTypeInfoComparable,
   isStructTypeInfo,
@@ -9,22 +12,27 @@ import {
   resolveTypeInfo,
   structFieldRuntimeKey,
   structValueMarker,
+  structValueTypeInfo,
   TypeKind,
   type TypeInfo,
 } from './type.js'
+import { isVarRef } from './varRef.js'
 
-// GoMap indexes structs whose fields are all strings by their canonical field
-// values; a string key, being canonical, is its own native Map key.
+// GoMap indexes struct and array keys by their canonical text (see
+// mapKeyText); a string key, being canonical, is its own native Map key.
 // Pointer-key maps use backing identity without inspecting their targets.
 // Iteration retains the original key; object and struct equality stays in the
 // shared comparison path below. Keys without an indexed representation
 // allocate no secondary index and fall back to the shared comparison scan.
+// The index text of a stored key is computed again when the key is deleted,
+// so a stored key must not change: compiled code stores a copy of an array or
+// struct value, as Go does.
 class GoMap<K, V> extends Map<K, V> {
   readonly pointerKeys: boolean
   private pointerIndex?: Map<object, K>
   // interfacePointers indexes each dynamic type separately at a shared address.
   private interfacePointers?: Map<string, Map<object, K>>
-  private structKeys?: Map<string, K[]>
+  private indexedKeys?: Map<string, K[]>
   // typedNilKeys holds the stored typed nil key of each Go type. All typed
   // nils of a type are equal, so the map holds at most one of them.
   private typedNilKeys?: Map<string, K>
@@ -59,11 +67,11 @@ class GoMap<K, V> extends Map<K, V> {
       this.typedNilKeys.set(key.__goType, stored)
       key = stored
     } else if (typeof key !== 'string') {
-      const stored = this.structEntry(key)
+      const stored = this.indexedEntry(key)
       if (stored !== undefined) {
         key = stored
       } else {
-        this.addStructKey(key)
+        this.addIndexedKey(key)
       }
     }
     return super.set(key, value)
@@ -89,35 +97,35 @@ class GoMap<K, V> extends Map<K, V> {
     } else if (isTypedNilKey(key)) {
       if (stored === this.typedNilKeys?.get(key.__goType))
         this.typedNilKeys?.delete(key.__goType)
-    } else if (typeof key !== 'string') this.removeStructKey(stored)
+    } else if (typeof key !== 'string') this.removeIndexedKey(stored)
     return super.delete(stored)
   }
 
   override clear(): void {
     this.pointerIndex?.clear()
     this.interfacePointers?.clear()
-    this.structKeys?.clear()
+    this.indexedKeys?.clear()
     this.typedNilKeys?.clear()
     super.clear()
   }
 
-  // structEntry returns the stored key equal to key under Go struct
-  // equality, or undefined when the index holds no matching candidate. The
-  // bucket only narrows candidates; comparableEqual stays the equality
-  // authority, so same-field structs of different types stay distinct.
-  private structEntry(key: K): K | undefined {
-    const canonical = structMapKey(key)
+  // indexedEntry returns the stored key equal to key under Go equality, or
+  // undefined when the index holds no matching candidate. The bucket only
+  // narrows candidates; comparableEqual stays the equality authority, so
+  // same-field structs of different types stay distinct.
+  private indexedEntry(key: K): K | undefined {
+    const canonical = mapKeyText(key)
     if (canonical === undefined) return undefined
-    return this.structLookup(key, canonical)
+    return this.indexLookup(key, canonical)
   }
 
-  // structLookup returns the stored key equal to key, whose canonical index
+  // indexLookup returns the stored key equal to key, whose canonical index
   // key is given, or undefined if there is none.
-  structLookup(key: K, canonical: string): K | undefined {
-    const bucket = this.structKeys?.get(canonical)
+  indexLookup(key: K, canonical: string): K | undefined {
+    const bucket = this.indexedKeys?.get(canonical)
     if (bucket === undefined) return undefined
     for (let i = 0; i < bucket.length; i++) {
-      if (structKeysEqual(bucket[i], key)) return bucket[i]
+      if (indexedKeysEqual(bucket[i], key)) return bucket[i]
     }
     return undefined
   }
@@ -153,47 +161,47 @@ class GoMap<K, V> extends Map<K, V> {
       const stored = this.typedNilKeys?.get(key.__goType)
       return stored !== undefined && comparableEqual(stored, key) ? stored : key
     }
-    return this.structEntry(key) ?? key
+    return this.indexedEntry(key) ?? key
   }
 
-  private addStructKey(key: K): void {
-    const canonical = structMapKey(key)
+  private addIndexedKey(key: K): void {
+    const canonical = mapKeyText(key)
     if (canonical === undefined) return
-    this.addStructKeyCanonical(key, canonical)
+    this.addIndexedKeyText(key, canonical)
   }
 
-  // setStruct sets the value of a struct key, whose canonical index key is
-  // given, computing it only once for the whole operation.
-  setStruct(key: K, canonical: string, value: V): void {
-    const stored = this.structLookup(key, canonical)
+  // setIndexed sets the value of a struct or array key, whose canonical
+  // index key is given, computing it only once for the whole operation.
+  setIndexed(key: K, canonical: string, value: V): void {
+    const stored = this.indexLookup(key, canonical)
     if (stored === undefined) {
-      this.addStructKeyCanonical(key, canonical)
+      this.addIndexedKeyText(key, canonical)
       super.set(key, value)
     } else {
       super.set(stored, value)
     }
   }
 
-  private addStructKeyCanonical(key: K, canonical: string): void {
-    this.structKeys ??= new Map<string, K[]>()
-    const bucket = this.structKeys.get(canonical)
+  private addIndexedKeyText(key: K, canonical: string): void {
+    this.indexedKeys ??= new Map<string, K[]>()
+    const bucket = this.indexedKeys.get(canonical)
     if (bucket === undefined) {
-      this.structKeys.set(canonical, [key])
+      this.indexedKeys.set(canonical, [key])
     } else {
       bucket.push(key)
     }
   }
 
-  private removeStructKey(stored: K): void {
-    const canonical = structMapKey(stored)
+  private removeIndexedKey(stored: K): void {
+    const canonical = mapKeyText(stored)
     if (canonical === undefined) return
-    const bucket = this.structKeys?.get(canonical)
+    const bucket = this.indexedKeys?.get(canonical)
     if (bucket === undefined) return
     const remaining = bucket.filter((member) => member !== stored)
     if (remaining.length === 0) {
-      this.structKeys!.delete(canonical)
+      this.indexedKeys!.delete(canonical)
     } else {
-      this.structKeys!.set(canonical, remaining)
+      this.indexedKeys!.set(canonical, remaining)
     }
   }
 }
@@ -243,6 +251,47 @@ function unhashableKeyType(key: unknown): string | undefined {
   return boxed.__goType
 }
 
+// unhashableElementType returns the dynamic type of the first interface
+// value that cannot be hashed among the elements of an array key and the
+// fields of a struct key, at any depth, or undefined when there is none. Go
+// hashes a key through its elements and fields, so such a key panics as an
+// unhashable key itself does. Only keys without index text are walked: the
+// text of a key holds no such value.
+function unhashableElementType(value: unknown): string | undefined {
+  // Pointers are hashed by their address, not by what they point to.
+  if (typeof value !== 'object' || value === null) return undefined
+  if (isInterfacePointerKey(value) || isVarRef(value)) return undefined
+  const unhashable = unhashableKeyType(value)
+  if (unhashable !== undefined) return unhashable
+
+  // An array is hashed through its elements.
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const found = unhashableElementType(value[i])
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+
+  // A struct value is hashed through its array, struct and interface
+  // fields. A struct object that is not a value is a pointer.
+  if (!isStructValue(value) || !isMarkedAsStructValue(value)) return undefined
+  const plan = structKeyPlan(value)
+  for (let i = 0; i < plan.length; i++) {
+    const kind = plan[i].type?.kind
+    if (
+      kind !== TypeKind.Array &&
+      kind !== TypeKind.Struct &&
+      kind !== TypeKind.Interface
+    ) {
+      continue
+    }
+    const found = unhashableElementType(value[plan[i].name])
+    if (found !== undefined) return found
+  }
+  return undefined
+}
+
 // makeMap receives pointer or generic key metadata from the compiler; other
 // key types use Go value equality and the available value indexes.
 export function makeMap<K, V>(
@@ -277,18 +326,22 @@ export const mapSet = <K, V>(map: Map<K, V> | null, key: K, value: V): void => {
   if (unhashable !== undefined) {
     runtimePanic(`runtime error: hash of unhashable type ${unhashable}`)
   }
-  const canonical = goMapStructKey(map, key)
+  const canonical = goMapKeyText(map, key)
   if (canonical !== undefined) {
-    ;(map as GoMap<K, V>).setStruct(key, canonical, value)
+    ;(map as GoMap<K, V>).setIndexed(key, canonical, value)
     return
+  }
+  const element = unhashableElementType(key)
+  if (element !== undefined) {
+    runtimePanic(`runtime error: hash of unhashable type ${element}`)
   }
   const entry = findMapEntry(map, key)
   map.set(entry.found ? entry.key : key, value)
 }
 
-// goMapStructKey returns the canonical index key of a struct key of a GoMap,
-// or undefined if the map or key is not of that kind.
-function goMapStructKey<K, V>(map: Map<K, V>, key: K): string | undefined {
+// goMapKeyText returns the canonical index key of a struct or array key of a
+// GoMap, or undefined if the map or key is not of that kind.
+function goMapKeyText<K, V>(map: Map<K, V>, key: K): string | undefined {
   if (
     !(map instanceof GoMap) ||
     map.pointerKeys ||
@@ -297,7 +350,7 @@ function goMapStructKey<K, V>(map: Map<K, V>, key: K): string | undefined {
   ) {
     return undefined
   }
-  return structMapKey(key)
+  return mapKeyText(key)
 }
 
 // deleteMapEntry removes a key using Go value equality.
@@ -322,18 +375,22 @@ function findMapEntry<K, V>(
   if (unhashable !== undefined) {
     runtimePanic(`hash of unhashable type: ${unhashable}`)
   }
-  if (!map) {
-    return { found: false }
-  }
-  const canonical = goMapStructKey(map, key)
+  const canonical = map ? goMapKeyText(map, key) : undefined
   if (canonical !== undefined) {
-    const stored = (map as GoMap<K, V>).structLookup(key, canonical)
+    const stored = (map as GoMap<K, V>).indexLookup(key, canonical)
     if (stored === undefined) return { found: false }
     return {
       found: true,
       key: stored,
       value: Map.prototype.get.call(map, stored) as V,
     }
+  }
+  const element = unhashableElementType(key)
+  if (element !== undefined) {
+    runtimePanic(`hash of unhashable type: ${element}`)
+  }
+  if (!map) {
+    return { found: false }
   }
   if (map.has(key)) {
     return { found: true, key, value: map.get(key)! }
@@ -348,9 +405,6 @@ function findMapEntry<K, V>(
   if (key === null || (typeof key !== 'object' && typeof key !== 'function')) {
     return { found: false }
   }
-  if (map instanceof GoMap && structMapKey(key) !== undefined) {
-    return { found: false }
-  }
   for (const [candidate, value] of map.entries()) {
     if (candidate !== key && comparableEqual(candidate, key)) {
       return { found: true, key: candidate, value }
@@ -359,38 +413,255 @@ function findMapEntry<K, V>(
   return { found: false }
 }
 
-// structMapKey returns the canonical index key for a struct whose fields are
-// all strings, numbers, booleans, pointers or such structs, or undefined for
-// any other value. The canonical form narrows candidates by field values, in
-// field name order, and pointers by their identity, since what they point to
-// may change. Equal keys give equal text, which is all the index needs:
-// structKeysEqual still decides identity, type, and field equality within a
-// bucket, so the text names no fields and needs no delimiters that its
-// values cannot contain, and stays short to build and hash. Keys with other
-// fields, such as interfaces, remain on the comparison scan.
-function structMapKey(key: unknown): string | undefined {
-  // Only a struct object has a canonical key, built from its own fields; a
-  // pointer in an interface is found by its storage instead.
-  if (!isStructObject(key) || isInterfacePointerKey(key)) return undefined
+// mapKeyText returns the canonical index text of a struct or array key, or
+// undefined for a key that has none, which stays on the comparison scan.
+// Equal keys give equal text, and indexedKeysEqual decides equality within
+// the bucket of a text, so the text only has to tell unequal keys apart well
+// enough to keep the buckets short. It never reads through a pointer, whose
+// target may change.
+//
+// A struct key is indexed when its fields are all strings, numbers,
+// booleans, pointers, arrays or such structs: structText joins the text of
+// its fields in field name order.
+//
+// An array key is indexed when its elements are all values that valueText
+// writes. Its text is self-delimiting: it starts with the element count, and
+// each element is either of a fixed width, ends at a terminator its digits
+// cannot contain, or starts with its own length. Two arrays that differ in
+// length, in an element, or in where one element ends and the next begins
+// therefore never share a text, whatever the elements hold.
+function mapKeyText(key: unknown): string | undefined {
+  // A struct key is indexed by its fields; a pointer in an interface is
+  // found by its storage instead.
+  if (typeof key !== 'object' || key === null) return undefined
+  if (isStructObject(key)) {
+    return isInterfacePointerKey(key) ? undefined : structText(key)
+  }
+
+  // An array key is indexed by its elements, unless it is the target of a
+  // pointer or a slice, which is no key at all.
+  if (key instanceof Uint8Array || Array.isArray(key)) {
+    if (isInterfacePointerKey(key) || unhashableKeyType(key) !== undefined) {
+      return undefined
+    }
+    return key instanceof Uint8Array ? bytesText(key) : arrayText(key)
+  }
+  return isAnonymousStructValue(key) ? structText(key) : undefined
+}
+
+// structText returns the index text of a struct value: the text of each of
+// its fields, in field name order, or undefined if a field has none.
+function structText(key: Record<string, unknown>): string | undefined {
   const plan = structKeyPlan(key)
   let text = ''
   for (let i = 0; i < plan.length; i++) {
     const field = plan[i]
-    const value = structMapKeyField(key[field.name], field.kind)
+    const value = structKeyFieldText(key[field.name], field.type)
     if (value === undefined) return undefined
     text += value + '|'
   }
   return text
 }
 
-// structKeysEqual reports whether two struct keys of the same index bucket
-// are equal, as comparableEqual decides. Two values of the same class and
-// dynamic type are equal when each field is identical, and not equal when a
-// field holds two different numbers, strings, booleans or bigints, which Go
-// compares as JavaScript does; any other difference, such as two objects
-// that may be equal views, and any other pair of keys, is decided by
-// comparableEqual.
-function structKeysEqual(a: any, b: any): boolean {
+// byteChunk is the most bytes bytesText passes to String.fromCharCode in one
+// call, below the argument limits of the JavaScript engines.
+const byteChunk = 8192
+
+// bytesText returns the index text of a byte array: its length, then one
+// UTF-16 code unit per byte. The length frames the bytes, so the text of a
+// byte array ends exactly where its bytes do.
+function bytesText(bytes: Uint8Array): string {
+  const length = bytes.length
+  let text = 'x' + length + ':'
+  if (length <= byteChunk) {
+    return text + Reflect.apply(String.fromCharCode, null, bytes)
+  }
+  for (let start = 0; start < length; start += byteChunk) {
+    text += Reflect.apply(
+      String.fromCharCode,
+      null,
+      bytes.subarray(start, start + byteChunk),
+    )
+  }
+  return text
+}
+
+// arrayText returns the index text of an array that is not a byte array:
+// its length, then the text of each element, or undefined if an element has
+// none. The element type comes from the type given, the type the array
+// value carries, or the dynamic type of an array held in an interface.
+function arrayText(
+  array: readonly unknown[],
+  type?: TypeInfo,
+): string | undefined {
+  const info =
+    type ??
+    resolveTypeInfo(
+      arrayValueTypeInfo(array) ??
+        (array as { __goTypeInfo?: TypeInfo | string }).__goTypeInfo,
+    )
+  const element =
+    info?.kind === TypeKind.Array ? resolveTypeInfo(info.elemType) : undefined
+  let text = 'a' + array.length + ':'
+  for (let i = 0; i < array.length; i++) {
+    const value = valueText(array[i], element)
+    if (value === undefined) return undefined
+    text += value
+  }
+  return text
+}
+
+// valueText returns the self-delimiting index text of an array element of
+// the given type, if known, or undefined for a value without one. The first
+// character names the form that follows, so no two forms share a text:
+//
+//	s<length>:<text>      a string
+//	n<number>;            a number; -0 is written as 0, which it equals
+//	i<integer>;           a bigint
+//	t, f                  a boolean
+//	z                     nil
+//	Z<length>:<type>      a typed nil held in an interface
+//	p<id>;                a pointer or channel, by identity
+//	x<length>:<bytes>     a byte array
+//	a<length>:<elements>  another array
+//	c<real>,<imag>;       a complex number
+//	r<length>:<fields>    a struct value
+//	b<length>:<type><v>   a value of a named type held in an interface
+//
+// NaN is written as NaN, so arrays holding one share a bucket, where
+// comparableEqual finds each equal to nothing, itself included, as Go does.
+function valueText(value: unknown, type?: TypeInfo): string | undefined {
+  // Strings and primitives are indexed by their value.
+  switch (typeof value) {
+    case 'string':
+      return 's' + value.length + ':' + value
+    case 'number':
+      return 'n' + value + ';'
+    case 'bigint':
+      return 'i' + value + ';'
+    case 'boolean':
+      return value ? 't' : 'f'
+    case 'undefined':
+      return 'z'
+    case 'object':
+      break
+    default:
+      return undefined
+  }
+  if (value === null) return 'z'
+
+  // A value held in an interface carries its dynamic type: a typed nil is
+  // indexed by that type and a pointer by its identity, and a value that
+  // cannot be hashed has no text.
+  const boxed = value as {
+    __goType?: unknown
+    __goTypeInfo?: TypeInfo | string
+    __goValue?: unknown
+    __isTypedNil?: unknown
+  }
+  const goType = boxed.__goType
+  if (typeof goType === 'string') {
+    if (boxed.__isTypedNil === true) {
+      return 'Z' + goType.length + ':' + goType
+    }
+    if (goType.startsWith('*')) return identityText(value)
+    if (
+      boxed.__goTypeInfo !== undefined &&
+      !isTypeInfoComparable(boxed.__goTypeInfo)
+    ) {
+      return undefined
+    }
+  }
+
+  // A pointer or channel is indexed by its identity.
+  const kind = type?.kind
+  if (
+    kind === TypeKind.Pointer ||
+    kind === TypeKind.Channel ||
+    isVarRef(value)
+  ) {
+    return identityText(value)
+  }
+
+  // Arrays and complex numbers are indexed by their parts.
+  if (value instanceof Uint8Array) return bytesText(value)
+  if (Array.isArray(value)) {
+    return arrayText(value, kind === TypeKind.Array ? type : undefined)
+  }
+  if (isComplexValue(value)) {
+    return 'c' + value.real + ',' + value.imag + ';'
+  }
+
+  // A struct value is indexed by its fields. A struct object that is neither
+  // a value nor held in an interface is a pointer to a struct.
+  if (isStructObject(value)) {
+    if (
+      kind !== TypeKind.Struct &&
+      typeof goType !== 'string' &&
+      value[structValueMarker] !== true
+    ) {
+      return identityText(value)
+    }
+    return framedStructText(value)
+  }
+  if (isAnonymousStructValue(value)) return framedStructText(value)
+
+  // A value of a named type held in an interface is indexed by that type
+  // and the value it holds.
+  if (typeof goType === 'string' && '__goValue' in value) {
+    const held = valueText(boxed.__goValue)
+    if (held === undefined) return undefined
+    return 'b' + goType.length + ':' + goType + held
+  }
+  return undefined
+}
+
+// framedStructText returns the text of a struct value that is an array
+// element, with its length, since the text of a struct does not delimit
+// itself.
+function framedStructText(value: Record<string, unknown>): string | undefined {
+  const text = structText(value)
+  return text === undefined ? undefined : 'r' + text.length + ':' + text
+}
+
+// isAnonymousStructValue reports whether value is a value of an unnamed
+// struct type, which is a plain object that carries its struct type.
+function isAnonymousStructValue(
+  value: object,
+): value is Record<string, unknown> {
+  return (
+    !Array.isArray(value) &&
+    !isStructObject(value) &&
+    isMarkedAsStructValue(value) &&
+    structValueTypeInfo(value) !== undefined
+  )
+}
+
+// isStructValue reports whether value is a struct value of a class or of an
+// unnamed struct type.
+function isStructValue(value: object): value is Record<string, unknown> {
+  return isStructObject(value) || isAnonymousStructValue(value)
+}
+
+// indexedKeysEqual reports whether two keys of the same index bucket are
+// equal, as comparableEqual decides. Two byte arrays are equal when their
+// bytes are, unless both are held in interfaces as different types. Two
+// struct values of the same class and dynamic type are equal when each field
+// is identical or holds equal byte arrays, and not equal when a field holds
+// two different numbers, strings, booleans or bigints, which Go compares as
+// JavaScript does; any other difference, such as two objects that may be
+// equal views, and any other pair of keys, is decided by comparableEqual.
+function indexedKeysEqual(a: any, b: any): boolean {
+  // Byte arrays compare by their bytes.
+  const aType = a.__goType
+  const bType = b.__goType
+  if (a instanceof Uint8Array && b instanceof Uint8Array) {
+    if (aType !== bType && aType !== undefined && bType !== undefined) {
+      return false
+    }
+    return bytesEqual(a, b)
+  }
+
   // Only values of one class and dynamic type compare field by field. A
   // struct object neither marked as a value nor boxed is a pointer, which
   // comparableEqual finds equal only to itself.
@@ -398,8 +669,8 @@ function structKeysEqual(a: any, b: any): boolean {
   if (
     plan === undefined ||
     a.constructor !== b.constructor ||
-    a.__goType !== b.__goType ||
-    (typeof a.__goType !== 'string' &&
+    aType !== bType ||
+    (typeof aType !== 'string' &&
       a[structValueMarker] !== true &&
       b[structValueMarker] !== true)
   ) {
@@ -412,6 +683,15 @@ function structKeysEqual(a: any, b: any): boolean {
     const y = b[plan[i].name]
     if (x === y) continue
     if (typeof x === 'object' || typeof y === 'object') {
+      // A byte array field is equal when its bytes are.
+      if (
+        plan[i].type?.kind === TypeKind.Array &&
+        x instanceof Uint8Array &&
+        y instanceof Uint8Array
+      ) {
+        if (!bytesEqual(x, y)) return false
+        continue
+      }
       return comparableEqual(a, b)
     }
     return false
@@ -419,20 +699,29 @@ function structKeysEqual(a: any, b: any): boolean {
   return true
 }
 
+// bytesEqual reports whether two byte arrays hold the same bytes.
+function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false
+  }
+  return true
+}
+
 // StructKeyField is one field of the key plan of a struct type: its runtime
-// name and its kind.
+// name and its type, if known.
 interface StructKeyField {
   name: string
-  kind: TypeKind | undefined
+  type: TypeInfo | undefined
 }
 
 // structKeyPlans caches the key plan of each struct class, so that
-// structMapKey does not sort the field names and resolve their kinds for
+// structText does not sort the field names and resolve their types for
 // every map operation.
 const structKeyPlans = new WeakMap<object, StructKeyField[]>()
 
 // structKeyPlan returns the fields of a struct key in name order, with their
-// kinds, cached for a struct of a registered class.
+// types, cached for a struct of a registered class.
 function structKeyPlan(key: object): StructKeyField[] {
   // A struct of a registered class shares one plan.
   const ctor = (key as { constructor?: { __typeInfo?: TypeInfo } }).constructor
@@ -443,13 +732,13 @@ function structKeyPlan(key: object): StructKeyField[] {
   }
 
   // The fields are sorted by name so equal keys give equal text.
-  const kinds = structFieldKinds(key)
+  const types = structFieldTypes(key)
   const plan = ownKeys(key)
     .sort()
-    .map((name) => ({ name, kind: kinds?.get(name) }))
+    .map((name) => ({ name, type: types?.get(name) }))
 
-  // A plan built without field kinds is not cached.
-  if (cacheable && kinds !== undefined) {
+  // A plan built without field types is not cached.
+  if (cacheable && types !== undefined) {
     structKeyPlans.set(ctor, plan)
   }
   return plan
@@ -462,40 +751,50 @@ function cachedStructKeyPlan(key: object): StructKeyField[] | undefined {
   return ctor === undefined ? undefined : structKeyPlans.get(ctor)
 }
 
-// structFieldKinds returns the kind of each field of a struct value by its
-// runtime key, from the type info of its class, or undefined without one.
-function structFieldKinds(value: object): Map<string, TypeKind> | undefined {
-  // The kinds come from the type info of the value's class.
-  const ctor = (value as { constructor?: { __typeInfo?: TypeInfo } })
-    .constructor
-  const info = resolveTypeInfo(ctor?.__typeInfo)
+// structFieldTypes returns the type of each field of a struct value by its
+// runtime key, from the type info of its class or the one an unnamed struct
+// value carries, or undefined without one.
+function structFieldTypes(value: object): Map<string, TypeInfo> | undefined {
+  const info = resolveTypeInfo(structValueTypeInfo(value))
   if (info === undefined || !isStructTypeInfo(info)) return undefined
 
-  // The kinds of a class are computed once.
-  let kinds = structFieldKindCache.get(info)
-  if (kinds === undefined) {
-    kinds = new Map()
+  // The types of a struct type are resolved once.
+  let types = structFieldTypeCache.get(info)
+  if (types === undefined) {
+    types = new Map()
     for (const field of info.fields) {
-      const kind = resolveTypeInfo(field.type)?.kind
-      if (kind !== undefined) kinds.set(structFieldRuntimeKey(field), kind)
+      const type = resolveTypeInfo(field.type)
+      if (type !== undefined) types.set(structFieldRuntimeKey(field), type)
     }
-    structFieldKindCache.set(info, kinds)
+    structFieldTypeCache.set(info, types)
   }
-  return kinds
+  return types
 }
 
-const structFieldKindCache = new WeakMap<object, Map<string, TypeKind>>()
+const structFieldTypeCache = new WeakMap<object, Map<string, TypeInfo>>()
 
-// pointerKeyIDs numbers the pointers in struct map keys by identity.
+// pointerKeyIDs numbers the pointers in map keys by identity.
 const pointerKeyIDs = new WeakMap<object, number>()
 let nextPointerKeyID = 1
 
-// structMapKeyField returns the index text of a struct key field of the
-// given kind: a string, number, boolean, pointer or nested struct, or
+// identityText returns the index text of a pointer or channel: a number
+// given to its identity.
+function identityText(value: object): string {
+  const identity = canonicalPointerIdentity(value)
+  let id = pointerKeyIDs.get(identity)
+  if (id === undefined) {
+    id = nextPointerKeyID++
+    pointerKeyIDs.set(identity, id)
+  }
+  return 'p' + id + ';'
+}
+
+// structKeyFieldText returns the index text of a struct key field of the
+// given type: a string, number, boolean, pointer, array or nested struct, or
 // undefined for any other field, which leaves the key unindexed.
-function structMapKeyField(
+function structKeyFieldText(
   value: unknown,
-  kind: TypeKind | undefined,
+  type: TypeInfo | undefined,
 ): string | undefined {
   // Strings and primitives are indexed by their value.
   if (typeof value === 'string') return 's' + value
@@ -509,20 +808,27 @@ function structMapKeyField(
   }
 
   // A pointer is indexed by a number given to its identity.
+  const kind = type?.kind
   if (kind === TypeKind.Pointer) {
     if (value === null || value === undefined) return 'p0'
     if (typeof value !== 'object') return undefined
-    const identity = canonicalPointerIdentity(value)
-    let id = pointerKeyIDs.get(identity)
-    if (id === undefined) {
-      id = nextPointerKeyID++
-      pointerKeyIDs.set(identity, id)
-    }
-    return 'p' + id
+    return identityText(value)
+  }
+
+  // An array is indexed by its elements, with its own framing.
+  if (kind === TypeKind.Array) {
+    if (value instanceof Uint8Array) return bytesText(value)
+    return Array.isArray(value) ? arrayText(value, type) : undefined
   }
 
   // A nested struct is indexed by its own key.
-  if (kind !== TypeKind.Struct) return undefined
-  const nested = structMapKey(value)
+  if (kind !== TypeKind.Struct || !isStructValueObject(value)) return undefined
+  const nested = structText(value)
   return nested === undefined ? undefined : 'r' + nested
+}
+
+// isStructValueObject reports whether value is an object that holds the
+// fields of a struct.
+function isStructValueObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && isStructValue(value)
 }
