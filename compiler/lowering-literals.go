@@ -1422,7 +1422,7 @@ func (o *LoweringOwner) runtimeTypeAssertInfoExprWithSeen(ctx lowerFileContext, 
 	case *types.Pointer:
 		return o.runtimeDescriptorExpr(RuntimeHelperPointerType, o.runtimeTypeAssertInfoExprWithSeen(ctx, typed.Elem(), seen))
 	case *types.Struct:
-		return "{ kind: " + typeKind + ".Struct, methods: [], fields: " + o.runtimeStructAssertFieldsExpr(ctx, typed, seen) + " }"
+		return "{ kind: " + typeKind + ".Struct, methods: " + o.runtimeAnonymousStructMethodsExpr(typed, seen) + ", fields: " + o.runtimeStructAssertFieldsExpr(ctx, typed, seen) + " }"
 	case *types.Slice:
 		return o.runtimeDescriptorExpr(RuntimeHelperSliceType, o.runtimeTypeAssertInfoExprWithSeen(ctx, typed.Elem(), seen))
 	case *types.Array:
@@ -1490,7 +1490,7 @@ func (o *LoweringOwner) runtimeTypeInfoExprWithSeen(typ types.Type, seen map[typ
 	case *types.Pointer:
 		return o.runtimeDescriptorExpr(RuntimeHelperPointerType, o.runtimeTypeInfoExprWithSeen(typed.Elem(), seen))
 	case *types.Struct:
-		return "{ kind: " + typeKind + ".Struct, methods: [], fields: " + o.runtimeStructFieldsExpr(typed, seen) + " }"
+		return "{ kind: " + typeKind + ".Struct, methods: " + o.runtimeAnonymousStructMethodsExpr(typed, seen) + ", fields: " + o.runtimeStructFieldsExpr(typed, seen) + " }"
 	case *types.Slice:
 		return o.runtimeDescriptorExpr(RuntimeHelperSliceType, o.runtimeTypeInfoExprWithSeen(typed.Elem(), seen))
 	case *types.Array:
@@ -1668,6 +1668,55 @@ func (o *LoweringOwner) shallowRuntimeTypeInfoExpr(typ types.Type) string {
 	default:
 		return "{ kind: " + typeKind + ".Basic, name: \"unknown\" }"
 	}
+}
+
+// runtimeAnonymousStructMethodsExpr describes the methods that an anonymous
+// struct type promotes from its embedded fields: the method set of a pointer
+// to it, a method not in the method set of the struct value marked as one
+// with a pointer receiver. Each names the embedded field it is promoted from,
+// through which the runtime forwards it on the values of the type, as the
+// class of a named struct type declares a forwarder. A method promoted from a
+// field of a named non-struct type or a generic struct type is left out: its
+// method is a function taking the receiver or the type arguments, not a
+// member of the field value that the forwarder can call.
+func (o *LoweringOwner) runtimeAnonymousStructMethodsExpr(structType *types.Struct, seen map[types.Type]bool) string {
+	// A struct without embedded fields has no methods.
+	methodSet := types.NewMethodSet(types.NewPointer(structType))
+	if methodSet.Len() == 0 {
+		return "[]"
+	}
+
+	// Each method is described with the embedded field it is promoted from.
+	valueMethodSet := types.NewMethodSet(structType)
+	methods := make([]string, 0, methodSet.Len())
+	for selection := range methodSet.Methods() {
+		method, _ := selection.Obj().(*types.Func)
+		idx := selection.Index()[0]
+		field := structType.Field(idx)
+		if method == nil || !embeddedFieldHasMethodMembers(field.Type()) {
+			continue
+		}
+		pointerOnly := valueMethodSet.Lookup(method.Pkg(), method.Name()) == nil
+		methods = append(methods, o.runtimeOwner.QualifiedHelper(RuntimeHelperPromotedMethod)+"("+
+			strconv.Quote(tsStructFieldName(field.Name(), idx))+", "+
+			o.runtimeReceiverMethodSignature(method, pointerOnly, seen)+")")
+	}
+	return "[" + strings.Join(methods, ", ") + "]"
+}
+
+// embeddedFieldHasMethodMembers reports whether the value of an embedded
+// field of type typ has its methods as members that take no type arguments:
+// an interface, or a named struct type that is not generic, or a pointer to
+// one.
+func embeddedFieldHasMethodMembers(typ types.Type) bool {
+	if _, ok := types.Unalias(typ).Underlying().(*types.Interface); ok {
+		return true
+	}
+	named := namedStructType(typ)
+	if named == nil {
+		named = pointerToNamedStructType(typ)
+	}
+	return named != nil && named.TypeArgs().Len() == 0
 }
 
 func (o *LoweringOwner) runtimeStructFieldsExpr(structType *types.Struct, seen map[types.Type]bool) string {

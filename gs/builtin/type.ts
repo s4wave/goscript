@@ -51,6 +51,7 @@ export {
   methodSignature,
   overrideTypeMethods,
   pointerType,
+  promotedMethod,
   registerInterfaceType,
   registerNamedType,
   registerStructType,

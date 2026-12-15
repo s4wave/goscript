@@ -110,6 +110,21 @@ export interface MethodSignature {
   pointerReceiver?: boolean
   // variadic is set for a method whose final parameter is variadic.
   variadic?: boolean
+  // embedded is the runtime key of the embedded field of an anonymous struct
+  // that the method is promoted from, through which its values forward it.
+  embedded?: string
+}
+
+/**
+ * promotedMethod marks signature as promoted from the embedded field with the
+ * runtime key embedded of an anonymous struct type.
+ */
+export function promotedMethod(
+  embedded: string,
+  signature: MethodSignature,
+): MethodSignature {
+  signature.embedded = embedded
+  return signature
 }
 
 /** MethodParameter encodes a type and an optional declared parameter name. */

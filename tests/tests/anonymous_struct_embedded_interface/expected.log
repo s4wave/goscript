@@ -1,0 +1,35 @@
+close: v
+direct: true
+read: hi true
+close: v
+deferred body
+close: v
+read: ptr true
+close: p
+close: p
+close: wc
+builder: written
+close: v
+assert closer: true
+is writer: false
+close: v
+ptr readcloser: true
+method value: lv
+labeler: lv
+close: field
+close: nested
+nested closer: true
+close: wrapped
+wrapped closer: true
+close: copy
+close: v
+count: 2
+count value: 2
+close: mixed
+iface count: 2
+value has Bump: false
+pointer has Bump: true
+close: shadow
+nil panicked: true
+nil iface panicked: true
+error: boom

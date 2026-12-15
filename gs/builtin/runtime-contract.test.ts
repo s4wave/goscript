@@ -62,6 +62,9 @@ import {
   print,
   println,
   rangeString,
+  promotedMethod,
+  methodSignature,
+  type TypeInfo,
   registerInterfaceType,
   registerStructType,
   resetHostRuntimeForTests,
@@ -425,6 +428,53 @@ describe('builtin runtime contract helpers', () => {
       [1, 162],
       [3, 8364],
     ])
+  })
+
+  it('forwards the promoted methods of an anonymous struct value', () => {
+    const closeInfo: TypeInfo = {
+      kind: TypeKind.Interface,
+      methods: [methodSignature('Close', [], ['error'])],
+    }
+    const pairInfo: TypeInfo = {
+      kind: TypeKind.Struct,
+      methods: [
+        promotedMethod('Closer', methodSignature('Close', [], ['error'])),
+        promotedMethod('Counter', methodSignature('Bump', [], [], true)),
+      ],
+      fields: [
+        { name: 'Closer', type: closeInfo },
+        { name: 'Counter', type: 'main.counter' },
+      ],
+    }
+    const closed: string[] = []
+    const counter = { n: 0, Bump: () => counter.n++ }
+    const pair = anonymousStructValue(
+      {
+        Closer: { Close: () => closed.push('closed') && null },
+        Counter: counter,
+      },
+      pairInfo,
+    ) as Record<string, any>
+
+    // The forwarders are methods, not fields.
+    expect(Object.keys(pair)).not.toContain('Close')
+    pair.Close()
+    expect(closed).toEqual(['closed'])
+    expect(cloneStructValue(pair).Close()).toBeNull()
+    expect(closed).toEqual(['closed', 'closed'])
+
+    // A value has the methods of the value method set only.
+    const value = interfaceValue(pair, 'struct{Closer; Counter}', pairInfo)
+    expect(typeAssertTuple(value, closeInfo)[1]).toBe(true)
+    const bumper: TypeInfo = {
+      kind: TypeKind.Interface,
+      methods: [methodSignature('Bump')],
+    }
+    expect(typeAssertTuple(value, bumper)[1]).toBe(false)
+
+    // A nil embedded interface panics when its method is called.
+    pair.Closer = null
+    expect(() => pair.Close()).toThrow('nil pointer dereference')
   })
 
   it('assigns cloneable runtime struct values', () => {

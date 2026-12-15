@@ -1,3 +1,4 @@
+import { runtimePanic } from '../panic.js'
 import { isVarRef } from '../varRef.js'
 import {
   TypeKind,
@@ -174,7 +175,11 @@ export function pointerReceiverMethods(value: any): Set<string> | undefined {
   if (typeof goType !== 'string' || goType.startsWith('*')) {
     return undefined
   }
-  const methods = (typeRegistry.get(goType) as any)?.methods
+  // An anonymous struct type is not registered; its value carries its type.
+  const methods = (
+    (typeRegistry.get(goType) as any) ??
+    (typeof value.__goTypeInfo === 'object' ? value.__goTypeInfo : undefined)
+  )?.methods
   if (!globalThis.Array.isArray(methods)) {
     return undefined
   }
@@ -549,13 +554,70 @@ export const ANONYMOUS_STRUCT_TYPE = Symbol('anonymousStructType')
 /**
  * anonymousStructValue gives an anonymous struct object the value semantics of
  * a named struct: it is marked as a struct value and clones by its fields.
+ * The methods its type promotes from embedded fields are installed on it as
+ * forwarders, as a named struct class declares them, but not enumerable, so
+ * that they are not taken for fields.
  */
 export function anonymousStructValue<T extends object>(
   value: T,
   typeInfo: string | TypeInfo,
 ): T {
   ;(value as any)[ANONYMOUS_STRUCT_TYPE] = typeInfo
+  if (typeof typeInfo === 'object' && typeInfo.kind === TypeKind.Struct) {
+    for (const method of typeInfo.methods) {
+      if (method.embedded !== undefined) {
+        Object.defineProperty(value, method.name, {
+          value: promotedMethodForwarder(method.embedded, method),
+          writable: true,
+          configurable: true,
+        })
+      }
+    }
+  }
   return markAsStructValue(value)
+}
+
+// promotedMethodForwarder returns the method of an anonymous struct value
+// that calls the method of signature on the embedded field with the runtime
+// key field. A nil embedded interface or pointer panics, as it does in Go.
+function promotedMethodForwarder(
+  field: string,
+  signature: MethodSignature,
+): (...args: unknown[]) => unknown {
+  const name = signature.name
+  const forwarder = function (this: any, ...args: unknown[]): unknown {
+    return embeddedMethodReceiver(this[field], name)[name](...args)
+  }
+  ;(
+    forwarder as { __goscriptMethodSignature?: MethodSignature }
+  ).__goscriptMethodSignature = signature
+  return forwarder
+}
+
+// embeddedMethodReceiver returns the object that has the method name of the
+// value of an embedded field: the value, or what a reference or boxed
+// pointer to it holds.
+function embeddedMethodReceiver(value: any, name: string): any {
+  let target = value
+  for (;;) {
+    if (target === null || target === undefined) {
+      runtimePanic(
+        'runtime error: invalid memory address or nil pointer dereference',
+      )
+    }
+    if (typeof target[name] === 'function') {
+      return target
+    }
+    if (target.__isVarRef === true) {
+      target = target.value
+      continue
+    }
+    if (target.__goValue !== undefined) {
+      target = target.__goValue
+      continue
+    }
+    return target
+  }
 }
 
 /**

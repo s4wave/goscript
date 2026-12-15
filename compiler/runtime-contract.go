@@ -214,6 +214,7 @@ const (
 	RuntimeHelperSliceType                      RuntimeHelper = "type.sliceType"
 	RuntimeHelperPointerType                    RuntimeHelper = "type.pointerType"
 	RuntimeHelperMethodSignature                RuntimeHelper = "type.methodSignature"
+	RuntimeHelperPromotedMethod                 RuntimeHelper = "type.promotedMethod"
 	RuntimeHelperStructField                    RuntimeHelper = "type.structField"
 	RuntimeHelperTypeKind                       RuntimeHelper = "type.TypeKind"
 	RuntimeHelperRegisterStructType             RuntimeHelper = "type.registerStructType"
@@ -557,6 +558,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperSliceType, "sliceType", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperPointerType, "pointerType", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperMethodSignature, "methodSignature", RuntimeHelperCategoryType),
+		runtimeHelper(RuntimeHelperPromotedMethod, "promotedMethod", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperStructField, "structField", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperTypeKind, "TypeKind", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperRegisterStructType, "registerStructType", RuntimeHelperCategoryType),
