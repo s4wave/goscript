@@ -46,7 +46,7 @@ export class table {
 	)
 }
 
-export let hosts: $.VarRef<{"Mutex": sync.Mutex, "byAddr": globalThis.Map<string, $.Slice<string>> | null}> = $.varRef($.anonymousStructValue({"Mutex": $.markAsStructValue(new sync.Mutex()), "byAddr": null}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("Mutex", "sync.Mutex", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("byAddr", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/shadowed_struct_varref_field" })] }))
+export let hosts: $.VarRef<{"Mutex": sync.Mutex, "byAddr": globalThis.Map<string, $.Slice<string>> | null}> = $.varRef($.anonymousStructValue({"Mutex": $.markAsStructValue(new sync.Mutex()), "byAddr": null}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Mutex", $.methodSignature("Lock", [], [], true)), $.promotedMethod("Mutex", $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true)), $.promotedMethod("Mutex", $.methodSignature("Unlock", [], [], true))], fields: [/* @__PURE__ */ $.structField("Mutex", "sync.Mutex", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("byAddr", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/shadowed_struct_varref_field" })] }))
 
 export function __goscript_set_hosts(__goscriptValue: {"Mutex": sync.Mutex, "byAddr": globalThis.Map<string, $.Slice<string>> | null}): void {
 	$.assignStruct(hosts.value, __goscriptValue)
