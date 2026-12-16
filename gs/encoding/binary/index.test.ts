@@ -12,6 +12,7 @@ import {
   Decode,
   Encode,
   LittleEndian,
+  NativeEndian,
   MaxVarintLen64,
   PutUvarint,
   PutVarint,
@@ -43,6 +44,13 @@ describe('encoding/binary override', () => {
     )
     const be = box(BigEndian.clone(), 'binary.bigEndian')
     expect($.comparableEqual(be, box(BigEndian, 'binary.bigEndian'))).toBe(true)
+    const ne = box(NativeEndian.clone(), 'binary.nativeEndian')
+    expect(
+      $.comparableEqual(ne, box(NativeEndian, 'binary.nativeEndian')),
+    ).toBe(true)
+    expect(
+      $.comparableEqual(ne, box(LittleEndian, 'binary.littleEndian')),
+    ).toBe(false)
   })
 
   it('encodes and decodes big and little endian integers', () => {

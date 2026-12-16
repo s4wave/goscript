@@ -22,3 +22,27 @@ func main() {
 		println(int(b))
 	}
 }
+
+// byteOrderName compares a byte order held in an interface by value, as
+// code that picks a decoder from a TIFF header does.
+func byteOrderName(bo binary.ByteOrder) string {
+	switch bo {
+	case binary.LittleEndian:
+		return "little"
+	case binary.BigEndian:
+		return "big"
+	case binary.NativeEndian:
+		return "native"
+	}
+	return "other"
+}
+
+func init() {
+	println(byteOrderName(binary.LittleEndian))
+	println(byteOrderName(binary.BigEndian))
+	println(byteOrderName(binary.NativeEndian))
+	var bo binary.ByteOrder = binary.LittleEndian
+	println(bo == binary.LittleEndian, bo == binary.BigEndian)
+	_, ok := bo.(binary.AppendByteOrder)
+	println("append:", ok)
+}

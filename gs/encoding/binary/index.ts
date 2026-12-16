@@ -279,9 +279,25 @@ class bigEndian implements ByteOrder, AppendByteOrder {
   )
 }
 
+// nativeEndian embeds littleEndian, as Go does on every little-endian
+// target including wasm. It is its own type, so an interface holding
+// NativeEndian is not equal to one holding LittleEndian.
+class nativeEndian extends littleEndian {
+  public override clone(): nativeEndian {
+    return $.markAsStructValue(new nativeEndian())
+  }
+
+  static override __typeInfo = $.registerStructType(
+    'binary.nativeEndian',
+    $.markAsStructValue(new nativeEndian()),
+    byteOrderMethods,
+    nativeEndian,
+  )
+}
+
 export const LittleEndian = $.markAsStructValue(new littleEndian())
 export const BigEndian = $.markAsStructValue(new bigEndian())
-export const NativeEndian = LittleEndian
+export const NativeEndian = $.markAsStructValue(new nativeEndian())
 
 $.registerInterfaceType('binary.ByteOrder', null, [
   {
