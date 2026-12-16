@@ -78,6 +78,23 @@ export const MaxVarintLen16 = 3
 export const MaxVarintLen32 = 5
 export const MaxVarintLen64 = 10
 
+// byteOrderMethods are the method signatures of [littleEndian] and
+// [bigEndian] for their type info, refined by the compiled code.
+const byteOrderMethods = (): $.MethodSignature[] =>
+  [
+    'Uint16',
+    'Uint32',
+    'Uint64',
+    'PutUint16',
+    'PutUint32',
+    'PutUint64',
+    'AppendUint16',
+    'AppendUint32',
+    'AppendUint64',
+    'String',
+    'GoString',
+  ].map((name) => ({ name, args: [], returns: [] }))
+
 class littleEndian implements ByteOrder, AppendByteOrder {
   public Uint(b: $.Slice<number>): bigint {
     return this.Uint64(b)
@@ -157,6 +174,15 @@ class littleEndian implements ByteOrder, AppendByteOrder {
   public clone(): littleEndian {
     return $.markAsStructValue(new littleEndian())
   }
+
+  // The type info makes values of it equal, as values of an empty struct
+  // are in Go (as when an interface holding it is compared with it).
+  static __typeInfo = $.registerStructType(
+    'binary.littleEndian',
+    $.markAsStructValue(new littleEndian()),
+    byteOrderMethods,
+    littleEndian,
+  )
 }
 
 class bigEndian implements ByteOrder, AppendByteOrder {
@@ -242,10 +268,19 @@ class bigEndian implements ByteOrder, AppendByteOrder {
   public clone(): bigEndian {
     return $.markAsStructValue(new bigEndian())
   }
+
+  // The type info makes values of it equal, as values of an empty struct
+  // are in Go (as when an interface holding it is compared with it).
+  static __typeInfo = $.registerStructType(
+    'binary.bigEndian',
+    $.markAsStructValue(new bigEndian()),
+    byteOrderMethods,
+    bigEndian,
+  )
 }
 
-export const LittleEndian = new littleEndian()
-export const BigEndian = new bigEndian()
+export const LittleEndian = $.markAsStructValue(new littleEndian())
+export const BigEndian = $.markAsStructValue(new bigEndian())
 export const NativeEndian = LittleEndian
 
 $.registerInterfaceType('binary.ByteOrder', null, [
