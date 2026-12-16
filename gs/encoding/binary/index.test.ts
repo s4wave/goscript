@@ -27,6 +27,24 @@ import {
 } from './index.js'
 
 describe('encoding/binary override', () => {
+  it('compares byte orders in interfaces by their type, as Go does', () => {
+    // as compiled for: var bo ByteOrder = LittleEndian; bo == LittleEndian
+    const box = (v: any, name: string) =>
+      $.structInterfaceValue<ByteOrder>(v, name, name)
+    const bo = box(
+      $.markAsStructValue($.cloneStructValue($.pointerValue<any>(LittleEndian))),
+      'binary.littleEndian',
+    )
+    expect(
+      $.comparableEqual(bo, box(LittleEndian, 'binary.littleEndian')),
+    ).toBe(true)
+    expect($.comparableEqual(bo, box(BigEndian, 'binary.bigEndian'))).toBe(
+      false,
+    )
+    const be = box(BigEndian.clone(), 'binary.bigEndian')
+    expect($.comparableEqual(be, box(BigEndian, 'binary.bigEndian'))).toBe(true)
+  })
+
   it('encodes and decodes big and little endian integers', () => {
     const buf = $.makeSlice<number>(8, undefined, 'byte')
 
