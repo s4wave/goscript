@@ -64,6 +64,9 @@ type PackageResult struct {
 	Error string
 	// Output is raw process output for the package.
 	Output string
+	// Streamed is whether Output was written to Request.Stream as the tests
+	// ran, so that it need not be written again.
+	Streamed bool
 	// Elapsed is the package runtime.
 	Elapsed time.Duration
 }

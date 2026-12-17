@@ -1,6 +1,7 @@
 package gotest
 
 import (
+	"io"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -37,6 +38,11 @@ type Request struct {
 	Timeout time.Duration
 	// Verbose emits test-level output.
 	Verbose bool
+	// Stream receives the output of the tests as they run, when it is set
+	// with Verbose and a single package is tested, as go test -v writes it,
+	// rather than only in the PackageResult when the package is done. A
+	// package whose output was streamed has PackageResult.Streamed set.
+	Stream io.Writer
 	// PanicOnExit0 makes os.Exit(0) fail like go test's -test.paniconexit0.
 	PanicOnExit0 bool
 	// WorkDir stores generated runner files and logs.
@@ -79,6 +85,7 @@ type normalizedRequest struct {
 	Short                     bool
 	Timeout                   time.Duration
 	Verbose                   bool
+	Stream                    io.Writer
 	PanicOnExit0              bool
 	WorkDir                   string
 	OutputRoot                string
@@ -90,6 +97,10 @@ type normalizedRequest struct {
 	IncrementalTypeCheck      bool
 	ReportAsync               bool
 	EliminateDeadCode         bool
+
+	// stream is whether the output of the tests is streamed to Stream: a
+	// single package is tested (see streamsOutput).
+	stream bool
 }
 
 // RuntimeBackend selects the JavaScript host used for package runtime tests.
@@ -209,6 +220,7 @@ func (r *Request) normalize() (*normalizedRequest, error) {
 		Short:                     r.Short,
 		Timeout:                   r.Timeout,
 		Verbose:                   r.Verbose,
+		Stream:                    r.Stream,
 		PanicOnExit0:              r.PanicOnExit0,
 		WorkDir:                   workDir,
 		OutputRoot:                outputRoot,

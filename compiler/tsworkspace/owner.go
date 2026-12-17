@@ -3,6 +3,7 @@ package tsworkspace
 import (
 	"bytes"
 	"context"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -95,6 +96,13 @@ func (o *Owner) WriteJSON(phase Phase, name string, value any) Result {
 
 // RunTool finds and executes a TypeScript workspace tool.
 func (o *Owner) RunTool(ctx context.Context, phase Phase, dir string, name string, args ...string) Result {
+	return o.RunToolLines(ctx, phase, dir, nil, name, args...)
+}
+
+// RunToolLines runs a TypeScript workspace tool as [Owner.RunTool] does,
+// also calling line, if it is not nil, with each line of its output as the
+// tool writes it, without its line ending.
+func (o *Owner) RunToolLines(ctx context.Context, phase Phase, dir string, line func(string), name string, args ...string) Result {
 	// Locate the tool, running a node script with bun when it is present.
 	tool, err := o.FindTool(name)
 	if err != nil {
@@ -121,11 +129,24 @@ func (o *Owner) RunTool(ctx context.Context, phase Phase, dir string, name strin
 	cmd.WaitDelay = 5 * time.Second
 
 	// Capture stdout and stderr together and run it in dir.
+	// Both streams share one writer, so os/exec writes them from one
+	// goroutine; line also sees the output when it is set.
 	cmd.Dir = dir
 	var output bytes.Buffer
-	cmd.Stdout = &output
-	cmd.Stderr = &output
+	var out io.Writer = &output
+	var lines *lineWriter
+	if line != nil {
+		lines = &lineWriter{line: line}
+		out = io.MultiWriter(&output, lines)
+	}
+	cmd.Stdout = out
+	cmd.Stderr = out
+
+	// Run it, then pass on a last line that has no line ending.
 	err = cmd.Run()
+	if lines != nil {
+		lines.flush()
+	}
 
 	// Report the command, its output and how long it ran.
 	result := Result{
@@ -374,4 +395,34 @@ func writeJSONObject[T any](stream *jsoniter.Stream, fields map[string]T, writeV
 	}
 	stream.WriteObjectEnd()
 	return nil
+}
+
+// lineWriter calls line with each complete line written to it, without
+// its line ending.
+type lineWriter struct {
+	line    func(string)
+	partial []byte
+}
+
+// Write passes each line that p completes to line, keeps the rest for the
+// next Write, and never fails.
+func (w *lineWriter) Write(p []byte) (int, error) {
+	w.partial = append(w.partial, p...)
+	for {
+		i := bytes.IndexByte(w.partial, '\n')
+		if i < 0 {
+			break
+		}
+		w.line(strings.TrimSuffix(string(w.partial[:i]), "\r"))
+		w.partial = w.partial[i+1:]
+	}
+	return len(p), nil
+}
+
+// flush calls line with the rest of the output, which has no line ending.
+func (w *lineWriter) flush() {
+	if len(w.partial) > 0 {
+		w.line(string(w.partial))
+		w.partial = nil
+	}
 }
