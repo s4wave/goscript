@@ -704,7 +704,7 @@ function makeSingleStringReplacer(
 class byteStringReplacer {
   // replacements contains replacement byte slices indexed by old byte.
   // A nil []byte means that the old byte should not be replaced.
-  declare public replacements: Uint8Array[]
+  declare public replacements: (Uint8Array | null)[]
 
   // toReplace keeps a list of bytes to replace. Depending on length of toReplace
   // and length of target string it may be faster to use Count, or a plain loop.
@@ -713,141 +713,14 @@ class byteStringReplacer {
 
   constructor(
     init?: Partial<{
-      replacements?: Uint8Array[]
+      replacements?: (Uint8Array | null)[]
       toReplace?: $.Slice<string>
     }>,
   ) {
-    this.replacements = init?.replacements ?? [
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-      new Uint8Array(0),
-    ]
+    // A nil []byte (null) means that the old byte is not replaced, as in
+    // the [256][]byte of Go: an empty one would replace it with nothing.
+    this.replacements =
+      init?.replacements ?? new Array<Uint8Array | null>(256).fill(null)
     this.toReplace = init?.toReplace ?? null
   }
 
@@ -899,7 +772,7 @@ class byteStringReplacer {
     for (let i = 0; i < $.len(s); i++) {
       let b = $.indexString(s, i)
       if (r!.replacements![b] != null) {
-        j += copy(buf.subarray(j), r!.replacements![b])
+        j += copy(buf.subarray(j), r!.replacements![b]!)
       } else {
         buf![j] = b
         j++
@@ -934,7 +807,7 @@ class byteStringReplacer {
             }
           }
           last = i + 1
-          let [nw, err] = yield w!.Write(r!.replacements![b])
+          let [nw, err] = yield w!.Write(r!.replacements![b]!)
           n += nw
           if (err != null) {
             return [n, err]
