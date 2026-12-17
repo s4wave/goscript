@@ -1344,3 +1344,61 @@ func TestRunnerRunsCombinedRuntimeChunks(t *testing.T) {
 		t.Fatalf("expected chunked combined runners, got:\n%s", data)
 	}
 }
+
+func TestStreamsOutputOfSinglePackage(t *testing.T) {
+	var out strings.Builder
+	tested := PackageResult{PackagePath: "example.com/a", Tests: []Test{{Name: "TestA"}}}
+	untested := PackageResult{PackagePath: "example.com/b"}
+	one := &Result{Packages: []PackageResult{tested, untested}}
+	two := &Result{Packages: []PackageResult{tested, tested}}
+	if !streamsOutput(&normalizedRequest{Stream: &out, Verbose: true}, one) {
+		t.Fatal("the output of a single tested package is streamed")
+	}
+	if streamsOutput(&normalizedRequest{Stream: &out}, one) {
+		t.Fatal("the output is streamed only with Verbose")
+	}
+	if streamsOutput(&normalizedRequest{Verbose: true}, one) {
+		t.Fatal("the output is streamed only to a Stream")
+	}
+	if streamsOutput(&normalizedRequest{Stream: &out, Verbose: true}, two) {
+		t.Fatal("the output of several packages is not streamed")
+	}
+}
+
+func TestStreamLineWritesTestOutput(t *testing.T) {
+	var out strings.Builder
+	req := &normalizedRequest{Stream: &out, stream: true}
+
+	// The browser runner marks the lines of test output among the output
+	// of vitest, which may style them.
+	marked := streamLine(req, true)
+	marked("stdout | runner-0.ts > example.com/a")
+	marked("\x1b[2m" + streamLinePrefix + "=== RUN   TestA\x1b[22m")
+	marked(streamLinePrefix + "--- PASS: TestA (0.00s)")
+	if got, want := out.String(), "=== RUN   TestA\n--- PASS: TestA (0.00s)\n"; got != want {
+		t.Fatalf("marked output = %q, want %q", got, want)
+	}
+
+	// The Bun runner writes only test output, and package result records.
+	out.Reset()
+	bun := streamLine(req, false)
+	bun("=== RUN   TestA")
+	bun(combinedRuntimeResultPrefix + "{}")
+	if got, want := out.String(), "=== RUN   TestA\n"; got != want {
+		t.Fatalf("bun output = %q, want %q", got, want)
+	}
+
+	if streamLine(&normalizedRequest{Stream: &out}, true) != nil {
+		t.Fatal("no line function when the output is not streamed")
+	}
+}
+
+func TestBrowserRunnerMarksStreamedLines(t *testing.T) {
+	pkg := PackageResult{PackagePath: "example.com/a", Tests: []Test{{Name: "TestA", PackagePath: "example.com/a"}}}
+	if strings.Contains(renderBrowserRunner(pkg, &normalizedRequest{}), streamLinePrefix) {
+		t.Fatal("the browser runner marks lines only when they are streamed")
+	}
+	if !strings.Contains(renderBrowserRunner(pkg, &normalizedRequest{stream: true}), streamLinePrefix) {
+		t.Fatal("the browser runner marks the lines it streams")
+	}
+}

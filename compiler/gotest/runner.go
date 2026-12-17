@@ -2,6 +2,7 @@ package gotest
 
 import (
 	"context"
+	"io"
 	"maps"
 	"net/url"
 	"os"
@@ -21,6 +22,50 @@ import (
 )
 
 const combinedRuntimeResultPrefix = "__GOSCRIPT_PACKAGE_RESULT__"
+
+// streamLinePrefix marks a line of test output that the browser runner
+// writes to the console as it runs, to be streamed (see streamsOutput).
+const streamLinePrefix = "__GOSCRIPT_LINE__ "
+
+// streamsOutput reports whether the output of the tests is streamed to
+// req.Stream as they run: with Verbose, when a single package has tests, as
+// go test -v streams the output of a single package. The output of several
+// packages run in parallel would be interleaved.
+func streamsOutput(req *normalizedRequest, result *Result) bool {
+	if req.Stream == nil || !req.Verbose || req.Bench != "" {
+		return false
+	}
+	n := 0
+	for _, pkg := range result.Packages {
+		if shouldCompilePackage(pkg) && len(pkg.Tests) > 0 {
+			n++
+		}
+	}
+	return n == 1
+}
+
+// streamLine returns the function that writes each line of the output of a
+// runtime process to req.Stream as it comes, or nil when the output is not
+// streamed. With marked, only the lines that the browser runner marks with
+// streamLinePrefix are written, without it, among the other output of the
+// browser test runner.
+func streamLine(req *normalizedRequest, marked bool) func(line string) {
+	if !req.stream {
+		return nil
+	}
+	return func(line string) {
+		if marked {
+			_, rest, ok := strings.Cut(runtimeStylePattern.ReplaceAllString(line, ""), streamLinePrefix)
+			if !ok {
+				return
+			}
+			line = rest
+		} else if strings.HasPrefix(line, combinedRuntimeResultPrefix) {
+			return
+		}
+		_, _ = io.WriteString(req.Stream, line+"\n")
+	}
+}
 
 const browserAmbientTypesFile = "goscript-browser.d.ts"
 
@@ -232,6 +277,7 @@ func (r *Runner) preparePackageWorkspaces(
 	result *Result,
 	nodeTypesAvailable bool,
 ) []int {
+	req.stream = streamsOutput(req, result)
 	var indexes []int
 	for idx := range result.Packages {
 		if !shouldCompilePackage(result.Packages[idx]) {
@@ -574,9 +620,10 @@ func (r *Runner) runPackageRuntime(
 		r.runPackageBrowserRuntime(ctx, req, workspace, result, idx)
 		return
 	}
-	runtime := workspace.RunTool(ctx, tsworkspace.PhaseRuntime, req.WorkDir, "bun", packageRunnerFile(idx))
+	runtime := workspace.RunToolLines(ctx, tsworkspace.PhaseRuntime, req.WorkDir, streamLine(req, false), "bun", packageRunnerFile(idx))
 	result.Packages[idx].Elapsed = runtime.Elapsed
 	result.Packages[idx].Output = strings.TrimSpace(runtime.Output)
+	result.Packages[idx].Streamed = req.stream
 	if runtime.Failed() {
 		result.Packages[idx].Action = ActionFail
 		result.Packages[idx].Owner = classifyProcessOutput(runtime.Output)
@@ -608,9 +655,10 @@ func (r *Runner) runPackageBrowserRuntime(
 		result.Packages[idx].Error = phase.Error
 		return
 	}
-	runtime := workspace.RunTool(ctx, tsworkspace.PhaseRuntime, req.WorkDir, "vitest", "run", "--config", configFile, "--reporter", "verbose")
+	runtime := workspace.RunToolLines(ctx, tsworkspace.PhaseRuntime, req.WorkDir, streamLine(req, true), "vitest", "run", "--config", configFile, "--reporter", "verbose")
 	result.Packages[idx].Elapsed = runtime.Elapsed
 	result.Packages[idx].Output = strings.TrimSpace(runtime.Output)
+	result.Packages[idx].Streamed = req.stream
 
 	// Match the browser report to the requested package.
 	records, ok := parseCombinedRuntimeRecords(runtime.Output)
@@ -1100,7 +1148,21 @@ func renderBrowserRunner(result PackageResult, req *normalizedRequest) string {
 	b.WriteString("\tconst __goscriptStartedAt = Date.now()\n")
 	b.WriteString("\tlet __goscriptOK = false\n")
 	b.WriteString("\tlet __goscriptError: unknown = null\n")
-	b.WriteString("\tconsole.log = (...args) => __goscriptLogs.push(args.map((arg) => String(arg)).join(' '))\n")
+	if req.stream {
+		// Also write each line to the console as it comes, marked, to be
+		// streamed (see streamLine).
+		b.WriteString("\tconsole.log = (...args) => {\n")
+		b.WriteString("\t\tconst line = args.map((arg) => String(arg)).join(' ')\n")
+		b.WriteString("\t\t__goscriptLogs.push(line)\n")
+		b.WriteString("\t\tfor (const part of line.split('\\n')) {\n")
+		b.WriteString("\t\t\t__goscriptOriginalLog(")
+		b.WriteString(strconv.Quote(streamLinePrefix))
+		b.WriteString(" + part)\n")
+		b.WriteString("\t\t}\n")
+		b.WriteString("\t}\n")
+	} else {
+		b.WriteString("\tconsole.log = (...args) => __goscriptLogs.push(args.map((arg) => String(arg)).join(' '))\n")
+	}
 	writeRuntimeRecordFunction(&b, "\t")
 
 	// Wait for host filesystem access before running the package tests.

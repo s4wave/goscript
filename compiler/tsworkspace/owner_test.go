@@ -105,3 +105,20 @@ func TestOwnerUsesOnlyWorkspaceVisibleNodeTypes(t *testing.T) {
 		t.Fatalf("external workspace lost runtime declarations: %s", data)
 	}
 }
+
+func TestLineWriterSplitsLines(t *testing.T) {
+	var lines []string
+	w := &lineWriter{line: func(line string) { lines = append(lines, line) }}
+	for _, part := range []string{"=== RUN   Test", "A\n--- PASS", ": TestA\r\n", "PASS"} {
+		if _, err := w.Write([]byte(part)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, want := strings.Join(lines, "|"), "=== RUN   TestA|--- PASS: TestA"; got != want {
+		t.Fatalf("lines before flush = %q, want %q", got, want)
+	}
+	w.flush()
+	if got, want := strings.Join(lines, "|"), "=== RUN   TestA|--- PASS: TestA|PASS"; got != want {
+		t.Fatalf("lines after flush = %q, want %q", got, want)
+	}
+}
