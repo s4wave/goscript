@@ -61,6 +61,7 @@ func newTestCommand() *cli.Command {
 				Short:                     short,
 				Timeout:                   timeout,
 				Verbose:                   verbose,
+				Stream:                    c.App.Writer,
 				WorkDir:                   workDir,
 				OutputRoot:                outputRoot,
 				Parallelism:               parallelism,
@@ -274,7 +275,7 @@ func printTestResult(ctx context.Context, w io.Writer, result *gotest.Result) er
 		return errors.New("goscript test result is nil")
 	}
 	for _, pkg := range result.Packages {
-		if strings.TrimSpace(pkg.Output) != "" {
+		if strings.TrimSpace(pkg.Output) != "" && !pkg.Streamed {
 			if _, err := io.WriteString(w, strings.TrimSpace(pkg.Output)+"\n"); err != nil {
 				return err
 			}
