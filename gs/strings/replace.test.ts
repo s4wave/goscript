@@ -57,6 +57,43 @@ describe('strings/Replacer', () => {
       }
     })
 
+    it('should replace single bytes with longer strings', () => {
+      // as html.EscapeString does: each byte is replaced with a string
+      const r = NewReplacer(
+        '&',
+        '&amp;',
+        "'",
+        '&#39;',
+        '<',
+        '&lt;',
+        '>',
+        '&gt;',
+        '"',
+        '&#34;',
+      )!
+      expect(r.Replace('Alice <alice@x.test>')).toBe('Alice &lt;alice@x.test&gt;')
+      expect(r.Replace(`a & 'b' "c"`)).toBe('a &amp; &#39;b&#39; &#34;c&#34;')
+      expect(r.Replace('<')).toBe('&lt;')
+      expect(r.Replace('plain text')).toBe('plain text')
+      expect(r.Replace('')).toBe('')
+    })
+
+    it('should write single bytes replaced with longer strings', async () => {
+      const r = NewReplacer('<', '&lt;', '>', '&gt;')!
+      const chunks: Uint8Array[] = []
+      const w = {
+        Write: (p: Uint8Array) => {
+          chunks.push(p.slice())
+          return [p.length, null] as [number, null]
+        },
+      }
+      await r.WriteString(w as any, 'a<b>c')
+      const out = new TextDecoder().decode(
+        new Uint8Array(chunks.flatMap((c) => Array.from(c))),
+      )
+      expect(out).toBe('a&lt;b&gt;c')
+    })
+
     it('should handle empty strings', () => {
       const r = NewReplacer('hello', '')
       if (r) {
