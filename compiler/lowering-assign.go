@@ -1114,7 +1114,10 @@ func conditionalAwaitCall(expr string) (string, bool) {
 	t := conditionalAwaitTemp
 	prefix := "(" + t + " = "
 	suffix := ", " + t + " instanceof Promise ? await " + t + " : " + t + ")"
-	if typed, ok := strings.CutPrefix(expr, "("); ok && strings.HasPrefix(typed, prefix) && strings.HasSuffix(typed, ")") {
+	// Only an assertion around the whole of the wrapper is dropped: in
+	// (wrapper as T).M(), the wrapper is the operand of a call, which
+	// would be lost with the rest of the expression after it.
+	if typed, ok := strings.CutPrefix(expr, "("); ok && strings.HasPrefix(typed, prefix) && closingParen(expr) == len(expr)-1 {
 		if end := strings.LastIndex(typed, suffix+" as "); end >= 0 {
 			expr = typed[:end+len(suffix)]
 		}
@@ -1129,6 +1132,34 @@ func conditionalAwaitCall(expr string) (string, bool) {
 		return "", false
 	}
 	return call, true
+}
+
+// closingParen returns the index of the parenthesis that closes the one
+// that expr starts with, skipping string literals, or -1.
+func closingParen(expr string) int {
+	depth := 0
+	var quote byte
+	for i := 0; i < len(expr); i++ {
+		c := expr[i]
+		switch {
+		case quote != 0:
+			if c == '\\' && quote != '`' {
+				i++
+			} else if c == quote {
+				quote = 0
+			}
+		case c == '"' || c == '\'' || c == '`':
+			quote = c
+		case c == '(':
+			depth++
+		case c == ')':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 func singleReturnType(ctx lowerFileContext) types.Type {
