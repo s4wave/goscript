@@ -18,6 +18,11 @@ import (
 // TestCompliance runs the inherited GoScript compliance fixtures through the
 // v2 compiler pipeline.
 func TestCompliance(t *testing.T) {
+	// A fixture with its own go.mod, as replace_directive, is a module of
+	// its own, which the go command refuses to load under a go.work file
+	// around the checkout that does not list it; the fixtures need none.
+	t.Setenv("GOWORK", "off")
+
 	// Locate the workspace root, which is the compiler package's parent.
 	workspaceDir, err := os.Getwd()
 	if err != nil {
