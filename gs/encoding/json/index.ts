@@ -38,6 +38,7 @@ import {
   jsonOmitEmpty,
   jsonSyntaxError,
   jsonTagValue,
+  numberValue,
   scanJSONValue,
   skipJSONWhitespace,
   stripJSONWhitespace,
@@ -1125,14 +1126,21 @@ function assignDecodedValue(
         }
       }
     }
-    if (skipBasicValue(decoded, basicTypeName(spelling), opts)) {
+    const basic = basicTypeName(spelling)
+    if (skipBasicValue(decoded, basic, opts)) {
       return
     }
     if (isPlainObject(decoded) || $.isArrayOrGoSlice(decoded)) {
       storeDecodedValue(target, decodeInterfaceValue(decoded))
       return
     }
-    target.value = decoded
+    // A number is a value of the kind of the target, or a float64.
+    const kind =
+      numberKind(spelling) || numberKind(unmarshalTargetElemTypeInfo(target))
+    target.value =
+      kind !== '' && isDecodedNumber(decoded) ?
+        numberOfKind(decoded, kind)
+      : decodeInterfaceValue(decoded)
     return
   }
   if (isStructValue(target) && isPlainObject(decoded)) {
@@ -1441,6 +1449,20 @@ function assignDecodedFieldValue(
       return
     }
   }
+  // A number field holds the number as a value of its kind, unless its type
+  // decodes it with UnmarshalJSON, and any other field a float64.
+  const kind = stringOption ? '' : numberKind(fieldType)
+  if (
+    kind !== '' &&
+    isDecodedNumber(decoded) &&
+    unmarshalJSONTarget(target.value) === null
+  ) {
+    target.value = numberOfKind(decoded, kind)
+    return
+  }
+  if (typeof decoded === 'bigint') {
+    decoded = Number(decoded)
+  }
   assignDecodedValue(target, decoded, opts)
 }
 
@@ -1533,6 +1555,11 @@ function decodeValueForType(
     const out: Record<string, unknown> = {}
     assignAnonymousStructFields(out, decoded, anonFields, opts)
     return out
+  }
+  // A number element is a value of its kind.
+  const kind = numberKind(typeInfo)
+  if (kind !== '' && isDecodedNumber(decoded)) {
+    return numberOfKind(decoded, kind)
   }
   const info = resolveTypeInfo(typeInfo)
   if (info === null || $.isInterfaceTypeInfo(info)) {
@@ -1697,6 +1724,60 @@ function basicZero(name: string): unknown {
   return 0
 }
 
+// numberKind returns the name of the basic numeric kind of a type
+// descriptor, as its spelling or type info, of a named type or not, or ''
+// for another type.
+function numberKind(t: unknown): string {
+  // An unnamed basic type may be named by its spelling, with no type info.
+  const info = resolveTypeInfo(t)
+  const name =
+    info?.kind === $.TypeKind.Basic ? (info.name ?? '') : basicTypeName(t)
+  return name !== 'bool' && name !== 'string' && basicTypeNames.has(name) ?
+      name
+    : ''
+}
+
+// isDecodedNumber reports whether a decoded JSON value is a number.
+function isDecodedNumber(decoded: unknown): boolean {
+  return (
+    typeof decoded === 'number' ||
+    typeof decoded === 'bigint' ||
+    isNumberBox(decoded)
+  )
+}
+
+// numberOfKind returns a decoded JSON number as a value of the basic numeric
+// kind with the given name: a bigint for int64 and uint64, which the runtime
+// always holds as bigints, a bigint for a uint or uintptr only when a number
+// can not hold it exactly, as the runtime does, and a number otherwise.
+function numberOfKind(decoded: unknown, kind: string): unknown {
+  // A number decoded with UseNumber is the value of its literal.
+  if (isNumberBox(decoded)) {
+    decoded = numberValue(decoded.__goValue)
+  }
+
+  // Only an integer can be a bigint.
+  const integer =
+    typeof decoded === 'bigint' ||
+    (typeof decoded === 'number' && Number.isInteger(decoded))
+  if (!integer) {
+    return decoded
+  }
+
+  // An integer is held as the runtime holds a value of its kind.
+  switch (kind) {
+    case 'int64':
+    case 'uint64':
+      return BigInt(decoded as number | bigint)
+    case 'uint':
+    case 'uintptr':
+      return decoded
+    case 'float32':
+      return Math.fround(Number(decoded))
+  }
+  return Number(decoded)
+}
+
 // jsonKind returns the kind of a decoded JSON value, as an
 // UnmarshalTypeError names it.
 function jsonKind(v: unknown): string {
@@ -1729,6 +1810,7 @@ function basicValueFits(
   return (
     typeof decoded === 'number' ||
     typeof decoded === 'bigint' ||
+    isNumberBox(decoded) ||
     (!!opts.useNumber && typeof decoded === 'string')
   )
 }
@@ -1783,7 +1865,8 @@ function decodeInterfaceValue(decoded: unknown): unknown {
     }
     return out
   }
-  return decoded
+  // A number in an interface is a float64.
+  return typeof decoded === 'bigint' ? Number(decoded) : decoded
 }
 
 // assignAnonymousStructFields populates an anonymous-struct value (a plain
