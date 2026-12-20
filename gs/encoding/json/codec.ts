@@ -54,12 +54,36 @@ export function isNumberBox(
   return $.isNamedValueBox(value) && value.__goType === 'json.Number'
 }
 
+// numberValue returns the value of a JSON number literal: a float64, or a
+// bigint for an integer that a float64 can not hold exactly, so that a
+// 64-bit integer target keeps all of its digits.
+export function numberValue(literal: string): number | bigint {
+  const n = Number(literal)
+  if (!Number.isSafeInteger(n) && /^-?\d+$/.test(literal)) {
+    return BigInt(literal)
+  }
+  return n
+}
+
+// numberMark marks the place of a number literal in the JSON text of a
+// decoded value, as JSON.stringify writes it in a string.
+const numberMark = '\u0000gs-number:'
+const numberMarkPattern = /"\\u0000gs-number:([^"]*)"/g
+
 // decodedJSONText returns the JSON text of a decoded value, writing the
-// number literals decoded with UseNumber as numbers.
+// number literals decoded with UseNumber, and the big integers, as they
+// were written, which JSON.stringify can not do itself.
 export function decodedJSONText(decoded: unknown): string {
-  return JSON.stringify(decoded, (_key, value: unknown) =>
-    isNumberBox(value) ? Number(value.__goValue) : value,
-  )
+  // Each such number is written as a marked string first.
+  const text = JSON.stringify(decoded, (_key, value: unknown) => {
+    if (isNumberBox(value)) {
+      return numberMark + value.__goValue
+    }
+    return typeof value === 'bigint' ? numberMark + value.toString() : value
+  })
+
+  // The marked strings are then replaced by their literals.
+  return text.replace(numberMarkPattern, '$1')
 }
 
 // valueToken returns a scanned literal value as a Token. Numbers are boxed
@@ -72,8 +96,8 @@ export function valueToken(value: unknown, useNumber: boolean): Token {
   if (useNumber && typeof value === 'string' && isValidFloat(value)) {
     return numberBox(value) as Token
   }
-  if (typeof value === 'number') {
-    return $.basicInterfaceValue<Token>(value, 'float64')
+  if (typeof value === 'number' || typeof value === 'bigint') {
+    return $.basicInterfaceValue<Token>(Number(value), 'float64')
   }
   return value
 }
@@ -676,7 +700,7 @@ export function scanJSONValue(
       return fail()
     }
     const literal = text.slice(numStart, i)
-    return useNumber ? numberBox(literal) : Number(literal)
+    return useNumber ? numberBox(literal) : numberValue(literal)
   }
   const value = parseValue()
   return [value, i]
