@@ -3,7 +3,7 @@ module github.com/s4wave/goscript
 go 1.27.0
 
 require (
-	github.com/aperturerobotics/cli v1.1.1-0.20260925195436-da3cdca4d143 // latest
+	github.com/aperturerobotics/cli v1.2.0 // latest
 	github.com/aperturerobotics/json-iterator-lite v1.1.0
 	github.com/aperturerobotics/protobuf-go-lite v0.19.0 // master
 	github.com/aperturerobotics/util v1.34.10-0.20260924000454-918a9e70b357 // master
@@ -16,6 +16,6 @@ require (
 )
 
 require (
-	github.com/xrash/smetrics v0.0.0-20250705151800-55b8f293f342 // indirect
+	github.com/xrash/smetrics v0.0.0-20261013231157-39c47d93efba // indirect
 	golang.org/x/sys v0.48.0 // indirect
 )
