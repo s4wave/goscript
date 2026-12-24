@@ -118,8 +118,8 @@ func TestCompilePackagesEmitsRecursiveFunctionTypeInfo(t *testing.T) {
 	for _, want := range []string{
 		"export type Handler = ((_p0: ((_p0: Handler | null) => Handler | null | globalThis.Promise<Handler | null>) | null) => Handler | null | globalThis.Promise<Handler | null>) | null",
 		"{ name: \"Next\", key: \"Next\", type: ({ kind: $.TypeKind.Function, name: \"main.Handler\"",
-		"params: [{ kind: $.TypeKind.Function, params: [], results: [] }]",
-		"results: [{ kind: $.TypeKind.Function, params: [], results: [] }]",
+		"params: [{ kind: $.TypeKind.Function, params: [], results: [], partial: true }]",
+		"results: [{ kind: $.TypeKind.Function, params: [], results: [], partial: true }]",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, text)

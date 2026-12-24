@@ -664,7 +664,9 @@ export function namedValueInterfaceValue<T>(
   // has a shared prototype holding its method wrappers, so that boxing a
   // value only creates the box.
   const proto =
-    methodSignatures !== undefined ? namedValueBoxPrototype(methods) : undefined
+    methodSignatures !== undefined ?
+      namedValueBoxPrototype(methods, methodSignatures)
+    : undefined
   const boxed: any =
     proto !== undefined ?
       Object.create(proto)
@@ -700,10 +702,6 @@ export function namedValueInterfaceValue<T>(
   return boxed as T
 }
 
-// namedValueBoxPrototypes holds the prototype of the boxes of each cached
-// method table, made the first time a value is boxed with it.
-const namedValueBoxPrototypes = new WeakMap<object, object>()
-
 // basicBoxPrototype is the prototype of the boxes made by basicInterfaceValue,
 // which have no methods.
 const basicBoxPrototype: object = {
@@ -736,19 +734,16 @@ function namedValueBoxMethod(
   }
 }
 
+// namedValueBoxPrototype returns the prototype of the boxes of a method table
+// with its signatures, made the first time a value is boxed with a table that
+// namedValueMethodEntries has cached, or undefined before then.
 function namedValueBoxPrototype(
   methods: Record<string, (receiver: any, ...args: any[]) => any>,
+  methodSignatures: MethodSignature[],
 ): object | undefined {
-  // A method table has one prototype.
-  let proto = namedValueBoxPrototypes.get(methods)
-  if (proto !== undefined) {
-    return proto
-  }
-
-  // The methods are those cached by namedValueMethodEntries.
-  const entries = namedValueMethodCache.get(methods)
-  if (entries === undefined) {
-    return undefined
+  const cached = namedValueMethodCache.get(methods)?.get(methodSignatures)
+  if (cached === undefined || cached.proto !== undefined) {
+    return cached?.proto
   }
   const p: any = {
     valueOf(this: any) {
@@ -762,7 +757,7 @@ function namedValueBoxPrototype(
     },
     [namedValueBoxMarker]: true,
   }
-  for (const entry of entries) {
+  for (const entry of cached.entries) {
     const wrapper: any = namedValueBoxMethod(entry)
     wrapper.__goscriptMethodWrapper = true
     if (entry.signature) {
@@ -770,7 +765,7 @@ function namedValueBoxPrototype(
     }
     p[entry.name] = wrapper
   }
-  namedValueBoxPrototypes.set(methods, p)
+  cached.proto = p
   return p
 }
 
@@ -780,19 +775,31 @@ interface NamedValueMethodEntry {
   signature: MethodSignature | undefined
 }
 
-// namedValueMethodEntries caches the methods of a method table, with their
-// signatures, for a method table that generated code creates once for a type.
-const namedValueMethodCache = new WeakMap<object, NamedValueMethodEntry[]>()
+// NamedValueMethodTable holds the methods of a method table with their
+// signatures, and the prototype of the boxes made with them.
+interface NamedValueMethodTable {
+  entries: NamedValueMethodEntry[]
+  proto?: object
+}
+
+// namedValueMethodCache holds the method tables that generated code creates
+// once for a type, keyed by the table and then by its signatures. Types whose
+// methods are called alike share a table and differ in their signatures.
+const namedValueMethodCache = new WeakMap<
+  object,
+  WeakMap<MethodSignature[], NamedValueMethodTable>
+>()
 
 function namedValueMethodEntries(
   methods: Record<string, (receiver: any, ...args: any[]) => any>,
   typeInfo?: TypeInfo | string,
   methodSignatures?: MethodSignature[],
 ): NamedValueMethodEntry[] {
-  // A method table with signatures has one list of entries.
-  const cached = namedValueMethodCache.get(methods)
+  // A method table has one list of entries for each list of signatures.
+  let tables = namedValueMethodCache.get(methods)
+  const cached = methodSignatures && tables?.get(methodSignatures)
   if (cached !== undefined) {
-    return cached
+    return cached.entries
   }
 
   // Each method takes its signature from the given list or from the type info.
@@ -808,7 +815,11 @@ function namedValueMethodEntries(
   // Only a method table that comes with its signatures is cached, since
   // its signatures do not depend on the type info given with it.
   if (methodSignatures !== undefined) {
-    namedValueMethodCache.set(methods, entries)
+    if (tables === undefined) {
+      tables = new WeakMap()
+      namedValueMethodCache.set(methods, tables)
+    }
+    tables.set(methodSignatures, { entries })
   }
   return entries
 }

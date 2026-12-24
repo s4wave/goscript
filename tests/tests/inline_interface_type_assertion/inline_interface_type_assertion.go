@@ -128,6 +128,69 @@ func localGetter[T any](v any) bool {
 	return ok
 }
 
+type IntGetter struct{}
+
+func (IntGetter) Get() int { return 1 }
+
+type StrGetter struct{}
+
+func (StrGetter) Get() string { return "a" }
+
+// assertSharedMethods asserts two types whose methods are called alike.
+func assertSharedMethods() {
+	for range 2 {
+		var g1 Getter[int] = IntGetter{}
+		var g2 Getter[string] = StrGetter{}
+		var a1, a2 any = g1, g2
+		_, int1 := a1.(interface{ Get() int })
+		_, string1 := a1.(interface{ Get() string })
+		_, int2 := a2.(interface{ Get() int })
+		_, string2 := a2.(interface{ Get() string })
+		println("shared methods:", int1, string1, int2, string2)
+	}
+}
+
+type StateA func() StateA
+
+type StateB func() StateB
+
+// Visit is recursive through the methods of an interface.
+type Visit func() interface{ Next() Visit }
+
+type Machine struct{}
+
+func (Machine) Start() StateA                  { return nil }
+func (Machine) Visit() Visit                   { return nil }
+func (Machine) Log(args ...int)                {}
+func (Machine) Logger() func(args ...int)      { return nil }
+func (Machine) Source() interface{ Get() int } { return nil }
+func (Machine) Visits() Getter[Visit]          { return nil }
+func (Machine) Self() Getter[Getter[int]]      { return nil }
+
+// assertRecursive asserts methods with recursive, variadic and interface
+// types.
+func assertRecursive() {
+	var m any = Machine{}
+	_, stateA := m.(interface{ Start() StateA })
+	_, stateB := m.(interface{ Start() StateB })
+	_, stateFunc := m.(interface{ Start() func() StateA })
+	_, visit := m.(interface{ Visit() Visit })
+	_, visitState := m.(interface{ Visit() StateA })
+	println("recursive:", stateA, stateB, stateFunc, visit, visitState)
+	_, log := m.(interface{ Log(...int) })
+	_, logSlice := m.(interface{ Log([]int) })
+	_, logger := m.(interface{ Logger() func(...int) })
+	_, loggerSlice := m.(interface{ Logger() func([]int) })
+	println("variadic:", log, logSlice, logger, loggerSlice)
+	_, source := m.(interface{ Source() interface{ Get() int } })
+	_, sourceString := m.(interface {
+		Source() interface{ Get() string }
+	})
+	_, visits := m.(interface{ Visits() Getter[Visit] })
+	_, self := m.(interface{ Self() Getter[Getter[int]] })
+	println("interfaces:", source, sourceString, visits, self)
+}
+
 // assertSignatures asserts values to interfaces whose methods have the name
 // but not always the signature of a method of the value.
 func assertSignatures() {
@@ -169,4 +232,6 @@ func assertSignatures() {
 	case Getter[int]:
 		println("switch: int getter")
 	}
+	assertSharedMethods()
+	assertRecursive()
 }

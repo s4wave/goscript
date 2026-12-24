@@ -86,6 +86,9 @@ export interface BaseTypeInfo {
   typeName?: string
   kind: TypeKind
   zeroValue?: any
+  // partial is set for a type met again inside its own description, which
+  // leaves out what the type is made of there.
+  partial?: boolean
 }
 
 /**
@@ -208,22 +211,6 @@ export interface StructTypeInfo extends BaseTypeInfo {
 export interface InterfaceTypeInfo extends BaseTypeInfo {
   kind: TypeKind.Interface
   methods: MethodSignature[] // Array of method signatures
-}
-
-/**
- * errorInterfaceType is the shared runtime TypeInfo for Go's predeclared error
- * interface (GoError).
- */
-export const errorInterfaceType: InterfaceTypeInfo = {
-  kind: TypeKind.Interface,
-  name: 'GoError',
-  methods: [
-    {
-      name: 'Error',
-      args: [],
-      returns: [{ type: { kind: TypeKind.Basic, name: 'string' } }],
-    },
-  ],
 }
 
 /**
@@ -419,7 +406,7 @@ export interface Comparable {
 export const typeRegistry = new Map<string, TypeInfo>()
 export const duplicateTypeRegistry = new Map<string, TypeInfo[]>()
 
-// typeRegistryGeneration counts the registrations of types, so that cached
+// typeRegistryGeneration counts the changes of registered types, so that cached
 // results that depend on the registry can tell when it has changed.
 export let typeRegistryGeneration = 0
 
@@ -592,6 +579,7 @@ export function overrideTypeMethods<T>(
   }
   overriddenMethodTypes.add(registered)
   defineLazyArrayProp(registered, 'methods', methods)
+  typeRegistryGeneration++
   return typeInfo
 }
 
@@ -629,12 +617,12 @@ export const registerInterfaceType = (
   return typeInfo
 }
 
-// The builtin error interface is predeclared in Go. Register it so a bare
-// "error" type assertion (x.(error)), which the compiler emits by the universe
-// type name, resolves to its method set instead of an unmatched basic type. Any
-// value with an Error() string method, including recovered runtime panics,
-// then satisfies it.
-registerInterfaceType('error', null, [
+// errorInterfaceType is the builtin error interface, which is predeclared in
+// Go. It is registered so a bare "error" type assertion (x.(error)), which the
+// compiler emits by the universe type name, resolves to its method set instead
+// of an unmatched basic type. Any value with an Error() string method,
+// including recovered runtime panics, then satisfies it.
+export const errorInterfaceType = registerInterfaceType('error', null, [
   {
     name: 'Error',
     args: [],
@@ -1035,10 +1023,12 @@ const basicTypeAliases = new Map<string, string>([
 // the class of a generic type describes a type parameter as an empty
 // interface, a type that is not registered is known by its name alone, and
 // override packages describe some types loosely, such as every number as
-// "number". Such a type may be any type.
+// "number". Such a type may be any type. seen holds the pairs of types whose
+// comparison has begun, which end the comparison of recursive types.
 export function typesCertainlyDiffer(
   a: string | TypeInfo | undefined,
   b: string | TypeInfo | undefined,
+  seen?: WeakMap<TypeInfo, Set<TypeInfo>>,
 ): boolean {
   // The same or a missing descriptor tells no difference, nor does an
   // interface without methods.
@@ -1050,68 +1040,124 @@ export function typesCertainlyDiffer(
   if (t1 === t2 || isInexactTypeInfo(t1) || isInexactTypeInfo(t2)) {
     return false
   }
-  if (t1.kind !== t2.kind) {
+  if (t1.kind !== t2.kind || declaredName(t1) !== declaredName(t2)) {
     return true
   }
+  if (t1.kind === TypeKind.Basic) {
+    return basicTypeAliases.get(t1.name!) !== basicTypeAliases.get(t2.name!)
+  }
 
-  // Types of one kind differ in what they are made of.
-  const differ = (
-    list1: (string | TypeInfo)[] = [],
-    list2: (string | TypeInfo)[] = [],
-  ) =>
-    list1.length !== list2.length ||
-    list1.some((type, i) => typesCertainlyDiffer(type, list2[i]))
+  // A pair met again differs only where its first comparison finds it to.
+  seen ??= new WeakMap()
+  let others = seen.get(t1)
+  if (others === undefined) {
+    others = new Set()
+    seen.set(t1, others)
+  }
+  if (others.has(t2)) {
+    return false
+  }
+  others.add(t2)
+
+  // Types of one kind and name differ in what they are made of.
   switch (t1.kind) {
-    case TypeKind.Basic:
-      return (
-        basicTypeAliases.get(t1.name!) !== basicTypeAliases.get(t2.name!) ||
-        (t1.typeName ?? '') !== (t2.typeName ?? '')
-      )
     case TypeKind.Array:
       return (
         t1.length !== (t2 as ArrayTypeInfo).length ||
-        typesCertainlyDiffer(t1.elemType, (t2 as ArrayTypeInfo).elemType)
+        typesCertainlyDiffer(t1.elemType, (t2 as ArrayTypeInfo).elemType, seen)
       )
     case TypeKind.Pointer:
     case TypeKind.Slice:
-      return typesCertainlyDiffer(t1.elemType, (t2 as SliceTypeInfo).elemType)
+      return typesCertainlyDiffer(
+        t1.elemType,
+        (t2 as SliceTypeInfo).elemType,
+        seen,
+      )
     case TypeKind.Map:
       return (
-        typesCertainlyDiffer(t1.keyType, (t2 as MapTypeInfo).keyType) ||
-        typesCertainlyDiffer(t1.elemType, (t2 as MapTypeInfo).elemType)
+        typesCertainlyDiffer(t1.keyType, (t2 as MapTypeInfo).keyType, seen) ||
+        typesCertainlyDiffer(t1.elemType, (t2 as MapTypeInfo).elemType, seen)
       )
     case TypeKind.Channel:
       return (
         (t1.direction ?? 'both') !==
           ((t2 as ChannelTypeInfo).direction ?? 'both') ||
-        typesCertainlyDiffer(t1.elemType, (t2 as ChannelTypeInfo).elemType)
+        typesCertainlyDiffer(
+          t1.elemType,
+          (t2 as ChannelTypeInfo).elemType,
+          seen,
+        )
       )
-    case TypeKind.Function:
+    case TypeKind.Function: {
+      const other = t2 as FunctionTypeInfo
       return (
-        differ(t1.params, (t2 as FunctionTypeInfo).params) ||
-        differ(t1.results, (t2 as FunctionTypeInfo).results)
+        Boolean(t1.isVariadic) !== Boolean(other.isVariadic) ||
+        typeListsCertainlyDiffer(t1.params, other.params, seen) ||
+        typeListsCertainlyDiffer(t1.results, other.results, seen)
       )
+    }
     case TypeKind.Struct:
-      return (
-        t1.name !== undefined && t2.name !== undefined && t1.name !== t2.name
-      )
+      return false
     case TypeKind.Interface: {
-      const names = (info: TypeInfo) =>
-        (info as InterfaceTypeInfo).methods
-          .map((method) => method.name)
-          .sort()
-          .join()
-      return names(t1) !== names(t2)
+      const methods = (t2 as InterfaceTypeInfo).methods
+      return (
+        t1.methods.length !== methods.length ||
+        t1.methods.some((method) => {
+          const other = methods.find(({ name }) => name === method.name)
+          return (
+            other === undefined ||
+            signaturesCertainlyDiffer(method, other, seen)
+          )
+        })
+      )
     }
   }
+}
+
+// signaturesCertainlyDiffer reports whether two method signatures cannot be
+// the same (see typesCertainlyDiffer).
+export function signaturesCertainlyDiffer(
+  a: MethodSignature,
+  b: MethodSignature,
+  seen?: WeakMap<TypeInfo, Set<TypeInfo>>,
+): boolean {
+  const types = (args: MethodArg[]) => args.map((arg) => arg.type)
+  return (
+    Boolean(a.variadic) !== Boolean(b.variadic) ||
+    typeListsCertainlyDiffer(types(a.args), types(b.args), seen) ||
+    typeListsCertainlyDiffer(types(a.returns), types(b.returns), seen)
+  )
+}
+
+function typeListsCertainlyDiffer(
+  a: (string | TypeInfo)[] = [],
+  b: (string | TypeInfo)[] = [],
+  seen?: WeakMap<TypeInfo, Set<TypeInfo>>,
+): boolean {
+  return (
+    a.length !== b.length ||
+    a.some((type, i) => typesCertainlyDiffer(type, b[i], seen))
+  )
+}
+
+// declaredName returns the name that info was declared with, or undefined for
+// a type literal. The name of a basic type info is that of its basic type.
+function declaredName(info: TypeInfo): string | undefined {
+  return info.kind === TypeKind.Basic ?
+      info.typeName
+    : (info.typeName ?? info.name)
 }
 
 // isInexactTypeInfo reports whether info may stand for any type (see
 // typesCertainlyDiffer).
 function isInexactTypeInfo(info: TypeInfo): boolean {
-  return info.kind === TypeKind.Basic ?
-      !basicTypeAliases.has(info.name ?? '')
-    : info.kind === TypeKind.Interface && !info.methods?.length
+  if (info.kind === TypeKind.Basic) {
+    return !basicTypeAliases.has(info.name ?? '')
+  }
+  return (
+    info.partial === true ||
+    (info.kind === TypeKind.Interface && !info.methods?.length)
+  )
 }
 
 export function areStructTypeInfosIdentical(

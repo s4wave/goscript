@@ -4,7 +4,9 @@ import { typesCertainlyDiffer } from './type/type-registry.js'
 import {
   basicInterfaceValue,
   basicType,
+  type FunctionTypeInfo,
   methodSignature,
+  namedValueInterfaceValue,
   overrideTypeMethods,
   registerInterfaceType,
   registerStructType,
@@ -387,5 +389,101 @@ describe('method signatures in interface assertions', () => {
     expect(
       typesCertainlyDiffer(pointerType('sigtest.Counter'), 'sigtest.Counter'),
     ).toBe(true)
+  })
+
+  it('keeps the signatures of types that share a method table', () => {
+    // Generated code hoists one table for methods that are called alike.
+    const methods = { Get: (receiver: any) => receiver.Get() }
+    const signatures = (result: string) => [
+      methodSignature('Get', [], [basicType(result)]),
+    ]
+    const ints = signatures('int')
+    const strings = signatures('string')
+
+    // The second box of a type is made with its cached prototype.
+    for (let i = 0; i < 2; i++) {
+      const a1 = namedValueInterfaceValue<any>(
+        { Get: () => 1 },
+        'sigtest.IntGetter',
+        methods,
+        'sigtest.IntGetter',
+        ints,
+      )
+      const a2 = namedValueInterfaceValue<any>(
+        { Get: () => 'a' },
+        'sigtest.StrGetter',
+        methods,
+        'sigtest.StrGetter',
+        strings,
+      )
+      expect(typeAssert(a1, getter('int')).ok).toBe(true)
+      expect(typeAssert(a1, getter('string')).ok).toBe(false)
+      expect(typeAssert(a2, getter('string')).ok).toBe(true)
+      expect(typeAssert(a2, getter('int')).ok).toBe(false)
+      expect(a2.Get()).toBe('a')
+    }
+  })
+
+  it('ends the comparison of recursive types', () => {
+    // type State func() State
+    const state = (names: { name?: string; typeName?: string }) => {
+      const info: FunctionTypeInfo = { kind: TypeKind.Function, ...names }
+      info.params = []
+      info.results = [info]
+      return info
+    }
+    const a = state({ name: 'sigtest.StateA' })
+    expect(typesCertainlyDiffer(a, state({ name: 'sigtest.StateB' }))).toBe(
+      true,
+    )
+    expect(typesCertainlyDiffer(a, state({ name: 'sigtest.StateA' }))).toBe(
+      false,
+    )
+    expect(
+      typesCertainlyDiffer(
+        state({ typeName: 'sigtest.StateA' }),
+        state({ typeName: 'sigtest.StateB' }),
+      ),
+    ).toBe(true)
+    expect(typesCertainlyDiffer(state({}), state({}))).toBe(false)
+
+    // A type cut off inside its own description may be the whole type.
+    const partial: FunctionTypeInfo = { kind: TypeKind.Function, partial: true }
+    expect(typesCertainlyDiffer(a, partial)).toBe(false)
+  })
+
+  it('compares variadic parameters and the methods of interfaces', () => {
+    const slice: SliceTypeInfo = {
+      kind: TypeKind.Slice,
+      elemType: basicType('int'),
+    }
+    const iface = (variadic: boolean) => ({
+      kind: TypeKind.Interface as const,
+      methods: [methodSignature('Add', [slice], [], false, variadic)],
+    })
+    expect(typesCertainlyDiffer(iface(true), iface(true))).toBe(false)
+    expect(typesCertainlyDiffer(iface(true), iface(false))).toBe(true)
+    expect(typesCertainlyDiffer(getter('int'), getter('int'))).toBe(false)
+    expect(typesCertainlyDiffer(getter('int'), getter('string'))).toBe(true)
+  })
+
+  it('checks again after an override gets its Go signatures', () => {
+    class Late {
+      Get(): number {
+        return 1
+      }
+      static __typeInfo = registerStructType(
+        'sigtest.Late',
+        () => new Late(),
+        [methodSignature('Get', [], [basicType('number')])],
+        Late,
+      )
+    }
+    const wanted = getter('string')
+    expect(typeAssert(new Late(), wanted).ok).toBe(true)
+    overrideTypeMethods(Late.__typeInfo, 'sigtest.Late', () => [
+      methodSignature('Get', [], [basicType('int')]),
+    ])
+    expect(typeAssert(new Late(), wanted).ok).toBe(false)
   })
 })

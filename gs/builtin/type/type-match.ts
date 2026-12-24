@@ -21,14 +21,13 @@ import {
   normalizeTypeInfo,
   resolveTypeInfo,
   resolveZeroValue,
+  signaturesCertainlyDiffer,
   typeRegistry,
   typeRegistryGeneration,
   typedSliceHintNames,
-  typesCertainlyDiffer,
   validateMapKey,
   type ChannelTypeInfo,
   type FunctionTypeInfo,
-  type MethodArg,
   type MethodSignature,
   type StructFieldInfo,
   type TypeAssertResult,
@@ -146,16 +145,16 @@ export function matchesInterfaceType(value: any, info: TypeInfo): boolean {
   // generic code do, so a cache keyed by the name alone thrashes.
   const goType: string = value.__goType ?? ''
   let cache = (info as any)[interfaceMatchCacheKey] as
-    | WeakMap<object, Map<string, boolean>>
+    | InterfaceMatchCache
     | undefined
-  if (cache === undefined) {
-    cache = new WeakMap()
+  if (cache?.generation !== typeRegistryGeneration) {
+    cache = { generation: typeRegistryGeneration, outcomes: new WeakMap() }
     ;(info as any)[interfaceMatchCacheKey] = cache
   }
-  let byType = cache.get(key)
+  let byType = cache.outcomes.get(key)
   if (byType === undefined) {
     byType = new globalThis.Map()
-    cache.set(key, byType)
+    cache.outcomes.set(key, byType)
   }
 
   // A result is computed once for each method set and Go type.
@@ -169,9 +168,15 @@ export function matchesInterfaceType(value: any, info: TypeInfo): boolean {
 }
 
 // interfaceMatchCacheKey holds the cache of matchesInterfaceType results on
-// an interface type info, keyed by the shared method set and the Go type of
-// the value.
+// an interface type info.
 export const interfaceMatchCacheKey = Symbol('interfaceMatchCache')
+
+// InterfaceMatchCache holds the results for an interface, keyed by the shared
+// method set and the Go type of the value, while no registered type changes.
+interface InterfaceMatchCache {
+  generation: number
+  outcomes: WeakMap<object, Map<string, boolean>>
+}
 
 // sharedMethodSet returns the object that holds the methods of value for all
 // values of its type: the class of a registered struct type, the description
@@ -302,12 +307,7 @@ export function methodSignaturesMatch(
   actual: MethodSignature,
   required: MethodSignature,
 ): boolean {
-  const match = (a: MethodArg[], b: MethodArg[]) =>
-    a.length === b.length &&
-    a.every((arg, i) => !typesCertainlyDiffer(arg.type, b[i].type))
-  return (
-    match(actual.args, required.args) && match(actual.returns, required.returns)
-  )
+  return !signaturesCertainlyDiffer(actual, required)
 }
 
 // unwrapOneSignature and unwrapManySignature are the Go signatures of

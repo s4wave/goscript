@@ -153,10 +153,6 @@ export function typeInfoIdentityKey(
   info: $.TypeInfo | string,
   seen: Set<string>,
 ): string {
-  // GoError, the TypeScript name of the error interface, is error.
-  if (reflectInternalHooks.isGoErrorTypeInfo!(info)) {
-    info = 'error'
-  }
   if (typeof info === 'string') {
     const registered = builtinGetTypeByName(info)
     if (!registered) {

@@ -518,9 +518,13 @@ func (o *LoweringOwner) runtimeMethodAssertSignature(ctx lowerFileContext, metho
 	if signature == nil {
 		return "{ name: " + strconv.Quote(method.Name()) + ", args: [], returns: [] }"
 	}
+	variadic := ""
+	if signature.Variadic() {
+		variadic = ", variadic: true"
+	}
 	return "{ name: " + strconv.Quote(method.Name()) +
 		", args: " + o.runtimeMethodAssertArgs(ctx, signature.Params(), seen) +
-		", returns: " + o.runtimeMethodAssertReturns(ctx, signature.Results(), seen) + " }"
+		", returns: " + o.runtimeMethodAssertReturns(ctx, signature.Results(), seen) + variadic + " }"
 }
 
 func (o *LoweringOwner) runtimeMethodParameters(tuple *types.Tuple, seen map[types.Type]bool) string {

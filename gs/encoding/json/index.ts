@@ -360,7 +360,7 @@ $.registerInterfaceType('json.Marshaler', null, [
           elemType: { kind: $.TypeKind.Basic, name: 'uint8' },
         },
       },
-      { type: 'GoError' },
+      { type: 'error' },
     ],
   },
 ])
@@ -377,7 +377,7 @@ $.registerInterfaceType('json.Unmarshaler', null, [
         },
       },
     ],
-    returns: [{ type: 'GoError' }],
+    returns: [{ type: 'error' }],
   },
 ])
 

@@ -1667,25 +1667,28 @@ func runtimeBasicTypeInfoExpr(helper string, basic *types.Basic, typeName string
 	return "/* @__PURE__ */ " + helper + "(" + strings.Join(parts, ", ") + ")"
 }
 
+// shallowRuntimeTypeInfoExpr describes a type inside its own description. It
+// is marked as partial, so that the runtime does not take the parts it leaves
+// out for those of the type. An interface without methods needs no mark.
 func (o *LoweringOwner) shallowRuntimeTypeInfoExpr(typ types.Type) string {
 	typeKind := o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeKind)
 	switch types.Unalias(typ).Underlying().(type) {
 	case *types.Interface:
 		return "{ kind: " + typeKind + ".Interface, methods: [] }"
 	case *types.Signature:
-		return "{ kind: " + typeKind + ".Function, params: [], results: [] }"
+		return "{ kind: " + typeKind + ".Function, params: [], results: [], partial: true }"
 	case *types.Pointer:
-		return "{ kind: " + typeKind + ".Pointer, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" } }"
+		return "{ kind: " + typeKind + ".Pointer, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, partial: true }"
 	case *types.Struct:
-		return "{ kind: " + typeKind + ".Struct, methods: [], fields: [] }"
+		return "{ kind: " + typeKind + ".Struct, methods: [], fields: [], partial: true }"
 	case *types.Slice:
-		return "{ kind: " + typeKind + ".Slice, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" } }"
+		return "{ kind: " + typeKind + ".Slice, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, partial: true }"
 	case *types.Array:
-		return "{ kind: " + typeKind + ".Array, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, length: 0 }"
+		return "{ kind: " + typeKind + ".Array, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, length: 0, partial: true }"
 	case *types.Map:
-		return "{ kind: " + typeKind + ".Map, keyType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" } }"
+		return "{ kind: " + typeKind + ".Map, keyType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, partial: true }"
 	case *types.Chan:
-		return "{ kind: " + typeKind + ".Channel, direction: \"both\", elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" } }"
+		return "{ kind: " + typeKind + ".Channel, direction: \"both\", elemType: { kind: " + typeKind + ".Basic, name: \"unknown\" }, partial: true }"
 	default:
 		return "{ kind: " + typeKind + ".Basic, name: \"unknown\" }"
 	}
