@@ -833,11 +833,17 @@ func packageResults(testGraph *compiler.PackageTestGraph, runPattern, benchPatte
 		result.Tests = append(result.Tests, packageVariantTests(pkg.SamePackageTests, runPattern, benchPattern)...)
 		result.Tests = append(result.Tests, packageVariantTests(pkg.ExternalPackageTests, runPattern, benchPattern)...)
 		result.TestImports = packageTestImports(pkg)
-		slices.SortFunc(result.Tests, func(a, b Test) int {
-			if a.Name == b.Name {
-				return strings.Compare(a.PackagePath, b.PackagePath)
+
+		// As go test does, run the tests in source order and the benchmarks
+		// after them.
+		slices.SortStableFunc(result.Tests, func(a, b Test) int {
+			switch {
+			case a.Benchmark == b.Benchmark:
+				return 0
+			case b.Benchmark:
+				return -1
 			}
-			return strings.Compare(a.Name, b.Name)
+			return 1
 		})
 		if len(result.Tests) != 0 {
 			result.TestPackagePath = result.Tests[0].PackagePath
