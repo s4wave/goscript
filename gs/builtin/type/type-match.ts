@@ -1377,13 +1377,13 @@ export const typeAssertContent: TypeAssertOutcome = 2
 export interface TypeAssertCacheEntry {
   typeInfo: TypeInfo | string
   proto: object | null
-  assertedType: TypeInfo
+  generation: number
   outcome: TypeAssertOutcome
 }
 
 // typeAssertCache maps the name of an asserted type to the outcomes for
-// dynamic types, keyed by their type names. An outcome holds while the name
-// is registered as the same type.
+// dynamic types, keyed by their type names. An outcome holds while no
+// registered type changes.
 export const typeAssertCache = new Map<
   string,
   Map<string, TypeAssertCacheEntry>
@@ -1404,12 +1404,13 @@ export function typeAssertBoxed<T>(
     entry !== undefined &&
     sameBoxTypeInfo(entry.typeInfo, value.__goTypeInfo) &&
     entry.proto === proto &&
-    entry.assertedType === typeRegistry.get(typeInfo)
+    entry.generation === typeRegistryGeneration
   ) {
     return typeAssertOutcomeResult<T>(entry.outcome, value, typeInfo)
   }
 
-  // Otherwise the full assertion runs.
+  // Otherwise the full assertion runs, which can itself register a type.
+  const generation = typeRegistryGeneration
   const result = typeAssertUncached<T>(value, typeInfo)
   const assertedType = typeRegistry.get(typeInfo)
   if (assertedType === undefined || isMapTypeInfo(assertedType)) {
@@ -1429,7 +1430,7 @@ export function typeAssertBoxed<T>(
     table.set(key, {
       typeInfo: value.__goTypeInfo,
       proto,
-      assertedType,
+      generation,
       outcome,
     })
   }

@@ -5,6 +5,8 @@ import {
   basicInterfaceValue,
   basicType,
   type FunctionTypeInfo,
+  interfaceValue,
+  markAsStructValue,
   methodSignature,
   namedValueInterfaceValue,
   overrideTypeMethods,
@@ -16,6 +18,7 @@ import {
   type MapTypeInfo,
   pointerType,
   type SliceTypeInfo,
+  structInterfaceValue,
   typeAssert,
   TypeKind,
   typeSwitch,
@@ -485,5 +488,52 @@ describe('method signatures in interface assertions', () => {
       methodSignature('Get', [], [basicType('int')]),
     ])
     expect(typeAssert(new Late(), wanted).ok).toBe(false)
+  })
+
+  it('checks a boxed value again after an override changes either type', () => {
+    class LateBoxed {
+      Get(): number {
+        return 1
+      }
+      static __typeInfo = registerStructType(
+        'sigtest.LateBoxed',
+        () => new LateBoxed(),
+        [methodSignature('Get', [], [basicType('number')])],
+        LateBoxed,
+      )
+    }
+    const wanted = registerInterfaceType('sigtest.LateGetter', null, [
+      methodSignature('Get', [], [basicType('string')]),
+    ])
+    const matches = () => [
+      typeAssert(
+        interfaceValue(
+          new LateBoxed(),
+          '*sigtest.LateBoxed',
+          pointerType('sigtest.LateBoxed'),
+        ),
+        'sigtest.LateGetter',
+      ).ok,
+      typeAssert(
+        structInterfaceValue(
+          markAsStructValue(new LateBoxed()),
+          'sigtest.LateBoxed',
+          'sigtest.LateBoxed',
+        ),
+        'sigtest.LateGetter',
+      ).ok,
+    ]
+    expect(matches()).toEqual([true, true])
+    expect(matches()).toEqual([true, true])
+
+    // The dynamic type gets its Go signatures, then the asserted interface.
+    overrideTypeMethods(LateBoxed.__typeInfo, 'sigtest.LateBoxed', () => [
+      methodSignature('Get', [], [basicType('int')]),
+    ])
+    expect(matches()).toEqual([false, false])
+    overrideTypeMethods(wanted, 'sigtest.LateGetter', () => [
+      methodSignature('Get', [], [basicType('int')]),
+    ])
+    expect(matches()).toEqual([true, true])
   })
 })
