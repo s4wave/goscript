@@ -45,7 +45,6 @@ func BenchmarkLoweringPackage(b *testing.B) {
 			fixture.model,
 			fixture.semPkg,
 			newAsyncLazyState(newAsyncLazyCache()),
-			newRuntimeMethodSetCache(),
 			LoweringOptions{},
 		); diagnosticsHaveErrors(diagnostics) {
 			b.Fatal(diagnostics)
@@ -65,7 +64,6 @@ func BenchmarkLoweringAnalyzeLocalFileReferences(b *testing.B) {
 			fixture.file.associated,
 			fixture.file.declFiles,
 			fixture.file.outputNames,
-			newRuntimeMethodSetCache(),
 		)
 	}
 }
@@ -76,16 +74,15 @@ func BenchmarkLoweringFile(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		if _, diagnostics := fixture.owner.lowerFile(lowerFileRequest{
-			model:             fixture.model,
-			semPkg:            fixture.semPkg,
-			file:              fixture.file.file,
-			sourcePath:        fixture.file.sourcePath,
-			declFiles:         fixture.file.declFiles,
-			outputNames:       fixture.file.outputNames,
-			methodIndex:       buildPackageMethodIndex(fixture.semPkg),
-			lazyPackageVars:   fixture.semPkg.lazyVars,
-			asyncLazy:         newAsyncLazyState(newAsyncLazyCache()),
-			runtimeMethodSets: newRuntimeMethodSetCache(),
+			model:           fixture.model,
+			semPkg:          fixture.semPkg,
+			file:            fixture.file.file,
+			sourcePath:      fixture.file.sourcePath,
+			declFiles:       fixture.file.declFiles,
+			outputNames:     fixture.file.outputNames,
+			methodIndex:     buildPackageMethodIndex(fixture.semPkg),
+			lazyPackageVars: fixture.semPkg.lazyVars,
+			asyncLazy:       newAsyncLazyState(newAsyncLazyCache()),
 		}); diagnosticsHaveErrors(diagnostics) {
 			b.Fatal(diagnostics)
 		}
@@ -177,7 +174,7 @@ func newLoweringBenchFixture(tb testing.TB) *loweringBenchFixture {
 	for idx, file := range semPkg.source.Syntax {
 		sourcePath := sourceFilePath(semPkg, idx, file)
 		associated := owner.methodDeclsForFileTypes(semPkg, file, methodIndex)
-		localRefs := owner.analyzeLocalFileReferences(semPkg, file, sourcePath, associated, declFiles, outputNames, newRuntimeMethodSetCache())
+		localRefs := owner.analyzeLocalFileReferences(semPkg, file, sourcePath, associated, declFiles, outputNames)
 		ctx := lowerFileContext{
 			model:           model,
 			semPkg:          semPkg,

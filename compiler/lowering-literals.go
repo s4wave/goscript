@@ -1170,13 +1170,9 @@ func (o *LoweringOwner) hasGeneratedClassShape(named *types.Named) bool {
 	}
 
 	// A struct with no clone method of its own.
-	methods := types.NewMethodSet(types.NewPointer(named))
-	for selection := range methods.Methods() {
-		if selection.Obj().Name() == "clone" {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(o.pointerMethods(named.Origin()), func(method types.Object) bool {
+		return method.Name() == "clone"
+	})
 }
 
 // lowerNewStructValue returns the zero struct value of a generated struct

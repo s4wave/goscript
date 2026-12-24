@@ -26,6 +26,10 @@ type LoweringOwner struct {
 	// protobufAsync holds the generated protobuf methods whose body suspends,
 	// which do not stay synchronous (see findProtobufAsyncMethods).
 	protobufAsync map[*types.Func]bool
+
+	// methodsMu guards methods, the result of pointerMethods for each type.
+	methodsMu sync.Mutex
+	methods   map[*types.Named][]types.Object
 }
 
 // LoweringOptions are request-scoped lowering switches.
@@ -116,7 +120,6 @@ func (o *LoweringOwner) Lower(
 
 	// Share the caches across package workers and list the packages to lower.
 	asyncLazyCache := newAsyncLazyCache()
-	runtimeMethodSets := newRuntimeMethodSetCache()
 	o.findProtobufAsyncMethods(model, asyncLazyCache)
 	var semPkgs []*semanticPackage
 	for _, semPkg := range model.allPackages() {
@@ -149,7 +152,6 @@ func (o *LoweringOwner) Lower(
 			model,
 			semPkg,
 			newAsyncLazyState(asyncLazyCache),
-			runtimeMethodSets,
 			options,
 		)
 		releasePackageSources(semPkg)
@@ -278,7 +280,6 @@ func (o *LoweringOwner) lowerPackage(
 	model *SemanticModel,
 	semPkg *semanticPackage,
 	asyncLazy *asyncLazyState,
-	runtimeMethodSets *runtimeMethodSetCache,
 	options LoweringOptions,
 ) (*loweredPackage, []Diagnostic) {
 	loweredPkg := &loweredPackage{
@@ -305,49 +306,27 @@ func (o *LoweringOwner) lowerPackage(
 			}
 			continue
 		}
-		if binding, ok := protobufBindings[sourcePath]; ok {
-			protobufAdapter := !strings.HasSuffix(filepath.Base(binding.sourcePath), "_srpc.pb.go")
-			loweredFile, fileDiagnostics := o.lowerFile(lowerFileRequest{
-				model:                     model,
-				semPkg:                    semPkg,
-				file:                      file,
-				sourcePath:                sourcePath,
-				declFiles:                 declFiles,
-				outputNames:               outputNames,
-				methodIndex:               methodIndex,
-				lazyPackageVars:           semPkg.lazyVars,
-				asyncLazy:                 asyncLazy,
-				runtimeMethodSets:         runtimeMethodSets,
-				liveQueries:               liveQueries,
-				protobufTypeScriptAdapter: protobufAdapter,
-				trimTypeInfo:              options.TrimTypeInfo,
-				displayRoot:               options.DisplayRoot,
-				externalEmbeds:            options.ExternalEmbeds,
-			})
-			diagnostics = append(diagnostics, fileDiagnostics...)
-			diagnostics = append(diagnostics, rewriteProtobufTypeScriptBindingFile(loweredFile, binding, semPkg.name)...)
-			if loweredFile != nil {
-				loweredPkg.files = append(loweredPkg.files, loweredFile)
-			}
-			continue
-		}
+		binding, bound := protobufBindings[sourcePath]
 		loweredFile, fileDiagnostics := o.lowerFile(lowerFileRequest{
-			model:             model,
-			semPkg:            semPkg,
-			file:              file,
-			sourcePath:        sourcePath,
-			declFiles:         declFiles,
-			outputNames:       outputNames,
-			methodIndex:       methodIndex,
-			lazyPackageVars:   semPkg.lazyVars,
-			asyncLazy:         asyncLazy,
-			runtimeMethodSets: runtimeMethodSets,
-			liveQueries:       liveQueries,
-			trimTypeInfo:      options.TrimTypeInfo,
-			displayRoot:       options.DisplayRoot,
-			externalEmbeds:    options.ExternalEmbeds,
+			model:                     model,
+			semPkg:                    semPkg,
+			file:                      file,
+			sourcePath:                sourcePath,
+			declFiles:                 declFiles,
+			outputNames:               outputNames,
+			methodIndex:               methodIndex,
+			lazyPackageVars:           semPkg.lazyVars,
+			asyncLazy:                 asyncLazy,
+			liveQueries:               liveQueries,
+			protobufTypeScriptAdapter: bound && !strings.HasSuffix(filepath.Base(binding.sourcePath), "_srpc.pb.go"),
+			trimTypeInfo:              options.TrimTypeInfo,
+			displayRoot:               options.DisplayRoot,
+			externalEmbeds:            options.ExternalEmbeds,
 		})
 		diagnostics = append(diagnostics, fileDiagnostics...)
+		if bound {
+			diagnostics = append(diagnostics, rewriteProtobufTypeScriptBindingFile(loweredFile, binding, semPkg.name)...)
+		}
 		if loweredFile != nil {
 			loweredPkg.files = append(loweredPkg.files, loweredFile)
 		}
@@ -607,7 +586,6 @@ type lowerFileRequest struct {
 	methodIndex               packageMethodIndex
 	lazyPackageVars           map[types.Object]bool
 	asyncLazy                 *asyncLazyState
-	runtimeMethodSets         *runtimeMethodSetCache
 	liveQueries               *liveQueries
 	protobufTypeScriptAdapter bool
 	trimTypeInfo              bool
@@ -625,7 +603,6 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 	methodIndex := req.methodIndex
 	lazyPackageVars := req.lazyPackageVars
 	asyncLazy := req.asyncLazy
-	runtimeMethodSets := req.runtimeMethodSets
 	protobufTypeScriptAdapter := req.protobufTypeScriptAdapter
 	trimTypeInfo := req.trimTypeInfo
 	displayRoot := req.displayRoot
@@ -656,7 +633,7 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 	importPaths := make(map[string]string)
 	importNames := make(map[string]string)
 	importObjects := make(map[*types.PkgName]string)
-	localRefs := o.analyzeLocalFileReferences(semPkg, file, sourcePath, associatedMethods, declFiles, outputNames, runtimeMethodSets)
+	localRefs := o.analyzeLocalFileReferences(semPkg, file, sourcePath, associatedMethods, declFiles, outputNames)
 	reservedImportAliases := localRefs.reservedNames
 	seenImport := make(map[string]bool)
 	namedImportPaths := make(map[string]bool)
@@ -1119,26 +1096,14 @@ type localFileReferenceAnalysis struct {
 	implicitRuntime map[string]bool
 }
 
-// runtimeMethodSetCache memoizes each named type's runtime method set. The set
-// is a function of the type alone, so packages lowered concurrently share one
-// cache. go/types resolves a named type lazily, which mutates it, so the lock
-// covers the computation and not just the map.
-type runtimeMethodSetCache struct {
-	mu      sync.Mutex
-	methods map[*types.Named][]types.Object
-}
-
-func newRuntimeMethodSetCache() *runtimeMethodSetCache {
-	return &runtimeMethodSetCache{methods: make(map[*types.Named][]types.Object)}
-}
-
-func (c *runtimeMethodSetCache) methodsFor(named *types.Named) []types.Object {
-	if named == nil {
-		return nil
-	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if methods, ok := c.methods[named]; ok {
+// pointerMethods returns the methods of the method set of a pointer to named.
+// They depend on the type alone, so packages lowered concurrently share them.
+// go/types resolves a named type lazily, which mutates it, so the lock covers
+// the computation and not just the map.
+func (o *LoweringOwner) pointerMethods(named *types.Named) []types.Object {
+	o.methodsMu.Lock()
+	defer o.methodsMu.Unlock()
+	if methods, ok := o.methods[named]; ok {
 		return methods
 	}
 	methodSet := types.NewMethodSet(types.NewPointer(named))
@@ -1146,7 +1111,10 @@ func (c *runtimeMethodSetCache) methodsFor(named *types.Named) []types.Object {
 	for method := range methodSet.Methods() {
 		methods = append(methods, method.Obj())
 	}
-	c.methods[named] = methods
+	if o.methods == nil {
+		o.methods = make(map[*types.Named][]types.Object)
+	}
+	o.methods[named] = methods
 	return methods
 }
 
@@ -1158,7 +1126,6 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 	associatedMethods []*ast.FuncDecl,
 	declFiles map[types.Object]string,
 	outputNames map[string]string,
-	runtimeMethodSets *runtimeMethodSetCache,
 ) localFileReferenceAnalysis {
 	analysis := localFileReferenceAnalysis{
 		reservedNames:   make(map[string]bool),
@@ -1169,11 +1136,8 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 	}
 	seenObjects := make(map[types.Object]bool)
 	seenTypes := make(map[types.Type]bool)
-	seenRuntimeTypes := make(map[types.Type]bool)
-	seenRuntimeOwnerTypes := make(map[types.Type]bool)
 	var addTypeDeps func(typ types.Type)
 	var addRuntimeTypeDeps func(typ types.Type)
-	var addRuntimeTypeOwnerDeps func(typ types.Type)
 	var addObject func(obj types.Object, runtime bool)
 	addObject = func(obj types.Object, runtime bool) {
 		if obj == nil || obj.Pkg() == nil {
@@ -1262,6 +1226,17 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			}
 		}
 	}
+
+	// addTypeName adds the declaration of a type, or the import of the other
+	// package that declares it, and reports whether it added the declaration.
+	addTypeName := func(obj *types.TypeName) bool {
+		if pkg := obj.Pkg(); pkg != nil && pkg.Path() != semPkg.pkgPath {
+			analysis.implicitImports[pkg.Path()] = true
+			return false
+		}
+		addObject(obj, false)
+		return true
+	}
 	addTypeDeps = func(typ types.Type) {
 		// Basic types cannot introduce imports or refer to another type.
 		if _, ok := typ.(*types.Basic); ok {
@@ -1271,46 +1246,30 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			return
 		}
 		seenTypes[typ] = true
-		if alias, ok := typ.(*types.Alias); ok {
-			if obj := alias.Obj(); obj != nil && obj.Pkg() != nil && obj.Pkg().Path() != semPkg.pkgPath {
-				analysis.implicitImports[obj.Pkg().Path()] = true
-				if args := alias.TypeArgs(); args != nil {
-					for t := range args.Types() {
-						addTypeDeps(t)
-					}
-				}
-				addTypeDeps(alias.Rhs())
-				return
+
+		// A declared type refers to its declaration and type arguments, and a
+		// type that another package declares to nothing else.
+		switch typed := typ.(type) {
+		case *types.Alias:
+			addTypeName(typed.Obj())
+			for arg := range typed.TypeArgs().Types() {
+				addTypeDeps(arg)
 			}
-			addObject(alias.Obj(), false)
-			if args := alias.TypeArgs(); args != nil {
-				for t := range args.Types() {
-					addTypeDeps(t)
-				}
+			addTypeDeps(typed.Rhs())
+			return
+		case *types.Named:
+			local := addTypeName(typed.Obj())
+			for arg := range typed.TypeArgs().Types() {
+				addTypeDeps(arg)
 			}
-			addTypeDeps(alias.Rhs())
+			if local {
+				addTypeDeps(typed.Underlying())
+			}
 			return
 		}
-		if named, ok := types.Unalias(typ).(*types.Named); ok {
-			if obj := named.Obj(); obj != nil && obj.Pkg() != nil && obj.Pkg().Path() != semPkg.pkgPath {
-				analysis.implicitImports[obj.Pkg().Path()] = true
-				if args := named.TypeArgs(); args != nil {
-					for t := range args.Types() {
-						addTypeDeps(t)
-					}
-				}
-				return
-			}
-			addObject(named.Obj(), false)
-			if args := named.TypeArgs(); args != nil {
-				for t := range args.Types() {
-					addTypeDeps(t)
-				}
-			}
-			addTypeDeps(named.Underlying())
-			return
-		}
-		switch typed := types.Unalias(typ).Underlying().(type) {
+
+		// Any other type refers to the types it is made of.
+		switch typed := typ.Underlying().(type) {
 		case *types.Pointer:
 			addTypeDeps(typed.Elem())
 		case *types.Slice:
@@ -1327,15 +1286,11 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 				addTypeDeps(field.Type())
 			}
 		case *types.Signature:
-			if params := typed.Params(); params != nil {
-				for param := range params.Variables() {
-					addTypeDeps(param.Type())
-				}
+			for param := range typed.Params().Variables() {
+				addTypeDeps(param.Type())
 			}
-			if results := typed.Results(); results != nil {
-				for result := range results.Variables() {
-					addTypeDeps(result.Type())
-				}
+			for result := range typed.Results().Variables() {
+				addTypeDeps(result.Type())
 			}
 		case *types.Interface:
 			typed.Complete()
@@ -1347,96 +1302,65 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			}
 		}
 	}
-	addRuntimeTypeDeps = func(typ types.Type) {
-		// Unnamed basic and function types have no runtime type owner.
-		switch typ.(type) {
-		case nil, *types.Basic, *types.Signature:
-			return
-		}
-		if seenRuntimeTypes[typ] {
-			return
-		}
-		seenRuntimeTypes[typ] = true
-		if alias, ok := typ.(*types.Alias); ok {
-			addObject(alias.Obj(), true)
-			if args := alias.TypeArgs(); args != nil {
-				for t := range args.Types() {
-					addRuntimeTypeDeps(t)
+
+	// runtimeTypeDeps returns a function that adds the declarations a type
+	// uses as values, with the methods of its named types if withMethods.
+	runtimeTypeDeps := func(withMethods bool) func(typ types.Type) {
+		seen := make(map[types.Type]bool)
+		var visit func(typ types.Type)
+		visit = func(typ types.Type) {
+			// Unnamed basic and function types have no runtime type owner.
+			switch typ.(type) {
+			case nil, *types.Basic, *types.Signature:
+				return
+			}
+			if seen[typ] {
+				return
+			}
+			seen[typ] = true
+
+			// A declared type uses its declaration and type arguments.
+			switch typed := typ.(type) {
+			case *types.Alias:
+				addObject(typed.Obj(), true)
+				for arg := range typed.TypeArgs().Types() {
+					visit(arg)
 				}
-			}
-			addRuntimeTypeDeps(alias.Rhs())
-			return
-		}
-		if named, ok := types.Unalias(typ).(*types.Named); ok {
-			addObject(named.Obj(), true)
-			for method := range named.Methods() {
-				addObject(method, true)
-			}
-			for _, method := range runtimeMethodSets.methodsFor(named) {
-				addObject(method, true)
-			}
-			if args := named.TypeArgs(); args != nil {
-				for t := range args.Types() {
-					addRuntimeTypeDeps(t)
+				visit(typed.Rhs())
+				return
+			case *types.Named:
+				addObject(typed.Obj(), true)
+				if withMethods {
+					for _, method := range o.pointerMethods(typed) {
+						addObject(method, true)
+					}
 				}
+				for arg := range typed.TypeArgs().Types() {
+					visit(arg)
+				}
+				return
 			}
-			return
+
+			// Any other type uses the types of its elements.
+			switch typed := typ.Underlying().(type) {
+			case *types.Pointer:
+				visit(typed.Elem())
+			case *types.Slice:
+				visit(typed.Elem())
+			case *types.Array:
+				visit(typed.Elem())
+			case *types.Map:
+				visit(typed.Key())
+				visit(typed.Elem())
+			case *types.Chan:
+				visit(typed.Elem())
+			}
 		}
-		switch typed := types.Unalias(typ).Underlying().(type) {
-		case *types.Pointer:
-			addRuntimeTypeDeps(typed.Elem())
-		case *types.Slice:
-			addRuntimeTypeDeps(typed.Elem())
-		case *types.Array:
-			addRuntimeTypeDeps(typed.Elem())
-		case *types.Map:
-			addRuntimeTypeDeps(typed.Key())
-			addRuntimeTypeDeps(typed.Elem())
-		case *types.Chan:
-			addRuntimeTypeDeps(typed.Elem())
-		}
+		return visit
 	}
-	addRuntimeTypeOwnerDeps = func(typ types.Type) {
-		if typ == nil {
-			return
-		}
-		if seenRuntimeOwnerTypes[typ] {
-			return
-		}
-		seenRuntimeOwnerTypes[typ] = true
-		if alias, ok := typ.(*types.Alias); ok {
-			addObject(alias.Obj(), true)
-			if args := alias.TypeArgs(); args != nil {
-				for t := range args.Types() {
-					addRuntimeTypeOwnerDeps(t)
-				}
-			}
-			addRuntimeTypeOwnerDeps(alias.Rhs())
-			return
-		}
-		if named, ok := types.Unalias(typ).(*types.Named); ok {
-			addObject(named.Obj(), true)
-			if args := named.TypeArgs(); args != nil {
-				for t := range args.Types() {
-					addRuntimeTypeOwnerDeps(t)
-				}
-			}
-			return
-		}
-		switch typed := types.Unalias(typ).Underlying().(type) {
-		case *types.Pointer:
-			addRuntimeTypeOwnerDeps(typed.Elem())
-		case *types.Slice:
-			addRuntimeTypeOwnerDeps(typed.Elem())
-		case *types.Array:
-			addRuntimeTypeOwnerDeps(typed.Elem())
-		case *types.Map:
-			addRuntimeTypeOwnerDeps(typed.Key())
-			addRuntimeTypeOwnerDeps(typed.Elem())
-		case *types.Chan:
-			addRuntimeTypeOwnerDeps(typed.Elem())
-		}
-	}
+	addRuntimeTypeDeps = runtimeTypeDeps(true)
+	addRuntimeTypeOwnerDeps := runtimeTypeDeps(false)
+
 	// A named result starts at its type's zero value, as a var without a
 	// value does, so the function body constructs the type.
 	addNamedResultDeps := func(fn *ast.FuncType) {
