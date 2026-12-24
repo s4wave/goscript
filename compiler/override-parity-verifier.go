@@ -60,56 +60,54 @@ func (v *OverrideParityVerifier) Verify(
 		return nil
 	}
 
-	// Check each ledgered override package, then the blocked symbols that
-	// ordinary packages use.
-	var diagnostics []Diagnostic
-	for _, node := range graph.Nodes {
-		if err := ctx.Err(); err != nil {
-			return append(diagnostics, contextCanceledDiagnostic(err))
+	// Check each ledgered override package, each on its own, then the blocked
+	// symbols that ordinary packages use.
+	results := make([][]Diagnostic, len(graph.Nodes))
+	forEachParallel(len(graph.Nodes), func(idx int) {
+		if node := graph.Nodes[idx]; node.OverrideCandidate && ctx.Err() == nil {
+			results[idx] = verifyOverrideParityNode(graph, node, facts)
 		}
-		if node == nil || !node.OverrideCandidate {
-			continue
-		}
-		ledger := facts.parityLedger(node.PkgPath)
-		if !ledger.Strict && len(ledger.Symbols) == 0 {
-			continue
-		}
-		pkg := graph.packagesByPath[node.PkgPath]
-		if pkg == nil || pkg.Types == nil {
-			diagnostics = append(diagnostics, Diagnostic{
-				Severity: DiagnosticSeverityError,
-				Code:     "goscript/overrides:parity-no-package",
-				Message:  "override parity verification requires typed Go package facts",
-				Detail:   node.PkgPath,
-			})
-			continue
-		}
-		exports, err := facts.effectiveTypeScriptExports(node.PkgPath)
-		if err != nil {
-			diagnostics = append(diagnostics, Diagnostic{
-				Severity: DiagnosticSeverityError,
-				Code:     "goscript/overrides:parity-export-scan",
-				Message:  "override parity verification failed to scan TypeScript exports",
-				Detail:   node.PkgPath + ": " + err.Error(),
-			})
-			continue
-		}
-		behaviorTests, err := facts.behaviorTestSymbols(node.PkgPath)
-		if err != nil {
-			diagnostics = append(diagnostics, overrideError("read override behavior tests", node.PkgPath, err))
-			continue
-		}
-		diagnostics = append(diagnostics, verifyOverrideParityPackage(
-			graph.GoVersion,
-			node.PkgPath,
-			pkg.Types,
-			ledger,
-			exports,
-			behaviorTests,
-		)...)
+	})
+	diagnostics := slices.Concat(results...)
+	if err := ctx.Err(); err != nil {
+		return append(diagnostics, contextCanceledDiagnostic(err))
 	}
-	diagnostics = append(diagnostics, verifyBlockedOverrideUses(graph, facts)...)
-	return diagnostics
+	return append(diagnostics, verifyBlockedOverrideUses(graph, facts)...)
+}
+
+// verifyOverrideParityNode checks one override package of the graph against
+// its parity ledger, if it has one.
+func verifyOverrideParityNode(graph *PackageGraph, node *PackageGraphNode, facts *OverrideFacts) []Diagnostic {
+	// A package without a ledger promises nothing.
+	ledger := facts.parityLedger(node.PkgPath)
+	if !ledger.Strict && len(ledger.Symbols) == 0 {
+		return nil
+	}
+
+	// Read the exports of the Go package and of its override.
+	pkg := graph.packagesByPath[node.PkgPath]
+	if pkg == nil || pkg.Types == nil {
+		return []Diagnostic{{
+			Severity: DiagnosticSeverityError,
+			Code:     "goscript/overrides:parity-no-package",
+			Message:  "override parity verification requires typed Go package facts",
+			Detail:   node.PkgPath,
+		}}
+	}
+	exports, err := facts.effectiveTypeScriptExports(node.PkgPath)
+	if err != nil {
+		return []Diagnostic{{
+			Severity: DiagnosticSeverityError,
+			Code:     "goscript/overrides:parity-export-scan",
+			Message:  "override parity verification failed to scan TypeScript exports",
+			Detail:   node.PkgPath + ": " + err.Error(),
+		}}
+	}
+	behaviorTests, err := facts.behaviorTestSymbols(node.PkgPath)
+	if err != nil {
+		return []Diagnostic{overrideError("read override behavior tests", node.PkgPath, err)}
+	}
+	return verifyOverrideParityPackage(graph.GoVersion, node.PkgPath, pkg.Types, ledger, exports, behaviorTests)
 }
 
 // VerifyNoDeferred reports transient parity entries that remain in packages
@@ -354,21 +352,21 @@ func (f *OverrideFacts) effectiveTypeScriptExports(pkgPath string) (map[string]t
 // of the override packages it depends on, directly or not, by path. A package
 // can re-export another, as crypto/internal/fips140deps/byteorder does
 // internal/byteorder.
-func (f *OverrideFacts) overrideExportFiles(pkgPath string) (map[string]string, error) {
+func (f *OverrideFacts) overrideExportFiles(pkgPath string) (map[string][]byte, error) {
 	// Require the package itself.
-	if _, _, ok := f.copyPackage(pkgPath); !ok {
+	if !f.HasPackage(pkgPath) {
 		return nil, errors.Errorf("override package %q is missing", pkgPath)
 	}
 
 	// Add the sources of each package once, then those of its dependencies.
-	files := make(map[string]string)
+	files := make(map[string][]byte)
 	pending := []string{pkgPath}
 	seen := map[string]bool{pkgPath: true}
 	for len(pending) != 0 {
 		pkg, dependencies, _ := f.copyPackage(pending[0])
 		pending = pending[1:]
 		for _, file := range pkg.files {
-			files[path.Clean(file.path)] = string(file.data)
+			files[path.Clean(file.path)] = file.data
 		}
 		for _, dependency := range dependencies {
 			if !seen[dependency] {
@@ -384,7 +382,7 @@ func (f *OverrideFacts) overrideExportFiles(pkgPath string) (map[string]string, 
 // following re-exports and visiting each file once.
 func collectTypeScriptExports(
 	filePath string,
-	files map[string]string,
+	files map[string][]byte,
 	exports map[string]typeScriptExport,
 	visited map[string]bool,
 ) error {
@@ -400,22 +398,27 @@ func collectTypeScriptExports(
 	}
 
 	// Add the declarations the file exports directly.
-	for _, match := range overrideExportDeclarationPattern.FindAllStringSubmatch(data, -1) {
-		addTypeScriptExport(exports, match[2], typeScriptExportForDeclaration(match[1]))
+	for _, match := range overrideExportDeclarationPattern.FindAllSubmatch(data, -1) {
+		addTypeScriptExport(exports, string(match[2]), typeScriptExportForDeclaration(string(match[1])))
 	}
 
 	// Add named exports of local bindings and named re-exports of other files.
-	localBindings := localTypeScriptBindings(data)
-	for _, match := range overrideExportNamedPattern.FindAllStringSubmatch(data, -1) {
-		namedExports := parseNamedTypeScriptExports(match[2], match[1] != "")
-		if match[3] == "" {
+	// Few files export a local binding by name, so only those list theirs.
+	var localBindings map[string]typeScriptExport
+	for _, match := range overrideExportNamedPattern.FindAllSubmatch(data, -1) {
+		namedExports := parseNamedTypeScriptExports(string(match[2]), len(match[1]) != 0)
+		spec := string(match[3])
+		if spec == "" {
+			if localBindings == nil {
+				localBindings = localTypeScriptBindings(data)
+			}
 			if err := addLocalNamedTypeScriptExports(filePath, exports, localBindings, namedExports); err != nil {
 				return err
 			}
 			continue
 		}
-		target, ok := resolveOverrideExportPath(filePath, match[3])
-		if _, present := files[target]; !ok || !present && !strings.HasPrefix(match[3], ".") {
+		target, ok := resolveOverrideExportPath(filePath, spec)
+		if _, present := files[target]; !ok || !present && !strings.HasPrefix(spec, ".") {
 			continue
 		}
 		targetExports := make(map[string]typeScriptExport)
@@ -442,9 +445,10 @@ func collectTypeScriptExports(
 
 	// Add every export of each star re-export, skipping a package whose
 	// sources files lacks.
-	for _, match := range overrideExportAllPattern.FindAllStringSubmatch(data, -1) {
-		target, ok := resolveOverrideExportPath(filePath, match[1])
-		if _, present := files[target]; ok && (present || strings.HasPrefix(match[1], ".")) {
+	for _, match := range overrideExportAllPattern.FindAllSubmatch(data, -1) {
+		spec := string(match[1])
+		target, ok := resolveOverrideExportPath(filePath, spec)
+		if _, present := files[target]; ok && (present || strings.HasPrefix(spec, ".")) {
 			if err := collectTypeScriptExports(target, files, exports, visited); err != nil {
 				return err
 			}
@@ -480,13 +484,13 @@ func addTypeScriptExport(exports map[string]typeScriptExport, name string, expor
 	exports[name] = current
 }
 
-func localTypeScriptBindings(data string) map[string]typeScriptExport {
+func localTypeScriptBindings(data []byte) map[string]typeScriptExport {
 	bindings := make(map[string]typeScriptExport)
-	for _, match := range overrideLocalDeclarationPattern.FindAllStringSubmatch(data, -1) {
-		addTypeScriptExport(bindings, match[2], typeScriptExportForDeclaration(match[1]))
+	for _, match := range overrideLocalDeclarationPattern.FindAllSubmatch(data, -1) {
+		addTypeScriptExport(bindings, string(match[2]), typeScriptExportForDeclaration(string(match[1])))
 	}
-	for _, match := range overrideImportNamedPattern.FindAllStringSubmatch(data, -1) {
-		for _, namedImport := range parseNamedTypeScriptExports(match[2], match[1] != "") {
+	for _, match := range overrideImportNamedPattern.FindAllSubmatch(data, -1) {
+		for _, namedImport := range parseNamedTypeScriptExports(string(match[2]), len(match[1]) != 0) {
 			exportShape := typeScriptExport{value: true, typ: true}
 			if namedImport.typeOnly {
 				exportShape = typeScriptExport{typ: true}

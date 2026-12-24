@@ -195,7 +195,7 @@ func handWrittenTypeScriptExports(facts *OverrideFacts, pkgPath string) (map[str
 	if err != nil {
 		return nil, err
 	}
-	files[path.Join(pkgPath, overrideStubFile)] = ""
+	files[path.Join(pkgPath, overrideStubFile)] = nil
 
 	// Follow the exports from the package entry file.
 	exports := make(map[string]typeScriptExport)

@@ -822,8 +822,8 @@ func TestCompilePackagesElidesReflectValueCallTailReturn(t *testing.T) {
 }
 
 func TestOverrideParityVerifierResolvesEffectiveTypeScriptExports(t *testing.T) {
-	files := map[string]string{
-		"example.test/lib/index.ts": strings.Join([]string{
+	files := map[string][]byte{
+		"example.test/lib/index.ts": []byte(strings.Join([]string{
 			"export { RenamedSource as Renamed } from './named.js'",
 			"export type { TypeShape } from './types.js'",
 			"export * from './star.js'",
@@ -831,11 +831,11 @@ func TestOverrideParityVerifierResolvesEffectiveTypeScriptExports(t *testing.T) 
 			"export { Picked } from '@goscript/example.test/other/index.js'",
 			"export * from '@goscript/example.test/absent/index.js'",
 			"",
-		}, "\n"),
-		"example.test/lib/named.ts":   "export function RenamedSource(): void {}\n",
-		"example.test/lib/star.ts":    "export class Star {}\n",
-		"example.test/lib/types.ts":   "export interface TypeShape {}\n",
-		"example.test/other/index.ts": "export function Other(): void {}\nexport function Picked(): void {}\n",
+		}, "\n")),
+		"example.test/lib/named.ts":   []byte("export function RenamedSource(): void {}\n"),
+		"example.test/lib/star.ts":    []byte("export class Star {}\n"),
+		"example.test/lib/types.ts":   []byte("export interface TypeShape {}\n"),
+		"example.test/other/index.ts": []byte("export function Other(): void {}\nexport function Picked(): void {}\n"),
 	}
 	exports := make(map[string]typeScriptExport)
 	if err := collectTypeScriptExports("example.test/lib/index.ts", files, exports, make(map[string]bool)); err != nil {
@@ -861,9 +861,9 @@ func TestOverrideParityVerifierResolvesEffectiveTypeScriptExports(t *testing.T) 
 }
 
 func TestOverrideParityVerifierValidatesNamedReExportSources(t *testing.T) {
-	files := map[string]string{
-		"example.test/lib/index.ts": "export { Missing } from './named.js'\n",
-		"example.test/lib/named.ts": "export function Present(): void {}\n",
+	files := map[string][]byte{
+		"example.test/lib/index.ts": []byte("export { Missing } from './named.js'\n"),
+		"example.test/lib/named.ts": []byte("export function Present(): void {}\n"),
 	}
 	err := collectTypeScriptExports("example.test/lib/index.ts", files, make(map[string]typeScriptExport), make(map[string]bool))
 	if err == nil {
@@ -875,8 +875,8 @@ func TestOverrideParityVerifierValidatesNamedReExportSources(t *testing.T) {
 }
 
 func TestOverrideParityVerifierValidatesLocalNamedExportSources(t *testing.T) {
-	files := map[string]string{
-		"example.test/lib/index.ts": "export { Missing }\n",
+	files := map[string][]byte{
+		"example.test/lib/index.ts": []byte("export { Missing }\n"),
 	}
 	err := collectTypeScriptExports("example.test/lib/index.ts", files, make(map[string]typeScriptExport), make(map[string]bool))
 	if err == nil {
