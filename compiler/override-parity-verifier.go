@@ -64,7 +64,7 @@ func (v *OverrideParityVerifier) Verify(
 	// symbols that ordinary packages use.
 	results := make([][]Diagnostic, len(graph.Nodes))
 	forEachParallel(len(graph.Nodes), func(idx int) {
-		if node := graph.Nodes[idx]; node.OverrideCandidate && ctx.Err() == nil {
+		if node := graph.Nodes[idx]; node != nil && node.OverrideCandidate && ctx.Err() == nil {
 			results[idx] = verifyOverrideParityNode(graph, node, facts)
 		}
 	})

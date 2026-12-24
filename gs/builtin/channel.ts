@@ -390,7 +390,7 @@ class BufferedChannel<T> implements Channel<T> {
     if (this.buffer.length > 0) {
       const value = this.buffer.shift()!
       // The buffer was full if a sender waits, and now has room for its value.
-      const sender = this.senders.shift()
+      const sender = takeWaiter(this.senders, wait)
       if (sender !== undefined) {
         this.buffer.push(sender.value)
         sender.resolve()

@@ -376,7 +376,7 @@ export function mapGet<K, V, D>(
   key: K,
   defaultValue: D,
 ): [V, true] | [D, false] {
-  if (map !== null && isPrimitiveKey(key)) {
+  if (map && isPrimitiveKey(key)) {
     const value = map.get(key)
     return value !== undefined || map.has(key) ?
         [value as V, true]
