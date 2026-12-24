@@ -1,7 +1,9 @@
 package compiler
 
 import (
+	"bytes"
 	"context"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -334,37 +336,24 @@ func isOverrideSourceFile(filePath string) bool {
 	return strings.HasSuffix(filePath, ".ts") && !strings.HasSuffix(filePath, ".test.ts")
 }
 
-func scanOverrideImports(data string) []string {
+// scanOverrideImports returns the @goscript import paths quoted in a
+// TypeScript source, outside line comments, in order.
+func scanOverrideImports(data []byte) []string {
 	imports := make(map[string]bool)
-	for line := range strings.SplitSeq(data, "\n") {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "//") {
+	for line := range bytes.Lines(data) {
+		if !bytes.Contains(line, []byte("@goscript/")) || bytes.HasPrefix(bytes.TrimSpace(line), []byte("//")) {
 			continue
 		}
 		for _, quote := range []string{"\"", "'"} {
-			prefix := quote + "@goscript/"
-			remaining := line
-			for {
-				idx := strings.Index(remaining, prefix)
-				if idx < 0 {
-					break
+			parts := strings.Split(string(line), quote)
+			for _, quoted := range parts[1:max(1, len(parts)-1)] {
+				if strings.HasPrefix(quoted, "@goscript/") {
+					imports[quoted] = true
 				}
-				remaining = remaining[idx+len(quote):]
-				end := strings.Index(remaining, quote)
-				if end < 0 {
-					break
-				}
-				imports[remaining[:end]] = true
-				remaining = remaining[end+len(quote):]
 			}
 		}
 	}
-	result := make([]string, 0, len(imports))
-	for imported := range imports {
-		result = append(result, imported)
-	}
-	slices.Sort(result)
-	return result
+	return slices.Sorted(maps.Keys(imports))
 }
 
 func overrideError(action, detail string, err error) Diagnostic {

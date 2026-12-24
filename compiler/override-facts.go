@@ -588,7 +588,7 @@ func loadOverrideCopyPackage(
 			path: root.packagePath(filePath),
 			data: data,
 		})
-		for _, imported := range scanOverrideImports(string(data)) {
+		for _, imported := range scanOverrideImports(data) {
 			dependency, ok := facts.importPackageRoot(imported)
 			if ok && dependency != "builtin" && dependency != pkgPath {
 				dependencySet[dependency] = true
