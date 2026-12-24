@@ -239,18 +239,26 @@ export async function infinite(): globalThis.Promise<void> {
 }
 
 export async function pull2(): globalThis.Promise<void> {
-	await using __defer = new $.AsyncDisposableStack()
-	// Pull2 returns pairs and then zero values.
-	let __goscriptTuple7: any = iter.Pull2(__goscriptStatic1(), pairs(3))
-	let next: (() => [number, number, boolean] | globalThis.Promise<[number, number, boolean]>) | null = (__goscriptTuple7[0] as (() => [number, number, boolean] | globalThis.Promise<[number, number, boolean]>) | null)
-	let stop: (() => void) | null = __goscriptTuple7[1]
-	const __goscriptDeferCallee1 = stop
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	while (true) {
-		let [k, v, ok] = await next!()
-		await $.println("pair:", k, v, ok)
-		if (!ok) {
-			break
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		// Pull2 returns pairs and then zero values.
+		let __goscriptTuple7: any = iter.Pull2(__goscriptStatic1(), pairs(3))
+		let next: (() => [number, number, boolean] | globalThis.Promise<[number, number, boolean]>) | null = (__goscriptTuple7[0] as (() => [number, number, boolean] | globalThis.Promise<[number, number, boolean]>) | null)
+		let stop: (() => void) | null = __goscriptTuple7[1]
+		const __goscriptDeferCallee1 = stop
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		while (true) {
+			let [k, v, ok] = await next!()
+			await $.println("pair:", k, v, ok)
+			if (!ok) {
+				break
+			}
+		}
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
 		}
 	}
 }
@@ -260,7 +268,8 @@ export async function nilSeq(): globalThis.Promise<void> {
 	try {
 		// A nil sequence panics on the first next.
 		__defer.defer(async () => { await (async () => {
-			await $.println("nil seq recovered:", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("nil seq recovered:", $.recover(__goscriptPanic) != null)
 		})() })
 		let seq: iter.Seq<number> | null = null! as iter.Seq<number> | null
 		let __goscriptTuple8: any = iter.Pull(__goscriptStatic0(), seq)
@@ -283,7 +292,8 @@ export async function panicking(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				await $.println("recovered:", $.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
+				const __goscriptPanic = $.recovering()
+				await $.println("recovered:", $.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
 			})() })
 			let stop: (() => void) | null = null! as (() => void) | null
 			let __goscriptTuple9: any = iter.Pull(__goscriptStatic0(), $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
@@ -310,41 +320,57 @@ export async function panicking(): globalThis.Promise<void> {
 }
 
 export async function nested(): globalThis.Promise<void> {
-	await using __defer = new $.AsyncDisposableStack()
-	// A sequence that ranges over another one suspends inside the range.
-	let __goscriptTuple10: any = iter.Pull(__goscriptStatic0(), await doubled(count(4, $.varRef<$.Slice<string>>(null! as $.Slice<string>))))
-	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple10[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-	let stop: (() => void) | null = __goscriptTuple10[1]
-	const __goscriptDeferCallee3 = stop
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee3!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	while (true) {
-		let [v, ok] = await next!()
-		if (!ok) {
-			break
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		// A sequence that ranges over another one suspends inside the range.
+		let __goscriptTuple10: any = iter.Pull(__goscriptStatic0(), await doubled(count(4, $.varRef<$.Slice<string>>(null! as $.Slice<string>))))
+		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple10[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
+		let stop: (() => void) | null = __goscriptTuple10[1]
+		const __goscriptDeferCallee3 = stop
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee3!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		while (true) {
+			let [v, ok] = await next!()
+			if (!ok) {
+				break
+			}
+			await $.println("doubled:", v)
 		}
-		await $.println("doubled:", v)
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
+		}
 	}
 }
 
 export async function interleaved(): globalThis.Promise<void> {
-	await using __defer = new $.AsyncDisposableStack()
-	// Two pulled sequences advance independently.
-	let __goscriptTuple11: any = iter.Pull(__goscriptStatic0(), count(3, $.varRef<$.Slice<string>>(null! as $.Slice<string>)))
-	let nextA: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple11[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-	let stopA: (() => void) | null = __goscriptTuple11[1]
-	let __goscriptTuple12: any = iter.Pull(__goscriptStatic0(), naturals)
-	let nextB: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple12[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-	let stopB: (() => void) | null = __goscriptTuple12[1]
-	const __goscriptDeferCallee4 = stopA
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee4!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	const __goscriptDeferCallee5 = stopB
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee5!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	while (true) {
-		let [a, okA] = await nextA!()
-		let [b, okB] = await nextB!()
-		await $.println("interleaved:", a, okA, b, okB)
-		if (!okA) {
-			break
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		// Two pulled sequences advance independently.
+		let __goscriptTuple11: any = iter.Pull(__goscriptStatic0(), count(3, $.varRef<$.Slice<string>>(null! as $.Slice<string>)))
+		let nextA: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple11[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
+		let stopA: (() => void) | null = __goscriptTuple11[1]
+		let __goscriptTuple12: any = iter.Pull(__goscriptStatic0(), naturals)
+		let nextB: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple12[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
+		let stopB: (() => void) | null = __goscriptTuple12[1]
+		const __goscriptDeferCallee4 = stopA
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee4!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		const __goscriptDeferCallee5 = stopB
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee5!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		while (true) {
+			let [a, okA] = await nextA!()
+			let [b, okB] = await nextB!()
+			await $.println("interleaved:", a, okA, b, okB)
+			if (!okA) {
+				break
+			}
+		}
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
 		}
 	}
 }

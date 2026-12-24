@@ -554,7 +554,8 @@ export async function interfaces(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				await $.println("any insert recovered:", $.recover() != null, $.len(m))
+				const __goscriptPanic = $.recovering()
+				await $.println("any insert recovered:", $.recover(__goscriptPanic) != null, $.len(m))
 			})() })
 			$.mapSet(m, $.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), "a"]), 7)
 			await __defer.dispose()
@@ -569,7 +570,8 @@ export async function interfaces(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				await $.println("any lookup recovered:", $.recover() != null, $.len(m))
+				const __goscriptPanic = $.recovering()
+				await $.println("any lookup recovered:", $.recover(__goscriptPanic) != null, $.len(m))
 			})() })
 			$.mapGet<any[], number, number>(m, $.arrayValue([$.basicInterfaceValue(1, "int"), $.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))]), 0)[0]
 			await __defer.dispose()

@@ -95,7 +95,7 @@ export async function newChanReader(chunks: $.Slice<string>): globalThis.Promise
 			let c = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as string)
 			await $.chanSend((r$ as chanReader).ch, c)
 		}
-		void (r$ as chanReader).ch!.close()
+		$.closeChannel((r$ as chanReader).ch)
 	})
 	return r
 }

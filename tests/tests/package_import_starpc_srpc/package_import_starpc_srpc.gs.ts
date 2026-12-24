@@ -250,7 +250,7 @@ export class memoryRpcStream {
 		const m: memoryRpcStream | $.VarRef<memoryRpcStream> | null = this;
 		const m$: memoryRpcStream = m == null ? $.pointerTarget<memoryRpcStream>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<memoryRpcStream>(m)
 		void (m$ as memoryRpcStream).closeSend.Do($.functionValue(() => {
-			void (m$ as memoryRpcStream).send!.close()
+			$.closeChannel((m$ as memoryRpcStream).send)
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 		return null
 	}
@@ -446,7 +446,7 @@ export function newMemoryRpcContext(): [memoryRpcContext | $.VarRef<memoryRpcCon
 	let ctx$: memoryRpcContext = ctx == null ? $.pointerTarget<memoryRpcContext>(ctx) : (ctx as any).__isVarRef === true ? (ctx as any).value : (ctx as any).__goValue === undefined ? (ctx as any) : $.pointerTarget<memoryRpcContext>(ctx)
 	return [ctx, $.functionValue(() => {
 		void (ctx$ as memoryRpcContext).once.Do($.functionValue(() => {
-			void (ctx$ as memoryRpcContext).done!.close()
+			$.closeChannel((ctx$ as memoryRpcContext).done)
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))]
 }

@@ -157,7 +157,8 @@ export async function main(): globalThis.Promise<void> {
 
 		// An index out of range panics.
 		__defer.defer(async () => { await (async () => {
-			let r = $.recover()
+			const __goscriptPanic = $.recovering()
+			let r = $.recover(__goscriptPanic)
 			await $.println("recovered:", r != null)
 		})() })
 		let short = $.arrayToSlice<number>([1, 2])

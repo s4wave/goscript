@@ -32,9 +32,9 @@ export async function main(): globalThis.Promise<void> {
 	// Verify ML-KEM-768 deterministic keygen + encapsulate/decapsulate round-trip.
 	let kemSeed: Uint8Array = $.arrayValue(new Uint8Array(64))
 	for (let __goscriptRangeTarget0 = kemSeed, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		kemSeed[i] = $.uint(i + 1, 8)
+		kemSeed[$.checkArrayIndex(i, 64)] = $.uint(i + 1, 8)
 	}
-	let __goscriptTuple0: any = mlkem.NewDecapsulationKey768($.goSlice(kemSeed, undefined, undefined))
+	let __goscriptTuple0: any = await mlkem.NewDecapsulationKey768($.goSlice(kemSeed, undefined, undefined))
 	let dk: mlkem.DecapsulationKey768 | $.VarRef<mlkem.DecapsulationKey768> | null = __goscriptTuple0[0]
 	let err: $.GoError = __goscriptTuple0[1]
 	await $.println("mlkem768 keygen ok", err == null)
@@ -55,7 +55,7 @@ export async function main(): globalThis.Promise<void> {
 	// Verify ML-DSA-65 deterministic keygen + sign/verify round-trip.
 	let dsaSeed: Uint8Array = $.arrayValue(new Uint8Array(32))
 	for (let __goscriptRangeTarget1 = dsaSeed, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
-		dsaSeed[i] = $.uint(i + 42, 8)
+		dsaSeed[$.checkArrayIndex(i, 32)] = $.uint(i + 42, 8)
 	}
 	let __goscriptTuple4: any = await mldsa.NewPrivateKey(mldsa.MLDSA65(), $.goSlice(dsaSeed, undefined, undefined))
 	let sk: mldsa.PrivateKey | $.VarRef<mldsa.PrivateKey> | null = __goscriptTuple4[0]

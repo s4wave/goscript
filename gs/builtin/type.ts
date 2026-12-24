@@ -14,6 +14,7 @@ import {
   typeRegistry,
   typedNil,
   typedSliceHintOfBasic,
+  typeInfoGoString,
   type FunctionTypeInfo,
   type GenericInstanceMethods,
   type MethodSignature,
@@ -66,6 +67,7 @@ export {
   resolveTypeInfo,
   sliceType,
   structField,
+  typeInfoGoString,
   typePackagePath,
   typeRegistryVersion,
   typedNil,
@@ -106,6 +108,7 @@ export {
   cloneArrayValue,
   cloneStructValue,
   copyElement,
+  dynamicTypeString,
   generatedStructClass,
   is,
   isArrayValue,
@@ -132,104 +135,6 @@ export {
 } from './type/type-match.js'
 export type { TypeSwitchCase, TypeSwitchSite } from './type/type-match.js'
 
-// dynamicTypeString returns the Go type string of the dynamic type of an
-// interface value.
-export function dynamicTypeString(value: any): string {
-  switch (typeof value) {
-    case 'number':
-      return 'int'
-    case 'bigint':
-      return 'int64'
-    case 'boolean':
-      return 'bool'
-    case 'string':
-      return 'string'
-    case 'function':
-      return typeInfoGoString(value.__typeInfo) ?? 'func()'
-  }
-  if (value === null || value === undefined) {
-    return 'nil'
-  }
-  const name =
-    typeInfoGoString(value.__goTypeInfo) ??
-    (typeof value.__goType === 'string' ? value.__goType : undefined)
-  if (name !== undefined) {
-    return name
-  }
-  const structName = typeInfoGoString(value.constructor?.__typeInfo)
-  return (
-    structName === undefined ? 'unknown'
-    : isMarkedAsStructValue(value) ? structName
-    : '*' + structName
-  )
-}
-
-/**
- * typeInfoGoString returns the Go type string of info, such as *main.T or
- * []main.T, or undefined for a type it cannot spell, such as an unnamed
- * struct, interface or function type.
- */
-export function typeInfoGoString(
-  info: string | TypeInfo | undefined,
-): string | undefined {
-  // A registered type is spelled by its name, as is a named type.
-  if (info === undefined || typeof info === 'string') {
-    return info
-  }
-  const name = info.typeName || info.name
-  if (name) {
-    return name
-  }
-
-  // Composite types spell their element types.
-  switch (info.kind) {
-    case TypeKind.Pointer:
-      return prefixTypeString('*', info.elemType)
-    case TypeKind.Slice:
-      return prefixTypeString('[]', info.elemType)
-    case TypeKind.Array:
-      return prefixTypeString(`[${info.length}]`, info.elemType)
-    case TypeKind.Channel:
-      return prefixTypeString('chan ', info.elemType)
-    case TypeKind.Map: {
-      const key = typeInfoGoString(info.keyType)
-      return key === undefined ? undefined : (
-          prefixTypeString(`map[${key}]`, info.elemType)
-        )
-    }
-    case TypeKind.Function:
-      return functionTypeString(info)
-    case TypeKind.Interface:
-      return info.methods.length === 0 ? 'interface {}' : undefined
-  }
-  return undefined
-}
-
-// functionTypeString returns the Go type string of the function type info,
-// such as func(int, ...string) (bool, error), or undefined if one of its
-// types cannot be spelled.
-function functionTypeString(info: FunctionTypeInfo): string | undefined {
-  const params = (info.params ?? []).map(typeInfoGoString)
-  const results = (info.results ?? []).map(typeInfoGoString)
-  if ([...params, ...results].some((t) => t === undefined)) {
-    return undefined
-  }
-
-  // The last parameter of a variadic function is spelled ...T, not []T.
-  const last = params.length - 1
-  if (info.isVariadic && last >= 0 && params[last]!.startsWith('[]')) {
-    params[last] = '...' + params[last]!.substring(2)
-  }
-  const text = 'func(' + params.join(', ') + ')'
-  if (results.length === 0) {
-    return text
-  }
-  if (results.length === 1) {
-    return text + ' ' + results[0]
-  }
-  return text + ' (' + results.join(', ') + ')'
-}
-
 // dynamicTypeName returns the Go type string of info as the dynamic type of
 // a value, or undefined when info is an interface type, whose values have
 // dynamic types of their own, or cannot be spelled.
@@ -241,16 +146,6 @@ function dynamicTypeName(
     return undefined
   }
   return typeInfoGoString(info)
-}
-
-// prefixTypeString returns the Go type string of elem after prefix, or
-// undefined if elem cannot be spelled.
-function prefixTypeString(
-  prefix: string,
-  elem: string | TypeInfo | undefined,
-): string | undefined {
-  const text = typeInfoGoString(elem)
-  return text === undefined ? undefined : prefix + text
 }
 
 /**

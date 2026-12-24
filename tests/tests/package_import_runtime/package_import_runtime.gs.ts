@@ -187,7 +187,8 @@ export async function panicNilError(): globalThis.Promise<void> {
 		await $.println("PanicNilError:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), isRuntime)
 
 		__defer.defer(async () => { await (async () => {
-			let [, ok] = $.typeAssertTuple<runtime.Error | null>($.recover(), "runtime.Error")
+			const __goscriptPanic = $.recovering()
+			let [, ok] = $.typeAssertTuple<runtime.Error | null>($.recover(__goscriptPanic), "runtime.Error")
 			await $.println("recovered runtime.Error:", ok)
 		})() })
 		let s: $.Slice<number> = null! as $.Slice<number>

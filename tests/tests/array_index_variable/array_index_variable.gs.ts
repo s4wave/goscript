@@ -83,8 +83,9 @@ export async function recoverMsg(label: string, fn: (() => void) | null): global
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
+			const __goscriptPanic = $.recovering()
 			{
-				let r = $.recover()
+				let r = $.recover(__goscriptPanic)
 				if (r != null) {
 					{
 						let [err, ok] = $.typeAssertTuple<$.GoError>(r, "error")

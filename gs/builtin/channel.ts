@@ -304,6 +304,12 @@ export function chanRecvWithOk<T>(
   return channel === null ? blockForever() : channel.receiveWithOk()
 }
 
+// closeChannel closes a channel, as Go's built-in close does.
+export function closeChannel(channel: Channel<any> | null): void {
+  if (channel === null) runtimePanic('close of nil channel')
+  channel.close()
+}
+
 // closedSendPanic returns the Go runtime panic of a send on a closed channel,
 // to throw or to reject a waiting send with.
 function closedSendPanic(): GoPanic {

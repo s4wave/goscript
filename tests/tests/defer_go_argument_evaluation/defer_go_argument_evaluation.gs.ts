@@ -79,46 +79,54 @@ export async function two(a: number, b: number): globalThis.Promise<void> {
 }
 
 export async function deferred(): globalThis.Promise<void> {
-	await using __defer = new $.AsyncDisposableStack()
-	let r = new R(true, 1, 2)
-	let n = 3
-	let f: ((tag: string) => void) | null = $.functionValue(async (tag: string) => {
-		await $.println(tag, "first function")
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
-	let p: R | $.VarRef<R> | null = new R(false, 10, 20)
-	const __goscriptDeferArg0 = (r).clone()
-	__defer.defer(async () => { await show("arg", __goscriptDeferArg0) })
-	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => (tag: string) => __receiver.Show(tag))($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo), "main.R.Show-fm")
-	__defer.defer(async () => { await __goscriptDeferCallee0("receiver") })
-	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => (tag: string) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as R).ShowPtr(tag) : R.prototype.ShowPtr.call(__receiver, tag)))(p), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo), "main.(*R).ShowPtr-fm")
-	__defer.defer(async () => { await __goscriptDeferCallee1("pointer") })
-	const __goscriptDeferCallee2 = f
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!("function"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	let mu = $.varRef($.markAsStructValue(new sync.Mutex()))
-	await mu.value.Lock()
-	__defer.defer(() => { mu.value.Unlock() })
-	let q = new R(false, 50, 60)
-	__defer.defer(async () => { await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as R).ShowPtr("fixed pointer") : R.prototype.ShowPtr.call(q, "fixed pointer")) })
-	const __goscriptDeferArg1 = n
-	const __goscriptDeferArg2 = await value(4)
-	__defer.defer(async () => { await $.println("println", __goscriptDeferArg1, __goscriptDeferArg2) })
-	const __goscriptDeferArg3 = (pair() as [number, number])
-	__defer.defer(async () => { await two(...__goscriptDeferArg3) })
-	const __goscriptDeferArg4 = n
-	__defer.defer(async () => { await (async (m: number) => {
-		await $.println("literal", m)
-	})(__goscriptDeferArg4) })
-	const __goscriptDeferCallee3 = $.functionValue(((__receiver) => () => __receiver.Store())($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.R.Store-fm")
-	__defer.defer(() => { __goscriptDeferCallee3() })
-	let sum: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.Sum())($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.R.Sum-fm")
-	r.A = 5
-	n = 6
-	f = $.functionValue(async (tag: string) => {
-		await $.println(tag, "second function")
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
-	p = new R(false, 30, 40)
-	await $.println("body", r.A, n)
-	await $.println("method value", (sum!() as number))
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		let r = new R(true, 1, 2)
+		let n = 3
+		let f: ((tag: string) => void) | null = $.functionValue(async (tag: string) => {
+			await $.println(tag, "first function")
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+		let p: R | $.VarRef<R> | null = new R(false, 10, 20)
+		const __goscriptDeferArg0 = (r).clone()
+		__defer.defer(async () => { await show("arg", __goscriptDeferArg0) })
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => (tag: string) => __receiver.Show(tag))($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo), "main.R.Show-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee0("receiver") })
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => (tag: string) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as R).ShowPtr(tag) : R.prototype.ShowPtr.call(__receiver, tag)))(p), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo), "main.(*R).ShowPtr-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee1("pointer") })
+		const __goscriptDeferCallee2 = f
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!("function"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let mu = $.varRef($.markAsStructValue(new sync.Mutex()))
+		await mu.value.Lock()
+		__defer.defer(() => { mu.value.Unlock() })
+		let q = new R(false, 50, 60)
+		__defer.defer(async () => { await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as R).ShowPtr("fixed pointer") : R.prototype.ShowPtr.call(q, "fixed pointer")) })
+		const __goscriptDeferArg1 = n
+		const __goscriptDeferArg2 = await value(4)
+		__defer.defer(async () => { await $.println("println", __goscriptDeferArg1, __goscriptDeferArg2) })
+		const __goscriptDeferArg3 = (pair() as [number, number])
+		__defer.defer(async () => { await two(...__goscriptDeferArg3) })
+		const __goscriptDeferArg4 = n
+		__defer.defer(async () => { await (async (m: number) => {
+			await $.println("literal", m)
+		})(__goscriptDeferArg4) })
+		const __goscriptDeferCallee3 = $.functionValue(((__receiver) => () => __receiver.Store())($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.R.Store-fm")
+		__defer.defer(() => { __goscriptDeferCallee3() })
+		let sum: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.Sum())($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.R.Sum-fm")
+		r.A = 5
+		n = 6
+		f = $.functionValue(async (tag: string) => {
+			await $.println(tag, "second function")
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+		p = new R(false, 30, 40)
+		await $.println("body", r.A, n)
+		await $.println("method value", (sum!() as number))
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
+		}
+	}
 }
 
 export async function main(): globalThis.Promise<void> {

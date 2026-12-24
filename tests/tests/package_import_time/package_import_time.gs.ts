@@ -121,68 +121,61 @@ export async function timers(): globalThis.Promise<void> {
 }
 
 export async function tickers(): globalThis.Promise<void> {
-	const __defer = new $.AsyncDisposableStack()
-	try {
-		let _try = $.functionValue(async (f: (() => void) | null) => {
-			const __defer = new $.AsyncDisposableStack()
-			try {
-				__defer.defer(async () => { await (async () => {
-					await $.println($.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
-				})() })
-				f!()
-				await __defer.dispose()
-			} catch (e) {
-				await __defer.disposePanic(e)
-				if (!$.recovered(e)) {
-					throw e
-				}
+	await using __defer = new $.AsyncDisposableStack()
+	let _try = $.functionValue(async (f: (() => void) | null) => {
+		const __defer = new $.AsyncDisposableStack()
+		try {
+			__defer.defer(async () => { await (async () => {
+				const __goscriptPanic = $.recovering()
+				await $.println($.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
+			})() })
+			f!()
+			await __defer.dispose()
+		} catch (e) {
+			await __defer.disposePanic(e)
+			if (!$.recovered(e)) {
+				throw e
 			}
-		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
-		await _try($.functionValue(() => {
-			time.NewTicker(0n)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
-		let hourly = time.NewTicker(3600000000000n)
-		__defer.defer(() => { (hourly !== null && (hourly as any).__isVarRef !== true && (hourly as any).__goValue === undefined ? ((hourly as any) as time.Ticker).Stop() : time.Ticker.prototype.Stop.call($.pointerValue<time.Ticker>(hourly))) })
-		await _try($.functionValue(() => {
-			void (hourly !== null && (hourly as any).__isVarRef !== true && (hourly as any).__goValue === undefined ? ((hourly as any) as time.Ticker).Reset(-1n) : time.Ticker.prototype.Reset.call($.pointerValue<time.Ticker>(hourly), -1n))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
-		await $.println("tick zero", time.Tick(0n) == null)
-		let ticker = time.NewTicker(1000000n)
-		let ticker$: time.Ticker = ticker == null ? $.pointerTarget<time.Ticker>(ticker) : (ticker as any).__isVarRef === true ? (ticker as any).value : (ticker as any).__goValue === undefined ? (ticker as any) : $.pointerTarget<time.Ticker>(ticker)
-		await time.Sleep(20000000n)
-		await $.chanRecv((ticker$ as time.Ticker).C)
-		void (ticker !== null && (ticker as any).__isVarRef !== true && (ticker as any).__goValue === undefined ? ((ticker as any) as time.Ticker).Stop() : time.Ticker.prototype.Stop.call($.pointerValue<time.Ticker>(ticker)))
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
-			{
-				id: 0,
-				isSend: false,
-				channel: (ticker$ as time.Ticker).C,
-				onSelected: async (__goscriptSelect0Result) => {
-					await $.println("stale tick")
-				}
-			},
-			{
-				id: -1,
-				isSend: false,
-				channel: null,
-				onSelected: async (__goscriptSelect0Result) => {
-					await $.println("no stale tick")
-				}
+		}
+	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	await _try($.functionValue(() => {
+		time.NewTicker(0n)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	let hourly = time.NewTicker(3600000000000n)
+	__defer.defer(() => { (hourly !== null && (hourly as any).__isVarRef !== true && (hourly as any).__goValue === undefined ? ((hourly as any) as time.Ticker).Stop() : time.Ticker.prototype.Stop.call($.pointerValue<time.Ticker>(hourly))) })
+	await _try($.functionValue(() => {
+		void (hourly !== null && (hourly as any).__isVarRef !== true && (hourly as any).__goValue === undefined ? ((hourly as any) as time.Ticker).Reset(-1n) : time.Ticker.prototype.Reset.call($.pointerValue<time.Ticker>(hourly), -1n))
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await $.println("tick zero", time.Tick(0n) == null)
+	let ticker = time.NewTicker(1000000n)
+	let ticker$: time.Ticker = ticker == null ? $.pointerTarget<time.Ticker>(ticker) : (ticker as any).__isVarRef === true ? (ticker as any).value : (ticker as any).__goValue === undefined ? (ticker as any) : $.pointerTarget<time.Ticker>(ticker)
+	await time.Sleep(20000000n)
+	await $.chanRecv((ticker$ as time.Ticker).C)
+	void (ticker !== null && (ticker as any).__isVarRef !== true && (ticker as any).__goValue === undefined ? ((ticker as any) as time.Ticker).Stop() : time.Ticker.prototype.Stop.call($.pointerValue<time.Ticker>(ticker)))
+	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+		{
+			id: 0,
+			isSend: false,
+			channel: (ticker$ as time.Ticker).C,
+			onSelected: async (__goscriptSelect0Result) => {
+				await $.println("stale tick")
 			}
-		], true)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+		},
+		{
+			id: -1,
+			isSend: false,
+			channel: null,
+			onSelected: async (__goscriptSelect0Result) => {
+				await $.println("no stale tick")
+			}
 		}
-		let timer = time.NewTimer(0n)
-		await time.Sleep(5000000n)
-		await $.println("timer not received", (timer !== null && (timer as any).__isVarRef !== true && (timer as any).__goValue === undefined ? ((timer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(timer))), (timer !== null && (timer as any).__isVarRef !== true && (timer as any).__goValue === undefined ? ((timer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(timer))))
-		await __defer.dispose()
-	} catch (e) {
-		await __defer.disposePanic(e)
-		if (!$.recovered(e)) {
-			throw e
-		}
+	], true)
+	if (__goscriptSelect0HasReturn) {
+		return __goscriptSelect0Value
 	}
+	let timer = time.NewTimer(0n)
+	await time.Sleep(5000000n)
+	await $.println("timer not received", (timer !== null && (timer as any).__isVarRef !== true && (timer as any).__goValue === undefined ? ((timer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(timer))), (timer !== null && (timer as any).__isVarRef !== true && (timer as any).__goValue === undefined ? ((timer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(timer))))
 }
 
 export async function binary(): globalThis.Promise<void> {

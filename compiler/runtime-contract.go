@@ -53,6 +53,7 @@ const (
 	RuntimeHelperPanic          RuntimeHelper = "builtin.panic"
 	RuntimeHelperRecover        RuntimeHelper = "builtin.recover"
 	RuntimeHelperRecovered      RuntimeHelper = "builtin.recovered"
+	RuntimeHelperRecovering     RuntimeHelper = "builtin.recovering"
 	RuntimeHelperMin            RuntimeHelper = "builtin.min"
 	RuntimeHelperMax            RuntimeHelper = "builtin.max"
 	RuntimeHelperComplex        RuntimeHelper = "builtin.complex"
@@ -263,6 +264,7 @@ const (
 	RuntimeHelperMakeChannelRef  RuntimeHelper = "channel.makeChannelRef"
 	RuntimeHelperChanSend        RuntimeHelper = "channel.chanSend"
 	RuntimeHelperChanRecv        RuntimeHelper = "channel.chanRecv"
+	RuntimeHelperCloseChannel    RuntimeHelper = "channel.closeChannel"
 	RuntimeHelperChanRecvWithOk  RuntimeHelper = "channel.chanRecvWithOk"
 	RuntimeHelperSelectStatement RuntimeHelper = "channel.selectStatement"
 
@@ -407,6 +409,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperPanic, "panic", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperRecover, "recover", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperRecovered, "recovered", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperRecovering, "recovering", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperMin, "min", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperMax, "max", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperComplex, "complex", RuntimeHelperCategoryBuiltin),
@@ -606,6 +609,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperMakeChannelRef, "makeChannelRef", RuntimeHelperCategoryChannel),
 		runtimeHelper(RuntimeHelperChanSend, "chanSend", RuntimeHelperCategoryChannel),
 		runtimeHelper(RuntimeHelperChanRecv, "chanRecv", RuntimeHelperCategoryChannel),
+		runtimeHelper(RuntimeHelperCloseChannel, "closeChannel", RuntimeHelperCategoryChannel),
 		runtimeHelper(RuntimeHelperChanRecvWithOk, "chanRecvWithOk", RuntimeHelperCategoryChannel),
 		runtimeHelper(RuntimeHelperSelectStatement, "selectStatement", RuntimeHelperCategoryChannel),
 		runtimeHelper(RuntimeHelperDisposableStack, "DisposableStack", RuntimeHelperCategoryDefer),

@@ -14,7 +14,8 @@ export async function invokePanic(f: (() => void) | null): globalThis.Promise<vo
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			await $.println("panic", $.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
+			const __goscriptPanic = $.recovering()
+			await $.println("panic", $.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
 		})() })
 		void (__goscriptAwait = f!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		await __defer.dispose()

@@ -1,4 +1,4 @@
-import { withRecoveringPanic } from './panic.js'
+import { recovered, replacePanic, withRecoveringPanic } from './panic.js'
 
 const disposeSymbol: typeof Symbol.dispose =
   Symbol.dispose ?? (Symbol.for('Symbol.dispose') as typeof Symbol.dispose)
@@ -7,84 +7,94 @@ const asyncDisposeSymbol: typeof Symbol.asyncDispose =
   (Symbol.for('Symbol.asyncDispose') as typeof Symbol.asyncDispose)
 
 /**
- * DisposableStack manages synchronous disposable resources, mimicking Go's defer behavior.
- * Functions added via `defer` are executed in LIFO order when the stack is disposed.
- * Implements the `Disposable` interface for use with `using` declarations.
+ * DisposableStack holds the deferred calls of a synchronous Go function, which
+ * run last in, first out. A deferred call that panics does not stop the
+ * others: they run as the new panic unwinds, and may recover it.
+ *
+ * A function whose deferred calls may recover disposes of the stack itself,
+ * with dispose when it returns and disposePanic when it panics. Any other
+ * function declares the stack with using.
  */
 export class DisposableStack implements Disposable {
   private stack: (() => void)[] = []
 
-  /**
-   * Adds a function to be executed when the stack is disposed.
-   * @param fn The function to defer.
-   */
+  /** defer adds a call to run when the function ends. */
   defer(fn: () => void): void {
     this.stack.push(fn)
   }
 
+  /** dispose runs the deferred calls of a function that returns. */
   dispose(): void {
-    while (this.stack.length) {
-      const fn = this.stack.pop()!
-      fn()
+    try {
+      while (this.stack.length) {
+        withRecoveringPanic(null, this.stack.pop()!)
+      }
+    } catch (err) {
+      this.disposePanic(err)
+      if (!recovered(err)) throw err
     }
   }
 
+  /**
+   * disposePanic runs the deferred calls of a function that err unwinds. It
+   * throws the panic that replaced err, unless a call recovered that one.
+   */
   disposePanic(err: unknown): void {
-    withRecoveringPanic(err, () => this.dispose())
+    let current = err
+    while (this.stack.length) {
+      try {
+        withRecoveringPanic(current, this.stack.pop()!)
+      } catch (next) {
+        current = next
+      }
+    }
+    replacePanic(err, current)
   }
 
-  /**
-   * Disposes during ordinary scope exit.
-   */
   [disposeSymbol](): void {
     this.dispose()
   }
 }
 
 /**
- * AsyncDisposableStack manages asynchronous disposable resources, mimicking Go's defer behavior.
- * Functions added via `defer` are executed sequentially in LIFO order when the stack is disposed.
- * Implements the `AsyncDisposable` interface for use with `await using` declarations.
+ * AsyncDisposableStack holds the deferred calls of an async Go function, as
+ * DisposableStack does those of a synchronous one. Each call is awaited before
+ * the next one runs.
  */
 export class AsyncDisposableStack implements AsyncDisposable {
   private stack: (() => Promise<void> | void)[] = []
 
-  /**
-   * Adds a synchronous or asynchronous function to be executed when the stack is disposed.
-   * @param fn The function to defer. Can return void or a Promise<void>.
-   */
+  /** defer adds a call to run when the function ends. */
   defer(fn: () => Promise<void> | void): void {
     this.stack.push(fn)
   }
 
+  /** dispose runs the deferred calls of a function that returns. */
   async dispose(): Promise<void> {
-    while (this.stack.length) {
-      const fn = this.stack.pop()!
-      await fn()
+    try {
+      while (this.stack.length) {
+        await withRecoveringPanic(null, this.stack.pop()!)
+      }
+    } catch (err) {
+      await this.disposePanic(err)
+      if (!recovered(err)) throw err
     }
   }
 
+  /** disposePanic is DisposableStack.disposePanic for async calls. */
   async disposePanic(err: unknown): Promise<void> {
+    let current = err
     while (this.stack.length) {
-      const fn = this.stack.pop()!
-      const result = withRecoveringPanic(err, () => fn())
-      if (result && typeof (result as Promise<void>).then === 'function') {
-        await result
+      try {
+        await withRecoveringPanic(current, this.stack.pop()!)
+      } catch (next) {
+        current = next
       }
     }
+    replacePanic(err, current)
   }
 
   async [asyncDisposeSymbol](): Promise<void> {
     await this.dispose()
-  }
-
-  [disposeSymbol](): void {
-    while (this.stack.length) {
-      const fn = this.stack.pop()!
-      const result = fn()
-      if (result && typeof (result as Promise<void>).then === 'function') {
-        throw new Error('async deferred function disposed synchronously')
-      }
-    }
   }
 }

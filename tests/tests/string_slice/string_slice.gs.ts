@@ -40,7 +40,8 @@ export async function compareOutOfRange(src: string, low: number, high: number):
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			await $.println("recovered:", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("recovered:", $.recover(__goscriptPanic) != null)
 		})() })
 		await $.println($.sliceStringEqual(src, low, high, "x"))
 		await __defer.dispose()

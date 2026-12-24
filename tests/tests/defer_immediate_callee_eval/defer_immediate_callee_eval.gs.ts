@@ -12,12 +12,20 @@ export async function register(cb: (() => void) | null): globalThis.Promise<(() 
 }
 
 export async function main(): globalThis.Promise<void> {
-	await using __defer = new $.AsyncDisposableStack()
-	const __goscriptDeferCallee0 = await register($.functionValue(async () => {
-		await $.println("callback")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	await $.println("body")
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		const __goscriptDeferCallee0 = await register($.functionValue(async () => {
+			await $.println("callback")
+		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		await $.println("body")
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
+		}
+	}
 }
 
 var __goscriptAwait: any

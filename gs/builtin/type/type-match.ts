@@ -1,4 +1,4 @@
-import { runtimePanic } from '../panic.js'
+import { GoPanic, runtimePanic, TypeAssertionError } from '../panic.js'
 import { isVarRef } from '../varRef.js'
 import {
   TypeKind,
@@ -8,6 +8,7 @@ import {
   genericInstanceKey,
   genericInstanceMethods,
   goTypeMatchesTypeInfo,
+  goTypeString,
   isArrayOrGoSlice,
   isArrayTypeInfo,
   isInterfaceTypeInfo,
@@ -22,6 +23,7 @@ import {
   resolveTypeInfo,
   resolveZeroValue,
   signaturesCertainlyDiffer,
+  typeInfoGoString,
   typeRegistry,
   typeRegistryGeneration,
   typedSliceHintNames,
@@ -1759,22 +1761,64 @@ export function typeAssertTuple<T>(
 export function mustTypeAssert<T>(value: any, typeInfo: string | TypeInfo): T {
   const { value: assertedValue, ok } = typeAssert<T>(value, typeInfo)
   if (!ok) {
-    const targetTypeName =
-      typeof typeInfo === 'string' ? typeInfo : (
-        typeInfo.name || JSON.stringify(typeInfo)
-      )
-    let valueTypeName: string | 'nil' = typeof value
-    if (value && value.constructor && value.constructor.name) {
-      valueTypeName = value.constructor.name
-    }
-    if (value === null) {
-      valueTypeName = 'nil'
-    }
-    throw new Error(
-      `inline type conversion panic: value is ${valueTypeName}, not ${targetTypeName}`,
-    )
+    const message = goTypeString(assertionMessage(value, typeInfo))
+    throw new GoPanic(new TypeAssertionError(message))
   }
   return assertedValue
+}
+
+// assertionMessage returns the message of Go's panic for a failed assertion
+// that value has the type typeInfo. The static type of the operand is not
+// known here, so the message calls it interface {}.
+function assertionMessage(value: any, typeInfo: string | TypeInfo): string {
+  const target = normalizeTypeInfo(typeInfo)
+  const targetName = typeInfoGoString(target) ?? String(typeInfo)
+  const valueName = dynamicTypeString(value)
+  if (!isInterfaceTypeInfo(target)) {
+    return `interface conversion: interface {} is ${valueName}, not ${targetName}`
+  }
+  if (value === null || value === undefined) {
+    return `interface conversion: interface is nil, not ${targetName}`
+  }
+  const missing = [...target.methods]
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .find(
+      (method) =>
+        !matchesInterfaceType(value, { ...target, methods: [method] }),
+    )
+  return `interface conversion: ${valueName} is not ${targetName}: missing method ${missing?.name}`
+}
+
+// dynamicTypeString returns the Go type string of the dynamic type of an
+// interface value.
+export function dynamicTypeString(value: any): string {
+  switch (typeof value) {
+    case 'number':
+      return 'int'
+    case 'bigint':
+      return 'int64'
+    case 'boolean':
+      return 'bool'
+    case 'string':
+      return 'string'
+    case 'function':
+      return typeInfoGoString(value.__typeInfo) ?? 'func()'
+  }
+  if (value === null || value === undefined) {
+    return 'nil'
+  }
+  const name =
+    typeInfoGoString(value.__goTypeInfo) ??
+    (typeof value.__goType === 'string' ? value.__goType : undefined)
+  if (name !== undefined) {
+    return name
+  }
+  const structName = typeInfoGoString(value.constructor?.__typeInfo)
+  return (
+    structName === undefined ? 'unknown'
+    : isMarkedAsStructValue(value) ? structName
+    : '*' + structName
+  )
 }
 
 /**

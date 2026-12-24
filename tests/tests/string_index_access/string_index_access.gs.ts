@@ -30,7 +30,8 @@ export async function checkBounds(index: number): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			await $.println("out of bounds", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("out of bounds", $.recover(__goscriptPanic) != null)
 		})() })
 		await $.println($.indexByteString("\x00\xff\x07\xe4\xbd\xa0", index))
 		await __defer.dispose()

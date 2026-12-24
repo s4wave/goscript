@@ -1,0 +1,25 @@
+cleanup 3
+close x
+cleanup 2
+cleanup 1
+multi -> close x
+cleanup 3
+close y
+cleanup 1
+multiPanic -> close y
+handled cross
+cross -> <nil>
+awaited aw
+awaited -> <nil>
+inner <nil>
+outer P
+helper -> <nil>
+m z mm
+method -> <nil>
+m z mv
+methodvalue -> <nil>
+goexit -> <nil>
+ok 0
+i 1 1
+ok 2
+loop -> <nil>

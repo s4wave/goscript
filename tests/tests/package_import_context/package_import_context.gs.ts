@@ -221,7 +221,8 @@ export async function misuse(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				await $.println($.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
+				const __goscriptPanic = $.recovering()
+				await $.println($.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
 			})() })
 			f!()
 			await __defer.dispose()

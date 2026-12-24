@@ -357,8 +357,9 @@ export async function run(p: Program, answers: $.Channel<Answer> | null, faults:
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
+			const __goscriptPanic = $.recovering()
 			{
-				let r = $.recover()
+				let r = $.recover(__goscriptPanic)
 				if (r != null) {
 					await $.chanSend(faults, new Fault(false, p.Name, $.mustTypeAssert<string>(r, /* @__PURE__ */ $.basicType("string"))))
 				}

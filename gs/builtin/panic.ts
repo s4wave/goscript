@@ -1,3 +1,5 @@
+import type { TypeInfo } from './type/type-registry.js'
+
 // GoPanic carries a Go panic value as it unwinds the JavaScript call stack. A
 // deferred recover() reads its value and sets recovered; an unrecovered GoPanic
 // surfaces as a thrown error whose message is "panic: <value>", matching Go's
@@ -28,9 +30,11 @@ export class GoPanic extends Error {
 // without a Go recover is collected with everything its stack trace retains.
 let activeRecoverPanic: GoPanic | null = null
 
+// withRecoveringPanic runs a deferred call of a function that err unwinds, or
+// that returns if err is null, so that recover() in the call sees that panic.
 export function withRecoveringPanic<T>(err: unknown, fn: () => T): T {
   const previous = activeRecoverPanic
-  activeRecoverPanic = asGoPanic(err)
+  activeRecoverPanic = err === null ? null : asGoPanic(err)
   try {
     return fn()
   } finally {
@@ -44,13 +48,23 @@ export function withRecoveringPanic<T>(err: unknown, fn: () => T): T {
 // error, which the generated catch block passes to recovered.
 const errorPanics = new WeakMap<Error, GoPanic>()
 
+// nullUseMessage matches the message of the TypeError that JavaScript throws
+// for a use of null, which is how nil is represented. V8 does not name null in
+// the message for a call of it.
+const nullUseMessage = /\bnull\b|^[\w$.]+ is not a function/
+
 // asGoPanic returns the GoPanic that err unwinds as, or null if err is not
 // a panic: runtime.Goexit and os.Exit throw errors that recover does not
-// stop. The value of a panic from an error without an Error method is the
-// error's message.
+// stop. A use of null is a nil dereference, and the value of a panic from any
+// other error without an Error method is the error's message.
 function asGoPanic(err: unknown): GoPanic | null {
   if (err instanceof GoPanic) {
     return err
+  }
+  if (err instanceof Error && err.name === 'SuppressedError') {
+    // A deferred call panicked while another panic ended the scope of a using
+    // declaration, and Go goes on with the later one.
+    return asGoPanic((err as { error?: unknown }).error)
   }
   if (
     !(err instanceof Error) ||
@@ -61,8 +75,13 @@ function asGoPanic(err: unknown): GoPanic | null {
   }
   let goPanic = errorPanics.get(err)
   if (goPanic === undefined) {
-    const hasError = typeof (err as { Error?: unknown }).Error === 'function'
-    goPanic = new GoPanic(hasError ? err : err.message)
+    let value: unknown = err.message
+    if (typeof (err as { Error?: unknown }).Error === 'function') {
+      value = err
+    } else if (err instanceof TypeError && nullUseMessage.test(err.message)) {
+      value = new RuntimeError(nilDereference)
+    }
+    goPanic = new GoPanic(value)
     errorPanics.set(err, goPanic)
   }
   return goPanic
@@ -86,13 +105,27 @@ export class RuntimeError extends Error {
   RuntimeError(): void {}
 }
 
-/**
- * panic Implementation of Go's built-in panic function.
- * @param args Arguments passed to panic
- */
-export function panic(...args: unknown[]): never {
-  const value = args.length === 1 ? args[0] : args
-  throw new GoPanic(value)
+const nilDereference =
+  'runtime error: invalid memory address or nil pointer dereference'
+
+// TypeAssertionError is the value of the panic of a failed type assertion.
+// The runtime package registers its Go type and that of PanicNilError.
+export class TypeAssertionError extends RuntimeError {
+  static __typeInfo?: TypeInfo
+}
+
+// PanicNilError is the value of a panic called with a nil argument.
+export class PanicNilError extends RuntimeError {
+  static __typeInfo?: TypeInfo
+
+  constructor() {
+    super('runtime error: panic called with nil argument')
+  }
+}
+
+// panic is Go's built-in panic function.
+export function panic(value: unknown): never {
+  throw new GoPanic(value ?? new PanicNilError())
 }
 
 // notImplemented panics for a Go export that its override package does not
@@ -150,11 +183,17 @@ function isThenableText(value: unknown): value is PromiseLike<string> {
   )
 }
 
+// recovering returns the panic that a deferred call may recover. An async
+// function that calls recover reads it when it starts, since the panic is no
+// longer the active one after an await.
+export function recovering(): GoPanic | null {
+  return activeRecoverPanic
+}
+
 // recover stops the panic currently unwinding this defer stack and returns its
 // value. It returns nil when no defer stack is unwinding a panic, so unrelated
 // async panics cannot be recovered by a normal-return defer in another task.
-export function recover(): any {
-  const goPanic = activeRecoverPanic
+export function recover(goPanic: GoPanic | null = activeRecoverPanic): any {
   if (goPanic === null || goPanic.recovered) {
     return null
   }
@@ -169,4 +208,14 @@ export function recover(): any {
 // the program crashes with the Go panic message.
 export function recovered(err: unknown): boolean {
   return asGoPanic(err)?.recovered === true
+}
+
+// replacePanic ends the deferred calls of a function that caught unwound, where
+// current is caught or the later panic that replaced it. Unless a call
+// recovered the later panic, replacePanic throws it.
+export function replacePanic(caught: unknown, current: unknown): void {
+  if (current === caught) return
+  if (!recovered(current)) throw current
+  const replaced = asGoPanic(caught)
+  if (replaced !== null) replaced.recovered = true
 }

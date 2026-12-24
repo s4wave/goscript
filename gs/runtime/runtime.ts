@@ -403,47 +403,25 @@ $.registerInterfaceType('runtime.Error', null, [
   { name: 'RuntimeError', args: [], returns: [] },
 ])
 
-// TypeAssertionError represents a failed type assertion.
-export class TypeAssertionError implements Error {
-  constructor(
-    public readonly interfaceType: string,
-    public readonly concrete: string,
-    public readonly assertedType: string,
-    public readonly missingMethod?: string,
-  ) {}
-
-  Error(): string {
-    if (this.missingMethod) {
-      return `interface conversion: ${this.interfaceType} is ${this.concrete}, not ${this.assertedType} (missing ${this.missingMethod} method)`
-    }
-    return `interface conversion: ${this.interfaceType} is ${this.concrete}, not ${this.assertedType}`
-  }
-}
-
-// PanicNilError is the value of a panic called with a nil argument, as Go
-// 1.21 and later panic with.
-export class PanicNilError {
-  constructor(_init?: Partial<{}>) {}
-
-  public clone(): PanicNilError {
-    return new PanicNilError()
-  }
-
-  public Error(): string {
-    return 'runtime error: panic called with nil argument'
-  }
-
-  public RuntimeError(): void {}
-
-  // PanicNilError is registered with the runtime type system; the compiler
-  // gives its method signatures, for reflection.
-  static __typeInfo = $.registerStructType(
-    'runtime.PanicNilError',
-    new PanicNilError(),
-    [],
-    PanicNilError,
-  )
-}
+// The builtin runtime throws these errors, and this package registers them with
+// the runtime type system. The compiler gives their method signatures, for
+// reflection.
+export const PanicNilError = $.PanicNilError
+export type PanicNilError = $.PanicNilError
+$.PanicNilError.__typeInfo = $.registerStructType(
+  'runtime.PanicNilError',
+  new $.PanicNilError(),
+  [],
+  $.PanicNilError,
+)
+export const TypeAssertionError = $.TypeAssertionError
+export type TypeAssertionError = $.TypeAssertionError
+$.TypeAssertionError.__typeInfo = $.registerStructType(
+  'runtime.TypeAssertionError',
+  new $.TypeAssertionError(''),
+  [],
+  $.TypeAssertionError,
+)
 
 // PanicError represents a panic.
 export class PanicError implements Error {

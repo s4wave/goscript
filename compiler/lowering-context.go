@@ -234,6 +234,9 @@ type lowerFileContext struct {
 	callSiteFunction  bool
 	functionTypeDepth int
 	deferState        *loweredDeferState
+	// recoveringPanic is set in the body of a function that holds the panic it
+	// may recover in a local (see recoveringLocal).
+	recoveringPanic bool
 	// reflectTwin holds the callback parameters of the function whose twin
 	// is being lowered, and twinCallee the callee of the call being lowered
 	// when the call passes one of them on to the twin of the callee (see

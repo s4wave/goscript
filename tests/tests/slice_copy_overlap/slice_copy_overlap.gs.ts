@@ -52,7 +52,8 @@ export async function checkInvalidSource(dst: $.Slice<number>, src: $.Slice<numb
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			await $.println("invalid source:", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("invalid source:", $.recover(__goscriptPanic) != null)
 		})() })
 		let high = $.sliceLen(src) + 1
 		$.copyByteRanges(dst, undefined, undefined, src, undefined, high)

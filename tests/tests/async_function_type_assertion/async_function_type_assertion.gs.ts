@@ -69,7 +69,7 @@ export async function main(): globalThis.Promise<void> {
 		return fn!(network)
 	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 	await $.println("hook:", await hook(syncLookup, "ip"))
-	void (worker$ as Worker).ch!.close()
+	$.closeChannel((worker$ as Worker).ch)
 }
 
 var __goscriptAwait: any

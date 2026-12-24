@@ -23,23 +23,31 @@ export async function main(): globalThis.Promise<void> {
 
 	// Function that will be run by each worker
 	let worker = $.functionValue(async (id: number) => {
-		await using __defer = new $.AsyncDisposableStack()
-		__defer.defer(() => { wg.value.Done() })
+		const __defer = new $.AsyncDisposableStack()
+		try {
+			__defer.defer(() => { wg.value.Done() })
 
-		// Try to acquire the lock
-		let [relLock, err] = await csync.Mutex.prototype.Lock.call(mtx, ctx)
-		if (err != null) {
-			await $.println("worker", id, "failed to acquire lock:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-			return
+			// Try to acquire the lock
+			let [relLock, err] = await csync.Mutex.prototype.Lock.call(mtx, ctx)
+			if (err != null) {
+				await $.println("worker", id, "failed to acquire lock:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+				return
+			}
+			const __goscriptDeferCallee1 = relLock
+			__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+
+			// Critical section
+			// println("worker", id, "entered critical section") - non-deterministic, leave commented out
+			let current: number = counter
+			await time.Sleep(100000000n)
+			counter = current + 1
+			await __defer.dispose()
+		} catch (e) {
+			await __defer.disposePanic(e)
+			if (!$.recovered(e)) {
+				throw e
+			}
 		}
-		const __goscriptDeferCallee1 = relLock
-		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-
-		// Critical section
-		// println("worker", id, "entered critical section") - non-deterministic, leave commented out
-		let current: number = counter
-		await time.Sleep(100000000n)
-		counter = current + 1
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 
 	// Start worker goroutines

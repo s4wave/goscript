@@ -39,8 +39,9 @@ export async function mustPanic(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
+			const __goscriptPanic = $.recovering()
 			{
-				let r = $.recover()
+				let r = $.recover(__goscriptPanic)
 				if (r != null) {
 					await $.println("recovered:", $.mustTypeAssert<string>(r, /* @__PURE__ */ $.basicType("string")))
 				}
@@ -60,8 +61,9 @@ export async function noPanic(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
+			const __goscriptPanic = $.recovering()
 			{
-				let r = $.recover()
+				let r = $.recover(__goscriptPanic)
 				if (r != null) {
 					await $.println("should not happen")
 				} else {

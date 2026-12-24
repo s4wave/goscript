@@ -110,7 +110,8 @@ export async function captureNilValue(): globalThis.Promise<void> {
 		// Observe whether receiver evaluation completed before the panic.
 		let captured = false
 		__defer.defer(async () => { await (async () => {
-			await $.println("nil value capture:", captured, $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("nil value capture:", captured, $.recover(__goscriptPanic) != null)
 		})() })
 		let c: counter | $.VarRef<counter> | null = null! as counter | $.VarRef<counter> | null
 		let fn: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.value())($.markAsStructValue($.cloneStructValue($.pointerValue<counter>(c)))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.counter.value-fm")
@@ -131,7 +132,8 @@ export async function captureNilOuter(): globalThis.Promise<void> {
 		// A nil outer pointer cannot supply its embedded receiver.
 		let captured = false
 		__defer.defer(async () => { await (async () => {
-			await $.println("nil outer capture:", captured, $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("nil outer capture:", captured, $.recover(__goscriptPanic) != null)
 		})() })
 		let outer: holder | $.VarRef<holder> | null = null! as holder | $.VarRef<holder> | null
 		let fn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))($.pointerValue<holder>(outer).counter), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*counter).add-fm")
@@ -215,7 +217,8 @@ export async function main(): globalThis.Promise<void> {
 		await $.println((__goscriptAwait = (a !== null && (a as any).__isVarRef !== true && ((a as any).__goValue === undefined || (a as any).__goType?.charCodeAt(0) !== 42) ? (a as Exclude<adder, null>) : $.pointerValue<Exclude<adder, null>>(a)).add(10), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		a = $.interfaceValue<adder | null>(next(c), "*main.counter", /* @__PURE__ */ $.pointerType("main.counter"))
 		__defer.defer(async () => { await (async () => {
-			await $.println("recovered:", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("recovered:", $.recover(__goscriptPanic) != null)
 		})() })
 		let none: adder | null = null! as adder | null
 		await $.println((__goscriptAwait = (none !== null && (none as any).__isVarRef !== true && ((none as any).__goValue === undefined || (none as any).__goType?.charCodeAt(0) !== 42) ? (none as Exclude<adder, null>) : $.pointerValue<Exclude<adder, null>>(none)).add(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))

@@ -1,0 +1,49 @@
+idx: panic runtime error: index out of range [3] with length 3 rt=true
+idxneg: panic runtime error: index out of range [-1] rt=true
+arr: panic runtime error: index out of range [5] with length 3 rt=true
+arrset: panic runtime error: index out of range [5] with length 3 rt=true
+slice1: panic runtime error: slice bounds out of range [2:1] rt=true
+slice2: panic runtime error: slice bounds out of range [:9] with capacity 3 rt=true
+slice3: panic runtime error: slice bounds out of range [9:3] rt=true
+slice4: panic runtime error: slice bounds out of range [::9] with capacity 3 rt=true
+slice5: panic runtime error: slice bounds out of range [3:2:] rt=true
+str: panic runtime error: index out of range [3] with length 3 rt=true
+strslice: panic runtime error: slice bounds out of range [4:3] rt=true
+strslice2: panic runtime error: slice bounds out of range [2:1] rt=true
+nilptr: panic runtime error: invalid memory address or nil pointer dereference rt=true
+nilptrset: panic runtime error: invalid memory address or nil pointer dereference rt=true
+nilif: panic runtime error: invalid memory address or nil pointer dereference rt=true
+div: panic runtime error: integer divide by zero rt=true
+mod: panic runtime error: integer divide by zero rt=true
+assert: panic interface conversion: interface {} is string, not int rt=true
+assert2: panic interface conversion: string is not interface { Foo() }: missing method Foo rt=true
+assertnil: panic interface conversion: interface {} is nil, not int rt=true
+assertnil2: panic interface conversion: interface is nil, not fmt.Stringer rt=true
+makeneg: panic runtime error: makeslice: len out of range rt=true
+makecap: panic runtime error: makeslice: cap out of range rt=true
+makechan: panic makechan: size out of range rt=true
+closenil: panic close of nil channel rt=true
+close2: panic close of closed channel rt=true
+sendclosed: panic send on closed channel rt=true
+arrconv: panic runtime error: cannot convert slice with length 3 to array or pointer to array with length 4 rt=true
+arrptrconv: panic runtime error: cannot convert slice with length 3 to array or pointer to array with length 4 rt=true
+maphash: panic runtime error: hash of unhashable type []int rt=true
+maphash2: panic hash of unhashable type: map[int]int rt=true
+ifcmp: panic runtime error: comparing uncomparable type []int rt=true
+ifcmp2: panic runtime error: comparing uncomparable type main.T rt=true
+false
+shift: panic runtime error: negative shift amount rt=true
+nilfunc: panic runtime error: invalid memory address or nil pointer dereference rt=true
+0 0
+custom: panic x y rt=false
+nilmapstruct: panic assignment to entry in nil map rt=true
+repeatneg: panic strings: negative Repeat count rt=false
+true 18446744073709551611 true
+runtime error: index out of range [44] with length 4
+runtime error: index out of range [300] with length 4
+runtime error: index out of range [300] with length 2
+runtime error: index out of range [300] with length 4 [0 0 0 0]
+interface conversion: interface is nil, not fmt.Stringer true
+runtime error: panic called with nil argument true
+interface conversion: interface {} is main.named, not *main.named
+interface conversion: main.named is not interface { Aaa(); Close() }: missing method Aaa

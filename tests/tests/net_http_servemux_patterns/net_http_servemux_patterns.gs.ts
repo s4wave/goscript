@@ -40,7 +40,8 @@ export async function register(mux: http.ServeMux | $.VarRef<http.ServeMux> | nu
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			await $.println("register", pattern, "panics:", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("register", pattern, "panics:", $.recover(__goscriptPanic) != null)
 		})() })
 		void (mux !== null && (mux as any).__isVarRef !== true && (mux as any).__goValue === undefined ? ((mux as any) as http.ServeMux).Handle(pattern, $.pointerValueOrNil(handler)!) : http.ServeMux.prototype.Handle.call($.pointerValue<http.ServeMux>(mux), pattern, $.pointerValueOrNil(handler)!))
 		await __defer.dispose()

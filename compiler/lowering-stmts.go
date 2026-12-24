@@ -1160,7 +1160,7 @@ func (o *LoweringOwner) lowerDeferStmt(ctx lowerFileContext, stmt *ast.DeferStmt
 		if async {
 			ctx.deferState.async = true
 		}
-		if deferCallMayRecover(ctx, stmt.Call) {
+		if o.deferCallMayRecover(ctx, stmt.Call) {
 			ctx.deferState.recover = true
 		}
 	}

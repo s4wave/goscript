@@ -1273,35 +1273,49 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 		lowered.params = append(lowered.params, flag)
 	}
 	if decl.Body != nil {
-		bodyCtx := functionCtx.withAsyncFunction(async).withProtobufGeneratedSyncFunction(protobufSync).withDeferState(deferState).
-			withSyncDirectiveFunction(ctx.model.syncDirective(fnObj)).withCallSiteFunction(ctx.model.isCallSiteFunction(fnObj))
-		bodyCtx = o.withBorrowedResults(bodyCtx, decl, fnObj)
-		targets, targetDecls, prelude := o.pointerTargetLocals(bodyCtx, decl, lowered.receiverAlias)
-		if len(targets) != 0 {
-			bodyCtx.pointerTargets = targets
-			bodyCtx.pointerTargetDecls = targetDecls
-		}
-		body, diagnostics := o.lowerBlock(bodyCtx, decl.Body)
-		lowered.body = append(prelude, body...)
-		if deferState.used {
-			lowered.recoverReturn = o.recoverReturnStmt(bodyCtx, signature)
-			if funcBodyUsesRecover(bodyCtx, decl.Body) {
-				deferState.recover = true
-			}
-		}
-		if deferState.async && bodyCtx.syncDirectiveFunction {
-			diagnostics = append(diagnostics, bodyCtx.syncDirectiveSuspendsAt(decl.Pos(), "a call it defers may suspend"))
-		}
-		if deferState.async && !lowered.async {
-			lowered.async = true
-			lowered.result = asyncResultType(o.tsSignatureResultFor(functionCtx.withAsyncFunction(true), signature), true)
-		}
-		return lowered, diagnostics
+		return lowered, o.lowerFuncBody(functionCtx, lowered, decl, fnObj, protobufSync)
 	}
 	if zeroReturn, ok := o.lowerBodylessReturnStmt(functionCtx, signature); ok {
 		lowered.body = []loweredStmt{{text: zeroReturn}}
 	}
 	return lowered, nil
+}
+
+// lowerFuncBody lowers the body of a declared function or method into lowered.
+// The context is that of the function's signature.
+func (o *LoweringOwner) lowerFuncBody(
+	ctx lowerFileContext,
+	lowered *loweredFunction,
+	decl *ast.FuncDecl,
+	fnObj *types.Func,
+	protobufSync bool,
+) []Diagnostic {
+	// The body reads the pointer receiver and parameters through locals.
+	deferState := lowered.deferState
+	bodyCtx := ctx.withAsyncFunction(lowered.async).withProtobufGeneratedSyncFunction(protobufSync).withDeferState(deferState).
+		withSyncDirectiveFunction(ctx.model.syncDirective(fnObj) && ctx.reflectTwin == nil).withCallSiteFunction(ctx.model.isCallSiteFunction(fnObj))
+	bodyCtx = o.withBorrowedResults(bodyCtx, decl, fnObj)
+	targets, targetDecls, prelude := o.pointerTargetLocals(bodyCtx, decl, lowered.receiverAlias)
+	if len(targets) != 0 {
+		bodyCtx.pointerTargets = targets
+		bodyCtx.pointerTargetDecls = targetDecls
+	}
+	bodyCtx, recovering := o.recoveringLocal(bodyCtx, decl.Body)
+	body, diagnostics := o.lowerBlock(bodyCtx, decl.Body)
+	lowered.body = slices.Concat(recovering, prelude, body)
+
+	// A deferred call can recover and can suspend, which the body then does.
+	if deferState.used {
+		lowered.recoverReturn = o.recoverReturnStmt(bodyCtx, ctx.signature)
+	}
+	if deferState.async && bodyCtx.syncDirectiveFunction {
+		diagnostics = append(diagnostics, bodyCtx.syncDirectiveSuspendsAt(decl.Pos(), "a call it defers may suspend"))
+	}
+	if deferState.async && !lowered.async {
+		lowered.async = true
+		lowered.result = asyncResultType(o.tsSignatureResultFor(ctx.withAsyncFunction(true), ctx.signature), true)
+	}
+	return diagnostics
 }
 
 // bodyAssignsTo reports whether body assigns to obj or to an element or field
@@ -1452,30 +1466,7 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 		lowered.params = append(lowered.params, flag)
 	}
 	if decl.Body != nil {
-		bodyCtx := functionCtx.withAsyncFunction(async).withProtobufGeneratedSyncFunction(protobufSync).withDeferState(deferState).
-			withSyncDirectiveFunction(ctx.model.syncDirective(fnObj) && ctx.reflectTwin == nil).withCallSiteFunction(ctx.model.isCallSiteFunction(fnObj))
-		bodyCtx = o.withBorrowedResults(bodyCtx, decl, fnObj)
-		targets, targetDecls, prelude := o.pointerTargetLocals(bodyCtx, decl, lowered.receiverAlias)
-		if len(targets) != 0 {
-			bodyCtx.pointerTargets = targets
-			bodyCtx.pointerTargetDecls = targetDecls
-		}
-		body, diagnostics := o.lowerBlock(bodyCtx, decl.Body)
-		lowered.body = append(prelude, body...)
-		if deferState.used {
-			lowered.recoverReturn = o.recoverReturnStmt(bodyCtx, signature)
-			if funcBodyUsesRecover(bodyCtx, decl.Body) {
-				deferState.recover = true
-			}
-		}
-		if deferState.async && bodyCtx.syncDirectiveFunction {
-			diagnostics = append(diagnostics, bodyCtx.syncDirectiveSuspendsAt(decl.Pos(), "a call it defers may suspend"))
-		}
-		if deferState.async && !lowered.async {
-			lowered.async = true
-			lowered.result = asyncResultType(o.tsSignatureResultFor(functionCtx.withAsyncFunction(true), signature), true)
-		}
-		return lowered, diagnostics
+		return lowered, o.lowerFuncBody(functionCtx, lowered, decl, fnObj, protobufSync)
 	}
 	if linked, ok := linknameRuntimeBody(decl); ok {
 		lowered.body = []loweredStmt{{text: linked}}

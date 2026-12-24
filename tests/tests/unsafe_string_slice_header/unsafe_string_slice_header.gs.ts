@@ -65,7 +65,8 @@ export async function arrayStringBounds(__goscriptParam2: string): globalThis.Pr
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			await $.println("array bounds:", $.recover() != null)
+			const __goscriptPanic = $.recovering()
+			await $.println("array bounds:", $.recover(__goscriptPanic) != null)
 		})() })
 		$.goSlice($.stringToBytes(s.value).subarray(0, 2), undefined, $.stringLen(s.value), $.stringLen(s.value))
 		await __defer.dispose()

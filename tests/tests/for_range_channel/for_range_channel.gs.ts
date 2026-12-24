@@ -6,7 +6,7 @@ import * as $ from "@goscript/builtin/index.js"
 export async function main(): globalThis.Promise<void> {
 	let c: $.Channel<number> | null = $.makeChannel<number>(1, 0, "both")
 	await $.chanSend(c, 0)
-	c!.close()
+	$.closeChannel(c)
 
 	while (true) {
 		let __goscriptRange0 = await $.chanRecvWithOk(c)
@@ -20,7 +20,7 @@ export async function main(): globalThis.Promise<void> {
 	// test with = instead of := within the for range
 	c = $.makeChannel<number>(1, 0, "both")
 	await $.chanSend(c, 1)
-	c!.close()
+	$.closeChannel(c)
 
 	let y = 0
 	while (true) {

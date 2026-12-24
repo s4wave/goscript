@@ -268,7 +268,8 @@ export async function main(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				let r = $.recover()
+				const __goscriptPanic = $.recovering()
+				let r = $.recover(__goscriptPanic)
 				await $.println("nil panicked:", r != null)
 			})() })
 			await $.pointerValue<Exclude<io.Closer, null>>(nilv.Closer).Close()
@@ -285,7 +286,8 @@ export async function main(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				let r = $.recover()
+				const __goscriptPanic = $.recovering()
+				let r = $.recover(__goscriptPanic)
 				await $.println("nil iface panicked:", r != null)
 			})() })
 			let nc: io.Closer | null = $.interfaceValue<io.Closer | null>($.markAsStructValue($.cloneStructValue(nilv)), "struct{io.Reader; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] })

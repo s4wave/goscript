@@ -480,6 +480,119 @@ export function goTypeString(name: string): string {
 }
 
 /**
+ * typeInfoGoString returns the Go type string of info, such as *main.T or
+ * func(int) error, or undefined for a type it cannot spell.
+ */
+export function typeInfoGoString(
+  info: string | TypeInfo | undefined,
+): string | undefined {
+  // A registered type is spelled by its name, as is a named type.
+  if (info === undefined || typeof info === 'string') {
+    return info
+  }
+  const name = info.typeName || info.name
+  if (name) {
+    return name
+  }
+
+  // Composite types spell their element types.
+  switch (info.kind) {
+    case TypeKind.Pointer:
+      return spellType`*${info.elemType}`
+    case TypeKind.Slice:
+      return spellType`[]${info.elemType}`
+    case TypeKind.Array:
+      return spellType`[${String(info.length)}]${info.elemType}`
+    case TypeKind.Channel:
+      return (
+        info.direction === 'send' ? spellType`chan<- ${info.elemType}`
+        : info.direction === 'receive' ? spellType`<-chan ${info.elemType}`
+        : spellType`chan ${info.elemType}`
+      )
+    case TypeKind.Map:
+      return spellType`map[${info.keyType}]${info.elemType}`
+    case TypeKind.Function: {
+      const signature = signatureString(
+        info.params,
+        info.results,
+        info.isVariadic,
+      )
+      return signature && 'func' + signature
+    }
+    case TypeKind.Interface: {
+      const methods = info.methods.map((method) => {
+        const signature = signatureString(
+          method.args.map((arg) => arg.type),
+          method.returns.map((result) => result.type),
+          method.variadic,
+        )
+        return signature && method.name + signature
+      })
+      return blockString('interface', methods.sort())
+    }
+    case TypeKind.Struct:
+      return blockString('struct', info.fields.map(structFieldString))
+  }
+  return undefined
+}
+
+// spellType is a template tag that spells the types between the strings, or
+// undefined if one of them cannot be spelled.
+function spellType(
+  strings: TemplateStringsArray,
+  ...types: (string | TypeInfo | undefined)[]
+): string | undefined {
+  let text = strings[0]
+  for (let i = 0; i < types.length; i++) {
+    const spelled = typeInfoGoString(types[i])
+    if (spelled === undefined) return undefined
+    text += spelled + strings[i + 1]
+  }
+  return text
+}
+
+// signatureString spells the parameters and results of a function type.
+function signatureString(
+  params: (string | TypeInfo)[] = [],
+  results: (string | TypeInfo)[] = [],
+  variadic = false,
+): string | undefined {
+  // The last parameter of a variadic function is spelled ...T, not []T.
+  const ins = params.map(typeInfoGoString)
+  const outs = results.map(typeInfoGoString)
+  if (ins.includes(undefined) || outs.includes(undefined)) {
+    return undefined
+  }
+  if (variadic) {
+    ins.push(ins.pop()?.replace(/^\[\]/, '...'))
+  }
+  const text = '(' + ins.join(', ') + ')'
+  return (
+    outs.length === 0 ? text
+    : outs.length === 1 ? text + ' ' + outs[0]
+    : text + ' (' + outs.join(', ') + ')'
+  )
+}
+
+// blockString spells an interface or struct type with the given members.
+function blockString(
+  keyword: string,
+  members: (string | undefined)[],
+): string | undefined {
+  if (members.includes(undefined)) return undefined
+  return members.length === 0 ?
+      keyword + ' {}'
+    : keyword + ' { ' + members.join('; ') + ' }'
+}
+
+// structFieldString spells a field of a struct type.
+function structFieldString(field: StructFieldInfo): string | undefined {
+  const type = typeInfoGoString(field.type)
+  const tag = field.tag ? ' ' + JSON.stringify(field.tag) : ''
+  return type && (field.anonymous ? '' : field.name + ' ') + type + tag
+}
+
+/**
  * registerNamedType registers the runtime type information of a named map,
  * slice or array type under its Go type string, so that code given only the
  * name, such as encoding/json, can resolve its key and element types.

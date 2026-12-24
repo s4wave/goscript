@@ -92,45 +92,61 @@ export async function sum(seq: ((_yield: ((_p0: number) => boolean | globalThis.
 }
 
 export async function pullAll(seq: ((_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null): globalThis.Promise<$.Slice<number>> {
-	await using __defer = new $.AsyncDisposableStack()
-	let __goscriptTuple0: any = iter.Pull(__goscriptStatic0(), seq)
-	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple0[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-	let stop: (() => void) | null = __goscriptTuple0[1]
-	const __goscriptDeferCallee0 = stop
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	let out: $.Slice<number> = null! as $.Slice<number>
-	while (true) {
-		let [v, ok] = await next!()
-		if (!ok) {
-			return out
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		let __goscriptTuple0: any = iter.Pull(__goscriptStatic0(), seq)
+		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple0[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
+		let stop: (() => void) | null = __goscriptTuple0[1]
+		const __goscriptDeferCallee0 = stop
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let out: $.Slice<number> = null! as $.Slice<number>
+		while (true) {
+			let [v, ok] = await next!()
+			if (!ok) {
+				return out
+			}
+			out = $.appendOne(out, v)
 		}
-		out = $.appendOne(out, v)
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
+		}
 	}
-	throw new globalThis.Error("goscript: unreachable return")
+	return null! as $.Slice<number>
 }
 
 export async function zip(a: ((_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null, b: ((_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null): globalThis.Promise<$.Slice<number[]>> {
-	await using __defer = new $.AsyncDisposableStack()
-	let __goscriptTuple1: any = iter.Pull(__goscriptStatic0(), a)
-	let nextA: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple1[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-	let stopA: (() => void) | null = __goscriptTuple1[1]
-	const __goscriptDeferCallee1 = stopA
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	let __goscriptTuple2: any = iter.Pull(__goscriptStatic0(), b)
-	let nextB: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple2[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-	let stopB: (() => void) | null = __goscriptTuple2[1]
-	const __goscriptDeferCallee2 = stopB
-	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-	let out: $.Slice<number[]> = null! as $.Slice<number[]>
-	while (true) {
-		let [va, okA] = await nextA!()
-		let [vb, okB] = await nextB!()
-		if (!okA || !okB) {
-			return out
+	const __defer = new $.AsyncDisposableStack()
+	try {
+		let __goscriptTuple1: any = iter.Pull(__goscriptStatic0(), a)
+		let nextA: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple1[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
+		let stopA: (() => void) | null = __goscriptTuple1[1]
+		const __goscriptDeferCallee1 = stopA
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let __goscriptTuple2: any = iter.Pull(__goscriptStatic0(), b)
+		let nextB: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple2[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
+		let stopB: (() => void) | null = __goscriptTuple2[1]
+		const __goscriptDeferCallee2 = stopB
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let out: $.Slice<number[]> = null! as $.Slice<number[]>
+		while (true) {
+			let [va, okA] = await nextA!()
+			let [vb, okB] = await nextB!()
+			if (!okA || !okB) {
+				return out
+			}
+			out = $.appendOne(out, $.arrayValue([va, vb]))
 		}
-		out = $.appendOne(out, $.arrayValue([va, vb]))
+		await __defer.dispose()
+	} catch (e) {
+		await __defer.disposePanic(e)
+		if (!$.recovered(e)) {
+			throw e
+		}
 	}
-	throw new globalThis.Error("goscript: unreachable return")
+	return null! as $.Slice<number[]>
 }
 
 export async function main(): globalThis.Promise<void> {

@@ -171,7 +171,8 @@ export async function typedValue(): globalThis.Promise<void> {
 		const __defer = new $.AsyncDisposableStack()
 		try {
 			__defer.defer(async () => { await (async () => {
-				await $.println(name, $.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
+				const __goscriptPanic = $.recovering()
+				await $.println(name, $.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
 			})() })
 			void (__goscriptAwait = f!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			await __defer.dispose()

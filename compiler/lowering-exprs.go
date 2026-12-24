@@ -378,13 +378,11 @@ func (o *LoweringOwner) lowerFuncLitArrowWithAsyncCalls(
 			params, paramBindings = o.appendLoweredParam(ctx, params, paramBindings, param, idx, asyncCompatibleParams)
 		}
 	}
+	bodyCtx, recovering := o.recoveringLocal(bodyCtx, lit.Body)
 	body, diagnostics := o.lowerBlock(bodyCtx, lit.Body)
-	litFn := &loweredFunction{body: body, deferState: deferState}
+	litFn := &loweredFunction{body: slices.Concat(recovering, body), deferState: deferState}
 	if deferState.used {
 		litFn.recoverReturn = o.recoverReturnStmt(bodyCtx, signature)
-		if funcBodyUsesRecover(bodyCtx, lit.Body) {
-			deferState.recover = true
-		}
 	}
 	var rendered strings.Builder
 	renderStmts(&rendered, paramBindings, 1)
@@ -833,6 +831,9 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 			case "panic":
 				return o.runtimeOwner.QualifiedHelper(RuntimeHelperPanic) + "(" + strings.Join(args, ", ") + ")", diagnostics
 			case "recover":
+				if ctx.recoveringPanic {
+					args = []string{recoveringPanicLocal}
+				}
 				return o.runtimeOwner.QualifiedHelper(RuntimeHelperRecover) + "(" + strings.Join(args, ", ") + ")", diagnostics
 			case "close":
 				if len(args) != 1 {
@@ -841,7 +842,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 				if isMadeLocal(ctx, expr.Args[0]) {
 					return args[0] + ".close()", diagnostics
 				}
-				return args[0] + "!.close()", diagnostics
+				return o.runtimeOwner.QualifiedHelper(RuntimeHelperCloseChannel) + "(" + args[0] + ")", diagnostics
 			}
 		}
 		if genericFunctionSignature(ctx, fun) != nil {
@@ -1593,60 +1594,66 @@ func isBuiltinCallTarget(ctx lowerFileContext, expr ast.Expr) bool {
 	return ok
 }
 
-// funcBodyUsesRecover reports whether body lexically contains a call to the
-// builtin recover. The scan descends into nested function literals because a
-// recover() inside a deferred func literal recovers the enclosing function's
-// panic, so that enclosing function is the one that needs the recover-aware
-// emission.
-func funcBodyUsesRecover(ctx lowerFileContext, body ast.Node) bool {
+// funcBodyUsesRecover reports whether body calls the builtin recover, in a
+// function literal too if literals is set. A call without type information, as
+// in a package whose bodies were not checked, counts as one of the builtin.
+func funcBodyUsesRecover(info *types.Info, body ast.Node, literals bool) bool {
 	found := false
 	ast.Inspect(body, func(node ast.Node) bool {
-		if found {
-			return false
+		switch typed := node.(type) {
+		case *ast.FuncLit:
+			return literals && !found
+		case *ast.CallExpr:
+			if ident, ok := typed.Fun.(*ast.Ident); ok && ident.Name == "recover" {
+				obj := info.Uses[ident]
+				_, builtin := obj.(*types.Builtin)
+				found = found || builtin || obj == nil
+			}
 		}
-		call, ok := node.(*ast.CallExpr)
-		if !ok {
-			return true
-		}
-		ident, ok := call.Fun.(*ast.Ident)
-		if !ok || ident.Name != "recover" {
-			return true
-		}
-		if _, ok := objectForIdent(ctx, ident).(*types.Builtin); ok {
-			found = true
-			return false
-		}
-		return true
+		return !found
 	})
 	return found
 }
 
-func deferCallMayRecover(ctx lowerFileContext, call *ast.CallExpr) bool {
-	if call == nil || ctx.semPkg == nil || ctx.semPkg.source == nil {
-		return false
+// deferCallMayRecover reports whether a deferred call may recover the panic of
+// the function that defers it: the function it calls contains a recover. An
+// interface method is taken not to, and a function value to do so, except one
+// of a type that an override package declares, such as context.CancelFunc.
+func (o *LoweringOwner) deferCallMayRecover(ctx lowerFileContext, call *ast.CallExpr) bool {
+	info := ctx.semPkg.source.TypesInfo
+	if lit, ok := ast.Unparen(call.Fun).(*ast.FuncLit); ok {
+		return funcBodyUsesRecover(info, lit.Body, true)
 	}
-	if lit, ok := call.Fun.(*ast.FuncLit); ok {
-		return funcBodyUsesRecover(ctx, lit.Body)
-	}
-	fn := calledFunction(ctx.semPkg.source, call.Fun)
-	if fn == nil {
-		return false
-	}
-	target := functionOriginOrSelf(fn)
-	for _, file := range ctx.semPkg.source.Syntax {
-		for _, decl := range file.Decls {
-			funcDecl, ok := decl.(*ast.FuncDecl)
-			if !ok || funcDecl.Body == nil {
-				continue
-			}
-			declFn, _ := ctx.semPkg.source.TypesInfo.Defs[funcDecl.Name].(*types.Func)
-			if functionOriginOrSelf(declFn) != target {
-				continue
-			}
-			return funcBodyUsesRecover(ctx, funcDecl.Body)
+	if fn := functionOriginOrSelf(calledFunction(ctx.semPkg.source, call.Fun)); fn != nil {
+		if fn.Pkg() == nil {
+			return false
 		}
+		semPkg := ctx.model.packages[fn.Pkg().Path()]
+		decl := functionDeclForObject(semPkg, fn)
+		return decl != nil && decl.Body != nil && funcBodyUsesRecover(semPkg.source.TypesInfo, decl.Body, true)
 	}
-	return false
+	if info.Types[call.Fun].IsBuiltin() {
+		return false
+	}
+	named, _ := types.Unalias(info.TypeOf(call.Fun)).(*types.Named)
+	return named == nil || named.Obj().Pkg() == nil || !o.facts.HasPackage(named.Obj().Pkg().Path())
+}
+
+// recoveringPanicLocal is the local that holds the panic that an async
+// function may recover.
+const recoveringPanicLocal = "__goscriptPanic"
+
+// recoveringLocal returns the context to lower the body of a function in, and
+// the statement it starts with, if any. An async function that calls recover
+// itself reads the panic that it may recover before its first await.
+func (o *LoweringOwner) recoveringLocal(ctx lowerFileContext, body *ast.BlockStmt) (lowerFileContext, []loweredStmt) {
+	ctx.recoveringPanic = ctx.asyncFunction && funcBodyUsesRecover(ctx.semPkg.source.TypesInfo, body, false)
+	if !ctx.recoveringPanic {
+		return ctx, nil
+	}
+	return ctx, []loweredStmt{{
+		text: "const " + recoveringPanicLocal + " = " + o.runtimeOwner.QualifiedHelper(RuntimeHelperRecovering) + "()",
+	}}
 }
 
 func (o *LoweringOwner) callUsesOverridePackage(ctx lowerFileContext, expr ast.Expr) bool {

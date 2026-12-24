@@ -6,62 +6,55 @@ import * as sync from "@goscript/sync/index.js"
 import * as js from "@goscript/syscall/js/index.js"
 
 export async function main(): globalThis.Promise<void> {
-	const __defer = new $.AsyncDisposableStack()
-	try {
-		let global = $.markAsStructValue($.cloneStructValue(js.Global()))
-		$.markAsStructValue($.cloneStructValue(global)).Set("__GOSCRIPT_JS_TEST__", $.structInterfaceValue($.markAsStructValue($.cloneStructValue(js.ValueOf($.interfaceValue($.makeMap<string, any>([["name", "goscript"], ["nums", $.interfaceValue($.arrayToSlice<any>([$.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int"), $.basicInterfaceValue(3, "int")]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))))), "js.Value", __goscriptStatic0()))
-		let obj = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("__GOSCRIPT_JS_TEST__")))
-		await $.println("type:", js.Type_String($.markAsStructValue($.cloneStructValue(obj)).Type()))
-		await $.println("name:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(obj)).Get("name"))).String())
-		await $.println("length:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(obj)).Get("nums"))).Length())
+	await using __defer = new $.AsyncDisposableStack()
+	let global = $.markAsStructValue($.cloneStructValue(js.Global()))
+	$.markAsStructValue($.cloneStructValue(global)).Set("__GOSCRIPT_JS_TEST__", $.structInterfaceValue($.markAsStructValue($.cloneStructValue(js.ValueOf($.interfaceValue($.makeMap<string, any>([["name", "goscript"], ["nums", $.interfaceValue($.arrayToSlice<any>([$.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int"), $.basicInterfaceValue(3, "int")]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))))), "js.Value", __goscriptStatic0()))
+	let obj = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("__GOSCRIPT_JS_TEST__")))
+	await $.println("type:", js.Type_String($.markAsStructValue($.cloneStructValue(obj)).Type()))
+	await $.println("name:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(obj)).Get("name"))).String())
+	await $.println("length:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(obj)).Get("nums"))).Length())
 
-		let cb = $.markAsStructValue($.cloneStructValue(js.FuncOf($.functionValue((_this: js.Value, args: $.Slice<js.Value>): any => {
-			return $.basicInterfaceValue($.markAsStructValue($.cloneStructValue($.plainSliceIndex(args!, 0))).Int() + 1, "int")
-		}, ({ kind: $.TypeKind.Function, params: ["js.Value", /* @__PURE__ */ $.sliceType("js.Value")], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))))
-		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Release())($.markAsStructValue($.cloneStructValue(cb))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "syscall/js.Func.Release-fm")
-		__defer.defer(() => { __goscriptDeferCallee0() })
-		await $.println("callback:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(cb)).Invoke($.basicInterfaceValue(41, "int")))).Int())
+	let cb = $.markAsStructValue($.cloneStructValue(js.FuncOf($.functionValue((_this: js.Value, args: $.Slice<js.Value>): any => {
+		return $.basicInterfaceValue($.markAsStructValue($.cloneStructValue($.plainSliceIndex(args!, 0))).Int() + 1, "int")
+	}, ({ kind: $.TypeKind.Function, params: ["js.Value", /* @__PURE__ */ $.sliceType("js.Value")], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))))
+	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Release())($.markAsStructValue($.cloneStructValue(cb))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "syscall/js.Func.Release-fm")
+	__defer.defer(() => { __goscriptDeferCallee0() })
+	await $.println("callback:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(cb)).Invoke($.basicInterfaceValue(41, "int")))).Int())
 
-		let bytes = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("Uint8Array"))).New($.basicInterfaceValue(3, "int"))))
-		$.markAsStructValue($.cloneStructValue(bytes)).SetIndex(0, $.basicInterfaceValue(65, "int"))
-		$.markAsStructValue($.cloneStructValue(bytes)).SetIndex(1, $.basicInterfaceValue(66, "int"))
-		$.markAsStructValue($.cloneStructValue(bytes)).SetIndex(2, $.basicInterfaceValue(67, "int"))
-		let dst = $.makeSlice<number>(3, undefined, "byte")
-		js.CopyBytesToGo(dst, $.markAsStructValue($.cloneStructValue(bytes)))
-		await $.println("bytes:", $.bytesToString(dst))
+	let bytes = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("Uint8Array"))).New($.basicInterfaceValue(3, "int"))))
+	$.markAsStructValue($.cloneStructValue(bytes)).SetIndex(0, $.basicInterfaceValue(65, "int"))
+	$.markAsStructValue($.cloneStructValue(bytes)).SetIndex(1, $.basicInterfaceValue(66, "int"))
+	$.markAsStructValue($.cloneStructValue(bytes)).SetIndex(2, $.basicInterfaceValue(67, "int"))
+	let dst = $.makeSlice<number>(3, undefined, "byte")
+	js.CopyBytesToGo(dst, $.markAsStructValue($.cloneStructValue(bytes)))
+	await $.println("bytes:", $.bytesToString(dst))
 
-		// A JavaScript exception surfaces as a js.Error panic.
-		await (async () => {
-			const __defer = new $.AsyncDisposableStack()
-			try {
-				__defer.defer(async () => { await (async () => {
-					{
-						let [err, ok] = $.typeAssertTuple<js.Error>($.recover(), "js.Error")
-						if (ok) {
-							await $.println("recovered:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(err)).Get("name"))).String())
-						}
+	// A JavaScript exception surfaces as a js.Error panic.
+	await (async () => {
+		const __defer = new $.AsyncDisposableStack()
+		try {
+			__defer.defer(async () => { await (async () => {
+				const __goscriptPanic = $.recovering()
+				{
+					let [err, ok] = $.typeAssertTuple<js.Error>($.recover(__goscriptPanic), "js.Error")
+					if (ok) {
+						await $.println("recovered:", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(err)).Get("name"))).String())
 					}
-				})() })
-				$.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("JSON"))).Call("parse", "{")
-				await __defer.dispose()
-			} catch (e) {
-				await __defer.disposePanic(e)
-				if (!$.recovered(e)) {
-					throw e
 				}
+			})() })
+			$.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("JSON"))).Call("parse", "{")
+			await __defer.dispose()
+		} catch (e) {
+			await __defer.disposePanic(e)
+			if (!$.recovered(e)) {
+				throw e
 			}
-		})()
-
-		await funcOfValues()
-		await funcOfSuspend()
-		await valueOfNil()
-		await __defer.dispose()
-	} catch (e) {
-		await __defer.disposePanic(e)
-		if (!$.recovered(e)) {
-			throw e
 		}
-	}
+	})()
+
+	await funcOfValues()
+	await funcOfSuspend()
+	await valueOfNil()
 }
 
 export async function wrap(fn: ((_this: js.Value, args: $.Slice<js.Value>) => any | globalThis.Promise<any>) | null): globalThis.Promise<js.Func> {

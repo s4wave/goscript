@@ -113,7 +113,8 @@ export async function tryShortLen(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		__defer.defer(async () => { await (async () => {
-			let [, isError] = $.typeAssertTuple<$.GoError>($.recover(), "error")
+			const __goscriptPanic = $.recovering()
+			let [, isError] = $.typeAssertTuple<$.GoError>($.recover(__goscriptPanic), "error")
 			await $.println("recovered:", isError)
 		})() })
 		await $.println("short len:", shortLen())
