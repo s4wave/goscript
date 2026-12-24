@@ -892,11 +892,30 @@ func lazyPackageVars(semPkg *semanticPackage) map[types.Object]bool {
 						inits = append(inits, packageVarInit{obj: obj, expr: valueSpec.Values[valueIdx]})
 					}
 				}
+				if len(valueSpec.Values) == 1 && len(valueSpec.Names) > 1 {
+					markLazyTuple(semPkg, lazy, otherFile, valueSpec.Names)
+				}
 			}
 		}
 	}
 	markLazyReaders(semPkg, lazy, otherFile, inits)
 	return lazy
+}
+
+// markLazyTuple marks every variable that one call initializes as lazy when any
+// of them is, and likewise for otherFile. The call runs once for all of them,
+// so a reader of any must go through its getter.
+func markLazyTuple(semPkg *semanticPackage, lazy, otherFile map[types.Object]bool, names []*ast.Ident) {
+	for _, vars := range []map[types.Object]bool{lazy, otherFile} {
+		if !slices.ContainsFunc(names, func(name *ast.Ident) bool { return vars[semPkg.source.TypesInfo.Defs[name]] }) {
+			continue
+		}
+		for _, name := range names {
+			if obj := semPkg.source.TypesInfo.Defs[name]; obj != nil {
+				vars[obj] = true
+			}
+		}
+	}
 }
 
 // packageVarInit is a package variable and its initializer.
