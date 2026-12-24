@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { typesCertainlyDiffer } from './type/type-registry.js'
 import {
   basicInterfaceValue,
   basicType,
@@ -344,5 +345,47 @@ describe('assertions of tagged struct pointers to pointer descriptors', () => {
       ok: false,
     })
     expect(typeAssert(item, pointerType('est.TaggedItem')).ok).toBe(false)
+  })
+})
+
+describe('method signatures in interface assertions', () => {
+  class Counter {
+    Get(): number {
+      return 7
+    }
+    static __typeInfo = registerStructType(
+      'sigtest.Counter',
+      () => new Counter(),
+      [methodSignature('Get', [], [basicType('int')])],
+      Counter,
+    )
+  }
+  const getter = (result: string) => ({
+    kind: TypeKind.Interface as const,
+    methods: [methodSignature('Get', [], [basicType(result)])],
+  })
+
+  it('compares the registered signature of a struct type', () => {
+    expect(typeAssert(new Counter(), getter('int')).ok).toBe(true)
+    expect(typeAssert(new Counter(), getter('string')).ok).toBe(false)
+  })
+
+  it('accepts an inexact descriptor and rejects a different type', () => {
+    // An erased type parameter, an unregistered name and a loose number may
+    // be any type.
+    const erased = { kind: TypeKind.Interface as const, methods: [] }
+    for (const loose of [erased, 'sigtest.Unknown', basicType('number')]) {
+      expect(typesCertainlyDiffer(loose, basicType('int'))).toBe(false)
+    }
+    expect(typesCertainlyDiffer(basicType('byte'), basicType('uint8'))).toBe(
+      false,
+    )
+    expect(typesCertainlyDiffer('sigtest.Counter', basicType('int'))).toBe(true)
+    expect(
+      typesCertainlyDiffer(basicType('int', 'sigtest.ID'), basicType('int')),
+    ).toBe(true)
+    expect(
+      typesCertainlyDiffer(pointerType('sigtest.Counter'), 'sigtest.Counter'),
+    ).toBe(true)
   })
 })

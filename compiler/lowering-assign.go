@@ -449,9 +449,15 @@ func (o *LoweringOwner) lowerArrayAssignment(ctx lowerFileContext, target, value
 // lowerArrayTypeInfo returns the runtime type info of the array type typ
 // for a copy of an array value, which runs each time the code does. A
 // descriptor that no type parameter or local type changes is created once
-// for the file (see hoistStatic); a type name is looked up as it is.
+// for the file.
 func (o *LoweringOwner) lowerArrayTypeInfo(ctx lowerFileContext, typ types.Type) string {
-	info := o.runtimeTypeInfoExpr(typ)
+	return o.hoistTypeInfo(ctx, typ, o.runtimeTypeInfoExpr(typ))
+}
+
+// hoistTypeInfo hoists info, the runtime type info of typ, if no type
+// parameter or local type changes it (see hoistStatic). A type name is looked
+// up as it is.
+func (o *LoweringOwner) hoistTypeInfo(ctx lowerFileContext, typ types.Type, info string) string {
 	if strings.HasPrefix(info, "\"") || !typeIsHoistable(typ) {
 		return info
 	}

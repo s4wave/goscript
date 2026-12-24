@@ -3,3 +3,14 @@ NonExistentMethod assertion failed as expected
 Inline String assertion successful: MyStringer implementation
 k.(interface{ String() string }) successful: MyStringer implementation
 l.(*struct{ Name string }) successful, ptr is nil as expected
+results: true false false true false
+aliases: true false true false
+composites: true false true false true false true false
+inline generic: true false true false
+named generic: true false
+local generic: true false
+generic value: true false true false
+promoted: true false
+generic receiver: true false true
+made in generic code: true false
+switch: int getter

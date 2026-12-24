@@ -253,10 +253,10 @@ export async function main(): globalThis.Promise<void> {
 	await $.pointerValue<Exclude<io.Closer, null>>(s.value.Closer).Close()
 	let cnt: any = $.interfaceValue($.markAsStructValue($.cloneStructValue(s.value)), "struct{main.counter; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] })
 	await $.println("iface count:", (__goscriptAwait = (cnt !== null && (cnt as any).__isVarRef !== true && ((cnt as any).__goValue === undefined || (cnt as any).__goType?.charCodeAt(0) !== 42) ? (cnt as any) : $.pointerValue<any>(cnt)).Count(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	let __goscriptTuple3: any = $.typeAssertTuple<any>($.interfaceValue($.markAsStructValue($.cloneStructValue(s.value)), "struct{main.counter; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] }), { kind: $.TypeKind.Interface, methods: [{ name: "Bump", args: [], returns: [] }] })
+	let __goscriptTuple3: any = $.typeAssertTuple<any>($.interfaceValue($.markAsStructValue($.cloneStructValue(s.value)), "struct{main.counter; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] }), __goscriptStatic6())
 	ok = __goscriptTuple3[1]
 	await $.println("value has Bump:", ok)
-	let __goscriptTuple4: any = $.typeAssertTuple<any>($.interfaceValue(s, "*struct{main.counter; io.Closer}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] })), { kind: $.TypeKind.Interface, methods: [{ name: "Bump", args: [], returns: [] }] })
+	let __goscriptTuple4: any = $.typeAssertTuple<any>($.interfaceValue(s, "*struct{main.counter; io.Closer}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] })), __goscriptStatic6())
 	ok = __goscriptTuple4[1]
 	await $.println("pointer has Bump:", ok)
 
@@ -333,6 +333,11 @@ function __goscriptStatic4(): any {
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
 	return __goscriptStatic5$value ??= ($.namedValueInterfaceValue<labeler | null>("lv", "main.label", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4()))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Bump", args: [], returns: [] }] })
 }
 
 var __goscriptAwait: any

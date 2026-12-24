@@ -130,12 +130,17 @@ export async function main(): globalThis.Promise<void> {
 	await show($.interfaceValue(new person(false, 7), "*main.person", /* @__PURE__ */ $.pointerType("main.person")))
 
 	// Local types of the same name are distinct types.
-	let [, ok] = $.typeAssertTuple<any>(pa, { kind: $.TypeKind.Interface, methods: [{ name: "unused", args: [], returns: [] }] })
+	let [, ok] = $.typeAssertTuple<any>(pa, __goscriptStatic0())
 	await $.println(ok, $.comparableEqual(reflect.TypeOf(pa), reflect.TypeOf(pb)), $.comparableEqual(reflect.TypeOf(pa), reflect.TypeOf(a())))
 
 	// Local map and array types of the same name keep their own kinds.
 	await fieldKinds(c())
 	await fieldKinds(d())
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "unused", args: [], returns: [] }] })
 }
 
 var __goscriptAwait: any

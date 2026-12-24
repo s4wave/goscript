@@ -1007,7 +1007,7 @@ func (o *LoweringOwner) lowerTypeSwitchStmt(ctx lowerFileContext, stmt *ast.Type
 				tsTypes = append(tsTypes, "any")
 				continue
 			}
-			types = append(types, o.runtimeTypeAssertInfoExpr(ctx, typ))
+			types = append(types, o.typeAssertTargetExpr(ctx, typ))
 			if typ == nil {
 				tsTypes = append(tsTypes, "any")
 			} else {

@@ -1,6 +1,5 @@
 //nolint:tangle // recursive Go TypeInfo discriminated union
 
-
 // goSliceMarker identifies GoSlice instances without importing slice.ts.
 export const goSliceMarker = Symbol.for('goscript.goSlice')
 
@@ -1018,6 +1017,103 @@ export function areTypeInfosIdenticalWithSeen(
   }
 }
 
+// basicTypeAliases maps each name of a predeclared basic type to its type. A
+// basic type info of another name is a named type that is not registered.
+const basicTypeAliases = new Map<string, string>([
+  ...[
+    'bool int int8 int16 int32 int64 uint uint8 uint16 uint32 uint64 uintptr',
+    'float32 float64 complex64 complex128 string',
+  ].flatMap((names) =>
+    names.split(' ').map((name): [string, string] => [name, name]),
+  ),
+  ['byte', 'uint8'],
+  ['rune', 'int32'],
+])
+
+// typesCertainlyDiffer reports whether two types cannot be the same Go type.
+// Unlike areTypeInfosIdentical, it allows for descriptors that are not exact:
+// the class of a generic type describes a type parameter as an empty
+// interface, a type that is not registered is known by its name alone, and
+// override packages describe some types loosely, such as every number as
+// "number". Such a type may be any type.
+export function typesCertainlyDiffer(
+  a: string | TypeInfo | undefined,
+  b: string | TypeInfo | undefined,
+): boolean {
+  // The same or a missing descriptor tells no difference, nor does an
+  // interface without methods.
+  if (a === b || a === undefined || b === undefined) {
+    return false
+  }
+  const t1 = normalizeTypeInfo(a)
+  const t2 = normalizeTypeInfo(b)
+  if (t1 === t2 || isInexactTypeInfo(t1) || isInexactTypeInfo(t2)) {
+    return false
+  }
+  if (t1.kind !== t2.kind) {
+    return true
+  }
+
+  // Types of one kind differ in what they are made of.
+  const differ = (
+    list1: (string | TypeInfo)[] = [],
+    list2: (string | TypeInfo)[] = [],
+  ) =>
+    list1.length !== list2.length ||
+    list1.some((type, i) => typesCertainlyDiffer(type, list2[i]))
+  switch (t1.kind) {
+    case TypeKind.Basic:
+      return (
+        basicTypeAliases.get(t1.name!) !== basicTypeAliases.get(t2.name!) ||
+        (t1.typeName ?? '') !== (t2.typeName ?? '')
+      )
+    case TypeKind.Array:
+      return (
+        t1.length !== (t2 as ArrayTypeInfo).length ||
+        typesCertainlyDiffer(t1.elemType, (t2 as ArrayTypeInfo).elemType)
+      )
+    case TypeKind.Pointer:
+    case TypeKind.Slice:
+      return typesCertainlyDiffer(t1.elemType, (t2 as SliceTypeInfo).elemType)
+    case TypeKind.Map:
+      return (
+        typesCertainlyDiffer(t1.keyType, (t2 as MapTypeInfo).keyType) ||
+        typesCertainlyDiffer(t1.elemType, (t2 as MapTypeInfo).elemType)
+      )
+    case TypeKind.Channel:
+      return (
+        (t1.direction ?? 'both') !==
+          ((t2 as ChannelTypeInfo).direction ?? 'both') ||
+        typesCertainlyDiffer(t1.elemType, (t2 as ChannelTypeInfo).elemType)
+      )
+    case TypeKind.Function:
+      return (
+        differ(t1.params, (t2 as FunctionTypeInfo).params) ||
+        differ(t1.results, (t2 as FunctionTypeInfo).results)
+      )
+    case TypeKind.Struct:
+      return (
+        t1.name !== undefined && t2.name !== undefined && t1.name !== t2.name
+      )
+    case TypeKind.Interface: {
+      const names = (info: TypeInfo) =>
+        (info as InterfaceTypeInfo).methods
+          .map((method) => method.name)
+          .sort()
+          .join()
+      return names(t1) !== names(t2)
+    }
+  }
+}
+
+// isInexactTypeInfo reports whether info may stand for any type (see
+// typesCertainlyDiffer).
+function isInexactTypeInfo(info: TypeInfo): boolean {
+  return info.kind === TypeKind.Basic ?
+      !basicTypeAliases.has(info.name ?? '')
+    : info.kind === TypeKind.Interface && !info.methods?.length
+}
+
 export function areStructTypeInfosIdentical(
   struct1: StructTypeInfo,
   struct2: StructTypeInfo,
@@ -1122,7 +1218,6 @@ export function validateMapKey(key: any, keyTypeInfo: TypeInfo): boolean {
   }
   return false
 }
-
 
 /**
  * Compares a Go type string (from typedNil) with a TypeInfo object.
@@ -1323,4 +1418,92 @@ export function typedNil(
     })
   }
   return value
+}
+
+// NamedValueMethods holds the method implementations and signatures of a
+// named non-struct type, or a pointer to one, for boxing its values.
+export interface NamedValueMethods {
+  methods: Record<string, (receiver: any, ...args: any[]) => any>
+  signatures: MethodSignature[]
+}
+
+// namedValueBoxMarker marks a prototype of named value boxes, whose methods
+// make up their Go method surface.
+export const namedValueBoxMarker = Symbol('namedValueBox')
+
+// genericInstanceKey is the property of an instance of a generic struct type
+// that describes the methods of its instantiated type. The methods of a
+// generic type take its type arguments, which compiled calls pass, but which
+// reflect, calling the methods of a value it was given, cannot know.
+export const genericInstanceKey = Symbol('genericInstance')
+
+// GenericInstanceMethods returns the method table of a pointer to an
+// instantiated generic struct type, as namedValueInterfaceValue takes it, and
+// the signatures of its methods, marking those only in the pointer's method
+// set. A table that does not depend on type parameters is created once.
+export type GenericInstanceMethods = () => [
+  Record<string, (receiver: any, ...args: any[]) => any>,
+  MethodSignature[],
+]
+
+// GenericInstanceMethodSets are the method sets of an instantiated generic
+// struct type, for boxing a pointer to it or a value of it.
+export interface GenericInstanceMethodSets {
+  pointer: NamedValueMethods
+  value: NamedValueMethods
+}
+
+// genericInstanceMethodSets holds the method sets made from each method
+// description, so that each box of an instance shares them.
+const genericInstanceMethodSets = new WeakMap<
+  GenericInstanceMethods,
+  GenericInstanceMethodSets
+>()
+
+// genericInstanceMethods returns the method sets of the instantiated generic
+// struct type of value, or undefined if value is not an instance of a generic
+// struct type marked by genericInstance.
+export function genericInstanceMethods(
+  value: unknown,
+): GenericInstanceMethodSets | undefined {
+  // Only a marked instance has them.
+  if (value === null || typeof value !== 'object') {
+    return undefined
+  }
+  const describe = (value as any)[genericInstanceKey] as
+    | GenericInstanceMethods
+    | undefined
+  if (describe === undefined) {
+    return undefined
+  }
+
+  // The method sets of a description are made once.
+  let sets = genericInstanceMethodSets.get(describe)
+  if (sets === undefined) {
+    const [methods, signatures] = describe()
+    sets = {
+      pointer: { methods, signatures },
+      value: valueMethodSet(methods, signatures),
+    }
+    genericInstanceMethodSets.set(describe, sets)
+  }
+  return sets
+}
+
+// valueMethodSet returns the methods of methods and signatures, a pointer
+// type's method set, that are in the method set of the type it points to.
+function valueMethodSet(
+  methods: Record<string, (receiver: any, ...args: any[]) => any>,
+  signatures: MethodSignature[],
+): NamedValueMethods {
+  // Methods that only a pointer has are left out.
+  const valueMethods: Record<string, (receiver: any, ...args: any[]) => any> =
+    {}
+  const valueSignatures = signatures.filter((sig) => !sig.pointerReceiver)
+  for (const sig of valueSignatures) {
+    if (methods[sig.name] !== undefined) {
+      valueMethods[sig.name] = methods[sig.name]
+    }
+  }
+  return { methods: valueMethods, signatures: valueSignatures }
 }

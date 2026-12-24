@@ -2,9 +2,11 @@ import { pointerAddress, varRef, type VarRef } from './varRef.js'
 import { runtimePanic } from './panic.js'
 import {
   TypeKind,
+  genericInstanceKey,
   isFunctionTypeInfo,
   isInterfaceTypeInfo,
   isStructTypeInfo,
+  namedValueBoxMarker,
   normalizeTypeInfo,
   pointerType,
   registerStructType,
@@ -13,7 +15,9 @@ import {
   typedNil,
   typedSliceHintOfBasic,
   type FunctionTypeInfo,
+  type GenericInstanceMethods,
   type MethodSignature,
+  type NamedValueMethods,
   type StructFieldInfo,
   type StructTypeInfo,
   type TypeInfo,
@@ -31,6 +35,8 @@ export {
   basicType,
   channelType,
   errorInterfaceType,
+  genericInstanceKey,
+  genericInstanceMethods,
   getTypeByName,
   goSliceMarker,
   goTypeString,
@@ -49,6 +55,7 @@ export {
   isTypedSlice,
   mapType,
   methodSignature,
+  namedValueBoxMarker,
   overrideTypeMethods,
   pointerType,
   promotedMethod,
@@ -73,11 +80,14 @@ export type {
   ChannelTypeInfo,
   Comparable,
   FunctionTypeInfo,
+  GenericInstanceMethodSets,
+  GenericInstanceMethods,
   InterfaceTypeInfo,
   MapTypeInfo,
   MethodArg,
   MethodParameter,
   MethodSignature,
+  NamedValueMethods,
   PointerTypeInfo,
   SliceTypeInfo,
   StructFieldInfo,
@@ -120,13 +130,7 @@ export {
   unsafePointerCast,
   withUnwrapSignature,
 } from './type/type-match.js'
-export type {
-  TypeSwitchCase,
-  TypeSwitchSite,
-} from './type/type-match.js'
-
-
-
+export type { TypeSwitchCase, TypeSwitchSite } from './type/type-match.js'
 
 /**
  * typeInfoGoString returns the Go type string of info, such as *main.T or
@@ -474,13 +478,6 @@ export function basicInterfaceValue<T = any>(
 // such as numbers converted to an interface, by the name of their basic type.
 const basicBoxTypeInfos = new Map<string, TypeInfo>()
 
-// NamedValueMethods holds the method implementations and signatures of a
-// named non-struct type, or a pointer to one, for boxing its values.
-export interface NamedValueMethods {
-  methods: Record<string, (receiver: any, ...args: any[]) => any>
-  signatures: MethodSignature[]
-}
-
 const namedValueMethodRegistry = new Map<string, NamedValueMethods>()
 
 /**
@@ -505,21 +502,6 @@ export function namedValueMethods(
 ): NamedValueMethods | undefined {
   return namedValueMethodRegistry.get(typeName)
 }
-
-// genericInstanceKey is the property of an instance of a generic struct type
-// that describes the methods of its instantiated type. The methods of a
-// generic type take its type arguments, which compiled calls pass, but which
-// reflect, calling the methods of a value it was given, cannot know.
-export const genericInstanceKey = Symbol('genericInstance')
-
-// GenericInstanceMethods returns the method table of a pointer to an
-// instantiated generic struct type, as namedValueInterfaceValue takes it, and
-// the signatures of its methods, marking those only in the pointer's method
-// set. A table that does not depend on type parameters is created once.
-export type GenericInstanceMethods = () => [
-  Record<string, (receiver: any, ...args: any[]) => any>,
-  MethodSignature[],
-]
 
 // genericInstance marks value, a new instance of a generic struct type, with
 // the methods of its instantiated type, and returns it.
@@ -636,68 +618,6 @@ function prefixTypeArgString(
   return text === undefined ? undefined : prefix + text
 }
 
-// GenericInstanceMethodSets are the method sets of an instantiated generic
-// struct type, for boxing a pointer to it or a value of it.
-export interface GenericInstanceMethodSets {
-  pointer: NamedValueMethods
-  value: NamedValueMethods
-}
-
-// genericInstanceMethodSets holds the method sets made from each method
-// description, so that each box of an instance shares them.
-const genericInstanceMethodSets = new WeakMap<
-  GenericInstanceMethods,
-  GenericInstanceMethodSets
->()
-
-// genericInstanceMethods returns the method sets of the instantiated generic
-// struct type of value, or undefined if value is not an instance of a generic
-// struct type marked by genericInstance.
-export function genericInstanceMethods(
-  value: unknown,
-): GenericInstanceMethodSets | undefined {
-  // Only a marked instance has them.
-  if (value === null || typeof value !== 'object') {
-    return undefined
-  }
-  const describe = (value as any)[genericInstanceKey] as
-    | GenericInstanceMethods
-    | undefined
-  if (describe === undefined) {
-    return undefined
-  }
-
-  // The method sets of a description are made once.
-  let sets = genericInstanceMethodSets.get(describe)
-  if (sets === undefined) {
-    const [methods, signatures] = describe()
-    sets = {
-      pointer: { methods, signatures },
-      value: valueMethodSet(methods, signatures),
-    }
-    genericInstanceMethodSets.set(describe, sets)
-  }
-  return sets
-}
-
-// valueMethodSet returns the methods of methods and signatures, a pointer
-// type's method set, that are in the method set of the type it points to.
-function valueMethodSet(
-  methods: Record<string, (receiver: any, ...args: any[]) => any>,
-  signatures: MethodSignature[],
-): NamedValueMethods {
-  // Methods that only a pointer has are left out.
-  const valueMethods: Record<string, (receiver: any, ...args: any[]) => any> =
-    {}
-  const valueSignatures = signatures.filter((sig) => !sig.pointerReceiver)
-  for (const sig of valueSignatures) {
-    if (methods[sig.name] !== undefined) {
-      valueMethods[sig.name] = methods[sig.name]
-    }
-  }
-  return { methods: valueMethods, signatures: valueSignatures }
-}
-
 /**
  * typeParamPointerInterfaceValue converts a pointer to a value of a type
  * parameter to an interface value. When the type argument is a named
@@ -783,10 +703,6 @@ export function namedValueInterfaceValue<T>(
 // namedValueBoxPrototypes holds the prototype of the boxes of each cached
 // method table, made the first time a value is boxed with it.
 const namedValueBoxPrototypes = new WeakMap<object, object>()
-
-// namedValueBoxMarker marks a prototype of named value boxes, whose methods
-// make up their Go method surface.
-export const namedValueBoxMarker = Symbol('namedValueBox')
 
 // basicBoxPrototype is the prototype of the boxes made by basicInterfaceValue,
 // which have no methods.

@@ -100,16 +100,16 @@ export function scalarErr_Error(recv: scalarErr): string {
 export async function unwrapKind(err: $.GoError): globalThis.Promise<string> {
 	{
 		const __goscriptTypeSwitchValue = err
-		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
+		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic2())) {
 			case 0:
 				{
-					let e: any = $.typeAssert<any>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Interface, methods: [{ name: "Unwrap", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.sliceType("error") }] }] }).value
+					let e: any = $.typeAssert<any>(__goscriptTypeSwitchValue, __goscriptStatic0()).value
 					return (fmt.Sprint("many ", $.basicInterfaceValue($.sliceLen(((__goscriptAwait = (e !== null && (e as any).__isVarRef !== true && ((e as any).__goValue === undefined || (e as any).__goType?.charCodeAt(0) !== 42) ? (e as any) : $.pointerValue<any>(e)).Unwrap(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<$.GoError>)), "int")) as string)
 				}
 				break
 			case 1:
 				{
-					let e: any = $.typeAssert<any>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Interface, methods: [{ name: "Unwrap", args: [], returns: [{ name: "_r0", type: "error" }] }] }).value
+					let e: any = $.typeAssert<any>(__goscriptTypeSwitchValue, __goscriptStatic1()).value
 					return "one " + (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>((__goscriptAwait = (e !== null && (e as any).__isVarRef !== true && ((e as any).__goValue === undefined || (e as any).__goType?.charCodeAt(0) !== 42) ? (e as any) : $.pointerValue<any>(e)).Unwrap(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 				}
 				break
@@ -137,21 +137,21 @@ export async function main(): globalThis.Promise<void> {
 
 	// Extract the concrete pointer through a wrapper's Unwrap method.
 	let typedErr = new customErr(false, "typed error")
-	let __goscriptTuple0: any = errors.AsType(__goscriptStatic1(), $.structInterfaceValue<$.GoError>(new wrappedErr(true, $.interfaceValue<$.GoError>(typedErr, "*main.customErr", /* @__PURE__ */ $.pointerType("main.customErr"))), "main.wrappedErr", "main.wrappedErr")!)
+	let __goscriptTuple0: any = errors.AsType(__goscriptStatic3(), $.structInterfaceValue<$.GoError>(new wrappedErr(true, $.interfaceValue<$.GoError>(typedErr, "*main.customErr", /* @__PURE__ */ $.pointerType("main.customErr"))), "main.wrappedErr", "main.wrappedErr")!)
 	let matched: customErr | $.VarRef<customErr> | null = (__goscriptTuple0[0] as customErr | $.VarRef<customErr> | null)
 	let ok: boolean = __goscriptTuple0[1]
 	await $.println("AsType matched:", ok)
 	if (ok) {
 		await $.println("AsType message:", $.pointerValue<customErr>(matched).msg)
 	}
-	let __goscriptTuple1: any = errors.AsType(__goscriptStatic1(), $.pointerValueOrNil(err1)!)
+	let __goscriptTuple1: any = errors.AsType(__goscriptStatic3(), $.pointerValueOrNil(err1)!)
 	ok = __goscriptTuple1[1]
 	await $.println("AsType missing:", ok)
 
 	// Type extraction also preserves a named scalar error's value.
 	let scalarTarget: $.VarRef<scalarErr> = $.varRef(0)
-	await $.println("As scalar missing:", errors.As($.pointerValueOrNil(err1)!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())), scalarTarget.value)
-	await $.println("As scalar matched:", errors.As($.namedValueInterfaceValue<$.GoError>(42, "main.scalarErr", {"Error": scalarErr_Error}, /* @__PURE__ */ $.basicType("uint8", "main.scalarErr"))!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())), scalarTarget.value)
+	await $.println("As scalar missing:", errors.As($.pointerValueOrNil(err1)!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), scalarTarget.value)
+	await $.println("As scalar matched:", errors.As($.namedValueInterfaceValue<$.GoError>(42, "main.scalarErr", {"Error": scalarErr_Error}, /* @__PURE__ */ $.basicType("uint8", "main.scalarErr"))!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), scalarTarget.value)
 
 	// A syscall wrapper preserves the operation and its underlying error.
 	let sysErr = os.NewSyscallError("connect", $.pointerValueOrNil($.interfaceValue<$.GoError>(typedErr, "*main.customErr", /* @__PURE__ */ $.pointerType("main.customErr")))!)
@@ -174,27 +174,37 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ($.typeSwitchSite([{ kind: $.TypeKind.Interface, methods: [{ name: "Unwrap", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.sliceType("error") }] }] }, { kind: $.TypeKind.Interface, methods: [{ name: "Unwrap", args: [], returns: [{ name: "_r0", type: "error" }] }] }]))
+	return __goscriptStatic0$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Unwrap", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.sliceType("error") }] }] })
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.pointerType("main.customErr"), zero: () => null, methods: {Error: (receiver: any) => $.pointerValue(receiver).Error(), Timeout: (receiver: any) => $.pointerValue(receiver).Timeout()} }})
+	return __goscriptStatic1$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Unwrap", args: [], returns: [{ name: "_r0", type: "error" }] }] })
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Error: (receiver: any) => (scalarErr_Error as any)($.pointerValue(receiver))})
+	return __goscriptStatic2$value ??= ($.typeSwitchSite([__goscriptStatic0(), __goscriptStatic1()]))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint8", "main.scalarErr")))
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.pointerType("main.customErr"), zero: () => null, methods: {Error: (receiver: any) => $.pointerValue(receiver).Error(), Timeout: (receiver: any) => $.pointerValue(receiver).Timeout()} }})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic4$value ??= ({Error: (receiver: any) => (scalarErr_Error as any)($.pointerValue(receiver))})
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint8", "main.scalarErr")))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
 }
 
 var __goscriptAwait: any

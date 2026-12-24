@@ -340,7 +340,7 @@ func (o *LoweringOwner) lowerNamedValueTypeRegistration(ctx lowerFileContext, na
 			continue
 		}
 		methods := o.genericMethodDescriptorsForType(ctx, named, methodSetType, make(map[types.Type]bool))
-		signatures := o.genericMethodSignatureDescriptors(methodSetType)
+		signatures := o.genericMethodSignatureDescriptors(ctx, methodSetType)
 		if methods == "" || signatures == "" {
 			continue
 		}

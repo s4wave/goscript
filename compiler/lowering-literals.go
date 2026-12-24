@@ -140,7 +140,7 @@ func (o *LoweringOwner) lowerTypeAssertExpr(ctx lowerFileContext, expr *ast.Type
 	targetType := ctx.semPkg.source.TypesInfo.TypeOf(expr.Type)
 	tsType := o.tsTypeAssertionTypeFor(ctx, targetType)
 	assert := o.runtimeOwner.QualifiedHelper(RuntimeHelperMustTypeAssert) +
-		"<" + tsType + ">(" + value + ", " + o.runtimeTypeAssertInfoExpr(ctx, targetType) + ")"
+		"<" + tsType + ">(" + value + ", " + o.typeAssertTargetExpr(ctx, targetType) + ")"
 
 	// A variable asserted to a pointer to a named struct type is first
 	// checked inline against the Go type name it was boxed with (see
@@ -187,7 +187,7 @@ func (o *LoweringOwner) lowerTupleExpr(ctx lowerFileContext, expr ast.Expr) (str
 		targetType := ctx.semPkg.source.TypesInfo.TypeOf(typed.Type)
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeAssertTuple) +
 			"<" + o.tsTypeAssertionTypeFor(ctx, targetType) + ">(" +
-			value + ", " + o.runtimeTypeAssertInfoExpr(ctx, targetType) + ")", diagnostics
+			value + ", " + o.typeAssertTargetExpr(ctx, targetType) + ")", diagnostics
 	case *ast.IndexExpr:
 		if isMapType(ctx.semPkg.source.TypesInfo.TypeOf(typed.X)) {
 			target, targetDiagnostics := o.lowerExpr(ctx, typed.X)
@@ -961,7 +961,7 @@ func (o *LoweringOwner) lowerNamedValueInterfaceWrapper(
 	if methods == "" {
 		return ""
 	}
-	signatures := o.genericMethodSignatureDescriptors(methodSetType)
+	signatures := o.genericMethodSignatureDescriptors(ctx, methodSetType)
 	if signatures == "" {
 		return ""
 	}
@@ -1358,6 +1358,18 @@ func (o *LoweringOwner) runtimeTypeInfoExpr(typ types.Type) string {
 	return o.runtimeTypeInfoExprWithSeen(typ, make(map[types.Type]bool))
 }
 
+// typeAssertTargetExpr returns the runtime type info that a type assertion or
+// type switch checks a value against. The runtime keeps the types known to
+// implement an interface with its type info, so that of an interface type is
+// created once for the file where it can be.
+func (o *LoweringOwner) typeAssertTargetExpr(ctx lowerFileContext, typ types.Type) string {
+	info := o.runtimeTypeAssertInfoExpr(ctx, typ)
+	if typ == nil || !types.IsInterface(typ) {
+		return info
+	}
+	return o.hoistTypeInfo(ctx, typ, info)
+}
+
 func (o *LoweringOwner) runtimeTypeAssertInfoExpr(ctx lowerFileContext, typ types.Type) string {
 	return o.runtimeTypeAssertInfoExprWithSeen(ctx, typ, make(map[types.Type]bool))
 }
@@ -1373,7 +1385,7 @@ func (o *LoweringOwner) runtimeTypeAssertInfoExprWithSeen(ctx lowerFileContext, 
 	typeParam, ok := types.Unalias(typ).(*types.TypeParam)
 	if ok && typeParamInScope(ctx, typeParam) {
 		return "__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "]?.type ?? " +
-			o.runtimeTypeInfoExpr(typ)
+			o.runtimeTypeInfoExpr(typeParam.Underlying())
 	}
 
 	typeKind := o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeKind)
@@ -1403,6 +1415,14 @@ func (o *LoweringOwner) runtimeTypeAssertInfoExprWithSeen(ctx lowerFileContext, 
 		}
 		if slice, ok := types.Unalias(named.Underlying()).(*types.Slice); ok {
 			return o.runtimeDescriptorExpr(RuntimeHelperSliceType, o.runtimeTypeAssertInfoExprWithSeen(ctx, slice.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))
+		}
+		// The registered methods of a generic interface type, and of one
+		// declared in a generic function, do not know the type arguments, so
+		// the descriptor of an instance carries its own.
+		if iface, ok := types.Unalias(named.Underlying()).(*types.Interface); ok &&
+			(named.TypeArgs().Len() != 0 || localNamedType(named) && typeContainsTypeParam(iface)) {
+			return "{ kind: " + typeKind + ".Interface, name: " + strconv.Quote(runtimeNamedTypeName(named)) +
+				", methods: " + o.runtimeMethodAssertSignaturesWithSeen(ctx, iface, seen) + " }"
 		}
 		// A local map or array type is not registered by name, so its
 		// descriptor carries the underlying type with the name.
@@ -1442,11 +1462,16 @@ func (o *LoweringOwner) runtimeTypeAssertInfoExprWithSeen(ctx lowerFileContext, 
 }
 
 // runtimeTypeInfoExprWithSeen renders the runtime type descriptor for typ. Keep
-// it structurally in sync with runtimeTypeAssertInfoExprWithSeen.
+// it structurally in sync with runtimeTypeAssertInfoExprWithSeen. A type
+// parameter is described as an empty interface, which may stand for any type,
+// and not by its constraint, which its type argument is not identical to.
 func (o *LoweringOwner) runtimeTypeInfoExprWithSeen(typ types.Type, seen map[types.Type]bool) string {
 	typeKind := o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeKind)
 	if typ == nil {
 		return "{ kind: " + typeKind + ".Basic, name: \"unknown\" }"
+	}
+	if _, ok := types.Unalias(typ).(*types.TypeParam); ok {
+		return "{ kind: " + typeKind + ".Interface, methods: [] }"
 	}
 	if named := o.genericStructInstance(typ); named != nil {
 		return o.runtimeGenericStructTypeExpr(named, seen)

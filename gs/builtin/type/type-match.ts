@@ -5,6 +5,8 @@ import {
   areTypeInfosIdentical,
   compareTypeStringWithTypeInfo,
   duplicateTypeRegistry,
+  genericInstanceKey,
+  genericInstanceMethods,
   goTypeMatchesTypeInfo,
   isArrayOrGoSlice,
   isArrayTypeInfo,
@@ -15,15 +17,18 @@ import {
   isStructTypeInfo,
   isTypedNilValue,
   isTypedSlice,
+  namedValueBoxMarker,
   normalizeTypeInfo,
   resolveTypeInfo,
   resolveZeroValue,
   typeRegistry,
   typeRegistryGeneration,
   typedSliceHintNames,
+  typesCertainlyDiffer,
   validateMapKey,
   type ChannelTypeInfo,
   type FunctionTypeInfo,
+  type MethodArg,
   type MethodSignature,
   type StructFieldInfo,
   type TypeAssertResult,
@@ -124,35 +129,36 @@ export function structFieldRuntimeKey(field: StructFieldInfo): string {
  * @returns True if the value matches the interface type, false otherwise.
  */
 export function matchesInterfaceType(value: any, info: TypeInfo): boolean {
-  // The result for a value of a registered struct type depends only on its
-  // type, so it is cached on the interface type info for the type, as GopherJS
-  // does, instead of checking the method set each time.
-  const target =
-    value?.__isVarRef === true && 'value' in value ? value.value : value
-  const ctor = typeof target === 'object' ? target?.constructor : undefined
-  if (ctor === undefined || ctor.__typeInfo === undefined) {
+  // The result for a value whose methods belong to its type depends only on
+  // the type, so it is cached on the interface type info for the type, as
+  // GopherJS does, instead of checking the method set each time.
+  const key = sharedMethodSet(
+    value?.__isVarRef === true && 'value' in value ? value.value : value,
+  )
+  if (key === undefined) {
     return matchesInterfaceTypeUncached(value, info)
   }
 
-  // The cache of the interface type is keyed by the class of the value, and
-  // then by its Go type, which distinguishes a struct from a pointer to it.
+  // The cache of the interface type is keyed by the object that holds the
+  // methods of the type, and then by the Go type of the value, which
+  // distinguishes a struct from a pointer to it.
   // Different classes can carry the same Go type name, as values boxed in
   // generic code do, so a cache keyed by the name alone thrashes.
   const goType: string = value.__goType ?? ''
   let cache = (info as any)[interfaceMatchCacheKey] as
-    | Map<unknown, Map<string, boolean>>
+    | WeakMap<object, Map<string, boolean>>
     | undefined
   if (cache === undefined) {
-    cache = new globalThis.Map()
+    cache = new WeakMap()
     ;(info as any)[interfaceMatchCacheKey] = cache
   }
-  let byType = cache.get(ctor)
+  let byType = cache.get(key)
   if (byType === undefined) {
     byType = new globalThis.Map()
-    cache.set(ctor, byType)
+    cache.set(key, byType)
   }
 
-  // A result is computed once for each class and Go type.
+  // A result is computed once for each method set and Go type.
   const cached = byType.get(goType)
   if (cached !== undefined) {
     return cached
@@ -163,8 +169,25 @@ export function matchesInterfaceType(value: any, info: TypeInfo): boolean {
 }
 
 // interfaceMatchCacheKey holds the cache of matchesInterfaceType results on
-// an interface type info, keyed by the class and Go type of the value.
+// an interface type info, keyed by the shared method set and the Go type of
+// the value.
 export const interfaceMatchCacheKey = Symbol('interfaceMatchCache')
+
+// sharedMethodSet returns the object that holds the methods of value for all
+// values of its type: the class of a registered struct type, the description
+// of an instance of a generic one, whose instances share a class, or the
+// prototype of a box. It returns undefined for another value.
+function sharedMethodSet(value: any): object | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined
+  }
+  const ctor = value.constructor
+  if (ctor?.__typeInfo !== undefined) {
+    return value[genericInstanceKey] ?? ctor
+  }
+  const proto = Object.getPrototypeOf(value)
+  return proto?.[namedValueBoxMarker] === true ? proto : undefined
+}
 
 // pointerReceiverMethods returns the names of the methods that are only in
 // the method set of a pointer to the dynamic type of value, when that type is
@@ -195,7 +218,10 @@ export function pointerReceiverMethods(value: any): Set<string> | undefined {
   return names
 }
 
-export function matchesInterfaceTypeUncached(value: any, info: TypeInfo): boolean {
+export function matchesInterfaceTypeUncached(
+  value: any,
+  info: TypeInfo,
+): boolean {
   // Check basic conditions first
   if (!isInterfaceTypeInfo(info) || value === null || value === undefined) {
     return false
@@ -232,98 +258,34 @@ export function matchesInterfaceTypeUncached(value: any, info: TypeInfo): boolea
       return false
     }
 
-    // Check parameter count (basic arity check)
-    // Note: This is a simplified check as JavaScript functions can have optional/rest parameters
-    const declaredParamCount = actualMethod.length
-    const requiredParamCount = requiredMethodSig.args.length
-
-    // Strict arity checking can be problematic in JS, so we'll be lenient
-    // A method with fewer params than required is definitely incompatible
-    if (declaredParamCount < requiredParamCount) {
-      if (!methodWrapperMatchesSignature(actualMethod, requiredMethodSig)) {
-        return false
-      }
-    }
-
-    const wrappedMethodSignature = methodWrapperSignature(actualMethod)
-    if (
-      wrappedMethodSignature &&
-      !methodSignaturesMatch(wrappedMethodSignature, requiredMethodSig)
-    ) {
-      return false
-    }
-
-    // Check return types if we can determine them
-    // This is challenging in JavaScript without runtime type information
-
-    // If the value has a __goTypeName property, it might be a registered type
-    // with more type information available
-    if (methodTarget.__goTypeName) {
-      const valueTypeInfo = typeRegistry.get(methodTarget.__goTypeName)
-      if (valueTypeInfo && isStructTypeInfo(valueTypeInfo)) {
-        // Find the matching method in the value's type info
-        const valueMethodSig = valueTypeInfo.methods.find(
-          (m) => m.name === requiredMethodSig.name,
-        )
-
-        if (valueMethodSig) {
-          // Compare return types
-          if (
-            valueMethodSig.returns.length !== requiredMethodSig.returns.length
-          ) {
-            return false
-          }
-
-          // Compare each return type for compatibility
-          for (let i = 0; i < requiredMethodSig.returns.length; i++) {
-            const requiredReturnType = normalizeTypeInfo(
-              requiredMethodSig.returns[i].type,
-            )
-            const valueReturnType = normalizeTypeInfo(
-              valueMethodSig.returns[i].type,
-            )
-
-            // For interface return types, we need to check if the value's return type
-            // implements the required interface
-            if (isInterfaceTypeInfo(requiredReturnType)) {
-              // This would be a recursive check, but we'll simplify for now
-              // by just checking if the types are the same or if the value type
-              // is registered as implementing the interface
-              if (requiredReturnType.name !== valueReturnType.name) {
-                // Check if valueReturnType implements requiredReturnType
-                // This would require additional implementation tracking
-                return false
-              }
-            }
-            // For non-interface types, check direct type compatibility
-            else if (requiredReturnType.name !== valueReturnType.name) {
-              return false
-            }
-          }
-
-          // Similarly, we could check parameter types for compatibility
-          // but we'll skip that for brevity
-        }
-      }
-    }
-
-    // If we can't determine detailed type information, we'll accept the method
-    // as long as it exists with a compatible arity
-    return true
+    // A method whose Go signature is known must match it. Another must take
+    // at least the required parameters, as far as its function tells.
+    const signature =
+      methodWrapperSignature(actualMethod) ??
+      structMethodSignature(methodTarget, requiredMethodSig.name)
+    return signature ?
+        methodSignaturesMatch(signature, requiredMethodSig)
+      : actualMethod.length >= requiredMethodSig.args.length
   })
 }
 
-export function methodWrapperMatchesSignature(
-  method: unknown,
-  requiredMethodSig: MethodSignature,
-): boolean {
-  const signature = methodWrapperSignature(method)
-  return (
-    signature != null && methodSignaturesMatch(signature, requiredMethodSig)
-  )
+// structMethodSignature returns the signature of the method name of value, an
+// instance of a generic struct type or a value of a registered struct type, or
+// undefined for another value.
+function structMethodSignature(
+  value: any,
+  name: string,
+): MethodSignature | undefined {
+  const info = value.constructor?.__typeInfo as TypeInfo | undefined
+  const methods =
+    genericInstanceMethods(value)?.pointer.signatures ??
+    (info !== undefined && isStructTypeInfo(info) ? info.methods : undefined)
+  return methods?.find((method) => method.name === name)
 }
 
-export function methodWrapperSignature(method: unknown): MethodSignature | null {
+export function methodWrapperSignature(
+  method: unknown,
+): MethodSignature | null {
   if (typeof method !== 'function') {
     return null
   }
@@ -334,30 +296,18 @@ export function methodWrapperSignature(method: unknown): MethodSignature | null 
   return wrapper.__goscriptMethodSignature ?? null
 }
 
+// methodSignaturesMatch reports whether actual can be the Go signature
+// required, whose types it differs from only where a descriptor is inexact.
 export function methodSignaturesMatch(
   actual: MethodSignature,
   required: MethodSignature,
 ): boolean {
+  const match = (a: MethodArg[], b: MethodArg[]) =>
+    a.length === b.length &&
+    a.every((arg, i) => !typesCertainlyDiffer(arg.type, b[i].type))
   return (
-    actual.args.length === required.args.length &&
-    actual.returns.length === required.returns.length &&
-    actual.returns.every(
-      (ret, i) => !errorAgainstSlice(ret.type, required.returns[i].type),
-    )
+    match(actual.args, required.args) && match(actual.returns, required.returns)
   )
-}
-
-// errorAgainstSlice reports whether one of two return types is error and the
-// other a slice, which never match. It tells Unwrap() error from Unwrap()
-// []error, the two method sets errors.Is walks, and leaves every other pair
-// to the arity check.
-export function errorAgainstSlice(
-  a: TypeInfo | string,
-  b: TypeInfo | string,
-): boolean {
-  const isSlice = (t: TypeInfo | string) =>
-    typeof t !== 'string' && t.kind === TypeKind.Slice
-  return (a === 'error' && isSlice(b)) || (b === 'error' && isSlice(a))
 }
 
 // unwrapOneSignature and unwrapManySignature are the Go signatures of
@@ -716,7 +666,10 @@ export interface PointerCastSource {
 }
 
 export const pointerIdentities = new WeakMap<object, object>()
-export const pointerViews = new WeakMap<object, WeakMap<PointerCastTarget, object>>()
+export const pointerViews = new WeakMap<
+  object,
+  WeakMap<PointerCastTarget, object>
+>()
 
 export function pointerCastSource(value: unknown): PointerCastSource | null {
   if (isVarRef(value)) {
@@ -1209,7 +1162,10 @@ export function matchesPointerType(value: any, info: TypeInfo): boolean {
  * @param info The function type info to match against.
  * @returns True if the value matches the function type, false otherwise.
  */
-export function matchesFunctionType(value: any, info: FunctionTypeInfo): boolean {
+export function matchesFunctionType(
+  value: any,
+  info: FunctionTypeInfo,
+): boolean {
   if (typeof value !== 'function') {
     return false
   }
@@ -1348,7 +1304,6 @@ export function matchesType(value: any, info: TypeInfo): boolean {
   }
 }
 
-
 /**
  * typeAssert Performs a type assertion on a value against a specified type.
  * Returns an object containing the value (cast to type T) and a boolean indicating success.
@@ -1429,11 +1384,17 @@ export interface TypeAssertCacheEntry {
 // typeAssertCache maps the name of an asserted type to the outcomes for
 // dynamic types, keyed by their type names. An outcome holds while the name
 // is registered as the same type.
-export const typeAssertCache = new Map<string, Map<string, TypeAssertCacheEntry>>()
+export const typeAssertCache = new Map<
+  string,
+  Map<string, TypeAssertCacheEntry>
+>()
 
 // typeAssertBoxed asserts a value that carries its dynamic type, which alone
 // decides the outcome, except for map types, whose check samples entries.
-export function typeAssertBoxed<T>(value: any, typeInfo: string): TypeAssertResult<T> {
+export function typeAssertBoxed<T>(
+  value: any,
+  typeInfo: string,
+): TypeAssertResult<T> {
   // A cached outcome for the same dynamic type gives the result.
   const key = value.__goType as string
   const proto = Object.getPrototypeOf(value)
@@ -1558,7 +1519,10 @@ export function typeSwitchCaseUncached(
 // sameBoxTypeInfo reports whether the type infos of two boxes of the same
 // type name are the same: the same string or object, or pointer descriptors
 // to the same named type, which boxing makes for each pointer.
-export function sameBoxTypeInfo(a: TypeInfo | string, b: TypeInfo | string): boolean {
+export function sameBoxTypeInfo(
+  a: TypeInfo | string,
+  b: TypeInfo | string,
+): boolean {
   if (a === b) {
     return true
   }
@@ -1861,7 +1825,10 @@ export function boxedValueHasType(
 // info a named basic type, which never match as the dynamic type of an
 // interface: an interface holds a value of a named basic type in a box (see
 // namedValueInterfaceValue), so a raw primitive has an unnamed basic type.
-export function isRawValueOfNamedBasicType(value: unknown, info: TypeInfo): boolean {
+export function isRawValueOfNamedBasicType(
+  value: unknown,
+  info: TypeInfo,
+): boolean {
   return (
     info.kind === TypeKind.Basic && !!info.typeName && isPrimitiveValue(value)
   )
@@ -1926,4 +1893,3 @@ export function typeSwitch(
     return defaultCase()
   }
 }
-

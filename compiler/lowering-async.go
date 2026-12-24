@@ -565,7 +565,7 @@ func (o *LoweringOwner) genericTypeDescriptorExpr(ctx lowerFileContext, typ type
 func (o *LoweringOwner) genericTypeDescriptorExprWithSeen(ctx lowerFileContext, typ types.Type, seen map[types.Type]bool) string {
 	if typeParam, ok := types.Unalias(typ).(*types.TypeParam); ok && typeParamInScope(ctx, typeParam) {
 		return "__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "] ?? { type: " +
-			o.runtimeTypeInfoExpr(typ) + ", zero: () => " + o.lowerZeroValueExprFor(ctx, typ) + " }"
+			o.runtimeTypeInfoExpr(typeParam.Underlying()) + ", zero: () => " + o.lowerZeroValueExprFor(ctx, typ) + " }"
 	}
 	parts := []string{
 		"type: " + o.runtimeTypeInfoExpr(typ),
@@ -573,7 +573,7 @@ func (o *LoweringOwner) genericTypeDescriptorExprWithSeen(ctx lowerFileContext, 
 	}
 	if methods := o.genericMethodDescriptors(ctx, typ, seen); methods != "" {
 		parts = append(parts, "methods: "+methods)
-		if signatures := o.genericMethodSignatureDescriptors(typ); signatures != "" &&
+		if signatures := o.genericMethodSignatureDescriptors(ctx, typ); signatures != "" &&
 			genericTypeDescriptorNeedsMethodSignatures(typ) {
 			parts = append(parts, "methodSignatures: "+signatures)
 		}
@@ -698,16 +698,23 @@ func (o *LoweringOwner) methodDescriptorParams(method *types.Func) (string, []st
 	return ", ...args: any[]", []string{"..." + o.runtimeOwner.QualifiedHelper(RuntimeHelperStripGenericTypeArgs) + "(args)"}
 }
 
-func (o *LoweringOwner) genericMethodSignatureDescriptors(typ types.Type) string {
+func (o *LoweringOwner) genericMethodSignatureDescriptors(ctx lowerFileContext, typ types.Type) string {
 	_, methodSetType := genericMethodSetDescriptorTarget(typ)
 	if methodSetType == nil {
 		return ""
 	}
+
+	// The type parameters in scope are given by their type arguments.
+	inScope := typeContainsTypeParam(methodSetType)
 	methodSet := types.NewMethodSet(methodSetType)
 	methods := make([]string, 0, methodSet.Len())
 	for method := range methodSet.Methods() {
 		fn, _ := method.Obj().(*types.Func)
-		if fn != nil {
+		switch {
+		case fn == nil:
+		case inScope:
+			methods = append(methods, o.genericInstanceMethodSignature(ctx, fn, false))
+		default:
 			methods = append(methods, o.runtimeMethodSignature(fn, make(map[types.Type]bool)))
 		}
 	}
