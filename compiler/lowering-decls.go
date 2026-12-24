@@ -884,7 +884,7 @@ func (o *LoweringOwner) lowerEmbeddedMethodForwarders(
 	// field for a pointer method, instead of selecting a method on it.
 	var valueReceiver *types.Named
 	var valueMethodSet *types.MethodSet
-	methodSetType := field.typ
+	var methodSetType types.Type
 	if named := namedStructType(field.typ); named != nil {
 		methodSetType = types.NewPointer(field.typ)
 		valueMethodSet = types.NewMethodSet(field.typ)
@@ -1748,31 +1748,6 @@ func rangeBindingObject(ctx lowerFileContext, expr ast.Expr) types.Object {
 		return obj
 	}
 	return ctx.semPkg.source.TypesInfo.Uses[ident]
-}
-
-func expressionUsesObject(ctx lowerFileContext, expr ast.Expr, obj types.Object) bool {
-	if expr == nil || obj == nil || ctx.semPkg == nil || ctx.semPkg.source == nil {
-		return false
-	}
-	if ident, ok := ast.Unparen(expr).(*ast.Ident); ok {
-		return ctx.semPkg.source.TypesInfo.Uses[ident] == obj || ctx.semPkg.source.TypesInfo.Defs[ident] == obj
-	}
-	uses := false
-	ast.Inspect(expr, func(node ast.Node) bool {
-		if uses {
-			return false
-		}
-		ident, ok := node.(*ast.Ident)
-		if !ok {
-			return true
-		}
-		if ctx.semPkg.source.TypesInfo.Uses[ident] == obj || ctx.semPkg.source.TypesInfo.Defs[ident] == obj {
-			uses = true
-			return false
-		}
-		return true
-	})
-	return uses
 }
 
 func (o *LoweringOwner) appendLoweredParam(
