@@ -44,6 +44,7 @@ import {
 } from './slice/slice-core.js'
 import {
   copy,
+  checkSliceBounds,
   goSlice,
   len,
   makeSlice,
@@ -818,7 +819,7 @@ function byteArrayFromAddress(
       const index = sliceIndexProperty(prop)
       if (index >= 0) {
         if (index >= length) {
-          runtimePanic(`Slice index out of range: ${index} >= ${length}`)
+          outOfRangeIndex(index, length)
         }
         return unsafePointerRef<number>(start + index).value
       }
@@ -828,7 +829,7 @@ function byteArrayFromAddress(
       const index = sliceIndexProperty(prop)
       if (index >= 0) {
         if (index >= length) {
-          runtimePanic(`Slice index out of range: ${index} >= ${length}`)
+          outOfRangeIndex(index, length)
         }
         unsafePointerRef<number>(start + index).value = value
         return true
@@ -1126,15 +1127,7 @@ export const sliceString = (
   const actualLow = low === undefined ? 0 : low
   const actualHigh = high === undefined ? length : high
 
-  // An empty window at a valid offset is allowed, and any other bound panics.
-  if (actualLow < 0 || actualHigh < actualLow || actualHigh > length) {
-    if (actualLow === actualHigh && actualLow >= 0 && actualLow <= length) {
-      return ''
-    }
-    runtimePanic(
-      `runtime error: slice bounds out of range [${actualLow}:${actualHigh}] with length ${length}`,
-    )
-  }
+  checkSliceBounds(actualLow, actualHigh, undefined, length, 'length')
   return text.substring(actualLow, actualHigh)
 }
 
@@ -1155,11 +1148,7 @@ export function sliceStringEqual(
   // The bounds are in bytes, which are the string's characters.
   const actualLow = low === undefined ? 0 : low
   const actualHigh = high === undefined ? str.length : high
-  if (actualLow < 0 || actualHigh < actualLow || actualHigh > str.length) {
-    runtimePanic(
-      `runtime error: slice bounds out of range [${actualLow}:${actualHigh}] with length ${str.length}`,
-    )
-  }
+  checkSliceBounds(actualLow, actualHigh, undefined, str.length, 'length')
 
   // The bytes are compared in place: one by one for a short string, as
   // that is faster than startsWith there.

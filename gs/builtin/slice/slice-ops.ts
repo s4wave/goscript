@@ -123,15 +123,56 @@ export function typedSliceMeta(slice: TypedSlice): TypedSliceMeta | undefined {
   return (slice as TypedSliceWindow).__meta__
 }
 
-/** checkTypedSliceBounds validates two-index slice bounds against capacity. */
-export function checkTypedSliceBounds(
+// checkSliceBounds panics as Go does unless 0 <= low <= high <= max <= limit,
+// where an omitted max is the limit: the capacity of a slice, or the length of
+// an array or string.
+export function checkSliceBounds(
   low: number,
   high: number,
-  capacity: number,
+  max: number | undefined,
+  limit: number,
+  unit: 'capacity' | 'length' = 'capacity',
 ): void {
-  if (low < 0 || high < low || low > capacity || high > capacity) {
+  const top = max ?? limit
+  if (low >= 0 && low <= high && high <= top && top <= limit) return
+  sliceBoundsPanic(low, high, max, limit, unit)
+}
+
+// sliceBoundsPanic panics for the bounds that checkSliceBounds rejects. It is a
+// function of its own so that the check is small enough to be inlined.
+function sliceBoundsPanic(
+  low: number,
+  high: number,
+  max: number | undefined,
+  limit: number,
+  unit: 'capacity' | 'length',
+): never {
+  const top = max ?? limit
+
+  // Go names the first of max, high and low that is out of range, and the
+  // bound that it is out of range of unless it is negative.
+  const end = max === undefined ? '' : ':'
+  let bounds: string
+  if (top < 0 || top > limit) {
+    bounds = `::${max}]${top < 0 ? '' : ` with ${unit} ${limit}`}`
+  } else if (high < 0) {
+    bounds = `:${high}${end}]`
+  } else if (high > top) {
+    bounds =
+      max === undefined ?
+        `:${high}] with ${unit} ${limit}`
+      : `:${high}:${max}]`
+  } else {
+    bounds = low < 0 ? `${low}:${end}]` : `${low}:${high}${end}]`
+  }
+  runtimePanic('runtime error: slice bounds out of range [' + bounds)
+}
+
+// checkMakeSlice panics as Go does unless 0 <= length <= capacity.
+function checkMakeSlice(length: number, capacity: number): void {
+  if (length < 0 || length > capacity) {
     runtimePanic(
-      `runtime error: slice bounds out of range [${low}:${high}] with capacity ${capacity}`,
+      `runtime error: makeslice: ${length < 0 ? 'len' : 'cap'} out of range`,
     )
   }
 }
@@ -226,13 +267,7 @@ export const makeSlice = <T>(
   }
 
   const actualCapacity = capacity === undefined ? length : capacity
-  if (length < 0 || actualCapacity < 0 || length > actualCapacity) {
-    runtimePanic(
-      actualCapacity < 0 ?
-        'runtime error: makeslice: cap out of range'
-      : 'runtime error: makeslice: len out of range',
-    )
-  }
+  checkMakeSlice(length, actualCapacity)
 
   // Go zero-initializes the whole backing array. Elements beyond len become
   // observable when a slice is resliced up to cap.
@@ -308,15 +343,8 @@ export function makeTypedSlice(
   length: number,
   capacity: number | undefined,
 ): TypedSlice | GoSlice<number> {
-  // The length must be in range of the capacity.
   const actualCapacity = capacity === undefined ? length : capacity
-  if (length < 0 || actualCapacity < 0 || length > actualCapacity) {
-    runtimePanic(
-      actualCapacity < 0 ?
-        'runtime error: makeslice: cap out of range'
-      : 'runtime error: makeslice: len out of range',
-    )
-  }
+  checkMakeSlice(length, actualCapacity)
 
   // The typed array of the capacity is zero, as Go zeroes it.
   return typedSliceView(new ctor(actualCapacity), 0, length, actualCapacity)
@@ -384,108 +412,31 @@ export function goSlice<T>(
     return sliceTyped(s, low, high, max) as Slice<T>
   }
 
-  // Handle nil slices - in Go, slicing a nil slice with valid bounds returns nil
+  // A nil slice has only the empty window, which is nil too.
   if (s === null || s === undefined) {
-    low = low ?? 0
-    high = high ?? 0
-
-    if (low < 0 || high < low) {
-      runtimePanic(`runtime error: slice bounds out of range [${low}:${high}]`)
-    }
-
-    if (low !== 0 || high !== 0) {
-      runtimePanic(
-        `runtime error: slice bounds out of range [:${high}] with capacity 0`,
-      )
-    }
-
-    if (max !== undefined && max !== 0) {
-      runtimePanic(
-        `runtime error: slice bounds out of range [::${max}] with capacity 0`,
-      )
-    }
-
+    checkSliceBounds(low ?? 0, high ?? 0, max, 0)
     return null as Slice<T>
   }
 
-  const slen = len(s)
-  low = low ?? 0
-  high = high ?? slen
-
-  if (low < 0 || high < low) {
-    runtimePanic(`runtime error: slice bounds out of range [${low}:${high}]`)
-  }
-
-  // In Go, high can be up to capacity, not just length
-  const scap = cap(s)
-  if (high > scap) {
-    runtimePanic(`Slice index out of range: ${high} > ${scap}`)
-  }
-
-  // A slice of a whole array shares its storage, but an array value's marker
-  // must not make the slice itself copy like an array, so it gets a view.
-  if (
-    isArrayOrGoSlice(s) &&
-    !isComplexSlice(s) &&
-    !isArrayValue(s) &&
-    low === 0 &&
-    high === s.length &&
-    max === undefined
-  ) {
-    return s
-  }
-
-  let backing: T[]
-  let oldOffset = 0
-  let oldCap = scap
-
+  // Any other slice has a window, or bounds out of range.
   if (isComplexSlice(s)) {
-    backing = s.__meta__.backing
-    oldOffset = s.__meta__.offset
-    oldCap = s.__meta__.capacity
-  } else {
-    backing = s as T[]
-  }
-
-  let newCap
-  if (max !== undefined) {
-    if (max < high) {
-      runtimePanic(`runtime error: slice bounds out of range [:${high}:${max}]`)
-    }
-    if (isComplexSlice(s) && max > oldOffset + oldCap) {
-      runtimePanic(`Slice index out of range: ${max} > ${oldOffset + oldCap}`)
-    }
-    if (!isComplexSlice(s) && max > s.length) {
-      runtimePanic(`Slice index out of range: ${max} > ${s.length}`)
-    }
-    newCap = max - low
-  } else {
-    if (isComplexSlice(s)) {
-      newCap = oldCap - low
-    } else {
-      newCap = s.length - low
+    const meta = s.__meta__
+    const sliced = sliceOfWindow<T>(
+      meta.backing,
+      meta.offset,
+      meta.length,
+      meta.capacity,
+      low,
+      high,
+      max,
+    )
+    if (sliced !== undefined) {
+      return sliced
     }
   }
-
-  // A slice that extends past the length of s reads spare capacity, whose
-  // empty slots get their zero values now.
-  if (high > slen) {
-    fillSpareCapacity(backing, oldOffset + slen, oldOffset + high)
-  }
-
-  const newLength = high - low
-  const newOffset = oldOffset + low
-
-  if (
-    !isArrayValue(backing) &&
-    newOffset === 0 &&
-    newLength === newCap &&
-    backing.length === newLength
-  ) {
-    return backing as Slice<T>
-  }
-
-  return new GoSlice(backing as T[], newOffset, newLength, newCap)
+  const unit = isArrayValue(s) ? 'length' : 'capacity'
+  checkSliceBounds(low ?? 0, high ?? len(s), max, cap(s), unit)
+  return s
 }
 
 // sliceOfWindow returns backing[offset:offset+length][low:high:max] for a
@@ -545,14 +496,9 @@ export function sliceTyped(
   const baseCapacity = meta?.capacity ?? s.length
   const actualLow = low ?? 0
   const actualHigh = high ?? s.length
-  checkTypedSliceBounds(actualLow, actualHigh, baseCapacity)
+  checkSliceBounds(actualLow, actualHigh, max, baseCapacity)
 
   // The capacity of the result runs to max, or to that of s.
-  if (max !== undefined && (max < actualHigh || max > baseCapacity)) {
-    runtimePanic(
-      `runtime error: slice bounds out of range [:${actualHigh}:${max}] with capacity ${baseCapacity}`,
-    )
-  }
   const newCap = (max ?? baseCapacity) - actualLow
   return typedSliceView(
     backing,
@@ -598,9 +544,7 @@ export function arrayToSlice<T>(
         if (index < target.__meta__.length) {
           return target.__meta__.backing[target.__meta__.offset + index]
         }
-        runtimePanic(
-          `Slice index out of range: ${index} >= ${target.__meta__.length}`,
-        )
+        outOfRangeIndex(index, target.__meta__.length)
       }
 
       if (prop === 'length') {
@@ -644,9 +588,7 @@ export function arrayToSlice<T>(
           target.__meta__.length++
           return true
         }
-        runtimePanic(
-          `Slice index out of range: ${index} >= ${target.__meta__.length}`,
-        )
+        outOfRangeIndex(index, target.__meta__.length)
       }
 
       if (prop === 'length' || prop === '__meta__') {
@@ -1505,13 +1447,13 @@ export function copyByteRanges(
   const dstBacking = dstMeta?.backing ?? dst
   const dstStart = normalizeSliceIndex(dstLow) ?? 0
   const dstEnd = normalizeSliceIndex(dstHigh) ?? dst.length
-  checkTypedSliceBounds(dstStart, dstEnd, dstMeta?.capacity ?? dst.length)
+  checkSliceBounds(dstStart, dstEnd, undefined, dstMeta?.capacity ?? dst.length)
 
   const srcMeta = typedSliceMeta(src)
   const srcBacking = srcMeta?.backing ?? src
   const srcStart = normalizeSliceIndex(srcLow) ?? 0
   const srcEnd = normalizeSliceIndex(srcHigh) ?? src.length
-  checkTypedSliceBounds(srcStart, srcEnd, srcMeta?.capacity ?? src.length)
+  checkSliceBounds(srcStart, srcEnd, undefined, srcMeta?.capacity ?? src.length)
 
   const count = Math.min(dstEnd - dstStart, srcEnd - srcStart)
   if (count === 0) return 0

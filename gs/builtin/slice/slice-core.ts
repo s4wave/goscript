@@ -496,7 +496,7 @@ export const arrayViewProxyHandler: ProxyHandler<ArrayViewTarget<any>> = {
       if (index < meta.length) {
         return meta.backing[meta.offset + index]
       }
-      runtimePanic(`Slice index out of range: ${index} >= ${meta.length}`)
+      outOfRangeIndex(index, meta.length)
     }
 
     // The length is the window's.
@@ -539,7 +539,7 @@ export const arrayViewProxyHandler: ProxyHandler<ArrayViewTarget<any>> = {
         meta.length++
         return true
       }
-      runtimePanic(`Slice index out of range: ${index} >= ${meta.length}`)
+      outOfRangeIndex(index, meta.length)
     }
 
     // The length and the window are not assignable.
