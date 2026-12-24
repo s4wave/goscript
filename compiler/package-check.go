@@ -27,8 +27,9 @@ import (
 // Every other package contributes only its declarations: override candidates
 // and their dependencies are never lowered, and a bodiless node's body facts
 // come from its stored summary. Only lowered nodes keep their comments and
-// function bodies in the syntax, since the summary of a bodiless node is
-// applied to its bodies and nothing reads those of any other package.
+// function bodies in the syntax and the types of their expressions, since the
+// summary of a bodiless node is applied to its bodies and nothing reads those
+// of any other package.
 //
 // Checking the graph again keeps each package checked in the same mode whose
 // imports were all kept, so its types and objects stay those of the first
@@ -210,23 +211,14 @@ type parsedFile struct {
 
 // check parses pkg, calls waitImports, and type-checks pkg against its
 // imports, with function bodies when bodies is set. The syntax keeps comments
-// and function bodies only when full is set. Errors land in pkg.Errors as
-// go/packages reports them.
+// and function bodies, and the type information more than the declared objects,
+// only when full is set. Errors land in pkg.Errors as go/packages reports them.
 func (c *packageChecker) check(ctx context.Context, pkg *packages.Package, full, bodies bool, waitImports func()) {
 	// Reset the package's results. unsafe has no source to check.
 	pkg.Errors, pkg.TypeErrors = nil, nil
 	pkg.Fset = c.fset
 	pkg.TypesSizes = c.sizes
-	pkg.TypesInfo = &types.Info{
-		Types:        make(map[ast.Expr]types.TypeAndValue),
-		Defs:         make(map[*ast.Ident]types.Object),
-		Uses:         make(map[*ast.Ident]types.Object),
-		Implicits:    make(map[ast.Node]types.Object),
-		Instances:    make(map[*ast.Ident]types.Instance),
-		Scopes:       make(map[ast.Node]*types.Scope),
-		Selections:   make(map[*ast.SelectorExpr]*types.Selection),
-		FileVersions: make(map[*ast.File]string),
-	}
+	pkg.TypesInfo = newPackageTypesInfo(full)
 	if pkg.PkgPath == "unsafe" {
 		pkg.Types = types.Unsafe
 		pkg.Syntax = []*ast.File{}
@@ -278,6 +270,24 @@ func (c *packageChecker) check(ctx context.Context, pkg *packages.Package, full,
 		strings.HasPrefix(err.Error(), "package requires newer Go version") {
 		appendPackageError(pkg, types.Error{Fset: c.fset, Pos: pkg.Syntax[0].Package, Msg: err.Error()})
 	}
+}
+
+// newPackageTypesInfo returns the type information a check fills. Unless full
+// is set, it records only the objects the package declares, which are all that
+// is read of a package that is never lowered (see declaredObjects). The other
+// facts would hold an entry for every expression of its variable tables.
+func newPackageTypesInfo(full bool) *types.Info {
+	info := &types.Info{Defs: make(map[*ast.Ident]types.Object)}
+	if full {
+		info.Implicits = make(map[ast.Node]types.Object)
+		info.Types = make(map[ast.Expr]types.TypeAndValue)
+		info.Uses = make(map[*ast.Ident]types.Object)
+		info.Instances = make(map[*ast.Ident]types.Instance)
+		info.Scopes = make(map[ast.Node]*types.Scope)
+		info.Selections = make(map[*ast.SelectorExpr]*types.Selection)
+		info.FileVersions = make(map[*ast.File]string)
+	}
+	return info
 }
 
 // parse returns the syntax of one file, parsing it on first use. Unless full
