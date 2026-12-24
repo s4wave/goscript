@@ -1,4 +1,5 @@
 {
+  "nativeDependencies": ["crypto"],
   "asyncFunctions": {
     "Sum224": true,
     "Sum256": true

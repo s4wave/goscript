@@ -3,6 +3,7 @@ import {
   getHostRuntime,
   type NodeCryptoHash,
 } from '@goscript/builtin/hostio.js'
+import * as crypto from '@goscript/crypto/index.js'
 
 export const Size = 20
 export const BlockSize = 64
@@ -67,6 +68,8 @@ class Digest {
 export function New(): any {
   return new Digest()
 }
+
+crypto.RegisterHash(crypto.SHA1, New)
 
 export async function Sum(data: $.Bytes): Promise<Uint8Array> {
   return sum(data)

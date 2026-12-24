@@ -5,6 +5,7 @@ package compiler
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -101,6 +102,76 @@ func main() {
 	}
 	if !strings.Contains(content, `"DeadDog"`) {
 		t.Errorf("missing method metadata of DeadDog in generated output:\n%s", content)
+	}
+}
+
+// TestEliminateDeadCodeKeepsOverrideNativeCalls runs programs whose hash
+// packages are overrides that call crypto.RegisterHash as they load. One never
+// imports crypto, so the overrides must declare it, and one reads the registry.
+func TestEliminateDeadCodeKeepsOverrideNativeCalls(t *testing.T) {
+	// Find the bundled dependencies that the overrides import.
+	bun, err := exec.LookPath("bun")
+	if err != nil {
+		t.Skip("bun is not installed")
+	}
+	modules, err := filepath.Abs(filepath.Join("..", "node_modules"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct{ name, source, want string }{{
+		name:   "without crypto",
+		source: "package main\n\nimport \"crypto/sha256\"\n\nfunc main() { println(sha256.Sum256(nil)[0]) }\n",
+		want:   "227\n",
+	}, {
+		name: "registry",
+		source: `package main
+
+import (
+	"crypto"
+	_ "crypto/sha1"
+	_ "crypto/sha256"
+	_ "crypto/sha512"
+)
+
+func main() {
+	for _, h := range []crypto.Hash{
+		crypto.SHA1, crypto.SHA224, crypto.SHA256, crypto.SHA384,
+		crypto.SHA512, crypto.SHA512_224, crypto.SHA512_256,
+	} {
+		println(h.String(), h.Available() && h.Size() == h.New().Size())
+	}
+}
+`,
+		want: "SHA-1 true\nSHA-224 true\nSHA-256 true\nSHA-384 true\nSHA-512 true\nSHA-512/224 true\nSHA-512/256 true\n",
+	}} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Compile the program with its whole output in one tree.
+			dir := writePackageGraphFixture(t, map[string]string{
+				"go.mod":        "module example.test/deadcode\n\ngo 1.27.0\n",
+				"main.go":       tc.source,
+				"run.ts":        "import { main } from '@goscript/example.test/deadcode/main.gs.js'\nawait main()\n",
+				"tsconfig.json": `{"compilerOptions":{"paths":{"@goscript/*":["./output/@goscript/*"]}}}`,
+			})
+			if err := os.Symlink(modules, filepath.Join(dir, "node_modules")); err != nil {
+				t.Fatal(err)
+			}
+			comp, err := NewCompiler(&Config{Dir: dir, OutputPath: filepath.Join(dir, "output"), EliminateDeadCode: true}, nil, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := comp.CompilePackages(t.Context(), "."); err != nil {
+				t.Fatal(err)
+			}
+
+			// Run it: a missing or eliminated call fails as the module loads.
+			cmd := exec.CommandContext(t.Context(), bun, "run", "run.ts")
+			cmd.Dir = dir
+			out, err := cmd.CombinedOutput()
+			if err != nil || string(out) != tc.want {
+				t.Fatalf("run: %v\n%s\nwant %s", err, out, tc.want)
+			}
+		})
 	}
 }
 

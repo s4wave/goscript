@@ -5,6 +5,7 @@ import {
   getHostRuntime,
   type NodeCryptoHash,
 } from '@goscript/builtin/hostio.js'
+import * as crypto from '@goscript/crypto/index.js'
 
 export const Size = 64
 export const Size224 = 28
@@ -98,6 +99,11 @@ export function New512_224(): any {
 export function New512_256(): any {
   return new Digest('sha512-256')
 }
+
+crypto.RegisterHash(crypto.SHA384, New384)
+crypto.RegisterHash(crypto.SHA512, New)
+crypto.RegisterHash(crypto.SHA512_224, New512_224)
+crypto.RegisterHash(crypto.SHA512_256, New512_256)
 
 export async function Sum384(data: $.Bytes): Promise<Uint8Array> {
   return sum('sha384', data)
