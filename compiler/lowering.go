@@ -133,9 +133,9 @@ func (o *LoweringOwner) Lower(
 	order := newLowerOrder(semPkgs)
 
 	// Lowering reads the semantic model without changing it and writes only
-	// into the per-package result below, so packages lower independently. Each
-	// worker keeps its own call-graph traversal state and shares only the
-	// caches above, which are guarded and hold entry-independent answers.
+	// into the per-package result below, so packages lower independently. They
+	// share only the caches above, which are guarded and hold entry-independent
+	// answers.
 	results := make([][]Diagnostic, len(semPkgs))
 	lowerOne := func(idx int) {
 		// Report a package without sources instead of lowering it.
@@ -151,7 +151,7 @@ func (o *LoweringOwner) Lower(
 		loweredPkg, pkgDiagnostics := o.lowerPackage(
 			model,
 			semPkg,
-			newAsyncLazyState(asyncLazyCache),
+			asyncLazyCache,
 			options,
 		)
 		releasePackageSources(semPkg)
@@ -276,10 +276,12 @@ func (r *lowerOrder) run(ctx context.Context, workers int, fn func(idx int)) err
 	return group.Wait()
 }
 
+// lowerPackage lowers the files of a package at once, since the package that
+// nothing imports is often the largest and lowers while no other is ready.
 func (o *LoweringOwner) lowerPackage(
 	model *SemanticModel,
 	semPkg *semanticPackage,
-	asyncLazy *asyncLazyState,
+	asyncLazy *asyncLazyCache,
 	options LoweringOptions,
 ) (*loweredPackage, []Diagnostic) {
 	loweredPkg := &loweredPackage{
@@ -295,19 +297,17 @@ func (o *LoweringOwner) lowerPackage(
 	}
 	methodIndex := buildPackageMethodIndex(semPkg)
 	liveQueries := newLiveQueries(model, semPkg)
-	diagnostics := slices.Clone(bindingDiagnostics)
-	for idx, file := range semPkg.source.Syntax {
+	files := make([]*loweredFile, len(semPkg.source.Syntax))
+	fileDiagnostics := make([][]Diagnostic, len(files))
+	forEachParallel(len(files), func(idx int) {
+		file := semPkg.source.Syntax[idx]
 		sourcePath := sourceFilePath(semPkg, idx, file)
 		if options.ProtobufTypeScriptBinding && protobufSRPCHasGoScriptReplacement(sourcePath) {
-			stub, stubDiagnostics := lowerProtobufSRPCTypeScriptBindingStub(semPkg, sourcePath, options)
-			diagnostics = append(diagnostics, stubDiagnostics...)
-			if stub != nil {
-				loweredPkg.files = append(loweredPkg.files, stub)
-			}
-			continue
+			files[idx], fileDiagnostics[idx] = lowerProtobufSRPCTypeScriptBindingStub(semPkg, sourcePath, options)
+			return
 		}
 		binding, bound := protobufBindings[sourcePath]
-		loweredFile, fileDiagnostics := o.lowerFile(lowerFileRequest{
+		files[idx], fileDiagnostics[idx] = o.lowerFile(lowerFileRequest{
 			model:                     model,
 			semPkg:                    semPkg,
 			file:                      file,
@@ -316,21 +316,19 @@ func (o *LoweringOwner) lowerPackage(
 			outputNames:               outputNames,
 			methodIndex:               methodIndex,
 			lazyPackageVars:           semPkg.lazyVars,
-			asyncLazy:                 asyncLazy,
+			asyncLazy:                 newAsyncLazyState(asyncLazy),
 			liveQueries:               liveQueries,
 			protobufTypeScriptAdapter: bound && !strings.HasSuffix(filepath.Base(binding.sourcePath), "_srpc.pb.go"),
 			trimTypeInfo:              options.TrimTypeInfo,
 			displayRoot:               options.DisplayRoot,
 			externalEmbeds:            options.ExternalEmbeds,
 		})
-		diagnostics = append(diagnostics, fileDiagnostics...)
 		if bound {
-			diagnostics = append(diagnostics, rewriteProtobufTypeScriptBindingFile(loweredFile, binding, semPkg.name)...)
+			fileDiagnostics[idx] = append(fileDiagnostics[idx], rewriteProtobufTypeScriptBindingFile(files[idx], binding, semPkg.name)...)
 		}
-		if loweredFile != nil {
-			loweredPkg.files = append(loweredPkg.files, loweredFile)
-		}
-	}
+	})
+	diagnostics := slices.Concat(bindingDiagnostics, slices.Concat(fileDiagnostics...))
+	loweredPkg.files = slices.DeleteFunc(files, func(file *loweredFile) bool { return file == nil })
 	importPackageDependencies(semPkg, loweredPkg.files)
 
 	slices.SortFunc(loweredPkg.files, func(a, b *loweredFile) int {

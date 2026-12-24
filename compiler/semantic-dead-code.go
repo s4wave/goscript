@@ -1032,8 +1032,17 @@ func (a *bodyApplier) resolveNamed(key string) *types.Named {
 // "-key" for an unreachable one, keyed as liveKeys keys them. A nil
 // liveQueries answers without recording.
 type liveQueries struct {
-	fset    *token.FileSet
+	fset *token.FileSet
+	// mu guards answers, which the files of the package record at once.
+	mu      sync.Mutex
 	answers map[string]bool
+}
+
+// record records the answer to a key.
+func (q *liveQueries) record(key string, live bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	q.answers[key] = live
 }
 
 // newLiveQueries returns the recorder of a package lowered by a build with
@@ -1049,7 +1058,7 @@ func newLiveQueries(model *SemanticModel, semPkg *semanticPackage) *liveQueries 
 func (q *liveQueries) methodLive(model *SemanticModel, named *types.Named, name string) bool {
 	live := model.methodLive(named, name)
 	if q != nil && model.liveCode != nil && packageLevelNamed(named) {
-		q.answers[liveMemberKey(q.fset, named.Origin(), name)] = live
+		q.record(liveMemberKey(q.fset, named.Origin(), name), live)
 	}
 	return live
 }
@@ -1068,7 +1077,7 @@ func (q *liveQueries) funcDeclLive(model *SemanticModel, semPkg *semanticPackage
 	}
 	live := model.functionLive(fn)
 	if q != nil && model.liveCode != nil {
-		q.answers[liveFuncKey(q.fset, fn.Origin())] = live
+		q.record(liveFuncKey(q.fset, fn.Origin()), live)
 	}
 	return live
 }

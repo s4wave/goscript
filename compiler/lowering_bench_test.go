@@ -44,7 +44,7 @@ func BenchmarkLoweringPackage(b *testing.B) {
 		if _, diagnostics := fixture.owner.lowerPackage(
 			fixture.model,
 			fixture.semPkg,
-			newAsyncLazyState(newAsyncLazyCache()),
+			newAsyncLazyCache(),
 			LoweringOptions{},
 		); diagnosticsHaveErrors(diagnostics) {
 			b.Fatal(diagnostics)
