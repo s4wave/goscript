@@ -27,8 +27,14 @@ import { isVarRef } from './varRef.js'
 // The index text of a stored key is computed again when the key is deleted,
 // so a stored key must not change: compiled code stores a copy of an array or
 // struct value, as Go does.
+//
+// A string, number, bigint or boolean key compares in a native Map as Go
+// compares it, except NaN, which Go finds equal to no key. Each NaN key is
+// stored as its own NaNKey, and iteration gives NaN back.
 class GoMap<K, V> extends Map<K, V> {
   readonly pointerKeys: boolean
+  // hasNaNKeys is set once the map stores a NaN key, which only clear removes.
+  private hasNaNKeys = false
   private pointerIndex?: Map<object, K>
   // interfacePointers indexes each dynamic type separately at a shared address.
   private interfacePointers?: Map<string, Map<object, K>>
@@ -44,6 +50,13 @@ class GoMap<K, V> extends Map<K, V> {
   }
 
   override set(key: K, value: V): this {
+    if (isPrimitiveKey(key)) {
+      if (Number.isNaN(key)) {
+        this.hasNaNKeys = true
+        return super.set(new NaNKey() as K, value)
+      }
+      return super.set(key, value)
+    }
     if (this.pointerKeys) {
       key = this.storedKey(key)
       if (typeof key === 'object' && key !== null) {
@@ -66,7 +79,7 @@ class GoMap<K, V> extends Map<K, V> {
       this.typedNilKeys ??= new Map<string, K>()
       this.typedNilKeys.set(key.__goType, stored)
       key = stored
-    } else if (typeof key !== 'string') {
+    } else {
       const stored = this.indexedEntry(key)
       if (stored !== undefined) {
         key = stored
@@ -86,6 +99,7 @@ class GoMap<K, V> extends Map<K, V> {
   }
 
   override delete(key: K): boolean {
+    if (isPrimitiveKey(key)) return super.delete(key)
     const stored = this.storedKey(key)
     if (this.pointerKeys) {
       if (typeof key === 'object' && key !== null)
@@ -97,7 +111,7 @@ class GoMap<K, V> extends Map<K, V> {
     } else if (isTypedNilKey(key)) {
       if (stored === this.typedNilKeys?.get(key.__goType))
         this.typedNilKeys?.delete(key.__goType)
-    } else if (typeof key !== 'string') this.removeIndexedKey(stored)
+    } else this.removeIndexedKey(stored)
     return super.delete(stored)
   }
 
@@ -106,7 +120,39 @@ class GoMap<K, V> extends Map<K, V> {
     this.interfacePointers?.clear()
     this.indexedKeys?.clear()
     this.typedNilKeys?.clear()
+    this.hasNaNKeys = false
     super.clear()
+  }
+
+  override entries(): MapIterator<[K, V]> {
+    return this.hasNaNKeys ? this.goEntries() : super.entries()
+  }
+
+  override [Symbol.iterator](): MapIterator<[K, V]> {
+    return this.hasNaNKeys ? this.goEntries() : super[Symbol.iterator]()
+  }
+
+  override keys(): MapIterator<K> {
+    return this.hasNaNKeys ? this.goKeys() : super.keys()
+  }
+
+  override forEach(
+    callback: (value: V, key: K, map: Map<K, V>) => void,
+    thisArg?: unknown,
+  ): void {
+    super.forEach((value, key) =>
+      callback.call(thisArg, value, goKey(key), this),
+    )
+  }
+
+  // goEntries iterates the entries of a map that stores NaN keys.
+  private *goEntries(): Generator<[K, V], undefined> {
+    for (const [key, value] of super.entries()) yield [goKey(key), value]
+  }
+
+  // goKeys iterates the keys of a map that stores NaN keys.
+  private *goKeys(): Generator<K, undefined> {
+    for (const key of super.keys()) yield goKey(key)
   }
 
   // indexedEntry returns the stored key equal to key under Go equality, or
@@ -131,6 +177,7 @@ class GoMap<K, V> extends Map<K, V> {
   }
 
   private storedKey(key: K): K {
+    if (isPrimitiveKey(key)) return key
     if (this.pointerKeys) {
       return typeof key === 'object' && key !== null ?
           (this.pointerIndex?.get(canonicalPointerIdentity(key)) ?? key)
@@ -150,9 +197,6 @@ class GoMap<K, V> extends Map<K, V> {
         ) ?
           stored
         : key
-    }
-    if (typeof key === 'string') {
-      return key
     }
 
     // A typed nil key is the stored typed nil of its type, which Go also
@@ -203,6 +247,29 @@ class GoMap<K, V> extends Map<K, V> {
     } else {
       this.indexedKeys!.set(canonical, remaining)
     }
+  }
+}
+
+// NaNKey stands for one NaN key of a GoMap. Each is a different object, so
+// each NaN key has its own entry and no lookup finds it.
+class NaNKey {}
+
+// goKey returns the Go key that a key stored in a GoMap stands for.
+function goKey<K>(stored: K): K {
+  return stored instanceof NaNKey ? (NaN as K) : stored
+}
+
+// isPrimitiveKey reports whether key is a string, number, bigint or boolean,
+// which needs none of the indexes of GoMap.
+function isPrimitiveKey(key: unknown): boolean {
+  switch (typeof key) {
+    case 'string':
+    case 'number':
+    case 'bigint':
+    case 'boolean':
+      return true
+    default:
+      return false
   }
 }
 
@@ -309,6 +376,12 @@ export function mapGet<K, V, D>(
   key: K,
   defaultValue: D,
 ): [V, true] | [D, false] {
+  if (map !== null && isPrimitiveKey(key)) {
+    const value = map.get(key)
+    return value !== undefined || map.has(key) ?
+        [value as V, true]
+      : [defaultValue, false]
+  }
   const entry = findMapEntry(map, key)
   if (entry.found) {
     return [entry.value, true]
@@ -321,6 +394,10 @@ export function mapGet<K, V, D>(
 export const mapSet = <K, V>(map: Map<K, V> | null, key: K, value: V): void => {
   if (!map) {
     runtimePanic('assignment to entry in nil map')
+  }
+  if (isPrimitiveKey(key)) {
+    map.set(key, value)
+    return
   }
   const unhashable = unhashableKeyType(key)
   if (unhashable !== undefined) {
@@ -355,6 +432,10 @@ function goMapKeyText<K, V>(map: Map<K, V>, key: K): string | undefined {
 
 // deleteMapEntry removes a key using Go value equality.
 export const deleteMapEntry = <K, V>(map: Map<K, V> | null, key: K): void => {
+  if (isPrimitiveKey(key)) {
+    map?.delete(key)
+    return
+  }
   const entry = findMapEntry(map, key)
   if (entry.found) {
     map!.delete(entry.key)
@@ -363,9 +444,11 @@ export const deleteMapEntry = <K, V>(map: Map<K, V> | null, key: K): void => {
 
 // mapHas reports membership using Go value equality.
 export const mapHas = <K, V>(map: Map<K, V> | null, key: K): boolean => {
+  if (isPrimitiveKey(key)) return map?.has(key) ?? false
   return findMapEntry(map, key).found
 }
 
+// findMapEntry finds the entry of a key that is not a primitive.
 function findMapEntry<K, V>(
   map: Map<K, V> | null,
   key: K,
@@ -401,7 +484,6 @@ function findMapEntry<K, V>(
   ) {
     return { found: false }
   }
-  if (typeof key === 'string') return { found: false }
   if (key === null || (typeof key !== 'object' && typeof key !== 'function')) {
     return { found: false }
   }

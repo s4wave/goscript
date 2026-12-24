@@ -149,6 +149,33 @@ func BenchmarkMapStringGet(b *testing.B) {
 	}
 }
 
+// BenchmarkMapIntAssign assigns, looks up and deletes int keys, as an index
+// of live objects by id does.
+func BenchmarkMapIntAssign(b *testing.B) {
+	m := map[int]int{}
+	for range b.N {
+		for i := range 1000 {
+			m[i&63] = i
+			sinkI += m[(i+7)&63]
+			if i&15 == 0 {
+				delete(m, i&63)
+			}
+		}
+	}
+}
+
+// BenchmarkMapStringAssign counts words in a map.
+func BenchmarkMapStringAssign(b *testing.B) {
+	words := []string{"the", "quick", "brown", "fox", "jumps", "over", "the", "lazy", "dog"}
+	m := map[string]int{}
+	for range b.N {
+		for i := range 1000 {
+			m[words[i%len(words)]]++
+		}
+	}
+	sinkI = len(m)
+}
+
 func BenchmarkMapStructKey(b *testing.B) {
 	m := map[vec]int{}
 	for i := range 100 {

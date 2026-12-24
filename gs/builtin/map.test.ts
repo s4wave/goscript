@@ -698,3 +698,39 @@ describe('Go map string-struct keys', () => {
     expect(mapGet(map, value('value', 'second'), 0)).toEqual([2, true])
   })
 })
+
+describe('Go map primitive keys', () => {
+  it('finds no NaN key and stores each one', () => {
+    const map = makeMap<number, number>([[NaN, 1]])
+    mapSet(map, NaN, 2)
+    mapSet(map, 1, 3)
+    expect(map.size).toBe(3)
+    expect(mapGet(map, NaN, 0)).toEqual([0, false])
+    expect(mapHas(map, NaN)).toBe(false)
+    deleteMapEntry(map, NaN)
+    expect(map.size).toBe(3)
+
+    // Every way to iterate gives the keys as NaN.
+    const entries = [
+      [NaN, 1],
+      [NaN, 2],
+      [1, 3],
+    ]
+    expect([...map]).toEqual(entries)
+    expect([...map.entries()]).toEqual(entries)
+    expect([...map.keys()]).toEqual([NaN, NaN, 1])
+    const seen: number[] = []
+    map.forEach((_, key) => seen.push(key))
+    expect(seen).toEqual([NaN, NaN, 1])
+
+    // Only clear removes a NaN key.
+    map.clear()
+    expect(map.size).toBe(0)
+  })
+
+  it('tells a stored undefined from a miss', () => {
+    const map = makeMap<string, undefined>([['a', undefined]])
+    expect(mapGet(map, 'a', 0)).toEqual([undefined, true])
+    expect(mapGet(map, 'b', 0)).toEqual([0, false])
+  })
+})

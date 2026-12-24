@@ -259,6 +259,25 @@ func floats() {
 	clear(n)
 	println("nan cleared:", len(n))
 
+	// A NaN key that is not in an array equals no key either.
+	f := map[float64]int{nan: 1}
+	f[nan] = 2
+	f[negZero] = 3
+	f[0] = 4
+	_, ok = f[nan]
+	delete(f, nan)
+	println("nan scalar:", len(f), f[nan], ok, f[negZero])
+	nans, total := 0, 0
+	for key, v := range f {
+		if key != key {
+			nans++
+		}
+		total += v
+	}
+	println("nan scalar range:", nans, total)
+	clear(f)
+	println("nan scalar cleared:", len(f))
+
 	type point struct {
 		at [2]float64
 	}

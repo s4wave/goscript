@@ -425,6 +425,27 @@ export async function floats(): globalThis.Promise<void> {
 	$.clear(n)
 	await $.println("nan cleared:", $.len(n))
 
+	// A NaN key that is not in an array equals no key either.
+	let f = $.makeMap<number, number>([[nan, 1]])
+	$.mapSet(f, nan, 2)
+	$.mapSet(f, negZero, 3)
+	$.mapSet(f, 0, 4)
+	let __goscriptTuple0: any = $.mapGet<number, number, number>(f, nan, 0)
+	ok = __goscriptTuple0[1]
+	$.deleteMapEntry(f, nan)
+	await $.println("nan scalar:", $.len(f), $.mapGet<number, number, number>(f, nan, 0)[0], ok, $.mapGet<number, number, number>(f, negZero, 0)[0])
+	let nans = 0
+	let total = 0
+	for (const [key, v] of f?.entries() ?? []) {
+		if (key != key) {
+			nans++
+		}
+		total += v
+	}
+	await $.println("nan scalar range:", nans, total)
+	$.clear(f)
+	await $.println("nan scalar cleared:", $.len(f))
+
 	class point {
 		public declare at: number[]
 
@@ -483,8 +504,8 @@ export async function composites(): globalThis.Promise<void> {
 	let ps = $.arrayValue([new pair(true, 9, "x"), new pair(true, 8, "y")], __goscriptStatic6())
 	$.mapSet(pairs, $.cloneArrayValue(ps, /* @__PURE__ */ $.arrayType("main.pair", 2)), 5)
 	ps[0].A = 90
-	let __goscriptTuple0: any = $.mapGet<pair[], number, number>(pairs, ps, 0)
-	mutated = __goscriptTuple0[1]
+	let __goscriptTuple1: any = $.mapGet<pair[], number, number>(pairs, ps, 0)
+	mutated = __goscriptTuple1[1]
 	await $.println("pairs mutated:", mutated, $.mapGet<pair[], number, number>(pairs, $.arrayValue([new pair(true, 9, "x"), new pair(true, 8, "y")], __goscriptStatic6()), 0)[0])
 
 	let anon = $.makeMap<{"A": number, "B": string}[], number>([])

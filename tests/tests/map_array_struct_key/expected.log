@@ -39,6 +39,9 @@ nan after delete: 3
 nan range: 6
 nan with number: 4 10
 nan cleared: 0
+nan scalar: 3 0 false 4
+nan scalar range: 2 7
+nan scalar cleared: 0
 nan field: 3 false 4
 grid: 3 d b c
 grid mutated: false g
