@@ -168,6 +168,12 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 				return complexHelperCall(o.runtimeOwner, resultType, RuntimeHelperComplexNeg, value), diagnostics
 			}
 		}
+		if resultType := ctx.semPkg.source.TypesInfo.TypeOf(typed); typed.Op == token.SUB &&
+			ctx.semPkg.source.TypesInfo.Types[typed].Value == nil && isRuntimeWideIntegerType(resultType) {
+			// The negation wraps, as that of the least int64 or of a uint64 does.
+			helper := wideIntegerHelper(isFixedSignedWideIntegerType(resultType), RuntimeHelperUint64Sub, RuntimeHelperInt64Sub)
+			return wideIntegerHelperCall(o.runtimeOwner, resultType, helper, "0n", value), diagnostics
+		}
 		if typed.Op == token.NOT || typed.Op == token.SUB || typed.Op == token.ADD {
 			value = lowerPrefixUnaryExpr(typed.Op, value)
 			if typed.Op != token.SUB {

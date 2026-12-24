@@ -37,7 +37,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let pc = 0; pc < 5; pc = ((pc + 1) >>> 0)) {
 		for (let pos = 0; pos < 7; pos++) {
 			let n = $.uint((pc * (7 + 1)) + pos, 64)
-			visited[$.wideUintDiv(n, 32)] = (visited[$.wideUintDiv(n, 32)] | ($.uint(((1 << ($.wideUintAnd(n, 31))) >>> 0), 32))) >>> 0
+			visited[$.checkArrayIndex($.wideUintDiv(n, 32), 8)] = (visited[$.checkArrayIndex($.wideUintDiv(n, 32), 8)] | ($.uint(((1 << ($.wideUintAnd(n, 31))) >>> 0), 32))) >>> 0
 		}
 	}
 	await $.println(visited[0], visited[1])
