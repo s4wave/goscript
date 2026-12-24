@@ -157,11 +157,11 @@ export async function main(): globalThis.Promise<void> {
 	let a = $.arrayValue([1, 2, 3])
 	calls = 0
 	const __goscriptOperand2 = idx()
-	a[__goscriptOperand2] *= 7
+	a[$.checkArrayIndex(__goscriptOperand2, 3)] *= 7
 	await $.println("array *=", a[0], a[1], a[2], calls)
 
 	calls = 0
-	a[idx()]--
+	a[$.checkArrayIndex(idx(), 3)]--
 	await $.println("array --", a[0], a[1], a[2], calls)
 
 	// Map index from a call.
@@ -197,7 +197,7 @@ export async function main(): globalThis.Promise<void> {
 	calls = 0
 	const __goscriptOperand5 = arr()
 	const __goscriptOperand6 = idx()
-	$.pointerValue<number[]>(__goscriptOperand5)[__goscriptOperand6] += 9
+	$.pointerValue<number[]>(__goscriptOperand5)[$.checkArrayIndex(__goscriptOperand6, 3)] += 9
 	await $.println("array ptr +=", backing.value[0], backing.value[1], backing.value[2], calls)
 
 	// Narrow integer element.

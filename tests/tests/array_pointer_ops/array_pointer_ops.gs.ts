@@ -61,7 +61,7 @@ export class arrays {
 
 export function fillArray(dst: $.VarRef<Uint8Array> | null): void {
 	for (let __goscriptRangeTarget0 = $.pointerValue<Uint8Array>(dst), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		$.pointerValue<Uint8Array>(dst)[i] = $.uint(i + 1, 8)
+		$.pointerValue<Uint8Array>(dst)[$.checkArrayIndex(i, 4)] = $.uint(i + 1, 8)
 	}
 }
 

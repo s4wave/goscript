@@ -30,7 +30,7 @@ export async function main(): globalThis.Promise<void> {
 	let j = 1
 
 	let __goscriptTuple1: any = returnTwoInts()
-	matrix[$.checkArrayIndex(i, 2)][j] = __goscriptTuple1[0]
+	matrix[$.checkArrayIndex(i, 2)][$.checkArrayIndex(j, 2)] = __goscriptTuple1[0]
 	intArray[1] = __goscriptTuple1[1]
 
 	await $.println("matrix[0][1]:", (matrix[0])[1])

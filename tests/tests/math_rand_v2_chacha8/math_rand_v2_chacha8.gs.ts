@@ -8,7 +8,7 @@ import * as rand from "@goscript/math/rand/v2/index.js"
 export async function main(): globalThis.Promise<void> {
 	let seed: Uint8Array = $.arrayValue(new Uint8Array(32))
 	for (let __goscriptRangeTarget0 = seed, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		seed[i] = $.uint(i + 1, 8)
+		seed[$.checkArrayIndex(i, 32)] = $.uint(i + 1, 8)
 	}
 	let r = rand.NewChaCha8($.cloneArrayValue(seed, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)))
 	for (let i = 0; i < 8; i++) {

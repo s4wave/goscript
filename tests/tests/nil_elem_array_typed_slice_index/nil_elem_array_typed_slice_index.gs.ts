@@ -41,7 +41,7 @@ export function _get(i: number): R | $.VarRef<R> | null {
 export async function main(): globalThis.Promise<void> {
 	let res = $.arrayValue(globalThis.Array.from({ length: 2 }, (): R | $.VarRef<R> | null => null))
 	for (let __goscriptRangeTarget0 = res, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		res[i] = _get(i)
+		res[$.checkArrayIndex(i, 2)] = _get(i)
 	}
 	await $.println(res[0] == null, $.pointerValue<R>(res[1]).N)
 

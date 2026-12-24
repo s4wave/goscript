@@ -121,7 +121,7 @@ export async function main(): globalThis.Promise<void> {
 		let b = $.uint((__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as number), 8)
 		let seed: Uint8Array = $.arrayValue(new Uint8Array(32))
 		for (let __goscriptRangeTarget3 = seed, __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow4.length; i++) {
-			seed[i] = $.uint(((b + ((($.uint(i, 8) * b) & 0xff))) & 0xff), 8)
+			seed[$.checkArrayIndex(i, 32)] = $.uint(((b + ((($.uint(i, 8) * b) & 0xff))) & 0xff), 8)
 		}
 		await $.println("chacha8", b)
 		await show(rand.New($.pointerValueOrNil($.interfaceValue<rand.Source | null>(rand.NewChaCha8(seed), "*rand.ChaCha8", __goscriptStatic1()))!))

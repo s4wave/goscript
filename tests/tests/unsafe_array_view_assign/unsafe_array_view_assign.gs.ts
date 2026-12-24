@@ -38,7 +38,7 @@ export class digest {
 export function compress(chain: $.VarRef<number[]> | null, block: $.VarRef<number[]> | null, out: $.VarRef<number[]> | null): void {
 	$.assignFieldValue($.pointerValue<number[]>(out), $.arrayValue([$.arrayIndex($.pointerValue<number[]>(chain), 0), $.arrayIndex($.pointerValue<number[]>(chain), 1), $.arrayIndex($.pointerValue<number[]>(chain), 2), $.arrayIndex($.pointerValue<number[]>(chain), 3), $.arrayIndex($.pointerValue<number[]>(chain), 4), $.arrayIndex($.pointerValue<number[]>(chain), 5), $.arrayIndex($.pointerValue<number[]>(chain), 6), $.arrayIndex($.pointerValue<number[]>(chain), 7), $.arrayIndex($.pointerValue<number[]>(block), 0), $.arrayIndex($.pointerValue<number[]>(block), 1), $.arrayIndex($.pointerValue<number[]>(block), 2), $.arrayIndex($.pointerValue<number[]>(block), 3), $.arrayIndex($.pointerValue<number[]>(block), 4), $.arrayIndex($.pointerValue<number[]>(block), 5), $.arrayIndex($.pointerValue<number[]>(block), 6), $.arrayIndex($.pointerValue<number[]>(block), 7)]), __goscriptStatic1())
 	for (let __goscriptRangeTarget0 = $.pointerValue<number[]>(out), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		$.pointerValue<number[]>(out)[i] = $.uint((((globalThis.Math.imul($.arrayIndex($.pointerValue<number[]>(out), i), 3) >>> 0) + $.uint(i, 32)) >>> 0), 32)
+		$.pointerValue<number[]>(out)[$.checkArrayIndex(i, 16)] = $.uint((((globalThis.Math.imul($.arrayIndex($.pointerValue<number[]>(out), i), 3) >>> 0) + $.uint(i, 32)) >>> 0), 32)
 	}
 }
 
@@ -46,7 +46,7 @@ export async function main(): globalThis.Promise<void> {
 	// Assign an array read through an unsafe view of a larger array.
 	let compressed: number[] = $.arrayValue(globalThis.Array.from({ length: 16 }, () => 0))
 	for (let __goscriptRangeTarget1 = compressed, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
-		compressed[i] = $.uint(i + 1, 32)
+		compressed[$.checkArrayIndex(i, 16)] = $.uint(i + 1, 32)
 	}
 	let d: digest = new digest(true)
 	$.assignFieldValue(d.chain, $.unsafePointerCast<$.VarRef<number[]> | null>($.arrayPointerFromIndexRef<number>($.indexRef(compressed, 0), 8, 4, 4))!.value, __goscriptStatic0())
@@ -57,7 +57,7 @@ export async function main(): globalThis.Promise<void> {
 	// Take the message block as a view of a larger array.
 	let words: number[] = $.arrayValue(globalThis.Array.from({ length: 32 }, () => 0))
 	for (let __goscriptRangeTarget2 = words, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), i = 0; i < __goscriptRangeWindow2.length; i++) {
-		words[i] = $.uint(i * 7, 32)
+		words[$.checkArrayIndex(i, 32)] = $.uint(i * 7, 32)
 	}
 	let block = $.unsafeByteView<$.VarRef<number[]> | null>(($.indexRef(words, 16) as any), __goscriptStatic2(), undefined, 4)
 	await $.println("word0:", $.arrayIndex($.pointerValue<number[]>(block), 0), "word15:", $.arrayIndex($.pointerValue<number[]>(block), 15))

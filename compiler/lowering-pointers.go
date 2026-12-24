@@ -1111,17 +1111,58 @@ func sliceIndexHelper(typ types.Type) RuntimeHelper {
 // view) indexes directly, and the length of the array is static, so the read
 // needs no dispatch on the representation, unlike that of a slice element.
 func (o *LoweringOwner) lowerArrayElement(ctx lowerFileContext, expr *ast.IndexExpr, target, index string, array *types.Array) string {
-	// A constant index is in range, as the type checker rejects others.
-	indexValue := o.lowerNumberIndexValue(ctx, expr.Index, index)
-	if value := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr.Index)].Value; value == nil {
-		indexValue = o.runtimeOwner.QualifiedHelper(RuntimeHelperCheckArrayIndex) + "(" + indexValue + ", " + strconv.FormatInt(array.Len(), 10) + ")"
-	}
-
 	// The target is parenthesized unless it is a name or a field of one.
 	if !isPlainPropertyPath(target) {
 		target = "(" + target + ")"
 	}
-	return target + "[" + indexValue + "]"
+	return target + "[" + o.lowerArrayElementIndex(ctx, expr.Index, index, array.Len()) + "]"
+}
+
+// lowerArrayElementIndex lowers the index of an element of an array of the
+// given length, which panics when it is out of range.
+func (o *LoweringOwner) lowerArrayElementIndex(ctx lowerFileContext, expr ast.Expr, index string, length int64) string {
+	value := o.lowerNumberIndexValue(ctx, expr, index)
+	if indexAlwaysBelow(ctx.semPkg.source.TypesInfo, expr, length) {
+		return value
+	}
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperCheckArrayIndex) + "(" + value + ", " + strconv.FormatInt(length, 10) + ")"
+}
+
+// indexAlwaysBelow reports whether the index expr of an array of the given
+// length is in range by its form: a constant, which the type checker checks,
+// a type with no larger value, or a mask or remainder by a constant.
+func indexAlwaysBelow(info *types.Info, expr ast.Expr, length int64) bool {
+	expr = ast.Unparen(expr)
+	if info.Types[expr].Value != nil {
+		return true
+	}
+
+	// An array of 256 elements has one for every uint8.
+	bits, unsigned := unsignedIntegerBits(info.TypeOf(expr))
+	if unsigned && bits <= 16 && int64(1)<<bits <= length {
+		return true
+	}
+
+	// x & c is at most c for c >= 0, and x % c is below c for unsigned x.
+	binary, ok := expr.(*ast.BinaryExpr)
+	if !ok {
+		return false
+	}
+	operandBelow := func(operand ast.Expr, limit int64) bool {
+		value := info.Types[ast.Unparen(operand)].Value
+		if value == nil {
+			return false
+		}
+		n, exact := constant.Int64Val(constant.ToInt(value))
+		return exact && n >= 0 && n < limit
+	}
+	switch binary.Op {
+	case token.AND:
+		return operandBelow(binary.X, length) || operandBelow(binary.Y, length)
+	case token.REM:
+		return unsigned && operandBelow(binary.Y, length+1)
+	}
+	return false
 }
 
 // isPlainPropertyPath returns whether the TypeScript expression is a name or

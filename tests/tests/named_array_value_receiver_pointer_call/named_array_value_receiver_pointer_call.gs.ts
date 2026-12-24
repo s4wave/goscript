@@ -36,7 +36,7 @@ $.registerNamedValueType(
 );
 
 export function flags__set(f: $.VarRef<flags> | null, idx: number): void {
-	$.pointerValue<number[]>(f)[idx] = idx + 1
+	$.pointerValue<number[]>(f)[$.checkArrayIndex(idx, 2)] = idx + 1
 }
 
 export function flags_values(__goscriptReceiver0: flags): [number, number] {
@@ -54,7 +54,7 @@ export function Matrix_Scaled(__goscriptReceiver1: Matrix, s: number): Matrix {
 
 export function Matrix_Scale(m: $.VarRef<Matrix> | null, s: number): void {
 	for (let __goscriptRangeTarget0 = $.pointerValue<number[]>(m), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		$.pointerValue<number[]>(m)[i] = globalThis.Math.fround($.pointerValue<number[]>(m)[i] * (s))
+		$.pointerValue<number[]>(m)[$.checkArrayIndex(i, 4)] = globalThis.Math.fround($.pointerValue<number[]>(m)[$.checkArrayIndex(i, 4)] * (s))
 	}
 }
 
@@ -63,7 +63,7 @@ export function Matrix_Sum(__goscriptReceiver2: Matrix): number {
 	let t = 0
 	for (let __goscriptRangeTarget1 = m, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		t = globalThis.Math.fround(t + (m[$.checkArrayIndex(i, 4)]))
-		m[i] = 0
+		m[$.checkArrayIndex(i, 4)] = 0
 	}
 	return t
 }

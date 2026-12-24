@@ -1630,7 +1630,16 @@ func (o *LoweringOwner) lowerAssignmentTarget(
 		if _, ok := coreUnderlying(targetType).(*types.Slice); ok {
 			return o.lowerSliceElementTarget(ctx, typed, target, targetType, index), diagnostics
 		}
-		return o.lowerIndexTarget(ctx, target, targetType) + "[" + o.lowerNumberIndexValue(ctx, typed.Index, index) + "]", diagnostics
+		array := pointerToArrayType(targetType)
+		if array == nil {
+			array, _ = coreUnderlying(targetType).(*types.Array)
+		}
+		if array != nil {
+			index = o.lowerArrayElementIndex(ctx, typed.Index, index, array.Len())
+		} else {
+			index = o.lowerNumberIndexValue(ctx, typed.Index, index)
+		}
+		return o.lowerIndexTarget(ctx, target, targetType) + "[" + index + "]", diagnostics
 	default:
 		return o.lowerExpr(ctx, expr)
 	}
