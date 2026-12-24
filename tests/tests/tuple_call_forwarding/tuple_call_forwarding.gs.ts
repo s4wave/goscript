@@ -190,6 +190,7 @@ export function span(a: number, b: number, rest: $.Slice<number>): number {
 }
 
 export async function main(): globalThis.Promise<void> {
+	await using __defer = new $.AsyncDisposableStack()
 	await $.println("sum:", sum(...(pair(2, 3) as [number, number])))
 	let p = makePoint(...(triple(4, 5, 6) as [number, number, number]))
 	let p$: point = p == null ? $.pointerTarget<point>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<point>(p)
@@ -212,6 +213,15 @@ export async function main(): globalThis.Promise<void> {
 	await names(...(await (async () => { const __goscriptTupleArg4 = await (ts !== null && (ts as any).__isVarRef !== true && (ts as any).__goValue === undefined ? ((ts as any) as tabs).NewTab("Text") : tabs.prototype.NewTab.call(ts, "Text")); return [$.arrayToSlice<Node | null>([$.interfaceValue<Node | null>(__goscriptTupleArg4[0], "*main.frame", /* @__PURE__ */ $.pointerType("main.frame")), $.interfaceValue<Node | null>(__goscriptTupleArg4[1], "*main.tab", /* @__PURE__ */ $.pointerType("main.tab"))])] as [$.Slice<Node | null>] })()))
 	await $.println("sprint:", (fmt.Sprint(...(() => { const __goscriptTupleArg5 = pair(3, 4); return [$.basicInterfaceValue(__goscriptTupleArg5[0], "int"), $.basicInterfaceValue(__goscriptTupleArg5[1], "int")] as [any, any] })()) as string))
 	await $.println("tabs:", $.pointerValue<tabs>(ts).count)
+
+	// println takes each result of a call, deferred or not.
+	const __goscriptDeferArg0 = labeled("deferred")
+	__defer.defer(async () => { await $.println(...__goscriptDeferArg0) })
+	await $.println(...labeled("direct"))
+}
+
+export function labeled(label: string): [string, number, boolean] {
+	return [label, $.stringLen(label), true]
 }
 
 var __goscriptAwait: any

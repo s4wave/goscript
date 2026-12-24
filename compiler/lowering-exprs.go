@@ -1358,10 +1358,15 @@ func (o *LoweringOwner) lowerFixedCallArgs(
 	args := make([]string, 0, len(call.Args))
 	var diagnostics []Diagnostic
 	for idx, expr := range call.Args {
-		// An argument without a parameter lowers untyped.
-		if idx >= params.Len() {
+		// An argument without a parameter lowers untyped, as does a call that
+		// passes each of its results to a builtin such as println.
+		_, tuple := ctx.semPkg.source.TypesInfo.TypeOf(expr).(*types.Tuple)
+		if tuple || idx >= params.Len() {
 			lowered, exprDiagnostics := o.lowerCallArgExpr(ctx, expr, nil, allowAsyncOverrideCallback)
 			diagnostics = append(diagnostics, exprDiagnostics...)
+			if tuple {
+				lowered = "..." + lowered
+			}
 			args = append(args, lowered)
 			continue
 		}

@@ -88,4 +88,12 @@ func main() {
 	names(ts.NewTab("Text"))
 	println("sprint:", fmt.Sprint(pair(3, 4)))
 	println("tabs:", ts.count)
+
+	// println takes each result of a call, deferred or not.
+	defer println(labeled("deferred"))
+	println(labeled("direct"))
+}
+
+func labeled(label string) (string, int, bool) {
+	return label, len(label), true
 }

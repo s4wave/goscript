@@ -13,3 +13,5 @@ name: Text-frame
 name: Text-tab
 sprint: 3 4
 tabs: 1
+direct 6 true
+deferred 8 true
