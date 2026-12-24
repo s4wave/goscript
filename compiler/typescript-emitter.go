@@ -43,11 +43,7 @@ func (o *TypeScriptEmitOwner) Emit(
 	stored func(pkg *loweredPackage, files map[string]string),
 ) ([]string, []Diagnostic) {
 	if err := ctx.Err(); err != nil {
-		return nil, []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 	if req == nil {
 		return nil, []Diagnostic{{

@@ -114,16 +114,6 @@ func (o *OverrideRegistryOwner) Facts(ctx context.Context) (*OverrideFacts, []Di
 	return facts, diagnostics
 }
 
-// Metadata returns compiler-visible override metadata for a package path.
-func (o *OverrideRegistryOwner) Metadata(pkgPath string) (*OverrideMetadata, error) {
-	facts, diagnostics := o.Facts(context.Background())
-	if diagnosticsHaveErrors(diagnostics) {
-		return nil, NewCompileError(diagnostics)
-	}
-	metadata := facts.Metadata(pkgPath)
-	return &metadata, nil
-}
-
 // CopyPlan builds the ordered override package copy plan for a request.
 func (o *OverrideRegistryOwner) CopyPlan(
 	ctx context.Context,
@@ -134,11 +124,7 @@ func (o *OverrideRegistryOwner) CopyPlan(
 		o = NewOverrideRegistryOwner()
 	}
 	if err := ctx.Err(); err != nil {
-		return nil, []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 	plan := &overrideCopyPlan{}
 	if req == nil || req.RuntimeEmissionMode == RuntimeEmissionModeReference {
@@ -178,15 +164,19 @@ func (o *OverrideRegistryOwner) CopyPlan(
 const builtinBuildModulePath = "builtin/build.ts"
 
 // stampBuildModule replaces the builtin build module with one that holds the
-// graph's facts. The module is an ordinary planned file, so the copied
-// package's cache key covers its content.
+// graph's facts, leaving the shared override facts as they are. The module is
+// an ordinary planned file, so the copied package's cache key covers its
+// content.
 func (p *overrideCopyPlan) stampBuildModule(graph *PackageGraph) {
-	for _, pkg := range p.packages {
-		for idx := range pkg.files {
-			if pkg.files[idx].path == builtinBuildModulePath {
-				pkg.files[idx].data = builtinBuildModule(graph)
-				return
-			}
+	for pkgIdx := range p.packages {
+		pkg := &p.packages[pkgIdx]
+		idx := slices.IndexFunc(pkg.files, func(file overrideCopyFile) bool {
+			return file.path == builtinBuildModulePath
+		})
+		if idx >= 0 {
+			pkg.files = slices.Clone(pkg.files)
+			pkg.files[idx].data = builtinBuildModule(graph)
+			return
 		}
 	}
 }
@@ -206,11 +196,7 @@ func (o *OverrideRegistryOwner) CopyPackages(
 	plan *overrideCopyPlan,
 ) ([]string, []Diagnostic) {
 	if err := ctx.Err(); err != nil {
-		return nil, []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 	if req == nil {
 		return nil, []Diagnostic{{
@@ -227,11 +213,7 @@ func (o *OverrideRegistryOwner) CopyPackages(
 	var diagnostics []Diagnostic
 	for _, pkg := range plan.packages {
 		if err := ctx.Err(); err != nil {
-			diagnostics = append(diagnostics, Diagnostic{
-				Severity: DiagnosticSeverityError,
-				Code:     "goscript/context:canceled",
-				Message:  err.Error(),
-			})
+			diagnostics = append(diagnostics, contextCanceledDiagnostic(err))
 			break
 		}
 		for _, file := range pkg.files {
@@ -247,24 +229,6 @@ func (o *OverrideRegistryOwner) CopyPackages(
 		copied = append(copied, pkg.path)
 	}
 	return copied, diagnostics
-}
-
-// IsMethodAsync returns true when override metadata marks a method async.
-func (o *OverrideRegistryOwner) IsMethodAsync(pkgPath, method string) (bool, error) {
-	facts, diagnostics := o.Facts(context.Background())
-	if diagnosticsHaveErrors(diagnostics) {
-		return false, NewCompileError(diagnostics)
-	}
-	return facts.IsMethodAsync(pkgPath, method), nil
-}
-
-// IsFunctionAsync returns true when override metadata marks a package-level function async.
-func (o *OverrideRegistryOwner) IsFunctionAsync(pkgPath, function string) (bool, error) {
-	facts, diagnostics := o.Facts(context.Background())
-	if diagnosticsHaveErrors(diagnostics) {
-		return false, NewCompileError(diagnostics)
-	}
-	return facts.IsFunctionAsync(pkgPath, function), nil
 }
 
 type overrideCopyPlan struct {
@@ -290,11 +254,7 @@ func (o *OverrideRegistryOwner) addPackageToPlan(
 	visited map[string]bool,
 ) []Diagnostic {
 	if err := ctx.Err(); err != nil {
-		return []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 	if visited[pkgPath] {
 		return nil

@@ -29,11 +29,7 @@ func (g *PackageTestGraph) PackageByPath(path string) *PackageTestGraphPackage {
 // LoadTestGraph builds package-scoped test graph facts for a validated request.
 func (o *PackageGraphOwner) LoadTestGraph(ctx context.Context, req *CompileRequest) (*PackageTestGraph, []Diagnostic) {
 	if err := ctx.Err(); err != nil {
-		return nil, []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 
 	cfg := &packages.Config{

@@ -54,11 +54,7 @@ type SemanticBuildOptions struct {
 // checks it with bodies and builds again.
 func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opts SemanticBuildOptions) (*SemanticModel, []Diagnostic) {
 	if err := ctx.Err(); err != nil {
-		return nil, []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 	if graph == nil {
 		return nil, []Diagnostic{{

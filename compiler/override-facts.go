@@ -1,7 +1,6 @@
 package compiler
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"go/ast"
@@ -30,8 +29,10 @@ var (
 )
 
 // OverrideFacts is the immutable compiler-visible view of GoScript overrides.
+// Its accessors share the maps, slices and sources of the facts, which callers
+// must not change. A nil OverrideFacts has no packages.
 type OverrideFacts struct {
-	packages map[string]overridePackageFacts
+	packages map[string]*overridePackageFacts
 }
 
 type overridePackageFacts struct {
@@ -42,6 +43,9 @@ type overridePackageFacts struct {
 	dependencies        []string
 }
 
+// noOverridePackage holds the empty facts of a package without an override.
+var noOverridePackage = &overridePackageFacts{}
+
 type overridePackageRoot struct {
 	pkgPath  string
 	fsys     fs.FS
@@ -51,11 +55,18 @@ type overridePackageRoot struct {
 
 // HasPackage returns true when pkgPath has a GoScript override package.
 func (f *OverrideFacts) HasPackage(pkgPath string) bool {
-	if f == nil || pkgPath == "" {
-		return false
+	return f.pkg(pkgPath) != noOverridePackage
+}
+
+// pkg returns the facts of the override package pkgPath, which are empty when
+// it has no override.
+func (f *OverrideFacts) pkg(pkgPath string) *overridePackageFacts {
+	if f != nil {
+		if pkg := f.packages[pkgPath]; pkg != nil {
+			return pkg
+		}
 	}
-	_, ok := f.packages[pkgPath]
-	return ok
+	return noOverridePackage
 }
 
 // withoutPackages returns the facts without the overrides of pkgPaths, for a
@@ -72,102 +83,74 @@ func (f *OverrideFacts) withoutPackages(pkgPaths []string) *OverrideFacts {
 }
 
 // Metadata returns compiler-visible override metadata for a package path.
-func (f *OverrideFacts) Metadata(pkgPath string) OverrideMetadata {
-	if f == nil {
-		return newOverrideMetadata()
+func (f *OverrideFacts) Metadata(pkgPath string) *OverrideMetadata {
+	return &f.pkg(pkgPath).metadata
+}
+
+// functionMetadata returns the override metadata of the package that declares
+// fn, a package-level function, and empty metadata for any other function.
+func (f *OverrideFacts) functionMetadata(fn *types.Func) *OverrideMetadata {
+	if fn.Pkg() == nil || fn.Signature().Recv() != nil {
+		return &noOverridePackage.metadata
 	}
-	pkg := f.packages[pkgPath]
-	return cloneOverrideMetadata(pkg.metadata)
+	return f.Metadata(fn.Pkg().Path())
 }
 
 func (f *OverrideFacts) parityLedger(pkgPath string) overrideParityLedger {
-	if f == nil {
-		return newOverrideParityLedger()
-	}
-	pkg := f.packages[pkgPath]
-	return cloneOverrideParityLedger(pkg.parity)
+	return f.pkg(pkgPath).parity
 }
 
 // behaviorTestSymbols returns the symbols the package's behavior tests
 // exercise, or nil when its tests are unavailable. Only the parity check needs
 // them, so the first call for a package reads its tests.
 func (f *OverrideFacts) behaviorTestSymbols(pkgPath string) (map[string]bool, error) {
-	if f == nil || f.packages[pkgPath].behaviorTestSymbols == nil {
-		return nil, nil
+	if symbols := f.pkg(pkgPath).behaviorTestSymbols; symbols != nil {
+		return symbols()
 	}
-	symbols, err := f.packages[pkgPath].behaviorTestSymbols()
-	return maps.Clone(symbols), err
+	return nil, nil
 }
 
 // IsMethodAsync returns true when override metadata marks a method async.
 func (f *OverrideFacts) IsMethodAsync(pkgPath, method string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.AsyncMethods[method]
+	return f.Metadata(pkgPath).AsyncMethods[method]
 }
 
 // AwaitsCallback returns true when override metadata names param of the
 // package-level function or Type.Method callee as a callback the runtime awaits.
 func (f *OverrideFacts) AwaitsCallback(pkgPath, callee, param string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return slices.Contains(pkg.metadata.AsyncCallbacks[callee], param)
+	return slices.Contains(f.Metadata(pkgPath).AsyncCallbacks[callee], param)
 }
 
 // IsFunctionCallbackAsync returns true when override metadata marks a
 // package-level function async exactly when one of its function arguments is.
 func (f *OverrideFacts) IsFunctionCallbackAsync(pkgPath, function string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.CallbackAsyncFunctions[function]
+	return f.Metadata(pkgPath).CallbackAsyncFunctions[function]
 }
 
 // IsTransientPointerFunction returns true when override metadata marks a
 // package-level function as only reading and writing through its pointer
 // parameters during the call.
 func (f *OverrideFacts) IsTransientPointerFunction(pkgPath, function string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.TransientPointerFunctions[function]
+	return f.Metadata(pkgPath).TransientPointerFunctions[function]
 }
 
 // AsyncWhenMethods returns the method names whose async implementations make
 // the package-level function or Type.Method async, per override metadata.
 func (f *OverrideFacts) AsyncWhenMethods(pkgPath, function string) []string {
-	if f == nil {
-		return nil
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.AsyncWhenMethods[function]
+	return f.Metadata(pkgPath).AsyncWhenMethods[function]
 }
 
 // IsFuncValueMaker returns true when override metadata names the function
 // or Type.Method key as one that makes function values of any type.
 func (f *OverrideFacts) IsFuncValueMaker(pkgPath, name string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.FuncValueMakers[name]
+	return f.Metadata(pkgPath).FuncValueMakers[name]
 }
 
 // IsSyncInterface returns true when override metadata declares that no
 // override value of the package's interface name suspends, except in the
 // methods of named override types that metadata marks async.
 func (f *OverrideFacts) IsSyncInterface(pkgPath, name string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.SyncInterfaces[name]
+	return f.Metadata(pkgPath).SyncInterfaces[name]
 }
 
 // AsyncWhenFieldShapes returns the shapes of the func-typed receiver fields
@@ -175,11 +158,11 @@ func (f *OverrideFacts) IsSyncInterface(pkgPath, name string) bool {
 // whether metadata lists fn.
 func (f *OverrideFacts) AsyncWhenFieldShapes(fn *types.Func) ([]string, bool) {
 	// Only a listed method of a struct type qualifies.
-	if f == nil || fn == nil || fn.Pkg() == nil {
+	if fn == nil || fn.Pkg() == nil {
 		return nil, false
 	}
 	pkgPath, name, ok := overrideMetadataName(fn)
-	fields := f.packages[pkgPath].metadata.AsyncWhenFields[name]
+	fields := f.Metadata(pkgPath).AsyncWhenFields[name]
 	if !ok || len(fields) == 0 {
 		return nil, false
 	}
@@ -201,85 +184,59 @@ func (f *OverrideFacts) AsyncWhenFieldShapes(fn *types.Func) ([]string, bool) {
 // IsAsyncWhenOperands returns true when override metadata names fn as an
 // asyncWhenMethods function that calls those methods only on its operands.
 func (f *OverrideFacts) IsAsyncWhenOperands(fn *types.Func) bool {
-	if f == nil || fn == nil || fn.Pkg() == nil {
-		return false
-	}
-	pkg := f.packages[fn.Pkg().Path()]
-	return pkg.metadata.AsyncWhenOperands[fn.Name()]
+	return fn != nil && fn.Pkg() != nil && f.Metadata(fn.Pkg().Path()).AsyncWhenOperands[fn.Name()]
 }
 
 // MakesSuspendingValues returns true when override metadata names fn, a
 // package-level function, as one whose function values suspend.
 func (f *OverrideFacts) MakesSuspendingValues(fn *types.Func) bool {
-	if f == nil || fn == nil || fn.Pkg() == nil || fn.Signature().Recv() != nil {
-		return false
-	}
-	return f.packages[fn.Pkg().Path()].metadata.SuspendingValues[fn.Name()]
+	return fn != nil && f.functionMetadata(fn).SuspendingValues[fn.Name()]
 }
 
 // TakesTypeArgs returns true when override metadata names fn, a
 // package-level generic function, as one that takes its type arguments.
 func (f *OverrideFacts) TakesTypeArgs(fn *types.Func) bool {
-	if f == nil || fn == nil || fn.Pkg() == nil || fn.Signature().Recv() != nil {
-		return false
-	}
-	return f.packages[fn.Pkg().Path()].metadata.TypeArgFunctions[fn.Name()]
+	return fn != nil && f.functionMetadata(fn).TypeArgFunctions[fn.Name()]
 }
 
 // TakesCallSite reports whether override metadata says that the
 // package-level function fn takes the call site of each direct call.
 func (f *OverrideFacts) TakesCallSite(fn *types.Func) bool {
-	if f == nil || fn == nil || fn.Pkg() == nil || fn.Signature().Recv() != nil {
-		return false
-	}
-	return f.packages[fn.Pkg().Path()].metadata.CallSiteFunctions[fn.Name()]
+	return fn != nil && f.functionMetadata(fn).CallSiteFunctions[fn.Name()]
 }
 
 // IsFunctionAsync returns true when override metadata marks a package-level function async.
 func (f *OverrideFacts) IsFunctionAsync(pkgPath, function string) bool {
-	if f == nil {
-		return false
-	}
-	pkg := f.packages[pkgPath]
-	return pkg.metadata.AsyncFunctions[function]
+	return f.Metadata(pkgPath).AsyncFunctions[function]
 }
 
+// copyPackage returns the TypeScript sources of the override package pkgPath
+// and the override packages it depends on.
 func (f *OverrideFacts) copyPackage(pkgPath string) (overrideCopyPackage, []string, bool) {
-	if f == nil {
-		return overrideCopyPackage{}, nil, false
-	}
-	pkg, ok := f.packages[pkgPath]
-	if !ok {
-		return overrideCopyPackage{}, nil, false
-	}
-	return cloneOverrideCopyPackage(pkg.copyPackage), slices.Clone(pkg.dependencies), true
+	pkg := f.pkg(pkgPath)
+	return pkg.copyPackage, pkg.dependencies, pkg != noOverridePackage
 }
 
-// importPackageRoot returns the override package that provides importPath, the
-// longest package path prefix of the import with an override.
-func (f *OverrideFacts) importPackageRoot(importPath string) (string, bool) {
-	// Nil facts have no packages.
-	if f == nil {
-		return "", false
-	}
-
+// overrideImportRoot returns the override package that provides importPath,
+// the longest package path prefix of the import with an override.
+func overrideImportRoot(roots map[string]overridePackageRoot, importPath string) (string, bool) {
 	// Reduce the TypeScript import specifier to a package-style path.
 	importPath = strings.TrimPrefix(importPath, "@goscript/")
 	importPath = strings.TrimSuffix(importPath, ".js")
 	importPath = strings.TrimSuffix(importPath, ".ts")
-	if before, ok := strings.CutSuffix(importPath, "/index"); ok {
-		importPath = before
-	}
+	importPath = strings.TrimSuffix(importPath, "/index")
 
 	// Match the longest prefix that names an override package.
-	parts := strings.Split(importPath, "/")
-	for idx := len(parts); idx > 0; idx-- {
-		candidate := strings.Join(parts[:idx], "/")
-		if f.HasPackage(candidate) {
-			return candidate, true
+	for {
+		if _, ok := roots[importPath]; ok {
+			return importPath, true
 		}
+		slash := strings.LastIndexByte(importPath, '/')
+		if slash < 0 {
+			return "", false
+		}
+		importPath = importPath[:slash]
 	}
-	return "", false
 }
 
 // buildOverrideFacts reads every override package under overrideDirs and the
@@ -303,7 +260,7 @@ func buildOverrideFacts(ctx context.Context, overrideDirs []string) (*OverrideFa
 	})
 
 	// Build each package's facts, stopping when the context ends.
-	facts := &OverrideFacts{packages: make(map[string]overridePackageFacts, len(paths))}
+	facts := &OverrideFacts{packages: make(map[string]*overridePackageFacts, len(paths))}
 	for _, pkgPath := range paths {
 		if err := ctx.Err(); err != nil {
 			return facts, []Diagnostic{contextCanceledDiagnostic(err)}
@@ -344,9 +301,9 @@ func buildOverrideFacts(ctx context.Context, overrideDirs []string) (*OverrideFa
 		}
 
 		// Record the package's facts.
-		facts.packages[pkgPath] = overridePackageFacts{
-			metadata:            cloneOverrideMetadata(metadata),
-			parity:              cloneOverrideParityLedger(parity),
+		facts.packages[pkgPath] = &overridePackageFacts{
+			metadata:            metadata,
+			parity:              parity,
 			behaviorTestSymbols: behaviorTests,
 			copyPackage:         copyPackage,
 			dependencies:        dependencies,
@@ -436,7 +393,7 @@ func (root overridePackageRoot) ownsDir(dir string, roots map[string]overridePac
 // loadOverrideMetadata reads the root's meta.json, which is optional.
 func loadOverrideMetadata(root overridePackageRoot) (OverrideMetadata, error) {
 	// Read the file, treating a missing one as empty metadata.
-	metadata := newOverrideMetadata()
+	var metadata OverrideMetadata
 	data, err := fs.ReadFile(root.fsys, path.Join(root.dir, "meta.json"))
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
@@ -450,75 +407,40 @@ func loadOverrideMetadata(root overridePackageRoot) (OverrideMetadata, error) {
 	for field := iter.ReadObject(); field != ""; field = iter.ReadObject() {
 		switch field {
 		case "dependencies":
-			for iter.ReadArray() {
-				metadata.Dependencies = append(metadata.Dependencies, iter.ReadString())
-			}
+			metadata.Dependencies = readNames(iter)
 		case "nativeDependencies":
-			for iter.ReadArray() {
-				metadata.NativeDependencies = append(metadata.NativeDependencies, iter.ReadString())
-			}
+			metadata.NativeDependencies = readNames(iter)
 		case "sourceWhenImported":
-			for iter.ReadArray() {
-				metadata.SourceWhenImported = append(metadata.SourceWhenImported, iter.ReadString())
-			}
+			metadata.SourceWhenImported = readNames(iter)
 		case "asyncMethods":
-			for method := iter.ReadObject(); method != ""; method = iter.ReadObject() {
-				metadata.AsyncMethods[method] = iter.ReadBool()
-			}
+			metadata.AsyncMethods = readNameFlags(iter)
 		case "asyncFunctions":
-			for function := iter.ReadObject(); function != ""; function = iter.ReadObject() {
-				metadata.AsyncFunctions[function] = iter.ReadBool()
-			}
+			metadata.AsyncFunctions = readNameFlags(iter)
 		case "callbackAsyncFunctions":
-			for function := iter.ReadObject(); function != ""; function = iter.ReadObject() {
-				metadata.CallbackAsyncFunctions[function] = iter.ReadBool()
-			}
+			metadata.CallbackAsyncFunctions = readNameFlags(iter)
 		case "asyncCallbacks":
-			for callee := iter.ReadObject(); callee != ""; callee = iter.ReadObject() {
-				for iter.ReadArray() {
-					metadata.AsyncCallbacks[callee] = append(metadata.AsyncCallbacks[callee], iter.ReadString())
-				}
-			}
+			metadata.AsyncCallbacks = readNameLists(iter)
 		case "funcValueMakers":
-			for name := iter.ReadObject(); name != ""; name = iter.ReadObject() {
-				metadata.FuncValueMakers[name] = iter.ReadBool()
-			}
+			metadata.FuncValueMakers = readNameFlags(iter)
 		case "syncInterfaces":
-			for name := iter.ReadObject(); name != ""; name = iter.ReadObject() {
-				metadata.SyncInterfaces[name] = iter.ReadBool()
-			}
+			metadata.SyncInterfaces = readNameFlags(iter)
 		case "asyncWhenOperands":
-			for name := iter.ReadObject(); name != ""; name = iter.ReadObject() {
-				metadata.AsyncWhenOperands[name] = iter.ReadBool()
-			}
+			metadata.AsyncWhenOperands = readNameFlags(iter)
 		case "asyncWhenFields":
-			for method := iter.ReadObject(); method != ""; method = iter.ReadObject() {
-				for iter.ReadArray() {
-					metadata.AsyncWhenFields[method] = append(metadata.AsyncWhenFields[method], iter.ReadString())
-				}
-			}
+			metadata.AsyncWhenFields = readNameLists(iter)
 		case "transientPointerFunctions":
-			for iter.ReadArray() {
-				metadata.TransientPointerFunctions[iter.ReadString()] = true
+			metadata.TransientPointerFunctions = make(map[string]bool)
+			for _, function := range readNames(iter) {
+				metadata.TransientPointerFunctions[function] = true
 			}
 		case "suspendingValues":
-			for function := iter.ReadObject(); function != ""; function = iter.ReadObject() {
-				metadata.SuspendingValues[function] = iter.ReadBool()
-			}
+			metadata.SuspendingValues = readNameFlags(iter)
 		case "typeArgFunctions":
-			for function := iter.ReadObject(); function != ""; function = iter.ReadObject() {
-				metadata.TypeArgFunctions[function] = iter.ReadBool()
-			}
+			metadata.TypeArgFunctions = readNameFlags(iter)
 		case "callSiteFunctions":
-			for function := iter.ReadObject(); function != ""; function = iter.ReadObject() {
-				metadata.CallSiteFunctions[function] = iter.ReadBool()
-			}
+			metadata.CallSiteFunctions = readNameFlags(iter)
 		case "asyncWhenMethods":
-			for function := iter.ReadObject(); function != ""; function = iter.ReadObject() {
-				for iter.ReadArray() {
-					metadata.AsyncWhenMethods[function] = append(metadata.AsyncWhenMethods[function], iter.ReadString())
-				}
-			}
+			metadata.AsyncWhenMethods = readNameLists(iter)
 		default:
 			iter.Skip()
 		}
@@ -527,6 +449,33 @@ func loadOverrideMetadata(root overridePackageRoot) (OverrideMetadata, error) {
 		return OverrideMetadata{}, iter.Error
 	}
 	return metadata, nil
+}
+
+// readNames reads a JSON array of names.
+func readNames(iter *jsoniter.Iterator) []string {
+	var names []string
+	for iter.ReadArray() {
+		names = append(names, iter.ReadString())
+	}
+	return names
+}
+
+// readNameFlags reads a JSON object of booleans.
+func readNameFlags(iter *jsoniter.Iterator) map[string]bool {
+	flags := make(map[string]bool)
+	for name := iter.ReadObject(); name != ""; name = iter.ReadObject() {
+		flags[name] = iter.ReadBool()
+	}
+	return flags
+}
+
+// readNameLists reads a JSON object of name arrays.
+func readNameLists(iter *jsoniter.Iterator) map[string][]string {
+	lists := make(map[string][]string)
+	for name := iter.ReadObject(); name != ""; name = iter.ReadObject() {
+		lists[name] = readNames(iter)
+	}
+	return lists
 }
 
 // loadOverrideCopyPackage reads the root's TypeScript sources and the override
@@ -545,12 +494,6 @@ func loadOverrideCopyPackage(
 			Message:  "override package does not exist",
 			Detail:   pkgPath,
 		}}
-	}
-
-	// Index the package paths so imports resolve to their override package.
-	facts := &OverrideFacts{packages: make(map[string]overridePackageFacts, len(roots))}
-	for root := range roots {
-		facts.packages[root] = overridePackageFacts{}
 	}
 
 	// Seed the dependencies the metadata declares.
@@ -589,7 +532,7 @@ func loadOverrideCopyPackage(
 			data: data,
 		})
 		for _, imported := range scanOverrideImports(data) {
-			dependency, ok := facts.importPackageRoot(imported)
+			dependency, ok := overrideImportRoot(roots, imported)
 			if ok && dependency != "builtin" && dependency != pkgPath {
 				dependencySet[dependency] = true
 			}
@@ -903,71 +846,4 @@ func addBehaviorTestSymbol(index map[string]map[string]bool, pkgPath, symbol str
 		index[pkgPath] = make(map[string]bool)
 	}
 	index[pkgPath][symbol] = true
-}
-
-func newOverrideMetadata() OverrideMetadata {
-	return OverrideMetadata{
-		AsyncFunctions:            make(map[string]bool),
-		CallbackAsyncFunctions:    make(map[string]bool),
-		AsyncMethods:              make(map[string]bool),
-		AsyncCallbacks:            make(map[string][]string),
-		AsyncWhenMethods:          make(map[string][]string),
-		FuncValueMakers:           make(map[string]bool),
-		SyncInterfaces:            make(map[string]bool),
-		AsyncWhenOperands:         make(map[string]bool),
-		AsyncWhenFields:           make(map[string][]string),
-		TransientPointerFunctions: make(map[string]bool),
-		SuspendingValues:          make(map[string]bool),
-		TypeArgFunctions:          make(map[string]bool),
-		CallSiteFunctions:         make(map[string]bool),
-	}
-}
-
-func cloneOverrideMetadata(metadata OverrideMetadata) OverrideMetadata {
-	return OverrideMetadata{
-		Dependencies:              slices.Clone(metadata.Dependencies),
-		NativeDependencies:        slices.Clone(metadata.NativeDependencies),
-		SourceWhenImported:        slices.Clone(metadata.SourceWhenImported),
-		AsyncFunctions:            cloneBoolMap(metadata.AsyncFunctions),
-		CallbackAsyncFunctions:    cloneBoolMap(metadata.CallbackAsyncFunctions),
-		AsyncMethods:              cloneBoolMap(metadata.AsyncMethods),
-		AsyncCallbacks:            cloneStringSlicesMap(metadata.AsyncCallbacks),
-		AsyncWhenMethods:          cloneStringSlicesMap(metadata.AsyncWhenMethods),
-		FuncValueMakers:           cloneBoolMap(metadata.FuncValueMakers),
-		SyncInterfaces:            cloneBoolMap(metadata.SyncInterfaces),
-		AsyncWhenOperands:         cloneBoolMap(metadata.AsyncWhenOperands),
-		AsyncWhenFields:           cloneStringSlicesMap(metadata.AsyncWhenFields),
-		TransientPointerFunctions: cloneBoolMap(metadata.TransientPointerFunctions),
-		SuspendingValues:          cloneBoolMap(metadata.SuspendingValues),
-		TypeArgFunctions:          cloneBoolMap(metadata.TypeArgFunctions),
-		CallSiteFunctions:         cloneBoolMap(metadata.CallSiteFunctions),
-	}
-}
-
-func cloneBoolMap(values map[string]bool) map[string]bool {
-	cloned := make(map[string]bool, len(values))
-	maps.Copy(cloned, values)
-	return cloned
-}
-
-func cloneStringSlicesMap(values map[string][]string) map[string][]string {
-	cloned := make(map[string][]string, len(values))
-	for key, value := range values {
-		cloned[key] = slices.Clone(value)
-	}
-	return cloned
-}
-
-func cloneOverrideCopyPackage(pkg overrideCopyPackage) overrideCopyPackage {
-	cloned := overrideCopyPackage{
-		path:  pkg.path,
-		files: make([]overrideCopyFile, 0, len(pkg.files)),
-	}
-	for _, file := range pkg.files {
-		cloned.files = append(cloned.files, overrideCopyFile{
-			path: file.path,
-			data: bytes.Clone(file.data),
-		})
-	}
-	return cloned
 }

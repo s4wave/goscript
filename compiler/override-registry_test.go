@@ -70,38 +70,20 @@ func TestOverrideRegistryIncludesJSONText(t *testing.T) {
 	}
 }
 
-func TestOverrideRegistryFactsAreImmutable(t *testing.T) {
-	owner := NewOverrideRegistryOwner()
-	facts, diagnostics := owner.Facts(context.Background())
+func TestOverrideRegistryFactsIndexPackages(t *testing.T) {
+	facts, diagnostics := NewOverrideRegistryOwner().Facts(context.Background())
 	if diagnosticsHaveErrors(diagnostics) {
 		t.Fatalf("override facts failed: %#v", diagnostics)
 	}
 
-	metadata := facts.Metadata("sync")
-	if !metadata.AsyncMethods["WaitGroup.Wait"] {
+	if !facts.IsMethodAsync("sync", "WaitGroup.Wait") {
 		t.Fatalf("expected sync WaitGroup.Wait async metadata")
 	}
-	metadata.AsyncMethods["WaitGroup.Wait"] = false
-	metadata.Dependencies = append(metadata.Dependencies, "mutated")
-
-	metadata = facts.Metadata("sync")
-	if !metadata.AsyncMethods["WaitGroup.Wait"] {
-		t.Fatalf("override metadata mutation leaked back into facts")
-	}
-	if slices.Contains(metadata.Dependencies, "mutated") {
-		t.Fatalf("override dependency mutation leaked back into facts: %v", metadata.Dependencies)
-	}
-
 	if !facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "handler") {
 		t.Fatalf("expected net/http ServeMux.HandleFunc to await its handler")
 	}
 	if facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "pattern") {
 		t.Fatalf("pattern is not a callback")
-	}
-	callbacks := facts.Metadata("net/http").AsyncCallbacks
-	callbacks["ServeMux.HandleFunc"][0] = "mutated"
-	if !facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "handler") {
-		t.Fatalf("callback metadata mutation leaked back into facts")
 	}
 
 	pkg, dependencies, ok := facts.copyPackage("fmt")
@@ -111,32 +93,53 @@ func TestOverrideRegistryFactsAreImmutable(t *testing.T) {
 	if !slices.Contains(dependencies, "errors") {
 		t.Fatalf("expected fmt dependency on errors, got %v", dependencies)
 	}
-	dependencies[0] = "mutated"
 	if len(pkg.files) == 0 {
 		t.Fatalf("expected fmt copy files")
 	}
-	pkg.files[0].data[0] = '!'
-
-	pkg, dependencies, ok = facts.copyPackage("fmt")
-	if !ok {
-		t.Fatalf("missing fmt copy package facts after mutation")
-	}
-	if slices.Contains(dependencies, "mutated") {
-		t.Fatalf("copy dependency mutation leaked back into facts: %v", dependencies)
-	}
-	if len(pkg.files) == 0 || pkg.files[0].data[0] == '!' {
-		t.Fatalf("copy file mutation leaked back into facts")
-	}
-
-	ledger := facts.parityLedger("net/http")
-	if got := ledger.Symbols["ServeFile"].Status; got != overrideParityStatusReal {
+	if got := facts.parityLedger("net/http").Symbols["ServeFile"].Status; got != overrideParityStatusReal {
 		t.Fatalf("expected net/http ServeFile real parity, got %q", got)
 	}
-	ledger.Symbols["ServeFile"] = overrideParityEntry{Status: overrideParityStatusDeferred}
 
-	ledger = facts.parityLedger("net/http")
-	if got := ledger.Symbols["ServeFile"].Status; got != overrideParityStatusReal {
-		t.Fatalf("parity ledger mutation leaked back into facts: %q", got)
+	// Nil facts and packages without an override have no facts.
+	for _, facts := range []*OverrideFacts{nil, facts} {
+		if _, _, ok := facts.copyPackage("example.test/none"); ok || facts.HasPackage("example.test/none") {
+			t.Fatalf("facts hold a package without an override")
+		}
+		if facts.IsMethodAsync("example.test/none", "T.M") || len(facts.parityLedger("example.test/none").Symbols) != 0 {
+			t.Fatalf("a package without an override has metadata")
+		}
+	}
+}
+
+// TestOverrideCopyPlanStampsOwnBuildModule checks that a copy plan writes its
+// graph's Go version without changing the facts that later plans share.
+func TestOverrideCopyPlanStampsOwnBuildModule(t *testing.T) {
+	owner := NewOverrideRegistryOwner()
+	buildModule := func(files []overrideCopyFile) string {
+		idx := slices.IndexFunc(files, func(file overrideCopyFile) bool { return file.path == builtinBuildModulePath })
+		if idx < 0 {
+			t.Fatalf("builtin package has no %s", builtinBuildModulePath)
+		}
+		return string(files[idx].data)
+	}
+	facts, diagnostics := owner.Facts(context.Background())
+	if diagnosticsHaveErrors(diagnostics) {
+		t.Fatalf("override facts failed: %#v", diagnostics)
+	}
+	pkg, _, _ := facts.copyPackage("builtin")
+	before := buildModule(pkg.files)
+
+	req := &CompileRequest{RuntimeEmissionMode: RuntimeEmissionModeEmit}
+	plan, diagnostics := owner.CopyPlan(context.Background(), req, &PackageGraph{GoVersion: "go9.99.9"})
+	if diagnosticsHaveErrors(diagnostics) {
+		t.Fatalf("copy plan failed: %#v", diagnostics)
+	}
+	if got := buildModule(plan.packages[0].files); !strings.Contains(got, "go9.99.9") {
+		t.Fatalf("planned build module lacks the graph's version:\n%s", got)
+	}
+	pkg, _, _ = facts.copyPackage("builtin")
+	if got := buildModule(pkg.files); got != before {
+		t.Fatalf("copy plan changed the shared build module:\n%s", got)
 	}
 }
 
@@ -1356,13 +1359,6 @@ func TestOverrideRegistryReadsSyncInterfaces(t *testing.T) {
 		if got := facts.IsSyncInterface(tc.pkgPath, tc.name); got != tc.want {
 			t.Errorf("IsSyncInterface(%s, %s) = %v, want %v", tc.pkgPath, tc.name, got, tc.want)
 		}
-	}
-
-	// Metadata copies do not share the map.
-	metadata := facts.Metadata("reflect")
-	metadata.SyncInterfaces["Type"] = false
-	if !facts.IsSyncInterface("reflect", "Type") {
-		t.Fatal("sync interface mutation leaked back into facts")
 	}
 }
 

@@ -100,11 +100,7 @@ func goScriptLoaderEnv() []string {
 func (o *PackageGraphOwner) LoadIdentity(ctx context.Context, req *CompileRequest) (*PackageGraph, []Diagnostic) {
 	// Stop before loading for a canceled request.
 	if err := ctx.Err(); err != nil {
-		return nil, []Diagnostic{{
-			Severity: DiagnosticSeverityError,
-			Code:     "goscript/context:canceled",
-			Message:  err.Error(),
-		}}
+		return nil, []Diagnostic{contextCanceledDiagnostic(err)}
 	}
 
 	// List the packages the request names and their imports.
@@ -330,7 +326,7 @@ func (o *PackageGraphOwner) collect(
 	// types it exposes join the graph.
 	var imports []string
 	if node.OverrideCandidate {
-		imports = overrideFacts.Metadata(path).NativeDependencies
+		imports = slices.Clone(overrideFacts.Metadata(path).NativeDependencies)
 	} else {
 		imports = make([]string, 0, len(pkg.Imports))
 		for importPath := range pkg.Imports {

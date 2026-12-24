@@ -4,7 +4,6 @@ import (
 	goversion "go/version"
 	"io"
 	"io/fs"
-	"maps"
 	"path"
 	"strings"
 
@@ -81,9 +80,6 @@ func loadOverrideParityLedger(root overridePackageRoot) (overrideParityLedger, e
 	if ledger.SchemaVersion != 1 {
 		return overrideParityLedger{}, errors.New("parity.json schemaVersion must be 1")
 	}
-	if ledger.Symbols == nil {
-		ledger.Symbols = make(map[string]overrideParityEntry)
-	}
 	for symbol, entry := range ledger.Symbols {
 		if symbol == "" {
 			return overrideParityLedger{}, errors.New("parity.json symbol names must not be empty")
@@ -121,12 +117,4 @@ func (s overrideParityStatus) requiresExport() bool {
 
 func (s overrideParityStatus) forbidsExport() bool {
 	return s == overrideParityStatusBlocked
-}
-
-func cloneOverrideParityLedger(ledger overrideParityLedger) overrideParityLedger {
-	return overrideParityLedger{
-		SchemaVersion: ledger.SchemaVersion,
-		Strict:        ledger.Strict,
-		Symbols:       maps.Clone(ledger.Symbols),
-	}
 }
