@@ -18,6 +18,11 @@ $.registerInterfaceType(
   'fs.GlobFS',
   null, // Zero value for interface is null
   [
+    $.methodSignature(
+      'Open',
+      [['name', $.basicType('string')]],
+      ['fs.File', 'error'],
+    ),
     {
       name: 'Glob',
       args: [

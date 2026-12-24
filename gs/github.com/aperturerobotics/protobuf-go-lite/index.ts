@@ -19,13 +19,21 @@ export interface Message {
   Reset(): void
 }
 
-$.registerInterfaceType('protobuf_go_lite.Message', null, [
-  { name: 'SizeVT', args: [], returns: [] },
-  { name: 'MarshalToSizedBufferVT', args: [], returns: [] },
-  { name: 'MarshalVT', args: [], returns: [] },
-  { name: 'UnmarshalVT', args: [], returns: [] },
-  { name: 'Reset', args: [], returns: [] },
-])
+const bytesType = $.sliceType($.basicType('uint8'))
+
+const messageMethods = [
+  $.methodSignature('SizeVT', [], [$.basicType('int')]),
+  $.methodSignature(
+    'MarshalToSizedBufferVT',
+    [bytesType],
+    [$.basicType('int'), 'error'],
+  ),
+  $.methodSignature('MarshalVT', [], [bytesType, 'error']),
+  $.methodSignature('UnmarshalVT', [bytesType], ['error']),
+  $.methodSignature('Reset'),
+]
+
+$.registerInterfaceType('protobuf_go_lite.Message', null, messageMethods)
 
 export interface JSONMessage {
   MarshalJSON(): [$.Slice<number>, $.GoError]
@@ -33,8 +41,8 @@ export interface JSONMessage {
 }
 
 $.registerInterfaceType('protobuf_go_lite.JSONMessage', null, [
-  { name: 'MarshalJSON', args: [], returns: [] },
-  { name: 'UnmarshalJSON', args: [], returns: [] },
+  $.methodSignature('MarshalJSON', [], [bytesType, 'error']),
+  $.methodSignature('UnmarshalJSON', [bytesType], ['error']),
 ])
 
 export interface TextMarshaler {
@@ -42,7 +50,7 @@ export interface TextMarshaler {
 }
 
 $.registerInterfaceType('protobuf_go_lite.TextMarshaler', null, [
-  { name: 'MarshalProtoText', args: [], returns: [] },
+  $.methodSignature('MarshalProtoText', [], [$.basicType('string')]),
 ])
 
 export interface CloneMessage extends Message {
@@ -50,12 +58,8 @@ export interface CloneMessage extends Message {
 }
 
 $.registerInterfaceType('protobuf_go_lite.CloneMessage', null, [
-  { name: 'SizeVT', args: [], returns: [] },
-  { name: 'MarshalToSizedBufferVT', args: [], returns: [] },
-  { name: 'MarshalVT', args: [], returns: [] },
-  { name: 'UnmarshalVT', args: [], returns: [] },
-  { name: 'Reset', args: [], returns: [] },
-  { name: 'CloneMessageVT', args: [], returns: [] },
+  ...messageMethods,
+  $.methodSignature('CloneMessageVT', [], ['protobuf_go_lite.CloneMessage']),
 ])
 
 export interface CloneVT<T> extends CloneMessage {
@@ -413,7 +417,6 @@ export {
   UnmarshalBoundMessageProtoJSON,
   MarshalBoundMessageProtoText,
 } from './bound-message.js'
-
 
 export function EncodeVarint(
   dAtA: $.Slice<number>,

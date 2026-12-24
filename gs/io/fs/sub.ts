@@ -19,6 +19,11 @@ $.registerInterfaceType(
   'fs.SubFS',
   null, // Zero value for interface is null
   [
+    $.methodSignature(
+      'Open',
+      [['name', $.basicType('string')]],
+      ['fs.File', 'error'],
+    ),
     {
       name: 'Sub',
       args: [{ name: 'dir', type: { kind: $.TypeKind.Basic, name: 'string' } }],

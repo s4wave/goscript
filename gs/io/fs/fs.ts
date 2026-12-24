@@ -219,6 +219,13 @@ $.registerInterfaceType(
   'fs.ReadDirFile',
   null, // Zero value for interface is null
   [
+    $.methodSignature('Close', [], ['error']),
+    $.methodSignature(
+      'Read',
+      [$.sliceType($.basicType('uint8'))],
+      [$.basicType('int'), 'error'],
+    ),
+    $.methodSignature('Stat', [], ['fs.FileInfo', 'error']),
     {
       name: 'ReadDir',
       args: [{ name: 'n', type: { kind: $.TypeKind.Basic, name: 'number' } }],

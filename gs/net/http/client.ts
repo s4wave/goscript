@@ -1027,9 +1027,13 @@ export class Transport implements RoundTripper {
     'http.Transport',
     new Transport(),
     [
-      { name: 'RoundTrip', args: [], returns: [] },
-      { name: 'CloseIdleConnections', args: [], returns: [] },
-      { name: 'Clone', args: [], returns: [] },
+      $.methodSignature(
+        'RoundTrip',
+        [$.pointerType('http.Request')],
+        [$.pointerType('http.Response'), 'error'],
+      ),
+      $.methodSignature('CloseIdleConnections'),
+      $.methodSignature('Clone', [], [$.pointerType('http.Transport')]),
     ],
     Transport,
   )

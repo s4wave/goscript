@@ -25,7 +25,13 @@ export class Handle<T = any> {
   static __typeInfo = $.registerStructType(
     'unique.Handle',
     new Handle(),
-    [{ name: 'Value', args: [], returns: [] }],
+    [
+      $.methodSignature(
+        'Value',
+        [],
+        [{ kind: $.TypeKind.Interface, methods: [] }],
+      ),
+    ],
     Handle,
     [
       {

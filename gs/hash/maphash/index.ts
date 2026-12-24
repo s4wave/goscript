@@ -139,19 +139,27 @@ export class Hash {
   static __typeInfo = $.registerStructType(
     'maphash.Hash',
     new Hash(),
-    [
-      { name: 'BlockSize', args: [], returns: [] },
-      { name: 'Clone', args: [], returns: [] },
-      { name: 'Reset', args: [], returns: [] },
-      { name: 'Seed', args: [], returns: [] },
-      { name: 'SetSeed', args: [], returns: [] },
-      { name: 'Size', args: [], returns: [] },
-      { name: 'Sum', args: [], returns: [] },
-      { name: 'Sum64', args: [], returns: [] },
-      { name: 'Write', args: [], returns: [] },
-      { name: 'WriteByte', args: [], returns: [] },
-      { name: 'WriteString', args: [], returns: [] },
-    ],
+    () => {
+      const bytes = $.sliceType($.basicType('uint8'))
+      const int = $.basicType('int')
+      return [
+        $.methodSignature('BlockSize', [], [int]),
+        $.methodSignature('Clone', [], ['hash.Cloner', 'error']),
+        $.methodSignature('Reset'),
+        $.methodSignature('Seed', [], ['maphash.Seed']),
+        $.methodSignature('SetSeed', ['maphash.Seed']),
+        $.methodSignature('Size', [], [int]),
+        $.methodSignature('Sum', [bytes], [bytes]),
+        $.methodSignature('Sum64', [], [$.basicType('uint64')]),
+        $.methodSignature('Write', [bytes], [int, 'error']),
+        $.methodSignature('WriteByte', [$.basicType('uint8')], ['error']),
+        $.methodSignature(
+          'WriteString',
+          [$.basicType('string')],
+          [int, 'error'],
+        ),
+      ]
+    },
     Hash,
   )
 }
@@ -161,6 +169,9 @@ export interface Hasher<T = any> {
   Hash(h: Hash | $.VarRef<Hash> | null, v: T): void
   Equal(x: T, y: T): boolean
 }
+
+// anyType describes a type parameter in the methods of its generic type.
+const anyType: $.TypeInfo = { kind: $.TypeKind.Interface, methods: [] }
 
 // ComparableHasher is the Hasher for comparable values.
 export class ComparableHasher<T = any> {
@@ -180,8 +191,8 @@ export class ComparableHasher<T = any> {
     'maphash.ComparableHasher',
     new ComparableHasher(),
     [
-      { name: 'Equal', args: [], returns: [] },
-      { name: 'Hash', args: [], returns: [] },
+      $.methodSignature('Equal', [anyType, anyType], [$.basicType('bool')]),
+      $.methodSignature('Hash', [$.pointerType('maphash.Hash'), anyType]),
     ],
     ComparableHasher,
   )

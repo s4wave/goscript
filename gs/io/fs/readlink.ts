@@ -10,6 +10,11 @@ export type ReadLinkFS =
     } & FS)
 
 $.registerInterfaceType('fs.ReadLinkFS', null, [
+  $.methodSignature(
+    'Open',
+    [['name', $.basicType('string')]],
+    ['fs.File', 'error'],
+  ),
   {
     name: 'ReadLink',
     args: [{ name: 'name', type: { kind: $.TypeKind.Basic, name: 'string' } }],

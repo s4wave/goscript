@@ -79,21 +79,22 @@ export const MaxVarintLen32 = 5
 export const MaxVarintLen64 = 10
 
 // byteOrderMethods are the method signatures of [littleEndian] and
-// [bigEndian] for their type info, refined by the compiled code.
-const byteOrderMethods = (): $.MethodSignature[] =>
-  [
-    'Uint16',
-    'Uint32',
-    'Uint64',
-    'PutUint16',
-    'PutUint32',
-    'PutUint64',
-    'AppendUint16',
-    'AppendUint32',
-    'AppendUint64',
-    'String',
-    'GoString',
-  ].map((name) => ({ name, args: [], returns: [] }))
+// [bigEndian] for their type info.
+const byteOrderMethods = (): $.MethodSignature[] => {
+  const bytes = byteSliceType()
+  return [
+    ...['16', '32', '64'].flatMap((bits) => {
+      const uint = $.basicType('uint' + bits)
+      return [
+        $.methodSignature('Uint' + bits, [bytes], [uint]),
+        $.methodSignature('PutUint' + bits, [bytes, uint]),
+        $.methodSignature('AppendUint' + bits, [bytes, uint], [bytes]),
+      ]
+    }),
+    $.methodSignature('String', [], [$.basicType('string')]),
+    $.methodSignature('GoString', [], [$.basicType('string')]),
+  ]
+}
 
 class littleEndian implements ByteOrder, AppendByteOrder {
   public Uint(b: $.Slice<number>): bigint {

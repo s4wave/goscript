@@ -184,15 +184,15 @@ class TestCloneMessage implements CloneMessage {
     return 0
   }
 
-  MarshalToSizedBufferVT(): [$.Slice<number>, $.GoError] {
-    return [null, null]
+  MarshalToSizedBufferVT(_dAtA: $.Slice<number>): [number, $.GoError] {
+    return [0, null]
   }
 
   MarshalVT(): [$.Slice<number>, $.GoError] {
     return [null, null]
   }
 
-  UnmarshalVT(): $.GoError {
+  UnmarshalVT(_data: $.Slice<number>): $.GoError {
     return null
   }
 
