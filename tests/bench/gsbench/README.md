@@ -28,6 +28,7 @@ its bit flag enums.
   boxing, type switches and assertions), strings, slices, maps (string,
   struct and pointer keys), closures, `strings.Builder`, `fmt.Sprintf` and
   `sort.Slice`.
+- `chan_test.go`: buffered and unbuffered channel operations and `select`.
 - `typed_test.go`: slices of fixed-size numbers, which GoScript holds in
   JavaScript typed arrays, used the way mesh and GPU code uses them.
 - `rand_test.go`: `math/rand` and `math/rand/v2`, global and seeded sources,

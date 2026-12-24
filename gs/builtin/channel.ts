@@ -27,24 +27,46 @@ function scheduleClosedChannelWake(wake: () => void): void {
   queueTask(wake)
 }
 
-function completeUnbufferedReceive<T>(
-  resolveReceive: (value: T) => void,
-  value: T,
-): Promise<void> {
-  return new Promise<void>((resolve) => {
-    resolveReceive(value)
-    queueMicrotask(resolve)
-  })
-}
+/**
+ * SelectWait is one blocked wait of a goroutine on one or more channel cases.
+ * The first case that can proceed claims it, which withdraws the others from
+ * their channels at once, so that no channel hands a value to a wait that is
+ * over.
+ */
+export class SelectWait {
+  private withdrawals: Array<() => void> | undefined = []
 
-function completeUnbufferedReceiveWithOk<T>(
-  resolveReceive: (result: ChannelReceiveResult<T>) => void,
-  result: ChannelReceiveResult<T>,
-): Promise<void> {
-  return new Promise<void>((resolve) => {
-    resolveReceive(result)
-    queueMicrotask(resolve)
-  })
+  /** onClaim runs synchronously when a case claims the wait. */
+  constructor(private readonly onClaim?: () => void) {}
+
+  /** done reports whether the wait was claimed or canceled. */
+  get done(): boolean {
+    return this.withdrawals === undefined
+  }
+
+  /** claim ends the wait for one case, or reports false if it was over. */
+  claim(): boolean {
+    if (this.done) return false
+    this.cancel()
+    this.onClaim?.()
+    return true
+  }
+
+  /** cancel ends the wait and withdraws its cases from their channels. */
+  cancel(): void {
+    const withdrawals = this.withdrawals
+    this.withdrawals = undefined
+    withdrawals?.forEach((withdraw) => withdraw())
+  }
+
+  /** enqueue adds a waiter to a channel queue until the wait is over. */
+  enqueue<W>(queue: W[], waiter: W): void {
+    queue.push(waiter)
+    this.withdrawals?.push(() => {
+      const index = queue.indexOf(waiter)
+      if (index >= 0) queue.splice(index, 1)
+    })
+  }
 }
 
 /**
@@ -84,29 +106,24 @@ export interface Channel<T> {
   close(): void
 
   /**
-   * Used in select statements to create a receive operation promise.
-   * Calls onCommit synchronously at selection to withdraw the other cases.
+   * Receives a value as one case of a wait, which it claims when selected.
    * @param id An identifier for this case in the select statement
-   * @returns Promise that resolves when this case is selected
+   * @param wait The wait that the case belongs to
+   * @returns Promise that resolves if this case is selected
    */
-  selectReceive(
-    id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
-  ): Promise<SelectResult<T>>
+  selectReceive(id: number, wait?: SelectWait): Promise<SelectResult<T>>
 
   /**
-   * Used in select statements to create a send operation promise.
-   * Calls onCommit synchronously at selection to withdraw the other cases.
+   * Sends a value as one case of a wait, which it claims when selected.
    * @param value The value to send
    * @param id An identifier for this case in the select statement
-   * @returns Promise that resolves when this case is selected
+   * @param wait The wait that the case belongs to
+   * @returns Promise that resolves if this case is selected
    */
   selectSend(
     value: T,
     id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
+    wait?: SelectWait,
   ): Promise<SelectResult<boolean>>
 
   /**
@@ -177,192 +194,114 @@ function selectHandlerResult<V>(handlerResult: any): [boolean, V] {
   return [handlerResult !== undefined, handlerResult as V]
 }
 
+// blockForever returns the promise of an operation that never proceeds, such
+// as one on a nil channel.
+function blockForever<T>(): Promise<T> {
+  return new Promise<T>(() => {})
+}
+
+// runSelectedCase runs the handler of the selected case and returns the
+// result of the select statement.
+async function runSelectedCase<T, V>(
+  selected: SelectCase<T> | undefined,
+  result: SelectResult<any>,
+): Promise<[boolean, V]> {
+  if (!selected?.onSelected) return [false, undefined as V]
+  return selectHandlerResult<V>(await selected.onSelected(result))
+}
+
 /**
  * Helper for 'select' statements. Takes an array of select cases
  * and resolves when one of them completes, following Go's select rules.
  *
  * @param cases Array of SelectCase objects
- * @param hasDefault Whether there is a default case
+ * @param hasDefault Whether there is a default case, whose id is -1
  * @returns A promise that resolves with the result of the selected case
  */
 export async function selectStatement<T, V = void>(
   cases: SelectCase<T>[],
   hasDefault: boolean = false,
 ): Promise<[boolean, V]> {
-  if (cases.length === 0 && !hasDefault) {
-    // Go spec: If there are no cases, the select statement blocks forever.
-    // Emulate blocking forever with a promise that never resolves.
-    return new Promise<[boolean, V]>(() => {}) // Promise never resolves
+  // A case on a nil channel never proceeds.
+  const live = cases.filter((c) => c.id !== -1 && c.channel !== null)
+  const ready = live.filter((c) =>
+    c.isSend ?
+      c.channel!.canSendNonBlocking()
+    : c.channel!.canReceiveNonBlocking(),
+  )
+
+  // If one or more cases are ready, choose one pseudo-randomly.
+  if (ready.length > 0) {
+    const selected = ready[Math.floor(Math.random() * ready.length)]
+    const channel = selected.channel!
+    const result: SelectResult<any> =
+      selected.isSend ?
+        channel.trySelectSend(selected.value, selected.id)!
+      : channel.trySelectReceive(selected.id)!
+    if (!result.ok) {
+      await new Promise<void>(scheduleClosedChannelWake)
+    }
+    return runSelectedCase(selected, result)
   }
 
-  // 1. Check for ready (non-blocking) operations
-  const readyCases: SelectCase<T>[] = []
-  for (const caseObj of cases) {
-    if (caseObj.id === -1) {
-      // Skip default case in this check
-      continue
-    }
-    // Skip nil channels - they are never ready in Go
-    if (caseObj.channel === null) {
-      continue
-    }
-    if (caseObj.channel) {
-      if (caseObj.isSend && caseObj.channel.canSendNonBlocking()) {
-        readyCases.push(caseObj)
-      } else if (!caseObj.isSend && caseObj.channel.canReceiveNonBlocking()) {
-        readyCases.push(caseObj)
-      }
-    }
-  }
-
-  if (readyCases.length > 0) {
-    // If one or more cases are ready, choose one pseudo-randomly
-    const selectedCase =
-      readyCases[Math.floor(Math.random() * readyCases.length)]
-
-    // Execute the selected operation and its onSelected handler
-    // Add check for channel existence
-    if (selectedCase.channel) {
-      if (selectedCase.isSend) {
-        const result =
-          selectedCase.channel.trySelectSend(
-            selectedCase.value,
-            selectedCase.id,
-          ) ??
-          (await selectedCase.channel.selectSend(
-            selectedCase.value,
-            selectedCase.id,
-          ))
-        if (selectedCase.onSelected) {
-          const handlerResult = await selectedCase.onSelected(
-            result as SelectResult<T>,
-          )
-          return selectHandlerResult<V>(handlerResult)
-        }
-      } else {
-        const result =
-          selectedCase.channel.trySelectReceive(selectedCase.id) ??
-          (await selectedCase.channel.selectReceive(selectedCase.id))
-        if (!result.ok) {
-          await new Promise<void>(scheduleClosedChannelWake)
-        }
-        if (selectedCase.onSelected) {
-          const handlerResult = await selectedCase.onSelected(result)
-          return selectHandlerResult<V>(handlerResult)
-        }
-      }
-    } else {
-      // This case should ideally not happen if channel is required for non-default cases
-      console.error('Selected case without a channel:', selectedCase)
-    }
-    return [false, undefined as V] // Return after executing a ready case
-  }
-
-  // 2. If no operations are ready and there's a default case, select default
+  // If no case is ready, the default case runs.
   if (hasDefault) {
-    // Find the default case (it will have id -1)
-    const defaultCase = cases.find((c) => c.id === -1)
-    if (defaultCase && defaultCase.onSelected) {
-      // Execute the onSelected handler for the default case
-      const handlerResult = await defaultCase.onSelected({
-        value: undefined,
-        ok: false,
-        id: -1,
-      } as SelectResult<T>)
-      return selectHandlerResult<V>(handlerResult)
-    }
-    return [false, undefined as V] // Return after executing the default case
+    return runSelectedCase(
+      cases.find((c) => c.id === -1),
+      { value: undefined, ok: false, id: -1 },
+    )
   }
 
-  // 3. If no operations are ready and no default case, block until one is ready
-  // Claim at the channel operation before another branch can consume a value.
-  const abort = new AbortController()
-  const blockingPromises = cases
-    .filter((c) => c.id !== -1) // Exclude default case
-    .filter((c) => c.channel !== null) // Exclude nil channels (they would block forever)
-    .map((caseObj) => {
-      // At this point caseObj.channel is guaranteed to be non-null
-      if (caseObj.isSend) {
-        return caseObj.channel!.selectSend(
-          caseObj.value,
-          caseObj.id,
-          abort.signal,
-          () => abort.abort(),
-        )
-      } else {
-        return caseObj.channel!.selectReceive(caseObj.id, abort.signal, () =>
-          abort.abort(),
-        )
-      }
-    })
-
-  // If all non-default cases have nil channels, we effectively block forever
-  if (blockingPromises.length === 0) {
-    // No valid channels to operate on, block forever (unless there's a default)
-    return new Promise<[boolean, V]>(() => {}) // Promise never resolves
-  }
-
-  const result = await Promise.race(blockingPromises)
-  abort.abort()
-  // Execute onSelected handler for the selected case
-  const selectedCase = cases.find((c) => c.id === result.id)
-  if (selectedCase && selectedCase.onSelected) {
-    const handlerResult = await selectedCase.onSelected(result)
-    return selectHandlerResult<V>(handlerResult)
-  }
-
-  // No explicit return needed here, as the function will implicitly return after the await
-  return [false, undefined as V]
+  // Otherwise the statement blocks until one case claims the wait.
+  if (live.length === 0) return blockForever()
+  const wait = new SelectWait()
+  const result = await Promise.race(
+    live.map(
+      (c): Promise<SelectResult<any>> =>
+        c.isSend ?
+          c.channel!.selectSend(c.value, c.id, wait)
+        : c.channel!.selectReceive(c.id, wait),
+    ),
+  )
+  return runSelectedCase(
+    live.find((c) => c.id === result.id),
+    result,
+  )
 }
 
 /**
- * Helper function for channel send operations that handles nil channels correctly.
- * In Go, sending to a nil channel blocks forever.
+ * chanSend sends a value to a channel. A send to a nil channel blocks forever.
  * @param channel The channel to send to (can be null)
  * @param value The value to send
- * @returns Promise that never resolves if channel is null, otherwise delegates to channel.send()
  */
-export async function chanSend<T>(
+export function chanSend<T>(
   channel: Channel<T> | ChannelRef<T> | null,
   value: T,
 ): Promise<void> {
-  if (channel === null) {
-    // In Go, sending to a nil channel blocks forever
-    return new Promise<void>(() => {}) // Promise that never resolves
-  }
-  return channel.send(value)
+  return channel === null ? blockForever() : channel.send(value)
 }
 
 /**
- * Helper function for channel receive operations that handles nil channels correctly.
- * In Go, receiving from a nil channel blocks forever.
+ * chanRecv receives a value from a channel. A receive from a nil channel
+ * blocks forever.
  * @param channel The channel to receive from (can be null)
- * @returns Promise that never resolves if channel is null, otherwise delegates to channel.receive()
  */
-export async function chanRecv<T>(
+export function chanRecv<T>(
   channel: Channel<T> | ChannelRef<T> | null,
 ): Promise<T> {
-  if (channel === null) {
-    // In Go, receiving from a nil channel blocks forever
-    return new Promise<T>(() => {}) // Promise that never resolves
-  }
-  return channel.receive()
+  return channel === null ? blockForever() : channel.receive()
 }
 
 /**
- * Helper function for channel receive operations with ok value that handles nil channels correctly.
- * In Go, receiving from a nil channel blocks forever.
+ * chanRecvWithOk receives a value from a channel and whether it was sent
+ * rather than the zero value of a closed channel. A receive from a nil channel
+ * blocks forever.
  * @param channel The channel to receive from (can be null)
- * @returns Promise that never resolves if channel is null, otherwise delegates to channel.receiveWithOk()
  */
-export async function chanRecvWithOk<T>(
+export function chanRecvWithOk<T>(
   channel: Channel<T> | ChannelRef<T> | null,
 ): Promise<ChannelReceiveResult<T>> {
-  if (channel === null) {
-    // In Go, receiving from a nil channel blocks forever
-    return new Promise<ChannelReceiveResult<T>>(() => {}) // Promise that never resolves
-  }
-  return channel.receiveWithOk()
+  return channel === null ? blockForever() : channel.receiveWithOk()
 }
 
 // closedSendPanic returns the Go runtime panic of a send on a closed channel,
@@ -382,12 +321,12 @@ export function makeChannel<T>(
   bufferSize: number,
   zeroValue: T,
   direction: 'send',
-): SendOnlyChannelRef<T>
+): ChannelRef<T>
 export function makeChannel<T>(
   bufferSize: number,
   zeroValue: T,
   direction: 'receive',
-): ReceiveOnlyChannelRef<T>
+): ChannelRef<T>
 export function makeChannel<T>(
   bufferSize: number,
   zeroValue: T,
@@ -404,235 +343,141 @@ export function makeChannel<T>(
   }
   const channel = new BufferedChannel<T>(bufferSize, zeroValue)
 
-  if (direction === 'send') {
-    return new SendOnlyChannelRef<T>(channel)
-  } else if (direction === 'receive') {
-    return new ReceiveOnlyChannelRef<T>(channel)
-  } else {
-    return channel
-  }
+  return direction === 'both' ? channel : makeChannelRef(channel, direction)
 }
 
-// A simple implementation of buffered channels
+// Receiver is a goroutine waiting to receive from a channel.
+interface Receiver<T> {
+  wait?: SelectWait
+  resolve: (result: ChannelReceiveResult<T>) => void
+}
+
+// Sender is a goroutine waiting to send a value to a channel.
+interface Sender<T> {
+  value: T
+  wait?: SelectWait
+  resolve: () => void
+  reject: (e: Error) => void
+}
+
+// takeWaiter removes and returns the first waiter of a queue. A select
+// statement never pairs its own cases, so the waiters of wait are passed over.
+function takeWaiter<W extends { wait?: SelectWait }>(
+  queue: W[],
+  wait?: SelectWait,
+): W | undefined {
+  if (wait === undefined || queue[0]?.wait !== wait) return queue.shift()
+  const index = queue.findIndex((waiter) => waiter.wait !== wait)
+  return index < 0 ? undefined : queue.splice(index, 1)[0]
+}
+
+// BufferedChannel is a Go channel. Waiting receivers and senders are each
+// served in the order they arrived, whatever kind of statement they wait in.
 class BufferedChannel<T> implements Channel<T> {
   private buffer: T[] = []
   private closed: boolean = false
-  private capacity: number
-  public zeroValue: T // Made public for access by ChannelRef or for type inference
+  private readonly senders: Sender<T>[] = []
+  private readonly receivers: Receiver<T>[] = []
 
-  // Senders queue: stores { value, resolve for send, reject for send }
-  private senders: Array<{
-    value: T
-    resolveSend: () => void
-    rejectSend: (e: Error) => void
-    signal?: AbortSignal
-  }> = []
+  constructor(
+    private readonly capacity: number,
+    public readonly zeroValue: T, // Read by matchesChannelType.
+  ) {}
 
-  // Receivers queue for receive(): stores { resolve for receive, reject for receive }
-  private receivers: Array<{
-    resolveReceive: (value: T) => void
-    rejectReceive: (e: Error) => void
-  }> = []
-
-  // Receivers queue for receiveWithOk(): stores { resolve for receiveWithOk }
-  private receiversWithOk: Array<{
-    resolveReceive: (result: ChannelReceiveResult<T>) => void
-    signal?: AbortSignal
-  }> = []
-
-  constructor(capacity: number, zeroValue: T) {
-    if (capacity < 0) {
-      throw new Error('Channel capacity cannot be negative')
+  // takeValue removes the next value that needs no waiting, from the buffer
+  // or a waiting sender, or returns undefined if there is none.
+  private takeValue(wait?: SelectWait): ChannelReceiveResult<T> | undefined {
+    if (this.buffer.length > 0) {
+      const value = this.buffer.shift()!
+      // The buffer was full if a sender waits, and now has room for its value.
+      const sender = this.senders.shift()
+      if (sender !== undefined) {
+        this.buffer.push(sender.value)
+        sender.resolve()
+      }
+      return { value, ok: true }
     }
-    this.capacity = capacity
-    this.zeroValue = zeroValue
+    const sender = takeWaiter(this.senders, wait)
+    if (sender === undefined) return undefined
+    sender.resolve()
+    return { value: sender.value, ok: true }
   }
 
-  async send(value: T): Promise<void> {
-    if (this.closed) {
-      throw closedSendPanic()
-    }
+  // handOff gives a value to the first waiting receiver, or returns undefined
+  // if there is none. The promise resolves after the receiver resumes.
+  private handOff(value: T, wait?: SelectWait): Promise<void> | undefined {
+    const receiver = takeWaiter(this.receivers, wait)
+    if (receiver === undefined) return undefined
+    return new Promise<void>((resolve) => {
+      receiver.resolve({ value, ok: true })
+      queueMicrotask(resolve)
+    })
+  }
 
-    // Attempt to hand off to a waiting receiver (rendezvous)
-    if (this.receivers.length > 0) {
-      const receiverTask = this.receivers.shift()!
-      return completeUnbufferedReceive(receiverTask.resolveReceive, value)
-    }
-    if (this.receiversWithOk.length > 0) {
-      const receiverTask = this.receiversWithOk.shift()!
-      return completeUnbufferedReceiveWithOk(receiverTask.resolveReceive, {
-        value,
-        ok: true,
-      })
-    }
+  // bufferValue adds a value to the buffer if it has room.
+  private bufferValue(value: T): boolean {
+    if (this.buffer.length >= this.capacity) return false
+    this.buffer.push(value)
+    return true
+  }
 
-    // If no waiting receivers, try to buffer if space is available
-    if (this.buffer.length < this.capacity) {
-      this.buffer.push(value)
-      return
-    }
+  // closedResult returns the result of a receive from the closed channel.
+  private async closedResult(): Promise<ChannelReceiveResult<T>> {
+    await new Promise<void>(scheduleClosedChannelWake)
+    return { value: this.zeroValue, ok: false }
+  }
 
-    // Buffer is full (or capacity is 0 and no receivers are waiting). Sender must block.
+  send(value: T): Promise<void> {
+    if (this.closed) return Promise.reject(closedSendPanic())
+    const handedOff = this.handOff(value)
+    if (handedOff !== undefined) return handedOff
+    if (this.bufferValue(value)) return Promise.resolve()
     return new Promise<void>((resolve, reject) => {
-      this.senders.push({ value, resolveSend: resolve, rejectSend: reject })
+      this.senders.push({ value, resolve, reject })
     })
   }
 
   async receive(): Promise<T> {
-    // Attempt to get from buffer first
-    if (this.buffer.length > 0) {
-      const value = this.buffer.shift()!
-      // If a sender was waiting because the buffer was full, unblock it.
-      if (this.senders.length > 0) {
-        const senderTask = this.senders.shift()!
-        this.buffer.push(senderTask.value) // Sender's value now goes into buffer
-        senderTask.resolveSend() // Unblock sender
-      }
-      return value
-    }
-
-    // Buffer is empty.
-    // If channel is closed (and buffer is empty), return zero value.
-    if (this.closed) {
-      await new Promise<void>(scheduleClosedChannelWake)
-      return this.zeroValue
-    }
-
-    // Buffer is empty, channel is open.
-    // Attempt to rendezvous with a waiting sender.
-    if (this.senders.length > 0) {
-      const senderTask = this.senders.shift()!
-      senderTask.resolveSend() // Unblock the sender
-      return senderTask.value // Return the value from sender
-    }
-
-    // Buffer is empty, channel is open, no waiting senders. Receiver must block.
-    return new Promise<T>((resolve, reject) => {
-      this.receivers.push({ resolveReceive: resolve, rejectReceive: reject })
-    })
+    const taken = this.takeValue()
+    if (taken !== undefined) return taken.value
+    return (await this.waitForValue()).value
   }
 
   async receiveWithOk(): Promise<ChannelReceiveResult<T>> {
-    // Attempt to get from buffer first
-    if (this.buffer.length > 0) {
-      const value = this.buffer.shift()!
-      if (this.senders.length > 0) {
-        const senderTask = this.senders.shift()!
-        this.buffer.push(senderTask.value)
-        senderTask.resolveSend()
-      }
-      return { value, ok: true }
-    }
+    return this.takeValue() ?? (await this.waitForValue())
+  }
 
-    // Buffer is empty.
-    // Attempt to rendezvous with a waiting sender.
-    if (this.senders.length > 0) {
-      const senderTask = this.senders.shift()!
-      senderTask.resolveSend()
-      return { value: senderTask.value, ok: true }
-    }
-
-    // Buffer is empty, no waiting senders.
-    // If channel is closed, return zero value with ok: false.
-    if (this.closed) {
-      await new Promise<void>(scheduleClosedChannelWake)
-      return { value: this.zeroValue, ok: false }
-    }
-
-    // Buffer is empty, channel is open, no waiting senders. Receiver must block.
-    return new Promise<ChannelReceiveResult<T>>((resolve) => {
-      this.receiversWithOk.push({ resolveReceive: resolve })
+  // waitForValue receives from a channel that has no value to take.
+  private waitForValue(): Promise<ChannelReceiveResult<T>> {
+    if (this.closed) return this.closedResult()
+    return new Promise((resolve) => {
+      this.receivers.push({ resolve })
     })
   }
 
   trySelectReceive(id: number): SelectResult<T> | undefined {
-    if (this.buffer.length > 0) {
-      const value = this.buffer.shift()!
-      if (this.senders.length > 0) {
-        const senderTask = this.senders.shift()!
-        this.buffer.push(senderTask.value)
-        senderTask.resolveSend()
-      }
-      return { value, ok: true, id }
-    }
-
-    if (this.senders.length > 0) {
-      const senderTask = this.senders.shift()!
-      senderTask.resolveSend()
-      return { value: senderTask.value, ok: true, id }
-    }
-
-    if (this.closed) {
-      return { value: this.zeroValue, ok: false, id }
-    }
-    return undefined
+    const taken = this.takeValue()
+    if (taken !== undefined) return { value: taken.value, ok: true, id }
+    return this.closed ? { value: this.zeroValue, ok: false, id } : undefined
   }
 
   async selectReceive(
     id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
+    wait: SelectWait = new SelectWait(),
   ): Promise<SelectResult<T>> {
-    if (signal?.aborted) return new Promise(() => {})
-    if (this.buffer.length > 0) {
-      onCommit?.()
-      const value = this.buffer.shift()!
-      if (this.senders.length > 0) {
-        const senderTask = this.senders.shift()!
-        this.buffer.push(senderTask.value)
-        senderTask.resolveSend()
-      }
-      return { value, ok: true, id }
+    if (wait.done) return blockForever()
+    const taken = this.takeValue(wait)
+    if (taken !== undefined || this.closed) {
+      wait.claim()
+      return { ...(taken ?? (await this.closedResult())), id }
     }
-
-    const senderIndex = this.senders.findIndex(
-      (sender) => !signal || sender.signal !== signal,
-    )
-    if (senderIndex >= 0) {
-      const senderTask = this.senders.splice(senderIndex, 1)[0]
-      onCommit?.()
-      senderTask.resolveSend()
-      return { value: senderTask.value, ok: true, id }
-    }
-
-    if (this.closed) {
-      onCommit?.()
-      await new Promise<void>(scheduleClosedChannelWake)
-      return { value: this.zeroValue, ok: false, id }
-    }
-
-    return new Promise<SelectResult<T>>((resolve) => {
-      const state = { done: false }
-      const receiversWithOk = this.receiversWithOk
-      const task = {
-        signal,
-        resolveReceive: (result: ChannelReceiveResult<T>) => {
-          if (!state.done) {
-            state.done = true
-            cleanup()
-            onCommit?.()
-            resolve({ ...result, id })
-          }
+    return new Promise((resolve) => {
+      wait.enqueue(this.receivers, {
+        wait,
+        resolve: (result) => {
+          if (wait.claim()) resolve({ ...result, id })
         },
-      }
-      function cleanup() {
-        signal?.removeEventListener('abort', onAbort)
-        const idx = receiversWithOk.indexOf(task)
-        if (idx >= 0) {
-          receiversWithOk.splice(idx, 1)
-        }
-      }
-      function onAbort() {
-        if (!state.done) {
-          state.done = true
-          cleanup()
-        }
-      }
-      if (signal?.aborted) {
-        return
-      }
-      signal?.addEventListener('abort', onAbort, { once: true })
-      this.receiversWithOk.push(task)
+      })
     })
   }
 
@@ -642,106 +487,39 @@ class BufferedChannel<T> implements Channel<T> {
     }
     // Sends must hand off to already waiting receivers before using spare
     // buffer capacity, including through the select fast path.
-    if (this.receivers.length > 0) {
-      const receiverTask = this.receivers.shift()!
-      void completeUnbufferedReceive(receiverTask.resolveReceive, value)
-      return { value: true, ok: true, id }
-    }
-    if (this.receiversWithOk.length > 0) {
-      const receiverTask = this.receiversWithOk.shift()!
-      void completeUnbufferedReceiveWithOk(receiverTask.resolveReceive, {
-        value,
-        ok: true,
-      })
-      return { value: true, ok: true, id }
-    }
-    if (this.buffer.length < this.capacity) {
-      this.buffer.push(value)
-      return { value: true, ok: true, id }
-    }
-    return undefined
+    return this.handOff(value) !== undefined || this.bufferValue(value) ?
+        { value: true, ok: true, id }
+      : undefined
   }
 
   async selectSend(
     value: T,
     id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
+    wait: SelectWait = new SelectWait(),
   ): Promise<SelectResult<boolean>> {
-    if (signal?.aborted) return new Promise(() => {})
+    if (wait.done) return blockForever()
+    const result = { value: true, ok: true, id }
     if (this.closed) {
-      onCommit?.()
-      // A select case sending on a closed channel panics in Go.
-      // This will cause Promise.race in selectStatement to reject.
+      wait.claim()
       throw closedSendPanic()
     }
-
-    if (this.receivers.length > 0) {
-      const receiverTask = this.receivers.shift()!
-      onCommit?.()
-      await completeUnbufferedReceive(receiverTask.resolveReceive, value)
-      return { value: true, ok: true, id }
+    const handedOff = this.handOff(value, wait)
+    if (handedOff !== undefined || this.bufferValue(value)) {
+      wait.claim()
+      await handedOff
+      return result
     }
-    const receiverIndex = this.receiversWithOk.findIndex(
-      (receiver) => !signal || receiver.signal !== signal,
-    )
-    if (receiverIndex >= 0) {
-      const receiverTask = this.receiversWithOk.splice(receiverIndex, 1)[0]
-      onCommit?.()
-      await completeUnbufferedReceiveWithOk(receiverTask.resolveReceive, {
+    return new Promise((resolve, reject) => {
+      wait.enqueue(this.senders, {
         value,
-        ok: true,
+        wait,
+        resolve: () => {
+          if (wait.claim()) resolve(result)
+        },
+        reject: (e) => {
+          if (wait.claim()) reject(e)
+        },
       })
-      return { value: true, ok: true, id }
-    }
-
-    if (this.buffer.length < this.capacity) {
-      onCommit?.()
-      this.buffer.push(value)
-      return { value: true, ok: true, id }
-    }
-
-    return new Promise<SelectResult<boolean>>((resolve, reject) => {
-      const state = { done: false }
-      const senders = this.senders
-      const task = {
-        signal,
-        value,
-        resolveSend: () => {
-          if (!state.done) {
-            state.done = true
-            cleanup()
-            onCommit?.()
-            resolve({ value: true, ok: true, id })
-          }
-        },
-        rejectSend: (e: Error) => {
-          if (!state.done) {
-            state.done = true
-            cleanup()
-            onCommit?.()
-            reject(e)
-          }
-        },
-      }
-      function cleanup() {
-        signal?.removeEventListener('abort', onAbort)
-        const idx = senders.indexOf(task)
-        if (idx >= 0) {
-          senders.splice(idx, 1)
-        }
-      }
-      function onAbort() {
-        if (!state.done) {
-          state.done = true
-          cleanup()
-        }
-      }
-      if (signal?.aborted) {
-        return
-      }
-      signal?.addEventListener('abort', onAbort, { once: true })
-      this.senders.push(task)
     })
   }
 
@@ -750,26 +528,12 @@ class BufferedChannel<T> implements Channel<T> {
       runtimePanic('close of closed channel')
     }
     this.closed = true
-
-    const sendersToNotify = [...this.senders] // Shallow copy for iteration
-    this.senders = []
-    for (const senderTask of sendersToNotify) {
-      scheduleClosedChannelWake(() => senderTask.rejectSend(closedSendPanic()))
+    for (const sender of this.senders.splice(0)) {
+      scheduleClosedChannelWake(() => sender.reject(closedSendPanic()))
     }
-
-    const receiversToNotify = [...this.receivers]
-    this.receivers = []
-    for (const receiverTask of receiversToNotify) {
+    for (const receiver of this.receivers.splice(0)) {
       scheduleClosedChannelWake(() =>
-        receiverTask.resolveReceive(this.zeroValue),
-      )
-    }
-
-    const receiversWithOkToNotify = [...this.receiversWithOk]
-    this.receiversWithOk = []
-    for (const receiverTask of receiversWithOkToNotify) {
-      scheduleClosedChannelWake(() =>
-        receiverTask.resolveReceive({ value: this.zeroValue, ok: false }),
+        receiver.resolve({ value: this.zeroValue, ok: false }),
       )
     }
   }
@@ -779,13 +543,11 @@ class BufferedChannel<T> implements Channel<T> {
   }
 
   canSendNonBlocking(): boolean {
-    if (this.closed) {
-      return true // Ready to panic
-    }
+    // A send on a closed channel is ready to panic.
     return (
+      this.closed ||
       this.buffer.length < this.capacity ||
-      this.receivers.length > 0 ||
-      this.receiversWithOk.length > 0
+      this.receivers.length > 0
     )
   }
 
@@ -799,52 +561,16 @@ class BufferedChannel<T> implements Channel<T> {
 }
 
 /**
- * ChannelRef Represents a reference to a channel with a specific direction.
+ * ChannelRef is a channel converted to a channel type with a direction. The
+ * Go type checker rejects operations against the direction, so it only
+ * matters to type assertions and reflection.
  */
-export interface ChannelRef<T> {
-  /**
-   * The underlying channel
-   */
-  channel: Channel<T>
+export class ChannelRef<T> implements Channel<T> {
+  constructor(
+    public readonly channel: Channel<T>,
+    public readonly direction: 'send' | 'receive' | 'both',
+  ) {}
 
-  /**
-   * The direction of this channel reference
-   */
-  direction: 'send' | 'receive' | 'both'
-
-  // Channel methods
-  send(value: T): Promise<void>
-  receive(): Promise<T>
-  receiveWithOk(): Promise<ChannelReceiveResult<T>>
-  close(): void
-  canSendNonBlocking(): boolean
-  canReceiveNonBlocking(): boolean
-  selectSend(
-    value: T,
-    id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
-  ): Promise<SelectResult<boolean>>
-  selectReceive(
-    id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
-  ): Promise<SelectResult<T>>
-  trySelectReceive(id: number): SelectResult<T> | undefined
-  trySelectSend(value: T, id: number): SelectResult<boolean> | undefined
-  len(): number
-  cap(): number
-}
-
-/**
- * BidirectionalChannelRef A bidirectional channel reference.
- */
-export class BidirectionalChannelRef<T> implements ChannelRef<T> {
-  direction = 'both' as const
-
-  constructor(public channel: Channel<T>) {}
-
-  // Delegate all methods to the underlying channel
   send(value: T): Promise<void> {
     return this.channel.send(value)
   }
@@ -872,18 +598,13 @@ export class BidirectionalChannelRef<T> implements ChannelRef<T> {
   selectSend(
     value: T,
     id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
+    wait?: SelectWait,
   ): Promise<SelectResult<boolean>> {
-    return this.channel.selectSend(value, id, signal, onCommit)
+    return this.channel.selectSend(value, id, wait)
   }
 
-  selectReceive(
-    id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
-  ): Promise<SelectResult<T>> {
-    return this.channel.selectReceive(id, signal, onCommit)
+  selectReceive(id: number, wait?: SelectWait): Promise<SelectResult<T>> {
+    return this.channel.selectReceive(id, wait)
   }
 
   trySelectReceive(id: number): SelectResult<T> | undefined {
@@ -892,143 +613,6 @@ export class BidirectionalChannelRef<T> implements ChannelRef<T> {
 
   trySelectSend(value: T, id: number): SelectResult<boolean> | undefined {
     return this.channel.trySelectSend(value, id)
-  }
-
-  len(): number {
-    return this.channel.len()
-  }
-
-  cap(): number {
-    return this.channel.cap()
-  }
-}
-
-/**
- * SendOnlyChannelRef A send-only channel reference.
- */
-export class SendOnlyChannelRef<T> implements ChannelRef<T> {
-  direction = 'send' as const
-
-  constructor(public channel: Channel<T>) {}
-
-  // Allow send operations
-  send(value: T): Promise<void> {
-    return this.channel.send(value)
-  }
-
-  // Allow close operations
-  close(): void {
-    this.channel.close()
-  }
-
-  canSendNonBlocking(): boolean {
-    return this.channel.canSendNonBlocking()
-  }
-
-  selectSend(
-    value: T,
-    id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
-  ): Promise<SelectResult<boolean>> {
-    return this.channel.selectSend(value, id, signal, onCommit)
-  }
-
-  trySelectReceive(_id: number): SelectResult<T> | undefined {
-    throw new Error('Cannot receive from send-only channel')
-  }
-
-  trySelectSend(value: T, id: number): SelectResult<boolean> | undefined {
-    return this.channel.trySelectSend(value, id)
-  }
-
-  // Disallow receive operations
-  receive(): Promise<T> {
-    throw new Error('Cannot receive from send-only channel')
-  }
-
-  receiveWithOk(): Promise<ChannelReceiveResult<T>> {
-    throw new Error('Cannot receive from send-only channel')
-  }
-
-  canReceiveNonBlocking(): boolean {
-    return false
-  }
-
-  selectReceive(
-    _id: number,
-    _signal?: AbortSignal,
-    _onCommit?: () => void,
-  ): Promise<SelectResult<T>> {
-    throw new Error('Cannot receive from send-only channel')
-  }
-
-  len(): number {
-    return this.channel.len()
-  }
-
-  cap(): number {
-    return this.channel.cap()
-  }
-}
-
-/**
- * ReceiveOnlyChannelRef A receive-only channel reference.
- */
-export class ReceiveOnlyChannelRef<T> implements ChannelRef<T> {
-  direction = 'receive' as const
-
-  constructor(public channel: Channel<T>) {}
-
-  // Allow receive operations
-  receive(): Promise<T> {
-    return this.channel.receive()
-  }
-
-  receiveWithOk(): Promise<ChannelReceiveResult<T>> {
-    return this.channel.receiveWithOk()
-  }
-
-  canReceiveNonBlocking(): boolean {
-    return this.channel.canReceiveNonBlocking()
-  }
-
-  selectReceive(
-    id: number,
-    signal?: AbortSignal,
-    onCommit?: () => void,
-  ): Promise<SelectResult<T>> {
-    return this.channel.selectReceive(id, signal, onCommit)
-  }
-
-  trySelectReceive(id: number): SelectResult<T> | undefined {
-    return this.channel.trySelectReceive(id)
-  }
-
-  trySelectSend(_value: T, _id: number): SelectResult<boolean> | undefined {
-    throw new Error('Cannot send to receive-only channel')
-  }
-
-  // Disallow send operations
-  send(_value: T): Promise<void> {
-    throw new Error('Cannot send to receive-only channel')
-  }
-
-  // Disallow close operations
-  close(): void {
-    throw new Error('Cannot close receive-only channel')
-  }
-
-  canSendNonBlocking(): boolean {
-    return false
-  }
-
-  selectSend(
-    _value: T,
-    _id: number,
-    _signal?: AbortSignal,
-  ): Promise<SelectResult<boolean>> {
-    throw new Error('Cannot send to receive-only channel')
   }
 
   len(): number {
@@ -1047,12 +631,5 @@ export function makeChannelRef<T>(
   channel: Channel<T>,
   direction: 'send' | 'receive' | 'both',
 ): ChannelRef<T> {
-  switch (direction) {
-    case 'send':
-      return new SendOnlyChannelRef<T>(channel)
-    case 'receive':
-      return new ReceiveOnlyChannelRef<T>(channel)
-    default: // 'both'
-      return new BidirectionalChannelRef<T>(channel)
-  }
+  return new ChannelRef<T>(channel, direction)
 }

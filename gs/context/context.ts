@@ -182,9 +182,9 @@ class cancelContext extends baseContext {
   // withdrawn when this context is canceled first, so a canceled child is not
   // retained by a long-lived parent.
   private watchParentDone(parentDone: $.Channel<{}>): void {
-    const stopWait = new AbortController()
-    this.removeFromParent = () => stopWait.abort()
-    void parentDone.selectReceive(0, stopWait.signal).then(() => {
+    const wait = new $.SelectWait()
+    this.removeFromParent = () => wait.cancel()
+    void parentDone.selectReceive(0, wait).then(() => {
       const parentErr = this.parent.Err()
       if (parentErr && this.err === null) {
         this.cancel(false, parentErr, null)
@@ -409,27 +409,25 @@ export function AfterFunc(ctx: Context, f: (() => void) | null): () => boolean {
     }
   }
 
-  // The wait commits synchronously when ctx is done, before f runs.
-  const stopWait = new AbortController()
-  void done
-    .selectReceive(0, stopWait.signal, () => {
-      settled = true
+  // The wait is claimed synchronously when ctx is done, before f runs.
+  const wait = new $.SelectWait(() => {
+    settled = true
+  })
+  void done.selectReceive(0, wait).then(() => {
+    queueMicrotask(() => {
+      if (f === null) {
+        throw new Error('context: nil AfterFunc callback')
+      }
+      f()
     })
-    .then(() => {
-      queueMicrotask(() => {
-        if (f === null) {
-          throw new Error('context: nil AfterFunc callback')
-        }
-        f()
-      })
-    })
+  })
 
   return () => {
     if (settled) {
       return false
     }
     settled = true
-    stopWait.abort()
+    wait.cancel()
     return true
   }
 }

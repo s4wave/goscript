@@ -1152,8 +1152,7 @@ export function newFetchContext(requestContext: context.Context): {
   wait: <T>(promise: Promise<T>) => Promise<[T | null, $.GoError]>
 } {
   let stopped = false
-  const watchController =
-    typeof AbortController === 'undefined' ? null : new AbortController()
+  const watch = new $.SelectWait()
   const controller =
     typeof AbortController === 'undefined' ? null : new AbortController()
   const abort = () => {
@@ -1166,7 +1165,7 @@ export function newFetchContext(requestContext: context.Context): {
     requestDone == null ? null : (
       (async (): Promise<$.GoError> => {
         try {
-          await requestDone.selectReceive(0, watchController?.signal)
+          await requestDone.selectReceive(0, watch)
         } catch {
           // Closed channels and receive wakeups both mean the context is done.
         }
@@ -1182,7 +1181,7 @@ export function newFetchContext(requestContext: context.Context): {
     abort,
     stop: () => {
       stopped = true
-      watchController?.abort()
+      watch.cancel()
     },
     wait: async <T>(promise: Promise<T>): Promise<[T | null, $.GoError]> => {
       const settle = promise.then(
