@@ -38,7 +38,7 @@ export class responseWriter {
 export async function main(): globalThis.Promise<void> {
 	let writer = new responseWriter(false, $.makeMap<string, $.Slice<string>>([]))
 	http.Header_Set((writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as responseWriter).Header() : responseWriter.prototype.Header.call(writer)), "X-Test", "ok")
-	await $.println(await http.Header_Get((writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as responseWriter).Header() : responseWriter.prototype.Header.call(writer)), "x-test"))
+	await $.println(http.Header_Get((writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as responseWriter).Header() : responseWriter.prototype.Header.call(writer)), "x-test"))
 }
 
 if ($.isMainScript(import.meta)) {

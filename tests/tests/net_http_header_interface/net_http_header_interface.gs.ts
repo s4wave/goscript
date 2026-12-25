@@ -7,7 +7,7 @@ import * as http from "@goscript/net/http/index.js"
 
 export async function main(): globalThis.Promise<void> {
 	let header = $.makeMap<string, $.Slice<string>>([["X-Test", $.arrayToSlice<string>(["ok"])]])
-	if (!$.stringEqual(await http.Header_Get(header, "x-test"), "ok")) {
+	if (!$.stringEqual(http.Header_Get(header, "x-test"), "ok")) {
 		$.panic("missing header")
 	}
 	;(fmt.Sprint($.namedValueInterfaceValue<any>(header, "http.Header", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())) as string)
