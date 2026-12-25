@@ -12,6 +12,8 @@ context.Background.WithCancel.WithValue(main.key, val).WithoutCancel
 main.wrapped.WithCancel
 context canceled why why
 val true
+true true
+true false
 true
 nil key
 key is not comparable

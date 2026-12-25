@@ -109,6 +109,13 @@ func describe() {
 	cancel(errors.New("why"))
 	println(child.Err().Error(), context.Cause(child).Error(), context.Cause(wrapped{val}).Error())
 	println(child.Value(key{}).(string), context.WithoutCancel(child).Err() == nil)
+
+	// A value in an interface can be asserted to a Context.
+	asserted, ok := any(child).(context.Context)
+	println(ok, asserted.Err() == context.Canceled)
+	_, ok = any(wrapped{val}).(context.Context)
+	_, not := any(key{}).(context.Context)
+	println(ok, not)
 	var timeout interface{ Timeout() bool }
 	println(errors.As(context.DeadlineExceeded, &timeout) && timeout.Timeout())
 }
