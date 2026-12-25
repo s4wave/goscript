@@ -15,7 +15,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// Individual-element append onto a nil []byte stays byte-specialized.
 	let single: $.Slice<number> = null! as $.Slice<number>
-	single = $.append(single, $.uint(65, 8), $.uint(66, 8), $.uint(67, 8), $.byteSliceHint)
+	single = $.append(single, 65, 66, 67, $.byteSliceHint)
 	await $.println("single nil:", single)
 
 	// Reusing a pre-made byte buffer with [:0] keeps specialization across

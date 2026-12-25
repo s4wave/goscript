@@ -51,7 +51,7 @@ export function put(b: buffer | $.VarRef<buffer> | null): void {
 export async function main(): globalThis.Promise<void> {
 	let b = _get()
 	let b$: buffer = b == null ? $.pointerTarget<buffer>(b) : (b as any).__isVarRef === true ? (b as any).value : (b as any).__goValue === undefined ? (b as any) : $.pointerTarget<buffer>(b);
-	;(b$ as buffer).data = $.append((b$ as buffer).data, $.uint(120, 8), $.byteSliceHint)
+	;(b$ as buffer).data = $.append((b$ as buffer).data, 120, $.byteSliceHint)
 	await $.println("len:", $.sliceLen((b$ as buffer).data), "cap:", $.cap((b$ as buffer).data))
 	put(b)
 	let c = _get()

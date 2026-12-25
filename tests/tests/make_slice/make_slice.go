@@ -107,4 +107,25 @@ func main() {
 	println("c128:", int(real(c128[1])), c128[0] == 0) // 1 true
 
 	println("--- All tests completed ---")
+
+	wide()
+}
+
+// wide checks that made and appended 64 bit integers equal constants, also as
+// map keys, in interfaces and in a switch.
+func wide() {
+	a := append(make([]uint64, 2), 7)
+	a = append(a, 8, 9)
+	b := make([]int64, 1, 4)[:3]
+	println("wide", a[0] == 0, a[2] == 7, a[4] == 9, b[0] == 0, b[2] == 0)
+	m := map[uint64]string{0: "zero", 7: "seven"}
+	println("wide keys", m[a[1]], m[a[2]], any(a[0]) == any(uint64(0)), any(a[2]) == any(uint64(7)))
+	switch a[1] {
+	case 0:
+		println("wide zero")
+	default:
+		println("wide other")
+	}
+	c := append([]complex128(nil), 2)
+	println("complex", c[0] == 2, real(c[0]) == 2)
 }

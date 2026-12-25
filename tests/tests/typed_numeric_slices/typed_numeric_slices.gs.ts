@@ -185,7 +185,7 @@ export async function main(): globalThis.Promise<void> {
 	$.sliceElems(ext!)[$.sliceSlot(ext!, 3)] = 60
 	await $.println("extended:", $.sliceLen(ext), $.typedSliceIndex(w!, 5))
 	let clipped: $.Slice<number> = $.goSlice(w, 1, 3, 3)
-	clipped = $.appendOne(clipped, $.uint(99, 32), $.typedSliceHints.uint32)
+	clipped = $.appendOne(clipped, 99, $.typedSliceHints.uint32)
 	await $.println("clipped:", $.typedSliceIndex(w!, 3), $.typedSliceIndex(clipped!, 2), $.cap(clipped) >= 3)
 	for (let __goscriptRangeTarget2 = $.goSlice(w, 4, undefined), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), i = 0; i < __goscriptRangeWindow2.length; i++) {
 		let v = $.uint((__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + i] as number), 32)

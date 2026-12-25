@@ -47,3 +47,7 @@ i64[1] - 1: -1
 zero: true true
 c128: 1 true
 --- All tests completed ---
+wide true true true true true
+wide keys zero seven true true
+wide zero
+complex true true

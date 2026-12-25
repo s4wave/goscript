@@ -42,7 +42,7 @@ export class byteFormatter {
 	public Format(state: fmt.State | null, verb: number): void {
 		const b = this;
 		let buf: $.Slice<number> = $.appendSlice(new Uint8Array([]) as $.Slice<number>, b.prefix, $.byteSliceHint)
-		buf = $.append(buf, $.uint($.uint(verb, 8), 8), $.byteSliceHint);
+		buf = $.append(buf, $.uint(verb, 8), $.byteSliceHint);
 		;((state !== null && (state as any).__isVarRef !== true && ((state as any).__goValue === undefined || (state as any).__goType?.charCodeAt(0) !== 42) ? (state as Exclude<fmt.State, null>) : $.pointerValue<Exclude<fmt.State, null>>(state)).Write(buf) as [number, $.GoError])
 	}
 
@@ -141,7 +141,7 @@ export async function main(): globalThis.Promise<void> {
 	fmt.Printf("Hex flags: % x %#x %# x %#v\n", $.interfaceValue(bs, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(bs, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(bs, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(bs, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))))
 	let sub = $.goSlice(bs, 1, 3)
 	fmt.Printf("Sliced bytes: %s %q %x %X %v\n", $.interfaceValue(sub, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(sub, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(sub, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(sub, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(sub, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))))
-	let grown = $.append($.makeSlice<number>(0, 2, "byte"), $.uint(0xde, 8), $.uint(0xad, 8), $.uint(0xbe, 8), $.uint(0xef, 8), $.byteSliceHint)
+	let grown = $.append($.makeSlice<number>(0, 2, "byte"), 0xde, 0xad, 0xbe, 0xef, $.byteSliceHint)
 	fmt.Printf("Grown bytes: %x %X % x %v\n", $.interfaceValue(grown, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(grown, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(grown, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(grown, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))))
 	let arr = $.arrayValue(new Uint8Array([202, 254, 34, 65]))
 	let view = $.goSlice(arr, undefined, undefined)

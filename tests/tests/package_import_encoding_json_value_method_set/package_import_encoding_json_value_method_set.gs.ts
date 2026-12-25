@@ -34,7 +34,7 @@ export class Node {
 		if (err != null) {
 			return [null, err]
 		}
-		return [$.appendSlice(new Uint8Array([123, 34, 119, 114, 97, 112, 112, 101, 100, 34, 58]), $.append(b, $.uint(125, 8), $.byteSliceHint), $.byteSliceHint), null]
+		return [$.appendSlice(new Uint8Array([123, 34, 119, 114, 97, 112, 112, 101, 100, 34, 58]), $.append(b, 125, $.byteSliceHint), $.byteSliceHint), null]
 	}
 
 	static __typeInfo = $.registerStructType(

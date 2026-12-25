@@ -57,7 +57,7 @@ export async function main(): globalThis.Promise<void> {
 	let b3: $.Slice<number> = $.makeSlice<number>(1, 10, "byte")
 	$.sliceElems(b3!)[$.sliceSlot(b3!, 0)] = 65
 	await $.println("Before append - len:", $.sliceLen(b3), "cap:", $.cap(b3))
-	b3 = $.append(b3, $.uint(66, 8), $.byteSliceHint)
+	b3 = $.append(b3, 66, $.byteSliceHint)
 	await $.println("After append - len:", $.sliceLen(b3), "cap:", $.cap(b3))
 	await $.println("b3[0]:", $.typedSliceIndex(b3!, 0))
 	await $.println("b3[1]:", $.typedSliceIndex(b3!, 1))
@@ -110,6 +110,31 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("c128:", $.int($.real($.plainSliceIndex(c128!, 1))), $.arrayEqual($.plainSliceIndex(c128!, 0), $.complex(0, 0)))
 
 	await $.println("--- All tests completed ---")
+
+	await wide()
+}
+
+export async function wide(): globalThis.Promise<void> {
+	let a: $.Slice<bigint> = $.appendOne($.makeSlice<bigint>(2, undefined, "bigint"), 7n)
+	a = $.appendValues(a, undefined, 8n, 9n)
+	let b = $.goSlice($.makeSlice<bigint>(1, 4, "bigint"), undefined, 3)
+	await $.println("wide", $.plainSliceIndex(a!, 0) == 0n, $.plainSliceIndex(a!, 2) == 7n, $.plainSliceIndex(a!, 4) == 9n, $.plainSliceIndex(b!, 0) == 0n, $.plainSliceIndex(b!, 2) == 0n)
+	let m = $.makeMap<bigint, string>([[0n, "zero"], [7n, "seven"]])
+	await $.println("wide keys", $.mapGet<bigint, string, string>(m, $.plainSliceIndex(a!, 1), "")[0], $.mapGet<bigint, string, string>(m, $.plainSliceIndex(a!, 2), "")[0], $.comparableEqual($.basicInterfaceValue($.plainSliceIndex(a!, 0), "uint64"), $.basicInterfaceValue(0n, "uint64")), $.comparableEqual($.basicInterfaceValue($.plainSliceIndex(a!, 2), "uint64"), $.basicInterfaceValue(7n, "uint64")))
+	switch ($.plainSliceIndex(a!, 1)) {
+		case 0n:
+		{
+			await $.println("wide zero")
+			break
+		}
+		default:
+		{
+			await $.println("wide other")
+			break
+		}
+	}
+	let c = $.appendOne<$.Complex>(null, $.complex(2, 0), $.appendZeros.complex)
+	await $.println("complex", $.arrayEqual($.plainSliceIndex(c!, 0), $.complex(2, 0)), $.real($.plainSliceIndex(c!, 0)) == 2)
 }
 
 if ($.isMainScript(import.meta)) {

@@ -687,20 +687,15 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 				return "await " + o.runtimeOwner.QualifiedHelper(helper) + "(" + strings.Join(args, ", ") + ")", diagnostics
 			case "append":
 				// Appended values copy at the argument boundary, before callers
-				// can reuse a struct or array used to build the slice.
+				// can reuse a struct or array used to build the slice. The
+				// helper copies those of a type parameter.
 				if len(expr.Args) > 0 {
-					if slice, ok := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(expr.Args[0])).Underlying().(*types.Slice); ok {
+					if slice, ok := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(expr.Args[0])).Underlying().(*types.Slice); ok && !isTypeParamType(slice.Elem()) {
 						for idx := 1; idx < len(args); idx++ {
 							if expr.Ellipsis != token.NoPos && idx == len(args)-1 {
 								continue
 							}
-							args[idx] = o.lowerValueForTargetTypes(
-								ctx,
-								slice.Elem(),
-								ctx.semPkg.source.TypesInfo.TypeOf(expr.Args[idx]),
-								args[idx],
-								o.shouldCloneStructValue(ctx, expr.Args[idx]),
-							)
+							args[idx] = o.lowerValueForTarget(ctx, expr.Args[idx], slice.Elem(), args[idx])
 						}
 					}
 				}
