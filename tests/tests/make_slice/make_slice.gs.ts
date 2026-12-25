@@ -97,6 +97,18 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("str - len:", $.sliceLen(str), "cap:", $.cap(str))
 	await $.println("str[1]:", $.plainSliceIndex(str!, 1))
 
+	// Test 13: Elements nobody wrote are zero values of their own type
+	await $.println("--- Unwritten elements ---")
+	let u64 = $.makeSlice<bigint>(2, 4, "bigint")
+	let i64 = $.makeSlice<bigint>(2, undefined, "bigint")
+	let c128 = $.makeSlice<$.Complex>(2, undefined, undefined, () => $.complex(0, 0))
+	await $.println("u64[1] | 4:", $.uint64Or($.plainSliceIndex(u64!, 1), 4n))
+	await $.println("u64[:4][3] + 1:", $.uint64Add($.plainSliceIndex($.goSlice(u64, undefined, 4)!, 3), 1n))
+	await $.println("i64[1] - 1:", $.int64Sub($.plainSliceIndex(i64!, 1), 1n))
+	await $.println("zero:", $.plainSliceIndex(u64!, 0) == 0n, $.plainSliceIndex(i64!, 0) == 0n)
+	$.sliceElems(c128!)[$.sliceSlot(c128!, 1)] = $.complexAdd($.sliceElems(c128!)[$.sliceSlot(c128!, 1)], $.complex(1, 2))
+	await $.println("c128:", $.int($.real($.plainSliceIndex(c128!, 1))), $.arrayEqual($.plainSliceIndex(c128!, 0), $.complex(0, 0)))
+
 	await $.println("--- All tests completed ---")
 }
 

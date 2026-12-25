@@ -1073,15 +1073,15 @@ func typeSetMayHoldValueType(iface *types.Interface) bool {
 
 // makeSliceElemNeedsZeroFactory reports whether make([]T, n) must build each
 // element with a zero-value factory: T is a struct with fields, named or not,
-// or an array type, whose zero value is an object rather than null.
+// an array type or a complex type, whose zero value is an object, not null.
 func makeSliceElemNeedsZeroFactory(elem types.Type) bool {
 	// A type parameter has its own factory.
 	if _, ok := types.Unalias(elem).(*types.TypeParam); ok {
 		return false
 	}
 
-	// Struct values and arrays are objects.
-	if isStructValueType(elem) {
+	// Struct values, arrays and complex numbers are objects.
+	if isStructValueType(elem) || basicInfo(elem, types.IsComplex) {
 		return true
 	}
 	_, isArray := types.Unalias(elem).Underlying().(*types.Array)
@@ -1524,7 +1524,9 @@ func sliceTypeHint(typ types.Type) string {
 	switch {
 	case isStringType(typ):
 		return "string"
-	case isNumericType(typ):
+	case isBigIntBackedType(typ):
+		return "bigint"
+	case isIntegerType(typ):
 		return "number"
 	case isBoolType(typ):
 		return "boolean"

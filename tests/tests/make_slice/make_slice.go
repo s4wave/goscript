@@ -94,5 +94,17 @@ func main() {
 	println("str - len:", len(str), "cap:", cap(str)) // len: 3, cap: 8
 	println("str[1]:", str[1])                        // world
 
+	// Test 13: Elements nobody wrote are zero values of their own type
+	println("--- Unwritten elements ---")
+	u64 := make([]uint64, 2, 4)
+	i64 := make([]int64, 2)
+	c128 := make([]complex128, 2)
+	println("u64[1] | 4:", u64[1]|4)           // 4
+	println("u64[:4][3] + 1:", u64[:4][3]+1)   // 1
+	println("i64[1] - 1:", i64[1]-1)           // -1
+	println("zero:", u64[0] == 0, i64[0] == 0) // true true
+	c128[1] += 1 + 2i
+	println("c128:", int(real(c128[1])), c128[0] == 0) // 1 true
+
 	println("--- All tests completed ---")
 }
