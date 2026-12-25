@@ -135,6 +135,10 @@ export async function wide(): globalThis.Promise<void> {
 	}
 	let c = $.appendOne<$.Complex>(null, $.complex(2, 0), $.appendZeros.complex)
 	await $.println("complex", $.arrayEqual($.plainSliceIndex(c!, 0), $.complex(2, 0)), $.real($.plainSliceIndex(c!, 0)) == 2)
+	let d = $.makeSlice<$.Complex>(1, 2, undefined, () => $.complex(0, 0))
+	let e = $.makeSlice<$.Complex>(1, undefined, undefined, () => $.complex(0, 0))
+	$.sliceElems(d!)[$.sliceSlot(d!, 0)] = $.complexAdd($.sliceElems(d!)[$.sliceSlot(d!, 0)], $.complex(0, 2))
+	await $.println("complex made", $.imag($.plainSliceIndex(d!, 0)) == 2, $.arrayEqual($.plainSliceIndex($.goSlice(d, undefined, 2)!, 1), $.complex(0, 0)), $.comparableEqual($.basicInterfaceValue($.plainSliceIndex($.goSlice(d, undefined, 2)!, 1), "complex128"), $.basicInterfaceValue($.complex(0, 0), "complex128")), $.comparableEqual($.basicInterfaceValue($.plainSliceIndex(e!, 0), "complex64"), $.basicInterfaceValue($.complex(0, 0), "complex64")))
 }
 
 if ($.isMainScript(import.meta)) {

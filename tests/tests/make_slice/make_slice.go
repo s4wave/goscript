@@ -128,4 +128,8 @@ func wide() {
 	}
 	c := append([]complex128(nil), 2)
 	println("complex", c[0] == 2, real(c[0]) == 2)
+	d := make([]complex128, 1, 2)
+	e := make([]complex64, 1)
+	d[0] += 2i
+	println("complex made", imag(d[0]) == 2, d[:2][1] == 0, any(d[:2][1]) == any(complex128(0)), any(e[0]) == any(complex64(0)))
 }
