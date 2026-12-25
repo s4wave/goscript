@@ -224,6 +224,8 @@ export const makeSlice = <T>(
     switch (typeHint) {
       case 'number':
         return 0 as T
+      case 'bigint':
+        return 0n as T
       case 'boolean':
         return false as T
       case 'string':

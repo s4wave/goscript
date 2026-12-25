@@ -40,4 +40,10 @@ sub[2]: 40
 --- String slices with capacity ---
 str - len: 3 cap: 8
 str[1]: world
+--- Unwritten elements ---
+u64[1] | 4: 4
+u64[:4][3] + 1: 1
+i64[1] - 1: -1
+zero: true true
+c128: 1 true
 --- All tests completed ---
