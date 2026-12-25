@@ -175,12 +175,13 @@ export async function typedValue(): globalThis.Promise<void> {
 				await $.println(name, $.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
 			})() })
 			void (__goscriptAwait = f!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 	await $.println("Value empty:", v.value.Load() == null, v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int")), v.value.CompareAndSwap(null, $.basicInterfaceValue(1, "int")))

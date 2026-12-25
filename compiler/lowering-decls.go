@@ -1217,7 +1217,7 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 	if len(decl.Recv.List) != 0 && len(decl.Recv.List[0].Names) != 0 {
 		receiverName = safeIdentifier(decl.Recv.List[0].Names[0].Name)
 	}
-	deferState := &loweredDeferState{}
+	deferState := newDeferState(decl.Body)
 	lowered := &loweredFunction{
 		exported:      ctx.topLevel,
 		indexExported: ctx.topLevel,
@@ -1401,7 +1401,7 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 	}
 	resultCtx := functionCtx.withAsyncFunction(async)
 	result := o.tsSignatureResultFor(resultCtx, signature)
-	deferState := &loweredDeferState{}
+	deferState := newDeferState(decl.Body)
 	name := safeIdentifier(decl.Name.Name)
 	blankName := decl.Name.Name == "_"
 	initFunc := ctx.topLevel && decl.Name.Name == "init" && decl.Recv == nil

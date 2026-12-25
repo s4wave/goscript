@@ -366,7 +366,7 @@ func (o *LoweringOwner) lowerFuncLitArrowWithAsyncCalls(
 	allowAsyncCalls bool,
 ) (string, bool, *types.Signature, []Diagnostic) {
 	signature, _ := ctx.semPkg.source.TypesInfo.TypeOf(lit).(*types.Signature)
-	deferState := &loweredDeferState{}
+	deferState := newDeferState(lit.Body)
 	bodyCtx := ctx.withSignature(signature).withAsyncFunction(false).withDeferState(deferState).withoutRangeBranch().
 		withSyncDirectiveFunction(false).withCallSiteFunction(false)
 	var nested []string

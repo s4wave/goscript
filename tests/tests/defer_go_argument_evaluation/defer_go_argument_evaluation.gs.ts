@@ -120,12 +120,13 @@ export async function deferred(): globalThis.Promise<void> {
 		p = new R(false, 30, 40)
 		await $.println("body", r.A, n)
 		await $.println("method value", (sum!() as number))
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

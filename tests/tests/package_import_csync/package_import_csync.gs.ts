@@ -41,12 +41,13 @@ export async function main(): globalThis.Promise<void> {
 			let current: number = counter
 			await time.Sleep(100000000n)
 			counter = current + 1
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 

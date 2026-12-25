@@ -100,12 +100,13 @@ export async function _try(name: string, f: (() => void) | null): globalThis.Pro
 			}
 		})() })
 		void (__goscriptAwait = f!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 }
 
@@ -277,12 +278,13 @@ export async function main(): globalThis.Promise<void> {
 				fmt.Println($.recover())
 			})() })
 			quad.value[$.checkArrayIndex(b, 4)]++
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -293,12 +295,13 @@ export async function main(): globalThis.Promise<void> {
 			})() })
 			let p = quad
 			$.pointerValue<number[]>(p)[$.checkArrayIndex(bi, 4)] = 1
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -309,12 +312,13 @@ export async function main(): globalThis.Promise<void> {
 			})() })
 			let m = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2))
 			m[$.checkArrayIndex(bi - 299, 2)][$.checkArrayIndex(bi, 2)] = 1
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -327,12 +331,13 @@ export async function main(): globalThis.Promise<void> {
 			let __goscriptAssign0_1: number = 2
 			quad.value[$.checkArrayIndex(bi, 4)] = __goscriptAssign0_0
 			quad.value[0] = __goscriptAssign0_1
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -345,12 +350,13 @@ export async function main(): globalThis.Promise<void> {
 			})() })
 			let c: closer | null = null! as closer | null
 			$.mustTypeAssert<fmt.Stringer | null>(c, "fmt.Stringer")
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -362,12 +368,13 @@ export async function main(): globalThis.Promise<void> {
 				fmt.Println(r, ok)
 			})() })
 			$.panic(null)
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -378,12 +385,13 @@ export async function main(): globalThis.Promise<void> {
 			})() })
 			let c: any = $.structInterfaceValue(new named(true), "main.named", "main.named");
 			;((c as any)?.__goType === "*main.named" && (c as any).__goValue === undefined && (c as any).__isTypedNil !== true ? ((c as any) as named | $.VarRef<named> | null) : $.mustTypeAssert<named | $.VarRef<named> | null>(c, /* @__PURE__ */ $.pointerType("main.named")))
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	void (() => {
@@ -394,12 +402,13 @@ export async function main(): globalThis.Promise<void> {
 			})() })
 			let c: closer | null = $.structInterfaceValue<closer | null>(new named(true), "main.named", "main.named")
 			$.mustTypeAssert<any>(c, __goscriptStatic2())
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 }

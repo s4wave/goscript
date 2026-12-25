@@ -69,12 +69,13 @@ export async function arrayStringBounds(__goscriptParam2: string): globalThis.Pr
 			await $.println("array bounds:", $.recover(__goscriptPanic) != null)
 		})() })
 		$.goSlice($.stringToBytes(s.value).subarray(0, 2), undefined, $.stringLen(s.value), $.stringLen(s.value))
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

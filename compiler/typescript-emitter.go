@@ -1242,10 +1242,12 @@ func renderDeferStack(b *strings.Builder, state *loweredDeferState, indent int) 
 }
 
 // renderBodyWithDefer emits the defer stack, body, and trailing return for a
-// function. Defer stacks that may call recover use explicit disposal so normal
-// returns call dispose(), panic unwinding calls disposePanic(), and recover()
-// cannot observe unrelated async panics. Other defer stacks keep the plain
-// using-declaration shape.
+// function. Defer stacks that may call recover use explicit disposal so panic
+// unwinding calls disposePanic() in the catch clause, and recover() cannot
+// observe unrelated async panics. Every other way out of the body, an early
+// return too, calls dispose() in the finally clause, after the result is
+// evaluated; the stack is empty by then if the body or the catch clause has
+// disposed of it. Other defer stacks keep the plain using-declaration shape.
 func renderBodyWithDefer(b *strings.Builder, fn *loweredFunction, indent int) {
 	if fn.deferState == nil || !fn.deferState.used || !fn.deferState.recover {
 		renderDeferStack(b, fn.deferState, indent)
@@ -1256,12 +1258,6 @@ func renderBodyWithDefer(b *strings.Builder, fn *loweredFunction, indent int) {
 	writeIndent(b, indent)
 	b.WriteString("try {\n")
 	renderStmts(b, fn.body, indent+1)
-	writeIndent(b, indent+1)
-	if fn.deferState.async {
-		b.WriteString("await __defer.dispose()\n")
-	} else {
-		b.WriteString("__defer.dispose()\n")
-	}
 	writeIndent(b, indent)
 	b.WriteString("} catch (e) {\n")
 	writeIndent(b, indent+1)
@@ -1276,6 +1272,14 @@ func renderBodyWithDefer(b *strings.Builder, fn *loweredFunction, indent int) {
 	b.WriteString("throw e\n")
 	writeIndent(b, indent+1)
 	b.WriteString("}\n")
+	writeIndent(b, indent)
+	b.WriteString("} finally {\n")
+	writeIndent(b, indent+1)
+	if fn.deferState.async {
+		b.WriteString("await __defer.dispose()\n")
+	} else {
+		b.WriteString("__defer.dispose()\n")
+	}
 	writeIndent(b, indent)
 	b.WriteString("}\n")
 	if fn.recoverReturn != "" {
@@ -1526,9 +1530,13 @@ func renderRangeFunc(b *strings.Builder, stmt *loweredRangeFunc, indent int) {
 	}
 	b.WriteString(" {\n")
 	writeIndent(b, indent+1)
-	b.WriteString("return ")
-	b.WriteString(stmt.returnBranch.value)
-	b.WriteString("!")
+	if stmt.deferReturn != "" {
+		writeIndentedText(b, stmt.deferReturn, indent+1)
+	} else {
+		b.WriteString("return ")
+		b.WriteString(stmt.returnBranch.value)
+		b.WriteString("!")
+	}
 	b.WriteString("\n")
 	writeIndent(b, indent)
 	b.WriteString("}\n")

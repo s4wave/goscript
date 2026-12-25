@@ -501,6 +501,15 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 		body = append(assignments, body...)
 	}
 
+	// Outside of any other yield callback, a pending return passes through the
+	// named results if deferred calls can change them.
+	deferReturn := ""
+	if parentBranch == nil && o.returnNeedsNamedResultDefer(ctx) {
+		temp := ctx.tempName("Return")
+		deferReturn = "const " + temp + ": " + rangeBranch.resultType + " = " + rangeBranch.value + "!\n" +
+			o.lowerNamedResultDeferReturn(ctx, temp)
+	}
+
 	// Preserve await requirements and the enclosing callback's return state.
 	async := ctx.asyncFunction || stmtsContainAwait(body, nil) || o.rangeFunctionValueNeedsAwait(ctx, stmt.X)
 	return loweredStmt{rangeFunc: &loweredRangeFunc{
@@ -510,6 +519,7 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 		async:        async,
 		returnBranch: rangeBranch,
 		parentBranch: parentBranch,
+		deferReturn:  deferReturn,
 	}}, diagnostics
 }
 

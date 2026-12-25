@@ -165,12 +165,13 @@ export async function main(): globalThis.Promise<void> {
 		for (let __goscriptSliceWindow9 = $.sliceRange(short), i = 0; i < 3; i++) {
 			await $.println(((__goscriptSliceWindow9.backing as any[])[$.windowSlot(__goscriptSliceWindow9, i)] as number))
 		}
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

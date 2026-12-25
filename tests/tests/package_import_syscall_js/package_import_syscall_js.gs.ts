@@ -43,12 +43,13 @@ export async function main(): globalThis.Promise<void> {
 				}
 			})() })
 			$.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(global)).Get("JSON"))).Call("parse", "{")
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	})()
 

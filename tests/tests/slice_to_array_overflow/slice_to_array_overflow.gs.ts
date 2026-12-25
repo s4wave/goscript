@@ -23,12 +23,13 @@ export async function recoverMsg(label: string, fn: (() => void) | null): global
 			}
 		})() })
 		void (__goscriptAwait = fn!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

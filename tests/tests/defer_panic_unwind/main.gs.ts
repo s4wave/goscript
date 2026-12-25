@@ -71,12 +71,13 @@ export function crossPkg(): void {
 	try {
 		__defer.defer(() => { subpkg.Handle() })
 		$.panic("cross")
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 }
 
@@ -103,12 +104,13 @@ export async function awaited(): globalThis.Promise<string> {
 			}
 		})() })
 		$.panic("aw")
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 	return s
 }
@@ -126,22 +128,24 @@ export function helperInDefer(): void {
 					__defer.defer(() => { (() => {
 						fmt.Println("inner", $.recover())
 					})() })
-					__defer.dispose()
 				} catch (e) {
 					__defer.disposePanic(e)
 					if (!$.recovered(e)) {
 						throw e
 					}
+				} finally {
+					__defer.dispose()
 				}
 			})()
 		})() })
 		$.panic("P")
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 }
 
@@ -153,12 +157,13 @@ export async function main(): globalThis.Promise<void> {
 				fmt.Println(name, "->", $.recover())
 			})() })
 			void (__goscriptAwait = f!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 	await run("multi", multi)
@@ -174,12 +179,13 @@ export async function main(): globalThis.Promise<void> {
 			const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => __receiver.Recover())($.markAsStructValue($.cloneStructValue(new c1(true, "z")))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.c1.Recover-fm")
 			__defer.defer(() => { __goscriptDeferCallee2() })
 			$.panic("mm")
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await run("methodvalue", $.functionValue(async () => {
@@ -189,12 +195,13 @@ export async function main(): globalThis.Promise<void> {
 			const __goscriptDeferCallee3 = f
 			__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee3!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 			$.panic("mv")
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await run("goexit", $.functionValue(async () => {
@@ -211,12 +218,13 @@ export async function main(): globalThis.Promise<void> {
 					$.panic("during exit")
 				})() })
 				runtime.Goexit()
-				__defer.dispose()
 			} catch (e) {
 				__defer.disposePanic(e)
 				if (!$.recovered(e)) {
 					throw e
 				}
+			} finally {
+				__defer.dispose()
 			}
 		})
 		await $.chanRecv(done)
@@ -238,12 +246,13 @@ export async function main(): globalThis.Promise<void> {
 						$.panic($.basicInterfaceValue(i, "int"))
 					}
 					fmt.Println("ok", $.basicInterfaceValue(i, "int"))
-					__defer.dispose()
 				} catch (e) {
 					__defer.disposePanic(e)
 					if (!$.recovered(e)) {
 						throw e
 					}
+				} finally {
+					__defer.dispose()
 				}
 			})()
 		}

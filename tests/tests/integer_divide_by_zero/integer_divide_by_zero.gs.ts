@@ -24,12 +24,13 @@ export async function _catch(fn: (() => void) | null): globalThis.Promise<string
 				}
 			})() })
 			void (__goscriptAwait = fn!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-			__defer.dispose()
 		} catch (e) {
 			__defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			__defer.dispose()
 		}
 	})()
 	return msg

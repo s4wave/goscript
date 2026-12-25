@@ -935,6 +935,44 @@ func (o *LoweringOwner) lowerReturnStmt(ctx lowerFileContext, stmt *ast.ReturnSt
 	return "return [" + strings.Join(parts, ", ") + "]", diagnostics
 }
 
+// newDeferState returns the state to lower the deferred calls of body with.
+func newDeferState(body *ast.BlockStmt) *loweredDeferState {
+	return &loweredDeferState{used: body != nil && jumpsBackOverDefer(body)}
+}
+
+// jumpsBackOverDefer reports whether a loop or a goto of body may run a defer
+// statement before a return above it, which is lowered first.
+func jumpsBackOverDefer(body *ast.BlockStmt) bool {
+	defers, jumps := false, false
+	var visit func(node ast.Node, loop bool)
+	visit = func(node ast.Node, loop bool) {
+		ast.Inspect(node, func(child ast.Node) bool {
+			switch typed := child.(type) {
+			case *ast.FuncLit:
+				return false
+			case *ast.DeferStmt:
+				defers = true
+				jumps = jumps || loop
+			case *ast.BranchStmt:
+				jumps = jumps || typed.Tok == token.GOTO
+			case *ast.ForStmt:
+				if !loop {
+					visit(typed.Body, true)
+					return false
+				}
+			case *ast.RangeStmt:
+				if !loop {
+					visit(typed.Body, true)
+					return false
+				}
+			}
+			return true
+		})
+	}
+	visit(body, false)
+	return defers && jumps
+}
+
 func (o *LoweringOwner) returnNeedsNamedResultDefer(ctx lowerFileContext) bool {
 	if ctx.deferState == nil || !ctx.deferState.used || ctx.signature == nil || ctx.signature.Results() == nil {
 		return false
@@ -984,6 +1022,16 @@ func (o *LoweringOwner) lowerNamedResultDeferReturnStmt(ctx lowerFileContext, st
 		} else {
 			lines = append(lines, "const "+temp+": "+tempType+" = ["+strings.Join(values, ", ")+"]")
 		}
+	}
+	lines = append(lines, o.lowerNamedResultDeferReturn(ctx, explicitTemp))
+	return strings.Join(lines, "\n"), diagnostics
+}
+
+// lowerNamedResultDeferReturn sets the named results from the local temp, if
+// any, runs the deferred calls, which can change them, and returns them.
+func (o *LoweringOwner) lowerNamedResultDeferReturn(ctx lowerFileContext, temp string) string {
+	var lines []string
+	if temp != "" {
 		for idx := range ctx.signature.Results().Len() {
 			result := ctx.signature.Results().At(idx)
 			name := result.Name()
@@ -1002,12 +1050,12 @@ func (o *LoweringOwner) lowerNamedResultDeferReturnStmt(ctx lowerFileContext, st
 		}
 	}
 	lines = append(lines, o.lowerDeferDisposeStmt(ctx))
-	if result, ok := o.lowerNamedResultReturnWithExplicitTemp(ctx, explicitTemp); ok {
+	if result, ok := o.lowerNamedResultReturnWithExplicitTemp(ctx, temp); ok {
 		lines = append(lines, "return "+result)
 	} else {
 		lines = append(lines, "return")
 	}
-	return strings.Join(lines, "\n"), diagnostics
+	return strings.Join(lines, "\n")
 }
 
 func (o *LoweringOwner) lowerNamedResultReturnWithExplicitTemp(ctx lowerFileContext, explicitTemp string) (string, bool) {
@@ -1043,8 +1091,11 @@ func (o *LoweringOwner) lowerNamedResultReturnWithExplicitTemp(ctx lowerFileCont
 	return "[" + strings.Join(parts, ", ") + "]", true
 }
 
+// lowerDeferDisposeStmt runs the deferred calls before a return. An async
+// function awaits them even if none has suspended so far, since a defer
+// statement further down can make the stack async.
 func (o *LoweringOwner) lowerDeferDisposeStmt(ctx lowerFileContext) string {
-	if ctx.deferState != nil && ctx.deferState.async {
+	if ctx.asyncFunction || ctx.deferState != nil && ctx.deferState.async {
 		return "await __defer.dispose()"
 	}
 	return "__defer.dispose()"

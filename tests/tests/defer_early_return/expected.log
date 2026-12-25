@@ -1,0 +1,38 @@
+void early
+deferred void
+deferred value 11
+1
+deferred tuple 11
+1 early
+deferred plain
+1
+15 bare deferred
+void end
+deferred void
+deferred value 12
+2
+deferred tuple 11
+2 end
+recovered true
+deferred plain
+0
+11 range deferred
+deferred loop
+deferred loop
+2
+22
+22
+deferred range
+1
+recovered in deferred call
+7
+deferred receive 1
+1
+deferred receive 2
+2
+received 3
+deferred async loop
+3
+21
+71
+deferred literal

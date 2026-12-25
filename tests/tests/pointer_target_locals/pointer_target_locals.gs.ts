@@ -113,12 +113,13 @@ export function deref(n: Node | $.VarRef<Node> | null): string {
 		msg = __goscriptReturn0
 		__defer.dispose()
 		return msg
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 	return msg
 }

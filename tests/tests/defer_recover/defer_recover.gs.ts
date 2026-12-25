@@ -25,12 +25,13 @@ export function safeDivide(a: number, b: number): [number, boolean] {
 		ok = __goscriptReturn0[1]
 		__defer.dispose()
 		return [result, ok]
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 	return [result, ok]
 }
@@ -48,12 +49,13 @@ export async function mustPanic(): globalThis.Promise<void> {
 			}
 		})() })
 		$.panic("boom")
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
@@ -72,12 +74,13 @@ export async function noPanic(): globalThis.Promise<void> {
 			}
 		})() })
 		await $.println("noPanic body")
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

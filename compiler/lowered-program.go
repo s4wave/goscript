@@ -254,6 +254,9 @@ type loweredRangeFunc struct {
 	returnBranch *loweredRangeBranch
 	// parentBranch receives function returns crossing another yield callback.
 	parentBranch *loweredRangeBranch
+	// deferReturn returns the pending result by way of the named results that
+	// deferred calls can change, or is empty to return it as it is.
+	deferReturn string
 }
 
 // loweredRangeBranch carries returns and labeled branches across one yield.
@@ -281,11 +284,13 @@ type loweredRangeLabeledBranch struct {
 }
 
 type loweredDeferState struct {
+	// used is set when a return may follow a defer statement: by the
+	// statement, or from the start for a body that jumps back over one.
 	used  bool
 	async bool
-	// recover is set when the function both registers a defer and lexically
-	// contains a recover() call, so it must emit the panic-aware try/catch shape
-	// that lets a deferred recover() stop an unwinding panic.
+	// recover is set when a deferred call may recover, so the function must
+	// emit the panic-aware try/catch shape that lets a deferred recover() stop
+	// an unwinding panic.
 	recover bool
 }
 

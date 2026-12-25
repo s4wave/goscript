@@ -44,12 +44,13 @@ export async function compareOutOfRange(src: string, low: number, high: number):
 			await $.println("recovered:", $.recover(__goscriptPanic) != null)
 		})() })
 		await $.println($.sliceStringEqual(src, low, high, "x"))
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

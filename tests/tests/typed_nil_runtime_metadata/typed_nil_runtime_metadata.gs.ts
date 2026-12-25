@@ -54,12 +54,13 @@ export function mapComparisonPanics(): boolean {
 		panicked = __goscriptReturn0
 		__defer.dispose()
 		return panicked
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 	return panicked
 }

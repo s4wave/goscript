@@ -274,12 +274,13 @@ export async function main(): globalThis.Promise<void> {
 			})() })
 			await $.pointerValue<Exclude<io.Closer, null>>(nilv.Closer).Close()
 			await $.println("unreachable")
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	})()
 	await (async () => {
@@ -293,12 +294,13 @@ export async function main(): globalThis.Promise<void> {
 			let nc: io.Closer | null = $.interfaceValue<io.Closer | null>($.markAsStructValue($.cloneStructValue(nilv)), "struct{io.Reader; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] })
 			await (nc !== null && (nc as any).__isVarRef !== true && ((nc as any).__goValue === undefined || (nc as any).__goType?.charCodeAt(0) !== 42) ? (nc as Exclude<io.Closer, null>) : $.pointerValue<Exclude<io.Closer, null>>(nc)).Close()
 			await $.println("unreachable")
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	})()
 

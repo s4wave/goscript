@@ -22,12 +22,13 @@ export function field(v: reflect.Value): string {
 		s = __goscriptReturn0
 		__defer.dispose()
 		return s
-		__defer.dispose()
 	} catch (e) {
 		__defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		__defer.dispose()
 	}
 	return s
 }
@@ -161,12 +162,13 @@ export async function main(): globalThis.Promise<void> {
 					fmt.Println($.recover())
 				})() })
 				f!()
-				__defer.dispose()
 			} catch (e) {
 				__defer.disposePanic(e)
 				if (!$.recovered(e)) {
 					throw e
 				}
+			} finally {
+				__defer.dispose()
 			}
 		})()
 	}

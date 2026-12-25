@@ -118,12 +118,13 @@ export async function tryShortLen(): globalThis.Promise<void> {
 			await $.println("recovered:", isError)
 		})() })
 		await $.println("short len:", shortLen())
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

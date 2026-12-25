@@ -34,12 +34,13 @@ export async function checkBounds(index: number): globalThis.Promise<void> {
 			await $.println("out of bounds", $.recover(__goscriptPanic) != null)
 		})() })
 		await $.println($.indexByteString("\x00\xff\x07\xe4\xbd\xa0", index))
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

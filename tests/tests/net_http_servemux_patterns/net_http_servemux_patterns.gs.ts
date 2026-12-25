@@ -44,12 +44,13 @@ export async function register(mux: http.ServeMux | $.VarRef<http.ServeMux> | nu
 			await $.println("register", pattern, "panics:", $.recover(__goscriptPanic) != null)
 		})() })
 		void (mux !== null && (mux as any).__isVarRef !== true && (mux as any).__goValue === undefined ? ((mux as any) as http.ServeMux).Handle(pattern, $.pointerValueOrNil(handler)!) : http.ServeMux.prototype.Handle.call($.pointerValue<http.ServeMux>(mux), pattern, $.pointerValueOrNil(handler)!))
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

@@ -107,12 +107,13 @@ export async function pullAll(seq: ((_yield: ((_p0: number) => boolean | globalT
 			}
 			out = $.appendOne(out, v)
 		}
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 	return null! as $.Slice<number>
 }
@@ -139,12 +140,13 @@ export async function zip(a: ((_yield: ((_p0: number) => boolean | globalThis.Pr
 			}
 			out = $.appendOne(out, $.arrayValue([va, vb]))
 		}
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 	return null! as $.Slice<number[]>
 }

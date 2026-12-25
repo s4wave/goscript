@@ -117,12 +117,13 @@ export async function captureNilValue(): globalThis.Promise<void> {
 		let fn: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.value())($.markAsStructValue($.cloneStructValue($.pointerValue<counter>(c)))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.counter.value-fm")
 		captured = true;
 		;(fn!() as number)
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
@@ -139,12 +140,13 @@ export async function captureNilOuter(): globalThis.Promise<void> {
 		let fn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))($.pointerValue<holder>(outer).counter), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*counter).add-fm")
 		captured = true;
 		;(fn!(1) as number)
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
@@ -222,12 +224,13 @@ export async function main(): globalThis.Promise<void> {
 		})() })
 		let none: adder | null = null! as adder | null
 		await $.println((__goscriptAwait = (none !== null && (none as any).__isVarRef !== true && ((none as any).__goValue === undefined || (none as any).__goType?.charCodeAt(0) !== 42) ? (none as Exclude<adder, null>) : $.pointerValue<Exclude<adder, null>>(none)).add(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

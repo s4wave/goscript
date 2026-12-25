@@ -254,12 +254,13 @@ export async function pull2(): globalThis.Promise<void> {
 				break
 			}
 		}
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
@@ -276,12 +277,13 @@ export async function nilSeq(): globalThis.Promise<void> {
 		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple8[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 		await next!()
 		await $.println("not reached")
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
@@ -307,12 +309,13 @@ export async function panicking(): globalThis.Promise<void> {
 			let [v, ok] = await next.value!()
 			await $.println("before panic:", v, ok)
 			await next.value!()
-			await __defer.dispose()
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
+		} finally {
+			await __defer.dispose()
 		}
 	})()
 	let [v, ok] = await next.value!()
@@ -335,12 +338,13 @@ export async function nested(): globalThis.Promise<void> {
 			}
 			await $.println("doubled:", v)
 		}
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
@@ -366,12 +370,13 @@ export async function interleaved(): globalThis.Promise<void> {
 				break
 			}
 		}
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 

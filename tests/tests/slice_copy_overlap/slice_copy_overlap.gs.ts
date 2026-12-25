@@ -57,12 +57,13 @@ export async function checkInvalidSource(dst: $.Slice<number>, src: $.Slice<numb
 		})() })
 		let high = $.sliceLen(src) + 1
 		$.copyByteRanges(dst, undefined, undefined, src, undefined, high)
-		await __defer.dispose()
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
 			throw e
 		}
+	} finally {
+		await __defer.dispose()
 	}
 }
 
