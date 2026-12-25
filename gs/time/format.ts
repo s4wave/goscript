@@ -1,5 +1,5 @@
 import * as $ from '../builtin/index.js'
-import { Date, type Duration, Second, Time } from './time.js'
+import { Date, type Duration, Time } from './time.js'
 import { FixedZone, Local, type Location, UTC, offsetText } from './zoneinfo.js'
 
 // These are predefined layouts for use in Time.Format and Parse.
@@ -456,44 +456,40 @@ class Fields {
   // time returns the time of the parts, in defaultLocation without a zone,
   // or in local if that has the parsed zone at the time.
   public time(defaultLocation: Location, local: Location): Time {
-    // The parts are first taken as UTC, or as in the default location.
-    const known = this.zoneOffset !== undefined || this.zoneName !== ''
-    const t = Date(
-      this.year,
-      this.month!,
-      this.day!,
-      this.hour,
-      this.min,
-      this.sec,
-      this.nsec,
-      this.utc || known ? UTC : defaultLocation,
-    )
-    if (this.utc || !known) {
-      return t
+    if (this.utc) {
+      return this.dateIn(UTC)
     }
 
     // A parsed offset gives the time, whatever the name.
-    const at = (offset: number, location: Location) =>
-      t.Add(BigInt(-offset) * Second).In(location)
+    const name = this.zoneName
     if (this.zoneOffset !== undefined) {
-      const inLocal = at(this.zoneOffset, local)
+      const t = this.dateIn(FixedZone(name, this.zoneOffset))
+      const inLocal = t.In(local)
       return (
           inLocal.zoneOffset() === this.zoneOffset &&
-            (this.zoneName === '' || this.zoneName === inLocal.Zone()[0])
+            (name === '' || name === inLocal.Zone()[0])
         ) ?
           inLocal
-        : inLocal.In(FixedZone(this.zoneName, this.zoneOffset))
+        : t
+    }
+    if (name === '') {
+      return this.dateIn(defaultLocation)
     }
 
     // Otherwise local may know the name. An unknown one has an offset of zero,
     // unless it is GMT with the hours.
-    const offset = local.offsetOfName(this.zoneName, Number(t.UnixMilli()))
+    const wall = Number(this.dateIn(UTC).UnixMilli())
+    const offset = local.offsetOfName(name, wall)
     if (offset !== undefined) {
-      return at(offset, local)
+      return this.dateIn(FixedZone('', offset)).In(local)
     }
-    const hours = /^GMT(.+)/.exec(this.zoneName)?.[1] ?? 0
-    const unknown = Number(hours) * 3600
-    return at(unknown, FixedZone(this.zoneName, unknown))
+    const hours = Number(/^GMT(.+)/.exec(name)?.[1] ?? 0)
+    return this.dateIn(FixedZone(name, hours * 3600))
+  }
+
+  private dateIn(location: Location): Time {
+    const { year, month, day, hour, min, sec, nsec } = this
+    return Date(year, month!, day!, hour, min, sec, nsec, location)
   }
 }
 
