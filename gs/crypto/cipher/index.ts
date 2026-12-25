@@ -179,6 +179,21 @@ export type BlockMode = {
   CryptBlocks(dst: $.Bytes, src: $.Bytes): void
 }
 
+// Register the interfaces for type assertions such as x.(cipher.Stream).
+$.registerInterfaceType('cipher.Stream', null, [
+  $.methodSignature('XORKeyStream', [
+    ['dst', $.sliceType($.basicType('uint8'))],
+    ['src', $.sliceType($.basicType('uint8'))],
+  ]),
+])
+$.registerInterfaceType('cipher.BlockMode', null, [
+  $.methodSignature('BlockSize', [], [$.basicType('int')]),
+  $.methodSignature('CryptBlocks', [
+    ['dst', $.sliceType($.basicType('uint8'))],
+    ['src', $.sliceType($.basicType('uint8'))],
+  ]),
+])
+
 type WebCryptoBlock = Block & {
   webCryptoKey(): Promise<CryptoKey>
 }

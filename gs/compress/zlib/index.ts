@@ -20,6 +20,19 @@ export interface Resetter {
   Reset(r: io.Reader | null, dict: $.Bytes | null): io.Awaitable<$.GoError>
 }
 
+// Register the interface for type assertions such as r.(zlib.Resetter), with
+// which a pool reuses a reader.
+$.registerInterfaceType('zlib.Resetter', null, [
+  $.methodSignature(
+    'Reset',
+    [
+      ['r', 'io.Reader'],
+      ['dict', $.sliceType($.basicType('uint8'))],
+    ],
+    ['error'],
+  ),
+])
+
 class zlibReader implements io.ReadCloser, Resetter {
   private readonly decompressor = new Inflater('zlib', {
     header: () => ErrHeader,

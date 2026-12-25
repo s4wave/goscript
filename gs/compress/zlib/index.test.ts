@@ -106,6 +106,9 @@ describe('compress/zlib override', () => {
     >(reader, readerInterface)
     expect(ok).toBe(true)
 
+    expect($.typeAssertTuple(reader, 'zlib.Resetter')[1]).toBe(true)
+    expect($.typeAssertTuple(second, 'zlib.Resetter')[1]).toBe(false)
+
     const [firstOut, firstReadErr] = await io.ReadAll(zlibReader)
     expect(firstReadErr).toBeNull()
     expect($.bytesToString(firstOut)).toBe('first stream')

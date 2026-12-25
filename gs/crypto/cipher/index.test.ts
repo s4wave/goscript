@@ -114,6 +114,14 @@ describe('crypto/cipher CTR override', () => {
     expect(toHex(buf)).toBe(toHex(ciphertext))
   })
 
+  it('asserts a stream to cipher.Stream only', () => {
+    const [block] = NewCipher(new Uint8Array(16))
+    const stream = NewCTR(block, new Uint8Array(16))
+    expect($.typeAssertTuple(stream, 'cipher.Stream')[1]).toBe(true)
+    expect($.typeAssertTuple(stream, 'cipher.BlockMode')[1]).toBe(false)
+    expect($.typeAssertTuple(block, 'cipher.Stream')[1]).toBe(false)
+  })
+
   it('rejects an IV that does not match the block size', () => {
     const [block] = NewCipher(key)
     expect(() => NewCTR(block, new Uint8Array(8))).toThrow(
