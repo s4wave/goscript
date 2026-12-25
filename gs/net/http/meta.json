@@ -1,14 +1,17 @@
 {
   "nativeDependencies": ["net/url"],
   "asyncFunctions": {
+    "Error": true,
     "Get": true,
     "Head": true,
+    "NotFound": true,
     "Post": true,
     "PostForm": true,
     "ReadRequest": true,
     "ReadResponse": true,
     "Redirect": true,
     "ServeContent": true,
+    "ServeFile": true,
     "ServeFileFS": true,
     "SetCookie": true,
     "Header_Write": true,

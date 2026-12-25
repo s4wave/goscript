@@ -8,7 +8,6 @@ import * as url from '@goscript/net/url/index.js'
 import * as path from '@goscript/path/index.js'
 import * as time from '@goscript/time/index.js'
 
-
 import {
   cleanPath,
   exactMatch,
@@ -23,6 +22,7 @@ import {
   Header,
   Header_Get,
   Header_Set,
+  Header_has,
   MethodConnect,
   MethodGet,
   MethodHead,
@@ -231,11 +231,7 @@ export {
   Transport,
   UnregisterInProcessServer,
 } from './client.js'
-export type {
-  Handler,
-  HandlerFunc,
-  RoundTripper,
-} from './client.js'
+export type { Handler, HandlerFunc, RoundTripper } from './client.js'
 
 class fileTransport implements RoundTripper {
   constructor(private root: FileSystem | null) {}
@@ -265,7 +261,6 @@ export function NewFileTransport(root: FileSystem | null): RoundTripper {
 export function NewFileTransportFS(fsys: fs.FS): RoundTripper {
   return NewFileTransport(FS(fsys))
 }
-
 
 export interface FileSystem {
   Open(name: string): maybePromise<[File | null, $.GoError]>
@@ -328,7 +323,7 @@ export function FileServer(root: fileServerFileSystem | null): Handler {
         return
       }
       if (req.Method !== MethodGet && req.Method !== MethodHead) {
-        Error(w, 'method not allowed', StatusMethodNotAllowed)
+        await Error(w, 'method not allowed', StatusMethodNotAllowed)
         return
       }
       const requestPath = req.URL?.Path ?? ''
@@ -339,13 +334,13 @@ export function FileServer(root: fileServerFileSystem | null): Handler {
       const name = cleanFileServerPath(requestPath)
       const [file, err] = (await root?.Open(name)) ?? [null, fs.ErrInvalid]
       if (err != null || file == null) {
-        NotFound(w, req)
+        await NotFound(w, req)
         return
       }
       try {
         const [info, statErr] = await file.Stat()
         if (statErr != null) {
-          Error(w, await statErr.Error(), StatusInternalServerError)
+          await Error(w, await statErr.Error(), StatusInternalServerError)
           return
         }
         if (info?.IsDir?.() === true) {
@@ -379,7 +374,7 @@ export function FileServer(root: fileServerFileSystem | null): Handler {
         if (requestPath.endsWith('/')) {
           const base = path.Base(requestPath)
           if (base === '/' || base === '.') {
-            Error(
+            await Error(
               w,
               'http: attempting to traverse a non-directory',
               StatusInternalServerError,
@@ -410,7 +405,7 @@ async function fileServerRedirect(
   target: string,
 ): Promise<void> {
   if (/%2f/i.test(req.URL?.RawPath ?? '')) {
-    NotFound(w, req)
+    await NotFound(w, req)
     return
   }
   const query = req.URL?.RawQuery ?? ''
@@ -430,7 +425,7 @@ async function serveDirectory(
 ): Promise<void> {
   const [entries, err] = await file.Readdir(-1)
   if (err != null) {
-    Error(w, 'Error reading directory', StatusInternalServerError)
+    await Error(w, 'Error reading directory', StatusInternalServerError)
     return
   }
   const names = $.asArray(entries)
@@ -472,20 +467,20 @@ export function FileServerFS(fsys: fs.FS): Handler {
   return FileServer(FS(fsys))
 }
 
-export function ServeFile(
+export async function ServeFile(
   w: ResponseWriter | null,
   r: Request | $.VarRef<Request> | null,
   _name: string,
-): void {
+): Promise<void> {
   const req = $.pointerValue<Request | null>(r)
   if (w == null || req == null) {
     return
   }
   if (req.Method !== MethodGet && req.Method !== MethodHead) {
-    Error(w, 'method not allowed', StatusMethodNotAllowed)
+    await Error(w, 'method not allowed', StatusMethodNotAllowed)
     return
   }
-  NotFound(w, req)
+  await NotFound(w, req)
 }
 
 export async function ServeFileFS(
@@ -499,22 +494,22 @@ export async function ServeFileFS(
     return
   }
   if (req.Method !== MethodGet && req.Method !== MethodHead) {
-    Error(w, 'method not allowed', StatusMethodNotAllowed)
+    await Error(w, 'method not allowed', StatusMethodNotAllowed)
     return
   }
   const [file, err] = (await FS(fsys).Open(name)) ?? [null, fs.ErrInvalid]
   if (err != null || file == null) {
-    NotFound(w, req)
+    await NotFound(w, req)
     return
   }
   try {
     const [info, statErr] = await file.Stat()
     if (statErr != null) {
-      Error(w, await statErr.Error(), StatusInternalServerError)
+      await Error(w, await statErr.Error(), StatusInternalServerError)
       return
     }
     if (info?.IsDir?.() === true) {
-      NotFound(w, req)
+      await NotFound(w, req)
       return
     }
     await serveContent(
@@ -543,7 +538,6 @@ function cleanFileServerPath(name: string): string {
   }
   return parts.length === 0 ? '.' : parts.join('/')
 }
-
 
 export class CrossOriginProtection {
   private denyHandler: Handler | null = null
@@ -617,7 +611,7 @@ export class CrossOriginProtection {
           if (deny != null) {
             return deny.ServeHTTP(w, r)
           }
-          Error(w, await err.Error(), StatusForbidden)
+          await Error(w, await err.Error(), StatusForbidden)
           return
         }
         return handler?.ServeHTTP(w, r)
@@ -864,7 +858,6 @@ export function NewResponseController(
   return new ResponseController(rw)
 }
 
-
 /**
  * ServeMux routes requests to the handler of the most specific registered
  * pattern. A pattern is "[METHOD] [HOST]/[PATH]", where PATH segments are
@@ -1070,7 +1063,7 @@ function methodNotAllowedHandler(allowed: string[]): Handler {
       if (header != null) {
         Header_Set(header, 'Allow', allowed.join(', '))
       }
-      Error(w, StatusText(StatusMethodNotAllowed), StatusMethodNotAllowed)
+      await Error(w, StatusText(StatusMethodNotAllowed), StatusMethodNotAllowed)
     },
   }
 }
@@ -1100,7 +1093,7 @@ export function StripPrefix(prefix: string, handler: Handler | null): Handler {
     return handler ?? NotFoundHandler()
   }
   return {
-    ServeHTTP(w, r) {
+    async ServeHTTP(w, r) {
       // Strip the prefix from the path and the escaped path of a request copy.
       const req = $.pointerValue<Request | null>(r)
       const target = req?.URL
@@ -1115,7 +1108,7 @@ export function StripPrefix(prefix: string, handler: Handler | null): Handler {
         reqCopy.URL.RawPath = target.RawPath.slice(prefix.length)
         return handler?.ServeHTTP(w, reqCopy)
       }
-      NotFound(w, req)
+      await NotFound(w, req)
     },
   }
 }
@@ -1163,19 +1156,15 @@ export function TimeoutHandler(
   msg: string,
 ): Handler {
   return {
-    ServeHTTP(w, r) {
+    async ServeHTTP(w, r) {
       if (handler == null) {
-        Error(w, msg, StatusServiceUnavailable)
+        await Error(w, msg, StatusServiceUnavailable)
         return
       }
       return handler.ServeHTTP(w, r)
     },
   }
 }
-
-
-
-
 
 export async function ServeContent(
   w: ResponseWriter | null,
@@ -1199,7 +1188,7 @@ async function serveContent(
 ): Promise<void> {
   // Browser media seeks depend on FileServer and ServeContent sharing byte-range semantics.
   if (content == null) {
-    NotFound(w, req as Request | null)
+    await NotFound(w, req as Request | null)
     return
   }
   if (w == null) {
@@ -1207,7 +1196,8 @@ async function serveContent(
   }
   const header = await w.Header()
   const seeker = content as io.Reader & Partial<io.Seeker>
-  if (Header_Get(header, 'Content-Type') === '') {
+  // A Content-Type entry with no value tells ServeContent to send no type.
+  if (!Header_has(header, 'Content-Type')) {
     let contentType = mime.TypeByExtension(path.Ext(name))
     if (contentType === '' && typeof seeker.Seek === 'function') {
       // Detect the type from the first bytes, as net/http does, then rewind.
@@ -1216,7 +1206,7 @@ async function serveContent(
       contentType = DetectContentType(sniffed.subarray(0, n))
       const [, err] = await seeker.Seek(0n, io.SeekStart)
       if (err != null) {
-        Error(w, "seeker can't seek", StatusInternalServerError)
+        await Error(w, "seeker can't seek", StatusInternalServerError)
         return
       }
     }
@@ -1237,7 +1227,7 @@ async function serveContent(
   if (typeof seeker.Seek !== 'function') {
     const [data, err] = await io.ReadAll(content)
     if (err != null) {
-      Error(w, await err.Error(), StatusInternalServerError)
+      await Error(w, await err.Error(), StatusInternalServerError)
       return
     }
     const body = data ?? new Uint8Array(0)
@@ -1253,14 +1243,14 @@ async function serveContent(
   if (size == null) {
     const [end, err] = await seeker.Seek(0n, io.SeekEnd)
     if (err != null) {
-      Error(w, await err.Error(), StatusInternalServerError)
+      await Error(w, await err.Error(), StatusInternalServerError)
       return
     }
     size = Number(end)
   }
   const [, seekErr] = await seeker.Seek(0n, io.SeekStart)
   if (seekErr != null) {
-    Error(w, await seekErr.Error(), StatusInternalServerError)
+    await Error(w, await seekErr.Error(), StatusInternalServerError)
     return
   }
 
@@ -1291,7 +1281,7 @@ async function serveContent(
 
   const [, rangeSeekErr] = await seeker.Seek(BigInt(start), io.SeekStart)
   if (rangeSeekErr != null) {
-    Error(w, await rangeSeekErr.Error(), StatusInternalServerError)
+    await Error(w, await rangeSeekErr.Error(), StatusInternalServerError)
     return
   }
   await w.WriteHeader(status)
