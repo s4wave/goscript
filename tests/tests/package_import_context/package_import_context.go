@@ -70,5 +70,16 @@ func main() {
 	}
 	println("deadline cancellation: true")
 
+	// A context held as any asserts back to the interface, for each kind of
+	// context, and another value does not.
+	type key struct{}
+	for _, held := range []any{ctx, deadlineCtx, context.WithValue(ctx, key{}, 1), context.WithoutCancel(ctx)} {
+		if got, ok := held.(context.Context); !ok || got.Err() != nil {
+			panic("a context is not a context.Context")
+		}
+	}
+	_, ok = any(cause).(context.Context)
+	println("error is a context:", ok)
+
 	println("test finished")
 }

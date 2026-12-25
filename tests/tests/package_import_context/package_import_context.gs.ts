@@ -92,6 +92,41 @@ export async function main(): globalThis.Promise<void> {
 	}
 	await $.println("deadline cancellation: true")
 
+	// A context held as any asserts back to the interface, for each kind of
+	// context, and another value does not.
+	class key {
+		constructor(init?: Partial<{}>, __goscriptValue?: boolean) {
+			;(this as any).__goStructValue = __goscriptValue === true
+		}
+
+		public clone(): key {
+			return new key(this, true)
+		}
+
+		public __goscriptAssign(source: key): this {
+			return this
+		}
+
+		static __typeInfo = $.registerStructType(
+			"main.key",
+			() => new key(),
+			[],
+			key
+		)
+	}
+	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([(ctx as any), (deadlineCtx as any), (context.WithValue($.pointerValueOrNil(ctx)!, $.structInterfaceValue($.markAsStructValue(new key()), "main.key", "main.key"), $.basicInterfaceValue(1, "int")) as any), (context.WithoutCancel($.pointerValueOrNil(ctx)!) as any)]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let held = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
+		{
+			let [got, __goscriptShadow0] = $.typeAssertTuple<context.Context | null>(held, "context.Context")
+			if (!__goscriptShadow0 || ((__goscriptAwait = (got !== null && (got as any).__isVarRef !== true && ((got as any).__goValue === undefined || (got as any).__goType?.charCodeAt(0) !== 42) ? (got as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(got)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) != null)) {
+				$.panic("a context is not a context.Context")
+			}
+		}
+	}
+	let __goscriptTuple1: any = $.typeAssertTuple<context.Context | null>((cause as any), "context.Context")
+	ok = __goscriptTuple1[1]
+	await $.println("error is a context:", ok)
+
 	await $.println("test finished")
 }
 

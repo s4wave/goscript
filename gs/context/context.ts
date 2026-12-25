@@ -25,6 +25,28 @@ export type Context = null | {
   Value(key: any): any
 }
 
+// Register the interface under the name the compiler emits for it, so a type
+// assertion such as v.(context.Context) checks the method set.
+$.registerInterfaceType('context.Context', null, [
+  $.methodSignature('Deadline', [], ['time.Time', $.basicType('bool')]),
+  $.methodSignature(
+    'Done',
+    [],
+    [
+      $.channelType(
+        { kind: $.TypeKind.Struct, methods: [], fields: [] },
+        'receive',
+      ),
+    ],
+  ),
+  $.methodSignature('Err', [], ['error']),
+  $.methodSignature(
+    'Value',
+    [['key', { kind: $.TypeKind.Interface, methods: [] }]],
+    [{ kind: $.TypeKind.Interface, methods: [] }],
+  ),
+])
+
 // ContextNonNil is a non-nil context.
 export type ContextNonNil = Exclude<Context, null>
 

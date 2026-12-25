@@ -4,4 +4,5 @@ deadline ok: true
 deadline zero: false
 deadline timing and cause: true
 deadline cancellation: true
+error is a context: false
 test finished
