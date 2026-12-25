@@ -3,3 +3,13 @@ StructField Type: string
 FieldByIndex 0: X float64
 FieldByIndex 1,1: B string
 FieldByIndex 2,0: A int
+unexported, embedded: false false
+unexported, embedded, exported: false false
+the same by index: false false
+embedded, embedded, exported: true true
+embedded pointer: false false
+embedded pointer, element: false false
+embedded pointer, exported: true true
+the same by index: true true
+unexported pointer, exported: false false
+set through the embedded pointer: 7

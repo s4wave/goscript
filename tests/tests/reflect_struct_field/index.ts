@@ -1,1 +1,1 @@
-export { inner, outer } from "./reflect_struct_field.gs.ts"
+export { inner, middle, nested, outer, pointed } from "./reflect_struct_field.gs.ts"

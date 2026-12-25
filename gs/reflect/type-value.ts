@@ -92,8 +92,8 @@ export class Value {
   private _addressable = false
   // _readOnly is set for a value obtained through an unexported field, which
   // can be read but neither set nor returned by Interface. _embedded is set
-  // for the value of an unexported embedded field, whose exported fields are
-  // not read only.
+  // if that field was embedded and in no other unexported field, for its value
+  // or what it points to, whose exported fields are not read only.
   private _readOnly = false
   private _embedded = false
 
@@ -136,10 +136,16 @@ export class Value {
     return cloned
   }
 
-  // withAccess sets whether v is addressable and read only, and returns v.
-  private withAccess(addressable: boolean, readOnly: boolean): Value {
+  // withAccess sets whether v is addressable and read only, and whether it is
+  // so only for being embedded, and returns v.
+  private withAccess(
+    addressable: boolean,
+    readOnly: boolean,
+    embedded = false,
+  ): Value {
     this._addressable = addressable
     this._readOnly = readOnly
+    this._embedded = embedded
     return this
   }
 
@@ -494,6 +500,7 @@ export class Value {
       return new Value(varRef.value, elemType, varRef).withAccess(
         true,
         this._readOnly,
+        this._embedded,
       )
     }
     if (
@@ -507,6 +514,7 @@ export class Value {
       return new Value(varRef.value, this._type.Elem(), varRef).withAccess(
         true,
         this._readOnly,
+        this._embedded,
       )
     }
     if (this._type.Kind() === Interface) {
@@ -526,6 +534,7 @@ export class Value {
       return new Value(value, this._type.Elem()).withAccess(
         true,
         this._readOnly,
+        this._embedded,
       )
     }
     return new Value(value, this._type, this._parentVarRef)
@@ -570,8 +579,12 @@ export class Value {
     const parentObj = structValue
     const fieldVal = parentObj[fieldKey] ?? null
 
+    // The exported fields of an embedded field can be set, but not those of
+    // any other unexported field, nor of a field embedded in one.
+    const sticky = this._readOnly && !this._embedded
+
     // Pass parent struct and field name so Set() can update the struct
-    const field = new Value(
+    return new Value(
       fieldVal,
       fieldType,
       undefined,
@@ -579,10 +592,9 @@ export class Value {
       fieldKey,
     ).withAccess(
       this._addressable,
-      (this._readOnly && !this._embedded) || !exported,
+      sticky || !exported,
+      !sticky && !exported && embedded,
     )
-    field._embedded = !exported && embedded
-    return field
   }
 
   public FieldByIndex(index: $.Slice<number>): Value {
