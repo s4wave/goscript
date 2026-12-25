@@ -53,6 +53,12 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 			if constantValue, ok := lowerLargeIntegerConstantValue(value); ok {
 				return constantValue, nil
 			}
+			// Go computes a constant exactly, and rounds only its value.
+			if basic, ok := ctx.semPkg.source.TypesInfo.TypeOf(typed).Underlying().(*types.Basic); ok && basic.Info()&types.IsFloat != 0 {
+				if constantValue, ok := lowerConstantValueForType(value, basic); ok {
+					return constantValue, nil
+				}
+			}
 		}
 		if isEqualityOperator(typed.Op) {
 			if value, diagnostics, ok := o.lowerAddressEqualityExpr(ctx, typed); ok {

@@ -10,7 +10,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println((0.1249847412109375 as number) == 0.1249847412109375)
 	await $.println((1.5 as number) == 1.5)
 	await $.println((2.5 as number) == 2.5)
-	let x = 2.0 * 0.25
+	let x = 0.5
 	await $.println(x == 0.5)
 }
 
