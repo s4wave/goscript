@@ -29,6 +29,10 @@ $.registerNamedValueType(
 	[$.methodSignature("Key", [], [{ kind: $.TypeKind.Interface, methods: [] }])]
 );
 
+export type count = number
+
+export type ratio = number
+
 export function valueHash_Key(h: valueHash): any {
 	return $.namedValueInterfaceValue<any>(h, "main.valueHash", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 }
@@ -106,6 +110,47 @@ export async function main(): globalThis.Promise<void> {
 		$.mapGet<any, number, number>(nilMap, x, 0)[0]
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 	await $.println("map len:", $.len(m))
+	await valueKeys()
+}
+
+export async function valueKeys(): globalThis.Promise<void> {
+	let negativeZero = 0.0
+	negativeZero = -negativeZero
+	let m = $.makeMap<any, number>([])
+	for (let i = 0; i < 100; i++) {
+		$.mapSet(m, $.basicInterfaceValue(i, "int"), i)
+		$.mapSet(m, $.basicInterfaceValue($.int64(i), "int64"), i + 1000)
+		$.mapSet(m, $.basicInterfaceValue($.uint(i, 8), "uint8"), i + 2000)
+		$.mapSet(m, $.namedValueInterfaceValue<any>(i, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), i + 3000)
+		$.mapSet(m, $.basicInterfaceValue(i, "float64"), i + 4000)
+		$.mapSet(m, $.namedValueInterfaceValue<any>(i, "main.ratio", {}, /* @__PURE__ */ $.basicType("float64", "main.ratio")), i + 5000)
+	}
+	await $.println("value keys:", $.len(m), $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "int"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue(7n, "int64"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "uint8"), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "float64"), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(7, "main.ratio", {}, /* @__PURE__ */ $.basicType("float64", "main.ratio")), 0)[0])
+	let [, other] = $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "int32"), 0)
+	let [, text] = $.mapGet<any, number, number>(m, "7", 0)
+	await $.println("missing:", other, text, $.mapGet<any, number, number>(m, $.basicInterfaceValue(negativeZero, "float64"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue($.complex(7, 0), "complex128"), 0)[0])
+
+	// A store replaces the value of an equal key, and a delete removes only
+	// the key of its own type.
+	const __goscriptMap0 = m
+	const __goscriptMapKey0 = $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count"))
+	$.mapSet(__goscriptMap0, __goscriptMapKey0, $.mapGet<any, number, number>(__goscriptMap0, __goscriptMapKey0, 0)[0] + 1)
+	$.deleteMapEntry(m, $.basicInterfaceValue(7, "int"))
+	$.deleteMapEntry(m, $.basicInterfaceValue(8, "int32"))
+	let [, found] = $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "int"), 0)
+	await $.println("after delete:", $.len(m), found, $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue(7n, "int64"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue(8, "int"), 0)[0])
+
+	// The keys keep their types when the map is read back.
+	let counts = 0
+	for (const [key, __rangeValue] of m?.entries() ?? []) {
+		{
+			let [, ok] = $.typeAssertTuple<count>(key, /* @__PURE__ */ $.basicType("int", "main.count"))
+			if (ok) {
+				counts++
+			}
+		}
+	}
+	await $.println("counts:", counts)
 }
 
 var __goscriptStatic0$value: any

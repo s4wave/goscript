@@ -9,3 +9,7 @@ map get: hash of unhashable type: []int
 map delete: hash of unhashable type: []int
 nil map get: hash of unhashable type: []int
 map len: 0
+value keys: 600 7 1007 2007 3007 4007 5007
+missing: false false 4000 0
+after delete: 599 false 3008 1007 8
+counts: 100

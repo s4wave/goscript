@@ -1361,7 +1361,7 @@ func (o *LoweringOwner) lowerMapIndexUpdateStmts(
 	}
 	mapTemp := ctx.tempName("Map")
 	keyTemp := ctx.tempName("MapKey")
-	current := o.lowerMapGetValue(ctx, index, mapTemp, keyTemp)
+	current := o.lowerMapGetKey(ctx, index, mapTemp, keyTemp) + "[0]"
 	value := lowerCompoundAssignValue(o.runtimeOwner, targetType, current, right, tok, smallConst)
 	return []loweredStmt{
 		{text: "const " + mapTemp + " = " + mapExpr},

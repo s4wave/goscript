@@ -203,21 +203,28 @@ func (o *LoweringOwner) lowerMapGetValue(ctx lowerFileContext, expr *ast.IndexEx
 }
 
 func (o *LoweringOwner) lowerMapGetTuple(ctx lowerFileContext, expr *ast.IndexExpr, target string, index string) string {
-	mapType, _ := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(expr.X)).(*types.Map)
-	defaultValue := "undefined"
-	if mapType != nil {
-		// A lookup only reads its key, so a struct key of the map's key type
-		// is not copied.
+	// A lookup only reads its key, so a struct key of the map's key type is
+	// not copied.
+	if mapType, ok := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(expr.X)).(*types.Map); ok {
 		indexType := ctx.semPkg.source.TypesInfo.TypeOf(expr.Index)
 		if !isStructValueType(mapType.Key()) || indexType == nil || !types.Identical(indexType, mapType.Key()) {
 			index = o.lowerValueForTarget(ctx, expr.Index, mapType.Key(), index)
 		}
-		defaultValue = o.lowerZeroValueExprFor(ctx, mapType.Elem())
-		return o.runtimeOwner.QualifiedHelper(RuntimeHelperMapGet) +
-			"<" + o.tsTypeFor(ctx, mapType.Key()) + ", " + o.tsTypeFor(ctx, mapType.Elem()) + ", " + o.tsTypeFor(ctx, mapType.Elem()) + ">(" +
-			target + ", " + index + ", " + defaultValue + ")"
 	}
-	return o.runtimeOwner.QualifiedHelper(RuntimeHelperMapGet) + "(" + target + ", " + index + ", " + defaultValue + ")"
+	return o.lowerMapGetKey(ctx, expr, target, index)
+}
+
+// lowerMapGetKey looks up key, which already has the representation of the key
+// type of the map that expr indexes, in target.
+func (o *LoweringOwner) lowerMapGetKey(ctx lowerFileContext, expr *ast.IndexExpr, target string, key string) string {
+	helper := o.runtimeOwner.QualifiedHelper(RuntimeHelperMapGet)
+	mapType, ok := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(expr.X)).(*types.Map)
+	if !ok {
+		return helper + "(" + target + ", " + key + ", undefined)"
+	}
+	elem := o.tsTypeFor(ctx, mapType.Elem())
+	return helper + "<" + o.tsTypeFor(ctx, mapType.Key()) + ", " + elem + ", " + elem + ">(" +
+		target + ", " + key + ", " + o.lowerZeroValueExprFor(ctx, mapType.Elem()) + ")"
 }
 
 // lowerValueForTarget converts value, the lowered expr, to the representation
