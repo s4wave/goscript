@@ -18,6 +18,7 @@ import {
   type Pattern,
 } from './pattern.js'
 import {
+  DetectContentType,
   ErrNotSupported,
   Header,
   Header_Get,
@@ -40,9 +41,9 @@ import {
   errCrossOriginRequest,
   errCrossOriginRequestFromOldBrowser,
   parseHTTPRange,
-  urlFromEscaped,
   type ConnState,
   type ResponseWriter,
+  urlFromEscaped,
 } from './wire.js'
 import {
   Error,
@@ -1186,6 +1187,9 @@ export async function ServeContent(
   await serveContent(w, $.pointerValueOrNil(req), _name, content, null)
 }
 
+// sniffLen is the most bytes that DetectContentType considers.
+const sniffLen = 512
+
 async function serveContent(
   w: ResponseWriter | null,
   req: Request | null,
@@ -1202,8 +1206,20 @@ async function serveContent(
     return
   }
   const header = await w.Header()
+  const seeker = content as io.Reader & Partial<io.Seeker>
   if (Header_Get(header, 'Content-Type') === '') {
-    const contentType = mime.TypeByExtension(path.Ext(name))
+    let contentType = mime.TypeByExtension(path.Ext(name))
+    if (contentType === '' && typeof seeker.Seek === 'function') {
+      // Detect the type from the first bytes, as net/http does, then rewind.
+      const sniffed = new Uint8Array(sniffLen)
+      const [n] = await io.ReadFull(content, sniffed)
+      contentType = DetectContentType(sniffed.subarray(0, n))
+      const [, err] = await seeker.Seek(0n, io.SeekStart)
+      if (err != null) {
+        Error(w, "seeker can't seek", StatusInternalServerError)
+        return
+      }
+    }
     if (contentType !== '') {
       Header_Set(header, 'Content-Type', contentType)
     }
@@ -1218,7 +1234,6 @@ async function serveContent(
     return
   }
 
-  const seeker = content as io.Reader & Partial<io.Seeker>
   if (typeof seeker.Seek !== 'function') {
     const [data, err] = await io.ReadAll(content)
     if (err != null) {
