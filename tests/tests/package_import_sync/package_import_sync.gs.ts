@@ -310,8 +310,92 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("Got from pool:", obj2)
 
 	await condZeroValue()
+	await mapKeys()
 
 	await $.println("test finished")
+}
+
+export async function mapKeys(): globalThis.Promise<void> {
+	class point {
+		public declare x: number
+
+		public declare y: number
+
+		constructor(init?: Partial<{x?: number, y?: number}>, __goscriptValue?: boolean) {
+			this.x = init?.x ?? (0 as number)
+			this.y = init?.y ?? (0 as number)
+			;(this as any).__goStructValue = __goscriptValue === true
+		}
+
+		public clone(): point {
+			return new point(this, true)
+		}
+
+		public __goscriptAssign(source: point): this {
+			this.x = source.x
+			this.y = source.y
+			return this
+		}
+
+		static __typeInfo = $.registerStructType(
+			"main.point",
+			() => new point(),
+			[],
+			point,
+			() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("int") }, { name: "y", key: "y", type: /* @__PURE__ */ $.basicType("int") }]
+		)
+	}
+	let m = $.varRef($.markAsStructValue(new sync.Map()))
+	let pointer = $.varRef<number>(0)
+	m.value.Store($.basicInterfaceValue(1, "int"), "int")
+	m.value.Store($.basicInterfaceValue(1n, "int64"), "int64")
+	m.value.Store($.structInterfaceValue($.markAsStructValue(new point({x: 1, y: 2})), "main.point", "main.point"), "point")
+	m.value.Store($.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), "array")
+	m.value.Store($.interfaceValue(pointer, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), "pointer")
+	m.value.Store(null, "nil")
+	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([$.basicInterfaceValue(1, "int"), $.basicInterfaceValue(1n, "int64"), $.basicInterfaceValue(1, "int32"), "1", $.structInterfaceValue($.markAsStructValue(new point({x: 1, y: 2})), "main.point", "main.point"), $.structInterfaceValue($.markAsStructValue(new point({x: 2, y: 1})), "main.point", "main.point"), $.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), $.interfaceValue(pointer, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.varRef<number>(0), "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), null]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let key = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
+		let [value, ok] = m.value.Load(key)
+		await $.println("typed key:", value == null, ok)
+	}
+	let [previous, loaded] = m.value.Swap($.structInterfaceValue($.markAsStructValue(new point({x: 1, y: 2})), "main.point", "main.point"), "moved")
+	await $.println("typed swap:", $.mustTypeAssert<string>(previous, /* @__PURE__ */ $.basicType("string")), loaded, m.value.CompareAndSwap($.basicInterfaceValue(1, "int32"), "int", "x"), m.value.CompareAndDelete($.basicInterfaceValue(1n, "int64"), "int64"))
+	let __goscriptTuple0: any = m.value.LoadAndDelete($.basicInterfaceValue(1n, "int64"))
+	let missing: any = __goscriptTuple0[0]
+	loaded = __goscriptTuple0[1]
+	await $.println("missing is nil:", missing == null, loaded)
+
+	// Every method hashes its key, even on an empty map.
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => void) | null>([$.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).Load(key) : sync.Map.prototype.Load.call($.pointerValue<sync.Map>(m), key))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).Store(key, $.basicInterfaceValue(1, "int")) : sync.Map.prototype.Store.call($.pointerValue<sync.Map>(m), key, $.basicInterfaceValue(1, "int")))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).Delete(key) : sync.Map.prototype.Delete.call($.pointerValue<sync.Map>(m), key))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).LoadOrStore(key, $.basicInterfaceValue(1, "int")) : sync.Map.prototype.LoadOrStore.call($.pointerValue<sync.Map>(m), key, $.basicInterfaceValue(1, "int")))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).CompareAndDelete(key, $.basicInterfaceValue(1, "int")) : sync.Map.prototype.CompareAndDelete.call($.pointerValue<sync.Map>(m), key, $.basicInterfaceValue(1, "int")))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+		let use = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as ((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => void) | null)
+		await (async () => {
+			const __defer = new $.AsyncDisposableStack()
+			try {
+				__defer.defer(async () => { await (async () => {
+					const __goscriptPanic = $.recovering()
+					await $.println("unhashable:", i, (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>($.mustTypeAssert<$.GoError>($.recover(__goscriptPanic), "error")).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+				})() })
+				use!(new sync.Map(), $.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
+			} catch (e) {
+				await __defer.disposePanic(e)
+				if (!$.recovered(e)) {
+					throw e
+				}
+			} finally {
+				await __defer.dispose()
+			}
+		})()
+	}
 }
 
 export async function condZeroValue(): globalThis.Promise<void> {

@@ -30,4 +30,21 @@ got: 10
 got: 20
 got: 30
 NewCond L is nil: false
+typed key: false true
+typed key: false true
+typed key: true false
+typed key: true false
+typed key: false true
+typed key: true false
+typed key: false true
+typed key: false true
+typed key: true false
+typed key: false true
+typed swap: point true false true
+missing is nil: true false
+unhashable: 0 runtime error: hash of unhashable type []int
+unhashable: 1 runtime error: hash of unhashable type []int
+unhashable: 2 runtime error: hash of unhashable type []int
+unhashable: 3 runtime error: hash of unhashable type []int
+unhashable: 4 runtime error: hash of unhashable type []int
 test finished

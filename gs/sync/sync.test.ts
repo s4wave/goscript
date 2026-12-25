@@ -204,8 +204,8 @@ describe('sync.Map', () => {
     await m.Store('second', 2)
     await m.Clear()
 
-    expect(await m.Load('first')).toEqual([undefined, false])
-    expect(await m.Load('second')).toEqual([undefined, false])
+    expect(await m.Load('first')).toEqual([null, false])
+    expect(await m.Load('second')).toEqual([null, false])
   })
 
   it('CompareAndSwap swaps only matching entries', async () => {
@@ -225,7 +225,7 @@ describe('sync.Map', () => {
     expect(await m.CompareAndDelete('key', 'other')).toBe(false)
     expect(await m.Load('key')).toEqual(['value', true])
     expect(await m.CompareAndDelete('key', 'value')).toBe(true)
-    expect(await m.Load('key')).toEqual([undefined, false])
+    expect(await m.Load('key')).toEqual([null, false])
   })
 
   it('Range accepts generated async-shaped callbacks', async () => {
@@ -290,7 +290,7 @@ describe('sync.Map', () => {
     expect(await m.CompareAndSwap(second, 'compressor', 'updated')).toBe(true)
     expect(await m.Load(first)).toEqual(['updated', true])
     expect(await m.CompareAndDelete(first, 'updated')).toBe(true)
-    expect(await m.Load(second)).toEqual([undefined, false])
+    expect(await m.Load(second)).toEqual([null, false])
   })
 })
 

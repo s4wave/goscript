@@ -168,8 +168,44 @@ func main() {
 	println("Got from pool:", obj2)
 
 	condZeroValue()
+	mapKeys()
 
 	println("test finished")
+}
+
+// mapKeys finds the keys of a sync.Map by their type and value.
+func mapKeys() {
+	type point struct{ x, y int }
+	var m sync.Map
+	pointer := new(int)
+	m.Store(1, "int")
+	m.Store(int64(1), "int64")
+	m.Store(point{1, 2}, "point")
+	m.Store([2]int{1, 2}, "array")
+	m.Store(pointer, "pointer")
+	m.Store(nil, "nil")
+	for _, key := range []any{1, int64(1), int32(1), "1", point{1, 2}, point{2, 1}, [2]int{1, 2}, pointer, new(int), nil} {
+		value, ok := m.Load(key)
+		println("typed key:", value == nil, ok)
+	}
+	previous, loaded := m.Swap(point{1, 2}, "moved")
+	println("typed swap:", previous.(string), loaded, m.CompareAndSwap(int32(1), "int", "x"), m.CompareAndDelete(int64(1), "int64"))
+	missing, loaded := m.LoadAndDelete(int64(1))
+	println("missing is nil:", missing == nil, loaded)
+
+	// Every method hashes its key, even on an empty map.
+	for i, use := range []func(m *sync.Map, key any){
+		func(m *sync.Map, key any) { m.Load(key) },
+		func(m *sync.Map, key any) { m.Store(key, 1) },
+		func(m *sync.Map, key any) { m.Delete(key) },
+		func(m *sync.Map, key any) { m.LoadOrStore(key, 1) },
+		func(m *sync.Map, key any) { m.CompareAndDelete(key, 1) },
+	} {
+		func() {
+			defer func() { println("unhashable:", i, recover().(error).Error()) }()
+			use(new(sync.Map), []int{1})
+		}()
+	}
 }
 
 // condZeroValue waits on a Cond whose Locker is set after its zero value

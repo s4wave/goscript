@@ -6,6 +6,11 @@
 import {
   GoPanic,
   comparableEqual,
+  deleteMapEntry,
+  makeMap,
+  mapGet,
+  mapSet,
+  requireHashable,
   methodSignature,
   pointerValue,
   registerInterfaceType,
@@ -344,7 +349,8 @@ export function NewCond(l: Locker | null): Cond {
 // The runtime runs one goroutine at a time, and no method but Range calls
 // back into Go code, so each runs without interruption and needs no lock.
 export class Map {
-  private _data: globalThis.Map<any, any> = new globalThis.Map()
+  // The keys are interface values, which a Go map finds by their type and value.
+  private _data = makeMap<any, any>()
 
   constructor(_init?: Partial<{}>) {
     // Map has no public fields to initialize
@@ -357,56 +363,54 @@ export class Map {
 
   // Delete deletes the value for a key
   public Delete(key: any): void {
-    const entry = this.findEntry(key)
-    if (entry.found) {
-      this._data.delete(entry.key)
-    }
+    requireHashable(key)
+    deleteMapEntry(this._data, key)
   }
 
   // CompareAndDelete deletes the entry for key if its value is equal to old.
   public CompareAndDelete(key: any, old: any): boolean {
-    const entry = this.findEntry(key)
-    if (!entry.found || !comparableEqual(entry.value, old)) {
+    const [current, found] = this.Load(key)
+    if (!found || !comparableEqual(current, old)) {
       return false
     }
-    this._data.delete(entry.key)
+    deleteMapEntry(this._data, key)
     return true
   }
 
   // CompareAndSwap swaps the old and new values for key if the stored value is old.
   // The synchronous body has no await points, so the event loop cannot interleave it.
   public CompareAndSwap(key: any, old: any, value: any): boolean {
-    const entry = this.findEntry(key)
-    if (!entry.found || !comparableEqual(entry.value, old)) {
+    const [current, found] = this.Load(key)
+    if (!found || !comparableEqual(current, old)) {
       return false
     }
-    this._data.set(entry.key, value)
+    mapSet(this._data, key, value)
     return true
   }
 
   // Load returns the value stored in the map for a key, or nil if no value is present
   public Load(key: any): [any, boolean] {
-    const entry = this.findEntry(key)
-    return entry.found ? [entry.value, true] : [undefined, false]
+    // A Go sync.Map hashes the key of a lookup even when it is empty.
+    requireHashable(key)
+    return mapGet(this._data, key, null)
   }
 
   // LoadAndDelete deletes the value for a key, returning the previous value if any
   public LoadAndDelete(key: any): [any, boolean] {
-    const entry = this.findEntry(key)
-    if (!entry.found) {
-      return [undefined, false]
+    const entry = this.Load(key)
+    if (entry[1]) {
+      deleteMapEntry(this._data, key)
     }
-    this._data.delete(entry.key)
-    return [entry.value, true]
+    return entry
   }
 
   // LoadOrStore returns the existing value for the key if present
   public LoadOrStore(key: any, value: any): [any, boolean] {
-    const entry = this.findEntry(key)
-    if (entry.found) {
-      return [entry.value, true]
+    const entry = this.Load(key)
+    if (entry[1]) {
+      return entry
     }
-    this._data.set(key, value)
+    mapSet(this._data, key, value)
     return [value, false]
   }
 
@@ -446,32 +450,14 @@ export class Map {
 
   // Store sets the value for a key
   public Store(key: any, value: any): void {
-    const entry = this.findEntry(key)
-    this._data.set(entry.found ? entry.key : key, value)
-  }
-
-  private findEntry(
-    key: any,
-  ): { found: false } | { found: true; key: any; value: any } {
-    if (this._data.has(key)) {
-      return { found: true, key, value: this._data.get(key) }
-    }
-    if (typeof key === 'string') {
-      return { found: false }
-    }
-    for (const [candidate, value] of this._data.entries()) {
-      if (candidate !== key && comparableEqual(candidate, key)) {
-        return { found: true, key: candidate, value }
-      }
-    }
-    return { found: false }
+    mapSet(this._data, key, value)
   }
 
   // Swap swaps the value for a key and returns the previous value if any
   public Swap(key: any, value: any): [any, boolean] {
-    const entry = this.findEntry(key)
-    this._data.set(entry.found ? entry.key : key, value)
-    return [entry.found ? entry.value : undefined, entry.found]
+    const entry = this.Load(key)
+    mapSet(this._data, key, value)
+    return entry
   }
 
   // clone returns a copy of this Map instance

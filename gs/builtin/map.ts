@@ -416,6 +416,16 @@ export const mapSet = <K, V>(map: Map<K, V> | null, key: K, value: V): void => {
   map.set(entry.found ? entry.key : key, value)
 }
 
+// requireHashable panics, as Go's hash of an interface value does, if the
+// dynamic type of key cannot be hashed.
+export function requireHashable(key: unknown): void {
+  if (isPrimitiveKey(key)) return
+  const type = unhashableKeyType(key) ?? unhashableElementType(key)
+  if (type !== undefined) {
+    runtimePanic(`runtime error: hash of unhashable type ${type}`)
+  }
+}
+
 // goMapKeyText returns the canonical index key of a struct or array key of a
 // GoMap, or undefined if the map or key is not of that kind.
 function goMapKeyText<K, V>(map: Map<K, V>, key: K): string | undefined {
