@@ -8,97 +8,137 @@ export async function run(frames: $.Channel<number> | null, done: $.Channel<stri
 	let out = ""
 	while (true) {
 		if (command) {
-			const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, any>([
-				{
-					id: 0,
-					isSend: false,
-					channel: done,
-					onSelected: async (__goscriptSelect0Result) => {
-						return __goscriptSelect0Result
-					}
-				},
-				{
-					id: -1,
-					isSend: false,
-					channel: null,
-					onSelected: async (__goscriptSelect0Result) => {
-						return __goscriptSelect0Result
-					}
-				}
-			], true)
-			switch (__goscriptSelect0Value?.id) {
+			const __goscriptSelect0 = await $.selectStatement([[done]], true)
+			switch (__goscriptSelect0.id) {
 				case 0:
+				{
+					let result = __goscriptSelect0.value
+					out += result
+					command = false
+					continue
+					break
+				}
+				default:
+				{
+					break
+				}
+			}
+		}
+		const __goscriptSelect1 = await $.selectStatement([[frames], [done]])
+		switch (__goscriptSelect1.id) {
+			case 0:
+			{
+				let frame = __goscriptSelect1.value
+				switch (frame) {
+					case 1:
 					{
-						const __goscriptSelect0Result = __goscriptSelect0Value
-						let result = __goscriptSelect0Result.value
-						out += result
-						command = false
+						if (command) {
+							out += "busy "
+							continue
+						}
+						out += "input "
+						break
+					}
+					case 2:
+					{
+						out += "resize "
 						continue
 						break
 					}
-				case -1:
+					case 3:
 					{
-						const __goscriptSelect0Result = __goscriptSelect0Value
+						return out + "close"
 						break
 					}
+				}
+				break
+			}
+			default:
+			{
+				let result = __goscriptSelect1.value
+				out += result
+				command = false
+				break
 			}
 		}
-		const [__goscriptSelect1HasReturn, __goscriptSelect1Value] = await $.selectStatement<any, any>([
-			{
-				id: 0,
-				isSend: false,
-				channel: frames,
-				onSelected: async (__goscriptSelect1Result) => {
-					return __goscriptSelect1Result
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: done,
-				onSelected: async (__goscriptSelect1Result) => {
-					return __goscriptSelect1Result
-				}
+	}
+	throw new globalThis.Error("goscript: unreachable return")
+}
+
+export async function first(ch: $.Channel<number> | null, skip: boolean): globalThis.Promise<number> {
+	const __goscriptSelect2 = await $.selectStatement([[ch]])
+	switch (__goscriptSelect2.id) {
+		default:
+		{
+			let v = __goscriptSelect2.value
+			let ok = __goscriptSelect2.ok
+			if (skip || !ok) {
+				break
 			}
-		], false)
-		switch (__goscriptSelect1Value?.id) {
-			case 0:
+			return v
+			break
+		}
+	}
+	return -1
+}
+
+export async function drain(ch: $.Channel<number> | null): globalThis.Promise<number> {
+	let sum = 0
+	loop: while (true) {
+		wait: {
+			const __goscriptSelect3 = await $.selectStatement([[ch]])
+			switch (__goscriptSelect3.id) {
+				default:
 				{
-					const __goscriptSelect1Result = __goscriptSelect1Value
-					let frame = __goscriptSelect1Result.value
-					switch (frame) {
-						case 1:
-						{
-							if (command) {
-								out += "busy "
-								continue
-							}
-							out += "input "
-							break
+					let v = __goscriptSelect3.value
+					for (let __rangeIndex = 0; __rangeIndex < 3; __rangeIndex++) {
+						if (v == 2) {
+							break wait
 						}
-						case 2:
-						{
-							out += "resize "
-							continue
-							break
+						if (v == 3) {
+							break loop
 						}
-						case 3:
-						{
-							return out + "close"
-							break
-						}
+						sum += v
 					}
+					continue loop
 					break
 				}
-			case 1:
-				{
-					const __goscriptSelect1Result = __goscriptSelect1Value
-					let result = __goscriptSelect1Result.value
-					out += result
-					command = false
-					break
-				}
+			}
 		}
+		sum += 100
+	}
+	return sum
+}
+
+export async function retry(ch: $.Channel<number> | null): globalThis.Promise<number> {
+	let tries = 0
+	const __goscriptSelect4 = await $.selectStatement([[ch]])
+	__goscriptSwitch0: switch (__goscriptSelect4.id) {
+		default:
+		{
+			let v = __goscriptSelect4.value
+			again: while (true) {
+				tries++
+
+				if (tries < v) {
+					continue again
+				}
+				break
+			}
+			if (tries == v) {
+				break __goscriptSwitch0
+			}
+			return 0
+			break
+		}
+	}
+	return tries
+}
+
+export async function serve(started: $.Channel<boolean> | null): globalThis.Promise<number> {
+	await $.chanSend(started, true)
+	const __goscriptSelect5 = await $.selectStatement([])
+	switch (__goscriptSelect5.id) {
 	}
 	throw new globalThis.Error("goscript: unreachable return")
 }
@@ -111,6 +151,21 @@ export async function main(): globalThis.Promise<void> {
 	await $.chanSend(frames, 3)
 	await $.chanSend(done, "done ")
 	await $.println(await run(frames, done))
+
+	let nums = $.makeChannel<number>(4, 0, "both")
+	await $.chanSend(nums, 7)
+	await $.chanSend(nums, 8)
+	await $.println(await first(nums, false), await first(nums, true))
+	await $.chanSend(nums, 1)
+	await $.chanSend(nums, 2)
+	await $.chanSend(nums, 3)
+	await $.println(await drain(nums))
+	await $.chanSend(nums, 4)
+	await $.println(await retry(nums))
+	let started = $.makeChannel<boolean>(0, false, "both")
+	const __goscriptDeferArg0 = started
+	$.go(async () => { await serve(__goscriptDeferArg0) })
+	await $.println(await $.chanRecv(started))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -95,26 +95,18 @@ export async function run(ctx: context.Context | null): globalThis.Promise<void>
 	})
 
 	// Check that myCh is not readable yet
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[myCh]], true)
+	switch (__goscriptSelect0.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: myCh,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("myCh should not be readable yet")
-			}
-		},
-		{
-			id: -1,
-			isSend: false,
-			channel: null,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("myCh is not be readable yet")
-			}
+			await $.println("myCh should not be readable yet")
+			break
 		}
-	], true)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
+		default:
+		{
+			await $.println("myCh is not be readable yet")
+			break
+		}
 	}
 
 	// Cancel context which should trigger the goroutine

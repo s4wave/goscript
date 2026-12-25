@@ -546,13 +546,6 @@ func estimateLoweredStmtsSize(stmts []loweredStmt) int {
 				}
 			}
 		}
-		if stmt.selectStmt != nil {
-			size += len(stmt.selectStmt.hasReturn) + len(stmt.selectStmt.value) + len(stmt.selectStmt.result) + len(stmt.selectStmt.resultType)
-			for _, selectCase := range stmt.selectStmt.cases {
-				size += len(selectCase.channel) + len(selectCase.value) + estimateLoweredStmtsSize(selectCase.prelude) +
-					estimateLoweredStmtsSize(selectCase.body)
-			}
-		}
 		if stmt.typeSwitch != nil {
 			size += len(stmt.typeSwitch.value) + len(stmt.typeSwitch.varName) + estimateLoweredStmtsSize(stmt.typeSwitch.defaultBody)
 			for _, switchCase := range stmt.typeSwitch.cases {
@@ -1304,10 +1297,6 @@ func renderStmts(b *strings.Builder, stmts []loweredStmt, indent int) {
 			renderSwitch(b, stmt.switchStmt, indent)
 			continue
 		}
-		if stmt.selectStmt != nil {
-			renderSelect(b, stmt.selectStmt, indent)
-			continue
-		}
 		if stmt.typeSwitch != nil {
 			renderTypeSwitch(b, stmt.typeSwitch, indent)
 			continue
@@ -1362,7 +1351,6 @@ func needsASIBarrier(current loweredStmt, next loweredStmt) bool {
 		len(current.children) != 0 ||
 		current.rangeFunc != nil ||
 		current.switchStmt != nil ||
-		current.selectStmt != nil ||
 		current.typeSwitch != nil {
 		return false
 	}
@@ -1574,211 +1562,6 @@ func renderNamedStructConversion(expr *loweredNamedStructConversionExpr) string 
 		return "(await (async () => { " + body + " })())"
 	}
 	return "(() => { " + body + " })()"
-}
-
-// renderSelect delegates channel choice and propagates case returns or loop jumps.
-func renderSelect(b *strings.Builder, stmt *loweredSelect, indent int) {
-	writeIndent(b, indent)
-	b.WriteString("const [")
-	b.WriteString(stmt.hasReturn)
-	b.WriteString(", ")
-	b.WriteString(stmt.value)
-	b.WriteString("] = await $.selectStatement<any, ")
-	if stmt.external {
-		b.WriteString("any")
-	} else {
-		b.WriteString(stmt.resultType)
-	}
-	b.WriteString(">([\n")
-	for idx, switchCase := range stmt.cases {
-		renderSelectCase(b, switchCase, stmt.external, stmt.result, indent+1)
-		if idx != len(stmt.cases)-1 {
-			b.WriteString(",")
-		}
-		b.WriteString("\n")
-	}
-	writeIndent(b, indent)
-	b.WriteString("], ")
-	hasDefault := "false"
-	if stmt.hasDefault {
-		hasDefault = "true"
-	}
-	b.WriteString(hasDefault)
-	b.WriteString(")\n")
-	if stmt.external {
-		renderSelectExternalBodies(b, stmt, indent)
-		return
-	}
-	writeIndent(b, indent)
-	b.WriteString("if (")
-	b.WriteString(stmt.hasReturn)
-	b.WriteString(") {\n")
-	writeIndent(b, indent+1)
-	b.WriteString("return ")
-	b.WriteString(stmt.value)
-	b.WriteString("\n")
-	writeIndent(b, indent)
-	b.WriteString("}\n")
-	if stmt.returns {
-		writeIndent(b, indent)
-		b.WriteString("throw new globalThis.Error(\"unreachable select\")\n")
-	}
-}
-
-// renderSelectExternalBodies keeps loop jumps in the selecting function's scope.
-func renderSelectExternalBodies(b *strings.Builder, stmt *loweredSelect, indent int) {
-	writeIndent(b, indent)
-	b.WriteString("switch (")
-	b.WriteString(stmt.value)
-	b.WriteString("?.id) {\n")
-	for _, switchCase := range stmt.cases {
-		writeIndent(b, indent+1)
-		b.WriteString("case ")
-		b.WriteString(strconv.Itoa(switchCase.id))
-		b.WriteString(":\n")
-		writeIndent(b, indent+2)
-		b.WriteString("{\n")
-		writeIndent(b, indent+3)
-		b.WriteString("const ")
-		b.WriteString(stmt.result)
-		b.WriteString(" = ")
-		b.WriteString(stmt.value)
-		b.WriteString("\n")
-		renderStmts(b, switchCase.prelude, indent+3)
-		renderStmts(b, switchCase.body, indent+3)
-		writeIndent(b, indent+3)
-		b.WriteString("break\n")
-		writeIndent(b, indent+2)
-		b.WriteString("}\n")
-	}
-	writeIndent(b, indent)
-	b.WriteString("}\n")
-	if stmt.returns {
-		writeIndent(b, indent)
-		b.WriteString("throw new globalThis.Error(\"unreachable select\")\n")
-	}
-}
-
-// renderSelectCase emits the communication and any work performed after selection.
-func renderSelectCase(b *strings.Builder, switchCase loweredSelectCase, external bool, resultName string, indent int) {
-	// Evaluate the channel and send value before the runtime chooses a case.
-	writeIndent(b, indent)
-	b.WriteString("{\n")
-	writeIndent(b, indent+1)
-	b.WriteString("id: ")
-	b.WriteString(strconv.Itoa(switchCase.id))
-	b.WriteString(",\n")
-	writeIndent(b, indent+1)
-	b.WriteString("isSend: ")
-	isSend := "false"
-	if switchCase.isSend {
-		isSend = "true"
-	}
-	b.WriteString(isSend)
-	b.WriteString(",\n")
-	writeIndent(b, indent+1)
-	b.WriteString("channel: ")
-	b.WriteString(switchCase.channel)
-	b.WriteString(",\n")
-	if switchCase.isSend {
-		writeIndent(b, indent+1)
-		b.WriteString("value: ")
-		b.WriteString(switchCase.value)
-		b.WriteString(",\n")
-	}
-
-	// The runtime completes empty cases without an asynchronous callback.
-	// External bodies still need the selected result to dispatch their case.
-	if !external && len(switchCase.prelude) == 0 && len(switchCase.body) == 0 {
-		writeIndent(b, indent)
-		b.WriteString("}")
-		return
-	}
-
-	// Return the selection for external bodies, or execute the case in its callback.
-	writeIndent(b, indent+1)
-	b.WriteString("onSelected: async (")
-	b.WriteString(resultName)
-	b.WriteString(") => {\n")
-	if external {
-		writeIndent(b, indent+2)
-		b.WriteString("return ")
-		b.WriteString(resultName)
-		b.WriteString("\n")
-		writeIndent(b, indent+1)
-		b.WriteString("}\n")
-		writeIndent(b, indent)
-		b.WriteString("}")
-		return
-	}
-
-	// Receive assignments precede the body, including an otherwise empty case.
-	renderStmts(b, switchCase.prelude, indent+2)
-	renderSelectCaseStmts(b, switchCase.body, indent+2)
-	writeIndent(b, indent+1)
-	b.WriteString("}\n")
-	writeIndent(b, indent)
-	b.WriteString("}")
-}
-
-// renderSelectCaseStmts distinguishes a void function return from case completion.
-func renderSelectCaseStmts(b *strings.Builder, stmts []loweredStmt, indent int) {
-	for idx, stmt := range stmts {
-		renderLeadingLines(b, stmt.leading, indent)
-		if stmt.rangeFunc != nil {
-			renderRangeFunc(b, stmt.rangeFunc, indent)
-			continue
-		}
-		if stmt.switchStmt != nil {
-			renderSwitch(b, stmt.switchStmt, indent)
-			continue
-		}
-		if stmt.selectStmt != nil {
-			renderSelect(b, stmt.selectStmt, indent)
-			continue
-		}
-		if stmt.typeSwitch != nil {
-			renderTypeSwitch(b, stmt.typeSwitch, indent)
-			continue
-		}
-		writeIndent(b, indent)
-		if stmt.text == "" && (stmt.hasBlock || len(stmt.children) != 0) {
-			b.WriteString("{\n")
-			renderSelectCaseStmts(b, stmt.children, indent+1)
-			writeIndent(b, indent)
-			b.WriteString("}\n")
-			continue
-		}
-		if strings.TrimSpace(stmt.text) == "return" {
-			b.WriteString("return $.selectVoidReturn()\n")
-			continue
-		}
-		if startsWithASIHazard(stmt.text) {
-			// A statement that starts with a parenthesis or bracket would
-			// continue the previous line's expression.
-			b.WriteString(";")
-		}
-		writeIndentedText(b, stmt.text, indent)
-		if !stmt.hasBlock && len(stmt.children) == 0 {
-			if idx+1 < len(stmts) && needsASIBarrier(stmt, stmts[idx+1]) {
-				b.WriteString(";")
-			}
-			b.WriteString("\n")
-			continue
-		}
-		b.WriteString(" {\n")
-		renderSelectCaseStmts(b, stmt.children, indent+1)
-		writeIndent(b, indent)
-		b.WriteString("}")
-		if len(stmt.elseBody) == 0 {
-			b.WriteString("\n")
-			continue
-		}
-		b.WriteString(" else {\n")
-		renderSelectCaseStmts(b, stmt.elseBody, indent+1)
-		writeIndent(b, indent)
-		b.WriteString("}\n")
-	}
 }
 
 // renderTypeSwitch evaluates its operand once before testing runtime types.

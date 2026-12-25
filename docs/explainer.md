@@ -298,8 +298,10 @@ export async function Recv(ch: $.Channel<number> | null): globalThis.Promise<num
 
 ### Select
 
-Each case becomes an entry passed to `$.selectStatement`. A receive case
-handles its result in `onSelected`, and `default` is the entry with `id: -1`.
+`$.selectStatement` takes a list with `[channel]` for each receive and
+`[channel, value]` for each send, and whether there is a `default`. It returns
+the position of the selected case, with what it received, and a `switch` runs
+the body.
 
 ```go
 select {
@@ -311,21 +313,19 @@ default:
 ```
 
 ```ts
-const [hasReturn, value] = await $.selectStatement<any, void>([
-	{
-		id: 0,
-		isSend: false,
-		channel: ch1,
-		onSelected: async (result) => {
-			let v = result.value
-			use(v)
-		}
-	},
-	{ id: 1, isSend: true, channel: ch2, value: data },
-	{ id: -1, isSend: false, channel: null }
-], true)
-if (hasReturn) {
-	return value
+const sel = await $.selectStatement([[ch1], [ch2, data]], true)
+switch (sel.id) {
+	case 0: {
+		let v = sel.value
+		use(v)
+		break
+	}
+	case 1: {
+		break
+	}
+	default: {
+		break
+	}
 }
 ```
 

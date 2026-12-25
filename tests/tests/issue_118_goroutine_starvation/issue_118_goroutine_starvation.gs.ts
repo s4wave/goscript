@@ -14,27 +14,19 @@ export async function main(): globalThis.Promise<void> {
 
 	// Gosched crosses a host task boundary rather than merely a microtask.
 	while (true) {
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+		const __goscriptSelect0 = await $.selectStatement([[done]], true)
+		switch (__goscriptSelect0.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: done,
-				onSelected: async (__goscriptSelect0Result) => {
-					await $.println("host task ran")
-					return $.selectVoidReturn()
-				}
-			},
-			{
-				id: -1,
-				isSend: false,
-				channel: null,
-				onSelected: async (__goscriptSelect0Result) => {
-					await runtime.Gosched()
-				}
+				await $.println("host task ran")
+				return
+				break
 			}
-		], true)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+			default:
+			{
+				await runtime.Gosched()
+				break
+			}
 		}
 	}
 }

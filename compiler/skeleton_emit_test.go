@@ -363,8 +363,9 @@ func TestCompilePackagesMarksSelectReturningIfElseCasesUnreachable(t *testing.T)
 	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "select-if-else", "main.gs.ts")
 	for _, want := range []string{
 		"export async function finish(ctx: context.Context | null, ch: $.Channel<number> | null, client: boolean): globalThis.Promise<[number, $.GoError]>",
-		"if (__goscriptSelect0HasReturn) {",
-		"throw new globalThis.Error(\"unreachable select\")",
+		"const __goscriptSelect0 = await $.selectStatement([[ch], ",
+		"switch (__goscriptSelect0.id) {\n\t\tcase 0:\n",
+		"\t\tdefault:\n",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, text)

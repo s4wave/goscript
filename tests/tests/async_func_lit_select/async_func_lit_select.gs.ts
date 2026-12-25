@@ -7,20 +7,14 @@ import * as fmt from "@goscript/fmt/index.js"
 export async function main(): globalThis.Promise<void> {
 	if (false) {
 		let fn = $.functionValue(async (): globalThis.Promise<boolean> => {
-			const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, boolean>([
+			const __goscriptSelect0 = await $.selectStatement([], true)
+			switch (__goscriptSelect0.id) {
+				default:
 				{
-					id: -1,
-					isSend: false,
-					channel: null,
-					onSelected: async (__goscriptSelect0Result) => {
-						return true
-					}
+					return true
+					break
 				}
-			], true)
-			if (__goscriptSelect0HasReturn) {
-				return __goscriptSelect0Value
 			}
-			throw new globalThis.Error("unreachable select")
 		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 		fn
 	}

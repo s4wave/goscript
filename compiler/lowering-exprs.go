@@ -448,9 +448,6 @@ func stmtsContainAwait(stmts []loweredStmt, nested []string) bool {
 		if stmt.rangeFunc != nil && (stmt.rangeFunc.async || stmtsContainAwait(stmt.rangeFunc.body, nested)) {
 			return true
 		}
-		if stmt.selectStmt != nil {
-			return true
-		}
 		if stmt.switchStmt != nil {
 			if textAwaits(stmt.switchStmt.value, nested) {
 				return true

@@ -33,27 +33,19 @@ export function __goscript_set_ready(__goscriptValue: number): void {
 
 export async function main(): globalThis.Promise<void> {
 	await $.println((await __goscript_init_ready(), __goscript_get_ready()), (__goscriptAwait = (Error !== null && (Error as any).__isVarRef !== true && ((Error as any).__goValue === undefined || (Error as any).__goType?.charCodeAt(0) !== 42) ? (Error as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(Error)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[$.makeChannel<number>(1, 0, "both")]], true)
+	switch (__goscriptSelect0.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: $.makeChannel<number>(1, 0, "both"),
-			onSelected: async (__goscriptSelect0Result) => {
-				let v = __goscriptSelect0Result.value
-				await $.println(v)
-			}
-		},
-		{
-			id: -1,
-			isSend: false,
-			channel: null,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("no value")
-			}
+			let v = __goscriptSelect0.value
+			await $.println(v)
+			break
 		}
-	], true)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
+		default:
+		{
+			await $.println("no value")
+			break
+		}
 	}
 }
 

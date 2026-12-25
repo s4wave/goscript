@@ -18,19 +18,14 @@ export function shadowCallbackInput(fn: ((_p0: number) => number | globalThis.Pr
 export async function selectResultRedeclare(): globalThis.Promise<void> {
 	let resultCh = $.makeChannel<string>(1, "", "both")
 	await $.chanSend(resultCh, "ready")
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[resultCh]])
+	switch (__goscriptSelect0.id) {
+		default:
 		{
-			id: 0,
-			isSend: false,
-			channel: resultCh,
-			onSelected: async (__goscriptSelect0Result) => {
-				let result = __goscriptSelect0Result.value
-				await $.println("select result:", result)
-			}
+			let result = __goscriptSelect0.value
+			await $.println("select result:", result)
+			break
 		}
-	], false)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
 	}
 }
 

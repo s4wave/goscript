@@ -414,28 +414,20 @@ export async function main(): globalThis.Promise<void> {
 
 	let reports = $.makeMap<string, Report | null>()
 	while ($.len(reports) < $.sliceLen(programs)) {
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+		const __goscriptSelect0 = await $.selectStatement([[answers], [faults]])
+		switch (__goscriptSelect0.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: answers,
-				onSelected: async (__goscriptSelect0Result) => {
-					let a = __goscriptSelect0Result.value
-					$.mapSet(reports, a.Name, $.structInterfaceValue<Report | null>((a).clone(), "main.Answer", "main.Answer"))
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: faults,
-				onSelected: async (__goscriptSelect0Result) => {
-					let f = __goscriptSelect0Result.value
-					$.mapSet(reports, $.pointerValue<Fault>(f).Name, $.interfaceValue<Report | null>(f, "*main.Fault", /* @__PURE__ */ $.pointerType("main.Fault")))
-				}
+				let a = __goscriptSelect0.value
+				$.mapSet(reports, a.Name, $.structInterfaceValue<Report | null>((a).clone(), "main.Answer", "main.Answer"))
+				break
 			}
-		], false)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+			default:
+			{
+				let f = __goscriptSelect0.value
+				$.mapSet(reports, $.pointerValue<Fault>(f).Name, $.interfaceValue<Report | null>(f, "*main.Fault", /* @__PURE__ */ $.pointerType("main.Fault")))
+				break
+			}
 		}
 	}
 

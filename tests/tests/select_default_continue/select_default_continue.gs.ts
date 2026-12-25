@@ -5,25 +5,15 @@ import * as $ from "@goscript/builtin/index.js"
 
 export async function main(): globalThis.Promise<void> {
 	for (let i = 0; i < 3; i++) {
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, any>([
+		const __goscriptSelect0 = await $.selectStatement([], true)
+		switch (__goscriptSelect0.id) {
+			default:
 			{
-				id: -1,
-				isSend: false,
-				channel: null,
-				onSelected: async (__goscriptSelect0Result) => {
-					return __goscriptSelect0Result
+				if (i == 1) {
+					continue
 				}
+				break
 			}
-		], true)
-		switch (__goscriptSelect0Value?.id) {
-			case -1:
-				{
-					const __goscriptSelect0Result = __goscriptSelect0Value
-					if (i == 1) {
-						continue
-					}
-					break
-				}
 		}
 		await $.println("selected", i)
 	}

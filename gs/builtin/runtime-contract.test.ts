@@ -1447,38 +1447,15 @@ describe('builtin runtime contract helpers', () => {
     const recvChannel = makeChannel<number>(1, 0, 'both')
     await recvChannel.send(41)
 
-    const [recvHasValue, recvValue] = await selectStatement<number, number>(
-      [
-        {
-          id: 0,
-          isSend: false,
-          channel: recvChannel,
-          onSelected: async (result) => result.value + 1,
-        },
-      ],
-      false,
-    )
-
-    expect(recvHasValue).toBe(true)
-    expect(recvValue).toBe(42)
+    expect(await selectStatement([[recvChannel]])).toEqual({
+      value: 41,
+      ok: true,
+      id: 0,
+    })
     expect(len(recvChannel)).toBe(0)
 
     const sendChannel = makeChannel<number>(1, 0, 'both')
-    const [sendHasValue, sendValue] = await selectStatement<number, boolean>(
-      [
-        {
-          id: 1,
-          isSend: true,
-          channel: sendChannel,
-          value: 7,
-          onSelected: async () => true,
-        },
-      ],
-      false,
-    )
-
-    expect(sendHasValue).toBe(true)
-    expect(sendValue).toBe(true)
+    expect((await selectStatement([[null], [sendChannel, 7]])).id).toBe(1)
     expect(await sendChannel.receive()).toBe(7)
   })
 
@@ -1501,23 +1478,10 @@ describe('builtin runtime contract helpers', () => {
     })
 
     await Promise.resolve()
-    const [sendHasValue, sendValue] = await selectStatement<number, boolean>(
-      [
-        {
-          id: 1,
-          isSend: true,
-          channel: selectChannel,
-          value: 9,
-          onSelected: async () => true,
-        },
-      ],
-      false,
-    )
+    expect((await selectStatement([[selectChannel, 9]])).id).toBe(0)
 
     await Promise.resolve()
     await Promise.resolve()
-    expect(sendHasValue).toBe(true)
-    expect(sendValue).toBe(true)
     expect(selectReceived).toBe(9)
     expect(len(selectChannel)).toBe(0)
     await selectReceive
@@ -1557,7 +1521,7 @@ describe('builtin runtime contract helpers', () => {
       () => channel.receive(),
       () => channel.receiveWithOk(),
       () => channel.selectReceive(0),
-      () => selectStatement([{ id: 0, isSend: false, channel }]),
+      async () => selectStatement([[channel]]),
     ]
 
     for (const receive of receivers) {
@@ -1573,24 +1537,11 @@ describe('builtin runtime contract helpers', () => {
   it('preserves values offered to losing select branches in the same turn', async () => {
     const first = makeChannel(1, 0)
     const second = makeChannel(1, 0)
-    const selected = selectStatement<number, number>([
-      {
-        id: 0,
-        isSend: false,
-        channel: first,
-        onSelected: (result) => result.value,
-      },
-      {
-        id: 1,
-        isSend: false,
-        channel: second,
-        onSelected: (result) => result.value,
-      },
-    ])
+    const selected = selectStatement([[first], [second]])
 
     const firstSend = first.send(7)
     const secondSend = second.send(9)
-    expect(await selected).toEqual([true, 7])
+    expect(await selected).toEqual({ value: 7, ok: true, id: 0 })
     await Promise.all([firstSend, secondSend])
     expect(second.len()).toBe(1)
     expect(await second.receive()).toBe(9)
@@ -1599,26 +1550,23 @@ describe('builtin runtime contract helpers', () => {
   it('withdraws losing sends before another receiver can consume them', async () => {
     const first = makeChannel(0, 0)
     const second = makeChannel(0, 0)
-    const selected = selectStatement<number, number>([
-      { id: 0, isSend: true, channel: first, value: 7, onSelected: () => 0 },
-      { id: 1, isSend: true, channel: second, value: 9, onSelected: () => 1 },
+    const selected = selectStatement([
+      [first, 7],
+      [second, 9],
     ])
 
     const received = first.receive()
     expect(second.canReceiveNonBlocking()).toBe(false)
     expect(await received).toBe(7)
-    expect(await selected).toEqual([true, 0])
+    expect((await selected).id).toBe(0)
   })
 
   it('never pairs send and receive branches of the same select', async () => {
     const channel = makeChannel(0, 0)
-    const selected = selectStatement<number, number>([
-      { id: 0, isSend: false, channel, onSelected: (result) => result.value },
-      { id: 1, isSend: true, channel, value: 7, onSelected: () => -1 },
-    ])
+    const selected = selectStatement([[channel], [channel, 7]])
     const externalSend = channel.send(9)
     try {
-      expect(await selected).toEqual([true, 9])
+      expect(await selected).toEqual({ value: 9, ok: true, id: 0 })
     } finally {
       channel.close()
       await externalSend.catch(() => {})
@@ -1630,23 +1578,7 @@ describe('builtin runtime contract helpers', () => {
     const timeout = makeChannel<string>(0, '', 'both')
     queueMicrotask(() => timeout.close())
 
-    await selectStatement(
-      [
-        {
-          id: 0,
-          isSend: false,
-          channel: signal,
-          onSelected: async () => 'signal',
-        },
-        {
-          id: 1,
-          isSend: false,
-          channel: timeout,
-          onSelected: async () => 'timeout',
-        },
-      ],
-      false,
-    )
+    expect((await selectStatement([[signal], [timeout]])).id).toBe(1)
 
     await signal.send('value')
     const received = await Promise.race([

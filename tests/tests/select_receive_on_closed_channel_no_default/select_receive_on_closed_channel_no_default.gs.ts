@@ -7,24 +7,19 @@ export async function main(): globalThis.Promise<void> {
 	let ch = $.makeChannel<number>(0, 0, "both")
 	ch.close()
 
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[ch]])
+	switch (__goscriptSelect0.id) {
+		default:
 		{
-			id: 0,
-			isSend: false,
-			channel: ch,
-			onSelected: async (__goscriptSelect0Result) => {
-				let val = __goscriptSelect0Result.value
-				let ok = __goscriptSelect0Result.ok
-				if (ok) {
-					await $.println("Received value with ok==true:", val)
-				} else {
-					await $.println("Received zero value with ok==false:", val)
-				}
+			let val = __goscriptSelect0.value
+			let ok = __goscriptSelect0.ok
+			if (ok) {
+				await $.println("Received value with ok==true:", val)
+			} else {
+				await $.println("Received zero value with ok==false:", val)
 			}
+			break
 		}
-	], false)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
 	}
 }
 

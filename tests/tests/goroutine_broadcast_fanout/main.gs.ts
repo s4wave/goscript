@@ -44,24 +44,18 @@ export async function main(): globalThis.Promise<void> {
 		if (done) {
 			break
 		}
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+		const __goscriptSelect0 = await $.selectStatement([[((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)], [waitCh]])
+		switch (__goscriptSelect0.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: ((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null),
-				onSelected: async (__goscriptSelect0Result) => {
-					await $.println("ctx canceled")
-					return $.selectVoidReturn()
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: waitCh,
+				await $.println("ctx canceled")
+				return
+				break
 			}
-		], false)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+			default:
+			{
+				break
+			}
 		}
 	}
 

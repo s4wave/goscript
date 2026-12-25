@@ -152,26 +152,18 @@ export async function tickers(): globalThis.Promise<void> {
 	await time.Sleep(20000000n)
 	await $.chanRecv((ticker$ as time.Ticker).C)
 	void (ticker !== null && (ticker as any).__isVarRef !== true && (ticker as any).__goValue === undefined ? ((ticker as any) as time.Ticker).Stop() : time.Ticker.prototype.Stop.call($.pointerValue<time.Ticker>(ticker)))
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[(ticker$ as time.Ticker).C]], true)
+	switch (__goscriptSelect0.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: (ticker$ as time.Ticker).C,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("stale tick")
-			}
-		},
-		{
-			id: -1,
-			isSend: false,
-			channel: null,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("no stale tick")
-			}
+			await $.println("stale tick")
+			break
 		}
-	], true)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
+		default:
+		{
+			await $.println("no stale tick")
+			break
+		}
 	}
 	let timer = time.NewTimer(0n)
 	await time.Sleep(5000000n)

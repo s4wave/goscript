@@ -13,26 +13,18 @@ export async function main(): globalThis.Promise<void> {
 	// running timers.
 	let c = $.makeChannel<os.Signal | null>(1, null! as os.Signal | null, "both")
 	signal.Notify(c, $.pointerValueOrNil(os.Interrupt)!)
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[c], [time.After(10000000n)]])
+	switch (__goscriptSelect0.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: c,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("signal")
-			}
-		},
-		{
-			id: 1,
-			isSend: false,
-			channel: time.After(10000000n),
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("no signal")
-			}
+			await $.println("signal")
+			break
 		}
-	], false)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
+		default:
+		{
+			await $.println("no signal")
+			break
+		}
 	}
 	signal.Stop(c)
 	signal.Reset($.pointerValueOrNil(os.Interrupt)!)

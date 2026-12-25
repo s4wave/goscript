@@ -237,7 +237,6 @@ type loweredStmt struct {
 	elseBody   []loweredStmt
 	rangeFunc  *loweredRangeFunc
 	switchStmt *loweredSwitch
-	selectStmt *loweredSelect
 	typeSwitch *loweredTypeSwitch
 }
 
@@ -302,26 +301,6 @@ type loweredSwitchCase struct {
 	values       []string
 	body         []loweredStmt
 	fallsThrough bool
-}
-
-type loweredSelect struct {
-	hasReturn  string
-	value      string
-	result     string
-	resultType string
-	cases      []loweredSelectCase
-	hasDefault bool
-	returns    bool
-	external   bool
-}
-
-type loweredSelectCase struct {
-	id      int
-	isSend  bool
-	channel string
-	value   string
-	prelude []loweredStmt
-	body    []loweredStmt
 }
 
 type loweredTypeSwitch struct {

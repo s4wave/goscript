@@ -5,6 +5,7 @@ import (
 	"go/token"
 	"go/types"
 	"slices"
+	"strconv"
 	"strings"
 
 	"golang.org/x/tools/go/ast/astutil"
@@ -542,199 +543,68 @@ func (o *LoweringOwner) lowerRangeFuncAssignments(
 	return assignments, diagnostics
 }
 
-func (o *LoweringOwner) lowerSelectStmt(ctx lowerFileContext, stmt *ast.SelectStmt) (*loweredSelect, []Diagnostic) {
-	resultType := "void"
-	if ctx.signature != nil {
-		resultType = o.tsSignatureResultFor(ctx, ctx.signature)
-	}
-	selectName := ctx.tempName("Select")
-	lowered := &loweredSelect{
-		hasReturn:  selectName + "HasReturn",
-		value:      selectName + "Value",
-		result:     selectName + "Result",
-		resultType: resultType,
+// lowerSelectStmt lowers a select to a wait for the runtime to select a case,
+// which it names by its position among those that communicate, and a switch to
+// the body of that case.
+func (o *LoweringOwner) lowerSelectStmt(ctx lowerFileContext, stmt *ast.SelectStmt) ([]loweredStmt, []Diagnostic) {
+	result := ctx.tempName("Select")
+	switchIR := &loweredSwitch{value: result + ".id"}
+
+	// A goto loop in a case body needs the switch labeled for its breaks.
+	if !ctx.noGoto && caseBodiesWrapGotoLoop(stmt.Body, false) {
+		switchIR.label = ctx.tempName("Switch")
 	}
 	var diagnostics []Diagnostic
-	caseID := 0
+	var comms []string
+	hasDefault := false
 	for _, raw := range stmt.Body.List {
 		clause, ok := raw.(*ast.CommClause)
 		if !ok {
 			diagnostics = append(diagnostics, ctx.unsupportedAt(raw, "statement", ctx.semPkg.pkgPath, "unsupported select clause"))
 			continue
 		}
+		var channel, value string
+		var received []loweredStmt
+		var commDiagnostics []Diagnostic
 		switch comm := clause.Comm.(type) {
 		case nil:
-			body, bodyDiagnostics := o.lowerStmtList(ctx.withLocalScope().withoutRangeBreak(), clause.Body)
-			diagnostics = append(diagnostics, bodyDiagnostics...)
-			lowered.hasDefault = true
-			lowered.cases = append(lowered.cases, loweredSelectCase{
-				id:      -1,
-				channel: "null",
-				body:    body,
-			})
+			hasDefault = true
 		case *ast.SendStmt:
-			channel, channelDiagnostics := o.lowerExpr(ctx, comm.Chan)
-			value, valueDiagnostics := o.lowerExpr(ctx, comm.Value)
-			body, bodyDiagnostics := o.lowerStmtList(ctx.withLocalScope().withoutRangeBreak(), clause.Body)
-			diagnostics = append(diagnostics, channelDiagnostics...)
-			diagnostics = append(diagnostics, valueDiagnostics...)
-			diagnostics = append(diagnostics, bodyDiagnostics...)
-			lowered.cases = append(lowered.cases, loweredSelectCase{
-				id:      caseID,
-				isSend:  true,
-				channel: channel,
-				value:   value,
-				body:    body,
-			})
-			caseID++
+			var valueDiagnostics []Diagnostic
+			channel, commDiagnostics = o.lowerExpr(ctx, comm.Chan)
+			value, valueDiagnostics = o.lowerExpr(ctx, comm.Value)
+			commDiagnostics = append(commDiagnostics, valueDiagnostics...)
+			channel += ", " + value
 		case *ast.ExprStmt:
-			channel, prelude, receiveDiagnostics := o.lowerSelectReceiveComm(ctx, nil, comm.X, lowered.result)
-			body, bodyDiagnostics := o.lowerStmtList(ctx.withLocalScope().withoutRangeBreak(), clause.Body)
-			diagnostics = append(diagnostics, receiveDiagnostics...)
-			diagnostics = append(diagnostics, bodyDiagnostics...)
-			lowered.cases = append(lowered.cases, loweredSelectCase{
-				id:      caseID,
-				channel: channel,
-				prelude: prelude,
-				body:    body,
-			})
-			caseID++
+			channel, _, commDiagnostics = o.lowerSelectReceiveComm(ctx, nil, comm.X, result)
 		case *ast.AssignStmt:
-			channel, prelude, receiveDiagnostics := o.lowerSelectReceiveComm(ctx, comm, nil, lowered.result)
-			body, bodyDiagnostics := o.lowerStmtList(ctx.withLocalScope().withoutRangeBreak(), clause.Body)
-			diagnostics = append(diagnostics, receiveDiagnostics...)
-			diagnostics = append(diagnostics, bodyDiagnostics...)
-			lowered.cases = append(lowered.cases, loweredSelectCase{
-				id:      caseID,
-				channel: channel,
-				prelude: prelude,
-				body:    body,
-			})
-			caseID++
+			channel, received, commDiagnostics = o.lowerSelectReceiveComm(ctx, comm, nil, result)
 		default:
 			diagnostics = append(diagnostics, ctx.unsupportedAt(comm, "statement", ctx.semPkg.pkgPath, "unsupported select communication"))
+			continue
 		}
+		body, bodyDiagnostics := o.lowerStmtList(ctx.withLocalScope().withoutRangeBreak().withSwitchBreak(switchIR.label), clause.Body)
+		diagnostics = append(append(diagnostics, commDiagnostics...), bodyDiagnostics...)
+		switchCase := loweredSwitchCase{defaultCase: clause.Comm == nil, body: append(received, body...)}
+		if clause.Comm != nil {
+			switchCase.values = []string{strconv.Itoa(len(comms))}
+			comms = append(comms, "["+channel+"]")
+		}
+		switchIR.cases = append(switchIR.cases, switchCase)
 	}
-	lowered.returns = selectCasesReturn(lowered.cases)
-	lowered.external = selectCasesNeedExternalBody(lowered.cases)
-	return lowered, diagnostics
-}
 
-func selectCasesNeedExternalBody(cases []loweredSelectCase) bool {
-	for _, switchCase := range cases {
-		if stmtsContainLoopJump(switchCase.body) {
-			return true
-		}
+	// The last case of a select without a default is that of the switch, so
+	// that TypeScript sees that one of them runs.
+	args := "[" + strings.Join(comms, ", ") + "]"
+	if hasDefault {
+		args += ", true"
+	} else if len(switchIR.cases) != 0 {
+		switchIR.cases[len(switchIR.cases)-1].defaultCase = true
 	}
-	return false
-}
-
-func selectCasesReturn(cases []loweredSelectCase) bool {
-	if len(cases) == 0 {
-		return false
-	}
-	for _, switchCase := range cases {
-		if !stmtsEndInReturn(switchCase.body) {
-			return false
-		}
-	}
-	return true
-}
-
-func stmtsEndInReturn(stmts []loweredStmt) bool {
-	if len(stmts) == 0 {
-		return false
-	}
-	last := stmts[len(stmts)-1]
-	return stmtEndsInReturn(last)
-}
-
-func stmtEndsInReturn(stmt loweredStmt) bool {
-	trimmed := strings.TrimSpace(stmt.text)
-	if strings.HasPrefix(trimmed, "return") {
-		return true
-	}
-	if stmt.selectStmt != nil {
-		return stmt.selectStmt.returns
-	}
-	if trimmed == "" && (stmt.hasBlock || len(stmt.children) != 0) {
-		return stmtsEndInReturn(stmt.children)
-	}
-	if strings.HasPrefix(trimmed, "if ") && len(stmt.elseBody) != 0 {
-		return stmtsEndInReturn(stmt.children) && stmtsEndInReturn(stmt.elseBody)
-	}
-	return false
-}
-
-func stmtsContainLoopJump(stmts []loweredStmt) bool {
-	for _, stmt := range stmts {
-		if stmtTextContainsLoopJump(stmt.text) {
-			return true
-		}
-		if stmt.selectStmt != nil && stmtsContainSelectLoopJump(stmt.selectStmt) {
-			return true
-		}
-		if stmt.switchStmt != nil && stmtsContainSwitchLoopJump(stmt.switchStmt) {
-			return true
-		}
-		if stmt.typeSwitch != nil && stmtsContainTypeSwitchLoopJump(stmt.typeSwitch) {
-			return true
-		}
-		if stmtsContainLoopJump(stmt.children) || stmtsContainLoopJump(stmt.elseBody) {
-			return true
-		}
-	}
-	return false
-}
-
-func stmtTextContainsLoopJump(text string) bool {
-	for line := range strings.SplitSeq(text, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "break" || trimmed == "continue" ||
-			strings.HasPrefix(trimmed, "break ") || strings.HasPrefix(trimmed, "continue ") {
-			return true
-		}
-	}
-	return false
-}
-
-func stmtsContainSwitchLoopJump(stmt *loweredSwitch) bool {
-	if stmt == nil {
-		return false
-	}
-	for _, switchCase := range stmt.cases {
-		if stmtsContainLoopJump(switchCase.body) {
-			return true
-		}
-	}
-	return false
-}
-
-func stmtsContainTypeSwitchLoopJump(stmt *loweredTypeSwitch) bool {
-	if stmt == nil {
-		return false
-	}
-	if stmtsContainLoopJump(stmt.defaultBody) {
-		return true
-	}
-	for _, switchCase := range stmt.cases {
-		if stmtsContainLoopJump(switchCase.body) {
-			return true
-		}
-	}
-	return false
-}
-
-func stmtsContainSelectLoopJump(stmt *loweredSelect) bool {
-	if stmt == nil {
-		return false
-	}
-	for _, switchCase := range stmt.cases {
-		if stmtsContainLoopJump(switchCase.body) {
-			return true
-		}
-	}
-	return false
+	return []loweredStmt{
+		{text: "const " + result + " = await $.selectStatement(" + args + ")"},
+		{switchStmt: switchIR},
+	}, diagnostics
 }
 
 func (o *LoweringOwner) lowerSelectReceiveComm(

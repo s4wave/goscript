@@ -598,9 +598,10 @@ func TestCompilePackagesEmitsAsyncChannelsSelectAndDefer(t *testing.T) {
 		"return await $.chanRecv((w$ as Worker).ch)",
 		"await using __defer = new $.AsyncDisposableStack()",
 		"$.go(async () => {",
-		"$.selectStatement<any, void>([",
-		"let v = __goscriptSelect1Result.value",
-		"return $.selectVoidReturn()",
+		"const __goscriptSelect0 = await $.selectStatement([[stop]])\n",
+		"const __goscriptSelect1 = await $.selectStatement([[ch]], true)\n",
+		"switch (__goscriptSelect1.id) {",
+		"let v = __goscriptSelect1.value",
 		"await call($.interfaceValue<Processor | null>(new Worker(false, $.makeChannel<number>(1, 0, \"both\")), \"*main.Worker\",",
 	} {
 		if !strings.Contains(text, want) {

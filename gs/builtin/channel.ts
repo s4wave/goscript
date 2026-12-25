@@ -161,38 +161,12 @@ export interface Channel<T> {
   cap(): number
 }
 
-/**
- * SelectCase Represents a case in a select statement.
- */
-export interface SelectCase<T> {
-  id: number
-  isSend: boolean // true for send, false for receive
-  channel: Channel<any> | ChannelRef<any> | null // Allow null and ChannelRef
-  value?: any // Value to send for send cases
-  // Optional handlers for when this case is selected
-  onSelected?: (result: SelectResult<T>) => Promise<any>
-}
-
-const selectVoidReturnMarker = '__goscriptSelectVoidReturn'
-
-export interface SelectVoidReturn {
-  readonly [selectVoidReturnMarker]: true
-}
-
-export function selectVoidReturn(): SelectVoidReturn {
-  return { [selectVoidReturnMarker]: true }
-}
-
-function selectHandlerResult<V>(handlerResult: any): [boolean, V] {
-  if (
-    handlerResult &&
-    typeof handlerResult === 'object' &&
-    handlerResult[selectVoidReturnMarker] === true
-  ) {
-    return [true, undefined as V]
-  }
-  return [handlerResult !== undefined, handlerResult as V]
-}
+// SelectCase is a case of a select statement: a channel to receive from, or
+// one to send to and the value to send.
+export type SelectCase = readonly [
+  channel: Channel<any> | null,
+  ...value: [] | [any],
+]
 
 // blockForever returns the promise of an operation that never proceeds, such
 // as one on a nil channel.
@@ -200,73 +174,69 @@ function blockForever<T>(): Promise<T> {
   return new Promise<T>(() => {})
 }
 
-// runSelectedCase runs the handler of the selected case and returns the
-// result of the select statement.
-async function runSelectedCase<T, V>(
-  selected: SelectCase<T> | undefined,
-  result: SelectResult<any>,
-): Promise<[boolean, V]> {
-  if (!selected?.onSelected) return [false, undefined as V]
-  return selectHandlerResult<V>(await selected.onSelected(result))
+// defaultSelected is the result of a select statement that ran its default.
+const defaultSelected: SelectResult<any> = {
+  value: undefined,
+  ok: false,
+  id: -1,
 }
 
 /**
- * Helper for 'select' statements. Takes an array of select cases
- * and resolves when one of them completes, following Go's select rules.
+ * selectStatement selects a case of a select statement, following Go's rules,
+ * and communicates.
  *
- * @param cases Array of SelectCase objects
- * @param hasDefault Whether there is a default case, whose id is -1
- * @returns A promise that resolves with the result of the selected case
+ * @param cases The cases other than the default one. A nil channel never proceeds.
+ * @param hasDefault Whether there is a default case, selected if no other is ready
+ * @returns The value received and the index of the selected case, or -1 for the
+ * default one: a promise of it unless a case is ready
  */
-export async function selectStatement<T, V = void>(
-  cases: SelectCase<T>[],
-  hasDefault: boolean = false,
-): Promise<[boolean, V]> {
-  // A case on a nil channel never proceeds.
-  const live = cases.filter((c) => c.id !== -1 && c.channel !== null)
-  const ready = live.filter((c) =>
-    c.isSend ?
-      c.channel!.canSendNonBlocking()
-    : c.channel!.canReceiveNonBlocking(),
-  )
-
-  // If one or more cases are ready, choose one pseudo-randomly.
-  if (ready.length > 0) {
-    const selected = ready[Math.floor(Math.random() * ready.length)]
-    const channel = selected.channel!
-    const result: SelectResult<any> =
-      selected.isSend ?
-        channel.trySelectSend(selected.value, selected.id)!
-      : channel.trySelectReceive(selected.id)!
-    if (!result.ok) {
-      await new Promise<void>(scheduleClosedChannelWake)
+export function selectStatement(
+  cases: readonly SelectCase[],
+  hasDefault = false,
+): SelectResult<any> | Promise<SelectResult<any>> {
+  // Choose pseudo-randomly among the cases that are ready.
+  let selected = -1
+  let ready = 0
+  for (let id = 0; id < cases.length; id++) {
+    const c = cases[id]
+    const channel = c[0]
+    if (
+      channel !== null &&
+      (c.length === 2 ?
+        channel.canSendNonBlocking()
+      : channel.canReceiveNonBlocking()) &&
+      Math.random() * ++ready < 1
+    ) {
+      selected = id
     }
-    return runSelectedCase(selected, result)
   }
-
-  // If no case is ready, the default case runs.
-  if (hasDefault) {
-    return runSelectedCase(
-      cases.find((c) => c.id === -1),
-      { value: undefined, ok: false, id: -1 },
-    )
+  if (selected >= 0) {
+    const [channel, value] = cases[selected]
+    const result: SelectResult<any> =
+      cases[selected].length === 2 ?
+        channel!.trySelectSend(value, selected)!
+      : channel!.trySelectReceive(selected)!
+    return result.ok ? result : (
+        new Promise((resolve) =>
+          scheduleClosedChannelWake(() => resolve(result)),
+        )
+      )
   }
+  if (hasDefault) return defaultSelected
 
-  // Otherwise the statement blocks until one case claims the wait.
-  if (live.length === 0) return blockForever()
+  // Block until one case claims the wait.
   const wait = new SelectWait()
-  const result = await Promise.race(
-    live.map(
-      (c): Promise<SelectResult<any>> =>
-        c.isSend ?
-          c.channel!.selectSend(c.value, c.id, wait)
-        : c.channel!.selectReceive(c.id, wait),
-    ),
-  )
-  return runSelectedCase(
-    live.find((c) => c.id === result.id),
-    result,
-  )
+  const waits: Promise<SelectResult<any>>[] = []
+  cases.forEach(([channel, ...value], id) => {
+    if (channel !== null) {
+      waits.push(
+        value.length === 1 ?
+          channel.selectSend(value[0], id, wait)
+        : channel.selectReceive(id, wait),
+      )
+    }
+  })
+  return waits.length === 0 ? blockForever() : Promise.race(waits)
 }
 
 /**

@@ -8,27 +8,18 @@ export async function main(): globalThis.Promise<void> {
 	await $.chanSend(ch, 1)
 
 	// TODO: The comments on the following cases are written twice in the output.
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+	const __goscriptSelect0 = await $.selectStatement([[ch, 2]], true)
+	switch (__goscriptSelect0.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: true,
-			channel: ch,
-			value: 2,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("Sent value")
-			}
-		},
-		{
-			id: -1,
-			isSend: false,
-			channel: null,
-			onSelected: async (__goscriptSelect0Result) => {
-				await $.println("Default case hit")
-			}
+			await $.println("Sent value")
+			break
 		}
-	], true)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
+		default:
+		{
+			await $.println("Default case hit")
+			break
+		}
 	}
 }
 

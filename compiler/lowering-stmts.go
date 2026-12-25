@@ -228,8 +228,8 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 		lowered, diagnostics := o.lowerRangeStmt(ctx, typed)
 		return append(out, lowered), diagnostics
 	case *ast.SelectStmt:
-		lowered, diagnostics := o.lowerSelectStmt(ctx, typed)
-		return append(out, loweredStmt{selectStmt: lowered}), diagnostics
+		stmts, diagnostics := o.lowerSelectStmt(ctx, typed)
+		return append(out, stmts...), diagnostics
 	case *ast.SwitchStmt:
 		stmts, diagnostics := o.lowerSwitchStmt(ctx, typed)
 		return append(out, stmts...), diagnostics
@@ -246,7 +246,7 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 		lowered, diagnostics := o.lowerStmt(ctx, typed.Stmt)
 		if len(lowered) != 0 {
 			label := safeIdentifier(typed.Label.Name)
-			if lowered[0].text == "" {
+			if _, isSelect := typed.Stmt.(*ast.SelectStmt); isSelect || lowered[0].text == "" {
 				return append(out, loweredStmt{text: label + ":", children: lowered}), diagnostics
 			}
 			if labeledTextCannotPrefix(lowered[0].text) {

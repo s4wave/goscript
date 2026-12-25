@@ -1001,37 +1001,31 @@ becomes:
 ```typescript
 import * as $ from "@goscript/builtin"
 
-await $.selectStatement([
+const __goscriptSelect0 = await $.selectStatement([[ch1], [ch2, value]], true)
+switch (__goscriptSelect0.id) {
+    case 0:
     {
-        id: 0,  // Unique identifier for this case
-        isSend: false,  // This is a receive operation
-        channel: ch1,
-        onSelected: async (result) => {
-            // Assignment logic handles declaration
-            const { value: val, ok } = result
-            // Process received value
-        }
-    },
-    {
-        id: 1,  // Unique identifier for this case
-        isSend: true,  // This is a send operation
-        channel: ch2,
-        value: value,
-        onSelected: async () => {
-            // Process after sending
-        }
+        let val = __goscriptSelect0.value
+        let ok = __goscriptSelect0.ok
+        // Process received value
+        break
     }
-], true)  // true indicates there's a default case
+    case 1:
+    {
+        // Process after sending
+        break
+    }
+    default:
+    {
+        // Default case
+        break
+    }
+}
 ```
 
-The `selectStatement` helper takes an array of case objects, each containing:
-- `id`: A unique identifier for the case
-- `isSend`: Boolean indicating whether this is a send (`true`) or receive (`false`) operation
-- `channel`: The channel to operate on
-- `value`: (For send operations) The value to send
-- `onSelected`: Callback function that runs when this case is selected
+The first argument of `selectStatement` lists the cases that communicate: `[channel]` for a receive and `[channel, value]` for a send. The second is `true` if there is a default case. The result holds the `id` of the selected case, which is its position in the list or -1 for the default case, and the `value` and `ok` of a receive. If a case is ready or there is a default case, the result needs no promise.
 
-For receive operations, the callback receives a `result` object with `value` and `ok` properties, similar to Go's comma-ok syntax. The second parameter to `selectStatement` indicates whether the `select` has a default case.
+The bodies run in place, so `return`, `break` and `continue` in them are those of the enclosing TypeScript function. In a select without a default case, the last case becomes the `default` of the switch, which shows TypeScript that one of them always runs.
 
 Blocked cases claim selection synchronously when the channel transfers a value, before Promise continuations run. Claiming cancels the other registered cases, so a losing receive cannot consume a value and a losing send cannot remain available to another receiver. Send and receive cases in the same select never rendezvous with each other.
 

@@ -27,28 +27,19 @@ export class Process {
 
 	public async exited(): globalThis.Promise<boolean> {
 		const p: Process | $.VarRef<Process> | null = this;
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, boolean>([
+		const __goscriptSelect0 = await $.selectStatement([[$.pointerValue<Process>(p).done]], true)
+		switch (__goscriptSelect0.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: $.pointerValue<Process>(p).done,
-				onSelected: async (__goscriptSelect0Result) => {
-					return true
-				}
-			},
-			{
-				id: -1,
-				isSend: false,
-				channel: null,
-				onSelected: async (__goscriptSelect0Result) => {
-					return false
-				}
+				return true
+				break
 			}
-		], true)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+			default:
+			{
+				return false
+				break
+			}
 		}
-		throw new globalThis.Error("unreachable select")
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 

@@ -292,62 +292,43 @@ export class memoryRpcStream {
 	public async Recv(): globalThis.Promise<[rpcstream.RpcStreamPacket | $.VarRef<rpcstream.RpcStreamPacket> | null, $.GoError]> {
 		const m: memoryRpcStream | $.VarRef<memoryRpcStream> | null = this;
 		const m$: memoryRpcStream = m == null ? $.pointerTarget<memoryRpcStream>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<memoryRpcStream>(m)
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, [rpcstream.RpcStreamPacket | $.VarRef<rpcstream.RpcStreamPacket> | null, $.GoError]>([
+		const __goscriptSelect0 = await $.selectStatement([[((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((m$ as memoryRpcStream).ctx).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)], [(m$ as memoryRpcStream).recv]])
+		switch (__goscriptSelect0.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: ((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((m$ as memoryRpcStream).ctx).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null),
-				onSelected: async (__goscriptSelect0Result) => {
-					return [null, context.Canceled]
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: (m$ as memoryRpcStream).recv,
-				onSelected: async (__goscriptSelect0Result) => {
-					let pkt = __goscriptSelect0Result.value
-					let ok = __goscriptSelect0Result.ok
-					if (!ok) {
-						return [null, io.EOF]
-					}
-					return [pkt, null]
-				}
+				return [null, context.Canceled]
+				break
 			}
-		], false)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+			default:
+			{
+				let pkt = __goscriptSelect0.value
+				let ok = __goscriptSelect0.ok
+				if (!ok) {
+					return [null, io.EOF]
+				}
+				return [pkt, null]
+				break
+			}
 		}
-		throw new globalThis.Error("unreachable select")
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async Send(pkt: rpcstream.RpcStreamPacket | $.VarRef<rpcstream.RpcStreamPacket> | null): globalThis.Promise<$.GoError> {
 		const m: memoryRpcStream | $.VarRef<memoryRpcStream> | null = this;
 		const m$: memoryRpcStream = m == null ? $.pointerTarget<memoryRpcStream>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<memoryRpcStream>(m)
-		const [__goscriptSelect1HasReturn, __goscriptSelect1Value] = await $.selectStatement<any, $.GoError>([
+		const __goscriptSelect1 = await $.selectStatement([[((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((m$ as memoryRpcStream).ctx).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)], [(m$ as memoryRpcStream).send, (pkt !== null && (pkt as any).__isVarRef !== true && (pkt as any).__goValue === undefined ? ((pkt as any) as rpcstream.RpcStreamPacket).CloneVT() : rpcstream.RpcStreamPacket.prototype.CloneVT.call(pkt))]])
+		switch (__goscriptSelect1.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: ((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((m$ as memoryRpcStream).ctx).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null),
-				onSelected: async (__goscriptSelect1Result) => {
-					return context.Canceled
-				}
-			},
-			{
-				id: 1,
-				isSend: true,
-				channel: (m$ as memoryRpcStream).send,
-				value: (pkt !== null && (pkt as any).__isVarRef !== true && (pkt as any).__goValue === undefined ? ((pkt as any) as rpcstream.RpcStreamPacket).CloneVT() : rpcstream.RpcStreamPacket.prototype.CloneVT.call(pkt)),
-				onSelected: async (__goscriptSelect1Result) => {
-					return null
-				}
+				return context.Canceled
+				break
 			}
-		], false)
-		if (__goscriptSelect1HasReturn) {
-			return __goscriptSelect1Value
+			default:
+			{
+				return null
+				break
+			}
 		}
-		throw new globalThis.Error("unreachable select")
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
@@ -393,28 +374,19 @@ export class memoryRpcContext {
 
 	public async Err(): globalThis.Promise<$.GoError> {
 		const m: memoryRpcContext | $.VarRef<memoryRpcContext> | null = this;
-		const [__goscriptSelect2HasReturn, __goscriptSelect2Value] = await $.selectStatement<any, $.GoError>([
+		const __goscriptSelect2 = await $.selectStatement([[$.pointerValue<memoryRpcContext>(m).done]], true)
+		switch (__goscriptSelect2.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: $.pointerValue<memoryRpcContext>(m).done,
-				onSelected: async (__goscriptSelect2Result) => {
-					return context.Canceled
-				}
-			},
-			{
-				id: -1,
-				isSend: false,
-				channel: null,
-				onSelected: async (__goscriptSelect2Result) => {
-					return null
-				}
+				return context.Canceled
+				break
 			}
-		], true)
-		if (__goscriptSelect2HasReturn) {
-			return __goscriptSelect2Value
+			default:
+			{
+				return null
+				break
+			}
 		}
-		throw new globalThis.Error("unreachable select")
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
@@ -478,32 +450,24 @@ export async function openHeldStreams(ctx: context.Context | null, client: srpc.
 
 	let streams: $.Slice<srpc.Stream | null> = $.makeSlice<srpc.Stream | null>(0, count)
 	for (let __goscriptRangeCount1 = count, __rangeIndex = 0; __rangeIndex < __goscriptRangeCount1; __rangeIndex++) {
-		const [__goscriptSelect3HasReturn, __goscriptSelect3Value] = await $.selectStatement<any, [$.Slice<srpc.Stream | null>, boolean]>([
+		const __goscriptSelect3 = await $.selectStatement([[resultCh], [time.After(5000000000n)]])
+		switch (__goscriptSelect3.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: resultCh,
-				onSelected: async (__goscriptSelect3Result) => {
-					let result = __goscriptSelect3Result.value
-					if (result.err != null) {
-						await $.println("hold open error:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(result.err).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-						return [streams, false]
-					}
-					streams = $.appendOne(streams, result.stream, $.appendZeros.nil)
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: time.After(5000000000n),
-				onSelected: async (__goscriptSelect3Result) => {
-					await $.println("hold open timeout")
+				let result = __goscriptSelect3.value
+				if (result.err != null) {
+					await $.println("hold open error:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(result.err).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 					return [streams, false]
 				}
+				streams = $.appendOne(streams, result.stream, $.appendZeros.nil)
+				break
 			}
-		], false)
-		if (__goscriptSelect3HasReturn) {
-			return __goscriptSelect3Value
+			default:
+			{
+				await $.println("hold open timeout")
+				return [streams, false]
+				break
+			}
 		}
 	}
 
@@ -551,35 +515,27 @@ export async function probeConcurrentStreams(ctx: context.Context | null, client
 	}
 
 	for (let __goscriptRangeCount3 = count, i = 0; i < __goscriptRangeCount3; i++) {
-		const [__goscriptSelect4HasReturn, __goscriptSelect4Value] = await $.selectStatement<any, boolean>([
+		const __goscriptSelect4 = await $.selectStatement([[resultCh], [time.After(5000000000n)]])
+		switch (__goscriptSelect4.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: resultCh,
-				onSelected: async (__goscriptSelect4Result) => {
-					let result = __goscriptSelect4Result.value
-					if (!$.stringEqual(result.err, "")) {
-						await $.println("probe error:", result.err)
-						return false
-					}
-					if (result.total != 2) {
-						await $.println("probe total mismatch:", i, result.total)
-						return false
-					}
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: time.After(5000000000n),
-				onSelected: async (__goscriptSelect4Result) => {
-					await $.println("probe timeout:", i)
+				let result = __goscriptSelect4.value
+				if (!$.stringEqual(result.err, "")) {
+					await $.println("probe error:", result.err)
 					return false
 				}
+				if (result.total != 2) {
+					await $.println("probe total mismatch:", i, result.total)
+					return false
+				}
+				break
 			}
-		], false)
-		if (__goscriptSelect4HasReturn) {
-			return __goscriptSelect4Value
+			default:
+			{
+				await $.println("probe timeout:", i)
+				return false
+				break
+			}
 		}
 	}
 	return true
@@ -630,47 +586,34 @@ export async function newRoutedRpcStreamClient(ctx: context.Context | null, comp
 		$.go(async () => {
 			let err = await rpcstream.HandleRpcStream($.interfaceValue<rpcstream.RpcStream | null>(server, "*main.memoryRpcStream", /* @__PURE__ */ $.pointerType("main.memoryRpcStream")), getter)
 			if (((err != null) && (!$.comparableEqual(err, context.Canceled))) && (!$.comparableEqual(err, io.EOF))) {
-				const [__goscriptSelect5HasReturn, __goscriptSelect5Value] = await $.selectStatement<any, void>([
+				const __goscriptSelect5 = await $.selectStatement([[results, (await (async () => { const __goscriptLiteralField1 = (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait); return new rpcStreamServerResult(true, __goscriptLiteralField1) })())]], true)
+				switch (__goscriptSelect5.id) {
+					case 0:
 					{
-						id: 0,
-						isSend: true,
-						channel: results,
-						value: (await (async () => { const __goscriptLiteralField1 = (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait); return new rpcStreamServerResult(true, __goscriptLiteralField1) })()),
-					},
-					{
-						id: -1,
-						isSend: false,
-						channel: null,
+						break
 					}
-				], true)
-				if (__goscriptSelect5HasReturn) {
-					return __goscriptSelect5Value
+					default:
+					{
+						break
+					}
 				}
 			}
 		})
 		$.go(async () => {
-			const [__goscriptSelect6HasReturn, __goscriptSelect6Value] = await $.selectStatement<any, void>([
+			const __goscriptSelect6 = await $.selectStatement([[((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)], [((__goscriptAwait = (callCtx !== null && (callCtx as any).__isVarRef !== true && ((callCtx as any).__goValue === undefined || (callCtx as any).__goType?.charCodeAt(0) !== 42) ? (callCtx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(callCtx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)]])
+			switch (__goscriptSelect6.id) {
+				case 0:
 				{
-					id: 0,
-					isSend: false,
-					channel: ((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null),
-					onSelected: async (__goscriptSelect6Result) => {
-						await (client !== null && (client as any).__isVarRef !== true && (client as any).__goValue === undefined ? ((client as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(client))
-						await (server !== null && (server as any).__isVarRef !== true && (server as any).__goValue === undefined ? ((server as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(server))
-					}
-				},
-				{
-					id: 1,
-					isSend: false,
-					channel: ((__goscriptAwait = (callCtx !== null && (callCtx as any).__isVarRef !== true && ((callCtx as any).__goValue === undefined || (callCtx as any).__goType?.charCodeAt(0) !== 42) ? (callCtx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(callCtx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null),
-					onSelected: async (__goscriptSelect6Result) => {
-						await (client !== null && (client as any).__isVarRef !== true && (client as any).__goValue === undefined ? ((client as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(client))
-						await (server !== null && (server as any).__isVarRef !== true && (server as any).__goValue === undefined ? ((server as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(server))
-					}
+					await (client !== null && (client as any).__isVarRef !== true && (client as any).__goValue === undefined ? ((client as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(client))
+					await (server !== null && (server as any).__isVarRef !== true && (server as any).__goValue === undefined ? ((server as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(server))
+					break
 				}
-			], false)
-			if (__goscriptSelect6HasReturn) {
-				return __goscriptSelect6Value
+				default:
+				{
+					await (client !== null && (client as any).__isVarRef !== true && (client as any).__goValue === undefined ? ((client as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(client))
+					await (server !== null && (server as any).__isVarRef !== true && (server as any).__goValue === undefined ? ((server as any) as memoryRpcStream).Close() : memoryRpcStream.prototype.Close.call(server))
+					break
+				}
 			}
 		})
 		return [client, null]
@@ -711,25 +654,19 @@ export async function exerciseRpcStreamClientPressure(ctx: context.Context | nul
 		return false
 	}
 
-	const [__goscriptSelect7HasReturn, __goscriptSelect7Value] = await $.selectStatement<any, boolean>([
+	const __goscriptSelect7 = await $.selectStatement([[results]], true)
+	switch (__goscriptSelect7.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: results,
-			onSelected: async (__goscriptSelect7Result) => {
-				let result = __goscriptSelect7Result.value
-				await $.println("rpcstream pressure server error:", result.err)
-				return false
-			}
-		},
-		{
-			id: -1,
-			isSend: false,
-			channel: null,
+			let result = __goscriptSelect7.value
+			await $.println("rpcstream pressure server error:", result.err)
+			return false
+			break
 		}
-	], true)
-	if (__goscriptSelect7HasReturn) {
-		return __goscriptSelect7Value
+		default:
+		{
+			break
+		}
 	}
 	return true
 }
@@ -792,31 +729,23 @@ export async function exerciseRpcStreamHandle(): globalThis.Promise<boolean> {
 		}
 	}
 
-	const [__goscriptSelect8HasReturn, __goscriptSelect8Value] = await $.selectStatement<any, boolean>([
+	const __goscriptSelect8 = await $.selectStatement([[invoked], [time.After(5000000000n)]])
+	switch (__goscriptSelect8.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: invoked,
-			onSelected: async (__goscriptSelect8Result) => {
-				let ok = __goscriptSelect8Result.value
-				if (!ok) {
-					await $.println("rpcstream invoke mismatch")
-					return false
-				}
-			}
-		},
-		{
-			id: 1,
-			isSend: false,
-			channel: time.After(5000000000n),
-			onSelected: async (__goscriptSelect8Result) => {
-				await $.println("rpcstream invoke timeout")
+			let ok = __goscriptSelect8.value
+			if (!ok) {
+				await $.println("rpcstream invoke mismatch")
 				return false
 			}
+			break
 		}
-	], false)
-	if (__goscriptSelect8HasReturn) {
-		return __goscriptSelect8Value
+		default:
+		{
+			await $.println("rpcstream invoke timeout")
+			return false
+			break
+		}
 	}
 
 	let __goscriptTuple9: any = await (client !== null && (client as any).__isVarRef !== true && (client as any).__goValue === undefined ? ((client as any) as memoryRpcStream).Recv() : memoryRpcStream.prototype.Recv.call(client))
@@ -831,31 +760,23 @@ export async function exerciseRpcStreamHandle(): globalThis.Promise<boolean> {
 		return false
 	}
 
-	const [__goscriptSelect9HasReturn, __goscriptSelect9Value] = await $.selectStatement<any, boolean>([
+	const __goscriptSelect9 = await $.selectStatement([[done], [time.After(5000000000n)]])
+	switch (__goscriptSelect9.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: done,
-			onSelected: async (__goscriptSelect9Result) => {
-				let err = __goscriptSelect9Result.value
-				if (err != null) {
-					await $.println("rpcstream handle error:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-					return false
-				}
-			}
-		},
-		{
-			id: 1,
-			isSend: false,
-			channel: time.After(5000000000n),
-			onSelected: async (__goscriptSelect9Result) => {
-				await $.println("rpcstream handle timeout")
+			let err = __goscriptSelect9.value
+			if (err != null) {
+				await $.println("rpcstream handle error:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 				return false
 			}
+			break
 		}
-	], false)
-	if (__goscriptSelect9HasReturn) {
-		return __goscriptSelect9Value
+		default:
+		{
+			await $.println("rpcstream handle timeout")
+			return false
+			break
+		}
 	}
 
 	return true

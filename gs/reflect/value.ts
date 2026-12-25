@@ -420,60 +420,37 @@ export function MakeChan(typ: Type, buffer: number): Value {
 export async function Select(
   cases: $.Slice<SelectCase>,
 ): Promise<[number, Value, boolean]> {
-  let chosen = -1
-  let recv = new Value()
-  let recvOK = false
-  let hasDefault = false
-
-  const selectCases: $.SelectCase<ReflectValue>[] = []
-  for (const [i, c] of $.asArray(cases).entries()) {
+  // The default case takes the place of a case that is never ready, so that a
+  // case is known by its index.
+  const list = $.asArray(cases)
+  const defaultCase = list.findIndex((c) => c.Dir === SelectDefault)
+  const selectCases = list.map((c, i): $.SelectCase => {
     switch (c.Dir) {
       case SelectDefault:
-        if (hasDefault) {
+        if (i !== defaultCase) {
           throw new Error('reflect.Select: multiple default cases')
         }
-        hasDefault = true
-        selectCases.push({
-          id: -1,
-          isSend: false,
-          channel: null,
-          onSelected: async () => {
-            chosen = i
-          },
-        })
-        break
+        return [null]
       case SelectSend:
-        selectCases.push({
-          id: i,
-          isSend: true,
-          channel: c.Chan!.sendChan(),
-          value: c.Send!.currentValue(),
-          onSelected: async () => {
-            chosen = i
-          },
-        })
-        break
-      case SelectRecv: {
-        const elem = c.Chan!.Type().Elem()
-        selectCases.push({
-          id: i,
-          isSend: false,
-          channel: c.Chan!.recvChan(),
-          onSelected: async (result) => {
-            chosen = i
-            recvOK = result.ok
-            recv = result.ok ? new Value(result.value, elem) : Zero(elem)
-          },
-        })
-        break
-      }
+        return [c.Chan!.sendChan(), c.Send!.currentValue()]
+      case SelectRecv:
+        return [c.Chan!.recvChan()]
       default:
         throw new Error('reflect.Select: invalid Dir')
     }
-  }
+  })
 
-  await $.selectStatement(selectCases, hasDefault)
-  return [chosen, recv, recvOK]
+  const result = await $.selectStatement(selectCases, defaultCase >= 0)
+  if (result.id < 0) {
+    return [defaultCase, new Value(), false]
+  }
+  const selected = list[result.id]
+  if (selected.Dir === SelectSend) {
+    return [result.id, new Value(), false]
+  }
+  const elem = selected.Chan!.Type().Elem()
+  const recv = result.ok ? new Value(result.value, elem) : Zero(elem)
+  return [result.id, recv, result.ok]
 }
 
 reflectHooks.zero = Zero
