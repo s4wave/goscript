@@ -205,9 +205,11 @@ func (f *OverrideFacts) TakesCallSite(fn *types.Func) bool {
 	return fn != nil && f.functionMetadata(fn).CallSiteFunctions[fn.Name()]
 }
 
-// IsFunctionAsync returns true when override metadata marks a package-level function async.
-func (f *OverrideFacts) IsFunctionAsync(pkgPath, function string) bool {
-	return f.Metadata(pkgPath).AsyncFunctions[function]
+// IsFunctionAsync returns true when override metadata marks fn, a
+// package-level function, async. It returns false for a method, which may share
+// its name with a function: http.Get is async and http.Header.Get is not.
+func (f *OverrideFacts) IsFunctionAsync(fn *types.Func) bool {
+	return fn != nil && f.functionMetadata(fn).AsyncFunctions[fn.Name()]
 }
 
 // copyPackage returns the TypeScript sources of the override package pkgPath

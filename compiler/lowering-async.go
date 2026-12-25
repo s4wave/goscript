@@ -252,7 +252,7 @@ func (o *LoweringOwner) overrideCallNeedsAwait(ctx lowerFileContext, fun ast.Exp
 		if o.protobufGeneratedSyncMethod(ctx, fn) {
 			return false
 		}
-		if o.facts.IsFunctionAsync(fn.Pkg().Path(), fn.Name()) {
+		if o.facts.IsFunctionAsync(fn) {
 			return true
 		}
 	}

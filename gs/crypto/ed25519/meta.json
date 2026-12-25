@@ -9,5 +9,8 @@
     "Verify": true,
     "VerifyWithOptions": true,
     "PrivateKey_Sign": true
+  },
+  "asyncMethods": {
+    "PrivateKey.Sign": true
   }
 }

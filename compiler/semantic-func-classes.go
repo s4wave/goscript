@@ -241,7 +241,7 @@ func funcValueAsyncByItself(
 	pkgPath := key.Pkg().Path()
 	_, metadataName, _ := overrideMetadataName(key)
 	_, callsFields := overrideFacts.AsyncWhenFieldShapes(key)
-	return overrideFacts.IsFunctionAsync(pkgPath, key.Name()) ||
+	return overrideFacts.IsFunctionAsync(key) ||
 		overrideFacts.IsFunctionCallbackAsync(pkgPath, metadataName) ||
 		overrideMethodAsync(overrideFacts, key) || callsFields
 }

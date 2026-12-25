@@ -2,6 +2,8 @@ package compiler
 
 import (
 	"context"
+	"go/token"
+	"go/types"
 	"os"
 	"path/filepath"
 	"slices"
@@ -79,6 +81,20 @@ func TestOverrideRegistryFactsIndexPackages(t *testing.T) {
 	if !facts.IsMethodAsync("sync", "WaitGroup.Wait") {
 		t.Fatalf("expected sync WaitGroup.Wait async metadata")
 	}
+
+	// A method does not take the metadata of a function that shares its name.
+	httpPkg := types.NewPackage("net/http", "http")
+	header := types.NewNamed(types.NewTypeName(token.NoPos, httpPkg, "Header", nil), types.NewStruct(nil, nil), nil)
+	recv := types.NewVar(token.NoPos, httpPkg, "h", header)
+	get := types.NewFunc(token.NoPos, httpPkg, "Get", types.NewSignatureType(nil, nil, nil, nil, nil, false))
+	headerGet := types.NewFunc(token.NoPos, httpPkg, "Get", types.NewSignatureType(recv, nil, nil, nil, nil, false))
+	if !facts.IsFunctionAsync(get) {
+		t.Fatalf("expected net/http Get async metadata")
+	}
+	if facts.IsFunctionAsync(headerGet) {
+		t.Fatalf("net/http Header.Get takes the metadata of Get")
+	}
+
 	if !facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "handler") {
 		t.Fatalf("expected net/http ServeMux.HandleFunc to await its handler")
 	}
