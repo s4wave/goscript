@@ -2,7 +2,6 @@ import * as $ from '@goscript/builtin/index.js'
 import type * as iter from '@goscript/iter/index.js'
 import type { MapIter } from './map.js'
 import {
-  Kind_String,
   Method,
   StructField,
   ValueError,
@@ -91,6 +90,12 @@ export class Value {
   // _addressable is whether the value is addressable, as in Go: an element
   // of a pointer or slice, or a field or array element of an addressable value.
   private _addressable = false
+  // _readOnly is set for a value obtained through an unexported field, which
+  // can be read but neither set nor returned by Interface. _embedded is set
+  // for the value of an unexported embedded field, whose exported fields are
+  // not read only.
+  private _readOnly = false
+  private _embedded = false
 
   constructor(
     value?: ReflectValue | Record<string, never>,
@@ -126,13 +131,46 @@ export class Value {
     cloned._fieldName = this._fieldName
     cloned._interfaceValue = this._interfaceValue
     cloned._addressable = this._addressable
+    cloned._readOnly = this._readOnly
+    cloned._embedded = this._embedded
     return cloned
   }
 
-  // withAddressable sets whether v is addressable and returns v.
-  private withAddressable(addressable: boolean): Value {
+  // withAccess sets whether v is addressable and read only, and returns v.
+  private withAccess(addressable: boolean, readOnly: boolean): Value {
     this._addressable = addressable
+    this._readOnly = readOnly
     return this
+  }
+
+  // mustBe panics unless v is of one of the kinds, for the given method.
+  private mustBe(method: string, ...kinds: Kind[]): void {
+    if (!kinds.includes(this.Kind())) {
+      throw new ValueError({ Kind: this.Kind(), Method: method })
+    }
+  }
+
+  // mustBeExported panics if v is the zero Value or was obtained through an
+  // unexported field, for the given method.
+  private mustBeExported(method: string): void {
+    if (!this.IsValid()) {
+      throw new ValueError({ Kind: Invalid, Method: method })
+    }
+    if (this._readOnly) {
+      throw new Error(
+        `reflect: reflect.Value.${method} using value obtained using unexported field`,
+      )
+    }
+  }
+
+  // mustBeAssignable panics unless v can be set, for the given method.
+  private mustBeAssignable(method: string): void {
+    this.mustBeExported(method)
+    if (!this._addressable) {
+      throw new Error(
+        `reflect: reflect.Value.${method} using unaddressable value`,
+      )
+    }
   }
 
   // currentValue returns the value v refers to. Calling a method copies a
@@ -205,11 +243,7 @@ export class Value {
     if (value !== null) {
       return value
     }
-    throw new Error(
-      'reflect: call of reflect.Value.Int on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Int' })
   }
 
   // Uint returns v's underlying value as a uint64, matching reflect.Value.Uint.
@@ -218,11 +252,7 @@ export class Value {
     if (value !== null && value >= 0n) {
       return value
     }
-    throw new Error(
-      'reflect: call of reflect.Value.Uint on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Uint' })
   }
 
   public Float(): number {
@@ -230,11 +260,7 @@ export class Value {
     if (value !== null) {
       return value
     }
-    throw new Error(
-      'reflect: call of reflect.Value.Float on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Float' })
   }
 
   public Bool(): boolean {
@@ -242,11 +268,7 @@ export class Value {
     if (typeof current === 'boolean') {
       return current
     }
-    throw new Error(
-      'reflect: call of reflect.Value.Bool on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Bool' })
   }
 
   private numericValue(): number | null {
@@ -328,11 +350,7 @@ export class Value {
     }
 
     // Any other kind has no length.
-    throw new Error(
-      'reflect: call of reflect.Value.Len on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Len' })
   }
 
   public Kind(): Kind {
@@ -340,6 +358,9 @@ export class Value {
   }
 
   public Type(): Type {
+    if (!this.IsValid()) {
+      throw new ValueError({ Kind: Invalid, Method: 'Type' })
+    }
     return this._type
   }
 
@@ -365,15 +386,12 @@ export class Value {
         this.currentValue() as any,
         i,
       ) as $.VarRef<ReflectValue>
-      return new Value(ref.value, this._type.Elem(), ref).withAddressable(
+      return new Value(ref.value, this._type.Elem(), ref).withAccess(
         this.Kind() === Slice || this._addressable,
+        this._readOnly,
       )
     }
-    throw new Error(
-      'reflect: call of reflect.Value.Index on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Index' })
   }
 
   public Slice(i: number, j: number): Value {
@@ -462,11 +480,7 @@ export class Value {
     if (this.Kind() === String && typeof value === 'string') {
       return $.stringToBytes(value)
     }
-    throw new Error(
-      'reflect: call of reflect.Value.Bytes on ' +
-        Kind_String(this._type.Kind()) +
-        ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'Bytes' })
   }
 
   public Elem(): Value {
@@ -477,7 +491,10 @@ export class Value {
     if (this._type.Kind() === Ptr && $.isVarRef(value)) {
       const varRef = value as $.VarRef<ReflectValue>
       const elemType = this._type.Elem()
-      return new Value(varRef.value, elemType, varRef).withAddressable(true)
+      return new Value(varRef.value, elemType, varRef).withAccess(
+        true,
+        this._readOnly,
+      )
     }
     if (
       this._type.Kind() === Ptr &&
@@ -487,8 +504,9 @@ export class Value {
       $.isVarRef((value as { __goValue: unknown }).__goValue)
     ) {
       const varRef = (value as { __goValue: $.VarRef<ReflectValue> }).__goValue
-      return new Value(varRef.value, this._type.Elem(), varRef).withAddressable(
+      return new Value(varRef.value, this._type.Elem(), varRef).withAccess(
         true,
+        this._readOnly,
       )
     }
     if (this._type.Kind() === Interface) {
@@ -497,14 +515,18 @@ export class Value {
       if (value === null || value === undefined) {
         return new Value()
       }
-      return reflectInternalHooks.ValueOf!(value)
+      const elem = reflectInternalHooks.ValueOf!(value)
+      return elem.withAccess(elem._addressable, this._readOnly)
     }
     if (this._type.Kind() === Ptr) {
       // A pointer to a struct is the struct object itself.
       if (this.IsNil()) {
         return new Value()
       }
-      return new Value(value, this._type.Elem()).withAddressable(true)
+      return new Value(value, this._type.Elem()).withAccess(
+        true,
+        this._readOnly,
+      )
     }
     return new Value(value, this._type, this._parentVarRef)
   }
@@ -523,9 +545,15 @@ export class Value {
     const typ = this.Type()
     let fieldType: Type
     let fieldKey: string
+    let exported: boolean
+    let embedded: boolean
     if (typ instanceof StructType) {
-      fieldType = typ.fieldType(i)
-      fieldKey = typ.fieldKey(i)
+      ;({
+        type: fieldType,
+        key: fieldKey,
+        exported,
+        anonymous: embedded,
+      } = typ.field(i))
     } else {
       const field = typ.Field(i)
       if (!field) {
@@ -533,6 +561,8 @@ export class Value {
       }
       fieldType = field.Type!
       fieldKey = structFieldStorageKey(typ, i)
+      exported = field.IsExported()
+      embedded = field.Anonymous
     }
 
     // Read the field from the struct's storage, where an unset field is nil.
@@ -541,13 +571,18 @@ export class Value {
     const fieldVal = parentObj[fieldKey] ?? null
 
     // Pass parent struct and field name so Set() can update the struct
-    return new Value(
+    const field = new Value(
       fieldVal,
       fieldType,
       undefined,
       parentObj,
       fieldKey,
-    ).withAddressable(this._addressable)
+    ).withAccess(
+      this._addressable,
+      (this._readOnly && !this._embedded) || !exported,
+    )
+    field._embedded = !exported && embedded
+    return field
   }
 
   public FieldByIndex(index: $.Slice<number>): Value {
@@ -764,23 +799,15 @@ export class Value {
     return new Value($.varRef(this._value), ptrType)
   }
 
+  // CanSet reports whether v can be set: whether it is addressable and was not
+  // obtained through an unexported field.
   public CanSet(): boolean {
-    // A value with storage can be set: an addressable value, such as the
-    // element of a pointer or slice, or a variable or field. A value made by
-    // ValueOf has none, so, as in Go, it cannot be set.
-    return (
-      this.IsValid() &&
-      (this._addressable ||
-        this._parentVarRef !== undefined ||
-        this._parentStruct !== undefined)
-    )
+    return this._addressable && !this._readOnly
   }
 
   public Set(x: Value): void {
-    // Only a settable Value is set, to a value of an assignable type.
-    if (!this.CanSet()) {
-      throw new Error('reflect: assign to invalid value')
-    }
+    this.mustBeAssignable('Set')
+    x.mustBeExported('Set')
     const thisType = this.Type()
     const xType = x.Type()
     if (!xType.AssignableTo(thisType)) {
@@ -795,6 +822,15 @@ export class Value {
   // Interface returns v's current value as an interface value, boxed with its
   // named type.
   public Interface(): ReflectValue {
+    if (!this.IsValid()) {
+      throw new ValueError({ Kind: Invalid, Method: 'Interface' })
+    }
+    if (this._readOnly) {
+      throw new Error(
+        'reflect.Value.Interface: cannot return value obtained from unexported field or method',
+      )
+    }
+
     // Return the interface value v was made from.
     if (this._interfaceValue !== undefined) {
       return this._interfaceValue
@@ -1096,11 +1132,7 @@ export class Value {
   public Complex(): $.Complex {
     const k = this.Kind()
     if (k !== Complex64 && k !== Complex128) {
-      throw new Error(
-        'reflect: call of reflect.Value.Complex on ' +
-          Kind_String(k) +
-          ' Value',
-      )
+      throw new ValueError({ Kind: this.Kind(), Method: 'Complex' })
     }
     const value = this._parentVarRef ? this._parentVarRef.value : this._value
     if (value === null || value === undefined) {
@@ -1162,148 +1194,54 @@ export class Value {
 
   // SetString sets v's underlying value to x
   public SetString(x: string): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetString on unaddressable value',
-      )
-    }
-    if (this.Kind() !== String) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetString on ' + this.Kind() + ' Value',
-      )
-    }
-    this._value = x
-    if (this._parentVarRef) {
-      this._parentVarRef.value = x
-    }
-    if (this._parentStruct && this._fieldName) {
-      this._parentStruct[this._fieldName] = x
-    }
+    this.mustBeAssignable('SetString')
+    this.mustBe('SetString', String)
+    this.storeValue(x)
   }
 
-  // SetInt sets v's underlying value to x. x is an int64 (bigint); the stored
-  // value uses the field's representation: bigint for Int64, number otherwise.
+  // SetInt sets v's underlying value to x, which wraps to the size of its
+  // type. An int64 is stored as a bigint and any other integer as a number.
   public SetInt(x: bigint): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetInt on unaddressable value',
-      )
-    }
-    const k = this.Kind()
-    if (k !== Int && k !== Int8 && k !== Int16 && k !== Int32 && k !== Int64) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetInt on ' + k + ' Value',
-      )
-    }
-    const stored: number | bigint = k === Int64 ? x : Number(x)
-    this._value = stored
-    if (this._parentVarRef) {
-      this._parentVarRef.value = stored
-    }
-    if (this._parentStruct && this._fieldName) {
-      this._parentStruct[this._fieldName] = stored
-    }
+    this.mustBeAssignable('SetInt')
+    this.mustBe('SetInt', Int, Int8, Int16, Int32, Int64)
+    const wrapped = BigInt.asIntN(this._type.Bits(), x)
+    this.storeValue(this.Kind() === Int64 ? wrapped : Number(wrapped))
   }
 
-  // SetUint sets v's underlying value to x. x is a uint64 (bigint); the stored
-  // value uses the field's representation: bigint for Uint64, number otherwise.
+  // SetUint sets v's underlying value to x, which wraps to the size of its
+  // type. A uint64 is stored as a bigint and any other integer as a number.
   public SetUint(x: bigint): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetUint on unaddressable value',
-      )
-    }
-    const k = this.Kind()
-    if (
-      k !== Uint &&
-      k !== Uint8 &&
-      k !== Uint16 &&
-      k !== Uint32 &&
-      k !== Uint64 &&
-      k !== Uintptr
-    ) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetUint on ' + k + ' Value',
-      )
-    }
-    const stored: number | bigint = k === Uint64 ? x : Number(x)
-    this._value = stored
-    if (this._parentVarRef) {
-      this._parentVarRef.value = stored
-    }
-    if (this._parentStruct && this._fieldName) {
-      this._parentStruct[this._fieldName] = stored
-    }
+    this.mustBeAssignable('SetUint')
+    this.mustBe('SetUint', Uint, Uint8, Uint16, Uint32, Uint64, Uintptr)
+    const wrapped = BigInt.asUintN(this._type.Bits(), x)
+    this.storeValue(this.Kind() === Uint64 ? wrapped : Number(wrapped))
   }
 
   // SetBool sets v's underlying value to x
   public SetBool(x: boolean): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetBool on unaddressable value',
-      )
-    }
-    if (this.Kind() !== Bool) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetBool on ' + this.Kind() + ' Value',
-      )
-    }
-    this._value = x
-    if (this._parentVarRef) {
-      this._parentVarRef.value = x
-    }
-    if (this._parentStruct && this._fieldName) {
-      this._parentStruct[this._fieldName] = x
-    }
+    this.mustBeAssignable('SetBool')
+    this.mustBe('SetBool', Bool)
+    this.storeValue(x)
   }
 
   // SetFloat sets v's underlying value to x
   public SetFloat(x: number): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetFloat on unaddressable value',
-      )
-    }
-    const k = this.Kind()
-    if (k !== Float32 && k !== Float64) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetFloat on ' + k + ' Value',
-      )
-    }
+    this.mustBeAssignable('SetFloat')
+    this.mustBe('SetFloat', Float32, Float64)
     this.storeValue(x)
   }
 
   // SetComplex sets v's underlying value to x
   public SetComplex(x: number | $.Complex): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetComplex on unaddressable value',
-      )
-    }
-    const k = this.Kind()
-    if (k !== Complex64 && k !== Complex128) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetComplex on ' + k + ' Value',
-      )
-    }
-    this._value = x
-    if (this._parentVarRef) {
-      this._parentVarRef.value = x
-    }
-    if (this._parentStruct && this._fieldName) {
-      this._parentStruct[this._fieldName] = x
-    }
+    this.mustBeAssignable('SetComplex')
+    this.mustBe('SetComplex', Complex64, Complex128)
+    this.storeValue(x)
   }
 
   // SetBytes sets v's underlying value to x, a byte slice it then shares
   // storage with, as in Go.
   public SetBytes(x: $.Slice<number>): void {
-    // Only a settable slice of bytes can be set from bytes.
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetBytes on unaddressable value',
-      )
-    }
+    this.mustBeAssignable('SetBytes')
     if (this.Kind() !== Slice || this._type.Elem().Kind() !== Uint8) {
       throw new Error('reflect.Value.SetBytes of non-byte slice')
     }
@@ -1328,11 +1266,7 @@ export class Value {
   // SetCap sets v's capacity to n. It panics if v's Kind is not Slice, or if
   // n is smaller than the length or greater than the capacity of the slice.
   public SetCap(n: number): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetCap on unaddressable value',
-      )
-    }
+    this.mustBeAssignable('SetCap')
     if (this.Kind() !== Slice) {
       throw new ValueError({ Kind: this.Kind(), Method: 'SetCap' })
     }
@@ -1492,26 +1426,16 @@ export class Value {
   }
 
   public SetZero(): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetZero on unaddressable value',
-      )
-    }
+    this.mustBeAssignable('SetZero')
     const zeroVal = reflectHooks.zero!(this.Type())
     this.storeValue((zeroVal as { value: ReflectValue }).value)
   }
 
   // SetLen sets v's length to n
   public SetLen(n: number): void {
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetLen on unaddressable value',
-      )
-    }
+    this.mustBeAssignable('SetLen')
     if (this.Kind() !== Slice) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetLen on ' + this.Kind() + ' Value',
-      )
+      throw new ValueError({ Kind: this.Kind(), Method: 'SetLen' })
     }
     const value = this.currentValue() as $.Slice<unknown>
     if (n < 0 || n > $.cap(value)) {
@@ -1527,11 +1451,7 @@ export class Value {
       throw new ValueError({ Kind: Invalid, Method: 'SetMapIndex' })
     }
     if (this.Kind() !== Map) {
-      throw new Error(
-        'reflect: call of reflect.Value.SetMapIndex on ' +
-          this.Kind() +
-          ' Value',
-      )
+      throw new ValueError({ Kind: this.Kind(), Method: 'SetMapIndex' })
     }
     const mapObj = this.currentValue()
     if (!(mapObj instanceof globalThis.Map)) {
@@ -1552,18 +1472,12 @@ export class Value {
   // for another n elements, so that SetLen can extend the length after it.
   public Grow(n: number): void {
     if (this.Kind() !== Slice) {
-      throw new Error(
-        'reflect: call of reflect.Value.Grow on ' + this.Kind() + ' Value',
-      )
+      throw new ValueError({ Kind: this.Kind(), Method: 'Grow' })
     }
     if (n < 0) {
       throw new Error('reflect.Value.Grow: negative len')
     }
-    if (!this.CanSet()) {
-      throw new Error(
-        'reflect: call of reflect.Value.Grow on unaddressable value',
-      )
-    }
+    this.mustBeAssignable('Grow')
     const value = this.currentValue() as $.Slice<ReflectValue>
     const len = $.len(value)
     const cap = $.cap(value)
@@ -1592,7 +1506,7 @@ export class Value {
     if (k === Chan) {
       return 0 // Simplified
     }
-    throw new Error('reflect: call of reflect.Value.Cap on ' + k + ' Value')
+    throw new ValueError({ Kind: this.Kind(), Method: 'Cap' })
   }
 
   // NumMethod returns the number of methods in the value's method set
@@ -1675,7 +1589,7 @@ export class Value {
 
   // CanInterface reports whether Interface can be used without panicking
   public CanInterface(): boolean {
-    return this.IsValid()
+    return this.IsValid() && !this._readOnly
   }
 
   // OverflowInt reports whether the int64 x cannot be represented by v's type
@@ -1692,9 +1606,7 @@ export class Value {
       case Int64:
         return false
       default:
-        throw new Error(
-          'reflect: call of reflect.Value.OverflowInt on ' + k + ' Value',
-        )
+        throw new ValueError({ Kind: this.Kind(), Method: 'OverflowInt' })
     }
   }
 
@@ -1713,9 +1625,7 @@ export class Value {
       case Uintptr:
         return false
       default:
-        throw new Error(
-          'reflect: call of reflect.Value.OverflowUint on ' + k + ' Value',
-        )
+        throw new ValueError({ Kind: this.Kind(), Method: 'OverflowUint' })
     }
   }
 
@@ -1729,9 +1639,7 @@ export class Value {
     if (k === Float64) {
       return false // float64 can represent any JavaScript number
     }
-    throw new Error(
-      'reflect: call of reflect.Value.OverflowFloat on ' + k + ' Value',
-    )
+    throw new ValueError({ Kind: this.Kind(), Method: 'OverflowFloat' })
   }
 }
 

@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { asArray, type Slice } from '../builtin/index.js'
+import { asArray, fieldRef, type Slice } from '../builtin/index.js'
 import {
   AppendSlice,
   MakeMapWithSize,
   MapOf,
+  NewAt,
   TypeOf,
   Value,
   ValueOf,
@@ -58,7 +59,7 @@ describe('Value.MapKeys', () => {
   it('sets and mutates map fields through the same addressable value', () => {
     const typ = MapOf(TypeOf(''), TypeOf(0))
     const holder: { Items: Map<string, number> | null } = { Items: null }
-    const field = new Value(holder.Items, typ, undefined, holder, 'Items')
+    const field = NewAt(typ, fieldRef(holder, 'Items')).Elem()
 
     field.Set(MakeMapWithSize(typ, 0))
     field.SetMapIndex(ValueOf('alpha'), ValueOf(1))

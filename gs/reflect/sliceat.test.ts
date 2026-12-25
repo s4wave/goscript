@@ -80,13 +80,8 @@ describe('reflect owned pointer handles', () => {
     const parent: Record<string, unknown> = {
       bytes: new Uint8Array([0]),
     }
-    const value = new Value(
-      parent.bytes as Uint8Array,
-      TypeOf(parent.bytes),
-      undefined,
-      parent,
-      'bytes',
-    )
+    const field = $.fieldRef(parent, 'bytes')
+    const value = NewAt(TypeOf(parent.bytes), field).Elem()
     const alias = value.clone()
     value.Set(ValueOf(new Uint8Array(3)))
 
@@ -96,7 +91,7 @@ describe('reflect owned pointer handles', () => {
 
   it('keeps reflected array elements addressable through owned pointers', () => {
     const values = [1, 2]
-    const arrayValue = new Value(values, ArrayOf(2, TypeOf(0)))
+    const arrayValue = NewAt(ArrayOf(2, TypeOf(0)), $.varRef(values)).Elem()
     const element = arrayValue.Index(0)
 
     element.SetInt(7n)

@@ -1,2 +1,16 @@
 ok
 recovered: true reflect: call of reflect.Value.Field on zero Value
+true false false true true q
+false true
+44 5
+reflect: reflect.Value.SetInt using unaddressable value
+reflect: reflect.Value.Set using unaddressable value
+reflect: call of reflect.Value.SetString on int8 Value
+reflect: reflect.Value.Set using value obtained using unexported field
+reflect: reflect.Value.SetString using value obtained using unexported field
+reflect.Value.Interface: cannot return value obtained from unexported field or method
+reflect: Field index out of range
+reflect: call of reflect.Value.Type on zero Value
+reflect: call of reflect.Value.Interface on zero Value
+reflect: call of reflect.Value.Int on string Value
+reflect: call of reflect.Value.Len on int Value

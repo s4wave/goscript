@@ -666,8 +666,12 @@ export class Printer {
     if (arg instanceof Value) {
       if (!arg.IsValid()) {
         this.buf += '<invalid reflect.Value>'
-      } else if (!this.handleMethods(arg.Interface(), verb)) {
-        this.printKind(arg.currentValue(), arg.Type(), verb, 0, true)
+      } else if (
+        !arg.CanInterface() ||
+        !this.handleMethods(arg.Interface(), verb)
+      ) {
+        const { value } = arg
+        this.printKind(value, arg.Type(), verb, 0, arg.CanInterface())
       }
       return
     }

@@ -704,7 +704,7 @@ export function conversionUnderlyingEqual(
 
 export function structFieldStorageKey(t: Type, i: number): string {
   if (t instanceof StructType) {
-    return t.fieldKey(i)
+    return t.field(i).key
   }
   return t.Field(i).Name
 }
@@ -863,22 +863,13 @@ export class StructType implements Type {
     return this._fields
   }
 
-  public fieldType(i: number): Type {
-    if (i < 0 || i >= this.NumField()) {
-      throw new Error(
-        `reflect: Field index out of range [${i}] with length ${this.NumField()}`,
-      )
+  // field returns the descriptor of field i.
+  public field(i: number): StructFieldDescriptor {
+    const field = this._fields[i]
+    if (field === undefined) {
+      throw new Error('reflect: Field index out of range')
     }
-    return this._fields[i].type
-  }
-
-  public fieldKey(i: number): string {
-    if (i < 0 || i >= this.NumField()) {
-      throw new Error(
-        `reflect: Field index out of range [${i}] with length ${this.NumField()}`,
-      )
-    }
-    return this._fields[i].key
+    return field
   }
 
   public descriptors(): StructFieldDescriptor[] {
