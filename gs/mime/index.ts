@@ -12,6 +12,7 @@ export const ErrInvalidMediaParameter = errors.New(
 )
 
 const extensionTypes = new Map<string, string>([
+  ['.avif', 'image/avif'],
   ['.css', 'text/css; charset=utf-8'],
   ['.gif', 'image/gif'],
   ['.html', 'text/html; charset=utf-8'],
@@ -22,10 +23,12 @@ const extensionTypes = new Map<string, string>([
   ['.json', 'application/json'],
   ['.mjs', 'text/javascript; charset=utf-8'],
   ['.mp4', 'video/mp4'],
+  ['.pdf', 'application/pdf'],
   ['.png', 'image/png'],
   ['.svg', 'image/svg+xml'],
   ['.txt', 'text/plain; charset=utf-8'],
   ['.wasm', 'application/wasm'],
+  ['.webp', 'image/webp'],
   ['.xml', 'text/xml; charset=utf-8'],
 ])
 

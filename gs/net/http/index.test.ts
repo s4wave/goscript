@@ -2544,6 +2544,46 @@ describe('net/http override', () => {
     expect(writes).toEqual(['status:200'])
   })
 
+  it('detects a type that the name does not give, then serves it all', async () => {
+    const serve = async (name: string, body: string, range = '') => {
+      const header = new Header()
+      const writes: string[] = []
+      const writer: ResponseWriter = {
+        Header: () => header,
+        Write: (p) => {
+          writes.push(Buffer.from(p ?? []).toString('utf8'))
+          return [p?.length ?? 0, null]
+        },
+        WriteHeader: () => {},
+      }
+      const [req] = NewRequest(MethodGet, 'http://example.invalid/', null)
+      if (range !== '') Header_Set(req!.Header, 'Range', range)
+      await ServeContent(
+        writer,
+        req,
+        name,
+        null as never,
+        bytes.NewReader($.stringToBytes(body)),
+      )
+      return [Header_Get(header, 'Content-Type'), writes.join('')]
+    }
+
+    const page = '<!doctype html><p>hello</p>'
+    expect(await serve('unnamed', page)).toEqual([
+      'text/html; charset=utf-8',
+      page,
+    ])
+    expect(await serve('unnamed', page, 'bytes=2-8')).toEqual([
+      'text/html; charset=utf-8',
+      'doctype',
+    ])
+    expect(await serve('guide.pdf', 'not a pdf')).toEqual([
+      'application/pdf',
+      'not a pdf',
+    ])
+    expect(await serve('empty', '')).toEqual(['text/plain; charset=utf-8', ''])
+  })
+
   it('serves byte ranges from ServeContent like native net/http', async () => {
     const writes: string[] = []
     const header = new Header()
