@@ -14,7 +14,14 @@ import {
 } from './panic.js'
 import { makeChannel } from './channel.js'
 import { mapSet } from './map.js'
-import { goSlice, index, makeSlice } from './slice.js'
+import {
+  copyByteRanges,
+  goSlice,
+  index,
+  makeSlice,
+  sliceString,
+} from './slice.js'
+import { arrayValue } from './type.js'
 import { DisposableStack } from './defer.js'
 
 // captureThrow returns whatever value the callback throws, or undefined if it
@@ -82,6 +89,41 @@ describe('runtime panics route through GoPanic', () => {
     expect(((caught as GoPanic).value as RuntimeError).Error()).toBe(
       'runtime error: slice bounds out of range [2:1]',
     )
+  })
+
+  it('slicing out of bounds names the length of an array', () => {
+    const message = (fn: () => unknown) =>
+      ((captureThrow(fn) as GoPanic).value as RuntimeError).Error()
+    const prefix = 'runtime error: slice bounds out of range '
+    const bytes = new Uint8Array(4)
+    const array = arrayValue(new Uint8Array(4))
+
+    expect(message(() => goSlice(array, 0, 5))).toBe(
+      prefix + '[:5] with length 4',
+    )
+    expect(message(() => goSlice(array, 0, 3, 5))).toBe(
+      prefix + '[::5] with length 4',
+    )
+    expect(message(() => goSlice(bytes, 0, 5))).toBe(
+      prefix + '[:5] with capacity 4',
+    )
+    expect(message(() => goSlice(goSlice(array, 0, 2, 3), 0, 5))).toBe(
+      prefix + '[:5] with capacity 3',
+    )
+    expect(message(() => goSlice(arrayValue([1, 2]), 0, 5))).toBe(
+      prefix + '[:5] with length 2',
+    )
+    expect(message(() => sliceString('ab', 0, 5))).toBe(
+      prefix + '[:5] with length 2',
+    )
+
+    // A copy between slice expressions checks their bounds itself.
+    expect(
+      message(() => copyByteRanges(array, 0, 5, bytes, undefined, undefined)),
+    ).toBe(prefix + '[:5] with length 4')
+    expect(
+      message(() => copyByteRanges(array, undefined, undefined, bytes, 0, 5)),
+    ).toBe(prefix + '[:5] with capacity 4')
   })
 
   it('makeslice with negative capacity panics with the Go message', () => {

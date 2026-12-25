@@ -1127,7 +1127,7 @@ export const sliceString = (
   const actualLow = low === undefined ? 0 : low
   const actualHigh = high === undefined ? length : high
 
-  checkSliceBounds(actualLow, actualHigh, undefined, length, 'length')
+  checkSliceBounds(actualLow, actualHigh, undefined, length, text)
   return text.substring(actualLow, actualHigh)
 }
 
@@ -1148,7 +1148,7 @@ export function sliceStringEqual(
   // The bounds are in bytes, which are the string's characters.
   const actualLow = low === undefined ? 0 : low
   const actualHigh = high === undefined ? str.length : high
-  checkSliceBounds(actualLow, actualHigh, undefined, str.length, 'length')
+  checkSliceBounds(actualLow, actualHigh, undefined, str.length, str)
 
   // The bytes are compared in place: one by one for a short string, as
   // that is faster than startsWith there.

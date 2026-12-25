@@ -125,17 +125,17 @@ export function typedSliceMeta(slice: TypedSlice): TypedSliceMeta | undefined {
 
 // checkSliceBounds panics as Go does unless 0 <= low <= high <= max <= limit,
 // where an omitted max is the limit: the capacity of a slice, or the length of
-// an array or string.
+// an array or string. The panic names the limit by which of these s is.
 export function checkSliceBounds(
   low: number,
   high: number,
   max: number | undefined,
   limit: number,
-  unit: 'capacity' | 'length' = 'capacity',
+  s: unknown,
 ): void {
   const top = max ?? limit
   if (low >= 0 && low <= high && high <= top && top <= limit) return
-  sliceBoundsPanic(low, high, max, limit, unit)
+  sliceBoundsPanic(low, high, max, limit, s)
 }
 
 // sliceBoundsPanic panics for the bounds that checkSliceBounds rejects. It is a
@@ -145,8 +145,10 @@ function sliceBoundsPanic(
   high: number,
   max: number | undefined,
   limit: number,
-  unit: 'capacity' | 'length',
+  s: unknown,
 ): never {
+  const unit =
+    typeof s === 'string' || isArrayValue(s) ? 'length' : 'capacity'
   const top = max ?? limit
 
   // Go names the first of max, high and low that is out of range, and the
@@ -414,7 +416,7 @@ export function goSlice<T>(
 
   // A nil slice has only the empty window, which is nil too.
   if (s === null || s === undefined) {
-    checkSliceBounds(low ?? 0, high ?? 0, max, 0)
+    checkSliceBounds(low ?? 0, high ?? 0, max, 0, s)
     return null as Slice<T>
   }
 
@@ -434,8 +436,7 @@ export function goSlice<T>(
       return sliced
     }
   }
-  const unit = isArrayValue(s) ? 'length' : 'capacity'
-  checkSliceBounds(low ?? 0, high ?? len(s), max, cap(s), unit)
+  checkSliceBounds(low ?? 0, high ?? len(s), max, cap(s), s)
   return s
 }
 
@@ -496,7 +497,7 @@ export function sliceTyped(
   const baseCapacity = meta?.capacity ?? s.length
   const actualLow = low ?? 0
   const actualHigh = high ?? s.length
-  checkSliceBounds(actualLow, actualHigh, max, baseCapacity)
+  checkSliceBounds(actualLow, actualHigh, max, baseCapacity, s)
 
   // The capacity of the result runs to max, or to that of s.
   const newCap = (max ?? baseCapacity) - actualLow
@@ -1447,13 +1448,15 @@ export function copyByteRanges(
   const dstBacking = dstMeta?.backing ?? dst
   const dstStart = normalizeSliceIndex(dstLow) ?? 0
   const dstEnd = normalizeSliceIndex(dstHigh) ?? dst.length
-  checkSliceBounds(dstStart, dstEnd, undefined, dstMeta?.capacity ?? dst.length)
+  const dstCap = dstMeta?.capacity ?? dst.length
+  checkSliceBounds(dstStart, dstEnd, undefined, dstCap, dst)
 
   const srcMeta = typedSliceMeta(src)
   const srcBacking = srcMeta?.backing ?? src
   const srcStart = normalizeSliceIndex(srcLow) ?? 0
   const srcEnd = normalizeSliceIndex(srcHigh) ?? src.length
-  checkSliceBounds(srcStart, srcEnd, undefined, srcMeta?.capacity ?? src.length)
+  const srcCap = srcMeta?.capacity ?? src.length
+  checkSliceBounds(srcStart, srcEnd, undefined, srcCap, src)
 
   const count = Math.min(dstEnd - dstStart, srcEnd - srcStart)
   if (count === 0) return 0
