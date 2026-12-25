@@ -1,4 +1,7 @@
 // Package utf8 implements functions and constants to support text encoded in UTF-8.
+//
+// The functions that neither keep nor return their slice also take the bounds
+// of a window of it, for a caller that would otherwise make a slice per call.
 
 import * as $ from '@goscript/builtin/index.js'
 
@@ -15,56 +18,84 @@ export const MaxRune = 0x10ffff
 export const UTFMax = 4
 
 // AppendRune appends the UTF-8 encoding of r to the end of p and returns the extended buffer.
-export function AppendRune(p: $.Bytes, r: number): Uint8Array {
-  const bytes = $.normalizeBytes(p)
-  const temp = new Uint8Array(UTFMax)
-  const n = EncodeRune(temp, r)
-  const result = new Uint8Array(bytes.length + n)
-  result.set(bytes)
-  result.set(temp.slice(0, n), bytes.length)
-  return result
+export function AppendRune(p: $.Bytes, r: number): $.Bytes {
+  if (r >= 0 && r < RuneSelf) {
+    return $.append(p as $.Slice<number>, r, $.byteSliceHint)
+  }
+  const encoded = new Uint8Array(UTFMax)
+  const n = encodeRune(encoded, 0, r)
+  return $.appendSlice(
+    p as $.Slice<number>,
+    encoded.subarray(0, n),
+    $.byteSliceHint,
+  )
 }
 
 // DecodeLastRune unpacks the last UTF-8 encoding in p and returns the rune and its width in bytes.
-export function DecodeLastRune(p: $.Bytes): [number, number] {
-  return decodeLastRune($.bytesToUint8Array(p))
+export function DecodeLastRune(
+  p: $.Bytes,
+  low: number = 0,
+  high?: number,
+): [number, number] {
+  if ($.holdsByteWindow(p, low, high)) {
+    return decodeLastRune(p, low, high ?? p.length)
+  }
+  const bytes = $.readBytes($.goSlice(p, low, high))
+  return decodeLastRune(bytes, 0, bytes.length)
 }
 
-// decodeLastRune implements DecodeLastRune as in Go: it backs up to the
-// start of the last rune and decodes it, or returns RuneError with width 1.
-function decodeLastRune(bytes: Uint8Array): [number, number] {
-  const end = bytes.length
-  if (end === 0) {
+// decodeLastRune implements DecodeLastRune for bytes[low:high] as in Go: it
+// backs up to the start of the last rune and decodes it, or returns RuneError
+// with width 1.
+function decodeLastRune(
+  bytes: Uint8Array,
+  low: number,
+  high: number,
+): [number, number] {
+  // An ASCII byte is its rune.
+  if (high === low) {
     return [RuneError, 0]
   }
-  let start = end - 1
+  let start = high - 1
   if (bytes[start] < RuneSelf) {
     return [bytes[start], 1]
   }
-  const lim = Math.max(end - UTFMax, 0)
+
+  // The first byte of the rune is at most UTFMax bytes back.
+  const lim = Math.max(high - UTFMax, low)
   for (start--; start >= lim; start--) {
     if (RuneStart(bytes[start])) {
       break
     }
   }
-  if (start < 0) {
-    start = 0
+  if (start < low) {
+    start = low
   }
-  const [r, size] = $.decodeRune(bytes.subarray(start, end))
-  if (start + size !== end) {
-    return [RuneError, 1]
-  }
-  return [r, size]
+  const decoded = $.decodeRune(bytes, start, high)
+  return start + decoded[1] === high ? decoded : [RuneError, 1]
 }
 
 // DecodeLastRuneInString is like DecodeLastRune but its input is a string.
 export function DecodeLastRuneInString(s: string): [number, number] {
-  return decodeLastRune($.stringToBytes(s))
+  const end = s.length
+  if (end !== 0 && s.charCodeAt(end - 1) < RuneSelf) {
+    return [s.charCodeAt(end - 1), 1]
+  }
+
+  // Only the last bytes of the string can hold its last rune.
+  return DecodeLastRune($.stringToBytes(s.slice(-UTFMax)))
 }
 
 // DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and its width in bytes.
-export function DecodeRune(p: $.Bytes): [number, number] {
-  return $.decodeRune($.bytesToUint8Array(p))
+export function DecodeRune(
+  p: $.Bytes,
+  low: number = 0,
+  high?: number,
+): [number, number] {
+  if ($.holdsByteWindow(p, low, high)) {
+    return $.decodeRune(p, low, high)
+  }
+  return $.decodeRune($.readBytes($.goSlice(p, low, high)))
 }
 
 // DecodeRuneInString is like DecodeRune but its input is a string.
@@ -77,75 +108,115 @@ export function DecodeRuneInString(s: string | $.Bytes): [number, number] {
 }
 
 // EncodeRune writes into p (which must be large enough) the UTF-8 encoding of the rune.
-export function EncodeRune(p: Uint8Array | $.Slice<number>, r: number): number {
-  if (p === null) return 0
+export function EncodeRune(
+  p: Uint8Array | $.Slice<number>,
+  r: number,
+  low: number = 0,
+  high?: number,
+): number {
+  if ($.holdsByteWindow(p, low, high)) {
+    const n = runeSize(r)
+    const room = (high ?? p.length) - low
+    if (room < n) {
+      $.outOfRangeIndex(n - 1, room)
+    }
+    return encodeRune(p, low, r)
+  }
 
+  // The bytes of any other slice are stored one by one, the last one first,
+  // which panics before a store if the slice is too short.
+  const dst = $.goSlice(p as $.Slice<number>, low, high)
+  const encoded = new Uint8Array(UTFMax)
+  const n = encodeRune(encoded, 0, r)
+  if ($.len(dst) < n) {
+    $.outOfRangeIndex(n - 1, $.len(dst))
+  }
+  $.copy(dst, encoded.subarray(0, n))
+  return n
+}
+
+// runeSize returns the number of bytes that encodeRune writes for r.
+function runeSize(r: number): number {
+  if (r >= 0 && r < RuneSelf) return 1
+  if (r >= 0 && r < 0x800) return 2
+  return ValidRune(r) && r >= 0x10000 ? 4 : 3
+}
+
+// encodeRune writes the encoding of r, or of RuneError if r is not valid, at
+// offset i of p and returns its size.
+function encodeRune(p: Uint8Array, i: number, r: number): number {
+  const size = runeSize(r)
+  if (size === 1) {
+    p[i] = r
+    return 1
+  }
   if (!ValidRune(r)) {
     r = RuneError
   }
 
-  const encoded = $.stringToBytes($.runeToString(r))
-
-  // Handle both Uint8Array and Slice types
-  if (p instanceof Uint8Array) {
-    for (let i = 0; i < Math.min(encoded.length, p.length); i++) {
-      p[i] = encoded[i]
-    }
-    return Math.min(encoded.length, p.length)
-  } else {
-    // Handle Slice<number>
-    const len = $.len(p!)
-    for (let i = 0; i < Math.min(encoded.length, len); i++) {
-      $.sliceElems((p as $.Slice<number>)!)[
-        $.sliceSlot((p as $.Slice<number>)!, i)
-      ] = encoded[i]
-    }
-    return Math.min(encoded.length, len)
+  // The leading byte has a bit for each byte of the encoding, and each byte
+  // after it holds six bits of the rune.
+  for (let k = size - 1; k > 0; k--) {
+    p[i + k] = 0x80 | (r & 0x3f)
+    r >>= 6
   }
+  p[i] = ((0xf00 >> size) & 0xff) | r
+  return size
 }
 
 // FullRune reports whether the bytes in p begin with a full UTF-8 encoding of a rune.
 // An invalid encoding is considered a full rune, since it converts to a
 // width-1 error rune.
-export function FullRune(p: $.Bytes): boolean {
-  return fullRune($.bytesToUint8Array(p))
+export function FullRune(p: $.Bytes, low: number = 0, high?: number): boolean {
+  if ($.holdsByteWindow(p, low, high)) {
+    return fullRune(p, low, high ?? p.length)
+  }
+  const bytes = $.readBytes($.goSlice(p, low, high))
+  return fullRune(bytes, 0, bytes.length)
 }
 
-// fullRune implements FullRune as in Go: only a prefix of a valid encoding
-// that is shorter than the encoding's size is not a full rune.
-function fullRune(bytes: Uint8Array): boolean {
-  const n = bytes.length
+// fullRune implements FullRune for bytes[low:high] as in Go: only a prefix of
+// a valid encoding that is shorter than the encoding's size is not a full rune.
+function fullRune(bytes: Uint8Array, low: number, high: number): boolean {
+  const n = high - low
   if (n === 0) {
     return false
   }
-  const [size, lo, hi] = $.utf8SequenceShape(bytes[0])
+  const b0 = bytes[low]
+  if (b0 < RuneSelf) {
+    return true
+  }
+  const [size, lo, hi] = $.utf8SequenceShape(b0)
   if (n >= size) {
     return true
   }
-  if (n > 1 && (bytes[1] < lo || bytes[1] > hi)) {
+  const b1 = bytes[low + 1]
+  if (n > 1 && (b1 < lo || b1 > hi)) {
     return true
   }
-  if (n > 2 && (bytes[2] < 0x80 || bytes[2] > 0xbf)) {
-    return true
-  }
-  return false
+  return n > 2 && RuneStart(bytes[low + 2])
 }
 
 // FullRuneInString is like FullRune but its input is a string.
 export function FullRuneInString(s: string): boolean {
-  return fullRune($.stringToBytes(s))
+  return FullRune($.stringToBytes(s.slice(0, UTFMax)))
 }
 
 // RuneCount returns the number of runes in p.
-export function RuneCount(p: $.Bytes): number {
-  return runeCount($.bytesToUint8Array(p))
+export function RuneCount(p: $.Bytes, low: number = 0, high?: number): number {
+  if ($.holdsByteWindow(p, low, high)) {
+    return runeCount(p, low, high ?? p.length)
+  }
+  const bytes = $.readBytes($.goSlice(p, low, high))
+  return runeCount(bytes, 0, bytes.length)
 }
 
-// runeCount counts runes as in Go, where each invalid byte is one rune.
-function runeCount(bytes: Uint8Array): number {
+// runeCount counts the runes of bytes[low:high] as in Go, where each invalid
+// byte is one rune.
+function runeCount(bytes: Uint8Array, low: number, high: number): number {
   let n = 0
-  for (let i = 0; i < bytes.length; n++) {
-    i += $.decodeRune(bytes, i)[1]
+  for (let i = low; i < high; n++) {
+    i += bytes[i] < RuneSelf ? 1 : $.decodeRune(bytes, i, high)[1]
   }
   return n
 }
@@ -161,15 +232,7 @@ export function RuneCountInString(s: string): number {
 
 // RuneLen returns the number of bytes required to encode the rune.
 export function RuneLen(r: number): number {
-  if (!ValidRune(r)) {
-    return -1
-  }
-
-  if (r < RuneSelf) {
-    return 1
-  }
-
-  return $.runeToString(r).length
+  return ValidRune(r) ? runeSize(r) : -1
 }
 
 // RuneStart reports whether the byte could be the first byte of an encoded, possibly invalid rune.
@@ -178,14 +241,22 @@ export function RuneStart(b: number): boolean {
 }
 
 // Valid reports whether p consists entirely of valid UTF-8-encoded runes.
-export function Valid(p: $.Bytes): boolean {
-  return valid($.bytesToUint8Array(p))
+export function Valid(p: $.Bytes, low: number = 0, high?: number): boolean {
+  if ($.holdsByteWindow(p, low, high)) {
+    return valid(p, low, high ?? p.length)
+  }
+  const bytes = $.readBytes($.goSlice(p, low, high))
+  return valid(bytes, 0, bytes.length)
 }
 
-// valid reports whether every rune of bytes decodes without error.
-function valid(bytes: Uint8Array): boolean {
-  for (let i = 0; i < bytes.length; ) {
-    const [r, size] = $.decodeRune(bytes, i)
+// valid reports whether every rune of bytes[low:high] decodes without error.
+function valid(bytes: Uint8Array, low: number, high: number): boolean {
+  for (let i = low; i < high; ) {
+    if (bytes[i] < RuneSelf) {
+      i++
+      continue
+    }
+    const [r, size] = $.decodeRune(bytes, i, high)
     if (r === RuneError && size === 1) {
       return false
     }

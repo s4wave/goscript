@@ -58,6 +58,7 @@ export {
   asArray,
   checkArrayIndex,
   isArrayOrGoSlice,
+  outOfRangeIndex,
   plainSliceIndex,
   sliceElems,
   sliceRange,
@@ -864,10 +865,14 @@ export function utf8SequenceShape(
  * decodeRune decodes the UTF-8 rune at offset i of p as Go's utf8.DecodeRune
  * does, returning the rune and its width in bytes. An invalid or incomplete
  * encoding is RuneError (U+FFFD) with width 1, and the end of p is RuneError
- * with width 0.
+ * with width 0. The bytes from end on are not read.
  */
-export function decodeRune(p: Uint8Array, i: number = 0): [number, number] {
-  const n = p.length - i
+export function decodeRune(
+  p: Uint8Array,
+  i: number = 0,
+  end: number = p.length,
+): [number, number] {
+  const n = end - i
   if (n < 1) {
     return [0xfffd, 0]
   }

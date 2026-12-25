@@ -13,3 +13,26 @@ Valid rune: true
 RuneSelf: 128
 MaxRune: 1114111
 UTFMax: 4
+window: 0 97 1 65533 0 65533 0 true 0 false
+window: 1 65533 1 97 1 97 1 true 1 false
+window: 2 233 2 65533 1 65533 1 true 2 true
+window: 3 65533 1 65533 1 65533 1 true 3 false
+window: 4 19990 3 233 2 233 2 true 3 true
+window: 5 65533 1 65533 1 65533 1 true 4 false
+window: 6 65533 1 65533 1 65533 1 true 5 false
+window: 7 65533 0 19990 3 19990 3 false 4 true
+array: 2 false
+spare: 3
+bounds panic: runtime error: slice bounds out of range [3:2]
+low panic: runtime error: slice bounds out of range [10:7]
+encode: 1 1 0 97 0 0 0 0
+encode: 2 2 0 223 191 0 0 0
+encode: 3 3 0 224 160 128 0 0
+encode: 3 -1 0 239 191 189 0 0
+encode: 3 3 0 239 191 191 0 0
+encode: 4 4 0 240 144 128 128 0
+encode: 4 4 0 244 143 191 191 0
+encode: 3 -1 0 239 191 189 0 0
+encode: 3 -1 0 239 191 189 0 0
+append: 3 8 195 169
+encode panic: runtime error: index out of range [2] with length 2

@@ -4,8 +4,7 @@
     "io",
     "iter",
     "unicode",
-    "unicode/utf8",
-    "unsafe"
+    "unicode/utf8"
   ],
   "asyncMethods": {
     "Buffer.ReadFrom": true,

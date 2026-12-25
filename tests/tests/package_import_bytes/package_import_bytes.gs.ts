@@ -148,7 +148,48 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("CutSuffix window:", $.bytesToString(rest), ok)
 	await $.println("TrimPrefix/TrimSuffix window:", $.bytesToString(bytes.TrimSuffix(bytes.TrimPrefix(win, new Uint8Array([111, 110, 101])), new Uint8Array([60, 112, 62]))))
 
+	await inPlace()
+
 	await $.println("test finished")
+}
+
+export async function inPlace(): globalThis.Promise<void> {
+	// A nil slice equals an empty one.
+	await $.println("Compare nil:", bytes.Compare(null, new Uint8Array([]) as $.Slice<number>), bytes.Compare(new Uint8Array([]) as $.Slice<number>, null), bytes.EqualFold(null, new Uint8Array([]) as $.Slice<number>))
+	await $.println("Trim nil:", bytes.TrimSpace(new Uint8Array([32, 32])) == null, bytes.TrimRight(new Uint8Array([97, 97]), "a") == null, bytes.TrimLeft(new Uint8Array([97, 97]), "a") == null)
+
+	// An empty separator matches between runes, and an invalid byte is a rune.
+	let mixed = new Uint8Array([97, 255, 195, 169, 228, 184, 150])
+	await $.println("Count empty:", bytes.Count(mixed, null), bytes.Count(null, null), bytes.Count(mixed, new Uint8Array([195, 169])))
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<number>([-1, 0, 2]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let n = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number)
+		let parts = bytes.SplitN(mixed, null, n)
+		await $.println("SplitN empty:", n, parts == null, $.sliceLen(parts))
+		for (let __goscriptRangeTarget0 = parts, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+			let part = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as $.Slice<number>)
+			await $.println("  part:", $.sliceLen(part), $.typedSliceIndex(part!, 0))
+		}
+	}
+	await $.println("Replace empty:", $.bytesToString(bytes.Replace(new Uint8Array([97, 195, 169]), null, new Uint8Array([45]), -1)))
+
+	// The remainder keeps its separators, and a part has no spare capacity.
+	let list = new Uint8Array([97, 44, 98, 44, 99])
+	let parts = bytes.SplitN(list, new Uint8Array([44]), 2)
+	await $.println("SplitN remainder:", $.bytesToString($.plainSliceIndex(parts!, 1)), $.cap($.plainSliceIndex(parts!, 0)))
+	$.append($.plainSliceIndex(parts!, 0), 88, $.byteSliceHint)
+	await $.println("SplitN source:", $.bytesToString(list))
+	let fields = bytes.Fields(new Uint8Array([32, 97, 98, 226, 128, 131, 99, 100, 9]))
+	await $.println("Fields:", $.sliceLen(fields), $.bytesToString($.plainSliceIndex(fields!, 0)), $.bytesToString($.plainSliceIndex(fields!, 1)), $.cap($.plainSliceIndex(fields!, 0)))
+
+	// A run of invalid bytes is replaced once.
+	await $.println("ToValidUTF8:", $.bytesToString(bytes.ToValidUTF8(new Uint8Array([120, 255, 254, 121, 228, 184]), new Uint8Array([63]))))
+	await $.println("Runes:", $.sliceLen(bytes.Runes(mixed)), $.int($.typedSliceIndex(bytes.Runes(mixed)!, 1), 32), bytes.IndexRune(mixed, 19990), bytes.IndexRune(mixed, 0xFFFD))
+	await $.println("Any:", bytes.IndexAny(mixed, "\xe4\xb8\x96\xc3\xa9"), bytes.LastIndexAny(mixed, "\xc3\xa9"), $.bytesToString(bytes.Trim(new Uint8Array([195, 169, 195, 169, 120, 195, 169]), "\xc3\xa9")))
+	await $.println("EqualFold:", bytes.EqualFold(new Uint8Array([195, 137, 75]), new Uint8Array([195, 169, 107])), $.bytesToString(bytes.ToUpper(new Uint8Array([97, 195, 169]))), $.bytesToString(bytes.ToLower(new Uint8Array([65, 195, 137]))))
+
+	// The search finds a match at the end of a window and none past it.
+	let window = $.goSlice(new Uint8Array([120, 97, 98, 99, 97, 98, 100]), 1, 6)
+	await $.println("Index window:", bytes.Index(window, new Uint8Array([97, 98])), bytes.Index(window, new Uint8Array([97, 98, 100])), bytes.LastIndex(window, new Uint8Array([97, 98])), bytes.IndexByte(window, 100))
 }
 
 var __goscriptStatic0$value: any

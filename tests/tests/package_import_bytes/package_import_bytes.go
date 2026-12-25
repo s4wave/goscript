@@ -137,5 +137,46 @@ func main() {
 	println("CutSuffix window:", string(rest), ok)
 	println("TrimPrefix/TrimSuffix window:", string(bytes.TrimSuffix(bytes.TrimPrefix(win, []byte("one")), []byte("<p>"))))
 
+	inPlace()
+
 	println("test finished")
+}
+
+// inPlace covers the functions that decode their input in place, on empty,
+// multi-byte and invalid input.
+func inPlace() {
+	// A nil slice equals an empty one.
+	println("Compare nil:", bytes.Compare(nil, []byte{}), bytes.Compare([]byte{}, nil), bytes.EqualFold(nil, []byte{}))
+	println("Trim nil:", bytes.TrimSpace([]byte("  ")) == nil, bytes.TrimRight([]byte("aa"), "a") == nil, bytes.TrimLeft([]byte("aa"), "a") == nil)
+
+	// An empty separator matches between runes, and an invalid byte is a rune.
+	mixed := []byte("a\xffé世")
+	println("Count empty:", bytes.Count(mixed, nil), bytes.Count(nil, nil), bytes.Count(mixed, []byte("é")))
+	for _, n := range []int{-1, 0, 2} {
+		parts := bytes.SplitN(mixed, nil, n)
+		println("SplitN empty:", n, parts == nil, len(parts))
+		for _, part := range parts {
+			println("  part:", len(part), part[0])
+		}
+	}
+	println("Replace empty:", string(bytes.Replace([]byte("aé"), nil, []byte("-"), -1)))
+
+	// The remainder keeps its separators, and a part has no spare capacity.
+	list := []byte("a,b,c")
+	parts := bytes.SplitN(list, []byte(","), 2)
+	println("SplitN remainder:", string(parts[1]), cap(parts[0]))
+	_ = append(parts[0], 'X')
+	println("SplitN source:", string(list))
+	fields := bytes.Fields([]byte(" ab\u2003cd\t"))
+	println("Fields:", len(fields), string(fields[0]), string(fields[1]), cap(fields[0]))
+
+	// A run of invalid bytes is replaced once.
+	println("ToValidUTF8:", string(bytes.ToValidUTF8([]byte("x\xff\xfey\xe4\xb8"), []byte("?"))))
+	println("Runes:", len(bytes.Runes(mixed)), bytes.Runes(mixed)[1], bytes.IndexRune(mixed, '世'), bytes.IndexRune(mixed, 0xFFFD))
+	println("Any:", bytes.IndexAny(mixed, "世é"), bytes.LastIndexAny(mixed, "é"), string(bytes.Trim([]byte("ééxé"), "é")))
+	println("EqualFold:", bytes.EqualFold([]byte("ÉK"), []byte("ék")), string(bytes.ToUpper([]byte("aé"))), string(bytes.ToLower([]byte("AÉ"))))
+
+	// The search finds a match at the end of a window and none past it.
+	window := []byte("xabcabd")[1:6]
+	println("Index window:", bytes.Index(window, []byte("ab")), bytes.Index(window, []byte("abd")), bytes.LastIndex(window, []byte("ab")), bytes.IndexByte(window, 'd'))
 }

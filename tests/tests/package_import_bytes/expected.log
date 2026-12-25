@@ -32,4 +32,25 @@ HasSuffix nil: true false true
 CutPrefix window: </p><p> true
 CutSuffix window: one</p> true
 TrimPrefix/TrimSuffix window: </p>
+Compare nil: 0 0 true
+Trim nil: true false true
+Count empty: 5 1 1
+SplitN empty: -1 false 4
+  part: 1 97
+  part: 1 255
+  part: 2 195
+  part: 3 228
+SplitN empty: 0 true 0
+SplitN empty: 2 false 2
+  part: 1 97
+  part: 6 255
+Replace empty: -a-é-
+SplitN remainder: b,c 1
+SplitN source: a,b,c
+Fields: 2 ab cd 2
+ToValidUTF8: x?y?
+Runes: 4 65533 4 1
+Any: 2 2 x
+EqualFold: true AÉ aé
+Index window: 0 -1 3 -1
 test finished

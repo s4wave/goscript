@@ -1,5 +1,5 @@
 import * as $ from "@goscript/builtin/index.js";
-import { Index, IndexByte, asciiSpace } from "./bytes.gs.js";
+import { Index, IndexByte } from "./bytes.gs.js";
 
 import * as iter from "@goscript/iter/index.js"
 
@@ -88,32 +88,7 @@ export function SplitAfterSeq(s: $.Bytes, sep: $.Bytes): iter.Seq<$.Bytes> {
 // The iterator yields the same subslices that would be returned by [Fields](s),
 // but without constructing a new slice containing the subslices.
 export function FieldsSeq(s: $.Bytes): iter.Seq<$.Bytes> {
-	return async (_yield: ((p0: $.Bytes) => iter.YieldResult) | null): Promise<void> => {
-		let start = -1
-		for (let i = 0; i < $.len(s); ) {
-			let size = 1
-			let r = ($.arrayIndex(s!, i) as number)
-			let isSpace = asciiSpace![$.arrayIndex(s!, i)] != 0
-			if (r >= utf8.RuneSelf) {
-				;[r, size] = utf8.DecodeRune($.goSlice(s, i, undefined))
-				isSpace = unicode.IsSpace(r)
-			}
-			if (isSpace) {
-				if (start >= 0) {
-					if (!await _yield!($.goSlice(s, start, i, i))) {
-						return 
-					}
-					start = -1
-				}
-			} else if (start < 0) {
-				start = i
-			}
-			i += size
-		}
-		if (start >= 0) {
-			await _yield!($.goSlice(s, start, $.len(s), $.len(s)))
-		}
-	}
+	return FieldsFuncSeq(s, unicode.IsSpace)
 }
 
 // FieldsFuncSeq returns an iterator over subslices of s split around runs of
@@ -127,7 +102,7 @@ export function FieldsFuncSeq(s: $.Bytes, f: ((p0: number) => boolean) | null): 
 			let size = 1
 			let r = ($.arrayIndex(s!, i) as number)
 			if (r >= utf8.RuneSelf) {
-				;[r, size] = utf8.DecodeRune($.goSlice(s, i, undefined))
+				;[r, size] = utf8.DecodeRune(s, i)
 			}
 			if (f!(r)) {
 				if (start >= 0) {

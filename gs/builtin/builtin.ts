@@ -7,7 +7,6 @@ import {
   int64Value,
   uint64Result,
   uint64Value,
-  type ByteData,
   type Bytes,
 } from './runtime/numeric.js'
 export * from './runtime/numeric.js'
@@ -39,7 +38,13 @@ import {
 import { writeHostStdoutText } from './hostio.js'
 import { notImplemented, runtimePanic } from './panic.js'
 import { formatPrintedArgs } from './runtime/print.js'
-import { isSliceProxy, runeToString, sliceRange, zeroLike } from './slice.js'
+import {
+  goSlice,
+  isSliceProxy,
+  runeToString,
+  sliceRange,
+  zeroLike,
+} from './slice.js'
 import { isVarRef, type VarRef } from './varRef.js'
 
 /**
@@ -1148,59 +1153,31 @@ function ascendingOrdered<T extends string | number | bigint>(
 export function bytesEqual(a: Bytes | null, b: Bytes | null): boolean {
   if (a === b) return true
 
-  const aLen = a === null ? 0 : bytesLen(a)
-  const bLen = b === null ? 0 : bytesLen(b)
-  if (aLen !== bLen) return false
-  if (aLen === 0) return true
-
-  for (let i = 0; i < aLen; i++) {
-    if (byteAt(a as ByteData, i) !== byteAt(b as ByteData, i)) return false
-  }
-
-  return true
+  // The bytes are read in place. A nil slice is an empty one.
+  const av = byteView(a)
+  const bv = byteView(b)
+  return av.len === bv.len && byteViewMatches(av, 0, bv)
 }
 
 /**
  * bytesCompare compares two byte slices lexicographically.
- * Returns -1 if a < b, 0 if a == b, +1 if a > b.
+ * Returns -1 if a < b, 0 if a == b, +1 if a > b. A nil slice is an empty one.
  */
 export function bytesCompare(a: Bytes | null, b: Bytes | null): number {
-  if (a === null && b === null) return 0
-  if (a === null) return -1
-  if (b === null) return 1
-
-  const aLen = bytesLen(a)
-  const bLen = bytesLen(b)
-  const minLen = Math.min(aLen, bLen)
-
-  for (let i = 0; i < minLen; i++) {
-    const av = byteAt(a, i)
-    const bv = byteAt(b, i)
-    if (av < bv) return -1
-    if (av > bv) return 1
+  // The bytes are read in place, up to the first that differs.
+  const av = byteView(a)
+  const bv = byteView(b)
+  const ad = av.data
+  const bd = bv.data
+  const ao = av.off
+  const bo = bv.off
+  const n = Math.min(av.len, bv.len)
+  for (let i = 0; i < n; i++) {
+    const x = ad[ao + i]
+    const y = bd[bo + i]
+    if (x !== y) return x < y ? -1 : 1
   }
-
-  if (aLen < bLen) return -1
-  if (aLen > bLen) return 1
-  return 0
-}
-
-function bytesLen(bytes: ByteData): number {
-  if (isTypedSlice(bytes)) {
-    return bytes.length
-  }
-  if (isSliceProxy(bytes)) {
-    return (bytes as SliceProxy<number>).__meta__.length
-  }
-  return bytes.length
-}
-
-function byteAt(bytes: ByteData, index: number): number {
-  if (isTypedSlice(bytes) || Array.isArray(bytes)) {
-    return bytes[index] ?? 0
-  }
-  const meta = (bytes as SliceProxy<number>).__meta__
-  return meta.backing[meta.offset + index] ?? 0
+  return Math.sign(av.len - bv.len)
 }
 
 /**
@@ -1242,6 +1219,31 @@ export function bytesToUint8Array(bytes: Bytes | null): Uint8Array {
   }
 
   return new Uint8Array(bytesToArray(bytes))
+}
+
+/**
+ * readBytes returns the bytes of a byte slice for a caller that only reads
+ * them, in place if a Uint8Array holds them. The result may have spare capacity.
+ */
+export function readBytes(bytes: Bytes | null): Uint8Array {
+  return bytes instanceof Uint8Array ? bytes : bytesToUint8Array(bytes)
+}
+
+/**
+ * holdsByteWindow reports whether bytes[low:high] can be read or written in
+ * place, by index from low to high, instead of making a slice of it. A
+ * function that takes the bounds of its argument (see windowFunctions in
+ * the override metadata) slices any other, which panics if they are out of
+ * range.
+ */
+export function holdsByteWindow(
+  bytes: unknown,
+  low: number,
+  high: number | undefined,
+): bytes is Uint8Array {
+  if (!(bytes instanceof Uint8Array)) return false
+  const end = high ?? bytes.length
+  return low >= 0 && low <= end && end <= bytes.length
 }
 
 function bytesValue(value: unknown): unknown {
@@ -1329,35 +1331,35 @@ export function bytesHasSuffix(
 }
 
 /**
- * bytesIndexOf finds the first occurrence of subslice in bytes.
+ * bytesIndexOf finds the first occurrence of subslice in bytes from start on.
  * Returns -1 if not found.
  */
 export function bytesIndexOf(
   bytes: Bytes | null,
   subslice: Bytes | null,
+  start: number = 0,
 ): number {
-  if (bytes === null || subslice === null) return -1
-
   // The search reads both byte sequences in place.
   const haystack = byteView(bytes)
   const needle = byteView(subslice)
 
   // An empty needle matches at the start, and a single byte has a fast path.
-  if (needle.len === 0) return 0
-  if (needle.len > haystack.len) return -1
+  if (needle.len === 0) return start
+  if (needle.len > haystack.len - start) return -1
   if (needle.len === 1) {
-    return bytesIndexByteView(haystack, needle.data[needle.off])
+    return bytesIndexByteView(haystack, needle.data[needle.off], start)
   }
 
   // A position is tried only when its first byte matches.
   const first = needle.data[needle.off]
-  const hd = haystack.data
-  for (let i = 0; i <= haystack.len - needle.len; i++) {
+  const data = haystack.data
+  const last = haystack.off + haystack.len - needle.len
+  for (let at = haystack.off + start; at <= last; at++) {
     if (
-      hd[haystack.off + i] === first &&
-      byteViewMatches(haystack, i, needle)
+      data[at] === first &&
+      byteViewMatches(haystack, at - haystack.off, needle)
     ) {
-      return i
+      return at - haystack.off
     }
   }
 
@@ -1390,29 +1392,44 @@ export function bytesLastIndexOf(
   return -1
 }
 
-// bytesIndexByteView returns the index of the first byte c in the view.
-function bytesIndexByteView(v: ByteView, c: number): number {
-  // A Uint8Array is searched natively.
+// bytesIndexByteView returns the index of the first byte c in the view from
+// start on.
+function bytesIndexByteView(v: ByteView, c: number, start: number = 0): number {
+  // The rest of a Uint8Array is searched natively, unless it is short.
   const d = v.data
-  if (d instanceof Uint8Array) {
-    return d.subarray(v.off, v.off + v.len).indexOf(c)
+  const end = v.off + v.len
+  const from = v.off + start
+  if (d instanceof Uint8Array && end - from > 16) {
+    if (end === d.length) {
+      const i = d.indexOf(c, from)
+      return i < 0 ? -1 : i - v.off
+    }
+    const i = d.subarray(from, end).indexOf(c)
+    return i < 0 ? -1 : i + start
   }
 
   // Any other backing array is scanned.
-  const end = v.off + v.len
-  for (let i = v.off; i < end; i++) {
+  for (let i = from; i < end; i++) {
     if (d[i] === c) return i - v.off
   }
   return -1
 }
 
 /**
- * bytesIndexByte finds the first occurrence of byte c in bytes.
+ * bytesIndexByte finds the first occurrence of byte c in bytes[low:high].
  * Returns -1 if not found.
  */
-export function bytesIndexByte(bytes: Bytes | null, c: number): number {
-  if (bytes === null) return -1
-  return bytesIndexByteView(byteView(bytes), c)
+export function bytesIndexByte(
+  bytes: Bytes | null,
+  c: number,
+  low: number = 0,
+  high?: number,
+): number {
+  if (holdsByteWindow(bytes, low, high)) {
+    const len = (high ?? bytes.length) - low
+    return bytesIndexByteView({ data: bytes, off: low, len }, c)
+  }
+  return bytesIndexByteView(byteView(goSlice(bytes, low, high)), c)
 }
 
 /**
