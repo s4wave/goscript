@@ -1,0 +1,327 @@
+<nil>
+[1 2 3] [1 2] 1 [6] [8] 7 3 z true 9007199254740993 map[-9007199254740993:255] [p] 2024-01-02 03:04:05 +0000 UTC -5
+map[a:[1 b map[c:<nil>]]] [1.5 true] [{1} {0}] [{2} {18446744073709551615}] map[k:{4}] true 5 [1 2] 1.50 [ 1 , 2 ] [1 2 3 4] 0.1
+0 9007199254740994
+{"A":[1,2,3],"B":["e1","e2"],"C":{"e1":"e3"},"D":{"n":1},"E":{"n":1},"F":7,"G":{"X":3,"Y":[{"Z":"z"},{"Z":null}]},"H":{"Q":9007199254740993},"I":{"-9007199254740993":255},"J":["p"],"K":"2024-01-02T03:04:05Z","M":{"A":[0,0,0],"B":null,"C":null,"D":{"n":0},"E":null,"F":null,"G":{"X":0,"Y":null},"H":null,"I":null,"J":null,"K":"0001-01-01T00:00:00Z","M":null,"N":null,"O":null,"P":null,"Q":[{"N":0},{"N":0}],"R":null,"S":null,"T":null,"U":-5,"V":null,"W":0,"X":null,"Y":[0,0,0,0],"Z":0},"N":null,"O":{"a":[1,"b",{"c":null}]},"P":[1.5,true],"Q":[{"N":1},{"N":0}],"R":[{"N":2},{"N":18446744073709551615}],"S":{"k":{"N":4}},"T":[null,{"N":5}],"U":0,"V":"AQI=","W":1.50,"X":[1,2],"Y":[1,2,3,4],"Z":0.1} <nil>
+{"A":[1,2,3],"B":["e1","e2"],"C":{"e1":"e3"},"D":{"n":1},"E":{"n":1},"F":7,"G":{"X":3,"Y":[{"Z":"z"},{"Z":null}]},"H":{"Q":9007199254740993},"I":{"-9007199254740993":255},"J":["p"],"K":"2024-01-02T03:04:05Z","M":{"A":[0,0,0],"B":null,"C":null,"D":{"n":0},"E":null,"F":null,"G":{"X":0,"Y":null},"H":null,"I":null,"J":null,"K":"0001-01-01T00:00:00Z","M":null,"N":null,"O":null,"P":null,"Q":[{"N":0},{"N":0}],"R":null,"S":null,"T":null,"U":-5,"V":null,"W":0,"X":null,"Y":[0,0,0,0],"Z":0},"N":null,"O":{"a":[1,"b",{"c":null}]},"P":[1.5,true],"Q":[{"N":1},{"N":0}],"R":[{"N":2},{"N":18446744073709551615}],"S":{"k":{"N":4}},"T":[null,{"N":5}],"U":0,"V":"AQI=","W":1.50,"X":[1,2],"Y":[1,2,3,4],"Z":0.1} <nil>
+{
+ "X": 3,
+ "Y": [
+  {
+   "Z": "z"
+  },
+  {
+   "Z": null
+  }
+ ]
+} <nil>
+<nil>
+{"A":[1,2,3],"B":["e2","e2"],"C":{"e2":"e2"},"D":{"n":1},"E":{"n":1},"F":7,"G":{"X":3,"Y":[{"Z":"z"},{"Z":null}]},"H":{"Q":9007199254740993},"I":{"-9007199254740993":255},"J":["p"],"K":"2024-01-02T03:04:05Z","M":{"A":[0,0,0],"B":null,"C":null,"D":{"n":1},"E":null,"F":null,"G":{"X":0,"Y":null},"H":null,"I":null,"J":null,"K":"0001-01-01T00:00:00Z","M":null,"N":null,"O":null,"P":null,"Q":[{"N":0},{"N":0}],"R":null,"S":null,"T":null,"U":-5,"V":null,"W":0,"X":null,"Y":[0,0,0,0],"Z":0},"N":null,"O":{"a":[1,"b",{"c":null}]},"P":[1.5,true],"Q":[{"N":1},{"N":0}],"R":[{"N":2},{"N":18446744073709551615}],"S":{"k":{"N":4}},"T":[null,{"N":5}],"U":0,"V":"AQI=","W":1.50,"X":[1,2],"Y":[1,2,3,4],"Z":0.1} <nil>
+{"c":[0,0],"g":"false","h":"0","i":"\"\"","-":0,"m":null,"n":"\u003c\u003e","o":null,"p":0,"Ö":0} <nil>
+{"a":1,"b":"1970-01-01T00:00:00Z","c":[1,0],"d":[0,2],"E":5,"f":{"a":2,"z":1},"g":"true","h":"1152921504606846976","i":"\"q\\\"\\u003c\"","-":1e+21,"m":"-7","n":"\u003ct\u003e","o":"\u003c\u0026\u003e","p":3,"Ö":2} <nil>
+{"Q":3,"Text2":"x","Name":"n"} <nil>
+{"Text2":"","Name":""} <nil>
+["e3",{"n":1},5,"\u003cv\u003e","\u003cp\u003e",{"\u003ca\u003e":2,"\u003cb\u003e":1},{"10":true,"9":false},[true,false],null,"AQ==",null,null,null,null] <nil>
+[0,1,100000000000000000000,1e+21,0.000001,1e-7,123456789.125,-0.5,5e-324,1.7976931348623157e+308] <nil>
+[0.1,1e+21,16777216,3.4e+38,1e-7] <nil>
+"a\u0001\t\n\r\b\f\"\\/\u003c\u003e\u0026\u2028\u2029é😀�" <nil>
+["é","�"] <nil>
+ json: unsupported type: func()
+ json: unsupported type: complex128
+ json: unsupported type: chan int
+null <nil>
+12.50 <nil>
+ json: error calling MarshalJSONTo for type *json.Number: cannot parse "x" as JSON number: invalid syntax
+0 <nil>
+[1,2,"\u003c"] <nil>
+ json: error calling MarshalJSON for type *jsontext.Value: unexpected end of JSON input
+null <nil>
+1000000000 <nil>
+[1,2] <nil>
+-3 <nil>
+18446744073709551615 <nil>
+97 <nil>
+[1,2,3] <nil>
+true
+json: error calling MarshalJSON for type *main.Bad: nope
+true nope
+json: error calling MarshalText for type *main.Bad2: no text
+"" <nil> | unexpected end of JSON input | 0
+" " <nil> | unexpected end of JSON input | 1
+"{" <nil> | unexpected end of JSON input | 1
+"}" <nil> | invalid character '}' looking for beginning of value | 1
+"[" <nil> | unexpected end of JSON input | 1
+"]" <nil> | invalid character ']' looking for beginning of value | 1
+"[1" <nil> | unexpected end of JSON input | 2
+"[1," <nil> | unexpected end of JSON input | 3
+"[1,]" <nil> | invalid character ']' looking for beginning of value | 4
+"[1 2]" <nil> | invalid character '2' after array element | 4
+"{\"a\"" <nil> | unexpected end of JSON input | 4
+"{\"a\":" <nil> | unexpected end of JSON input | 5
+"{\"a\":1" <nil> | unexpected end of JSON input | 6
+"{\"a\":1," <nil> | unexpected end of JSON input | 7
+"{\"a\":1,}" <nil> | invalid character '}' looking for beginning of object key string | 8
+"{a:1}" <nil> | invalid character 'a' looking for beginning of object key string | 2
+"{\"a\" 1}" <nil> | invalid character '1' after object key | 6
+"{\"a\":1 \"b\":2}" <nil> | invalid character '"' after object key:value pair | 8
+"nul" <nil> | unexpected end of JSON input | 3
+"nulx" <nil> | invalid character 'x' in literal null (expecting 'l') | 4
+"tru" <nil> | unexpected end of JSON input | 3
+"trux" <nil> | invalid character 'x' in literal true (expecting 'e') | 4
+"falsy" <nil> | invalid character 'y' in literal false (expecting 'e') | 5
+"fals" <nil> | unexpected end of JSON input | 4
+"-" <nil> | unexpected end of JSON input | 0
+"-x" <nil> | invalid character 'x' in numeric literal | 2
+"01" <nil> | invalid character '1' after top-level value | 2
+"1." <nil> | unexpected end of JSON input | 0
+"1.x" <nil> | invalid character 'x' in numeric literal | 3
+"1e" <nil> | unexpected end of JSON input | 0
+"1e+" <nil> | unexpected end of JSON input | 0
+"1ex" <nil> | invalid character 'x' in numeric literal | 3
+"1 x" <nil> | invalid character 'x' after top-level value | 3
+"1," <nil> | invalid character ',' after top-level value | 2
+"\"" <nil> | unexpected end of JSON input | 1
+"\"a" <nil> | unexpected end of JSON input | 2
+"\"\\" <nil> | unexpected end of JSON input | 1
+"\"\\q\"" <nil> | invalid escape sequence `\q` in string | 3
+"\"\\u12\"" <nil> | invalid escape sequence `\u12"` in string | 6
+"\"\\u12x4\"" <nil> | invalid escape sequence `\u12x4` in string | 7
+"\"\n\"" <nil> | invalid character '\n' in string | 2
+"\"\\ud800\"" � | <nil>
+"\"\xff\"" � | <nil>
+"+1" <nil> | invalid character '+' looking for beginning of value | 1
+".5" <nil> | invalid character '.' looking for beginning of value | 1
+"x" <nil> | invalid character 'x' looking for beginning of value | 1
+"'a'" <nil> | invalid character '\'' looking for beginning of value | 1
+"[1}" <nil> | invalid character '}' after array element | 3
+"{\"a\":[}" <nil> | invalid character '}' looking for beginning of value | 7
+"\"é" <nil> | unexpected end of JSON input | 3
+"\u00a0" <nil> | invalid character '\u00a0' looking for beginning of value | 2
+"nullnull" <nil> | invalid character 'n' after top-level value | 5
+"[[[" <nil> | unexpected end of JSON input | 3
+"{\"a\":{\"b\":1}" <nil> | unexpected end of JSON input | 12
+"/**/1" <nil> | invalid character '/' looking for beginning of value | 1
+"1/" <nil> | invalid character '/' after top-level value | 2
+"[true" <nil> | unexpected end of JSON input | 5
+"[tru]" <nil> | invalid character ']' in literal true (expecting 'e') | 5
+{"a":128} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 128 into Go struct field Mix.a of type int8 | number 128 int8 8 "Mix" "a"
+{"a":1.0} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 1.0 into Go struct field Mix.a of type int8 | number 1.0 int8 8 "Mix" "a"
+{"a":1e1} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 1e1 into Go struct field Mix.a of type int8 | number 1e1 int8 8 "Mix" "a"
+{"a":"1"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.a of type int8 | string int8 8 "Mix" "a"
+{"a":true} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal bool into Go struct field Mix.a of type int8 | bool int8 9 "Mix" "a"
+{"a":[]} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal array into Go struct field Mix.a of type int8 | array int8 6 "Mix" "a"
+{"a":{}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal object into Go struct field Mix.a of type int8 | object int8 6 "Mix" "a"
+{"a":null} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"b":1} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.b of type string | number string 6 "Mix" "b"
+{"b":[1]} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal array into Go struct field Mix.b of type string | array string 6 "Mix" "b"
+{"c":"true"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.c of type bool | string bool 11 "Mix" "c"
+{"c":0} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.c of type bool | number bool 6 "Mix" "c"
+{"d":{}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal object into Go struct field Mix.d of type []int | object []int 6 "Mix" "d"
+{"d":"x"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.d of type []int | string []int 8 "Mix" "d"
+{"d":[1,"x",3]} | 0 "" false [1 0 3] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Mix.d.1 of type int | string int 11 "Mix" "d.1"
+{"d":[1.5]} | 0 "" false [0] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 1.5 into Mix.d.0 of type int | number 1.5 int 9 "Mix" "d.0"
+{"e":[]} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal array into Go struct field Mix.e of type map[string]int | array map[string]int 6 "Mix" "e"
+{"e":{"k":"v","l":2}} | 0 "" false [] map[k:0 l:2] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.e.k of type int | string int 13 "Mix" "e.k"
+{"f":[]} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal array into Go struct field Mix.f of type main.Deep2 | array main.Deep2 6 "Mix" "f"
+{"f":1} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.f of type main.Deep2 | number main.Deep2 6 "Mix" "f"
+{"f":{"N":-1}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number -1 into Go struct field Mix.f.N of type uint64 | number -1 uint64 12 "Mix" "f.N"
+{"g":"s"} | 0 "" false [] map[] {0} true ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.g of type main.Deep2 | string main.Deep2 8 "Mix" "g"
+{"g":{"n":"s"}} | 0 "" false [] map[] {0} true ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.g.n of type uint64 | string uint64 13 "Mix" "g.n"
+{"h":["a",1,"c"]} | 0 "" false [] map[] {0} false ["a" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Mix.h.1 of type string | number string 11 "Mix" "h.1"
+{"h":{}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal object into Go struct field Mix.h of type [2]string | object [2]string 6 "Mix" "h"
+{"i":"!!"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.i of type []uint8: illegal base64 data at input byte 0 | string []uint8 9 "Mix" "i"
+{"i":"YQ"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.i of type []uint8: illegal base64 data at input byte 0 | string []uint8 9 "Mix" "i"
+{"i":[1,2,256]} | 0 "" false [] map[] {0} false ["" ""] [1 2 0] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 256 into Mix.i.2 of type uint8 | number 256 uint8 13 "Mix" "i.2"
+{"i":5} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.i of type []uint8 | number []uint8 6 "Mix" "i"
+{"j":"bad"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   bad text
+{"j":5} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.j of type main.Text: JSON value must be string type | number main.Text 6 "Mix" "j"
+{"j":{"s":1}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal object into Go struct field Mix.j of type main.Text: JSON value must be string type | object main.Text 6 "Mix" "j"
+{"j":null} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"k":1e40} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 1e40 into Go struct field Mix.k of type float32 | number 1e40 float32 9 "Mix" "k"
+{"k":0.1} | 0 "" false [] map[] {0} false ["" ""] [] {} 0.1 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"l":-1} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number -1 into Go struct field Mix.l of type uint16 | number -1 uint16 7 "Mix" "l"
+{"l":65536} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 65536 into Go struct field Mix.l of type uint16 | number 65536 uint16 10 "Mix" "l"
+{"m":"12"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 12 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"m":12} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.m of type int64 | number int64 7 "Mix" "m"
+{"m":"x"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number x into Go struct field Mix.m of type int64 | number x int64 8 "Mix" "m"
+{"m":""} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number  into Go struct field Mix.m of type int64 | number  int64 7 "Mix" "m"
+{"m":null} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"m":"null"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"m":"9223372036854775808"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number 9223372036854775808 into Go struct field Mix.m of type int64 | number 9223372036854775808 int64 26 "Mix" "m"
+{"n":1} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.n of type error | number error 5 "Mix" "n"
+{"n":null} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"n":{}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal object into Go struct field Mix.n of type error | object error 5 "Mix" "n"
+{"o":{"1":"a","300":"b","x":"c"}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[1:a] 0 "" "" [] false false
+   json: cannot unmarshal number 300 into Mix.o.300 of type int8 | number 300 int8 19 "Mix" "o.300"
+{"p":[{"a":1},{"a":"q"}]} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 2 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.p.1.a of type int8 | string int8 22 "Mix" "p.1.a"
+{"q":"12"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "12" "" [] false false
+   <nil>
+{"q":"x"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string "x" into Go value of type json.Number: invalid syntax | string "x" json.Number 0 "" ""
+{"q":12.0} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "12.0" "" [] false false
+   <nil>
+{"s":"\"in\""} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "in" [] false false
+   <nil>
+{"s":5} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go struct field Mix.s of type string | number string 6 "Mix" "s"
+{"t":{"true":1}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.t.true of type bool | string bool 12 "Mix" "t.true"
+{"u":{"x": 1}} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [8] false false
+   <nil>
+{"u":null} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [4] false false
+   <nil>
+{"v":"nope"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   parsing time "nope" as "2006-01-02T15:04:05Z07:00": cannot parse "nope" as "2006"
+{"w":"true"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] true false
+   <nil>
+{"w":true} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal bool into Go struct field Mix.w of type bool | bool bool 9 "Mix" "w"
+{"w":"x"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string "x" into Go struct field Mix.w of type bool: invalid syntax | string "x" bool 8 "Mix" "w"
+{"x":"5"} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false true
+   <nil>
+{"x":null} | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"A":5,"a":6} | 6 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"a":6,"A":5} | 5 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+{"a":"x","b":1,"c":true} | 0 "" true [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go struct field Mix.a of type int8 | string int8 8 "Mix" "a"
+[] | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal array into Go value of type main.Mix | array main.Mix 1 "" ""
+5 | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal number into Go value of type main.Mix | number main.Mix 1 "" ""
+"s" | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   json: cannot unmarshal string into Go value of type main.Mix | string main.Mix 3 "" ""
+null | 0 "" false [] map[] {0} false ["" ""] [] {} 0 0 0 <nil> map[] 0 "" "" [] false false
+   <nil>
+"[1,\"a\",2]" [1 0 2] | json: cannot unmarshal string into .1 of type int | string int 6 "" "1"
+"[1,2,3]" [1 2] | <nil>
+"{\"a\":[1,\"b\"]}" map[a:[1 0]] | json: cannot unmarshal string into .a.1 of type int | string int 11 "" "a.1"
+"{\"abc\":1}" map[3:1] | <nil>
+"{\"-1\":1}" map[] | json: cannot unmarshal number -1 into Go struct field .-1 of type uint8 | number -1 uint8 5 "" "-1"
+"1.5" 0 | json: cannot unmarshal number 1.5 into Go value of type int | number 1.5 int 3 "" ""
+"5" 0 | json: cannot unmarshal number into Go value of type main.Enum: JSON value must be string type | number main.Enum 1 "" ""
+"\"\\u00e9\\ud83d\\ude00\\n\\/\"" é😀
+/ | <nil>
+"1e400" 0 | json: cannot unmarshal number 1e400 into Go value of type float64 | number 1e400 float64 5 "" ""
+"1e400" 0 | json: cannot unmarshal number 1e400 into Go value of type float64 | number 1e400 float64 5 "" ""
+"[1e2,-0,12345678901234567890]" [100 -0 1.2345678901234567e+19] | <nil>
+"{\"a\":1,\"a\":2}" map[a:2] | <nil>
+" true " true | <nil>
+"5" 5ns | <nil>
+"[\"a\",\"bad\",\"c\"]" [{a} {} {c}] | bad text
+"{\"A\":1,\"b\":2}" {1 0} | <nil>
+json: Unmarshal(nil)
+json: Unmarshal(non-pointer int)
+json: Unmarshal(non-pointer main.Mix)
+json: Unmarshal(nil *int)
+json: Unmarshal(nil)
+<nil> map[a:1 b:2]
+<nil> [{9} {2}] [{9} {2} {3}] 2 3
+<nil> true 7
+<nil> true 7
+<nil> 8
+<nil> map[N:8]
+<nil> <nil>
+<nil> map[a:{0} b:{2}]
+<nil> 5 1
+<nil> [9 0 0]
+<nil> 5
+<nil> 4
+<nil> {5 2}
+<nil> true
+<nil> false 0
+<nil> false
+map[a:1] 7
+[2 3] 13
+x 17
+4 19
+<nil> unexpected EOF
+unexpected EOF true
+json.Delim [ 1 true
+json.Delim { 2 true
+string a 5 true
+float64 1 7 true
+string b 11 true
+json.Delim [ 13 true
+bool true 17 true
+<nil> <nil> 22 false
+json.Delim ] 23 false
+json.Delim } 24 true
+float64 2.5 29 true
+string s 34 false
+json.Delim ] 35 false
+EOF
+"[1 2]" invalid character '2' after array element
+"{\"a\",1}" invalid character ',' after object key
+"}" invalid character '}' looking for beginning of value
+"[}" invalid character '}' looking for beginning of value
+",1" invalid character ',' looking for beginning of value
+<nil> map[M:map[zz:1] x:[1 map[y:2.50]]]
+1 <nil>
+json: unknown field "zz"
+json: cannot unmarshal string into .1 of type int [1 0 3]
+<nil> 7
+<nil>
+{
+>	"a": [
+>		1
+>	],
+>	"b": "<&>",
+>	"c": {},
+>	"d": [],
+>	"e": {
+>		"x": "<"
+>	}
+>}
+json: unsupported type: func()

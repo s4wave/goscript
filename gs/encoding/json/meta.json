@@ -1,8 +1,10 @@
 {
   "dependencies": [
+    "bytes",
     "encoding/json/jsontext",
     "encoding/json/v2",
-    "io"
+    "io",
+    "strconv"
   ],
   "sourceWhenImported": [
     "encoding/json/jsontext",
@@ -16,10 +18,12 @@
   },
   "asyncWhenMethods": {
     "Marshal": [
-      "MarshalJSON"
+      "MarshalJSON",
+      "MarshalText"
     ],
     "MarshalIndent": [
-      "MarshalJSON"
+      "MarshalJSON",
+      "MarshalText"
     ],
     "Unmarshal": [
       "UnmarshalJSON",

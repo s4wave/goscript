@@ -106,6 +106,7 @@ export {
   anonymousStructValue,
   arrayValue,
   arrayValueTypeInfo,
+  basicZeroValue,
   canonicalPointerIdentity,
   cloneArrayValue,
   cloneStructValue,
