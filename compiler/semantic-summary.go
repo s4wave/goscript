@@ -10,7 +10,6 @@ import (
 	"strings"
 	"sync"
 
-	"golang.org/x/tools/go/ast/astutil"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -767,9 +766,8 @@ func newBodyApplier(summary *bodySummary, pkg *packages.Package, objects *summar
 			return nil, false
 		}
 		pos := tokenFile.Pos(ref.offset)
-		path, _ := astutil.PathEnclosingInterval(file, pos, pos)
 		var literal *ast.InterfaceType
-		for _, node := range path {
+		for _, node := range enclosingNodes(file, pos, pos) {
 			if typed, ok := node.(*ast.InterfaceType); ok && typed.Pos() == pos {
 				literal = typed
 				break

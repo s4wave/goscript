@@ -7,8 +7,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-
-	"golang.org/x/tools/go/ast/astutil"
 )
 
 func (o *LoweringOwner) lowerRangeStmt(ctx lowerFileContext, stmt *ast.RangeStmt) (loweredStmt, []Diagnostic) {
@@ -341,9 +339,8 @@ func sliceAssignedInFuncLit(ctx lowerFileContext, stmt ast.Stmt, slice types.Obj
 	}
 
 	// Find the outermost function that contains the statement.
-	path, _ := astutil.PathEnclosingInterval(ctx.file, stmt.Pos(), stmt.End())
 	var outer ast.Node
-	for _, node := range path {
+	for _, node := range enclosingNodes(ctx.file, stmt.Pos(), stmt.End()) {
 		switch node.(type) {
 		case *ast.FuncDecl, *ast.FuncLit:
 			outer = node

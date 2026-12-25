@@ -29,12 +29,25 @@ var benchDependencyPatterns = []string{
 // runtime contract is static setup, not a per-package stage. Emit is measured
 // via EmitToMemory to isolate code-generation cost from output disk writes.
 func BenchmarkCompilePipelineStages(b *testing.B) {
+	benchmarkPipelineStages(b, benchDependencyPatterns)
+}
+
+// BenchmarkCompileLargePackageStages is BenchmarkCompilePipelineStages over
+// standard library packages with files of thousands of lines, where a pass that
+// walks a whole file or function for each expression in it dominates.
+func BenchmarkCompileLargePackageStages(b *testing.B) {
+	benchmarkPipelineStages(b, []string{"go/types", "net/http"})
+}
+
+// benchmarkPipelineStages compiles patterns with their dependencies and
+// reports the time of each stage.
+func benchmarkPipelineStages(b *testing.B, patterns []string) {
 	moduleRoot := benchModuleRoot(b)
 	outputPath := b.TempDir()
 	req := &CompileRequest{
 		Dir:            moduleRoot,
 		OutputPath:     outputPath,
-		Patterns:       benchDependencyPatterns,
+		Patterns:       patterns,
 		DependencyMode: DependencyModeAll,
 	}
 

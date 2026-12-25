@@ -948,12 +948,11 @@ func (o *LoweringOwner) lowerNamedValueInterfaceWrapper(
 	if targetInterface == nil || !types.Implements(sourceType, targetInterface) {
 		return ""
 	}
-	targetGeneric := genericMethodSetHasReceiverTypeParams(targetType)
 	receiver, methodSetType := namedNonStructMethodSetType(sourceType)
 	if receiver == nil {
 		receiver, methodSetType = genericMethodSetDescriptorTarget(sourceType)
 		if receiver == nil ||
-			(!genericMethodSetHasReceiverTypeParams(methodSetType) && !targetGeneric) {
+			(!genericMethodSetHasReceiverTypeParams(methodSetType) && !genericMethodSetHasReceiverTypeParams(targetType)) {
 			return ""
 		}
 	}

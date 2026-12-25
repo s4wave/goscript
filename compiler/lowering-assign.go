@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"golang.org/x/tools/go/ast/astutil"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -237,11 +236,15 @@ func collectLocalAssignments(pkg *packages.Package) *localAssignments {
 // narrowed type, which depends on the assigned expression and so on obj. The
 // cycle is an implicit any unless obj has an annotation.
 func shortDeclFeedsOwnInit(ctx lowerFileContext, obj types.Object, init ast.Expr) bool {
+	// Most initializers read no variable that is assigned again.
 	info := ctx.semPkg.source.TypesInfo
-	reads := make(map[types.Object]bool)
+	var reads map[types.Object]bool
 	ast.Inspect(init, func(node ast.Node) bool {
 		if ident, ok := node.(*ast.Ident); ok {
-			if local, ok := info.Uses[ident].(*types.Var); ok && !local.IsField() && local.Parent() != local.Pkg().Scope() {
+			if local, ok := info.Uses[ident].(*types.Var); ok && !local.IsField() && local.Parent() != local.Pkg().Scope() && isReassignedLocal(ctx, local) {
+				if reads == nil {
+					reads = make(map[types.Object]bool)
+				}
 				reads[local] = true
 			}
 		}
@@ -251,9 +254,8 @@ func shortDeclFeedsOwnInit(ctx lowerFileContext, obj types.Object, init ast.Expr
 		return false
 	}
 
-	path, _ := astutil.PathEnclosingInterval(ctx.file, obj.Pos(), obj.Pos())
 	var scope ast.Node
-	for _, node := range path {
+	for _, node := range enclosingNodes(ctx.file, obj.Pos(), obj.Pos()) {
 		if _, ok := node.(*ast.BlockStmt); ok {
 			scope = node
 			break

@@ -1134,6 +1134,10 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 	}
 	seenObjects := make(map[types.Object]bool)
 	seenTypes := make(map[types.Type]bool)
+
+	// fileAliases holds the import alias of each sibling file, or "" for one
+	// without output.
+	fileAliases := make(map[string]string)
 	var addTypeDeps func(typ types.Type)
 	var addRuntimeTypeDeps func(typ types.Type)
 	var addObject func(obj types.Object, runtime bool)
@@ -1174,11 +1178,16 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			}
 		}
 		if declFile != "" && declFile != sourcePath {
-			outputName := outputNames[declFile]
-			if outputName != "" {
-				alias := "__goscript_" + safeIdentifier(strings.TrimSuffix(outputName, ".gs.ts"))
+			alias, ok := fileAliases[declFile]
+			if !ok {
+				if outputName := outputNames[declFile]; outputName != "" {
+					alias = "__goscript_" + safeIdentifier(strings.TrimSuffix(outputName, ".gs.ts"))
+					analysis.aliasSources[alias] = "./" + outputName
+				}
+				fileAliases[declFile] = alias
+			}
+			if alias != "" {
 				analysis.aliases[obj] = alias
-				analysis.aliasSources[alias] = "./" + outputName
 			}
 		}
 		switch typed := obj.(type) {
@@ -1371,6 +1380,11 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			}
 		}
 	}
+	addConversionDeps := func(target, source types.Type) {
+		if target != nil && source != nil && typeIsInterface(target) {
+			addRuntimeTypeDeps(source)
+		}
+	}
 	inspect := func(node ast.Node) bool {
 		switch typed := node.(type) {
 		case *ast.ValueSpec:
@@ -1455,7 +1469,7 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			addInterfaceArgumentRuntimeDeps(semPkg.source.TypesInfo, typed, addRuntimeTypeDeps)
 			addRuntimeTypeDeps(semPkg.source.TypesInfo.TypeOf(typed.Fun))
 		}
-		addImplicitInterfaceConversionDeps(semPkg.source.TypesInfo, node, addRuntimeTypeDeps)
+		addImplicitInterfaceConversionDeps(semPkg.source.TypesInfo, node, addConversionDeps)
 		return true
 	}
 	ast.Inspect(file, inspect)
@@ -1566,8 +1580,8 @@ func isReflectTypeForExpr(info *types.Info, expr ast.Expr) bool {
 	return pkgName != nil && pkgName.Imported() != nil && pkgName.Imported().Path() == "reflect"
 }
 
-// addImplicitInterfaceConversionDeps records the runtime type dependencies of
-// values converted to interface types outside of call arguments and composite
+// addImplicitInterfaceConversionDeps calls addValue with the target and source
+// type of each value that node converts outside of call arguments and composite
 // literals: in return statements, assignments, typed variable declarations,
 // channel sends and explicit conversions. Boxing a value of a named type uses
 // its methods as values, which can come from a package the file only depends
@@ -1575,13 +1589,8 @@ func isReflectTypeForExpr(info *types.Info, expr ast.Expr) bool {
 func addImplicitInterfaceConversionDeps(
 	info *types.Info,
 	node ast.Node,
-	addRuntimeTypeDeps func(types.Type),
+	addValue func(target, source types.Type),
 ) {
-	addValue := func(target, source types.Type) {
-		if target != nil && source != nil && typeIsInterface(target) {
-			addRuntimeTypeDeps(source)
-		}
-	}
 	switch typed := node.(type) {
 	case *ast.FuncDecl:
 		if obj := info.Defs[typed.Name]; obj != nil {

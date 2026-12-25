@@ -6,8 +6,6 @@ import (
 	"go/types"
 	"slices"
 	"strings"
-
-	"golang.org/x/tools/go/ast/astutil"
 )
 
 // loopSliceWindow is a slice variable that a loop indexes and never assigns,
@@ -76,8 +74,7 @@ func loopDeclarationSpan(ctx lowerFileContext, loop ast.Stmt) (token.Pos, token.
 	}
 
 	// The innermost function literal around the loop bounds its variables.
-	path, _ := astutil.PathEnclosingInterval(ctx.file, loop.Pos(), loop.End())
-	for _, node := range path {
+	for _, node := range enclosingNodes(ctx.file, loop.Pos(), loop.End()) {
 		if lit, ok := node.(*ast.FuncLit); ok {
 			return lit.Pos(), loop.Pos()
 		}

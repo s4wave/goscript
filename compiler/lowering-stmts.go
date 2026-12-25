@@ -12,8 +12,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-
-	"golang.org/x/tools/go/ast/astutil"
 )
 
 // withDeclFile returns ctx reading the syntax of the file that declares decl.
@@ -1087,8 +1085,7 @@ func fixedPointerReceiver(ctx lowerFileContext, x ast.Expr, selection *types.Sel
 	}
 
 	// A pointer local declared in a block is fixed unless it is reassigned.
-	path, _ := astutil.PathEnclosingInterval(ctx.file, obj.Pos(), obj.Pos())
-	for _, node := range path {
+	for _, node := range enclosingNodes(ctx.file, obj.Pos(), obj.Pos()) {
 		if _, ok := node.(*ast.BlockStmt); ok {
 			return !isReassignedLocal(ctx, obj)
 		}

@@ -10,7 +10,6 @@ import (
 	"strings"
 	"sync"
 
-	"golang.org/x/tools/go/ast/astutil"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -1182,9 +1181,8 @@ func isUnaliasedLocalValue(ctx lowerFileContext, expr ast.Expr) bool {
 
 	// Find the body of the function that declares it, which is not a range
 	// variable.
-	path, _ := astutil.PathEnclosingInterval(ctx.file, obj.Pos(), obj.Pos())
 	var body *ast.BlockStmt
-	for _, node := range path {
+	for _, node := range enclosingNodes(ctx.file, obj.Pos(), obj.Pos()) {
 		switch typed := node.(type) {
 		case *ast.RangeStmt:
 			if (typed.Key != nil && typed.Key.Pos() == obj.Pos()) || (typed.Value != nil && typed.Value.Pos() == obj.Pos()) {
