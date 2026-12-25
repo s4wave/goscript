@@ -4,6 +4,10 @@
 import * as $ from "@goscript/builtin/index.js"
 import * as math from "@goscript/math/index.js"
 
+export const limit: number = 4
+
+export const ratio: number = 0.2
+
 export async function main(): globalThis.Promise<void> {
 	let maxVal = ""
 	let minVal = "~"
@@ -28,6 +32,16 @@ export async function main(): globalThis.Promise<void> {
 	// The operands of a constant call have types of their own.
 	const wide: bigint = 2n
 	await $.println("constant:", 2n, 2n, 9n, $.comparableEqual($.basicInterfaceValue(2n, "int64"), $.basicInterfaceValue(2n, "int64")), $.comparableEqual($.basicInterfaceValue(1, "float32"), $.basicInterfaceValue(1, "float32")))
+
+	await mixed(3n, 5n, 0.10000000149011612)
+}
+
+export async function mixed(x: bigint, u: bigint, f: number): globalThis.Promise<void> {
+	await $.println("mixed:", $.min(x, 2n), $.max(4n, x), (() => { const __goscriptMinMax30 = u; const __goscriptMinMax31 = 9223372036854775808n; const __goscriptMinMax32 = 4n; let __goscriptMinMax33 = __goscriptMinMax30; __goscriptMinMax33 = $.min(__goscriptMinMax33, __goscriptMinMax31); __goscriptMinMax33 = $.min(__goscriptMinMax33, __goscriptMinMax32); return __goscriptMinMax33 })(), $.max(u, 9223372036854775808n), $.min(x, 2n), (() => { const __goscriptMinMax34 = -1n; const __goscriptMinMax35 = x; const __goscriptMinMax36 = 97n; let __goscriptMinMax37 = __goscriptMinMax34; __goscriptMinMax37 = $.max(__goscriptMinMax37, __goscriptMinMax35); __goscriptMinMax37 = $.max(__goscriptMinMax37, __goscriptMinMax36); return __goscriptMinMax37 })())
+	await $.println("mixed equal:", $.comparableEqual($.basicInterfaceValue($.max(x, 4n), "int64"), $.basicInterfaceValue(4n, "int64")), $.comparableEqual($.basicInterfaceValue($.min(u, 4n), "uint64"), $.basicInterfaceValue(4n, "uint64")), $.comparableEqual($.basicInterfaceValue($.max(f, 0.20000000298023224), "float32"), $.basicInterfaceValue(0.20000000298023224, "float32")))
+	let names = $.makeMap<bigint, string>([[3n, "three"], [4n, "four"]])
+	await $.println("mixed keys:", $.mapGet<bigint, string, string>(names, $.min(x, 4n), "")[0], $.mapGet<bigint, string, string>(names, $.max(x, 4n), "")[0])
+	await $.println("mixed sum:", $.int64Add($.max(x, 4n), x), $.uint64Mul($.min(u, 4n), u))
 }
 
 if ($.isMainScript(import.meta)) {

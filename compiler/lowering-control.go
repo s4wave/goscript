@@ -1653,6 +1653,12 @@ func (o *LoweringOwner) lowerMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallE
 	if value, ok := o.lowerNumericConstantExprForTarget(ctx, expr, typ); ok {
 		return value
 	}
+
+	// Each argument takes the type of the result, as an argument of a call
+	// takes the type of its parameter.
+	for i := range args {
+		args[i] = o.lowerValueForTarget(ctx, expr.Args[i], typ, args[i])
+	}
 	helper := RuntimeHelperMin
 	if maxValue {
 		helper = RuntimeHelperMax

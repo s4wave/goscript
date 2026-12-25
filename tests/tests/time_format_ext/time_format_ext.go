@@ -77,6 +77,14 @@ func zones() {
 	}
 	t, err := time.ParseInLocation("2006-01-02 15:04 MST", "2024-07-01 12:00 EST", ny)
 	println(t.String(), err == nil)
+	for _, value := range []string{"2024-03-20 12:00 EST", "2024-03-20 12:00 EDT", "2024-12-20 12:00 EDT"} {
+		t, err = time.ParseInLocation("2006-01-02 15:04 MST", value, ny)
+		println(t.String(), err == nil)
+	}
+
+	// Nanoseconds out of range carry into the wall clock across a transition.
+	println(time.Date(2024, time.March, 10, 1, 59, 59, 1e9, ny).String())
+	println(time.Date(2024, time.November, 3, 2, 0, 0, -1, ny).String())
 	_, err = time.LoadLocation("No/Where")
 	println(err.Error())
 	_, err = time.LoadLocation("../etc")

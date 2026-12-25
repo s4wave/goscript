@@ -24,6 +24,7 @@ import {
   LoadLocation,
   LoadLocationFromTZData,
   Local,
+  May,
   Microsecond,
   Millisecond,
   Minute,
@@ -33,21 +34,21 @@ import {
   Now,
   Parse,
   ParseDuration,
-  Since,
+  ParseInLocation,
   RFC1123,
   RFC3339,
   RFC3339Nano,
   Saturday,
   Second,
+  Since,
   Sleep,
   StampMicro,
   Sunday,
-  May,
   Time,
-  UTC,
   Unix,
   UnixMicro,
   UnixMilli,
+  UTC,
 } from './index.js'
 import type { Month } from './index.js'
 
@@ -372,6 +373,37 @@ describe('time location loading', () => {
     expect(summer.In(fromData).Hour()).toBe(12)
     expect(LoadLocationFromTZData('Custom/Zone', null)[1]?.Error()).toBe(
       'malformed time zone information',
+    )
+  })
+})
+
+describe('time zones near a transition', () => {
+  const ny = LoadLocation('America/New_York')[0]!
+  const parse = (value: string) => {
+    const [t, err] = ParseInLocation('2006-01-02 15:04 MST', value, ny)
+    expect(err).toBeNull()
+    return t.UTC().Format(RFC3339)
+  }
+
+  it('knows both names of a zone on every day of the year', () => {
+    // In the first weeks of summer time, the days half a year before and
+    // after have summer time too.
+    expect(parse('2026-03-20 12:00 EST')).toBe('2026-03-20T17:00:00Z')
+    expect(parse('2026-03-20 12:00 EDT')).toBe('2026-03-20T16:00:00Z')
+    for (let day = 1; day <= 365; day++) {
+      const date = Date(2026, 1, day, 12, 0, 0, 0, UTC).Format('2006-01-02')
+      expect(parse(date + ' 12:00 EST')).toBe(date + 'T17:00:00Z')
+      expect(parse(date + ' 12:00 EDT')).toBe(date + 'T16:00:00Z')
+    }
+  })
+
+  it('carries nanoseconds into the wall clock before finding its zone', () => {
+    const date = (month: number, day: number, sec: number, nsec: number) =>
+      Date(2026, month, day, 1, 59, sec, nsec, ny).Format(RFC3339Nano)
+    expect(date(3, 8, 59, 1e9)).toBe('2026-03-08T01:00:00-05:00')
+    expect(date(11, 1, 60, -1)).toBe('2026-11-01T01:59:59.999999999-04:00')
+    expect(date(6, 1, 59, 2500000001)).toBe(
+      '2026-06-01T02:00:01.500000001-04:00',
     )
   })
 })

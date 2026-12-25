@@ -48,9 +48,14 @@ export class Location {
   // offsetOfName returns the offset of the zone abbreviated as name at the
   // wall clock whose Unix time in UTC is ms, or undefined for an unknown name.
   public offsetOfName(name: string, ms: number): number | undefined {
-    // A location uses the zones of the instant and of half a year away. One in
-    // use at the time goes before another with the name.
-    const offsets = [ms, ms + 182 * 86400000]
+    // A location uses the zones of the instant and those of January and July,
+    // one of which has standard time and the other any summer time. Half a year
+    // from the instant may not do, as summer time can last for eight months. A
+    // zone in use at the time goes before another with the name.
+    const year = new globalThis.Date(ms).getUTCFullYear()
+    const january = new globalThis.Date(0).setUTCFullYear(year, 0, 1)
+    const july = new globalThis.Date(0).setUTCFullYear(year, 6, 1)
+    const offsets = [ms, january, july]
       .filter((at) => this.abbreviationAt(at) === name)
       .map((at) => this.offsetAt(at))
     return (

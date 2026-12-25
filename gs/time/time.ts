@@ -828,8 +828,14 @@ export function Date(
     return $.panic('time: missing Location in call to Date')
   }
   const location = $.pointerValue(loc)
+
+  // Whole milliseconds of nsec are part of the wall clock, which may pass a
+  // transition of the zone with them.
+  const milliseconds = Math.floor(nsec / 1000000)
   const wall =
-    dateMillis(year, month, day) + ((hour * 60 + min) * 60 + sec) * 1000
+    dateMillis(year, month, day) +
+    ((hour * 60 + min) * 60 + sec) * 1000 +
+    milliseconds
 
   // The offset at the wall clock taken as UTC is right unless a transition of
   // the zone is near; the offset at the time it gives then decides.
@@ -837,7 +843,11 @@ export function Date(
   if (offset !== 0) {
     offset = location.offsetAt(wall - offset * 1000)
   }
-  return Time.fromUnix(wall - offset * 1000, nsec, location)
+  return Time.fromUnix(
+    wall - offset * 1000,
+    nsec - milliseconds * 1000000,
+    location,
+  )
 }
 
 // Since returns the time elapsed since t, on the monotonic clock if t has a

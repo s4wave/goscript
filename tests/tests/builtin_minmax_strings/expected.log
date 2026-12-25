@@ -5,3 +5,7 @@ middle-wins: aardvark zoo
 nan: true true
 zero: true false
 constant: 2 2 9 true true
+mixed: 2 4 4 9223372036854775808 2 97
+mixed equal: true true true
+mixed keys: three four
+mixed sum: 7 20

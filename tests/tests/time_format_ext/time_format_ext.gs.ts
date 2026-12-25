@@ -74,11 +74,22 @@ export async function zones(): globalThis.Promise<void> {
 	let t: time.Time = __goscriptTuple1[0]
 	err = __goscriptTuple1[1]
 	await $.println($.markAsStructValue($.cloneStructValue(t)).String(), err == null)
-	let __goscriptTuple2: any = time.LoadLocation("No/Where")
-	err = __goscriptTuple2[1]
-	await $.println((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	let __goscriptTuple3: any = time.LoadLocation("../etc")
+	for (let __goscriptRangeTarget2 = $.arrayToSlice<string>(["2024-03-20 12:00 EST", "2024-03-20 12:00 EDT", "2024-12-20 12:00 EDT"]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+		let value = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as string)
+		let __goscriptTuple2: any = time.ParseInLocation("2006-01-02 15:04 MST", value, ny)
+		t = $.assignStruct(t, __goscriptTuple2[0])
+		err = __goscriptTuple2[1]
+		await $.println($.markAsStructValue($.cloneStructValue(t)).String(), err == null)
+	}
+
+	// Nanoseconds out of range carry into the wall clock across a transition.
+	await $.println($.markAsStructValue($.cloneStructValue(time.Date(2024, 3, 10, 1, 59, 59, 1000000000, ny))).String())
+	await $.println($.markAsStructValue($.cloneStructValue(time.Date(2024, 11, 3, 2, 0, 0, -1, ny))).String())
+	let __goscriptTuple3: any = time.LoadLocation("No/Where")
 	err = __goscriptTuple3[1]
+	await $.println((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	let __goscriptTuple4: any = time.LoadLocation("../etc")
+	err = __goscriptTuple4[1]
 	await $.println((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	// Times parsed with the same offset are equal, also as map keys.
