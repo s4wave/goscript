@@ -643,7 +643,13 @@ export class Printer {
     if (typeof arg === 'string' && this.fmtString(arg, verb)) {
       return
     }
-    if (Number.isInteger(arg) && this.fmtInteger(arg, true, verb)) {
+    if (
+      (Number.isInteger(arg) || typeof arg === 'bigint') &&
+      this.fmtInteger(arg, true, verb)
+    ) {
+      return
+    }
+    if (arg.__goType === 'float64' && this.fmtFloat(arg.__goValue, 64, verb)) {
       return
     }
 
