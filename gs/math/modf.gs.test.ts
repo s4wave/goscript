@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Modf, modf } from './modf.gs.js'
+import { Modf } from './modf.gs.js'
 
 describe('Modf', () => {
   it('should return integer and fractional parts for positive numbers', () => {
@@ -62,19 +62,5 @@ describe('Modf', () => {
     const [int, frac] = Modf(1.0000000000000002)
     expect(int).toBe(1)
     expect(frac).toBeCloseTo(2.220446049250313e-16, 30)
-  })
-})
-
-describe('modf', () => {
-  it('should work the same as Modf', () => {
-    const [int1, frac1] = modf(3.14)
-    const [int2, frac2] = Modf(3.14)
-    expect(int1).toBe(int2)
-    expect(frac1).toBe(frac2)
-
-    const [int3, frac3] = modf(-3.14)
-    const [int4, frac4] = Modf(-3.14)
-    expect(int3).toBe(int4)
-    expect(frac3).toBe(frac4)
   })
 })

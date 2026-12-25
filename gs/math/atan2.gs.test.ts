@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Atan2, atan2 } from './atan2.gs.js'
+import { Atan2 } from './atan2.gs.js'
 
 describe('Atan2', () => {
   it('should return correct arctangent values for basic cases', () => {
@@ -49,15 +49,5 @@ describe('Atan2', () => {
     expect(Atan2(-0, 1)).toBe(-0)
     expect(Atan2(0, -1)).toBeCloseTo(Math.PI, 15)
     expect(Atan2(-0, -1)).toBeCloseTo(-Math.PI, 15)
-  })
-})
-
-describe('atan2', () => {
-  it('should work the same as Atan2', () => {
-    expect(atan2(1, 1)).toBe(Atan2(1, 1))
-    expect(atan2(1, -1)).toBe(Atan2(1, -1))
-    expect(atan2(-1, 1)).toBe(Atan2(-1, 1))
-    expect(atan2(-1, -1)).toBe(Atan2(-1, -1))
-    expect(atan2(0, 1)).toBe(Atan2(0, 1))
   })
 })

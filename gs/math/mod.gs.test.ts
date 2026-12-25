@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Mod, mod } from './mod.gs.js'
+import { Mod } from './mod.gs.js'
 
 describe('Mod', () => {
   it('should return correct modulo values', () => {
@@ -51,14 +51,5 @@ describe('Mod', () => {
     expect(Math.sign(Mod(-5, 3))).toBe(-1)
     expect(Math.sign(Mod(5, -3))).toBe(1)
     expect(Math.sign(Mod(-5, -3))).toBe(-1)
-  })
-})
-
-describe('mod', () => {
-  it('should work the same as Mod', () => {
-    expect(mod(7, 3)).toBe(Mod(7, 3))
-    expect(mod(-7, 3)).toBe(Mod(-7, 3))
-    expect(mod(5.5, 2)).toBe(Mod(5.5, 2))
-    expect(Number.isNaN(mod(5, 0))).toBe(Number.isNaN(Mod(5, 0)))
   })
 })

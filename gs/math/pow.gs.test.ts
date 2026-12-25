@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Pow, pow, isOddInt } from './pow.gs.js'
+import { Pow } from './pow.gs.js'
 
 describe('Pow', () => {
   it('should return correct power values', () => {
@@ -60,45 +60,5 @@ describe('Pow', () => {
     expect(Pow(4, 0.5)).toBe(2)
     expect(Pow(8, 1 / 3)).toBeCloseTo(2, 15)
     expect(Pow(16, 0.25)).toBe(2)
-  })
-})
-
-describe('pow', () => {
-  it('should work the same as Pow', () => {
-    expect(pow(2, 3)).toBe(Pow(2, 3))
-    expect(pow(0, 1)).toBe(Pow(0, 1))
-    expect(pow(-2, 2)).toBe(Pow(-2, 2))
-    expect(pow(Number.POSITIVE_INFINITY, 1)).toBe(
-      Pow(Number.POSITIVE_INFINITY, 1),
-    )
-  })
-})
-
-describe('isOddInt', () => {
-  it('should identify odd integers correctly', () => {
-    expect(isOddInt(1)).toBe(true)
-    expect(isOddInt(3)).toBe(true)
-    expect(isOddInt(5)).toBe(true)
-    expect(isOddInt(-1)).toBe(true)
-    expect(isOddInt(-3)).toBe(true)
-  })
-
-  it('should identify even integers correctly', () => {
-    expect(isOddInt(0)).toBe(false)
-    expect(isOddInt(2)).toBe(false)
-    expect(isOddInt(4)).toBe(false)
-    expect(isOddInt(-2)).toBe(false)
-    expect(isOddInt(-4)).toBe(false)
-  })
-
-  it('should handle non-integers', () => {
-    expect(isOddInt(1.5)).toBe(false)
-    expect(isOddInt(2.7)).toBe(false)
-    expect(isOddInt(-1.5)).toBe(false)
-  })
-
-  it('should handle large numbers', () => {
-    expect(isOddInt(1 << 53)).toBe(false) // too large
-    expect(isOddInt((1 << 53) - 1)).toBe(true) // largest odd integer
   })
 })

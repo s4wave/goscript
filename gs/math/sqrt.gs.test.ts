@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Sqrt, sqrt } from './sqrt.gs.js'
+import { Sqrt } from './sqrt.gs.js'
 
 describe('Sqrt', () => {
   it('should return correct square root values', () => {
@@ -35,15 +35,5 @@ describe('Sqrt', () => {
   it('should handle very small positive values', () => {
     expect(Sqrt(1e-100)).toBeCloseTo(1e-50, 14)
     expect(Sqrt(1e-200)).toBeCloseTo(1e-100, 14)
-  })
-})
-
-describe('sqrt', () => {
-  it('should work the same as Sqrt', () => {
-    expect(sqrt(0)).toBe(Sqrt(0))
-    expect(sqrt(1)).toBe(Sqrt(1))
-    expect(sqrt(4)).toBe(Sqrt(4))
-    expect(sqrt(9)).toBe(Sqrt(9))
-    expect(Number.isNaN(sqrt(-1))).toBe(Number.isNaN(Sqrt(-1)))
   })
 })

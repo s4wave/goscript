@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Sin, sin, Cos, cos } from './sin.gs.js'
+import { Sin, Cos } from './sin.gs.js'
 
 describe('Sin', () => {
   it('should return correct sine values', () => {
@@ -33,15 +33,6 @@ describe('Sin', () => {
   })
 })
 
-describe('sin', () => {
-  it('should work the same as Sin', () => {
-    expect(sin(0)).toBe(Sin(0))
-    expect(sin(Math.PI / 2)).toBe(Sin(Math.PI / 2))
-    expect(sin(-Math.PI / 2)).toBe(Sin(-Math.PI / 2))
-    expect(sin(Math.PI)).toBe(Sin(Math.PI))
-  })
-})
-
 describe('Cos', () => {
   it('should return correct cosine values', () => {
     expect(Cos(0)).toBe(1)
@@ -70,14 +61,5 @@ describe('Cos', () => {
     const x = 1.5
     expect(Cos(x)).toBeCloseTo(Cos(x + 2 * Math.PI), 14)
     expect(Cos(x)).toBeCloseTo(Cos(x + 4 * Math.PI), 14)
-  })
-})
-
-describe('cos', () => {
-  it('should work the same as Cos', () => {
-    expect(cos(0)).toBe(Cos(0))
-    expect(cos(Math.PI / 2)).toBe(Cos(Math.PI / 2))
-    expect(cos(-Math.PI / 2)).toBe(Cos(-Math.PI / 2))
-    expect(cos(Math.PI)).toBe(Cos(Math.PI))
   })
 })

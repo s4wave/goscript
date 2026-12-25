@@ -1,8 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Inf, IsInf, IsNaN } from "./bits.gs.js";
-
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
-
 // Expm1 returns e**x - 1, the base-e exponential of x minus 1.
 // It is more accurate than [Exp](x) - 1 when x is near zero.
 //
@@ -16,8 +11,3 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 export function Expm1(x: number): number {
 	return Math.expm1(x)
 }
-
-export function expm1(x: number): number {
-	return Math.expm1(x)
-}
-

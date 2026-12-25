@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Inf, NaN as MathNaN, IsNaN, IsInf, normalize } from './bits.gs.js'
+import { Inf, NaN as MathNaN, IsNaN, IsInf } from './bits.gs.js'
 
 describe('Inf', () => {
   it('should return positive infinity for positive sign', () => {
@@ -56,33 +56,5 @@ describe('IsInf', () => {
     expect(IsInf(Number.NEGATIVE_INFINITY, 0)).toBe(true)
     expect(IsInf(1, 0)).toBe(false)
     expect(IsInf(Number.NaN, 0)).toBe(false)
-  })
-})
-
-describe('normalize', () => {
-  it('should return input for normal numbers', () => {
-    const [y, exp] = normalize(1.5)
-    expect(y).toBe(1.5)
-    expect(exp).toBe(0)
-  })
-
-  it('should normalize subnormal numbers', () => {
-    const smallValue = 1e-320 // A subnormal number
-    const [y, exp] = normalize(smallValue)
-    expect(Math.abs(y)).toBeCloseTo(smallValue * Math.pow(2, 52), 10)
-    expect(exp).toBe(-52)
-    expect(y * Math.pow(2, exp)).toBeCloseTo(smallValue, 300)
-  })
-
-  it('should handle negative values', () => {
-    const [y, exp] = normalize(-1.5)
-    expect(y).toBe(-1.5)
-    expect(exp).toBe(0)
-  })
-
-  it('should handle zero', () => {
-    const [y, exp] = normalize(0)
-    expect(y).toBe(0)
-    expect(exp).toBe(-52)
   })
 })

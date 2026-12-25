@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Tan, tan } from './tan.gs.js'
+import { Tan } from './tan.gs.js'
 
 describe('Tan', () => {
   it('should return correct tangent values', () => {
@@ -36,15 +36,5 @@ describe('Tan', () => {
   it('should handle edge cases', () => {
     expect(Tan(Number.MIN_VALUE)).toBeCloseTo(Number.MIN_VALUE, 14)
     expect(Tan(-Number.MIN_VALUE)).toBeCloseTo(-Number.MIN_VALUE, 14)
-  })
-})
-
-describe('tan', () => {
-  it('should work the same as Tan', () => {
-    expect(tan(0)).toBe(Tan(0))
-    expect(tan(Math.PI / 4)).toBe(Tan(Math.PI / 4))
-    expect(tan(-Math.PI / 4)).toBe(Tan(-Math.PI / 4))
-    expect(tan(Math.PI)).toBe(Tan(Math.PI))
-    expect(Number.isNaN(tan(Number.NaN))).toBe(Number.isNaN(Tan(Number.NaN)))
   })
 })

@@ -250,7 +250,6 @@ import "embed"
 //go:embed gs/math/sqrt.gs.ts
 //go:embed gs/math/tan.gs.ts
 //go:embed gs/math/tanh.gs.ts
-//go:embed gs/math/trig_reduce.gs.ts
 //go:embed gs/math/unsafe.gs.ts
 //go:embed gs/mime/index.ts
 //go:embed gs/mime/parity.json

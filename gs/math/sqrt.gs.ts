@@ -1,7 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { IsInf, IsNaN, NaN } from "./bits.gs.js";
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
-
 // Sqrt returns the square root of x.
 //
 // Special cases are:
@@ -13,8 +9,3 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 export function Sqrt(x: number): number {
 	return Math.sqrt(x)
 }
-
-export function sqrt(x: number): number {
-	return Math.sqrt(x)
-}
-

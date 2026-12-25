@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Cbrt, cbrt } from './cbrt.gs.js'
+import { Cbrt } from './cbrt.gs.js'
 
 describe('Cbrt', () => {
   it('should return correct cube root values', () => {
@@ -42,16 +42,5 @@ describe('Cbrt', () => {
   it('should handle very small values', () => {
     expect(Cbrt(1e-100)).toBeCloseTo(2.154434690031884e-34, 30)
     expect(Cbrt(-1e-100)).toBeCloseTo(-2.154434690031884e-34, 30)
-  })
-})
-
-describe('cbrt', () => {
-  it('should work the same as Cbrt', () => {
-    expect(cbrt(0)).toBe(Cbrt(0))
-    expect(cbrt(1)).toBe(Cbrt(1))
-    expect(cbrt(8)).toBe(Cbrt(8))
-    expect(cbrt(-8)).toBe(Cbrt(-8))
-    expect(cbrt(Number.POSITIVE_INFINITY)).toBe(Cbrt(Number.POSITIVE_INFINITY))
-    expect(cbrt(0.125)).toBe(Cbrt(0.125))
   })
 })

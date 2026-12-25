@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Exp, exp, Exp2, exp2, expmulti } from './exp.gs.js'
+import { Exp, Exp2 } from './exp.gs.js'
 
 describe('Exp', () => {
   it('should return correct exponential values', () => {
@@ -30,15 +30,6 @@ describe('Exp', () => {
   })
 })
 
-describe('exp', () => {
-  it('should work the same as Exp', () => {
-    expect(exp(0)).toBe(Exp(0))
-    expect(exp(1)).toBe(Exp(1))
-    expect(exp(-1)).toBe(Exp(-1))
-    expect(exp(Number.POSITIVE_INFINITY)).toBe(Exp(Number.POSITIVE_INFINITY))
-  })
-})
-
 describe('Exp2', () => {
   it('should return correct base-2 exponential values', () => {
     expect(Exp2(0)).toBe(1)
@@ -61,22 +52,5 @@ describe('Exp2', () => {
     const result = Exp2(-1024)
     expect(result).toBeLessThan(1e-300)
     expect(result).toBeGreaterThanOrEqual(0)
-  })
-})
-
-describe('exp2', () => {
-  it('should work the same as Exp2', () => {
-    expect(exp2(0)).toBe(Exp2(0))
-    expect(exp2(1)).toBe(Exp2(1))
-    expect(exp2(-1)).toBe(Exp2(-1))
-    expect(exp2(Number.POSITIVE_INFINITY)).toBe(Exp2(Number.POSITIVE_INFINITY))
-  })
-})
-
-describe('expmulti', () => {
-  it('should compute e^r * 2^k correctly', () => {
-    expect(expmulti(1, 0, 0)).toBeCloseTo(Math.E, 14)
-    expect(expmulti(0, 0, 1)).toBe(2)
-    expect(expmulti(1, 0, 1)).toBeCloseTo(Math.E * 2, 14)
   })
 })

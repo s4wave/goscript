@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Frexp, frexp } from './frexp.gs.js'
+import { Frexp } from './frexp.gs.js'
 import { Inf, NaN as GoNaN, IsNaN } from './bits.gs.js'
 
 describe('Frexp', () => {
@@ -115,27 +115,5 @@ describe('Frexp', () => {
     expect(Math.abs(frac)).toBeGreaterThanOrEqual(0.5)
     expect(Math.abs(frac)).toBeLessThan(1)
     expect(frac * Math.pow(2, exp)).toBeCloseTo(small, 110)
-  })
-})
-
-describe('frexp (lowercase)', () => {
-  it('should work identically to Frexp', () => {
-    const testValues = [0, 1, 2, 4, 8, 0.5, 0.25, -1, -2, 3.14159]
-
-    testValues.forEach((value) => {
-      const [frac1, exp1] = Frexp(value)
-      const [frac2, exp2] = frexp(value)
-      expect(frac1).toBe(frac2)
-      expect(exp1).toBe(exp2)
-    })
-
-    // Test special cases
-    expect(frexp(Inf(1))).toEqual(Frexp(Inf(1)))
-    expect(frexp(Inf(-1))).toEqual(Frexp(Inf(-1)))
-
-    const [fracNaN1, expNaN1] = frexp(GoNaN())
-    const [fracNaN2, expNaN2] = Frexp(GoNaN())
-    expect(IsNaN(fracNaN1)).toBe(IsNaN(fracNaN2))
-    expect(expNaN1).toBe(expNaN2)
   })
 })

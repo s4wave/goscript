@@ -8,10 +8,6 @@ export function Asin(x: number): number {
 	return Math.asin(x)
 }
 
-export function asin(x: number): number {
-	return Math.asin(x)
-}
-
 // Acos returns the arccosine, in radians, of x.
 //
 // Special case is:
@@ -20,8 +16,3 @@ export function asin(x: number): number {
 export function Acos(x: number): number {
 	return Math.acos(x)
 }
-
-export function acos(x: number): number {
-	return Math.acos(x)
-}
-

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Hypot, hypot } from './hypot.gs.js'
+import { Hypot } from './hypot.gs.js'
 import { Inf, NaN as GoNaN, IsNaN, IsInf } from './bits.gs.js'
 
 describe('Hypot', () => {
@@ -60,16 +60,5 @@ describe('Hypot', () => {
     expect(Hypot(3, 4)).toBe(Hypot(4, 3))
     expect(Hypot(-3, 4)).toBe(Hypot(4, -3))
     expect(Hypot(1.5, 2.5)).toBe(Hypot(2.5, 1.5))
-  })
-})
-
-describe('hypot (lowercase)', () => {
-  it('should work identically to Hypot', () => {
-    expect(hypot(3, 4)).toBe(Hypot(3, 4))
-    expect(hypot(5, 12)).toBe(Hypot(5, 12))
-    expect(hypot(0, 0)).toBe(Hypot(0, 0))
-    expect(hypot(-3, 4)).toBe(Hypot(-3, 4))
-    expect(hypot(Inf(1), 5)).toBe(Hypot(Inf(1), 5))
-    expect(IsNaN(hypot(GoNaN(), 5))).toBe(IsNaN(Hypot(GoNaN(), 5)))
   })
 })

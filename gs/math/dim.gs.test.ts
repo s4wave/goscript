@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Dim, Max, max, Min, min } from './dim.gs.js'
+import { Dim, Max, Min } from './dim.gs.js'
 
 describe('Dim', () => {
   it('should return maximum of x-y or 0', () => {
@@ -60,17 +60,6 @@ describe('Max', () => {
   })
 })
 
-describe('max', () => {
-  it('should work the same as Max', () => {
-    expect(max(5, 3)).toBe(Max(5, 3))
-    expect(max(-5, -3)).toBe(Max(-5, -3))
-    expect(max(0, -0)).toBe(Max(0, -0))
-    expect(Number.isNaN(max(5, Number.NaN))).toBe(
-      Number.isNaN(Max(5, Number.NaN)),
-    )
-  })
-})
-
 describe('Min', () => {
   it('should return the smaller value', () => {
     expect(Min(5, 3)).toBe(3)
@@ -98,17 +87,6 @@ describe('Min', () => {
     expect(Min(5, Number.POSITIVE_INFINITY)).toBe(5)
     expect(Min(Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY)).toBe(
       Number.NEGATIVE_INFINITY,
-    )
-  })
-})
-
-describe('min', () => {
-  it('should work the same as Min', () => {
-    expect(min(5, 3)).toBe(Min(5, 3))
-    expect(min(-5, -3)).toBe(Min(-5, -3))
-    expect(min(0, -0)).toBe(Min(0, -0))
-    expect(Number.isNaN(min(5, Number.NaN))).toBe(
-      Number.isNaN(Min(5, Number.NaN)),
     )
   })
 })

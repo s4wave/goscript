@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Atanh, atanh } from './atanh.gs.js'
+import { Atanh } from './atanh.gs.js'
 
 describe('Atanh', () => {
   it('should return correct inverse hyperbolic tangent values', () => {
@@ -33,15 +33,5 @@ describe('Atanh', () => {
     expect(Number.isNaN(Atanh(Number.MAX_VALUE))).toBe(true)
     expect(Number.isNaN(Atanh(-Number.MAX_VALUE))).toBe(true)
     expect(Atanh(Number.MIN_VALUE)).toBeCloseTo(Number.MIN_VALUE, 15)
-  })
-})
-
-describe('atanh', () => {
-  it('should work the same as Atanh', () => {
-    expect(atanh(0)).toBe(Atanh(0))
-    expect(atanh(0.5)).toBe(Atanh(0.5))
-    expect(atanh(-0.5)).toBe(Atanh(-0.5))
-    expect(atanh(1)).toBe(Atanh(1))
-    expect(atanh(-1)).toBe(Atanh(-1))
   })
 })

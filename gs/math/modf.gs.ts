@@ -1,6 +1,4 @@
-import * as $ from "@goscript/builtin/index.js";
-// archModf import removed - using optimized implementation
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
+import { Copysign } from "./copysign.gs.js"
 
 // Modf returns integer and fractional floating-point numbers
 // that sum to f. Both values have the same sign as f.
@@ -10,23 +8,6 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 //	Modf(±Inf) = ±Inf, NaN
 //	Modf(NaN) = NaN, NaN.
 export function Modf(f: number): [number, number] {
-	return modf(f)
+	const int = Math.trunc(f)
+	return [int, int === f ? Copysign(f - int, f) : f - int]
 }
-
-export function modf(f: number): [number, number] {
-	// Handle special cases
-	if (Number.isNaN(f)) {
-		return [Number.NaN, Number.NaN]
-	}
-	
-	if (!Number.isFinite(f)) {
-		return [f, Number.NaN]
-	}
-	
-	// Get integer part using Math.trunc (preserves sign)
-	const intPart = Math.trunc(f)
-	const fracPart = f - intPart
-	
-	return [intPart, fracPart]
-}
-

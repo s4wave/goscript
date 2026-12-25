@@ -1,26 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Abs } from "./abs.gs.js";
-import { Inf, IsInf, IsNaN, NaN } from "./bits.gs.js";
-import { Exp } from "./exp.gs.js";
-import { Frexp } from "./frexp.gs.js";
-import { Ldexp } from "./ldexp.gs.js";
-import { Log } from "./log.gs.js";
-import { Modf } from "./modf.gs.js";
-import { Signbit } from "./signbit.gs.js";
-import { Sqrt } from "./sqrt.gs.js";
-
-
-export function isOddInt(x: number): boolean {
-	// 1 << 53 is the largest exact integer in the float64 format.
-	if (Math.abs(x) >= (1 << 53)) {
-		return false
-	}
-	
-	const truncated = Math.trunc(x)
-	const fractional = x - truncated
-	return fractional === 0 && (truncated & 1) === 1
-}
-
 // Pow returns x**y, the base-x exponential of y.
 //
 // Special cases are (in order):
@@ -46,15 +23,10 @@ export function isOddInt(x: number): boolean {
 //	Pow(-Inf, y) = Pow(-0, -y)
 //	Pow(x, y) = NaN for finite x < 0 and finite non-integer y.
 export function Pow(x: number, y: number): number {
-	// Go defines Pow(1, y) == 1 for any y, including NaN and infinities, whereas
-	// JS Math.pow(1, NaN) is NaN.
-	if (x === 1) {
+	// Go defines Pow(1, y) == 1 for any y and Pow(-1, ±Inf) == 1, where
+	// JavaScript has NaN.
+	if (x === 1 || (x === -1 && Math.abs(y) === Infinity)) {
 		return 1
 	}
 	return Math.pow(x, y)
 }
-
-export function pow(x: number, y: number): number {
-	return Math.pow(x, y)
-}
-

@@ -1,6 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
-
 // Abs returns the absolute value of x.
 //
 // Special cases are:
@@ -10,4 +7,3 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 export function Abs(x: number): number {
 	return Math.abs(x)
 }
-

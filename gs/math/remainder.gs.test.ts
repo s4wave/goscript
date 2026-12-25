@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Remainder, remainder } from './remainder.gs.js'
+import { Remainder } from './remainder.gs.js'
 
 describe('Remainder', () => {
   it('should return correct IEEE 754 remainder for normal values', () => {
@@ -26,7 +26,7 @@ describe('Remainder', () => {
   it('should return zero when x is a multiple of y', () => {
     expect(Remainder(6, 3)).toBe(0)
     expect(Remainder(12, 4)).toBe(0)
-    expect(Remainder(-8, 2)).toBe(0)
+    expect(Remainder(-8, 2)).toBe(-0)
     expect(Remainder(15, 5)).toBe(0)
   })
 
@@ -55,16 +55,5 @@ describe('Remainder', () => {
     expect(Remainder(0, -3)).toBe(0)
     const result = Remainder(-0, 3)
     expect(result === 0 || Object.is(result, -0)).toBe(true)
-  })
-})
-
-describe('remainder', () => {
-  it('should work the same as Remainder', () => {
-    expect(remainder(5, 3)).toBe(Remainder(5, 3))
-    expect(remainder(7, 3)).toBe(Remainder(7, 3))
-    expect(remainder(-5, 3)).toBe(Remainder(-5, 3))
-    expect(remainder(5.5, 2)).toBe(Remainder(5.5, 2))
-    expect(Number.isNaN(remainder(Number.NaN, 3))).toBe(true)
-    expect(Number.isNaN(remainder(5, 0))).toBe(true)
   })
 })

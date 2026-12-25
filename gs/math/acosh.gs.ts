@@ -1,9 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { IsNaN, NaN } from "./bits.gs.js";
-import { Log } from "./log.gs.js";
-import { Log1p } from "./log1p.gs.js";
-import { Sqrt } from "./sqrt.gs.js";
-
 // Acosh returns the inverse hyperbolic cosine of x.
 //
 // Special cases are:
@@ -14,8 +8,3 @@ import { Sqrt } from "./sqrt.gs.js";
 export function Acosh(x: number): number {
 	return Math.acosh(x)
 }
-
-export function acosh(x: number): number {
-	return Math.acosh(x)
-}
-

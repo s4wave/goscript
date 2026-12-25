@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Logb, Ilogb, ilogb } from './logb.gs.js'
+import { Logb, Ilogb } from './logb.gs.js'
 
 describe('Logb', () => {
   it('should return correct binary exponent for powers of 2', () => {
@@ -34,7 +34,7 @@ describe('Logb', () => {
     expect(Logb(-0)).toBe(Number.NEGATIVE_INFINITY)
     expect(Logb(Number.POSITIVE_INFINITY)).toBe(Number.POSITIVE_INFINITY)
     expect(Logb(Number.NEGATIVE_INFINITY)).toBe(Number.POSITIVE_INFINITY)
-    expect(Logb(Number.NaN)).toBe(Number.POSITIVE_INFINITY)
+    expect(Logb(Number.NaN)).toBe(Number.NaN)
   })
 })
 
@@ -72,16 +72,5 @@ describe('Ilogb', () => {
     expect(Ilogb(Number.POSITIVE_INFINITY)).toBe(2147483647) // MaxInt32
     expect(Ilogb(Number.NEGATIVE_INFINITY)).toBe(2147483647) // MaxInt32
     expect(Ilogb(Number.NaN)).toBe(2147483647) // MaxInt32
-  })
-})
-
-describe('ilogb', () => {
-  it('should work the same as Ilogb for finite non-zero values', () => {
-    expect(ilogb(1)).toBe(0)
-    expect(ilogb(2)).toBe(1)
-    expect(ilogb(4)).toBe(2)
-    expect(ilogb(0.5)).toBe(-1)
-    expect(ilogb(3)).toBe(1)
-    expect(ilogb(-2)).toBe(1)
   })
 })

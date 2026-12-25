@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Log, log } from './log.gs.js'
+import { Log } from './log.gs.js'
 
 describe('Log', () => {
   it('should return correct natural logarithm values', () => {
@@ -27,14 +27,5 @@ describe('Log', () => {
   it('should handle values close to 1', () => {
     expect(Log(1.0001)).toBeCloseTo(0.00009999500033330834, 15)
     expect(Log(0.9999)).toBeCloseTo(-0.00010000500033335834, 15)
-  })
-})
-
-describe('log', () => {
-  it('should work the same as Log', () => {
-    expect(log(1)).toBe(Log(1))
-    expect(log(Math.E)).toBe(Log(Math.E))
-    expect(log(10)).toBe(Log(10))
-    expect(Number.isNaN(log(-1))).toBe(Number.isNaN(Log(-1)))
   })
 })

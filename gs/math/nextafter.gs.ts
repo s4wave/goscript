@@ -1,7 +1,6 @@
-import * as $ from "@goscript/builtin/index.js";
-import { IsNaN, NaN } from "./bits.gs.js";
-import { Copysign } from "./copysign.gs.js";
-import { Float32bits, Float32frombits, Float64bits, Float64frombits } from "./unsafe.gs.js";
+import { IsNaN, NaN } from "./bits.gs.js"
+import { Copysign } from "./copysign.gs.js"
+import { Float32bits, Float32frombits, Float64bits, Float64frombits } from "./unsafe.gs.js"
 
 // Nextafter32 returns the next representable float32 value after x towards y.
 //
@@ -68,4 +67,3 @@ export function Nextafter(x: number, y: number): number {
 		return r
 	}
 }
-

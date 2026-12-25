@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Expm1, expm1 } from './expm1.gs.js'
+import { Expm1 } from './expm1.gs.js'
 
 describe('Expm1', () => {
   it('should return correct values for small inputs', () => {
@@ -36,15 +36,5 @@ describe('Expm1', () => {
     expect(Math.abs(expm1Result - x)).toBeLessThan(
       Math.abs(expMinus1Result - x),
     )
-  })
-})
-
-describe('expm1', () => {
-  it('should work the same as Expm1', () => {
-    expect(expm1(0)).toBe(Expm1(0))
-    expect(expm1(1)).toBe(Expm1(1))
-    expect(expm1(-1)).toBe(Expm1(-1))
-    expect(expm1(0.5)).toBe(Expm1(0.5))
-    expect(Number.isNaN(expm1(Number.NaN))).toBe(true)
   })
 })

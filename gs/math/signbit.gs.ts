@@ -1,5 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-
 // signbitView is the view of the bytes of the float of Signbit.
 const signbitView = new DataView(new ArrayBuffer(8))
 
@@ -12,4 +10,3 @@ export function Signbit(x: number): boolean {
 	dv.setFloat64(0, x)
 	return (dv.getUint8(0) & 0x80) !== 0
 }
-

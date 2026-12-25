@@ -1,8 +1,4 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Inf, IsInf, IsNaN, normalize } from "./bits.gs.js";
-import { Copysign } from "./copysign.gs.js";
-
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
+import { Frexp } from "./frexp.gs.js"
 
 // Ldexp is the inverse of [Frexp].
 // It returns frac × 2**exp.
@@ -13,16 +9,19 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 //	Ldexp(±Inf, exp) = ±Inf
 //	Ldexp(NaN, exp) = NaN.
 export function Ldexp(frac: number, exp: number): number {
-	return ldexp(frac, exp)
-}
-
-export function ldexp(frac: number, exp: number): number {
-	// Handle special cases
-	if (frac === 0 || !Number.isFinite(frac) || Number.isNaN(frac)) {
+	if (frac === 0 || !Number.isFinite(frac)) {
 		return frac
 	}
-	
-	// Return frac × 2**exp
-	return frac * Math.pow(2, exp)
-}
 
+	// A subnormal result must round only once, so the first of its two factors
+	// leaves the fraction exact.
+	const [f, e] = Frexp(frac)
+	exp += e
+	if (exp > 1024) {
+		return f * Infinity
+	}
+	if (exp > -1021) {
+		return f * 2 * 2 ** (exp - 1)
+	}
+	return f * 2 ** -100 * 2 ** Math.max(exp + 100, -1020)
+}

@@ -65,7 +65,8 @@ describe('FMA', () => {
     const result1 = FMA(large, small, 1)
     expect(result1).toBeCloseTo(2, 0) // large*small is approximately 1, so result is approximately 2
     expect(FMA(small, small, large)).toBeCloseTo(large, 5) // small*small is negligible
-    expect(FMA(large, large, -large * large)).toBeCloseTo(0, 5) // cancellation
+    // The sum is the error of rounding large*large, not zero.
+    expect(FMA(large, large, -large * large)).toBe(6.207266000700947e183)
   })
 
   it('should be equivalent to x * y + z for simple cases', () => {

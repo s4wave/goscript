@@ -1,7 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { IsInf, IsNaN, NaN } from "./bits.gs.js";
-import { trigReduce } from "./trig_reduce.gs.js";
-
 // Sincos returns Sin(x), Cos(x).
 //
 // Special cases are:
@@ -12,4 +8,3 @@ import { trigReduce } from "./trig_reduce.gs.js";
 export function Sincos(x: number): [number, number] {
 	return [Math.sin(x), Math.cos(x)]
 }
-

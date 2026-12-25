@@ -1,8 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { IsInf, IsNaN, NaN } from "./bits.gs.js";
-import { Mod } from "./mod.gs.js";
-
-
 // Remainder returns the IEEE 754 floating-point remainder of x/y.
 //
 // Special cases are:
@@ -13,21 +8,34 @@ import { Mod } from "./mod.gs.js";
 //	Remainder(x, ±Inf) = x
 //	Remainder(x, NaN) = NaN.
 export function Remainder(x: number, y: number): number {
-	return remainder(x, y)
-}
-
-export function remainder(x: number, y: number): number {
-	// Handle special cases
-	if (Number.isNaN(x) || Number.isNaN(y) || !Number.isFinite(x) || y === 0) {
-		return Number.NaN
+	if (!Number.isFinite(x) || !y) {
+		return NaN
 	}
-	
-	if (!Number.isFinite(y)) {
+	if (Math.abs(y) === Infinity) {
 		return x
 	}
-	
-	// IEEE 754 remainder: x - n*y where n is the integer nearest to x/y
-	const n = Math.round(x / y)
-	return x - n * y
-}
 
+	// Reduce |x| below 2|y|, and then to at most half of |y|. The comparisons
+	// with half of y avoid the overflow of a large y and the underflow of a
+	// small one.
+	const half = Math.abs(y) / 2
+	y = Math.abs(y)
+	let r = Math.abs(x)
+	if (y <= Number.MAX_VALUE / 2) {
+		r %= y + y
+	}
+	if (y < 2 ** -1021) {
+		if (r + r > y) {
+			r -= y
+			if (r + r >= y) {
+				r -= y
+			}
+		}
+	} else if (r > half) {
+		r -= y
+		if (r >= half) {
+			r -= y
+		}
+	}
+	return x < 0 || Object.is(x, -0) ? -r : r
+}

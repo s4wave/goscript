@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Tanh, tanh } from './tanh.gs.js'
+import { Tanh } from './tanh.gs.js'
 
 describe('Tanh', () => {
   it('should return correct hyperbolic tangent values', () => {
@@ -39,14 +39,5 @@ describe('Tanh', () => {
       expect(result).toBeGreaterThanOrEqual(-1)
       expect(result).toBeLessThanOrEqual(1)
     }
-  })
-})
-
-describe('tanh', () => {
-  it('should work the same as Tanh', () => {
-    expect(tanh(0)).toBe(Tanh(0))
-    expect(tanh(1)).toBe(Tanh(1))
-    expect(tanh(-1)).toBe(Tanh(-1))
-    expect(tanh(Number.POSITIVE_INFINITY)).toBe(Tanh(Number.POSITIVE_INFINITY))
   })
 })

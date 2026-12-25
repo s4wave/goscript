@@ -1,14 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  Floor,
-  floor,
-  Ceil,
-  ceil,
-  Trunc,
-  trunc,
-  Round,
-  RoundToEven,
-} from './floor.gs.js'
+import { Floor, Ceil, Trunc, Round, RoundToEven } from './floor.gs.js'
 
 describe('Floor', () => {
   it('should return correct floor values', () => {
@@ -30,16 +21,6 @@ describe('Floor', () => {
     expect(Floor(5)).toBe(5)
     expect(Floor(-5)).toBe(-5)
     expect(Floor(0)).toBe(0)
-  })
-})
-
-describe('floor', () => {
-  it('should work the same as Floor', () => {
-    expect(floor(4.8)).toBe(Floor(4.8))
-    expect(floor(-4.2)).toBe(Floor(-4.2))
-    expect(floor(Number.POSITIVE_INFINITY)).toBe(
-      Floor(Number.POSITIVE_INFINITY),
-    )
   })
 })
 
@@ -66,14 +47,6 @@ describe('Ceil', () => {
   })
 })
 
-describe('ceil', () => {
-  it('should work the same as Ceil', () => {
-    expect(ceil(4.2)).toBe(Ceil(4.2))
-    expect(ceil(-4.8)).toBe(Ceil(-4.8))
-    expect(ceil(Number.POSITIVE_INFINITY)).toBe(Ceil(Number.POSITIVE_INFINITY))
-  })
-})
-
 describe('Trunc', () => {
   it('should return correct truncated values', () => {
     expect(Trunc(4.8)).toBe(4)
@@ -97,22 +70,12 @@ describe('Trunc', () => {
   })
 })
 
-describe('trunc', () => {
-  it('should work the same as Trunc', () => {
-    expect(trunc(4.8)).toBe(Trunc(4.8))
-    expect(trunc(-4.2)).toBe(Trunc(-4.2))
-    expect(trunc(Number.POSITIVE_INFINITY)).toBe(
-      Trunc(Number.POSITIVE_INFINITY),
-    )
-  })
-})
-
 describe('Round', () => {
   it('should return correct rounded values', () => {
     expect(Round(4.5)).toBe(5)
     expect(Round(4.4)).toBe(4)
     expect(Round(4.6)).toBe(5)
-    expect(Round(-4.5)).toBe(-4)
+    expect(Round(-4.5)).toBe(-5)
     expect(Round(-4.4)).toBe(-4)
     expect(Round(-4.6)).toBe(-5)
     expect(Round(0)).toBe(0)

@@ -1,7 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Abs } from "./abs.gs.js";
-import { Exp } from "./exp.gs.js";
-
 // Sinh returns the hyperbolic sine of x.
 //
 // Special cases are:
@@ -10,10 +6,6 @@ import { Exp } from "./exp.gs.js";
 //	Sinh(±Inf) = ±Inf
 //	Sinh(NaN) = NaN.
 export function Sinh(x: number): number {
-	return Math.sinh(x)
-}
-
-export function sinh(x: number): number {
 	return Math.sinh(x)
 }
 
@@ -27,8 +19,3 @@ export function sinh(x: number): number {
 export function Cosh(x: number): number {
 	return Math.cosh(x)
 }
-
-export function cosh(x: number): number {
-	return Math.cosh(x)
-}
-

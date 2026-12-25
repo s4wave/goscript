@@ -1,7 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Inf, IsNaN, NaN } from "./bits.gs.js";
-import { Log1p } from "./log1p.gs.js";
-
 // Atanh returns the inverse hyperbolic tangent of x.
 //
 // Special cases are:
@@ -14,8 +10,3 @@ import { Log1p } from "./log1p.gs.js";
 export function Atanh(x: number): number {
 	return Math.atanh(x)
 }
-
-export function atanh(x: number): number {
-	return Math.atanh(x)
-}
-

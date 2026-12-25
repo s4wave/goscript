@@ -1,5 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-
 // copysignView is the view of the bytes of the floats of Copysign.
 const copysignView = new DataView(new ArrayBuffer(8))
 
@@ -16,4 +14,3 @@ export function Copysign(f: number, sign: number): number {
 	dv.setUint8(0, (dv.getUint8(0) & 0x7f) | signByte)
 	return dv.getFloat64(0)
 }
-

@@ -1,9 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Abs } from "./abs.gs.js";
-import { Inf, IsInf, IsNaN, NaN } from "./bits.gs.js";
-// archHypot import removed - using optimized implementation
-import { Sqrt } from "./sqrt.gs.js";
-
 // Hypot returns [Sqrt](p*p + q*q), taking care to avoid
 // unnecessary overflow and underflow.
 //
@@ -16,8 +10,3 @@ import { Sqrt } from "./sqrt.gs.js";
 export function Hypot(p: number, q: number): number {
 	return Math.hypot(p, q)
 }
-
-export function hypot(p: number, q: number): number {
-	return Math.hypot(p, q)
-}
-

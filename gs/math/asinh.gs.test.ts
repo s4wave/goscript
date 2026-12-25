@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Asinh, asinh } from './asinh.gs.js'
+import { Asinh } from './asinh.gs.js'
 
 describe('Asinh', () => {
   it('should return correct inverse hyperbolic sine values', () => {
@@ -26,16 +26,5 @@ describe('Asinh', () => {
       true,
     )
     expect(Asinh(Number.MIN_VALUE)).toBeCloseTo(Number.MIN_VALUE, 14)
-  })
-})
-
-describe('asinh', () => {
-  it('should work the same as Asinh', () => {
-    expect(asinh(0)).toBe(Asinh(0))
-    expect(asinh(1)).toBe(Asinh(1))
-    expect(asinh(-1)).toBe(Asinh(-1))
-    expect(asinh(Number.POSITIVE_INFINITY)).toBe(
-      Asinh(Number.POSITIVE_INFINITY),
-    )
   })
 })

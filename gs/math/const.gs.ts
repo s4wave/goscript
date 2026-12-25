@@ -1,5 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-
 // E https://oeis.org/A001113.
 export let E: number = Math.E
 
@@ -42,9 +40,6 @@ export let MaxFloat64: number = Number.MAX_VALUE
 
 // SmallestNonzeroFloat64 4.9406564584124654417656879286822137236505980e-324.
 export let SmallestNonzeroFloat64: number = Number.MIN_VALUE
-
-// 32 or 64
-let intSize: number = (32 << ((~(0 as number) >> 63)))
 
 // MaxInt32 or MaxInt64 depending on intSize.
 export let MaxInt: number = 9223372036854775807

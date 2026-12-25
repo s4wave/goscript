@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Sinh, sinh, Cosh, cosh } from './sinh.gs.js'
+import { Sinh, Cosh } from './sinh.gs.js'
 
 describe('Sinh', () => {
   it('should return correct hyperbolic sine values', () => {
@@ -24,15 +24,6 @@ describe('Sinh', () => {
   })
 })
 
-describe('sinh', () => {
-  it('should work the same as Sinh', () => {
-    expect(sinh(0)).toBe(Sinh(0))
-    expect(sinh(1)).toBe(Sinh(1))
-    expect(sinh(-1)).toBe(Sinh(-1))
-    expect(sinh(Number.POSITIVE_INFINITY)).toBe(Sinh(Number.POSITIVE_INFINITY))
-  })
-})
-
 describe('Cosh', () => {
   it('should return correct hyperbolic cosine values', () => {
     expect(Cosh(0)).toBe(1)
@@ -53,14 +44,5 @@ describe('Cosh', () => {
     expect(Cosh(Number.MAX_VALUE)).toBe(Number.POSITIVE_INFINITY)
     expect(Cosh(-Number.MAX_VALUE)).toBe(Number.POSITIVE_INFINITY)
     expect(Cosh(Number.MIN_VALUE)).toBeCloseTo(1, 15)
-  })
-})
-
-describe('cosh', () => {
-  it('should work the same as Cosh', () => {
-    expect(cosh(0)).toBe(Cosh(0))
-    expect(cosh(1)).toBe(Cosh(1))
-    expect(cosh(-1)).toBe(Cosh(-1))
-    expect(cosh(Number.POSITIVE_INFINITY)).toBe(Cosh(Number.POSITIVE_INFINITY))
   })
 })

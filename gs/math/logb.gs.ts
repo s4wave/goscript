@@ -1,6 +1,4 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Inf, IsInf, IsNaN, normalize } from "./bits.gs.js";
-import { Float64bits } from "./unsafe.gs.js";
+import { Frexp } from "./frexp.gs.js"
 
 // Logb returns the binary exponent of x.
 //
@@ -10,20 +8,10 @@ import { Float64bits } from "./unsafe.gs.js";
 //	Logb(0) = -Inf
 //	Logb(NaN) = NaN.
 export function Logb(x: number): number {
-	// Handle special cases
 	if (x === 0) {
-		return Number.NEGATIVE_INFINITY
+		return -Infinity
 	}
-	
-	if (!Number.isFinite(x)) {
-		return Number.POSITIVE_INFINITY
-	}
-	
-	if (Number.isNaN(x)) {
-		return x
-	}
-	
-	return Math.floor(Math.log2(Math.abs(x)))
+	return Number.isFinite(x) ? Frexp(x)[1] - 1 : x * x
 }
 
 // Ilogb returns the binary exponent of x as an integer.
@@ -34,21 +22,8 @@ export function Logb(x: number): number {
 //	Ilogb(0) = MinInt32
 //	Ilogb(NaN) = MaxInt32.
 export function Ilogb(x: number): number {
-	// Handle special cases
 	if (x === 0) {
-		return -2147483648 // MinInt32
+		return -2147483648
 	}
-	
-	if (Number.isNaN(x) || !Number.isFinite(x)) {
-		return 2147483647 // MaxInt32
-	}
-	
-	return Math.floor(Math.log2(Math.abs(x)))
+	return Number.isFinite(x) ? Frexp(x)[1] - 1 : 2147483647
 }
-
-// ilogb returns the binary exponent of x. It assumes x is finite and
-// non-zero.
-export function ilogb(x: number): number {
-	return Math.floor(Math.log2(Math.abs(x)))
-}
-

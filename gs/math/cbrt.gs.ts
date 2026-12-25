@@ -1,8 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { IsInf, IsNaN } from "./bits.gs.js";
-
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
-
 // Cbrt returns the cube root of x.
 //
 // Special cases are:
@@ -13,8 +8,3 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 export function Cbrt(x: number): number {
 	return Math.cbrt(x)
 }
-
-export function cbrt(x: number): number {
-	return Math.cbrt(x)
-}
-

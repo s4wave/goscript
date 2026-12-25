@@ -1,10 +1,3 @@
-//nolint:shallow-module // Go stdlib math floor/ceil/round API
-import * as $ from "@goscript/builtin/index.js";
-import { IsInf, IsNaN } from "./bits.gs.js";
-// archCeil, archFloor, archTrunc imports removed - using optimized implementation
-import { Modf } from "./modf.gs.js";
-import { Float64bits, Float64frombits } from "./unsafe.gs.js";
-
 // Floor returns the greatest integer value less than or equal to x.
 //
 // Special cases are:
@@ -13,10 +6,6 @@ import { Float64bits, Float64frombits } from "./unsafe.gs.js";
 //	Floor(±Inf) = ±Inf
 //	Floor(NaN) = NaN.
 export function Floor(x: number): number {
-	return Math.floor(x)
-}
-
-export function floor(x: number): number {
 	return Math.floor(x)
 }
 
@@ -31,10 +20,6 @@ export function Ceil(x: number): number {
 	return Math.ceil(x)
 }
 
-export function ceil(x: number): number {
-	return Math.ceil(x)
-}
-
 // Trunc returns the integer value of x.
 //
 // Special cases are:
@@ -46,10 +31,6 @@ export function Trunc(x: number): number {
 	return Math.trunc(x)
 }
 
-export function trunc(x: number): number {
-	return Math.trunc(x)
-}
-
 // Round returns the nearest integer, rounding half away from zero.
 //
 // Special cases are:
@@ -58,7 +39,9 @@ export function trunc(x: number): number {
 //	Round(±Inf) = ±Inf
 //	Round(NaN) = NaN.
 export function Round(x: number): number {
-	return Math.round(x)
+	// JavaScript's round takes a negative half toward zero.
+	const t = Math.trunc(x)
+	return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t
 }
 
 // RoundToEven returns the nearest integer, rounding ties to even.
@@ -86,4 +69,3 @@ export function RoundToEven(x: number): number {
 		return truncated % 2 === 0 ? truncated : truncated + Math.sign(x)
 	}
 }
-

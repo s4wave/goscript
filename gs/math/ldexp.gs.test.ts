@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Ldexp, ldexp } from './ldexp.gs.js'
+import { Ldexp } from './ldexp.gs.js'
 import { Frexp } from './frexp.gs.js'
 import { Inf, NaN as GoNaN, IsNaN } from './bits.gs.js'
 
@@ -115,31 +115,5 @@ describe('Ldexp', () => {
     testCases.forEach(([frac, exp]) => {
       expect(Ldexp(frac, exp)).toBeCloseTo(frac * Math.pow(2, exp), 10)
     })
-  })
-})
-
-describe('ldexp (lowercase)', () => {
-  it('should work identically to Ldexp', () => {
-    const testCases = [
-      [0.5, 1],
-      [0.5, 2],
-      [0.5, -1],
-      [1, 5],
-      [1.5, 3],
-      [0.25, 4],
-      [-0.5, 2],
-      [-1, -3],
-      [0, 5],
-      [-0, 5],
-    ]
-
-    testCases.forEach(([frac, exp]) => {
-      expect(ldexp(frac, exp)).toBe(Ldexp(frac, exp))
-    })
-
-    // Test special cases
-    expect(ldexp(Inf(1), 5)).toBe(Ldexp(Inf(1), 5))
-    expect(ldexp(Inf(-1), 5)).toBe(Ldexp(Inf(-1), 5))
-    expect(IsNaN(ldexp(GoNaN(), 5))).toBe(IsNaN(Ldexp(GoNaN(), 5)))
   })
 })

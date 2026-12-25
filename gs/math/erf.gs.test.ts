@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Erf, erf, Erfc, erfc } from './erf.gs.js'
+import { Erf, Erfc } from './erf.gs.js'
 
 describe('Erf', () => {
   it('should return correct values for zero', () => {
@@ -36,16 +36,6 @@ describe('Erf', () => {
   })
 })
 
-describe('erf', () => {
-  it('should work the same as Erf', () => {
-    expect(erf(0)).toBe(Erf(0))
-    expect(erf(0.5)).toBe(Erf(0.5))
-    expect(erf(1)).toBe(Erf(1))
-    expect(erf(-1)).toBe(Erf(-1))
-    expect(Number.isNaN(erf(Number.NaN))).toBe(true)
-  })
-})
-
 describe('Erfc', () => {
   it('should return correct values for zero', () => {
     expect(Erfc(0)).toBe(1)
@@ -78,15 +68,5 @@ describe('Erfc', () => {
   it('should approach limits correctly', () => {
     expect(Erfc(5)).toBeCloseTo(0, 10)
     expect(Erfc(-5)).toBeCloseTo(2, 10)
-  })
-})
-
-describe('erfc', () => {
-  it('should work the same as Erfc', () => {
-    expect(erfc(0)).toBe(Erfc(0))
-    expect(erfc(0.5)).toBe(Erfc(0.5))
-    expect(erfc(1)).toBe(Erfc(1))
-    expect(erfc(-1)).toBe(Erfc(-1))
-    expect(Number.isNaN(erfc(Number.NaN))).toBe(true)
   })
 })

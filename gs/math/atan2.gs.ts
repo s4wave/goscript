@@ -1,9 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-import { Atan } from "./atan.gs.js";
-import { IsInf, IsNaN, NaN } from "./bits.gs.js";
-import { Copysign } from "./copysign.gs.js";
-import { Signbit } from "./signbit.gs.js";
-
 // Atan2 returns the arc tangent of y/x, using
 // the signs of the two to determine the quadrant
 // of the return value.
@@ -30,8 +24,3 @@ import { Signbit } from "./signbit.gs.js";
 export function Atan2(y: number, x: number): number {
 	return Math.atan2(y, x)
 }
-
-export function atan2(y: number, x: number): number {
-	return Math.atan2(y, x)
-}
-

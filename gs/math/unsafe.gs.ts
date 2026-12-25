@@ -1,12 +1,14 @@
-import * as $ from "@goscript/builtin/index.js";
-
 // The conversions share one 8-byte buffer, viewed as each type, instead of
 // allocating a buffer and a view for every call. Both views of a value use
 // the byte order of the platform, so it does not matter which one it is.
 const bitsBuffer = new ArrayBuffer(8);
+
 const float32View = new Float32Array(bitsBuffer, 0, 1);
+
 const uint32View = new Uint32Array(bitsBuffer, 0, 1);
+
 const float64View = new Float64Array(bitsBuffer);
+
 const uint64View = new BigUint64Array(bitsBuffer);
 
 // Float32bits returns the IEEE 754 binary representation of f,
