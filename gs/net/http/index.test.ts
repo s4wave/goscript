@@ -243,10 +243,10 @@ describe('net/http override', () => {
     expect(ErrServerClosed.Error()).toBe('http: Server closed')
   })
 
-  it('Error writes Go response status, plain-text body, and safety headers', () => {
+  it('Error writes Go response status, plain-text body, and safety headers', async () => {
     const writer = new testResponseWriter()
 
-    HTTPError(writer, 'access denied', StatusForbidden)
+    await HTTPError(writer, 'access denied', StatusForbidden)
 
     expect(writer.Code).toBe(StatusForbidden)
     expect(Buffer.from(writer.Body.Bytes()).toString('utf8')).toBe(
@@ -1544,7 +1544,7 @@ describe('net/http override', () => {
     )
   })
 
-  it('supports handler functions and not-found responses for typechecked server tests', () => {
+  it('supports handler functions and not-found responses for typechecked server tests', async () => {
     const writes: string[] = []
     const writer: ResponseWriter = {
       Header: () => new Header(),
@@ -1556,7 +1556,7 @@ describe('net/http override', () => {
     }
 
     HandlerFunc_ServeHTTP((_w, _r) => undefined, writer, null)
-    NotFound(writer, null)
+    await NotFound(writer, null)
 
     expect(writes).toEqual(['status:404', '404 page not found\n'])
   })
@@ -1671,7 +1671,7 @@ describe('net/http override', () => {
     expect(ok).toBe(false)
   })
 
-  it('routes through default mux and handler helper exports', () => {
+  it('routes through default mux and handler helper exports', async () => {
     const writes: string[] = []
     const writer: ResponseWriter = {
       Header: () => new Header(),
@@ -1689,8 +1689,8 @@ describe('net/http override', () => {
       },
     })
 
-    DefaultServeMux.ServeHTTP(writer, req)
-    NotFoundHandler().ServeHTTP(writer, req)
+    await DefaultServeMux.ServeHTTP(writer, req)
+    await NotFoundHandler().ServeHTTP(writer, req)
 
     expect(writes).toEqual([
       'status:200',
@@ -1709,7 +1709,7 @@ describe('net/http override', () => {
       w?.Write($.stringToBytes('local mux'))
     })
 
-    mux.ServeHTTP(muxWriter, muxReq)
+    await mux.ServeHTTP(muxWriter, muxReq)
 
     expect(muxWriter.Code).toBe(StatusOK)
     expect(muxWriter.Body.String()).toBe('local mux')
@@ -1725,7 +1725,7 @@ describe('net/http override', () => {
       w?.Write($.stringToBytes('default handlefunc'))
     })
 
-    DefaultServeMux.ServeHTTP(defaultWriter, defaultReq)
+    await DefaultServeMux.ServeHTTP(defaultWriter, defaultReq)
 
     expect(defaultWriter.Code).toBe(StatusOK)
     expect(defaultWriter.Body.String()).toBe('default handlefunc')
@@ -1791,7 +1791,10 @@ describe('net/http override', () => {
     expect(Header_Get(directRedirectWriter.Header(), 'Location')).toBe('/abs')
 
     const timeoutWriter = new testResponseWriter()
-    TimeoutHandler(null, 1, 'timed out').ServeHTTP(timeoutWriter, redirectReq)
+    await TimeoutHandler(null, 1, 'timed out').ServeHTTP(
+      timeoutWriter,
+      redirectReq,
+    )
 
     expect(timeoutWriter.Code).toBe(StatusServiceUnavailable)
     expect(timeoutWriter.Body.String()).toBe('timed out\n')
@@ -2584,6 +2587,78 @@ describe('net/http override', () => {
     expect(await serve('empty', '')).toEqual(['text/plain; charset=utf-8', ''])
   })
 
+  it('sends no type when the handler sets an empty Content-Type entry', async () => {
+    const plain = new Header([['Content-Type', null]])
+    const boxed = $.namedValueInterfaceValue(
+      new Header([['Content-Type', null]]),
+      'http.Header',
+      {},
+    )
+    for (const header of [plain, varRef(plain), boxed]) {
+      const writes: string[] = []
+      const writer: ResponseWriter = {
+        Header: () => header as never,
+        Write: (p) => {
+          writes.push(Buffer.from(p ?? []).toString('utf8'))
+          return [p?.length ?? 0, null]
+        },
+        WriteHeader: () => {},
+      }
+      const [req] = NewRequest(MethodGet, 'http://example.invalid/', null)
+      await ServeContent(
+        writer,
+        req,
+        'page.html',
+        null as never,
+        bytes.NewReader($.stringToBytes('<!doctype html>')),
+      )
+      expect(Header_Get(header as never, 'Content-Type')).toBe('')
+      expect(writes).toEqual(['<!doctype html>'])
+    }
+  })
+
+  it('finishes an error response before the handler returns', async () => {
+    const header = new Header()
+    const writes: string[] = []
+    const later = () => new Promise<void>((done) => setTimeout(done, 1))
+    const writer: ResponseWriter = {
+      Header: async () => {
+        await later()
+        return header
+      },
+      Write: async (p) => {
+        writes.push(Buffer.from(p ?? []).toString('utf8'))
+        return [p?.length ?? 0, null]
+      },
+      WriteHeader: async (code) => {
+        await later()
+        writes.push(`status:${code}`)
+      },
+    }
+    const [req] = NewRequest(MethodGet, 'http://example.invalid/', null)
+    const content = {
+      Read: () => [0, io.EOF] as [number, $.GoError],
+      Seek: () => [0n, $.newError('no seek')] as [bigint, $.GoError],
+    }
+    await ServeContent(writer, req, 'unnamed', null as never, content)
+    expect(writes).toEqual(['status:500', "seeker can't seek\n"])
+    expect(Header_Get(header, 'X-Content-Type-Options')).toBe('nosniff')
+
+    // A root that is a file refuses the request the same way.
+    writes.length = 0
+    const file = {
+      ...content,
+      Close: () => null,
+      Readdir: () => [null, null] as [null, null],
+      Stat: () => [{ IsDir: () => false }, null] as never,
+    }
+    await FileServer({ Open: () => [file, null] }).ServeHTTP(writer, req)
+    expect(writes).toEqual([
+      'status:500',
+      'http: attempting to traverse a non-directory\n',
+    ])
+  })
+
   it('serves byte ranges from ServeContent like native net/http', async () => {
     const writes: string[] = []
     const header = new Header()
@@ -2636,7 +2711,7 @@ describe('net/http override', () => {
     expect(closed).toBe(true)
   })
 
-  it('exports ServeFile for browser builds without local filesystem access', () => {
+  it('exports ServeFile for browser builds without local filesystem access', async () => {
     const writes: string[] = []
     const writer: ResponseWriter = {
       Header: () => new Header(),
@@ -2652,7 +2727,7 @@ describe('net/http override', () => {
       null,
     )
 
-    ServeFile(writer, req, '/host-only/missing.js')
+    await ServeFile(writer, req, '/host-only/missing.js')
 
     expect(writes[0]).toBe('status:404')
   })

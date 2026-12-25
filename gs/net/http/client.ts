@@ -1418,29 +1418,27 @@ export function MaxBytesReader(
   return new maxBytesReader(r ?? NoBody, n)
 }
 
-export function Error(
+export async function Error(
   w: ResponseWriter | null,
   error: string,
   code: number,
-): void {
-  const header = w?.Header()
-  if (
-    header != null &&
-    typeof (header as Promise<Header>).then !== 'function'
-  ) {
-    Header_Del(header as Header, 'Content-Length')
-    Header_Set(header as Header, 'Content-Type', 'text/plain; charset=utf-8')
-    Header_Set(header as Header, 'X-Content-Type-Options', 'nosniff')
+): Promise<void> {
+  if (w == null) {
+    return
   }
-  w?.WriteHeader(code)
-  w?.Write($.stringToBytes(error + '\n'))
+  const header = await w.Header()
+  Header_Del(header, 'Content-Length')
+  Header_Set(header, 'Content-Type', 'text/plain; charset=utf-8')
+  Header_Set(header, 'X-Content-Type-Options', 'nosniff')
+  await w.WriteHeader(code)
+  await w.Write($.stringToBytes(error + '\n'))
 }
 
-export function NotFound(
+export async function NotFound(
   w: ResponseWriter | null,
   _r: Request | $.VarRef<Request> | null,
-): void {
-  Error(w, '404 page not found', StatusNotFound)
+): Promise<void> {
+  await Error(w, '404 page not found', StatusNotFound)
 }
 
 export async function Redirect(
