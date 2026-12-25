@@ -18,8 +18,8 @@ import {
 } from './type.js'
 import { isVarRef } from './varRef.js'
 
-// GoMap indexes struct and array keys by their canonical text (see
-// mapKeyText); a string key, being canonical, is its own native Map key.
+// GoMap indexes struct, array and boxed interface keys by their canonical text
+// (see mapKeyText); a string key, being canonical, is its own native Map key.
 // Pointer-key maps use backing identity without inspecting their targets.
 // Iteration retains the original key; object and struct equality stays in the
 // shared comparison path below. Keys without an indexed representation
@@ -426,8 +426,8 @@ export function requireHashable(key: unknown): void {
   }
 }
 
-// goMapKeyText returns the canonical index key of a struct or array key of a
-// GoMap, or undefined if the map or key is not of that kind.
+// goMapKeyText returns the canonical index key of a key of a GoMap, or
+// undefined if the map or key is of a kind that mapKeyText does not index.
 function goMapKeyText<K, V>(map: Map<K, V>, key: K): string | undefined {
   if (
     !(map instanceof GoMap) ||
@@ -505,8 +505,9 @@ function findMapEntry<K, V>(
   return { found: false }
 }
 
-// mapKeyText returns the canonical index text of a struct or array key, or
-// undefined for a key that has none, which stays on the comparison scan.
+// mapKeyText returns the canonical index text of a struct or array key, or of
+// a value boxed in an interface, or undefined for a key that has none, which
+// stays on the comparison scan.
 // Equal keys give equal text, and indexedKeysEqual decides equality within
 // the bucket of a text, so the text only has to tell unequal keys apart well
 // enough to keep the buckets short. It never reads through a pointer, whose
@@ -538,7 +539,19 @@ function mapKeyText(key: unknown): string | undefined {
     }
     return key instanceof Uint8Array ? bytesText(key) : arrayText(key)
   }
-  return isAnonymousStructValue(key) ? structText(key) : undefined
+  if (isAnonymousStructValue(key)) return structText(key)
+
+  // A number or a value of a named type held in an interface is indexed by
+  // its type and value. A pointer or typed nil has an index of its own.
+  const boxed = key as { __goType?: unknown }
+  return (
+      typeof boxed.__goType === 'string' &&
+        '__goValue' in key &&
+        !isInterfacePointerKey(key) &&
+        !isTypedNilKey(key)
+    ) ?
+      valueText(key)
+    : undefined
 }
 
 // structText returns the index text of a struct value: the text of each of
