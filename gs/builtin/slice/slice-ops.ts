@@ -193,6 +193,23 @@ export function isSliceProxy<T>(slice: Slice<T>): slice is SliceProxy<T> {
   return isComplexSlice(slice)
 }
 
+// hintedZero returns the zero value that a type hint of makeSlice names, or
+// null for the types whose zero is nil, which have no hint.
+function hintedZero(typeHint: string | undefined): unknown {
+  switch (typeHint) {
+    case 'number':
+      return 0
+    case 'bigint':
+      return 0n
+    case 'boolean':
+      return false
+    case 'string':
+      return ''
+    default:
+      return null
+  }
+}
+
 /**
  * makeSlice allocates a zero-initialized backing array with the requested length and capacity.
  */
@@ -217,32 +234,19 @@ export const makeSlice = <T>(
     )
   }
 
-  const zeroValue = (): T => {
-    if (zeroFactory !== undefined) {
-      return zeroFactory()
-    }
-    switch (typeHint) {
-      case 'number':
-        return 0 as T
-      case 'bigint':
-        return 0n as T
-      case 'boolean':
-        return false as T
-      case 'string':
-        return '' as T
-      default:
-        return null as T // Default for objects, complex types, or unspecified
-    }
-  }
-
-  const backingArr = new Array<T>(actualCapacity)
   // Go zero-initializes the whole backing array. Elements beyond len become
-  // observable when a slice is resliced up to cap. The first struct prepares
-  // the float fields of the structs made after it.
-  for (let i = 0; i < actualCapacity; i++) {
-    backingArr[i] = zeroValue()
-    if (i === 0 && zeroFactory !== undefined) {
-      prepareFloatFields(backingArr[0])
+  // observable when a slice is resliced up to cap.
+  const backingArr = new Array<T>(actualCapacity)
+  if (zeroFactory === undefined) {
+    backingArr.fill(hintedZero(typeHint) as T)
+  } else {
+    // Each element is a value of its own. The first struct prepares the float
+    // fields of the structs made after it.
+    for (let i = 0; i < actualCapacity; i++) {
+      backingArr[i] = zeroFactory()
+      if (i === 0) {
+        prepareFloatFields(backingArr[0])
+      }
     }
   }
 
