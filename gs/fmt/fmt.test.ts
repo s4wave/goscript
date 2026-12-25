@@ -88,6 +88,26 @@ describe('fmt basic value formatting', () => {
     expect(await fmt.Sprintf('%v', boxed)).toBe(exact)
   })
 
+  it('formats boxed int and int64 values, and named ones by their methods', async () => {
+    const int = $.basicInterfaceValue(-42, 'int')
+    const wide = $.basicInterfaceValue(9007199254740993n, 'int64')
+    expect(fmt.Sprintf('%v|%d|%5d|%x|%T', int, int, int, int, int)).toBe(
+      '-42|-42|  -42|-2a|int',
+    )
+    expect(fmt.Sprintf('%v|%#v|%T', wide, wide, wide)).toBe(
+      '9007199254740993|9007199254740993|int64',
+    )
+    expect(fmt.Sprintf('%s', int)).toBe('%!s(int=-42)')
+
+    const named = $.namedValueInterfaceValue<unknown>(
+      1500n,
+      'time.Duration',
+      { String: (d: bigint) => 'duration ' + d },
+      { kind: $.TypeKind.Basic, name: 'int64', typeName: 'time.Duration' },
+    )
+    expect(await fmt.Sprintf('%v|%d', named, named)).toBe('duration 1500|1500')
+  })
+
   it('%q quoted string and rune', async () => {
     expect(await fmt.Sprintf('%q', 'hello')).toBe('"hello"')
     // An integer quotes as a rune literal.

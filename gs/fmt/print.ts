@@ -649,7 +649,17 @@ export class Printer {
     ) {
       return
     }
-    if (arg.__goType === 'float64' && this.fmtFloat(arg.__goValue, 64, verb)) {
+
+    // The box of a basic type has no methods. A named type, such as
+    // time.Duration, is boxed under its own name.
+    const boxed = arg.__goType
+    if (boxed === 'float64' && this.fmtFloat(arg.__goValue, 64, verb)) {
+      return
+    }
+    if (
+      (boxed === 'int' || boxed === 'int64') &&
+      this.fmtInteger(arg.__goValue, true, verb)
+    ) {
       return
     }
 
