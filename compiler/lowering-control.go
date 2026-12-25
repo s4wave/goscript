@@ -1644,8 +1644,14 @@ func (o *LoweringOwner) lowerMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallE
 	if len(args) == 1 {
 		return args[0]
 	}
-	if isStringType(ctx.semPkg.source.TypesInfo.TypeOf(expr)) {
+	typ := ctx.semPkg.source.TypesInfo.TypeOf(expr)
+	if isStringType(typ) {
 		return o.lowerStringMinMaxBuiltin(ctx, args, maxValue)
+	}
+	// Constant arguments keep types of their own, so a constant call lowers to
+	// its value in the type of the result.
+	if value, ok := o.lowerNumericConstantExprForTarget(ctx, expr, typ); ok {
+		return value
 	}
 	helper := RuntimeHelperMin
 	if maxValue {

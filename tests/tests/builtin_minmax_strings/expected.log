@@ -4,3 +4,4 @@ multi-arg: alpha delta
 middle-wins: aardvark zoo
 nan: true true
 zero: true false
+constant: 2 2 9 true true

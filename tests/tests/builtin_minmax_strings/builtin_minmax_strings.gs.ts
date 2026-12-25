@@ -24,6 +24,10 @@ export async function main(): globalThis.Promise<void> {
 	let negZero = math.Copysign(0, -1)
 	let posZero = 0.0
 	await $.println("zero:", math.Signbit($.min(posZero, negZero)), math.Signbit($.max(negZero, posZero)))
+
+	// The operands of a constant call have types of their own.
+	const wide: bigint = 2n
+	await $.println("constant:", 2n, 2n, 9n, $.comparableEqual($.basicInterfaceValue(2n, "int64"), $.basicInterfaceValue(2n, "int64")), $.comparableEqual($.basicInterfaceValue(1, "float32"), $.basicInterfaceValue(1, "float32")))
 }
 
 if ($.isMainScript(import.meta)) {

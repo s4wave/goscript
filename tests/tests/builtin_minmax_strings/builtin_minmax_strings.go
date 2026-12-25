@@ -21,4 +21,8 @@ func main() {
 	negZero := math.Copysign(0, -1)
 	posZero := 0.0
 	println("zero:", math.Signbit(min(posZero, negZero)), math.Signbit(max(negZero, posZero)))
+
+	// The operands of a constant call have types of their own.
+	const wide = min(int64(3), 2)
+	println("constant:", wide, min(int64(3), 2), max(uint64(3), 9), any(min(int64(3), 2)) == any(int64(2)), any(max(1, float32(0.1))) == any(float32(1)))
 }
