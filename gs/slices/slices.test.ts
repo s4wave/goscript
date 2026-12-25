@@ -616,6 +616,23 @@ describe('slices collectors of async sequences', () => {
     expect(Array.from((await Sorted(countAsync(3)))!)).toEqual([0, 1, 2])
   })
 
+  it('sort stably when a comparison first suspends partway', async () => {
+    const values = $.arrayToSlice([31, 10, 20, 11, 30, 12])
+    let calls = 0
+    await SortFunc(values, (a, b): number | Promise<number> => {
+      const order = Math.trunc(a! / 10) - Math.trunc(b! / 10)
+      return ++calls > 3 ? Promise.resolve(order) : order
+    })
+    expect(Array.from(values!)).toEqual([10, 11, 12, 20, 31, 30])
+
+    // The panic of a comparison leaves the slice alone and propagates.
+    expect(() =>
+      SortFunc(values, () => {
+        throw new Error('compare')
+      }),
+    ).toThrow('compare')
+  })
+
   it('stay synchronous for a synchronous sequence', () => {
     const sorted = Sorted<number>((yieldValue) => {
       yieldValue!(2)

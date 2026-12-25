@@ -669,8 +669,17 @@ export function EqualFunc<T, U, R extends $.MaybePromise<boolean>>(
 }
 
 export function Index<T>(s: $.Slice<T>, v: T): number {
-  for (let i = 0; i < $.len(s); i++) {
-    if ($.comparableEqual($.arrayIndex(s as any, i), v)) {
+  // Values of the same primitive type are compared directly.
+  const { backing, offset, length } = $.sliceRange(s)
+  const type = typeof v
+  const primitive = type !== 'object' && type !== 'function'
+  for (let i = 0; i < length; i++) {
+    const elem = backing[offset + i]
+    if (
+      primitive && typeof elem === type ?
+        elem === v
+      : $.comparableEqual(elem, v)
+    ) {
       return i
     }
   }
@@ -785,7 +794,8 @@ export function Grow<T>(
 /**
  * SortFunc sorts the slice using the provided comparison function.
  * The comparison function should return a negative number if a < b, zero if a == b, or a positive number if a > b.
- * The sort is a stable merge sort so it can await an asynchronous comparison.
+ * The sort is stable. It is the native sort until a comparison suspends, and
+ * then a merge sort from the start, which can await each comparison.
  * @param s The slice to sort in place
  * @param cmp Comparison function
  */
@@ -801,9 +811,27 @@ export function SortFunc<T, R extends $.MaybePromise<number>>(
       if (s === null || s === undefined || $.len(s) < 2) {
         return
       }
-      const sorted = yield* mergeSort($.asArray(s), cmp)
+      let sorted = Array.from($.asArray(s) as T[])
+      let pending: globalThis.Promise<number> | undefined
+      try {
+        sorted.sort((a, b) => {
+          const order: $.MaybePromise<number> = cmp(a, b)
+          if (order instanceof Promise) {
+            pending = order
+            throw order
+          }
+          return order
+        })
+      } catch (err) {
+        if (pending === undefined || err !== pending) {
+          throw err
+        }
+        yield pending
+        sorted = yield* mergeSort($.asArray(s) as T[], cmp)
+      }
+      const { backing, offset } = $.sliceRange(s)
       for (let i = 0; i < sorted.length; i++) {
-        $.sliceElems(s)[$.sliceSlot(s, i)] = sorted[i]
+        ;(backing as T[])[offset + i] = sorted[i]
       }
     })(),
   )
