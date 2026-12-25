@@ -132,6 +132,38 @@ export {
 } from './type/type-match.js'
 export type { TypeSwitchCase, TypeSwitchSite } from './type/type-match.js'
 
+// dynamicTypeString returns the Go type string of the dynamic type of an
+// interface value.
+export function dynamicTypeString(value: any): string {
+  switch (typeof value) {
+    case 'number':
+      return 'int'
+    case 'bigint':
+      return 'int64'
+    case 'boolean':
+      return 'bool'
+    case 'string':
+      return 'string'
+    case 'function':
+      return typeInfoGoString(value.__typeInfo) ?? 'func()'
+  }
+  if (value === null || value === undefined) {
+    return 'nil'
+  }
+  const name =
+    typeInfoGoString(value.__goTypeInfo) ??
+    (typeof value.__goType === 'string' ? value.__goType : undefined)
+  if (name !== undefined) {
+    return name
+  }
+  const structName = typeInfoGoString(value.constructor?.__typeInfo)
+  return (
+    structName === undefined ? 'unknown'
+    : isMarkedAsStructValue(value) ? structName
+    : '*' + structName
+  )
+}
+
 /**
  * typeInfoGoString returns the Go type string of info, such as *main.T or
  * []main.T, or undefined for a type it cannot spell, such as an unnamed

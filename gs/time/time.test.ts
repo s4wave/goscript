@@ -44,12 +44,10 @@ import {
   Sunday,
   May,
   Time,
-  Tick,
   UTC,
   Unix,
   UnixMicro,
   UnixMilli,
-  UnixNano,
 } from './index.js'
 import type { Month } from './index.js'
 
@@ -133,30 +131,28 @@ describe('time constants and timers', () => {
   })
 
   it('delivers NewTimer values on C', async () => {
-    const timer = NewTimer(0)
-    const value = await timer.C.receive()
+    const timer = NewTimer(0n)
+    const value = await timer.C!.receive()
 
     expect(value.Unix()).toBeGreaterThan(0)
   })
 
-  it('delivers NewTicker values on C', async () => {
-    const ticker = NewTicker(0)
-    const value = await ticker.C.receive()
+  it('delivers ticks, dropping those a receiver is late for', async () => {
+    vi.useFakeTimers()
+    const ticker = NewTicker(Millisecond)
+    await vi.advanceTimersByTimeAsync(5)
+
+    expect(ticker.C!.len()).toBe(1)
+    expect((await ticker.C!.receive()).Unix()).toBeGreaterThan(0)
+    await vi.advanceTimersByTimeAsync(1)
     ticker.Stop()
-
-    expect(value.Unix()).toBeGreaterThan(0)
-  })
-
-  it('delivers Tick values on C', async () => {
-    const value = await Tick(0).receive()
-
-    expect(value.Unix()).toBeGreaterThan(0)
+    expect(ticker.C!.len()).toBe(0)
   })
 
   it('After delivers only after its duration has elapsed', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new globalThis.Date('2000-01-01T00:00:00Z'))
-    const received = After(Millisecond).receive()
+    const received = After(Millisecond)!.receive()
     let delivered = false
     const observed = received.then((value) => {
       delivered = true
@@ -277,7 +273,7 @@ describe('time.Time calendar and binary helpers', () => {
 
   it('preserves fractional instants through formatting and persistence', () => {
     const nanos = 1789067045987654321n
-    const value = UnixNano(nanos).UTC()
+    const value = Unix(0n, nanos).UTC()
     const text = value.Format(RFC3339Nano)
     const [restored, err] = Parse(RFC3339Nano, text)
 
@@ -356,14 +352,27 @@ describe('time location loading', () => {
 
     const [missing, err] = LoadLocation('America/NotReal')
     expect(missing).toBeNull()
-    expect(err?.Error()).toBe('time: unknown time zone America/NotReal')
+    expect(err?.Error()).toBe('unknown time zone America/NotReal')
   })
 
-  it('returns tuple shape for timezone data loaders', () => {
-    const [loc, err] = LoadLocationFromTZData('Custom/Zone', new Uint8Array())
+  it('loads the zones the host knows with their rules', () => {
+    const [zone] = LoadLocation('America/New_York')
+    const [fromData, err] = LoadLocationFromTZData(
+      'America/New_York',
+      new Uint8Array(),
+    )
+    const summer = Date(2025, 7, 1, 12, 0, 0, 0, zone)
 
+    expect(summer.Zone()).toEqual(['EDT', -14400])
+    expect(summer.IsDST()).toBe(true)
+    expect(summer.AddDate(0, 6, 0).String()).toBe(
+      '2026-01-01 12:00:00 -0500 EST',
+    )
     expect(err).toBeNull()
-    expect(loc?.String()).toBe('Custom/Zone')
+    expect(summer.In(fromData).Hour()).toBe(12)
+    expect(LoadLocationFromTZData('Custom/Zone', null)[1]?.Error()).toBe(
+      'malformed time zone information',
+    )
   })
 })
 
@@ -373,9 +382,8 @@ describe('time monotonic fractional-nanosecond Sub', () => {
   // must not pass that into BigInt(), which throws RangeError on non-integers.
   // Regression for the staging crash: BigInt(50099999.90463257) at Time.Sub.
   it('Sub does not throw on fractional monotonic readings', () => {
-    const base = new globalThis.Date(0)
-    const start = Time.create(base, 0, 1000.5)
-    const end = Time.create(base, 0, 50099999.90463257)
+    const start = Time.fromUnix(0, 0, UTC, 1000.5)
+    const end = Time.fromUnix(0, 0, UTC, 50099999.90463257)
     let d: bigint
     expect(() => {
       d = end.Sub(start)

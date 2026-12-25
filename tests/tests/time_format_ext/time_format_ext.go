@@ -43,4 +43,47 @@ func main() {
 	println("Layout Z (UTC)      -> " + t3.Format("2006-01-02 15:04:05 Z"))
 	println("Layout -07:00 (UTC) -> " + t3.Format("2006-01-02 15:04:05 -07:00"))
 	println("Layout MST (UTC)    -> " + t3.Format("2006-01-02 15:04:05 MST")) // Go: +0000, TS: MST
+	elements(t1.In(time.FixedZone("XDT", 3*3600+1800)))
+	zones()
+}
+
+// elements formats and parses every element of a layout.
+func elements(t time.Time) {
+	println(t.String(), t.GoString())
+	for _, layout := range []string{
+		time.UnixDate, time.RubyDate, time.RFC822, time.RFC850, time.RFC1123, time.RFC3339Nano, time.Kitchen, time.StampMicro,
+		"2006-1-2 3:4:5 pm .000 ,999 Z0700 Z07:00 -07 Z07:00:00 -070000 __2 002 Jan January Mon Monday 06 01 _2",
+		"Janet Monk _2006 .0001 05x",
+	} {
+		s := t.Format(layout)
+		parsed, err := time.Parse(layout, s)
+		println(s, "|", parsed.String(), err == nil)
+	}
+	println(t.In(time.FixedZone("", 0)).String(), t.In(time.FixedZone("", -90)).Format("MST -07:00:00"))
+}
+
+// zones checks times in zones whose offset depends on the time.
+func zones() {
+	ny, err := time.LoadLocation("America/New_York")
+	println(ny.String(), err == nil)
+	for _, t := range []time.Time{
+		time.Date(2024, time.March, 10, 1, 59, 59, 0, ny),
+		time.Date(2024, time.March, 10, 2, 30, 0, 0, ny),
+		time.Date(2024, time.November, 3, 1, 30, 0, 0, ny),
+		time.Date(2024, time.November, 3, 2, 0, 0, 0, ny),
+	} {
+		name, offset := t.Zone()
+		println(t.String(), name, offset, t.IsDST(), t.Unix(), t.AddDate(0, 6, 0).String())
+	}
+	t, err := time.ParseInLocation("2006-01-02 15:04 MST", "2024-07-01 12:00 EST", ny)
+	println(t.String(), err == nil)
+	_, err = time.LoadLocation("No/Where")
+	println(err.Error())
+	_, err = time.LoadLocation("../etc")
+	println(err.Error())
+
+	// Times parsed with the same offset are equal, also as map keys.
+	a, _ := time.Parse(time.RFC3339, "2024-07-01T12:00:00+05:00")
+	b, _ := time.Parse(time.RFC3339, "2024-07-01T12:00:00+05:00")
+	println(a == b, map[time.Time]bool{a: true}[b])
 }

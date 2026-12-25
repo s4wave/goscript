@@ -161,7 +161,47 @@ export async function main(): globalThis.Promise<void> {
 		}
 	}
 
+	await typedValue()
 	await $.println("atomic test finished")
+}
+
+export async function typedValue(): globalThis.Promise<void> {
+	let v = $.varRef($.markAsStructValue(new atomic.Value()))
+	let _try = $.functionValue(async (name: string, f: (() => void) | null) => {
+		const __defer = new $.AsyncDisposableStack()
+		try {
+			__defer.defer(async () => { await (async () => {
+				await $.println(name, $.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
+			})() })
+			void (__goscriptAwait = f!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+			await __defer.dispose()
+		} catch (e) {
+			await __defer.disposePanic(e)
+			if (!$.recovered(e)) {
+				throw e
+			}
+		}
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	await $.println("Value empty:", v.value.Load() == null, v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int")), v.value.CompareAndSwap(null, $.basicInterfaceValue(1, "int")))
+	await _try("store nil:", $.functionValue(() => {
+		v.value.Store(null)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try("store other:", $.functionValue(() => {
+		v.value.Store("s")
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try("swap other:", $.functionValue(() => {
+		v.value.Swap($.basicInterfaceValue(2n, "int64"))
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try("cas other old:", $.functionValue(() => {
+		v.value.CompareAndSwap("x", $.basicInterfaceValue(3, "int"))
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try("cas other new:", $.functionValue(() => {
+		v.value.CompareAndSwap(null, "x")
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try("cas nil:", $.functionValue(() => {
+		v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), null)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await $.println("Value CAS:", v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(3, "int")), v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(4, "int")), $.mustTypeAssert<number>(v.value.Load(), /* @__PURE__ */ $.basicType("int")))
 }
 
 var __goscriptStatic0$value: any

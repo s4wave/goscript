@@ -46,3 +46,10 @@ local utc location UTC
 unix equal true
 timer stop true false
 timer reset false true
+non-positive interval for NewTicker
+non-positive interval for Ticker.Reset
+tick zero true
+no stale tick
+timer not received true false
+binary 16 true true true 2025-05-15 01:10:42.123456789 +0100 +0100
+Time.UnmarshalBinary: no data Time.UnmarshalBinary: invalid length

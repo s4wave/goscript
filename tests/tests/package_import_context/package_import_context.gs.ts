@@ -6,6 +6,81 @@ import * as context from "@goscript/context/index.js"
 import * as errors from "@goscript/errors/index.js"
 import * as time from "@goscript/time/index.js"
 
+export type name = string
+
+export type described = {
+	String(): string
+}
+
+$.registerInterfaceType(
+	"main.described",
+	null,
+	() => [{ name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }]
+);
+
+export class key {
+	constructor(__goscriptValue?: boolean) {
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): key {
+		return new key(true)
+	}
+
+	public __goscriptAssign(source: key): this {
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.key",
+		() => new key(),
+		[],
+		key
+	)
+}
+
+export class wrapped {
+	public declare Context: context.Context | null
+
+	constructor(__goscriptValue?: boolean, Context$?: context.Context | null) {
+		this.Context = Context$ ?? (null! as context.Context | null)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): wrapped {
+		return new wrapped(true, this.Context)
+	}
+
+	public __goscriptAssign(source: wrapped): this {
+		this.Context = $.assignFieldValue(this.Context, source.Context)
+		return this
+	}
+
+	public Deadline(): any {
+		return $.pointerValue<Exclude<context.Context | null, null>>(this.Context).Deadline()
+	}
+
+	public Done(): any {
+		return $.pointerValue<Exclude<context.Context | null, null>>(this.Context).Done()
+	}
+
+	public Err(): any {
+		return $.pointerValue<Exclude<context.Context | null, null>>(this.Context).Err()
+	}
+
+	public Value(key: any): any {
+		return $.pointerValue<Exclude<context.Context | null, null>>(this.Context).Value(key)
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.wrapped",
+		() => new wrapped(),
+		() => [{ name: "Deadline", args: [], returns: [{ type: "time.Time" }, { type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Done", args: [], returns: [{ type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive") }] }, { name: "Err", args: [], returns: [{ type: "error" }] }, { name: "Value", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }],
+		wrapped,
+		() => [{ name: "Context", key: "Context", type: "context.Context", anonymous: true }]
+	)
+}
+
 export async function run(ctx: context.Context | null): globalThis.Promise<void> {
 	await using __defer = new $.AsyncDisposableStack()
 	let [sctx, sctxCancel] = context.WithCancel($.pointerValueOrNil(ctx)!)
@@ -94,27 +169,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// A context held as any asserts back to the interface, for each kind of
 	// context, and another value does not.
-	class key {
-		constructor(init?: Partial<{}>, __goscriptValue?: boolean) {
-			;(this as any).__goStructValue = __goscriptValue === true
-		}
-
-		public clone(): key {
-			return new key(this, true)
-		}
-
-		public __goscriptAssign(source: key): this {
-			return this
-		}
-
-		static __typeInfo = $.registerStructType(
-			"main.key",
-			() => new key(),
-			[],
-			key
-		)
-	}
-	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([(ctx as any), (deadlineCtx as any), (context.WithValue($.pointerValueOrNil(ctx)!, $.structInterfaceValue($.markAsStructValue(new key()), "main.key", "main.key"), $.basicInterfaceValue(1, "int")) as any), (context.WithoutCancel($.pointerValueOrNil(ctx)!) as any)]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([(ctx as any), (deadlineCtx as any), (context.WithValue($.pointerValueOrNil(ctx)!, $.structInterfaceValue(new key(true), "main.key", "main.key"), $.basicInterfaceValue(1, "int")) as any), (context.WithoutCancel($.pointerValueOrNil(ctx)!) as any)]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let held = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
 		{
 			let [got, __goscriptShadow0] = $.typeAssertTuple<context.Context | null>(held, "context.Context")
@@ -127,7 +182,57 @@ export async function main(): globalThis.Promise<void> {
 	ok = __goscriptTuple1[1]
 	await $.println("error is a context:", ok)
 
+	await describe()
+	await misuse()
 	await $.println("test finished")
+}
+
+export async function describe(): globalThis.Promise<void> {
+	await using __defer = new $.AsyncDisposableStack()
+	let [ctx, cancel] = context.WithCancelCause($.pointerValueOrNil(context.Background())!)
+	let val = context.WithValue($.pointerValueOrNil(ctx)!, $.structInterfaceValue(new key(true), "main.key", "main.key"), "val")
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<described, null>>($.mustTypeAssert<described | null>(context.TODO(), "main.described")).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<described, null>>($.mustTypeAssert<described | null>(val, "main.described")).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<described, null>>($.mustTypeAssert<described | null>(context.WithValue($.pointerValueOrNil(ctx)!, $.namedValueInterfaceValue<any>("k", "main.name", {}, /* @__PURE__ */ $.basicType("string", "main.name")), $.basicInterfaceValue(5, "int")), "main.described")).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<described, null>>($.mustTypeAssert<described | null>(context.WithoutCancel($.pointerValueOrNil(val)!), "main.described")).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	let [child, stop] = context.WithCancel($.structInterfaceValue<context.Context | null>(new wrapped(true, val), "main.wrapped", "main.wrapped")!)
+	const __goscriptDeferCallee3 = stop
+	__defer.defer(() => { __goscriptDeferCallee3!() })
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<described, null>>($.mustTypeAssert<described | null>(child, "main.described")).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+
+	// The cause is found through contexts of other types.
+	cancel!(errors.New("why"))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>((__goscriptAwait = (child !== null && (child as any).__isVarRef !== true && ((child as any).__goValue === undefined || (child as any).__goType?.charCodeAt(0) !== 42) ? (child as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(child)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(context.Cause($.pointerValueOrNil(child)!)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(context.Cause($.structInterfaceValue<context.Context | null>(new wrapped(true, val), "main.wrapped", "main.wrapped")!)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println($.mustTypeAssert<string>((__goscriptAwait = (child !== null && (child as any).__isVarRef !== true && ((child as any).__goValue === undefined || (child as any).__goType?.charCodeAt(0) !== 42) ? (child as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(child)).Value($.structInterfaceValue(new key(true), "main.key", "main.key")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), /* @__PURE__ */ $.basicType("string")), (__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>(context.WithoutCancel($.pointerValueOrNil(child)!)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) == null)
+	let timeout: $.VarRef<any> = $.varRef(null! as any)
+	await $.println(errors.As($.pointerValueOrNil(context.DeadlineExceeded)!, $.interfaceValue(timeout, "*interface{Timeout() bool}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [$.methodSignature("Timeout", [], [/* @__PURE__ */ $.basicType("bool")])] }))) && (__goscriptAwait = $.pointerValue<any>(timeout.value).Timeout(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+}
+
+export async function misuse(): globalThis.Promise<void> {
+	let _try = $.functionValue(async (f: (() => void) | null) => {
+		const __defer = new $.AsyncDisposableStack()
+		try {
+			__defer.defer(async () => { await (async () => {
+				await $.println($.mustTypeAssert<string>($.recover(), /* @__PURE__ */ $.basicType("string")))
+			})() })
+			f!()
+			await __defer.dispose()
+		} catch (e) {
+			await __defer.disposePanic(e)
+			if (!$.recovered(e)) {
+				throw e
+			}
+		}
+	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	await _try($.functionValue(() => {
+		context.WithValue($.pointerValueOrNil(context.Background())!, null, $.basicInterfaceValue(1, "int"))
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try($.functionValue(() => {
+		context.WithValue($.pointerValueOrNil(context.Background())!, $.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.basicInterfaceValue(1, "int"))
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	await _try($.functionValue(() => {
+		context.WithCancel(null!)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 }
 
 var __goscriptAwait: any

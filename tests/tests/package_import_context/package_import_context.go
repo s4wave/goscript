@@ -72,7 +72,6 @@ func main() {
 
 	// A context held as any asserts back to the interface, for each kind of
 	// context, and another value does not.
-	type key struct{}
 	for _, held := range []any{ctx, deadlineCtx, context.WithValue(ctx, key{}, 1), context.WithoutCancel(ctx)} {
 		if got, ok := held.(context.Context); !ok || got.Err() != nil {
 			panic("a context is not a context.Context")
@@ -81,5 +80,46 @@ func main() {
 	_, ok = any(cause).(context.Context)
 	println("error is a context:", ok)
 
+	describe()
+	misuse()
 	println("test finished")
+}
+
+type key struct{}
+type name string
+
+// wrapped is a context of another type around one of the package.
+type wrapped struct{ context.Context }
+
+type described interface{ String() string }
+
+// describe prints how contexts were derived.
+func describe() {
+	ctx, cancel := context.WithCancelCause(context.Background())
+	val := context.WithValue(ctx, key{}, "val")
+	println(context.TODO().(described).String())
+	println(val.(described).String())
+	println(context.WithValue(ctx, name("k"), 5).(described).String())
+	println(context.WithoutCancel(val).(described).String())
+	child, stop := context.WithCancel(wrapped{val})
+	defer stop()
+	println(child.(described).String())
+
+	// The cause is found through contexts of other types.
+	cancel(errors.New("why"))
+	println(child.Err().Error(), context.Cause(child).Error(), context.Cause(wrapped{val}).Error())
+	println(child.Value(key{}).(string), context.WithoutCancel(child).Err() == nil)
+	var timeout interface{ Timeout() bool }
+	println(errors.As(context.DeadlineExceeded, &timeout) && timeout.Timeout())
+}
+
+// misuse prints the panics for arguments that no context can have.
+func misuse() {
+	try := func(f func()) {
+		defer func() { println(recover().(string)) }()
+		f()
+	}
+	try(func() { context.WithValue(context.Background(), nil, 1) })
+	try(func() { context.WithValue(context.Background(), []int{}, 1) })
+	try(func() { context.WithCancel(nil) })
 }

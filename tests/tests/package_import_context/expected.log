@@ -5,4 +5,15 @@ deadline zero: false
 deadline timing and cause: true
 deadline cancellation: true
 error is a context: false
+context.TODO
+context.Background.WithCancel.WithValue(main.key, val)
+context.Background.WithCancel.WithValue(main.name, int)
+context.Background.WithCancel.WithValue(main.key, val).WithoutCancel
+main.wrapped.WithCancel
+context canceled why why
+val true
+true
+nil key
+key is not comparable
+cannot create context from nil parent
 test finished

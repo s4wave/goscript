@@ -113,4 +113,42 @@ func timers() {
 	println("timer stop", t.Stop(), t.Stop())
 	println("timer reset", t.Reset(time.Hour), t.Reset(time.Hour))
 	t.Stop()
+	tickers()
+	binary()
+}
+
+// tickers checks that a ticker drops ticks for a slow receiver, and that no
+// stale time is received after Stop.
+func tickers() {
+	try := func(f func()) {
+		defer func() { println(recover().(string)) }()
+		f()
+	}
+	try(func() { time.NewTicker(0) })
+	hourly := time.NewTicker(time.Hour)
+	defer hourly.Stop()
+	try(func() { hourly.Reset(-1) })
+	println("tick zero", time.Tick(0) == nil)
+	ticker := time.NewTicker(time.Millisecond)
+	time.Sleep(20 * time.Millisecond)
+	<-ticker.C
+	ticker.Stop()
+	select {
+	case <-ticker.C:
+		println("stale tick")
+	default:
+		println("no stale tick")
+	}
+	timer := time.NewTimer(0)
+	time.Sleep(5 * time.Millisecond)
+	println("timer not received", timer.Stop(), timer.Stop())
+}
+
+// binary round-trips a time through its binary form.
+func binary() {
+	t := time.Date(2025, time.May, 15, 1, 10, 42, 123456789, time.FixedZone("X", 3601))
+	b, err := t.MarshalBinary()
+	var u time.Time
+	println("binary", len(b), err == nil, u.UnmarshalBinary(b) == nil, u.Equal(t), u.String())
+	println(u.UnmarshalBinary(nil).Error(), u.UnmarshalBinary(b[:3]).Error())
 }

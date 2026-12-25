@@ -1,0 +1,184 @@
+import * as $ from '../builtin/index.js'
+import { ChannelRef, makeChannel, makeChannelRef } from '../builtin/channel.js'
+import { type Duration, Now, Time } from './time.js'
+
+const maxTimerDelayMilliseconds = 0x7fffffff
+
+// startTimer calls f once d has elapsed on the monotonic clock and returns a
+// function that cancels the call. Hosts may run a setTimeout callback a
+// fraction of a millisecond early and bound its delay, so an early callback
+// waits out the rest: a Go timer never fires before its duration.
+function startTimer(d: Duration, f: () => void): () => void {
+  let handle: ReturnType<typeof setTimeout>
+  const wait = (ms: number) => {
+    handle = setTimeout(fire, Math.min(ms, maxTimerDelayMilliseconds))
+  }
+  const deadline = performance.now() + Number(d) / 1000000
+  const fire = () => {
+    const remaining = deadline - performance.now()
+    if (remaining > 0) {
+      wait(remaining)
+      return
+    }
+    f()
+  }
+  wait(Math.max(Number(d) / 1000000, 0))
+  return () => clearTimeout(handle)
+}
+
+// TimeChannel is the channel of a Timer or Ticker. It holds one time, and
+// drops others until a receiver takes it.
+class TimeChannel {
+  private readonly channel = makeChannel(1, new Time(), 'both')
+  public readonly ref = makeChannelRef(this.channel, 'receive')
+
+  public send(): void {
+    this.channel.trySelectSend(Now(), 0)
+  }
+
+  // drain removes a time not yet received and reports whether there was one.
+  public drain(): boolean {
+    return this.channel.trySelectReceive(0) !== undefined
+  }
+}
+
+// Sleep pauses the current goroutine for at least the duration d.
+export async function Sleep(d: Duration): Promise<void> {
+  return new Promise((resolve) => startTimer(d, resolve))
+}
+
+// Timer represents a single event. A Timer made without a duration is the
+// zero Timer, which panics when stopped or reset.
+export class Timer {
+  public C: ChannelRef<Time> | null = null
+  private channel?: TimeChannel
+  private fire?: () => void
+  // cancel stops the running timer, and is undefined while none runs.
+  private cancel?: () => void
+
+  constructor(duration?: Duration, callback?: () => void) {
+    if (duration === undefined) {
+      return
+    }
+    if (callback === undefined) {
+      const channel = new TimeChannel()
+      this.channel = channel
+      this.C = channel.ref
+      callback = () => channel.send()
+    }
+    this.fire = callback
+    this.start(duration, callback)
+  }
+
+  // Stop prevents the Timer from firing. It reports whether the call stops
+  // the timer: neither its function ran nor its time was received.
+  public Stop(): boolean {
+    this.initialized('Stop')
+    return this.halt()
+  }
+
+  // Reset changes the timer to expire after duration d. It reports whether
+  // the timer had been active.
+  public Reset(d: Duration): boolean {
+    const fire = this.initialized('Reset')
+    const active = this.halt()
+    this.start(d, fire)
+    return active
+  }
+
+  private initialized(method: string): () => void {
+    return (
+      this.fire ?? $.panic('time: ' + method + ' called on uninitialized Timer')
+    )
+  }
+
+  // halt stops the timer and takes back a time not yet received.
+  private halt(): boolean {
+    const running = this.cancel !== undefined
+    this.cancel?.()
+    this.cancel = undefined
+    return this.channel?.drain() === true || running
+  }
+
+  private start(d: Duration, fire: () => void): void {
+    this.cancel = startTimer(d, () => {
+      this.cancel = undefined
+      fire()
+    })
+  }
+}
+
+// Ticker holds a channel that delivers ticks at intervals. A Ticker made
+// without a duration is the zero Ticker, which does not tick.
+export class Ticker {
+  public C: ChannelRef<Time> | null = null
+  private channel?: TimeChannel
+  private interval?: ReturnType<typeof setInterval>
+
+  constructor(duration?: Duration) {
+    if (duration !== undefined) {
+      this.channel = new TimeChannel()
+      this.C = this.channel.ref
+      this.Reset(duration)
+    }
+  }
+
+  // Stop turns off a ticker. It does not close the channel.
+  public Stop(): void {
+    clearInterval(this.interval)
+    this.channel?.drain()
+  }
+
+  // Reset stops a ticker and resets its period to the specified duration.
+  public Reset(d: Duration): void {
+    if (d <= 0) {
+      $.panic('non-positive interval for Ticker.Reset')
+    }
+    const channel =
+      this.channel ?? $.panic('time: Reset called on uninitialized Ticker')
+    this.Stop()
+    this.interval = setInterval(
+      () => channel.send(),
+      Math.min(Number(d) / 1000000, maxTimerDelayMilliseconds),
+    )
+  }
+}
+
+// After waits for the duration to elapse and then sends the current time on
+// the returned channel.
+export function After(d: Duration): ChannelRef<Time> | null {
+  return new Timer(d).C
+}
+
+// AfterFunc waits for the duration to elapse and then calls f. A nil f
+// panics when the timer fires, as calling it would in Go.
+export function AfterFunc(d: Duration, f: (() => void) | null): Timer {
+  return new Timer(
+    d,
+    f ??
+      (() =>
+        $.runtimePanic(
+          'runtime error: invalid memory address or nil pointer dereference',
+        )),
+  )
+}
+
+// NewTimer creates a Timer that sends the current time on its channel after
+// at least duration d.
+export function NewTimer(d: Duration): Timer {
+  return new Timer(d)
+}
+
+// NewTicker returns a Ticker with a channel that sends the current time every
+// d, dropping ticks for a slow receiver. A d of zero or less panics.
+export function NewTicker(d: Duration): Ticker {
+  if (d <= 0) {
+    $.panic('non-positive interval for NewTicker')
+  }
+  return new Ticker(d)
+}
+
+// Tick returns the channel of a new Ticker, or nil for a d of zero or less.
+export function Tick(d: Duration): ChannelRef<Time> | null {
+  return d <= 0 ? null : new Ticker(d).C
+}

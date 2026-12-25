@@ -120,5 +120,23 @@ func main() {
 		}
 	}
 
+	typedValue()
 	println("atomic test finished")
+}
+
+// typedValue checks that a Value keeps the concrete type of its first value.
+func typedValue() {
+	var v atomic.Value
+	try := func(name string, f func()) {
+		defer func() { println(name, recover().(string)) }()
+		f()
+	}
+	println("Value empty:", v.Load() == nil, v.CompareAndSwap(1, 2), v.CompareAndSwap(nil, 1))
+	try("store nil:", func() { v.Store(nil) })
+	try("store other:", func() { v.Store("s") })
+	try("swap other:", func() { v.Swap(int64(2)) })
+	try("cas other old:", func() { v.CompareAndSwap("x", 3) })
+	try("cas other new:", func() { v.CompareAndSwap(nil, "x") })
+	try("cas nil:", func() { v.CompareAndSwap(1, nil) })
+	println("Value CAS:", v.CompareAndSwap(1, 3), v.CompareAndSwap(1, 4), v.Load().(int))
 }

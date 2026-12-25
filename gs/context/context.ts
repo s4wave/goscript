@@ -3,7 +3,35 @@ import * as time from '@goscript/time/index.js'
 
 export const Canceled = $.newError('context canceled')
 
-export const DeadlineExceeded = $.newError('context deadline exceeded')
+// deadlineExceededError is the type of DeadlineExceeded, which is a timeout.
+class deadlineExceededError {
+  static __typeInfo = $.registerStructType(
+    'context.deadlineExceededError',
+    () => new deadlineExceededError(),
+    [
+      { name: 'Error', args: [], returns: [{ type: $.basicType('string') }] },
+      { name: 'Temporary', args: [], returns: [{ type: $.basicType('bool') }] },
+      { name: 'Timeout', args: [], returns: [{ type: $.basicType('bool') }] },
+    ],
+    deadlineExceededError,
+  )
+
+  Error(): string {
+    return 'context deadline exceeded'
+  }
+
+  Temporary(): boolean {
+    return true
+  }
+
+  Timeout(): boolean {
+    return true
+  }
+}
+
+export const DeadlineExceeded: $.GoError = $.markAsStructValue(
+  new deadlineExceededError(),
+)
 
 // CancelFunc Function types.
 export type CancelFunc = (() => void) | null
@@ -50,16 +78,25 @@ $.registerInterfaceType('context.Context', null, [
 // ContextNonNil is a non-nil context.
 export type ContextNonNil = Exclude<Context, null>
 
-// Base implementation for all contexts
-abstract class baseContext implements ContextNonNil {
-  abstract Deadline(): [time.Time, boolean]
-  abstract Done(): $.Channel<{}> | null
-  abstract Err(): $.GoError
-  abstract Value(key: any): any
+// cancelCtxKey is the key for which a cancelContext returns itself, so that a
+// context finds the one it derives from, also through contexts of other types.
+const cancelCtxKey = $.varRef(0)
+
+// text returns the String of v, a string itself, or the name of its type.
+function text(v: any): string {
+  if (typeof v?.String === 'function') {
+    return v.String()
+  }
+  if (typeof v === 'string') {
+    return v
+  }
+  return v === null ? '<nil>' : $.goTypeString($.dynamicTypeString(v))
 }
 
-// Background/TODO context that is never canceled
-class backgroundContext extends baseContext {
+// emptyContext is never canceled, and has no values and no deadline.
+class emptyContext implements ContextNonNil {
+  constructor(private name: string) {}
+
   Deadline(): [time.Time, boolean] {
     return [new time.Time(), false]
   }
@@ -75,21 +112,19 @@ class backgroundContext extends baseContext {
   Value(_key: any): any {
     return null
   }
+
+  String(): string {
+    return this.name
+  }
 }
 
-// Value context wraps a parent and adds a key-value pair
-class valueContext extends baseContext {
+// valueContext wraps a parent and adds a key-value pair.
+class valueContext implements ContextNonNil {
   constructor(
     private parent: ContextNonNil,
     private key: any,
     private val: any,
-  ) {
-    super()
-  }
-
-  getParent(): ContextNonNil {
-    return this.parent
-  }
+  ) {}
 
   Deadline(): [time.Time, boolean] {
     return this.parent.Deadline()
@@ -109,20 +144,29 @@ class valueContext extends baseContext {
     }
     return this.parent.Value(key)
   }
+
+  String(): string {
+    return (
+      text(this.parent) +
+      '.WithValue(' +
+      text(this.key) +
+      ', ' +
+      text(this.val) +
+      ')'
+    )
+  }
 }
 
 // Cancel context that can be canceled
-class cancelContext extends baseContext {
+class cancelContext implements ContextNonNil {
   protected doneChannel: $.Channel<{}>
   protected err: $.GoError = null
   protected cause: $.GoError = null
   protected children: Set<cancelContext> = new Set()
   protected parent: ContextNonNil
-  protected parentCancelCtx: cancelContext | null = null
-  protected removeFromParent: (() => void) | null = null
+  protected removeFromParent: (() => unknown) | null = null
 
   constructor(parent: ContextNonNil) {
-    super()
     this.parent = parent
     this.doneChannel = $.makeChannel<{}>(0, {}, 'both')
   }
@@ -140,7 +184,11 @@ class cancelContext extends baseContext {
   }
 
   Value(key: any): any {
-    return this.parent.Value(key)
+    return key === cancelCtxKey ? this : this.parent.Value(key)
+  }
+
+  String(): string {
+    return text(this.parent) + '.WithCancel'
   }
 
   getCause(): $.GoError {
@@ -177,27 +225,21 @@ class cancelContext extends baseContext {
       return
     }
 
-    // Find parent cancelContext if any
-    let parent = this.parent
-    while (parent instanceof valueContext) {
-      parent = (parent as valueContext).getParent()
+    // A parent that is already done cancels this context at once.
+    if (parentDone.trySelectReceive(0) !== undefined) {
+      this.cancel(false, this.parent.Err(), Cause(this.parent))
+      return
     }
 
-    if (parent instanceof cancelContext) {
-      // Parent is a cancel context, register as child
-      this.parentCancelCtx = parent
-      if (parent.err !== null) {
-        // Parent already canceled
-        this.cancel(false, parent.err, parent.cause)
-      } else {
-        parent.children.add(this)
-        this.removeFromParent = () => {
-          parent.children.delete(this)
-        }
-      }
-    } else {
-      this.watchParentDone(parentDone)
+    // A parent that derives from a cancelContext, whose channel it still
+    // returns, has this one as a child.
+    const ancestor = this.parent.Value(cancelCtxKey)
+    if (ancestor instanceof cancelContext && ancestor.Done() === parentDone) {
+      ancestor.children.add(this)
+      this.removeFromParent = () => ancestor.children.delete(this)
+      return
     }
+    this.watchParentDone(parentDone)
   }
 
   // watchParentDone cancels this context when parentDone closes. The wait is
@@ -209,7 +251,7 @@ class cancelContext extends baseContext {
     void parentDone.selectReceive(0, wait).then(() => {
       const parentErr = this.parent.Err()
       if (parentErr && this.err === null) {
-        this.cancel(false, parentErr, null)
+        this.cancel(false, parentErr, Cause(this.parent))
       }
     })
   }
@@ -227,6 +269,17 @@ class timerContext extends cancelContext {
 
   Deadline(): [time.Time, boolean] {
     return [this.deadline.clone(), true]
+  }
+
+  String(): string {
+    return (
+      text(this.parent) +
+      '.WithDeadline(' +
+      this.deadline.String() +
+      ' [' +
+      time.Duration_String(time.Until(this.deadline)) +
+      '])'
+    )
   }
 
   startTimer(cause: $.GoError): void {
@@ -255,32 +308,28 @@ class timerContext extends cancelContext {
   }
 }
 
-// Without cancel context - inherits values but not cancellation
-class withoutCancelContext extends baseContext {
+// withoutCancelContext inherits values but not cancellation.
+class withoutCancelContext extends emptyContext {
   constructor(private parent: ContextNonNil) {
-    super()
-  }
-
-  Deadline(): [time.Time, boolean] {
-    return [new time.Time(), false]
-  }
-
-  Done(): $.Channel<{}> | null {
-    return null
-  }
-
-  Err(): $.GoError {
-    return null
+    super('')
   }
 
   Value(key: any): any {
-    return this.parent.Value(key)
+    return key === cancelCtxKey ? null : this.parent.Value(key)
+  }
+
+  String(): string {
+    return text(this.parent) + '.WithoutCancel'
   }
 }
 
-// Singleton contexts
-const background = new backgroundContext()
-const todo = new backgroundContext()
+const background = new emptyContext('context.Background')
+const todo = new emptyContext('context.TODO')
+
+// mustParent returns parent, and panics for a nil one.
+function mustParent(parent: Context): ContextNonNil {
+  return parent ?? $.panic('cannot create context from nil parent')
+}
 
 // Background returns a non-nil, empty Context that is never canceled.
 export function Background(): Context {
@@ -294,34 +343,15 @@ export function TODO(): Context {
 
 // WithCancel returns a copy of parent with a new Done channel.
 export function WithCancel(parent: Context): [Context, CancelFunc] {
-  if (parent === null) {
-    throw new Error('cannot create context from nil parent')
-  }
-  const ctx = new cancelContext(parent)
-  ctx.propagateCancel()
-
-  return [
-    ctx,
-    () => {
-      ctx.cancel(true, Canceled, null)
-    },
-  ]
+  const [ctx, cancel] = WithCancelCause(parent)
+  return [ctx, () => cancel(null)]
 }
 
 // WithCancelCause returns a copy of parent with a new Done channel and cause recording.
 export function WithCancelCause(parent: Context): [Context, CancelCauseFunc] {
-  if (parent === null) {
-    throw new Error('cannot create context from nil parent')
-  }
-  const ctx = new cancelContext(parent)
+  const ctx = new cancelContext(mustParent(parent))
   ctx.propagateCancel()
-
-  return [
-    ctx,
-    (cause: $.GoError) => {
-      ctx.cancel(true, Canceled, cause)
-    },
-  ]
+  return [ctx, (cause) => ctx.cancel(true, Canceled, cause)]
 }
 
 // WithDeadline returns a copy of parent with the deadline adjusted to be no later than d.
@@ -338,17 +368,14 @@ export function WithDeadlineCause(
   d: time.Time,
   cause: $.GoError,
 ): [Context, CancelFunc] {
-  if (parent === null) {
-    throw new Error('cannot create context from nil parent')
-  }
-  // Check if parent deadline is already earlier
-  const [parentDeadline, ok] = parent.Deadline()
-  if (ok && (parentDeadline.Before(d) || parentDeadline.Equal(d))) {
-    // Parent deadline is already sooner
+  // The deadline of the parent may already be sooner.
+  const from = mustParent(parent)
+  const [parentDeadline, ok] = from.Deadline()
+  if (ok && parentDeadline.Before(d)) {
     return WithCancel(parent)
   }
 
-  const ctx = new timerContext(parent, d)
+  const ctx = new timerContext(from, d)
   ctx.propagateCancel()
   ctx.startTimer(cause)
 
@@ -377,50 +404,48 @@ export function WithTimeoutCause(
   return WithDeadlineCause(parent, time.Now().Add(timeout), cause)
 }
 
-// WithValue returns a copy of parent with the value associated with key.
+// WithValue returns a copy of parent with the value associated with key, which
+// must be comparable and not nil.
 export function WithValue(parent: Context, key: any, val: any): Context {
-  if (parent === null) {
-    throw new Error('cannot create context from nil parent')
+  const from = mustParent(parent)
+  if (key === null) {
+    $.panic('nil key')
   }
-  return new valueContext(parent, key, val)
+  const info =
+    key.__goTypeInfo ??
+    ($.isMarkedAsStructValue(key) ? key.constructor.__typeInfo : undefined)
+  if (
+    typeof key === 'function' ||
+    (info !== undefined && !$.isTypeInfoComparable(info))
+  ) {
+    $.panic('key is not comparable')
+  }
+  return new valueContext(from, key, val)
 }
 
 // WithoutCancel returns a context that inherits values but not cancellation.
 export function WithoutCancel(parent: Context): Context {
-  if (parent === null) {
-    throw new Error('cannot create context from nil parent')
-  }
-  return new withoutCancelContext(parent)
+  return new withoutCancelContext(mustParent(parent))
 }
 
-// Cause returns the underlying cause of the context's cancellation.
+// Cause returns why ctx was canceled: the cause of the cancelContext it
+// derives from, or else its Err.
 export function Cause(ctx: Context): $.GoError {
-  if (!ctx) return null
-
-  let c = ctx
-  // Unwrap value contexts
-  while (c instanceof valueContext) {
-    c = (c as valueContext).getParent()
+  const err = ctx!.Err()
+  if (err === null) {
+    return null
   }
-
-  if (c instanceof cancelContext) {
-    return c.getCause()
-  }
-
-  return c.Err()
+  const ancestor = ctx!.Value(cancelCtxKey)
+  return (ancestor instanceof cancelContext ? ancestor.getCause() : null) ?? err
 }
 
 // AfterFunc runs f in a separate goroutine after ctx is done. Stop withdraws
 // the wait from the done channel, so a stopped AfterFunc on a long-lived ctx
 // retains neither f nor its captures.
 export function AfterFunc(ctx: Context, f: (() => void) | null): () => boolean {
-  if (ctx === null) {
-    throw new Error('cannot create context from nil parent')
-  }
-
   // A context that can never be done never runs f.
   let settled = false
-  const done = ctx.Done()
+  const done = ctx!.Done()
   if (done === null) {
     return () => {
       if (settled) {

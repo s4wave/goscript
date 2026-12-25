@@ -410,11 +410,13 @@ import "embed"
 //go:embed gs/testing/synctest/meta.json
 //go:embed gs/testing/synctest/stubs.gs.ts
 //go:embed gs/testing/testing.ts
+//go:embed gs/time/format.ts
 //go:embed gs/time/index.ts
 //go:embed gs/time/meta.json
 //go:embed gs/time/parity.json
-//go:embed gs/time/parse.ts
+//go:embed gs/time/sleep.ts
 //go:embed gs/time/time.ts
+//go:embed gs/time/zoneinfo.ts
 //go:embed gs/unicode/index.ts
 //go:embed gs/unicode/meta.json
 //go:embed gs/unicode/named.ts

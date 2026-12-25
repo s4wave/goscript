@@ -17,4 +17,12 @@ Pointer struct CAS: node
 Value loaded: atomic value
 Value swapped, old: atomic value
 Value new: new atomic value
+Value empty: true false true
+store nil: sync/atomic: store of nil value into Value
+store other: sync/atomic: store of inconsistently typed value into Value
+swap other: sync/atomic: swap of inconsistently typed value into Value
+cas other old: sync/atomic: compare and swap of inconsistently typed values
+cas other new: sync/atomic: compare and swap of inconsistently typed value into Value
+cas nil: sync/atomic: compare and swap of nil value into Value
+Value CAS: true false 3
 atomic test finished

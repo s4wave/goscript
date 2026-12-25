@@ -1,13 +1,11 @@
 import * as $ from "@goscript/builtin/index.js";
-import { CompareAndSwapPointer, LoadPointer, StorePointer, SwapPointer } from "./doc.gs.js";
 
-import * as unsafe from "@goscript/unsafe/index.js"
-
-// Pointer type for use in efaceWords
-type Pointer = any;
-
-// firstStoreInProgress is a placeholder value used during the first store operation
-const firstStoreInProgress = Symbol('firstStoreInProgress');
+// checkType panics with message unless a and b have the same concrete type.
+function checkType(a: any, b: any, message: string): void {
+	if ($.dynamicTypeString(a) !== $.dynamicTypeString(b)) {
+		$.panic("sync/atomic: " + message)
+	}
+}
 
 export class Value {
 	public declare v: null | any
@@ -25,22 +23,15 @@ export class Value {
 	// Load returns the value set by the most recent Store.
 	// It returns nil if there has been no call to Store for this Value.
 	public Load(): null | any {
-		const v = this
-		// For JavaScript, we can simplify this since we're single-threaded
-		// Just return the stored value directly
-		return v.v
+		return this.v
 	}
 
 	// Store sets the value of the [Value] v to val.
 	// All calls to Store for a given Value must use values of the same concrete type.
 	// Store of an inconsistent type panics, as does Store(nil).
 	public Store(val: null | any): void {
-		const v = this
-		if (val == null) {
-			$.panic("sync/atomic: store of nil value into Value")
-		}
-		// For JavaScript, store the value directly
-		v.v = val
+		this.check(val, "store")
+		this.v = val
 	}
 
 	// Swap stores new into Value and returns the previous value. It returns nil if
@@ -49,13 +40,9 @@ export class Value {
 	// All calls to Swap for a given Value must use values of the same concrete
 	// type. Swap of an inconsistent type panics, as does Swap(nil).
 	public Swap(_new: null | any): null | any {
-		const v = this
-		if (_new == null) {
-			$.panic("sync/atomic: swap of nil value into Value")
-		}
-		// For JavaScript, swap the values directly
-		const old = v.v
-		v.v = _new
+		this.check(_new, "swap")
+		const old = this.v
+		this.v = _new
 		return old
 	}
 
@@ -65,16 +52,29 @@ export class Value {
 	// concrete type. CompareAndSwap of an inconsistent type panics, as does
 	// CompareAndSwap(old, nil).
 	public CompareAndSwap(old: null | any, _new: null | any): boolean {
-		const v = this
-		if (_new == null) {
-			$.panic("sync/atomic: compare and swap of nil value into Value")
+		if (old !== null && _new !== null) {
+			checkType(old, _new, "compare and swap of inconsistently typed values")
 		}
-		// For JavaScript, compare and swap directly
-		if (v.v === old) {
-			v.v = _new
-			return true
+		if (this.v === null && _new !== null && old !== null) {
+			return false
 		}
-		return false
+		this.check(_new, "compare and swap")
+		if (!$.comparableEqual(this.v, old)) {
+			return false
+		}
+		this.v = _new
+		return true
+	}
+
+	// check panics unless val can replace the value in the operation op: a nil
+	// val cannot, nor one of another type than the value.
+	private check(val: null | any, op: string): void {
+		if (val === null) {
+			$.panic("sync/atomic: " + op + " of nil value into Value")
+		}
+		if (this.v !== null) {
+			checkType(this.v, val, op + " of inconsistently typed value into Value")
+		}
 	}
 
 	// Register this type with the runtime type system
@@ -86,40 +86,3 @@ export class Value {
 	  [{ name: "v", key: "v", type: { kind: $.TypeKind.Interface, methods: [] } }]
 	);
 }
-
-class efaceWords {
-	public declare typ: Pointer
-
-	public declare data: Pointer
-
-	constructor(init?: Partial<{data?: Pointer, typ?: Pointer}>) {
-		this.typ = init?.typ ?? null
-		this.data = init?.data ?? null
-	}
-
-	public clone(): efaceWords {
-		const cloned = new efaceWords()
-		cloned.typ = this.typ
-		cloned.data = this.data
-		return cloned
-	}
-
-	// Register this type with the runtime type system
-	static __typeInfo = $.registerStructType(
-	  'atomic.efaceWords',
-	  new efaceWords(),
-	  [],
-	  efaceWords,
-	  [{ name: "data", key: "data", type: { kind: $.TypeKind.Basic, name: "Pointer" } }, { name: "typ", key: "typ", type: { kind: $.TypeKind.Basic, name: "Pointer" } }]
-	);
-}
-
-// runtime_procPin Runtime functions for pinning/unpinning (no-ops in JavaScript).
-export function runtime_procPin(): number {
-	return 0; // No-op in JavaScript
-}
-
-export function runtime_procUnpin(): void {
-	// No-op in JavaScript
-}
-
