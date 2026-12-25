@@ -241,6 +241,34 @@ describe('encoding/json override', () => {
     })
   })
 
+  it('escapes control characters as Go does', () => {
+    // Since Go 1.22, \\b and \\f have the short escapes.
+    const [data, err] = Marshal('a\b\f\x01')
+    expect(err).toBeNull()
+    expect($.bytesToString(data)).toBe('"a\\b\\f\\u0001"')
+  })
+
+  it('decodes [] into a new empty slice, apart from the old one', () => {
+    const old = $.arrayToSlice<string>(['x', 'y'], 1)
+    const target = $.interfaceValue<any>(
+      $.varRef<$.Slice<string>>(old),
+      '*[]string',
+      {
+        kind: $.TypeKind.Pointer,
+        elemType: {
+          kind: $.TypeKind.Slice,
+          elemType: { kind: $.TypeKind.Basic, name: 'string' },
+        },
+      },
+    )
+    expect(Unmarshal($.stringToBytes('[]'), target)).toBeNull()
+    const decoded = $.pointerValue<$.VarRef<$.Slice<string>>>(target).value
+    expect(decoded).not.toBeNull()
+    expect([$.len(decoded), $.cap(decoded)]).toEqual([0, 0])
+    $.append(decoded, 'z')
+    expect($.asArray(old)).toEqual(['x', 'y'])
+  })
+
   it('returns a SyntaxError with the Go byte offset for malformed input', () => {
     const cases: Array<[string, number]> = [
       ['[1,]', 4],

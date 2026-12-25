@@ -1,1 +1,4 @@
 <nil> 2 true x true custom:"y"
+<nil> true 0 0
+kept new
+"\b\f\n\r\t\u0001" <nil>
