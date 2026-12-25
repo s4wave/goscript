@@ -6,7 +6,7 @@ import * as binary from "@goscript/encoding/binary/index.js"
 import "@goscript/encoding/binary/index.js"
 
 export function nonZero(buf: Uint8Array): number {
-	let ret = $.uint64Or(($.uint64Or(($.uint64Or($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))).Uint64($.goSlice(buf, 0, 8)), $.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))).Uint64($.goSlice(buf, 8, 16)))), $.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))).Uint64($.goSlice(buf, 16, 24)))), $.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))).Uint64($.goSlice(buf, 24, 32)))
+	let ret = $.uint64Or(($.uint64Or(($.uint64Or($.pointerValue<any>(binary.LittleEndian).Uint64($.goSlice(buf, 0, 8)), $.pointerValue<any>(binary.LittleEndian).Uint64($.goSlice(buf, 8, 16)))), $.pointerValue<any>(binary.LittleEndian).Uint64($.goSlice(buf, 16, 24)))), $.pointerValue<any>(binary.LittleEndian).Uint64($.goSlice(buf, 24, 32)))
 	ret = $.uint64Or(ret, $.uint64Shr(ret, 32))
 	ret = $.uint64Or(ret, $.uint64Shr(ret, 16))
 	ret = $.uint64Or(ret, $.uint64Shr(ret, 8))

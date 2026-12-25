@@ -1232,9 +1232,8 @@ export function readBytes(bytes: Bytes | null): Uint8Array {
 /**
  * holdsByteWindow reports whether bytes[low:high] can be read or written in
  * place, by index from low to high, instead of making a slice of it. A
- * function that takes the bounds of its argument (see windowFunctions in
- * the override metadata) slices any other, which panics if they are out of
- * range.
+ * function that takes the bounds of its argument slices any other, which
+ * panics if they are out of range.
  */
 export function holdsByteWindow(
   bytes: unknown,

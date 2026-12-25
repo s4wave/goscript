@@ -29,6 +29,67 @@ export async function main(): globalThis.Promise<void> {
 		let b = $.uint((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number), 8)
 		await $.println(b)
 	}
+	await fixedWidth()
+}
+
+export async function fixedWidth(): globalThis.Promise<void> {
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<any>([$.structInterfaceValue($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic2()), $.structInterfaceValue($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.BigEndian))), "binary.bigEndian", __goscriptStatic1())]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+		let order = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as any)
+		// A store changes only its own bytes.
+		let buf = bytes.Repeat(new Uint8Array([238]) as $.Slice<number>, 10)
+		void (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).PutUint16($.goSlice(buf, 1, undefined), 0xf1f2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		void (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).PutUint32($.goSlice(buf, 4, undefined), 0xf1f2f3f4), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		await $.println((__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).Uint16($.goSlice(buf, 1, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).Uint32($.goSlice(buf, 4, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).Uint16($.goSlice(buf, 3, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.typedSliceIndex(buf!, 0), $.typedSliceIndex(buf!, 1), $.typedSliceIndex(buf!, 8))
+		void (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).PutUint64($.goSlice(buf, 1, 9), 17434265340928784376n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		await $.println((__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).Uint64($.goSlice(buf, 1, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).Uint64($.goSlice(buf, 2, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.typedSliceIndex(buf!, 0), $.typedSliceIndex(buf!, 1), $.typedSliceIndex(buf!, 9))
+
+		// An append fills the spare capacity.
+		let spare = $.makeSlice<number>(1, 16, "byte")
+		let extended = ((__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).AppendUint64(((__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).AppendUint32(((__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).AppendUint16(spare, 0x0102), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<number>), 0x03040506), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<number>), 9223372036854775815n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<number>)
+		await $.println($.sliceLen(extended), $.cap(extended), $.typedSliceIndex($.goSlice(spare, undefined, 16)!, 1), $.typedSliceIndex($.goSlice(spare, undefined, 16)!, 3), $.typedSliceIndex($.goSlice(spare, undefined, 16)!, 7), $.typedSliceIndex($.goSlice(spare, undefined, 16)!, 14))
+
+		// A store in a slice that is too short changes nothing.
+		await (async () => {
+			const __defer = new $.AsyncDisposableStack()
+			try {
+				let short = $.makeSlice<number>(7, undefined, "byte")
+				__defer.defer(async () => { await (async () => {
+					const __goscriptPanic = $.recovering()
+					await $.println((__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>($.mustTypeAssert<$.GoError>($.recover(__goscriptPanic), "error")).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.typedSliceIndex(short!, 0), $.typedSliceIndex(short!, 6))
+				})() })
+				void (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).PutUint64(short, 18446744073709551615n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+			} catch (e) {
+				await __defer.disposePanic(e)
+				if (!$.recovered(e)) {
+					throw e
+				}
+			} finally {
+				await __defer.dispose()
+			}
+		})()
+		await (async () => {
+			const __defer = new $.AsyncDisposableStack()
+			try {
+				__defer.defer(async () => { await (async () => {
+					const __goscriptPanic = $.recovering()
+					await $.println((__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>($.mustTypeAssert<$.GoError>($.recover(__goscriptPanic), "error")).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+				})() })
+				await $.println((__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).Uint32($.goSlice(buf, 8, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+			} catch (e) {
+				await __defer.disposePanic(e)
+				if (!$.recovered(e)) {
+					throw e
+				}
+			} finally {
+				await __defer.dispose()
+			}
+		})()
+	}
+
+	// The byte orders are values of a struct without fields.
+	let little = $.varRef($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))))
+	let bound: ((b: $.Slice<number>) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (b: $.Slice<number>) => __receiver.Uint16(b))(little.value), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo), "encoding/binary.littleEndian.Uint16-fm")
+	await $.println((bound!(new Uint8Array([1, 2]) as $.Slice<number>) as number), $.pointerValue<any>((little)).Uint16(new Uint8Array([3, 4]) as $.Slice<number>))
 }
 
 export function byteOrderName(bo: binary.ByteOrder | null): string {

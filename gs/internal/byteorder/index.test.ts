@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'vitest'
 
+import * as $ from '@goscript/builtin/index.js'
+
 import {
   BEAppendUint64,
   BEPutUint64,
   BEUint32,
   BEUint64,
   LEAppendUint64,
+  LEPutUint32,
   LEPutUint64,
   LEUint32,
   LEUint64,
@@ -32,6 +35,24 @@ describe('internal/byteorder uint64', () => {
 
     expect(Array.from(bytes)).toEqual([8, 7, 6, 5, 4, 3, 2, 1])
     expect(LEUint64(bytes)).toBe(0x0102030405060708n)
+  })
+
+  test('stores in a slice that is not a byte array', () => {
+    const slice = $.goSlice([9, 9, 9, 9, 9, 9], 1, 5)
+    LEPutUint32(slice, 0x89abcdef)
+    expect(Array.from(slice!)).toEqual([0xef, 0xcd, 0xab, 0x89])
+    expect(LEUint32(slice)).toBe(0x89abcdef)
+    expect(BEUint32(slice)).toBe(0xefcdab89)
+  })
+
+  test('panics before a store when the slice is too short', () => {
+    const bytes = new Uint8Array(7)
+    expect(() => LEPutUint64(bytes, -1n)).toThrow(
+      'index out of range [7] with length 7',
+    )
+    expect(() => BEPutUint64(bytes, -1n)).toThrow('with length 7')
+    expect(Array.from(bytes)).toEqual([0, 0, 0, 0, 0, 0, 0])
+    expect(() => BEUint64(bytes)).toThrow('with length 7')
   })
 
   test('appends uint64 values', () => {

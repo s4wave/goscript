@@ -1,5 +1,5 @@
 {
-  "dependencies": ["io"],
+  "dependencies": ["internal/byteorder", "io"],
   "asyncFunctions": {
     "Read": true,
     "ReadUvarint": true,

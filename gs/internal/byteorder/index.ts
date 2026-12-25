@@ -1,168 +1,196 @@
 //nolint:shallow-module // Go stdlib internal/byteorder API
 import * as $ from '@goscript/builtin/index.js'
 
+// wideValue holds a uint64 whose two 32-bit words, low word first on the
+// little-endian hosts that run GoScript, are wideWords. A 64-bit value is
+// read and written through its words, with one bigint conversion.
+const wideValue = new BigUint64Array(1)
+const wideWords = new Uint32Array(wideValue.buffer)
+
+// encoded2, encoded4 and encoded8 are windows of one buffer that holds the
+// bytes to append, or to store in a slice that is not a Uint8Array.
+const encoded8 = new Uint8Array(8)
+const encoded4 = encoded8.subarray(0, 4)
+const encoded2 = encoded8.subarray(0, 2)
+
+// source returns the bytes of b, which must hold at least n.
+function source(b: $.Bytes, n: number): Uint8Array {
+  const bytes = $.readBytes(b)
+  if (bytes.length < n) {
+    $.outOfRangeIndex(n - 1, bytes.length)
+  }
+  return bytes
+}
+
+// store writes the n bytes that put encodes to the start of b, which must
+// have room for them.
+function store<V>(
+  b: $.Bytes,
+  n: number,
+  put: (bytes: Uint8Array, v: V) => void,
+  v: V,
+): void {
+  const length = $.len(b as $.Slice<number>)
+  if (length < n) {
+    $.outOfRangeIndex(n - 1, length)
+  }
+  if (b instanceof Uint8Array) {
+    put(b, v)
+    return
+  }
+  put(encoded8, v)
+  $.copy(b, encoded8.subarray(0, n))
+}
+
+// extend appends encoded bytes to b.
+function extend(b: $.Bytes | null, encoded: Uint8Array): $.Bytes {
+  return $.appendSlice(
+    b as $.Slice<number>,
+    encoded,
+    $.byteSliceHint,
+  ) as $.Bytes
+}
+
+// setWide sets wideWords to the words of v.
+function setWide(v: bigint | number): void {
+  wideValue[0] = typeof v === 'bigint' ? v : BigInt(Math.trunc(v))
+}
+
+// A Uint8Array keeps the low 8 bits of each value stored in it.
+function put16LE(p: Uint8Array, v: number): void {
+  p[0] = v
+  p[1] = v >>> 8
+}
+
+function put16BE(p: Uint8Array, v: number): void {
+  p[0] = v >>> 8
+  p[1] = v
+}
+
+function put32LE(p: Uint8Array, v: number, at: number = 0): void {
+  p[at] = v
+  p[at + 1] = v >>> 8
+  p[at + 2] = v >>> 16
+  p[at + 3] = v >>> 24
+}
+
+function put32BE(p: Uint8Array, v: number, at: number = 0): void {
+  p[at] = v >>> 24
+  p[at + 1] = v >>> 16
+  p[at + 2] = v >>> 8
+  p[at + 3] = v
+}
+
+function put64LE(p: Uint8Array, v: bigint | number): void {
+  setWide(v)
+  put32LE(p, wideWords[0], 0)
+  put32LE(p, wideWords[1], 4)
+}
+
+function put64BE(p: Uint8Array, v: bigint | number): void {
+  setWide(v)
+  put32BE(p, wideWords[1], 0)
+  put32BE(p, wideWords[0], 4)
+}
+
+function get32LE(p: Uint8Array, at: number): number {
+  return (
+    (p[at] | (p[at + 1] << 8) | (p[at + 2] << 16) | (p[at + 3] << 24)) >>> 0
+  )
+}
+
+function get32BE(p: Uint8Array, at: number): number {
+  return (
+    ((p[at] << 24) | (p[at + 1] << 16) | (p[at + 2] << 8) | p[at + 3]) >>> 0
+  )
+}
+
 export function LittleEndian(): boolean {
   return true
 }
 
 export function BEUint16(b: $.Bytes): number {
-  return ($.arrayIndex(b!, 0) << 8) | $.arrayIndex(b!, 1)
+  const p = source(b, 2)
+  return (p[0] << 8) | p[1]
 }
 
 export function BEUint32(b: $.Bytes): number {
-  return (
-    ((($.arrayIndex(b!, 0) << 24) >>> 0) |
-      ($.arrayIndex(b!, 1) << 16) |
-      ($.arrayIndex(b!, 2) << 8) |
-      $.arrayIndex(b!, 3)) >>>
-    0
-  )
+  return get32BE(source(b, 4), 0)
 }
 
 export function BEUint64(b: $.Bytes): bigint {
-  return BigInt.asUintN(
-    64,
-    (BigInt($.arrayIndex(b!, 0)) << 56n) |
-      (BigInt($.arrayIndex(b!, 1)) << 48n) |
-      (BigInt($.arrayIndex(b!, 2)) << 40n) |
-      (BigInt($.arrayIndex(b!, 3)) << 32n) |
-      (BigInt($.arrayIndex(b!, 4)) << 24n) |
-      (BigInt($.arrayIndex(b!, 5)) << 16n) |
-      (BigInt($.arrayIndex(b!, 6)) << 8n) |
-      BigInt($.arrayIndex(b!, 7)),
-  )
+  const p = source(b, 8)
+  wideWords[1] = get32BE(p, 0)
+  wideWords[0] = get32BE(p, 4)
+  return wideValue[0]
 }
 
 export function LEUint16(b: $.Bytes): number {
-  return $.arrayIndex(b!, 0) | ($.arrayIndex(b!, 1) << 8)
+  const p = source(b, 2)
+  return p[0] | (p[1] << 8)
 }
 
 export function LEUint32(b: $.Bytes): number {
-  return (
-    ($.arrayIndex(b!, 0) |
-      ($.arrayIndex(b!, 1) << 8) |
-      ($.arrayIndex(b!, 2) << 16) |
-      ($.arrayIndex(b!, 3) << 24)) >>>
-    0
-  )
+  return get32LE(source(b, 4), 0)
 }
 
 export function LEUint64(b: $.Bytes): bigint {
-  return BigInt.asUintN(
-    64,
-    BigInt($.arrayIndex(b!, 0)) |
-      (BigInt($.arrayIndex(b!, 1)) << 8n) |
-      (BigInt($.arrayIndex(b!, 2)) << 16n) |
-      (BigInt($.arrayIndex(b!, 3)) << 24n) |
-      (BigInt($.arrayIndex(b!, 4)) << 32n) |
-      (BigInt($.arrayIndex(b!, 5)) << 40n) |
-      (BigInt($.arrayIndex(b!, 6)) << 48n) |
-      (BigInt($.arrayIndex(b!, 7)) << 56n),
-  )
+  const p = source(b, 8)
+  wideWords[0] = get32LE(p, 0)
+  wideWords[1] = get32LE(p, 4)
+  return wideValue[0]
 }
 
 export function BEPutUint16(b: $.Bytes, v: number): void {
-  $.sliceElems(b!)[$.sliceSlot(b!, 0)] = (v >> 8) & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 1)] = v & 0xff
+  store(b, 2, put16BE, v)
 }
 
 export function BEPutUint32(b: $.Bytes, v: number): void {
-  $.sliceElems(b!)[$.sliceSlot(b!, 0)] = (v >> 24) & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 1)] = (v >> 16) & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 2)] = (v >> 8) & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 3)] = v & 0xff
+  store(b, 4, put32BE, v)
 }
 
 export function BEPutUint64(b: $.Bytes, v: bigint | number): void {
-  const x = BigInt(v) & ((1n << 64n) - 1n)
-  $.sliceElems(b!)[$.sliceSlot(b!, 0)] = Number((x >> 56n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 1)] = Number((x >> 48n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 2)] = Number((x >> 40n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 3)] = Number((x >> 32n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 4)] = Number((x >> 24n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 5)] = Number((x >> 16n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 6)] = Number((x >> 8n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 7)] = Number(x & 0xffn)
+  store(b, 8, put64BE, v)
 }
 
 export function LEPutUint16(b: $.Bytes, v: number): void {
-  $.sliceElems(b!)[$.sliceSlot(b!, 0)] = v & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 1)] = (v >> 8) & 0xff
+  store(b, 2, put16LE, v)
 }
 
 export function LEPutUint32(b: $.Bytes, v: number): void {
-  $.sliceElems(b!)[$.sliceSlot(b!, 0)] = v & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 1)] = (v >> 8) & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 2)] = (v >> 16) & 0xff
-  $.sliceElems(b!)[$.sliceSlot(b!, 3)] = (v >> 24) & 0xff
+  store(b, 4, put32LE, v)
 }
 
 export function LEPutUint64(b: $.Bytes, v: bigint | number): void {
-  const x = BigInt(v) & ((1n << 64n) - 1n)
-  $.sliceElems(b!)[$.sliceSlot(b!, 0)] = Number(x & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 1)] = Number((x >> 8n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 2)] = Number((x >> 16n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 3)] = Number((x >> 24n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 4)] = Number((x >> 32n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 5)] = Number((x >> 40n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 6)] = Number((x >> 48n) & 0xffn)
-  $.sliceElems(b!)[$.sliceSlot(b!, 7)] = Number((x >> 56n) & 0xffn)
+  store(b, 8, put64LE, v)
 }
 
 export function BEAppendUint16(b: $.Bytes | null, v: number): $.Bytes {
-  return $.append(b, (v >> 8) & 0xff, v & 0xff) as $.Bytes
+  put16BE(encoded2, v)
+  return extend(b, encoded2)
 }
 
 export function BEAppendUint32(b: $.Bytes | null, v: number): $.Bytes {
-  return $.append(
-    b,
-    (v >> 24) & 0xff,
-    (v >> 16) & 0xff,
-    (v >> 8) & 0xff,
-    v & 0xff,
-  ) as $.Bytes
+  put32BE(encoded4, v)
+  return extend(b, encoded4)
 }
 
 export function BEAppendUint64(b: $.Bytes | null, v: bigint | number): $.Bytes {
-  const x = BigInt(v) & ((1n << 64n) - 1n)
-  return $.append(
-    b,
-    Number((x >> 56n) & 0xffn),
-    Number((x >> 48n) & 0xffn),
-    Number((x >> 40n) & 0xffn),
-    Number((x >> 32n) & 0xffn),
-    Number((x >> 24n) & 0xffn),
-    Number((x >> 16n) & 0xffn),
-    Number((x >> 8n) & 0xffn),
-    Number(x & 0xffn),
-  ) as $.Bytes
+  put64BE(encoded8, v)
+  return extend(b, encoded8)
 }
 
 export function LEAppendUint16(b: $.Bytes | null, v: number): $.Bytes {
-  return $.append(b, v & 0xff, (v >> 8) & 0xff) as $.Bytes
+  put16LE(encoded2, v)
+  return extend(b, encoded2)
 }
 
 export function LEAppendUint32(b: $.Bytes | null, v: number): $.Bytes {
-  return $.append(
-    b,
-    v & 0xff,
-    (v >> 8) & 0xff,
-    (v >> 16) & 0xff,
-    (v >> 24) & 0xff,
-  ) as $.Bytes
+  put32LE(encoded4, v)
+  return extend(b, encoded4)
 }
 
 export function LEAppendUint64(b: $.Bytes | null, v: bigint | number): $.Bytes {
-  const x = BigInt(v) & ((1n << 64n) - 1n)
-  return $.append(
-    b,
-    Number(x & 0xffn),
-    Number((x >> 8n) & 0xffn),
-    Number((x >> 16n) & 0xffn),
-    Number((x >> 24n) & 0xffn),
-    Number((x >> 32n) & 0xffn),
-    Number((x >> 40n) & 0xffn),
-    Number((x >> 48n) & 0xffn),
-    Number((x >> 56n) & 0xffn),
-  ) as $.Bytes
+  put64LE(encoded8, v)
+  return extend(b, encoded8)
 }

@@ -1,4 +1,5 @@
 import * as $ from '@goscript/builtin/index.js'
+import * as byteorder from '@goscript/internal/byteorder/index.js'
 import * as io from '@goscript/io/index.js'
 
 import { structPlanFor } from './structs.js'
@@ -102,66 +103,39 @@ class littleEndian implements ByteOrder, AppendByteOrder {
   }
 
   public Uint16(b: $.Slice<number>): number {
-    requireLen(b, 2)
-    return byteAt(b, 0) | (byteAt(b, 1) << 8)
+    return byteorder.LEUint16(b)
   }
 
   public Uint32(b: $.Slice<number>): number {
-    requireLen(b, 4)
-    return (
-      (byteAt(b, 0) |
-        (byteAt(b, 1) << 8) |
-        (byteAt(b, 2) << 16) |
-        (byteAt(b, 3) << 24)) >>>
-      0
-    )
+    return byteorder.LEUint32(b)
   }
 
   public Uint64(b: $.Slice<number>): bigint {
-    requireLen(b, 8)
-    return uint64FromWords(littleWord(b, 0), littleWord(b, 4))
+    return byteorder.LEUint64(b)
   }
 
   public PutUint16(b: $.Slice<number>, v: number): void {
-    requireLen(b, 2)
-    setByte(b, 0, v)
-    setByte(b, 1, v >> 8)
+    byteorder.LEPutUint16(b, v)
   }
 
   public PutUint32(b: $.Slice<number>, v: number): void {
-    requireLen(b, 4)
-    const value = Number($.uint(v, 32))
-    setByte(b, 0, value)
-    setByte(b, 1, value >>> 8)
-    setByte(b, 2, value >>> 16)
-    setByte(b, 3, value >>> 24)
+    byteorder.LEPutUint32(b, v)
   }
 
   public PutUint64(b: $.Slice<number>, v: number | bigint): void {
-    requireLen(b, 8)
-    wideValue[0] = toUint64(v)
-    putLittleWord(b, 0, wideWords[0])
-    putLittleWord(b, 4, wideWords[1])
+    byteorder.LEPutUint64(b, v)
   }
 
   public AppendUint16(b: $.Slice<number>, v: number): $.Slice<number> {
-    return $.append(b, v & 0xff, (v >>> 8) & 0xff)
+    return byteorder.LEAppendUint16(b, v)
   }
 
   public AppendUint32(b: $.Slice<number>, v: number): $.Slice<number> {
-    const value = Number($.uint(v, 32))
-    return $.append(
-      b,
-      value & 0xff,
-      (value >>> 8) & 0xff,
-      (value >>> 16) & 0xff,
-      value >>> 24,
-    )
+    return byteorder.LEAppendUint32(b, v)
   }
 
   public AppendUint64(b: $.Slice<number>, v: number | bigint): $.Slice<number> {
-    wideValue[0] = toUint64(v)
-    return $.append(b, ...wordBytes(wideWords[0]), ...wordBytes(wideWords[1]))
+    return byteorder.LEAppendUint64(b, v)
   }
 
   public String(): string {
@@ -192,70 +166,39 @@ class bigEndian implements ByteOrder, AppendByteOrder {
   }
 
   public Uint16(b: $.Slice<number>): number {
-    requireLen(b, 2)
-    return byteAt(b, 1) | (byteAt(b, 0) << 8)
+    return byteorder.BEUint16(b)
   }
 
   public Uint32(b: $.Slice<number>): number {
-    requireLen(b, 4)
-    return (
-      (byteAt(b, 3) |
-        (byteAt(b, 2) << 8) |
-        (byteAt(b, 1) << 16) |
-        (byteAt(b, 0) << 24)) >>>
-      0
-    )
+    return byteorder.BEUint32(b)
   }
 
   public Uint64(b: $.Slice<number>): bigint {
-    requireLen(b, 8)
-    return uint64FromWords(bigWord(b, 4), bigWord(b, 0))
+    return byteorder.BEUint64(b)
   }
 
   public PutUint16(b: $.Slice<number>, v: number): void {
-    requireLen(b, 2)
-    setByte(b, 0, v >> 8)
-    setByte(b, 1, v)
+    byteorder.BEPutUint16(b, v)
   }
 
   public PutUint32(b: $.Slice<number>, v: number): void {
-    requireLen(b, 4)
-    const value = Number($.uint(v, 32))
-    setByte(b, 0, value >>> 24)
-    setByte(b, 1, value >>> 16)
-    setByte(b, 2, value >>> 8)
-    setByte(b, 3, value)
+    byteorder.BEPutUint32(b, v)
   }
 
   public PutUint64(b: $.Slice<number>, v: number | bigint): void {
-    requireLen(b, 8)
-    wideValue[0] = toUint64(v)
-    putBigWord(b, 0, wideWords[1])
-    putBigWord(b, 4, wideWords[0])
+    byteorder.BEPutUint64(b, v)
   }
 
   public AppendUint16(b: $.Slice<number>, v: number): $.Slice<number> {
-    return $.append(b, (v >>> 8) & 0xff, v & 0xff)
+    return byteorder.BEAppendUint16(b, v)
   }
 
   public AppendUint32(b: $.Slice<number>, v: number): $.Slice<number> {
-    const value = Number($.uint(v, 32))
-    return $.append(
-      b,
-      value >>> 24,
-      (value >>> 16) & 0xff,
-      (value >>> 8) & 0xff,
-      value & 0xff,
-    )
+    return byteorder.BEAppendUint32(b, v)
   }
 
   public AppendUint64(b: $.Slice<number>, v: number | bigint): $.Slice<number> {
-    wideValue[0] = toUint64(v)
-    return $.append(
-      b,
-      ...wordBytes(wideWords[1]).reverse(),
-      ...wordBytes(wideWords[0]).reverse(),
-    )
+    return byteorder.BEAppendUint64(b, v)
   }
 
   public String(): string {
@@ -1443,62 +1386,6 @@ function requireLen(b: $.Slice<number>, n: number): void {
       `runtime error: index out of range [${n - 1}] with length ${length}`,
     )
   }
-}
-
-// wideValue holds a uint64 whose two 32-bit words, low word first on the
-// little-endian hosts that run GoScript, are wideWords. A 64-bit value is
-// read and written through its words, with one bigint conversion.
-const wideValue = new BigUint64Array(1)
-const wideWords = new Uint32Array(wideValue.buffer)
-
-// uint64FromWords returns the uint64 of its low and high 32-bit words.
-function uint64FromWords(low: number, high: number): bigint {
-  wideWords[0] = low
-  wideWords[1] = high
-  return wideValue[0]
-}
-
-// littleWord returns the little-endian 32-bit word of b at offset i.
-function littleWord(b: $.Slice<number>, i: number): number {
-  return (
-    (byteAt(b, i) |
-      (byteAt(b, i + 1) << 8) |
-      (byteAt(b, i + 2) << 16) |
-      (byteAt(b, i + 3) << 24)) >>>
-    0
-  )
-}
-
-// bigWord returns the big-endian 32-bit word of b at offset i.
-function bigWord(b: $.Slice<number>, i: number): number {
-  return (
-    (byteAt(b, i + 3) |
-      (byteAt(b, i + 2) << 8) |
-      (byteAt(b, i + 1) << 16) |
-      (byteAt(b, i) << 24)) >>>
-    0
-  )
-}
-
-// putLittleWord stores a 32-bit word in b at offset i, low byte first.
-function putLittleWord(b: $.Slice<number>, i: number, word: number): void {
-  setByte(b, i, word)
-  setByte(b, i + 1, word >>> 8)
-  setByte(b, i + 2, word >>> 16)
-  setByte(b, i + 3, word >>> 24)
-}
-
-// putBigWord stores a 32-bit word in b at offset i, high byte first.
-function putBigWord(b: $.Slice<number>, i: number, word: number): void {
-  setByte(b, i, word >>> 24)
-  setByte(b, i + 1, word >>> 16)
-  setByte(b, i + 2, word >>> 8)
-  setByte(b, i + 3, word)
-}
-
-// wordBytes returns the bytes of a 32-bit word, low byte first.
-function wordBytes(word: number): number[] {
-  return [word & 0xff, (word >>> 8) & 0xff, (word >>> 16) & 0xff, word >>> 24]
 }
 
 function byteAt(b: $.Slice<number>, i: number): number {

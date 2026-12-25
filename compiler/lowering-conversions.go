@@ -1453,6 +1453,11 @@ func (o *LoweringOwner) lowerMethodReceiverExpr(
 		return receiver, diagnostics
 	}
 	if isStructValueType(receiverType) || isPointerToStructType(receiverType) {
+		// A struct without fields has nothing to copy.
+		if structWithoutFields(receiverType) {
+			return receiver, diagnostics
+		}
+
 		// A method that does not modify its value receiver, and does not
 		// suspend while other code could modify the caller's value, is
 		// passed the value without a copy.
@@ -1468,6 +1473,13 @@ func (o *LoweringOwner) lowerMethodReceiverExpr(
 		return o.interfaceMethodReceiver(ctx, receiver, receiverType), diagnostics
 	}
 	return receiver, diagnostics
+}
+
+// structWithoutFields reports whether typ is a struct type that has no fields,
+// or a pointer to one.
+func structWithoutFields(typ types.Type) bool {
+	structType := structUnderlyingType(derefPointerType(typ))
+	return structType != nil && structType.NumFields() == 0
 }
 
 // interfaceMethodReceiver returns the value that a method of the interface
