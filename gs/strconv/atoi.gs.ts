@@ -69,18 +69,15 @@ export function bitSizeError(fn: string, str: string, bitSize: number): NumError
 
 export let IntSize: number = 64;
 
-// digitValue decodes the value of a single base-36 digit, returning 99 (an
-// invalid sentinel above any legal base) for non-alphanumeric runes so the
-// caller rejects them with a syntax error.
-function digitValue(c: string): number {
-	if (c >= '0' && c <= '9') {
-		return c.charCodeAt(0) - 48;
+// digitValue returns the value of the base 36 digit with the character code c,
+// or 99, which is above any base, if c is not a digit, so that the caller
+// rejects it with a syntax error.
+function digitValue(c: number): number {
+	if (c >= 48 && c <= 57) {
+		return c - 48;
 	}
-	const lc = c.toLowerCase();
-	if (lc >= 'a' && lc <= 'z') {
-		return lc.charCodeAt(0) - 97 + 10;
-	}
-	return 99;
+	const lower = c | 0x20;
+	return lower >= 97 && lower <= 122 ? lower - 97 + 10 : 99;
 }
 
 // ParseUint is like ParseInt but for unsigned numbers.
@@ -145,11 +142,27 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 		return [0n, syntaxError("ParseUint", s0)];
 	}
 
+	// The digits add up in a number while it is exact, and in a bigint from
+	// there on.
+	const smallMax = bitSize <= 53 ? 2 ** bitSize - 1 : Number.MAX_SAFE_INTEGER;
+	let small = 0;
+	let i = 0;
+	for (; i < s.length; i++) {
+		const d = digitValue(s.charCodeAt(i));
+		if (d >= base) {
+			return [0n, syntaxError("ParseUint", s0)];
+		}
+		const next = small * base + d;
+		if (next > smallMax) {
+			break;
+		}
+		small = next;
+	}
 	const baseBig = BigInt(base);
 	const maxVal = (1n << BigInt(bitSize)) - 1n;
-	let n = 0n;
-	for (const ch of s) {
-		const d = digitValue(ch);
+	let n = BigInt(small);
+	for (; i < s.length; i++) {
+		const d = digitValue(s.charCodeAt(i));
 		if (d >= base) {
 			return [0n, syntaxError("ParseUint", s0)];
 		}
@@ -203,6 +216,25 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 
 // Atoi is equivalent to ParseInt(s, 10, 0), converted to type int.
 export function Atoi(s: string): [number, $.GoError] {
+	// Up to 15 digits, the usual case, are an exact number.
+	const c0 = s.charCodeAt(0);
+	const start = c0 === 0x2b || c0 === 0x2d ? 1 : 0;
+	if (s.length > start && s.length <= 15) {
+		let n = 0;
+		let i = start;
+		for (; i < s.length; i++) {
+			const d = s.charCodeAt(i) - 48;
+			if (d < 0 || d > 9) {
+				break;
+			}
+			n = n * 10 + d;
+		}
+		if (i === s.length) {
+			return [c0 === 0x2d && n !== 0 ? -n : n, null];
+		}
+	}
+
+	// Longer integers and errors take the general path.
 	const [i64, err] = ParseInt(s, 10, 0);
 	if (err instanceof NumError) {
 		err.Func = "Atoi";

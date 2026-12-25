@@ -450,37 +450,37 @@ export function QuotedPrefix(s: string): [string, $.GoError] {
 // AppendQuote appends a double-quoted Go string literal representing s to dst and returns the extended buffer.
 export function AppendQuote(dst: $.Bytes, s: string): $.Bytes {
 	const quoted = Quote(s);
-	return $.append(dst, ...$.stringToBytes(quoted)!);
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes(quoted), $.byteSliceHint);
 }
 
 // AppendQuoteToASCII appends a double-quoted Go string literal representing s to dst and returns the extended buffer.
 export function AppendQuoteToASCII(dst: $.Bytes, s: string): $.Bytes {
 	const quoted = QuoteToASCII(s);
-	return $.append(dst, ...$.stringToBytes(quoted)!);
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes(quoted), $.byteSliceHint);
 }
 
 // AppendQuoteToGraphic appends a double-quoted Go string literal representing s to dst and returns the extended buffer.
 export function AppendQuoteToGraphic(dst: $.Bytes, s: string): $.Bytes {
 	const quoted = QuoteToGraphic(s);
-	return $.append(dst, ...$.stringToBytes(quoted)!);
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes(quoted), $.byteSliceHint);
 }
 
 // AppendQuoteRune appends a single-quoted Go character literal representing the rune to dst and returns the extended buffer.
 export function AppendQuoteRune(dst: $.Bytes, r: number): $.Bytes {
 	const quoted = QuoteRune(r);
-	return $.append(dst, ...$.stringToBytes(quoted)!);
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes(quoted), $.byteSliceHint);
 }
 
 // AppendQuoteRuneToASCII appends a single-quoted Go character literal representing the rune to dst and returns the extended buffer.
 export function AppendQuoteRuneToASCII(dst: $.Bytes, r: number): $.Bytes {
 	const quoted = QuoteRuneToASCII(r);
-	return $.append(dst, ...$.stringToBytes(quoted)!);
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes(quoted), $.byteSliceHint);
 }
 
 // AppendQuoteRuneToGraphic appends a single-quoted Go character literal representing the rune to dst and returns the extended buffer.
 export function AppendQuoteRuneToGraphic(dst: $.Bytes, r: number): $.Bytes {
 	const quoted = QuoteRuneToGraphic(r);
-	return $.append(dst, ...$.stringToBytes(quoted)!);
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes(quoted), $.byteSliceHint);
 }
 
 // IsPrint reports whether the rune is defined as printable by Go.

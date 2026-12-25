@@ -64,5 +64,29 @@ func main() {
 		println("ParseFloat error handled")
 	}
 
+	// Integers at the limits of an exact number and of each size.
+	for _, s := range []string{"0", "-0", "+7", "", "-", "+", "1_0", "12a", "999999999999999", "-9007199254740991", "99999999999999999999"} {
+		n, err := strconv.Atoi(s)
+		if err != nil {
+			println("Atoi error:", err.Error())
+			continue
+		}
+		println("Atoi:", s, n)
+	}
+	for _, s := range []string{"9007199254740991", "9007199254740992", "18446744073709551615", "18446744073709551616", "99999999999999999999x"} {
+		n, err := strconv.ParseUint(s, 10, 64)
+		println("ParseUint:", s, strconv.FormatUint(n, 10), strconv.FormatUint(n, 36), err == nil)
+	}
+	small, err := strconv.ParseUint("fF", 16, 8)
+	println("ParseUint hex:", small, err == nil)
+	small, err = strconv.ParseUint("100", 16, 8)
+	println("ParseUint range:", small, err.Error())
+
+	// Appending fills the spare capacity of its destination.
+	spare := make([]byte, 1, 8)
+	spare[0] = 'n'
+	extended := strconv.AppendInt(spare, -42, 10)
+	println("AppendInt:", string(extended), cap(extended), string(spare[:4]))
+
 	println("test finished")
 }

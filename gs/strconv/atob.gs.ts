@@ -38,8 +38,8 @@ export function FormatBool(b: boolean): string {
 // to dst and returns the extended buffer.
 export function AppendBool(dst: $.Bytes, b: boolean): $.Bytes {
 	if (b) {
-		return $.append(dst, ...$.stringToBytes("true"))
+		return $.appendSlice(dst as $.Slice<number>, $.stringToBytes("true"), $.byteSliceHint)
 	}
-	return $.append(dst, ...$.stringToBytes("false"))
+	return $.appendSlice(dst as $.Slice<number>, $.stringToBytes("false"), $.byteSliceHint)
 }
 

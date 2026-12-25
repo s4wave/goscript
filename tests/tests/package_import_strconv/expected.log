@@ -10,4 +10,23 @@ Quote result: "hello world"
 Unquote result: hello world
 Atoi error handled
 ParseFloat error handled
+Atoi: 0 0
+Atoi: -0 0
+Atoi: +7 7
+Atoi error: strconv.Atoi: parsing "": invalid syntax
+Atoi error: strconv.Atoi: parsing "-": invalid syntax
+Atoi error: strconv.Atoi: parsing "+": invalid syntax
+Atoi error: strconv.Atoi: parsing "1_0": invalid syntax
+Atoi error: strconv.Atoi: parsing "12a": invalid syntax
+Atoi: 999999999999999 999999999999999
+Atoi: -9007199254740991 -9007199254740991
+Atoi error: strconv.Atoi: parsing "99999999999999999999": value out of range
+ParseUint: 9007199254740991 9007199254740991 2gosa7pa2gv true
+ParseUint: 9007199254740992 9007199254740992 2gosa7pa2gw true
+ParseUint: 18446744073709551615 18446744073709551615 3w5e11264sgsf true
+ParseUint: 18446744073709551616 18446744073709551615 3w5e11264sgsf false
+ParseUint: 99999999999999999999x 18446744073709551615 3w5e11264sgsf false
+ParseUint hex: 255 true
+ParseUint range: 255 strconv.ParseUint: parsing "100": value out of range
+AppendInt: n-42 8 n-42
 test finished

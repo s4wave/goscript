@@ -76,8 +76,40 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("ParseFloat error handled")
 	}
 
+	// Integers at the limits of an exact number and of each size.
+	for (let __goscriptRangeTarget0 = $.arrayToSlice<string>(["0", "-0", "+7", "", "-", "+", "1_0", "12a", "999999999999999", "-9007199254740991", "99999999999999999999"]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let s = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as string)
+		let [n, __goscriptShadow0] = strconv.Atoi(s)
+		if (__goscriptShadow0 != null) {
+			await $.println("Atoi error:", (__goscriptAwait = (__goscriptShadow0 !== null && (__goscriptShadow0 as any).__isVarRef !== true && ((__goscriptShadow0 as any).__goValue === undefined || (__goscriptShadow0 as any).__goType?.charCodeAt(0) !== 42) ? (__goscriptShadow0 as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(__goscriptShadow0)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+			continue
+		}
+		await $.println("Atoi:", s, n)
+	}
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<string>(["9007199254740991", "9007199254740992", "18446744073709551615", "18446744073709551616", "99999999999999999999x"]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+		let s = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as string)
+		let [n, __goscriptShadow1] = strconv.ParseUint(s, 10, 64)
+		await $.println("ParseUint:", s, strconv.FormatUint(n, 10), strconv.FormatUint(n, 36), __goscriptShadow1 == null)
+	}
+	let __goscriptTuple6: any = strconv.ParseUint("fF", 16, 8)
+	let small: bigint = __goscriptTuple6[0]
+	err = __goscriptTuple6[1]
+	await $.println("ParseUint hex:", small, err == null)
+	let __goscriptTuple7: any = strconv.ParseUint("100", 16, 8)
+	small = __goscriptTuple7[0]
+	err = __goscriptTuple7[1]
+	await $.println("ParseUint range:", small, (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+
+	// Appending fills the spare capacity of its destination.
+	let spare = $.makeSlice<number>(1, 8, "byte")
+	$.sliceElems(spare!)[$.sliceSlot(spare!, 0)] = 110
+	let extended = strconv.AppendInt(spare, -42n, 10)
+	await $.println("AppendInt:", $.bytesToString(extended), $.cap(extended), $.bytesToString($.goSlice(spare, undefined, 4)))
+
 	await $.println("test finished")
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()
