@@ -65,7 +65,8 @@
     "Root.Rename": true,
     "Root.Stat": true,
     "Root.Symlink": true,
-    "Root.WriteFile": true
+    "Root.WriteFile": true,
+    "rootFS.Open": true
   },
   "dependencies": [
     "errors",

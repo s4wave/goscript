@@ -13,10 +13,10 @@ export async function setAttachment(w: http.ResponseWriter | null, name: string)
 export async function main(): globalThis.Promise<void> {
 	let w = httptest.NewRecorder()
 	http.Header_Set((w !== null && (w as any).__isVarRef !== true && (w as any).__goValue === undefined ? ((w as any) as httptest.ResponseRecorder).Header() : httptest.ResponseRecorder.prototype.Header.call($.pointerValue<httptest.ResponseRecorder>(w))), "X-Test", "ok")
-	await $.println(await http.Header_Get((w !== null && (w as any).__isVarRef !== true && (w as any).__goValue === undefined ? ((w as any) as httptest.ResponseRecorder).Header() : httptest.ResponseRecorder.prototype.Header.call($.pointerValue<httptest.ResponseRecorder>(w))), "X-Test"))
+	await $.println(http.Header_Get((w !== null && (w as any).__isVarRef !== true && (w as any).__goValue === undefined ? ((w as any) as httptest.ResponseRecorder).Header() : httptest.ResponseRecorder.prototype.Header.call($.pointerValue<httptest.ResponseRecorder>(w))), "X-Test"))
 
 	await setAttachment($.interfaceValue<http.ResponseWriter | null>(w, "*httptest.ResponseRecorder", __goscriptStatic0()), "hello.txt")
-	await $.println(await http.Header_Get((w !== null && (w as any).__isVarRef !== true && (w as any).__goValue === undefined ? ((w as any) as httptest.ResponseRecorder).Header() : httptest.ResponseRecorder.prototype.Header.call($.pointerValue<httptest.ResponseRecorder>(w))), "Content-Disposition"))
+	await $.println(http.Header_Get((w !== null && (w as any).__isVarRef !== true && (w as any).__goValue === undefined ? ((w as any) as httptest.ResponseRecorder).Header() : httptest.ResponseRecorder.prototype.Header.call($.pointerValue<httptest.ResponseRecorder>(w))), "Content-Disposition"))
 }
 
 var __goscriptStatic0$value: any

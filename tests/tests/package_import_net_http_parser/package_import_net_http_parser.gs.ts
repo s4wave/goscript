@@ -37,7 +37,7 @@ export async function main(): globalThis.Promise<void> {
 	let __goscriptTuple3: any = await io.ReadAll($.pointerValueOrNil(((resp$ as http.Response).Body as io.Reader | null))!)
 	let respBody: $.Slice<number> = __goscriptTuple3[0]
 	let respBodyErr: $.GoError = __goscriptTuple3[1]
-	fmt.Printf("response %s %d %d %d %s %d %t %d %q %v\n", (resp$ as http.Response).Status, $.basicInterfaceValue((resp$ as http.Response).StatusCode, "int"), $.basicInterfaceValue((resp$ as http.Response).ProtoMajor, "int"), $.basicInterfaceValue((resp$ as http.Response).ProtoMinor, "int"), await http.Header_Get((resp$ as http.Response).Header, "Content-Type"), $.basicInterfaceValue((resp$ as http.Response).ContentLength, "int64"), (resp$ as http.Response).Close, $.basicInterfaceValue($.sliceLen((resp$ as http.Response).TransferEncoding), "int"), $.bytesToString(respBody), (respBodyErr as any))
+	fmt.Printf("response %s %d %d %d %s %d %t %d %q %v\n", (resp$ as http.Response).Status, $.basicInterfaceValue((resp$ as http.Response).StatusCode, "int"), $.basicInterfaceValue((resp$ as http.Response).ProtoMajor, "int"), $.basicInterfaceValue((resp$ as http.Response).ProtoMinor, "int"), http.Header_Get((resp$ as http.Response).Header, "Content-Type"), $.basicInterfaceValue((resp$ as http.Response).ContentLength, "int64"), (resp$ as http.Response).Close, $.basicInterfaceValue($.sliceLen((resp$ as http.Response).TransferEncoding), "int"), $.bytesToString(respBody), (respBodyErr as any))
 }
 
 var __goscriptStatic0$value: any

@@ -8,6 +8,20 @@
     "Sub": true,
     "WalkDir": true
   },
+  "asyncMethods": {
+    "File.Stat": true,
+    "GlobFS.Glob": true,
+    "ReadDirFS.ReadDir": true,
+    "ReadDirFile.ReadDir": true,
+    "ReadDirFile.Stat": true,
+    "ReadFileFS.ReadFile": true,
+    "ReadLinkFS.Lstat": true,
+    "StatFS.Stat": true,
+    "SubFS.Sub": true,
+    "subFS.Glob": true,
+    "subFS.ReadDir": true,
+    "subFS.ReadFile": true
+  },
   "asyncWhenMethods": {
     "PathError.Error": [
       "Error",

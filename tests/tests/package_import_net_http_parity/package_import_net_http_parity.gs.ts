@@ -21,7 +21,7 @@ export async function main(): globalThis.Promise<void> {
 	let h = $.makeMap<string, $.Slice<string>>([])
 	http.Header_Set(h, "content-type", "text/plain")
 	http.Header_Add(h, "content-type", "charset=utf-8")
-	await $.println("header:", http.CanonicalHeaderKey("x-test"), await http.Header_Get(h, "CONTENT-TYPE"), $.sliceLen(http.Header_Values(h, "content-type")))
+	await $.println("header:", http.CanonicalHeaderKey("x-test"), http.Header_Get(h, "CONTENT-TYPE"), $.sliceLen(http.Header_Values(h, "content-type")))
 
 	// Parse protocol versions and look up the method and status constants.
 	let [major, minor, ok] = http.ParseHTTPVersion("HTTP/2.0")

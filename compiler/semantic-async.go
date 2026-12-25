@@ -171,7 +171,7 @@ func overrideProducer(
 	signature, _ := producer.Type().(*types.Signature)
 	pkgPath, name := producer.Pkg().Path(), producer.Name()
 	if signature == nil || signature.Recv() != nil ||
-		overrideFacts.IsFunctionAsync(pkgPath, name) || overrideFacts.IsFuncValueMaker(pkgPath, name) {
+		overrideFacts.IsFunctionAsync(producer) || overrideFacts.IsFuncValueMaker(pkgPath, name) {
 		return nil, nil
 	}
 	return signature, call

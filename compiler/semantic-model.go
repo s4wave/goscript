@@ -967,7 +967,7 @@ func rangeFunctionExprNeedsAwait(
 		if semFn := model.semanticFunctionFor(called); semFn != nil && semFn.async {
 			return true
 		}
-		if called.Pkg() != nil && overrideFacts.IsFunctionAsync(called.Pkg().Path(), called.Name()) {
+		if overrideFacts.IsFunctionAsync(called) {
 			return true
 		}
 	}
@@ -980,7 +980,7 @@ func rangeFunctionExprNeedsAwait(
 func callSuspends(pkg *packages.Package, overrideFacts *OverrideFacts, fun ast.Expr) bool {
 	return isBuiltinPrintCall(pkg, fun) ||
 		overrideFacts.IsMethodAsync(overrideCallPackage(pkg, fun), overrideCallMethod(pkg, fun)) ||
-		overrideFacts.IsFunctionAsync(overrideFunctionCallPackage(pkg, fun), overrideFunctionCallName(pkg, fun))
+		overrideFacts.IsFunctionAsync(calledFunction(pkg, fun))
 }
 
 // isBuiltinPrintCall reports whether the call targets the print or println
