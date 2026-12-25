@@ -18,6 +18,8 @@ export function Delim_String(d: Delim): string {
   return String.fromCharCode(d)
 }
 
+$.registerTextMethod('json.Delim', 'String', Delim_String)
+
 // delimToken returns d as a Token holding a Delim, boxed with its Go type
 // as compiled code boxes a named type in an interface, so that type switches
 // and assertions on the token distinguish it from a number.
@@ -1307,6 +1309,8 @@ export function Number_Int64(n: Number): [bigint, $.GoError] {
 export function Number_String(n: Number): string {
   return n
 }
+
+$.registerTextMethod('json.Number', 'String', Number_String)
 
 // jsonv2Encoder and jsonv2Decoder are the parts of jsontext.Encoder and
 // jsontext.Decoder used by the jsonv2 methods of Number, which the

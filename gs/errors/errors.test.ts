@@ -2,16 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import * as $ from '@goscript/builtin/index.js'
 
-import {
-  AsType,
-  ErrUnsupported,
-  Errorf,
-  Is,
-  Join,
-  New,
-  Wrap,
-  Wrapf,
-} from './errors.js'
+import { AsType, ErrUnsupported, Is, Join, New } from './errors.js'
 
 class DNSError {
   public readonly IsNotFound = true
@@ -71,28 +62,6 @@ describe('errors.AsType', () => {
   })
 })
 
-describe('errors github.com/pkg/errors compatibility helpers', () => {
-  it('formats new errors', () => {
-    expect(Errorf('bad %s: %d', 'value', 42)?.Error()).toBe('bad value: 42')
-  })
-
-  it('wraps and unwraps errors', () => {
-    const base = $.newError('root')
-    const wrapped = Wrap(base, 'context')
-
-    expect(wrapped?.Error()).toBe('context: root')
-    expect(Is(wrapped, base)).toBe(true)
-  })
-
-  it('wraps formatted context and preserves nil', () => {
-    const base = $.newError('root')
-
-    expect(Wrapf(base, 'context %d', 7)?.Error()).toBe('context 7: root')
-    expect(Wrap(null, 'context')).toBe(null)
-    expect(Wrapf(null, 'context %d', 7)).toBe(null)
-  })
-})
-
 describe('errors.Is identity semantics', () => {
   it('does not match distinct errors with equal text', () => {
     expect(Is(New('boom'), New('boom'))).toBe(false)
@@ -115,8 +84,8 @@ describe('errors.Is identity semantics', () => {
     expect(Is(Join(a, b), New('b'))).toBe(false)
   })
 
-  it('matches a wrapped sentinel through Wrap', () => {
-    expect(Is(Wrap(ErrUnsupported, 'ctx'), ErrUnsupported)).toBe(true)
+  it('matches a wrapped sentinel', () => {
+    expect(Is(new Wrapper(ErrUnsupported), ErrUnsupported)).toBe(true)
   })
 
   it('finds a typed error in a later Join position via AsType', () => {

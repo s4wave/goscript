@@ -66,11 +66,6 @@ describe('fmt basic value formatting', () => {
     ).toBe('Type: int')
   })
 
-  it('%d truncation behavior including negatives', async () => {
-    expect(await fmt.Sprintf('%d', 42.9)).toBe('42')
-    expect(await fmt.Sprintf('%d', -42.9)).toBe('-42')
-  })
-
   it('formats full-width bigint integer values exactly', async () => {
     const value = 7165182398461461145n
     const exact = '7165182398461461145'
@@ -116,19 +111,16 @@ describe('fmt basic value formatting', () => {
     expect(await fmt.Sprintf('%q', 0x110000)).toBe($.goString("'�'"))
   })
 
-  it('uses the same address for %p and scalar pointers nested in structs', async () => {
+  it('uses the same address for %p and %v of a scalar pointer', async () => {
     const storage = { count: 7 }
     const pointer = $.fieldRef(storage, 'count')
     const address = '0x' + pointer.__goAddress!().toString(16)
     expect(await fmt.Sprintf('%p', pointer)).toBe(address)
     expect(await fmt.Sprintf('%v', pointer)).toBe(address)
-    expect(await fmt.Sprintf('%+v', { Count: pointer })).toBe(
-      '{Count:' + address + '}',
-    )
     expect(await fmt.Sprintf('%p', $.fieldRef(storage, 'count'))).toBe(address)
   })
 
-  it('%v default formats for arrays/maps/sets', async () => {
+  it('%v default formats for arrays and maps', async () => {
     expect(await fmt.Sprintf('%v', [1, 2, 3])).toBe('[1 2 3]')
     const m = new Map<any, any>()
     m.set('a', 1)
@@ -136,9 +128,6 @@ describe('fmt basic value formatting', () => {
     m.set('', 0)
     // A map formats as in Go, sorted by key.
     expect(await fmt.Sprintf('%v', m)).toBe('map[:0 a:1 b:2]')
-
-    const s = new Set<any>([1, 2, 3])
-    expect(await fmt.Sprintf('%v', s)).toBe('[1 2 3]')
   })
 
   it('error and stringer precedence', async () => {

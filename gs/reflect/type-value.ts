@@ -41,7 +41,6 @@ import {
   UnsafePointer,
   convertValue,
   invalidTypeInstance,
-  isEmptyObject,
   reflectHooks,
   reflectInternalHooks,
   rtype,
@@ -103,17 +102,7 @@ export class Value {
   ) {
     // Handle zero-value initialization: new Value({}) or new Value()
     // This corresponds to reflect.Value{} in Go which is an invalid/zero value
-    if (
-      type === undefined ||
-      type === null ||
-      (typeof value === 'object' &&
-        value !== null &&
-        !(value instanceof globalThis.Array) &&
-        !(value instanceof globalThis.Map) &&
-        !globalThis.ArrayBuffer.isView(value) &&
-        !$.isStructObject(value) &&
-        isEmptyObject(value))
-    ) {
+    if (type === undefined || type === null) {
       this._value = null
       this._type = invalidTypeInstance
     } else {

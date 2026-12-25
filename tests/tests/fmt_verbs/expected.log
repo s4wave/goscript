@@ -1,0 +1,39 @@
+"%v" => {1 2 [a] 3.5 <nil>}
+"%+v" => &{X:1 y:2 Tags:[a] Any:3.5 next:<nil>}
+"%#v" => main.point{X:1, y:2, Tags:[]string{"a"}, Any:3.5, next:(*main.point)(nil)}
+"%#v" => []interface {}{interface {}(nil), 1, "s", 0x3, 1, []uint8{0x1}, "t", map[string]bool{"k":true}}
+"%#v" => struct { A interface {}; B *int }{A:interface {}(nil), B:(*int)(nil)}
+"%#v %#v %#v" => []byte{0x1, 0x2} []string(nil) struct {}{}
+"%T %T %T %T" => main.point *main.point struct { A int } func(int, ...string) (int, error)
+"%O %#o %#b %x %X % x %#x %# X" => 0o10 010 0b101 -ff 6869 61 62 63 0x6162 0X78 0X79 0X7A
+"%U %#U %08U %#q %+q %c" => U+2318 U+2318 '⌘'   U+2318 `raw` "caf\u00e9" 😀
+"%6.2f|%-8d|%+d|% d|%05d|%+.2e|%08.3f|%x|%X" =>   3.14|5       |+5| 5|-0042|+1.23e+04|-003.142|0x1.cp+01|0X1.2A05F2P+33
+"%#g|%#.3x|%#f|%g|%G|%b" => 1.00000|0x1.000p+00|2.000000|1e+21|1E-10|6755399441055744p-52
+"%6v|%-4d|%q|%x|%s" => [     1      2]|[3    4   ]|["a" "b"]|[6162 63]|[x y]
+"%.3s|%10.3s|%-10s|%.2q|%010s" => abc|       abc|ab        |"ab"|00000000ab
+"%5v|%05v|%v|%+v" =>  +Inf|  NaN|-Inf|+Inf
+"%.2f|%v|%+v" => (1.00-2.00i)|(0.1+2i)|(0+3i)
+"%5t|%-7t|%t" =>  true|false  |true
+2 1
+   7|3   |1.50
+%!d(BADINDEX) %!d(BADINDEX)
+"%*d|%.*d" =>    42|%!(BADPREC)7
+"%d %s %t" => %!d(string=str) %!s(int=5) %!t(int=1)
+"%d %d" => 1 %!d(MISSING)
+"%d" => 1
+%!(EXTRA string=two, <nil>)"%z %!" => %!z(int=1) %!!(int=2)
+"%s %d" => %!s(<nil>) %!d(<nil>)
+"%s" => {%!s(int=1) %!s(int=2) [a] %!s(float64=3.5) %!s(*main.point=<nil>)}
+"%w" => %!w(*errors.errorString=&{no wrap})
+"%" => %!
+(MISSING)"%v %d %s %x %q" => count<3> 3 count<3> 636f756e743c333e "count<3>"
+"%v %+v" => {count<1> 2 failure 3 1.5s} [count<4> failure 5 EOF]
+"%v %#v %#v" => {} syntax! []main.syntax{syntax!}
+"%+8.3v %d" => [v 8 true 3 true true] [d 0 false 0 false false]
+"%v %s" => %!v(PANIC=String method: no text) [%!s(PANIC=String method: no text)]
+"%v %+v" => <nil> [<nil>]
+"%v" => map[count<1>:{2} count<2>:{1}]
+*errors.errorString *fmt.wrapError *fmt.wrapErrors *errors.errorString
+true <nil> true
+%!w(string=text) <nil>
+list [1]

@@ -78,6 +78,8 @@ export function Kind_String(k: Kind): string {
   return 'invalid'
 }
 
+$.registerTextMethod('reflect.Kind', 'String', Kind_String)
+
 // ChanDir Channel direction constants and type.
 export type ChanDir = number
 

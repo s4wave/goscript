@@ -591,6 +591,8 @@ export function Token_String(tok: Token): string {
   return tokenStrings.get(tok) ?? `token(${tok})`
 }
 
+$.registerTextMethod('token.Token', 'String', Token_String)
+
 export function Token_Precedence(tok: Token): number {
   switch (tok) {
     case LOR:

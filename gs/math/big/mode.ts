@@ -1,3 +1,4 @@
+import * as $ from '@goscript/builtin/index.js'
 // MaxBase is the largest number base accepted for string conversions.
 export const MaxBase = 62
 
@@ -31,6 +32,8 @@ export function Accuracy_String(a: Accuracy): string {
   return 'Accuracy(' + a + ')'
 }
 
+$.registerTextMethod('big.Accuracy', 'String', Accuracy_String)
+
 // RoundingMode determines how a Float value is rounded to the desired
 // precision, and how an integer quotient is adjusted by Int.Divide.
 export type RoundingMode = number
@@ -60,3 +63,5 @@ const roundingModeNames = [
 export function RoundingMode_String(m: RoundingMode): string {
   return roundingModeNames[m] ?? 'RoundingMode(' + m + ')'
 }
+
+$.registerTextMethod('big.RoundingMode', 'String', RoundingMode_String)

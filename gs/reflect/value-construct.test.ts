@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import * as $ from '@goscript/builtin/index.js'
 
-import { Float64, SliceOf, Uint8, Value } from './index.js'
+import { Float64, SliceOf, StructOf, Uint8, Value } from './index.js'
 import { BasicType } from './type.js'
 
 const uint8Type = new BasicType(Uint8, 'uint8', 1)
@@ -15,8 +15,9 @@ describe('Value construction', () => {
     expect(v.Len()).toBe(0)
   })
 
-  it('treats an empty object as the zero Value', () => {
-    expect(new Value({}, SliceOf(uint8Type)).IsValid()).toBe(false)
+  it('keeps the value of an empty struct valid', () => {
+    expect(new Value({}, StructOf($.arrayToSlice([]))).IsValid()).toBe(true)
+    expect(new Value({}).IsValid()).toBe(false)
   })
 
   it('clones a large slice Value in constant time', () => {

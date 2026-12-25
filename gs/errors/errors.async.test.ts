@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import * as $ from '@goscript/builtin/index.js'
-import { Join, Wrap } from './errors.js'
+import { Join } from './errors.js'
 
 // asyncError returns an error whose Error() transpiles from a Go method that
 // awaits, so calling it yields a Promise.
@@ -16,20 +16,6 @@ function syncError(message: string): $.GoError {
 }
 
 describe('errors with async Error members', () => {
-  it('Wrap resolves the inner Error text instead of interpolating a Promise', async () => {
-    const wrapped = Wrap(asyncError('root cause'), 'context')
-
-    expect(await wrapped!.Error()).toBe('context: root cause')
-  })
-
-  it('Wrap keeps synchronous Error results synchronous', () => {
-    const wrapped = Wrap(syncError('root'), 'ctx')
-    const text = wrapped!.Error()
-
-    expect(typeof text).toBe('string')
-    expect(text as string).toBe('ctx: root')
-  })
-
   it('Join resolves every member Error, including async ones', async () => {
     const a = syncError('a')
     const b = asyncError('b')

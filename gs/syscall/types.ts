@@ -28,6 +28,8 @@ export function Signal_String(s: Signal): string {
   return `signal ${s}`
 }
 
+$.registerTextMethod('syscall.Signal', 'String', Signal_String)
+
 // RawConn interface - stub implementation for JavaScript environment.
 export interface RawConn {
   Control(f: (fd: uintptr) => void): $.GoError

@@ -120,6 +120,8 @@ export function ChanDir_String(d: ChanDir): string {
   }
 }
 
+$.registerTextMethod('reflect.ChanDir', 'String', ChanDir_String)
+
 // Invalid Kind constants.
 export const Invalid: Kind = 0
 export const Bool: Kind = 1
@@ -825,15 +827,4 @@ export class InvalidTypeClass implements Type {
 
 // invalidTypeInstance is the singleton type of every invalid reflect.Value.
 export const invalidTypeInstance = new InvalidTypeClass()
-
-// isEmptyObject reports whether value has no own enumerable properties,
-// without listing them all as Object.keys would.
-export function isEmptyObject(value: object): boolean {
-  for (const key in value) {
-    if (key !== $.structValueMarker && globalThis.Object.hasOwn(value, key)) {
-      return false
-    }
-  }
-  return true
-}
 

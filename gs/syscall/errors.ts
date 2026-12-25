@@ -8,6 +8,8 @@ export function Errno_Error(errno: Errno): string {
   return `errno ${errno}`
 }
 
+$.registerTextMethod('syscall.Errno', 'Error', Errno_Error)
+
 export function Errno_Is(errno: Errno, target: $.GoError): boolean {
   if (target === null) {
     return false

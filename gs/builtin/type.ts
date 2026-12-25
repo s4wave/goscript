@@ -2,10 +2,12 @@ import { pointerAddress, varRef, type VarRef } from './varRef.js'
 import { runtimePanic } from './panic.js'
 import {
   TypeKind,
+  basicType,
   genericInstanceKey,
   isFunctionTypeInfo,
   isInterfaceTypeInfo,
   isStructTypeInfo,
+  methodSignature,
   namedValueBoxMarker,
   normalizeTypeInfo,
   pointerType,
@@ -418,6 +420,18 @@ export function registerNamedValueType(
   signatures: MethodSignature[],
 ): void {
   namedValueMethodRegistry.set(typeName, { methods, signatures })
+}
+
+// registerTextMethod registers the String or Error method of a named type of
+// a handwritten package, which method implements, as registerNamedValueType
+// does.
+export function registerTextMethod(
+  typeName: string,
+  name: 'String' | 'Error',
+  method: (receiver: any) => string,
+): void {
+  const signature = methodSignature(name, [], [basicType('string')])
+  registerNamedValueType(typeName, { [name]: method }, [signature])
 }
 
 /**

@@ -1,7 +1,8 @@
 {
   "dependencies": [
     "errors",
-    "strconv"
+    "strconv",
+    "unicode/utf8"
   ],
   "asyncWhenMethods": {
     "Append": [

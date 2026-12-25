@@ -130,6 +130,7 @@ export type {
   Type,
 } from './type-core.js'
 export {
+  StructType,
   runtimeTypeString,
   structFieldStorageKey,
   visibleStructFields,
@@ -410,8 +411,8 @@ function getTypeOf(value: ReflectValue): Type {
         return new StructType(constructorName, [])
       }
 
-      // Default to struct type for plain objects
-      return new StructType('struct', [])
+      // The compiler leaves the value of an empty struct type untagged.
+      return new StructType('', [], '', structTypeString([]))
     }
     default:
       return new BasicType(Interface, 'interface{}', 16)

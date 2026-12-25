@@ -66,6 +66,8 @@ export function KeySizeError_Error(k: KeySizeError): string {
   return `crypto/aes: invalid key size ${k}`
 }
 
+$.registerTextMethod('aes.KeySizeError', 'Error', KeySizeError_Error)
+
 export function NewCipher(key: $.Bytes): [cipher.Block | null, $.GoError] {
   const k = $.len(key)
   if (k !== 16 && k !== 24 && k !== 32) {

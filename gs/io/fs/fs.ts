@@ -342,6 +342,8 @@ export function FileMode_String(receiver: FileMode): string {
   return fileModeString(receiver)
 }
 
+$.registerTextMethod('fs.FileMode', 'String', FileMode_String)
+
 // FileMode_Type Type returns type bits in m (m & ModeType).
 export function FileMode_Type(receiver: FileMode): FileMode {
   return ((receiver & ModeType) >>> 0) as FileMode

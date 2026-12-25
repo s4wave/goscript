@@ -858,6 +858,11 @@ export class StructType implements Type {
     })
   }
 
+  // fields describes the fields of the struct in order.
+  public get fields(): readonly StructFieldDescriptor[] {
+    return this._fields
+  }
+
   public fieldType(i: number): Type {
     if (i < 0 || i >= this.NumField()) {
       throw new Error(
@@ -1188,7 +1193,8 @@ export function structFieldsFromTypeInfo(
       anonymous: fieldInfo.anonymous ?? false,
       index: fieldInfo.index ? [...fieldInfo.index] : [index],
       offset: fieldInfo.offset ?? index * 8,
-      exported: fieldInfo.exported ?? (fieldInfo.pkgPath ?? '') === '',
+      // Trimmed type information leaves this to the name.
+      exported: fieldInfo.exported ?? /^\p{Lu}/u.test(fieldInfo.name),
     }
   })
 }

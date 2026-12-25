@@ -104,6 +104,7 @@ import "embed"
 //go:embed gs/fmt/fmt.ts
 //go:embed gs/fmt/index.ts
 //go:embed gs/fmt/meta.json
+//go:embed gs/fmt/print.ts
 //go:embed gs/github.com/aperturerobotics/protobuf-go-lite/bound-message.ts
 //go:embed gs/github.com/aperturerobotics/protobuf-go-lite/index.ts
 //go:embed gs/github.com/aperturerobotics/protobuf-go-lite/json/index.ts

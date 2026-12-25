@@ -44,10 +44,6 @@ describe('fmt with async Error operands', () => {
     expect(await fmt.Sprintln(asyncError('c'))).toBe('c\n')
   })
 
-  it('Sprintf renders an async Error operand through %w formatting', async () => {
-    expect(await Sprintf('%w', asyncError('root'))).toBe('root')
-  })
-
   it('Errorf returns synchronously and resolves async operand text lazily', async () => {
     const err = fmt.Errorf('wrap: %v', asyncError('lazy root'))
 

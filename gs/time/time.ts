@@ -718,6 +718,8 @@ export function Duration_String(receiver: Duration): string {
   return out + formatSeconds(seconds, remaining)
 }
 
+$.registerTextMethod('time.Duration', 'String', Duration_String)
+
 // Duration_format writes the text of a duration to the end of buf and returns
 // the offset of its first byte. The method set of Duration has it.
 export function Duration_format(
@@ -779,6 +781,8 @@ export function Month_String(m: Month): string {
   return longMonthNames[m - 1] ?? '%!Month(' + String(m) + ')'
 }
 
+$.registerTextMethod('time.Month', 'String', Month_String)
+
 // Weekday represents a day of the week.
 export enum Weekday {
   Sunday = 0,
@@ -801,6 +805,8 @@ export const Saturday = Weekday.Saturday
 export function Weekday_String(w: Weekday): string {
   return longDayNames[w] ?? '%!Weekday(' + String(w) + ')'
 }
+
+$.registerTextMethod('time.Weekday', 'String', Weekday_String)
 
 // Now returns the current local time with a monotonic clock reading, which is
 // integer nanoseconds as in Go. Sub cannot take a fractional one. A reading is
