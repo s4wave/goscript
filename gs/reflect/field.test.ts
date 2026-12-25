@@ -76,6 +76,60 @@ describe('reflect struct field access', () => {
     expect(access(pointed.Field(1).Elem().Field(0))).toEqual(denied)
   })
 
+  // The access of each value is that of reflect in Go 1.27.
+  it('keeps a slice of an unexported field read only', () => {
+    const int = { kind: TypeKind.Basic, name: 'int' } as const
+    const ints = { kind: TypeKind.Slice, elemType: int } as const
+    const array = { kind: TypeKind.Array, elemType: int, length: 3 } as const
+    class Holder {
+      public Items = arrayToSlice([1, 2, 3])
+      public items = arrayToSlice([1, 2, 3])
+      public embedded = arrayToSlice([1, 2, 3])
+      public array = [1, 2, 3]
+      public name = 'hello'
+    }
+    const pkgPath = 'main'
+    ;(Holder as any).__typeInfo = registerStructType(
+      'main.Holder',
+      new Holder(),
+      [],
+      Holder,
+      [
+        { name: 'Items', key: 'Items', type: ints },
+        { name: 'items', key: 'items', type: ints, pkgPath },
+        {
+          name: 'embedded',
+          key: 'embedded',
+          type: ints,
+          pkgPath,
+          anonymous: true,
+        },
+        { name: 'array', key: 'array', type: array, pkgPath },
+        { name: 'name', key: 'name', type: 'string', pkgPath },
+      ],
+    )
+    const holder = ValueOf(new Holder())
+    const pointer = New(holder.Type())
+    pointer.Elem().Set(holder)
+    const access = (v: any) => [v.CanAddr(), v.CanSet(), v.CanInterface()]
+
+    const exported = pointer.Elem().Field(0)
+    expect(access(exported.Slice(0, 2))).toEqual([false, false, true])
+    expect(access(exported.Slice3(0, 2, 2))).toEqual([false, false, true])
+    expect(access(exported.Slice(0, 2).Index(0))).toEqual([true, true, true])
+    for (const i of [1, 2, 3]) {
+      const field = pointer.Elem().Field(i)
+      for (const slice of [field.Slice(0, 2), field.Slice3(0, 2, 2)]) {
+        expect(access(slice)).toEqual([false, false, false])
+        expect(access(slice.Index(0))).toEqual([true, false, false])
+        expect(() => slice.Index(0).SetInt(9)).toThrow('unexported field')
+      }
+    }
+    const name = pointer.Elem().Field(4)
+    expect(access(name.Slice(0, 2))).toEqual([true, false, false])
+    expect(access(name.Index(0))).toEqual([false, false, false])
+  })
+
   it('finds struct fields by name and index', async () => {
     ;(Person as any).__typeInfo = registerStructType(
       'main.Person',

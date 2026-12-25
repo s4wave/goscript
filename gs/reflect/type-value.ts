@@ -55,6 +55,7 @@ import {
   structFieldStorageKey,
 } from './type-composite.js'
 import {
+  BasicType,
   FunctionType,
   boxingInfo,
   callReflectFunction,
@@ -147,6 +148,12 @@ export class Value {
     this._readOnly = readOnly
     this._embedded = embedded
     return this
+  }
+
+  // derive returns v, a new Value read from this one, as read only if this one
+  // is. An embedded field lends its access to its own fields only, not to v.
+  public derive(v: Value): Value {
+    return v.withAccess(v._addressable, this._readOnly)
   }
 
   // mustBe panics unless v is of one of the kinds, for the given method.
@@ -397,54 +404,72 @@ export class Value {
         this._readOnly,
       )
     }
+    // A byte of a string has no storage.
+    if (this.Kind() === String) {
+      const value = this.currentValue() as string
+      if (i < 0 || i >= $.len(value)) {
+        throw new Error('reflect: string index out of range')
+      }
+      return this.derive(
+        new Value(
+          $.indexStringOrBytes(value, i),
+          new BasicType(Uint8, 'uint8', 1),
+        ),
+      )
+    }
     throw new ValueError({ Kind: this.Kind(), Method: 'Index' })
   }
 
+  // Slice returns v[i:j].
   public Slice(i: number, j: number): Value {
-    const length = this.Len()
-    if (i < 0 || j < i || j > length) {
-      throw new Error(
-        `reflect.Value.Slice: slice index out of bounds [${i}:${j}] with length ${length}`,
-      )
+    if (this.Kind() !== String) {
+      return this.sliceElements('Slice', i, j)
     }
-    const value = this.currentValue()
-    // A slice of a slice or an array shares its elements, as in Go, so that
-    // writes through it (as by reflect.Copy) are seen in the original.
-    // Slicing an array yields a slice of its element type.
-    const typ = this.Kind() === Array ? reflectInternalHooks.SliceOf!(this._type.Elem()) : this._type
-    if (
-      (value && typeof value === 'object' && '__meta__' in value) ||
-      $.isTypedSlice(value) ||
-      globalThis.Array.isArray(value)
-    ) {
-      return new Value($.goSlice(value as $.Slice<unknown>, i, j), typ)
+    const value = this.currentValue() as string
+    if (i < 0 || j < i || j > $.len(value)) {
+      throw new Error('reflect.Value.Slice: string slice index out of bounds')
     }
-    if (typeof value === 'string') {
-      return new Value(value.slice(i, j), this._type)
-    }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Slice' })
+    // As in Go, a substring has the same access as the string.
+    return new Value($.sliceStringOrBytes(value, i, j), this._type).withAccess(
+      this._addressable,
+      this._readOnly,
+      this._embedded,
+    )
   }
 
   // Slice3 is the 3-index form of the slice operation: it returns v[i:j:k].
   public Slice3(i: number, j: number, k: number): Value {
-    // Only a slice or an array, with indexes within its capacity, slices.
-    const value = this.currentValue()
-    if (
-      (this.Kind() !== Slice && this.Kind() !== Array) ||
-      (value !== null && typeof value !== 'object')
-    ) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Slice3' })
-    }
-    const capacity = $.cap(value as $.Slice<unknown>)
-    if (i < 0 || j < i || k < j || k > capacity) {
-      throw new Error(
-        `reflect.Value.Slice3: slice index out of bounds [${i}:${j}:${k}] with capacity ${capacity}`,
-      )
+    return this.sliceElements('Slice3', i, j, k)
+  }
+
+  // sliceElements returns v[i:j:k], or v[i:j] without k, for the given method.
+  private sliceElements(
+    method: string,
+    i: number,
+    j: number,
+    k?: number,
+  ): Value {
+    // Only a slice, or an array that has storage to share, slices.
+    this.mustBe(method, Slice, Array)
+    const isArray = this.Kind() === Array
+    if (isArray && !this._addressable) {
+      throw new Error(`reflect.Value.${method}: slice of unaddressable array`)
     }
 
-    // Slicing an array yields a slice of its element type.
-    const typ = this.Kind() === Array ? reflectInternalHooks.SliceOf!(this._type.Elem()) : this._type
-    return new Value($.goSlice(value as $.Slice<unknown>, i, j, k), typ)
+    // The indexes are bounded by the capacity, not by the length.
+    const value = this.currentValue() as $.Slice<unknown>
+    const capacity = $.cap(value)
+    const max = k ?? capacity
+    if (i < 0 || j < i || max < j || max > capacity) {
+      throw new Error(`reflect.Value.${method}: slice index out of bounds`)
+    }
+
+    // The result shares the elements, so that writes through it (as by
+    // reflect.Copy) are seen in the original. An array yields a slice of its
+    // element type.
+    const typ =
+      isArray ? reflectInternalHooks.SliceOf!(this._type.Elem()) : this._type
+    return this.derive(new Value($.goSlice(value, i, j, k), typ))
   }
 
   // Recv receives and returns a value from the channel v. It blocks until a
@@ -524,7 +549,7 @@ export class Value {
         return new Value()
       }
       const elem = reflectInternalHooks.ValueOf!(value)
-      return elem.withAccess(elem._addressable, this._readOnly)
+      return this.derive(elem)
     }
     if (this._type.Kind() === Ptr) {
       // A pointer to a struct is the struct object itself.
@@ -756,7 +781,9 @@ export class Value {
     if (!this.IsValid()) {
       throw new ValueError({ Kind: Invalid, Method: 'Convert' })
     }
-    return new Value(convertValue(this.currentValue(), this.Type(), t), t)
+    return this.derive(
+      new Value(convertValue(this.currentValue(), this.Type(), t), t),
+    )
   }
 
   // CanConvert reports whether the value is convertible to type t. The
@@ -799,16 +826,24 @@ export class Value {
     // Point at the field or variable that holds the value, the struct object
     // itself, or else a new variable.
     const ptrType = reflectInternalHooks.PointerTo!(this.Type())
+    let pointer: ReflectValue
     if (this._parentStruct && this._fieldName) {
-      return new Value($.fieldRef(this._parentStruct, this._fieldName), ptrType)
+      pointer = $.fieldRef(this._parentStruct, this._fieldName)
+    } else if (this._parentVarRef) {
+      pointer = this._parentVarRef
+    } else if (this.Kind() === Struct) {
+      pointer = this._value
+    } else {
+      pointer = $.varRef(this._value)
     }
-    if (this._parentVarRef) {
-      return new Value(this._parentVarRef, ptrType)
-    }
-    if (this.Kind() === Struct) {
-      return new Value(this._value, ptrType)
-    }
-    return new Value($.varRef(this._value), ptrType)
+
+    // The pointer keeps the access of an embedded field, so that Addr().Elem()
+    // is as v is.
+    return new Value(pointer, ptrType).withAccess(
+      false,
+      this._readOnly,
+      this._embedded,
+    )
   }
 
   // CanSet reports whether v can be set: whether it is addressable and was not
@@ -951,7 +986,7 @@ export class Value {
       signature ?
         methodTypeFromSignature(signature, this.Type(), false)
       : new FunctionType('func')
-    return new Value(bound, methodType)
+    return this.derive(new Value(bound, methodType))
   }
 
   // Method returns a function value for the i'th method of the method set of
@@ -1009,6 +1044,7 @@ export class Value {
     if (this.Kind() !== Func || typeof fn !== 'function') {
       throw new ValueError({ Kind: this.Kind(), Method: 'Call' })
     }
+    this.mustBeExported('Call')
     return await callReflectFunction(
       fn as (...args: unknown[]) => unknown,
       this._type,
@@ -1024,6 +1060,7 @@ export class Value {
     if (this.Kind() !== Func || typeof fn !== 'function') {
       throw new ValueError({ Kind: this.Kind(), Method: 'CallSlice' })
     }
+    this.mustBeExported('CallSlice')
     return await callReflectFunction(
       fn as (...args: unknown[]) => unknown,
       this._type,
@@ -1097,12 +1134,12 @@ export class Value {
     }
     const value = this.currentValue()
     if (value === null || value === undefined) {
-      return reflectHooks.mapRange!(new globalThis.Map(), this._type)
+      return reflectHooks.mapRange!(new globalThis.Map(), this)
     }
     if (!(value instanceof globalThis.Map)) {
       throw new ValueError({ Kind: this.Kind(), Method: 'MapRange' })
     }
-    return reflectHooks.mapRange!(value, this._type)
+    return reflectHooks.mapRange!(value, this)
   }
 
   public MapIndex(key: Value): Value {
@@ -1119,7 +1156,12 @@ export class Value {
     if (!value.has(rawKey)) {
       return new Value()
     }
-    return new Value(value.get(rawKey) as ReflectValue, this.Type().Elem())
+    // The element is read only if the map or the key is.
+    const elem = new Value(
+      value.get(rawKey) as ReflectValue,
+      this.Type().Elem(),
+    )
+    return elem.withAccess(false, this._readOnly || key._readOnly)
   }
 
   public MapKeys(): $.Slice<Value> {
@@ -1136,7 +1178,7 @@ export class Value {
     const keyType = this.Type().Key()
     const keys: Value[] = []
     for (const key of value.keys()) {
-      keys.push(new Value(key as ReflectValue, keyType))
+      keys.push(this.derive(new Value(key as ReflectValue, keyType)))
     }
     return $.arrayToSlice(keys)
   }

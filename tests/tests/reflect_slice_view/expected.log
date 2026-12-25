@@ -3,3 +3,54 @@ delete first: 2 2 b c
 insert first: c a b 
 strings: y z z
 array: p Q r true
+Items []int true true true
+Items Slice []int false false true
+Items Slice Index int true true true
+Items Slice3 []int false false true
+1 2
+Array [4]int true true true
+Array Slice []int false false true
+Array Slice Index int true true true
+Array Slice3 []int false false true
+1 2
+items []int true false false
+items Slice []int false false false
+items Slice Index int true false false
+items Slice3 []int false false false
+1 2
+array [4]int true false false
+array Slice []int false false false
+array Slice Index int true false false
+array Slice3 []int false false false
+1 2
+embeddedItems main.embeddedItems true false false
+embeddedItems Slice main.embeddedItems false false false
+embeddedItems Slice Index int true false false
+embeddedItems Slice3 main.embeddedItems false false false
+1 2
+Name Slice string true true true
+Name Index uint8 false false true
+name Slice string true false false
+name Index uint8 false false false
+MapIndex int false false false
+MapKeys string false false false
+MapIter Key string false false false
+MapIter Value int false false false
+MapIter Reset int false false false
+MapIndex key int false false false
+Convert int64 false false false
+Addr *int false false false
+Addr Elem int true false false
+Addr Elem embedded []int true true true
+4 4
+true
+reflect.Value.Slice: slice index out of bounds
+reflect.Value.Slice3: slice index out of bounds
+reflect.Value.Slice: slice index out of bounds
+reflect.Value.Slice: string slice index out of bounds
+reflect.Value.Slice: slice of unaddressable array
+reflect.Value.Slice3: slice of unaddressable array
+reflect: call of reflect.Value.Slice3 on string Value
+reflect: call of reflect.Value.Slice on int Value
+reflect.Value.Interface: cannot return value obtained from unexported field or method
+reflect: reflect.Value.SetInt using value obtained using unexported field

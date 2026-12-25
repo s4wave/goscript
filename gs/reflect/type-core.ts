@@ -22,7 +22,7 @@ export {
 } from './types.js'
 export const reflectHooks: {
   zero?: (t: Type) => Value
-  mapRange?: (map: globalThis.Map<unknown, unknown>, typ: Type) => MapIter
+  mapRange?: (map: globalThis.Map<unknown, unknown>, source: Value) => MapIter
   valueSeq?: (v: Value) => iter.Seq<Value>
   valueSeq2?: (v: Value) => iter.Seq2<Value, Value>
 } = {}
