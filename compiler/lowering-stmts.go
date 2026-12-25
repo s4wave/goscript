@@ -594,7 +594,7 @@ func (o *LoweringOwner) lowerDeclStatementContext(
 		return ctx, ctx, false
 	}
 	genDecl, ok := declStmt.Decl.(*ast.GenDecl)
-	if !ok || genDecl.Tok != token.VAR {
+	if !ok || genDecl.Tok != token.VAR && genDecl.Tok != token.CONST {
 		return ctx, ctx, false
 	}
 	aliases := make(map[types.Object]string)
@@ -611,7 +611,10 @@ func (o *LoweringOwner) lowerDeclStatementContext(
 			if def == nil || aliases[def] != "" {
 				continue
 			}
-			if shortDeclDefShadowsOuterName(ctx, name.Name, def) || valueSpecUsesOuterName(ctx, valueSpec, name.Name, def) {
+			// The value of a constant is folded, so only a return can need the
+			// outer variable that it hides.
+			if shadowsNamedResult(ctx, def) || genDecl.Tok == token.VAR &&
+				(shortDeclDefShadowsOuterName(ctx, name.Name, def) || valueSpecUsesOuterName(ctx, valueSpec, name.Name, def)) {
 				aliases[def] = ctx.tempName("Shadow")
 			}
 		}

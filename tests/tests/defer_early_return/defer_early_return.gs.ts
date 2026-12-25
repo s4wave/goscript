@@ -206,8 +206,8 @@ export async function rangeReturn(): globalThis.Promise<number> {
 		;await (async () => {
 			await each!(async (i) => {
 				if (i == 1) {
-					__goscriptRangeReturn0 = true
 					__goscriptRangeReturnValue0 = i
+					__goscriptRangeReturn0 = true
 					return false
 				}
 				return true
@@ -240,11 +240,9 @@ export async function rangeNamedReturn(bare: boolean): globalThis.Promise<[numbe
 		const __goscriptDeferCallee7 = release
 		__defer.defer(() => { __goscriptDeferCallee7() })
 		let __goscriptRangeReturn1 = false
-		let __goscriptRangeReturnValue1: [number, string] | undefined
 		;await (async () => {
 			await each!(async (i) => {
 				let __goscriptRangeReturn2 = false
-				let __goscriptRangeReturnValue2: [number, string] | undefined
 				;await (async () => {
 					await each!(async (j) => {
 						if ((i == 1) && bare) {
@@ -253,12 +251,13 @@ export async function rangeNamedReturn(bare: boolean): globalThis.Promise<[numbe
 							n = __goscriptAssign0_0
 							s = __goscriptAssign0_1
 							__goscriptRangeReturn2 = true
-							__goscriptRangeReturnValue2 = [n, s]
 							return false
 						}
 						if ((i == 1) && (j == 1)) {
+							const __goscriptReturn2: [number, string] = [i, "range"]
+							n = __goscriptReturn2[0]
+							s = __goscriptReturn2[1]
 							__goscriptRangeReturn2 = true
-							__goscriptRangeReturnValue2 = [i, "range"]
 							return false
 						}
 						return true
@@ -266,16 +265,12 @@ export async function rangeNamedReturn(bare: boolean): globalThis.Promise<[numbe
 				})()
 				if (__goscriptRangeReturn2) {
 					__goscriptRangeReturn1 = true
-					__goscriptRangeReturnValue1 = __goscriptRangeReturnValue2!
 					return false
 				}
 				return true
 			})
 		})()
 		if (__goscriptRangeReturn1) {
-			const __goscriptReturn2: [number, string] = __goscriptRangeReturnValue1!
-			n = __goscriptReturn2[0]
-			s = __goscriptReturn2[1]
 			await __defer.dispose()
 			return [n, s]
 		}

@@ -974,88 +974,139 @@ func jumpsBackOverDefer(body *ast.BlockStmt) bool {
 }
 
 func (o *LoweringOwner) returnNeedsNamedResultDefer(ctx lowerFileContext) bool {
-	if ctx.deferState == nil || !ctx.deferState.used || ctx.signature == nil || ctx.signature.Results() == nil {
+	return ctx.deferState != nil && ctx.deferState.used && signatureHasNamedResults(ctx.signature)
+}
+
+// lowerNamedResultDeferReturnStmt sets the named results to the returned
+// values, if any, runs the deferred calls, which can change them, and returns
+// them.
+func (o *LoweringOwner) lowerNamedResultDeferReturnStmt(ctx lowerFileContext, stmt *ast.ReturnStmt) (string, []Diagnostic) {
+	var lines []string
+	var value string
+	var diagnostics []Diagnostic
+	if len(stmt.Results) != 0 {
+		lines, value, diagnostics = o.lowerNamedResultReturnValue(ctx, stmt)
+	}
+	return strings.Join(append(lines, o.lowerNamedResultsReturn(ctx, value)), "\n"), diagnostics
+}
+
+// lowerNamedResultsReturn runs the deferred calls, if they can change the named
+// results, and returns those. A blank result is returned from value.
+func (o *LoweringOwner) lowerNamedResultsReturn(ctx lowerFileContext, value string) string {
+	text := ""
+	if o.returnNeedsNamedResultDefer(ctx) {
+		text = o.lowerDeferDisposeStmt(ctx) + "\n"
+	}
+	result, _ := o.lowerNamedResultReturnWithExplicitTemp(ctx, value)
+	return text + "return " + result
+}
+
+// lowerNamedResultReturnValue lowers the operands of a return statement and
+// sets the named results to them. It returns the statements and the variable
+// that holds the returned value.
+func (o *LoweringOwner) lowerNamedResultReturnValue(ctx lowerFileContext, stmt *ast.ReturnStmt) ([]string, string, []Diagnostic) {
+	// Every operand is evaluated before the first result is set.
+	lines, value, diagnostics := o.lowerReturnValue(ctx, stmt)
+	temp := ctx.tempName("Return")
+	lines = append(lines, "const "+temp+": "+o.tsSignatureResultFor(ctx, ctx.signature)+" = "+value)
+
+	// A blank result has no variable to set.
+	results := ctx.signature.Results()
+	for idx := range results.Len() {
+		result := results.At(idx)
+		if result.Name() == "_" {
+			continue
+		}
+		target := safeIdentifier(result.Name())
+		if ctx.model.objectNeedsVarRef(result) {
+			target += ".value"
+		}
+		source := temp
+		if results.Len() > 1 {
+			source += "[" + strconv.Itoa(idx) + "]"
+		}
+		lines = append(lines, target+" = "+source)
+	}
+	return lines, temp, diagnostics
+}
+
+// lowerReturnValue lowers the operands of a return statement to the value that
+// the function returns, a tuple if it has several results, and the statements
+// that the value depends on, if any.
+func (o *LoweringOwner) lowerReturnValue(ctx lowerFileContext, stmt *ast.ReturnStmt) ([]string, string, []Diagnostic) {
+	// A call can return all of the results.
+	results := ctx.signature.Results()
+	if len(stmt.Results) == 1 && results.Len() > 1 {
+		expr, diagnostics := o.lowerExpr(ctx, stmt.Results[0])
+		if prefix, tuple, ok := o.lowerTupleReturnValue(ctx, stmt.Results[0], expr); ok {
+			return []string{prefix}, tuple, diagnostics
+		}
+		return nil, expr, diagnostics
+	}
+
+	// Each operand converts to the type of its result.
+	values := make([]string, 0, len(stmt.Results))
+	var diagnostics []Diagnostic
+	for idx, operand := range stmt.Results {
+		expr, exprDiagnostics := o.lowerExpr(ctx, operand)
+		diagnostics = append(diagnostics, exprDiagnostics...)
+		values = append(values, o.lowerValueForTarget(ctx, operand, results.At(idx).Type(), expr))
+	}
+	if len(values) == 1 {
+		return nil, values[0], diagnostics
+	}
+	return nil, "[" + strings.Join(values, ", ") + "]", diagnostics
+}
+
+// signatureHasNamedResults reports whether the results of signature are
+// named, if only as blank.
+func signatureHasNamedResults(signature *types.Signature) bool {
+	return signature != nil && signature.Results().Len() != 0 && signature.Results().At(0).Name() != ""
+}
+
+// signatureHasUnsetResults reports whether some result of signature is unnamed
+// or blank, so that no variable holds it.
+func signatureHasUnsetResults(signature *types.Signature) bool {
+	if signature == nil {
 		return false
 	}
-	for result := range ctx.signature.Results().Variables() {
-		if result.Name() != "" {
+	for result := range signature.Results().Variables() {
+		if result.Name() == "" || result.Name() == "_" {
 			return true
 		}
 	}
 	return false
 }
 
-func (o *LoweringOwner) lowerNamedResultDeferReturnStmt(ctx lowerFileContext, stmt *ast.ReturnStmt) (string, []Diagnostic) {
-	var diagnostics []Diagnostic
-	var lines []string
-	explicitTemp := ""
-	if len(stmt.Results) != 0 {
-		var value string
-		var values []string
-		if len(stmt.Results) == 1 && ctx.signature.Results().Len() > 1 {
-			expr, exprDiagnostics := o.lowerExpr(ctx, stmt.Results[0])
-			diagnostics = append(diagnostics, exprDiagnostics...)
-			if prefix, tuple, ok := o.lowerTupleReturnValue(ctx, stmt.Results[0], expr); ok {
-				lines = append(lines, prefix)
-				value = tuple
-			} else {
-				value = expr
-			}
-		} else {
-			values = make([]string, 0, len(stmt.Results))
-			for idx, result := range stmt.Results {
-				expr, exprDiagnostics := o.lowerExpr(ctx, result)
-				diagnostics = append(diagnostics, exprDiagnostics...)
-				if idx < ctx.signature.Results().Len() {
-					expr = o.lowerValueForTarget(ctx, result, ctx.signature.Results().At(idx).Type(), expr)
-				}
-				values = append(values, expr)
-			}
+// namedResultShadowAliases names the variables that exprs declare and that hide
+// a named result of the enclosing function.
+func namedResultShadowAliases(ctx lowerFileContext, exprs ...ast.Expr) map[types.Object]string {
+	aliases := make(map[types.Object]string)
+	for _, expr := range exprs {
+		ident, ok := expr.(*ast.Ident)
+		if !ok {
+			continue
 		}
-		temp := ctx.tempName("Return")
-		explicitTemp = temp
-		tempType := o.tsSignatureResultFor(ctx, ctx.signature)
-		if value != "" {
-			lines = append(lines, "const "+temp+": "+tempType+" = "+value)
-		} else if len(values) == 1 {
-			lines = append(lines, "const "+temp+": "+tempType+" = "+values[0])
-		} else {
-			lines = append(lines, "const "+temp+": "+tempType+" = ["+strings.Join(values, ", ")+"]")
+		if def := ctx.semPkg.source.TypesInfo.Defs[ident]; def != nil && shadowsNamedResult(ctx, def) {
+			aliases[def] = ctx.tempName("Shadow")
 		}
 	}
-	lines = append(lines, o.lowerNamedResultDeferReturn(ctx, explicitTemp))
-	return strings.Join(lines, "\n"), diagnostics
+	return aliases
 }
 
-// lowerNamedResultDeferReturn sets the named results from the local temp, if
-// any, runs the deferred calls, which can change them, and returns them.
-func (o *LoweringOwner) lowerNamedResultDeferReturn(ctx lowerFileContext, temp string) string {
-	var lines []string
-	if temp != "" {
-		for idx := range ctx.signature.Results().Len() {
-			result := ctx.signature.Results().At(idx)
-			name := result.Name()
-			if name == "" || name == "_" {
-				continue
-			}
-			target := safeIdentifier(name)
-			if ctx.model.objectNeedsVarRef(result) {
-				target += ".value"
-			}
-			source := temp
-			if ctx.signature.Results().Len() > 1 {
-				source += "[" + strconv.Itoa(idx) + "]"
-			}
-			lines = append(lines, target+" = "+source)
+// shadowsNamedResult reports whether def hides a named result of the enclosing
+// function. A return in the scope of def can set that result, so def needs
+// another name in TypeScript.
+func shadowsNamedResult(ctx lowerFileContext, def types.Object) bool {
+	if ctx.signature == nil {
+		return false
+	}
+	for result := range ctx.signature.Results().Variables() {
+		if result.Name() == def.Name() && result != def {
+			return true
 		}
 	}
-	lines = append(lines, o.lowerDeferDisposeStmt(ctx))
-	if result, ok := o.lowerNamedResultReturnWithExplicitTemp(ctx, temp); ok {
-		lines = append(lines, "return "+result)
-	} else {
-		lines = append(lines, "return")
-	}
-	return strings.Join(lines, "\n")
+	return false
 }
 
 func (o *LoweringOwner) lowerNamedResultReturnWithExplicitTemp(ctx lowerFileContext, explicitTemp string) (string, bool) {
@@ -1116,34 +1167,55 @@ func (o *LoweringOwner) lowerBodylessReturnStmt(ctx lowerFileContext, signature 
 	return "return [" + strings.Join(results, ", ") + "]", true
 }
 
+// lowerRangeFuncReturnStmt lowers a return in the body of a range over a
+// function: it records the return for the statement after the loop and stops
+// the iterator. Named results are set here, as Go does, so that the iterator
+// and the deferred calls see them and can change them before they are returned.
 func (o *LoweringOwner) lowerRangeFuncReturnStmt(ctx lowerFileContext, stmt *ast.ReturnStmt) (string, []Diagnostic) {
-	if len(stmt.Results) == 0 {
-		if result, ok := o.lowerNamedResultReturn(ctx); ok {
-			return ctx.rangeBranch.hasReturn + " = true\n" + ctx.rangeBranch.value + " = " + result + "\nreturn false", nil
-		}
-		return ctx.rangeBranch.hasReturn + " = true\nreturn false", nil
-	}
-	if len(stmt.Results) == 1 {
-		expr, diagnostics := o.lowerExpr(ctx.withoutRangeBranch(), stmt.Results[0])
-		if result, ok := o.lowerTupleRangeReturnExpr(ctx, stmt.Results[0], expr); ok {
-			return result, diagnostics
-		}
-		if returnType := singleReturnType(ctx); returnType != nil {
-			expr = o.lowerValueForTarget(ctx, stmt.Results[0], returnType, expr)
-		}
-		return ctx.rangeBranch.hasReturn + " = true\n" + ctx.rangeBranch.value + " = " + expr + "\nreturn false", diagnostics
-	}
-	parts := make([]string, 0, len(stmt.Results))
+	branch := ctx.rangeBranch
+	ctx = ctx.withoutRangeBranch()
+	var lines []string
 	var diagnostics []Diagnostic
-	for idx, result := range stmt.Results {
-		expr, exprDiagnostics := o.lowerExpr(ctx.withoutRangeBranch(), result)
-		diagnostics = append(diagnostics, exprDiagnostics...)
-		if ctx.signature != nil && ctx.signature.Results() != nil && idx < ctx.signature.Results().Len() {
-			expr = o.lowerValueForTarget(ctx.withoutRangeBranch(), result, ctx.signature.Results().At(idx).Type(), expr)
+	if len(stmt.Results) != 0 {
+		var value string
+		if signatureHasNamedResults(ctx.signature) {
+			lines, value, diagnostics = o.lowerNamedResultReturnValue(ctx, stmt)
+		} else {
+			lines, value, diagnostics = o.lowerReturnValue(ctx, stmt)
 		}
-		parts = append(parts, expr)
+		if branch.value != "" {
+			lines = append(lines, branch.value+" = "+value)
+		}
+	} else if branch.value != "" {
+		if result, ok := o.lowerNamedResultReturn(ctx); ok {
+			lines = append(lines, branch.value+" = "+result)
+		}
 	}
-	return ctx.rangeBranch.hasReturn + " = true\n" + ctx.rangeBranch.value + " = [" + strings.Join(parts, ", ") + "]\nreturn false", diagnostics
+	lines = append(lines, branch.hasReturn+" = true", "return false")
+	return strings.Join(lines, "\n"), diagnostics
+}
+
+// lowerRangeFuncPendingReturn resumes a return recorded by branch after its
+// loop, in the body of the loop around it or in the function itself.
+func (o *LoweringOwner) lowerRangeFuncPendingReturn(ctx lowerFileContext, branch *loweredRangeBranch) string {
+	// The body of another range over a function passes the return on.
+	if parent := ctx.rangeBranch; parent != nil {
+		text := parent.hasReturn + " = true\n"
+		if parent.value != "" {
+			text += parent.value + " = " + branch.value + "!\n"
+		}
+		return text + "return false"
+	}
+
+	// The function returns its named results as they are by now.
+	value := branch.value
+	if value != "" {
+		value += "!"
+	}
+	if signatureHasNamedResults(ctx.signature) {
+		return o.lowerNamedResultsReturn(ctx, value)
+	}
+	return strings.TrimSpace("return " + value)
 }
 
 // elideTailReturnAwait drops tail await only after the caller is already known
@@ -1233,15 +1305,6 @@ func (o *LoweringOwner) lowerTupleReturnExpr(ctx lowerFileContext, expr ast.Expr
 		return "", false
 	}
 	return prefix + "\nreturn " + tuple, true
-}
-
-func (o *LoweringOwner) lowerTupleRangeReturnExpr(ctx lowerFileContext, expr ast.Expr, value string) (string, bool) {
-	prefix, tuple, ok := o.lowerTupleReturnValue(ctx.withoutRangeBranch(), expr, value)
-	if !ok {
-		return "", false
-	}
-	return prefix + "\n" + ctx.rangeBranch.hasReturn + " = true\n" +
-		ctx.rangeBranch.value + " = " + tuple + "\nreturn false", true
 }
 
 func (o *LoweringOwner) lowerTupleReturnValue(ctx lowerFileContext, expr ast.Expr, value string) (string, string, bool) {

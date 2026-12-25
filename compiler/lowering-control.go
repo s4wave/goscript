@@ -161,7 +161,7 @@ func (o *LoweringOwner) lowerRangeStmt(ctx lowerFileContext, stmt *ast.RangeStmt
 		}
 		// An async call that returns the iterator is awaited before the
 		// iterator is called.
-		lowered, funcDiagnostics := o.lowerRangeFuncStmt(ctx, stmt, parenthesizeAwaitedExpr(rangeValue), signature)
+		lowered, funcDiagnostics := o.lowerRangeFuncStmt(ctx, stmt, parenthesizeAwaitedExpr(rangeValue), signature, aliases)
 		diagnostics = append(diagnostics, funcDiagnostics...)
 		return lowered, diagnostics
 	}
@@ -412,6 +412,7 @@ func (o *LoweringOwner) lowerRangeDeclShadowAliases(
 	if stmt.Tok != token.DEFINE {
 		return nil
 	}
+	aliases := namedResultShadowAliases(ctx, stmt.Key, stmt.Value)
 	defsByName := make(map[string]types.Object)
 	for _, expr := range []ast.Expr{stmt.Key, stmt.Value} {
 		ident, ok := expr.(*ast.Ident)
@@ -425,7 +426,6 @@ func (o *LoweringOwner) lowerRangeDeclShadowAliases(
 	if len(defsByName) == 0 {
 		return nil
 	}
-	aliases := make(map[types.Object]string)
 	ast.Inspect(stmt.X, func(node ast.Node) bool {
 		ident, ok := node.(*ast.Ident)
 		if !ok {
@@ -449,16 +449,15 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 	stmt *ast.RangeStmt,
 	rangeValue string,
 	signature *types.Signature,
+	aliases map[types.Object]string,
 ) (loweredStmt, []Diagnostic) {
 	// Derive yield parameters from the iterator's checked signature.
 	yieldSignature, ok := types.Unalias(signature.Params().At(0).Type()).Underlying().(*types.Signature)
 	if !ok {
 		return loweredStmt{}, []Diagnostic{ctx.unsupportedAt(stmt, "statement", ctx.semPkg.pkgPath, "unsupported function range yield signature")}
 	}
-	keyName := rangeKeyName(stmt.Key)
-	valueName := rangeKeyName(stmt.Value)
-	paramKeyName := keyName
-	paramValueName := valueName
+	paramKeyName := rangeKeyNameFor(ctx, stmt.Key, aliases)
+	paramValueName := rangeKeyNameFor(ctx, stmt.Value, aliases)
 	if stmt.Tok != token.DEFINE {
 		paramKeyName = ""
 		paramValueName = ""
@@ -466,16 +465,15 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 	paramNames := rangeFuncParamNames(paramKeyName, paramValueName, yieldSignature.Params().Len(), ctx.tempName("Range"))
 
 	// Allocate callback state for pending returns and labeled branches.
-	parentBranch := ctx.rangeBranch
 	rangeBranch := &loweredRangeBranch{hasReturn: ctx.tempName("RangeReturn")}
-	if ctx.signature != nil && ctx.signature.Results() != nil && ctx.signature.Results().Len() != 0 {
+	if signatureHasUnsetResults(ctx.signature) {
 		rangeBranch.value = ctx.tempName("RangeReturnValue")
 		rangeBranch.resultType = o.tsSignatureResultFor(ctx, ctx.signature)
 	}
 
 	// Only the current iterator's label remains local to its yield callback,
 	// which no goto leaves.
-	bodyCtx := ctx.withoutLoopLabel().withRangeBranch(rangeBranch)
+	bodyCtx := ctx.withoutLoopLabel().withIdentRefAliases(aliases).withRangeBranch(rangeBranch)
 	bodyCtx.gotoJumps = nil
 	bodyCtx.rangeLoop = stmt
 	bodyCtx.rangeLabels = make(map[string]ast.Stmt)
@@ -501,15 +499,6 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 		body = append(assignments, body...)
 	}
 
-	// Outside of any other yield callback, a pending return passes through the
-	// named results if deferred calls can change them.
-	deferReturn := ""
-	if parentBranch == nil && o.returnNeedsNamedResultDefer(ctx) {
-		temp := ctx.tempName("Return")
-		deferReturn = "const " + temp + ": " + rangeBranch.resultType + " = " + rangeBranch.value + "!\n" +
-			o.lowerNamedResultDeferReturn(ctx, temp)
-	}
-
 	// Preserve await requirements and the enclosing callback's return state.
 	async := ctx.asyncFunction || stmtsContainAwait(body, nil) || o.rangeFunctionValueNeedsAwait(ctx, stmt.X)
 	return loweredStmt{rangeFunc: &loweredRangeFunc{
@@ -518,8 +507,7 @@ func (o *LoweringOwner) lowerRangeFuncStmt(
 		body:         body,
 		async:        async,
 		returnBranch: rangeBranch,
-		parentBranch: parentBranch,
-		deferReturn:  deferReturn,
+		returnText:   o.lowerRangeFuncPendingReturn(ctx, rangeBranch),
 	}}, diagnostics
 }
 
@@ -573,6 +561,7 @@ func (o *LoweringOwner) lowerSelectStmt(ctx lowerFileContext, stmt *ast.SelectSt
 			diagnostics = append(diagnostics, ctx.unsupportedAt(raw, "statement", ctx.semPkg.pkgPath, "unsupported select clause"))
 			continue
 		}
+		clauseCtx := ctx
 		var channel, value string
 		var received []loweredStmt
 		var commDiagnostics []Diagnostic
@@ -588,12 +577,13 @@ func (o *LoweringOwner) lowerSelectStmt(ctx lowerFileContext, stmt *ast.SelectSt
 		case *ast.ExprStmt:
 			channel, _, commDiagnostics = o.lowerSelectReceiveComm(ctx, nil, comm.X, result)
 		case *ast.AssignStmt:
-			channel, received, commDiagnostics = o.lowerSelectReceiveComm(ctx, comm, nil, result)
+			clauseCtx = ctx.withIdentRefAliases(namedResultShadowAliases(ctx, comm.Lhs...))
+			channel, received, commDiagnostics = o.lowerSelectReceiveComm(clauseCtx, comm, nil, result)
 		default:
 			diagnostics = append(diagnostics, ctx.unsupportedAt(comm, "statement", ctx.semPkg.pkgPath, "unsupported select communication"))
 			continue
 		}
-		body, bodyDiagnostics := o.lowerStmtList(ctx.withLocalScope().withoutRangeBreak().withSwitchBreak(switchIR.label), clause.Body)
+		body, bodyDiagnostics := o.lowerStmtList(clauseCtx.withLocalScope().withoutRangeBreak().withSwitchBreak(switchIR.label), clause.Body)
 		diagnostics = append(append(diagnostics, commDiagnostics...), bodyDiagnostics...)
 		switchCase := loweredSwitchCase{defaultCase: clause.Comm == nil, body: append(received, body...)}
 		if clause.Comm != nil {
@@ -858,6 +848,19 @@ func (o *LoweringOwner) lowerTypeSwitchStmt(ctx lowerFileContext, stmt *ast.Type
 		varRef:  varRef,
 	}
 	cacheable := true
+
+	// A variable that hides a named result is renamed in every clause.
+	aliases := make(map[types.Object]string)
+	for _, clause := range stmt.Body.List {
+		if def := ctx.semPkg.source.TypesInfo.Implicits[clause]; def != nil && shadowsNamedResult(ctx, def) {
+			if len(aliases) == 0 {
+				switchIR.varName = ctx.tempName("Shadow")
+			}
+			aliases[def] = switchIR.varName
+		}
+	}
+	varName = switchIR.varName
+	ctx = ctx.withIdentRefAliases(aliases)
 
 	// A goto loop in a case body needs the switch labeled for its breaks.
 	if !ctx.noGoto && caseBodiesWrapGotoLoop(stmt.Body, false) {

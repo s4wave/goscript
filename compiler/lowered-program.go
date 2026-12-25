@@ -252,18 +252,16 @@ type loweredRangeFunc struct {
 	async bool
 	// returnBranch carries pending control flow out of body.
 	returnBranch *loweredRangeBranch
-	// parentBranch receives function returns crossing another yield callback.
-	parentBranch *loweredRangeBranch
-	// deferReturn returns the pending result by way of the named results that
-	// deferred calls can change, or is empty to return it as it is.
-	deferReturn string
+	// returnText resumes a pending function return after the iterator.
+	returnText string
 }
 
 // loweredRangeBranch carries returns and labeled branches across one yield.
 type loweredRangeBranch struct {
 	// hasReturn records a pending return from the enclosing Go function.
 	hasReturn string
-	// value stores the pending function result.
+	// value stores the pending function result. It is empty if the named
+	// results hold all of it.
 	value string
 	// resultType is the TypeScript type of value.
 	resultType string
