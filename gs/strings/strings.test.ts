@@ -348,7 +348,7 @@ describe('strings', () => {
     it('should replace all instances of old with new', () => {
       expect(ReplaceAll('hello world hello', 'hello', 'hi')).toBe('hi world hi')
       expect(ReplaceAll('hello world', 'xyz', 'abc')).toBe('hello world')
-      expect(ReplaceAll('hello', '', 'x')).toBe('hello')
+      expect(ReplaceAll('hello', '', 'x')).toBe('xhxexlxlxox')
     })
   })
 

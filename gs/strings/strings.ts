@@ -601,10 +601,7 @@ export function Replace(
 
 // ReplaceAll returns a copy of the string s with all non-overlapping instances of old replaced by new.
 export function ReplaceAll(s: string, old: string, newStr: string): string {
-  if (old === '') {
-    return s
-  }
-  return s.split(old).join(newStr)
+  return old === '' ? Replace(s, old, newStr, -1) : s.split(old).join(newStr)
 }
 
 // EqualFold reports whether s and t, interpreted as UTF-8 strings, are equal under simple Unicode case-folding.

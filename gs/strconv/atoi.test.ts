@@ -62,7 +62,7 @@ describe('strconv.Atoi', () => {
 
     const [value, err] = Atoi('12x')
     expect(value).toBe(0)
-    expect((err as NumError).Func).toBe('ParseInt')
+    expect((err as NumError).Func).toBe('Atoi')
     expect((err as NumError).Num).toBe('12x')
     expect((err as NumError).Err).toBe(ErrSyntax)
   })

@@ -204,6 +204,9 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 // Atoi is equivalent to ParseInt(s, 10, 0), converted to type int.
 export function Atoi(s: string): [number, $.GoError] {
 	const [i64, err] = ParseInt(s, 10, 0);
+	if (err instanceof NumError) {
+		err.Func = "Atoi";
+	}
 	return [Number(i64), err];
 }
 
