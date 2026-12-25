@@ -24,6 +24,10 @@ its bit flag enums.
   steps, so the rung where the ratio jumps shows which feature costs the most.
   `LadderBitFlagHas` and `LadderBitFlagSet` test bit flags through an
   interface with `sync/atomic`, the way enumgen-generated bit flag types do.
+- `stdlib_test.go`: the Std benchmarks call the standard library packages that
+  GoScript replaces with hand-written TypeScript or compiles from Go (bytes,
+  strings, bufio, the encodings, regexp, strconv, sort, slices, maps, sync and
+  utf8) on inputs of a few kilobytes.
 - `bench_test.go`: single operations on structs, pointers, interfaces (calls,
   boxing, type switches and assertions), strings, slices, maps (string,
   struct and pointer keys), closures, `strings.Builder`, `fmt.Sprintf` and
