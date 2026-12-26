@@ -380,8 +380,8 @@ func (o *LoweringOwner) tsInterfaceType(ctx lowerFileContext, iface *types.Inter
 		return "any"
 	}
 	methods := make([]string, 0, iface.NumMethods())
-	for method := range iface.Methods() {
-		methods = append(methods, o.tsMethodSignature(ctx, method))
+	for i := range iface.NumMethods() {
+		methods = append(methods, o.tsMethodSignature(ctx, iface.Method(i)))
 	}
 	return "{\n\t" + strings.Join(methods, "\n\t") + "\n}"
 }
@@ -416,11 +416,21 @@ func (o *LoweringOwner) runtimeMethodSignatures(iface *types.Interface) string {
 }
 
 func (o *LoweringOwner) runtimeMethodSignaturesWithSeen(iface *types.Interface, seen map[types.Type]bool) string {
-	methods := make([]string, 0, iface.NumMethods())
-	for method := range iface.Methods() {
-		methods = append(methods, o.runtimeMethodSignature(method, seen))
+	n := iface.NumMethods()
+	if n == 0 {
+		return "[]"
 	}
-	return "[" + strings.Join(methods, ", ") + "]"
+	var b strings.Builder
+	b.Grow(n * 64)
+	b.WriteByte('[')
+	for i := range n {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		o.writeRuntimeReceiverMethodSignature(&b, iface.Method(i), false, seen)
+	}
+	b.WriteByte(']')
+	return b.String()
 }
 
 func (o *LoweringOwner) runtimeTrimmedMethodSignatures(iface *types.Interface) string {
@@ -428,19 +438,39 @@ func (o *LoweringOwner) runtimeTrimmedMethodSignatures(iface *types.Interface) s
 }
 
 func (o *LoweringOwner) runtimeTrimmedMethodSignaturesWithSeen(iface *types.Interface, seen map[types.Type]bool) string {
-	methods := make([]string, 0, iface.NumMethods())
-	for method := range iface.Methods() {
-		methods = append(methods, o.runtimeTrimmedMethodSignature(method, seen))
+	n := iface.NumMethods()
+	if n == 0 {
+		return "[]"
 	}
-	return "[" + strings.Join(methods, ", ") + "]"
+	var b strings.Builder
+	b.Grow(n * 64)
+	b.WriteByte('[')
+	for i := range n {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(o.runtimeTrimmedMethodSignature(iface.Method(i), seen))
+	}
+	b.WriteByte(']')
+	return b.String()
 }
 
 func (o *LoweringOwner) runtimeMethodAssertSignaturesWithSeen(ctx lowerFileContext, iface *types.Interface, seen map[types.Type]bool) string {
-	methods := make([]string, 0, iface.NumMethods())
-	for method := range iface.Methods() {
-		methods = append(methods, o.runtimeMethodAssertSignature(ctx, method, seen))
+	n := iface.NumMethods()
+	if n == 0 {
+		return "[]"
 	}
-	return "[" + strings.Join(methods, ", ") + "]"
+	var b strings.Builder
+	b.Grow(n * 64)
+	b.WriteByte('[')
+	for i := range n {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(o.runtimeMethodAssertSignature(ctx, iface.Method(i), seen))
+	}
+	b.WriteByte(']')
+	return b.String()
 }
 
 func (o *LoweringOwner) runtimeMethodSignature(method *types.Func, seen map[types.Type]bool) string {
@@ -452,8 +482,18 @@ func (o *LoweringOwner) runtimeMethodSignature(method *types.Func, seen map[type
 // one with a pointer receiver, is marked so that the runtime can leave it
 // out of the method set of a value that is not addressable, as Go does.
 func (o *LoweringOwner) runtimeReceiverMethodSignature(method *types.Func, pointerOnly bool, seen map[types.Type]bool) string {
-	helper := o.runtimeOwner.QualifiedHelper(RuntimeHelperMethodSignature)
-	args := []string{strconv.Quote(method.Name())}
+	var b strings.Builder
+	b.Grow(64)
+	o.writeRuntimeReceiverMethodSignature(&b, method, pointerOnly, seen)
+	return b.String()
+}
+
+func (o *LoweringOwner) writeRuntimeReceiverMethodSignature(b *strings.Builder, method *types.Func, pointerOnly bool, seen map[types.Type]bool) {
+	b.WriteString(o.runtimeOwner.QualifiedHelper(RuntimeHelperMethodSignature))
+	b.WriteByte('(')
+	var quoteBuf [32]byte
+	b.Write(strconv.AppendQuote(quoteBuf[:0], method.Name()))
+
 	signature, _ := method.Type().(*types.Signature)
 	variadic := signature != nil && signature.Variadic()
 
@@ -462,21 +502,27 @@ func (o *LoweringOwner) runtimeReceiverMethodSignature(method *types.Func, point
 	flags := pointerOnly || variadic
 	if signature != nil {
 		if signature.Params().Len() != 0 || signature.Results().Len() != 0 || flags {
-			args = append(args, o.runtimeMethodParameters(signature.Params(), seen))
+			b.WriteString(", ")
+			o.writeRuntimeMethodParameters(b, signature.Params(), seen)
 		}
 		if signature.Results().Len() != 0 || flags {
-			args = append(args, o.runtimeMethodParameters(signature.Results(), seen))
+			b.WriteString(", ")
+			o.writeRuntimeMethodParameters(b, signature.Results(), seen)
 		}
 	}
 
 	// A pointer-receiver method and a variadic method are marked.
 	if flags {
-		args = append(args, strconv.FormatBool(pointerOnly))
+		if pointerOnly {
+			b.WriteString(", true")
+		} else {
+			b.WriteString(", false")
+		}
 	}
 	if variadic {
-		args = append(args, "true")
+		b.WriteString(", true")
 	}
-	return helper + "(" + strings.Join(args, ", ") + ")"
+	b.WriteByte(')')
 }
 
 func (o *LoweringOwner) runtimeTrimmedMethodSignature(method *types.Func, seen map[types.Type]bool) string {
@@ -531,15 +577,36 @@ func (o *LoweringOwner) runtimeMethodParameters(tuple *types.Tuple, seen map[typ
 	if tuple == nil || tuple.Len() == 0 {
 		return "[]"
 	}
-	args := make([]string, 0, tuple.Len())
-	for param := range tuple.Variables() {
+	var b strings.Builder
+	b.Grow(tuple.Len() * 32)
+	o.writeRuntimeMethodParameters(&b, tuple, seen)
+	return b.String()
+}
+
+func (o *LoweringOwner) writeRuntimeMethodParameters(b *strings.Builder, tuple *types.Tuple, seen map[types.Type]bool) {
+	if tuple == nil || tuple.Len() == 0 {
+		b.WriteString("[]")
+		return
+	}
+	b.WriteByte('[')
+	var quoteBuf [32]byte
+	for i := range tuple.Len() {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		param := tuple.At(i)
 		value := o.runtimeTypeInfoExprWithSeen(param.Type(), seen)
 		if name := param.Name(); name != "" {
-			value = "[" + strconv.Quote(name) + ", " + value + "]"
+			b.WriteByte('[')
+			b.Write(strconv.AppendQuote(quoteBuf[:0], name))
+			b.WriteString(", ")
+			b.WriteString(value)
+			b.WriteByte(']')
+		} else {
+			b.WriteString(value)
 		}
-		args = append(args, value)
 	}
-	return "[" + strings.Join(args, ", ") + "]"
+	b.WriteByte(']')
 }
 
 func (o *LoweringOwner) runtimeTrimmedMethodArgs(tuple *types.Tuple) string {
@@ -575,11 +642,19 @@ func (o *LoweringOwner) runtimeTrimmedMethodReturns(tuple *types.Tuple, seen map
 	if tuple == nil || tuple.Len() == 0 {
 		return "[]"
 	}
-	results := make([]string, 0, tuple.Len())
-	for result := range tuple.Variables() {
-		results = append(results, "{ type: "+o.runtimeTypeInfoExprWithSeen(result.Type(), seen)+" }")
+	var b strings.Builder
+	b.Grow(tuple.Len() * 32)
+	b.WriteByte('[')
+	for i := range tuple.Len() {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString("{ type: ")
+		b.WriteString(o.runtimeTypeInfoExprWithSeen(tuple.At(i).Type(), seen))
+		b.WriteString(" }")
 	}
-	return "[" + strings.Join(results, ", ") + "]"
+	b.WriteByte(']')
+	return b.String()
 }
 
 func (o *LoweringOwner) runtimeMethodAssertReturns(ctx lowerFileContext, tuple *types.Tuple, seen map[types.Type]bool) string {
@@ -837,7 +912,8 @@ func (o *LoweringOwner) protobufTypeScriptAdapterTypeHasCustomJSON(
 		return o.protobufTypeScriptAdapterTypeHasCustomJSON(ctx, typed.Key(), seen) ||
 			o.protobufTypeScriptAdapterTypeHasCustomJSON(ctx, typed.Elem(), seen)
 	case *types.Struct:
-		for field := range typed.Fields() {
+		for i := range typed.NumFields() {
+			field := typed.Field(i)
 			if o.protobufTypeScriptAdapterTypeHasCustomJSON(ctx, field.Type(), seen) {
 				return true
 			}
@@ -908,7 +984,8 @@ func (o *LoweringOwner) lowerEmbeddedMethodForwarders(
 		return nil
 	}
 	var methods []loweredFunction
-	for selection := range methodSet.Methods() {
+	for i := range methodSet.Len() {
+		selection := methodSet.At(i)
 		// Runtime member names are not package qualified, so the first
 		// method of a name wins: explicitMethods records every forwarder.
 		method, _ := selection.Obj().(*types.Func)
@@ -1088,7 +1165,9 @@ func (o *LoweringOwner) embeddedForwarderTwin(ctx lowerFileContext, fwd loweredF
 // signatureHasFuncParam reports whether a parameter of signature has a func
 // type.
 func signatureHasFuncParam(signature *types.Signature) bool {
-	for param := range signature.Params().Variables() {
+	params := signature.Params()
+	for i := range params.Len() {
+		param := params.At(i)
 		if _, ok := types.Unalias(param.Type()).Underlying().(*types.Signature); ok {
 			return true
 		}
