@@ -50,6 +50,21 @@ export async function main(): globalThis.Promise<void> {
 	let reflectedSlice = await variadicValue.CallSlice($.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue(30, "int")), reflect.ValueOf($.interfaceValue($.arrayToSlice<string>(["a", "b"]), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))))]))
 	await $.println("variadic callslice:", $.plainSliceIndex(reflectedSlice!, 0).Int())
 
+	// The function waits in a call through a function variable.
+	let ch = $.makeChannel<number>(0, 0, "both")
+	let receive = $.functionValue(async (): globalThis.Promise<number> => {
+		return await $.chanRecv(ch)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	let waitingValue = reflect.MakeFunc($.pointerValueOrNil(unaryType)!, $.functionValue(async (args: $.Slice<reflect.Value>): globalThis.Promise<$.Slice<reflect.Value>> => {
+		let wait: (() => number | globalThis.Promise<number>) | null = receive
+		let got = (__goscriptAwait = wait!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		return $.arrayToSlice<reflect.Value>([reflect.ValueOf("waited-" + $.runeToString($.int((48 + got) + $.int64ToNumber($.plainSliceIndex(args!, 0).Int()), 32)))])
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	$.go(async () => {
+		await $.chanSend(ch, 4)
+	})
+	await $.println("waiting:", $.plainSliceIndex((await waitingValue.Call($.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue(5, "int"))])))!, 0).String())
+
 	await $.println("reflect_make_func test finished")
 }
 

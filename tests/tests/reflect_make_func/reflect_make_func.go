@@ -64,5 +64,16 @@ func main() {
 	})
 	println("variadic callslice:", reflectedSlice[0].Int())
 
+	// The function waits in a call through a function variable.
+	ch := make(chan int)
+	receive := func() int { return <-ch }
+	waitingValue := reflect.MakeFunc(unaryType, func(args []reflect.Value) []reflect.Value {
+		wait := receive
+		got := wait()
+		return []reflect.Value{reflect.ValueOf("waited-" + string(rune('0'+got+int(args[0].Int()))))}
+	})
+	go func() { ch <- 4 }()
+	println("waiting:", waitingValue.Call([]reflect.Value{reflect.ValueOf(5)})[0].String())
+
 	println("reflect_make_func test finished")
 }

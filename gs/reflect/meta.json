@@ -11,6 +11,9 @@
     "Value.TryRecv": true,
     "Value.TrySend": true
   },
+  "asyncCallbacks": {
+    "MakeFunc": ["fn"]
+  },
   "funcValueMakers": {
     "MakeFunc": true,
     "Value.Method": true,

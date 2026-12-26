@@ -101,6 +101,9 @@ func TestOverrideRegistryFactsIndexPackages(t *testing.T) {
 	if !facts.AwaitsCallback("sync", "WaitGroup.Go", "f") {
 		t.Fatalf("expected sync WaitGroup.Go to await its function")
 	}
+	if !facts.AwaitsCallback("reflect", "MakeFunc", "fn") {
+		t.Fatalf("expected reflect MakeFunc to await its function")
+	}
 	if facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "pattern") {
 		t.Fatalf("pattern is not a callback")
 	}
