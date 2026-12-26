@@ -373,10 +373,14 @@ export function goSlice<T>(
   high?: number,
   max?: number,
 ): Slice<T> {
-  s = collectionValue(s) as Slice<T> | TypedSlice
   low = normalizeSliceIndex(low)
   high = normalizeSliceIndex(high)
   max = normalizeSliceIndex(max)
+
+  // A typed slice is sliced as a window on its backing array.
+  if (isTypedSlice(s)) {
+    return sliceTyped(s, low, high, max) as Slice<T>
+  }
 
   // A window object and a plain array without a window, the common cases,
   // are sliced by their windows when the bounds are in range, tested first
@@ -409,9 +413,10 @@ export function goSlice<T>(
     }
   }
 
-  // A typed slice is sliced as a window on its backing array.
-  if (isTypedSlice(s)) {
-    return sliceTyped(s, low, high, max) as Slice<T>
+  // A reference to a slice or array, or a box of one, slices what it holds.
+  const held = collectionValue(s) as Slice<T> | TypedSlice
+  if (held !== s) {
+    return goSlice(held as Slice<T>, low, high, max)
   }
 
   // A nil slice has only the empty window, which is nil too.
@@ -675,6 +680,11 @@ export const len = <T = unknown, V = unknown>(
     | null
     | undefined,
 ): number => {
+  // A window object and a typed slice have their length.
+  if (obj instanceof GoSlice || isTypedSlice(obj)) {
+    return obj.length
+  }
+
   // An array with a window has the length of the window.
   if (typeof obj === 'object' && obj !== null && isArrayOrGoSlice(obj)) {
     const meta = sliceMeta(obj)
@@ -698,11 +708,7 @@ export const len = <T = unknown, V = unknown>(
   }
 
   if (isArrayOrGoSlice(obj)) {
-    const meta = (obj as SliceProxy<T>).__meta__
-    if (meta !== undefined) {
-      return meta.length
-    }
-    return obj.length
+    return sliceMeta(obj)?.length ?? obj.length
   }
 
   if (obj instanceof Map || obj instanceof Set) {
