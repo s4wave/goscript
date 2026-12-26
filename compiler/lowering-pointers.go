@@ -1710,7 +1710,7 @@ func (o *LoweringOwner) lowerArrayCompositeLit(
 	// Overlay explicit elements on the array's implicit zero values.
 	values := make([]string, int(array.Len()))
 	for idx := range values {
-		values[idx] = o.lowerZeroValueExprFor(ctx, array.Elem())
+		values[idx] = o.lowerElementZeroValueExpr(ctx, array.Elem())
 	}
 	nextIndex := 0
 	allByteConstants := isByteType(array.Elem())
@@ -1780,10 +1780,13 @@ func (o *LoweringOwner) lowerArrayValue(storage string, array *types.Array) stri
 
 // lowerArrayLiteralValue marks the storage of an array composite literal as
 // lowerArrayValue does, with a descriptor created once for the file, since
-// the literal makes a new array each time the code runs.
+// the literal makes a new array each time the code runs. An array of a type
+// parameter in scope carries the descriptor of its type argument.
 func (o *LoweringOwner) lowerArrayLiteralValue(ctx lowerFileContext, storage string, array *types.Array) string {
 	helper := o.runtimeOwner.QualifiedHelper(RuntimeHelperArrayValue)
-	if !arrayValueCarriesType(array) {
+	typeParam, ok := types.Unalias(array.Elem()).(*types.TypeParam)
+	ofTypeParam := ok && typeParamInScope(ctx, typeParam) && typeParamMayHoldValueType(typeParam)
+	if !ofTypeParam && !arrayValueCarriesType(array) {
 		return helper + "(" + storage + ")"
 	}
 	return helper + "(" + storage + ", " + o.lowerArrayTypeInfo(ctx, array) + ")"

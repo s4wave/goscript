@@ -39,7 +39,7 @@ func (o *LoweringOwner) lowerSliceCompositeLit(
 			}
 		}
 		for len(values) <= index {
-			values = append(values, o.lowerZeroValueExprFor(ctx, slice.Elem()))
+			values = append(values, o.lowerElementZeroValueExpr(ctx, slice.Elem()))
 		}
 		// A constant byte element folds to its plain numeric literal: the Go
 		// type checker already proved it fits uint8, so a runtime $.uint(k, 8)
@@ -1279,6 +1279,9 @@ func (o *LoweringOwner) lowerFieldValueCopy(ctx lowerFileContext, typ types.Type
 	}
 }
 
+// genericStructFieldNeedsInstantiatedZero reports whether the field idx of
+// named, an instance of a generic struct type, is of a type parameter type or
+// an array of one, whose zero value the class does not know.
 func genericStructFieldNeedsInstantiatedZero(named *types.Named, idx int) bool {
 	if named.TypeArgs().Len() == 0 {
 		return false
@@ -1287,7 +1290,15 @@ func genericStructFieldNeedsInstantiatedZero(named *types.Named, idx int) bool {
 	if !ok || idx >= originType.NumFields() {
 		return false
 	}
-	_, ok = types.Unalias(originType.Field(idx).Type()).(*types.TypeParam)
+	fieldType := types.Unalias(originType.Field(idx).Type())
+	for {
+		array, ok := fieldType.(*types.Array)
+		if !ok {
+			break
+		}
+		fieldType = types.Unalias(array.Elem())
+	}
+	_, ok = fieldType.(*types.TypeParam)
 	return ok
 }
 
@@ -1332,12 +1343,16 @@ func (o *LoweringOwner) lowerZeroValueExprFor(ctx lowerFileContext, typ types.Ty
 		if isByteType(typed.Elem()) {
 			return o.lowerArrayValue("new Uint8Array("+strconv.FormatInt(typed.Len(), 10)+")", typed)
 		}
-		elem := o.lowerZeroValueExprFor(ctx, typed.Elem())
+		elem := o.lowerElementZeroValueExpr(ctx, typed.Elem())
 		elemType := ""
 		if elem == "null" {
 			elemType = o.tsTypeFor(ctx, typed.Elem())
 		}
-		return o.lowerArrayValue(zeroArrayExpr(typed.Len(), elem, elemType), typed)
+		storage := zeroArrayExpr(typed.Len(), elem, elemType)
+		if typeContainsTypeParam(typed) {
+			return o.lowerArrayLiteralValue(ctx, storage, typed)
+		}
+		return o.lowerArrayValue(storage, typed)
 	case *types.Struct:
 		return o.lowerAnonymousStructValue(anonymousStructZeroValueExpr(typed, func(fieldType types.Type) string {
 			return o.lowerZeroValueExprFor(ctx, fieldType)
@@ -1345,6 +1360,15 @@ func (o *LoweringOwner) lowerZeroValueExprFor(ctx lowerFileContext, typ types.Ty
 	default:
 		return "null"
 	}
+}
+
+// lowerElementZeroValueExpr returns the zero value of an array or slice element
+// of type typ. That of a type parameter in scope is of its type argument.
+func (o *LoweringOwner) lowerElementZeroValueExpr(ctx lowerFileContext, typ types.Type) string {
+	if isTypeParamType(typ) {
+		return o.lowerDeclarationZeroValueExpr(ctx, typ)
+	}
+	return o.lowerZeroValueExprFor(ctx, typ)
 }
 
 func (o *LoweringOwner) lowerDeclarationZeroValueExpr(ctx lowerFileContext, typ types.Type) string {

@@ -23,6 +23,7 @@ import {
   areTypeInfosIdentical,
   arrayValueTypeInfo,
   cloneArrayValue,
+  copyElement,
   dynamicTypeString,
   holdsNil,
   ownKeys,
@@ -213,6 +214,9 @@ export function assignFieldValue(
 ): any {
   const info = resolveTypeInfo(typeInfo)
   if (info?.kind === TypeKind.Struct) {
+    if (target === null || target === undefined) {
+      return copyElement(source)
+    }
     assignStruct(target, source, info)
     return target
   }
@@ -225,8 +229,15 @@ export function assignFieldValue(
     // Either side may be an unsafe view of another array, a window into its
     // backing, so elements are read and written through their slots.
     // Plain elements are copied as they are; the others are assigned in
-    // place, with their type resolved once.
-    const elem = resolveTypeInfo(info.elemType)
+    // place, with their type resolved once. A type parameter is described as
+    // an interface, and the array carries the type that it stands for.
+    let elem = resolveTypeInfo(info.elemType)
+    if (elem?.kind === TypeKind.Interface) {
+      const own = resolveTypeInfo(arrayValueTypeInfo(source))
+      if (own?.kind === TypeKind.Array) {
+        elem = resolveTypeInfo(own.elemType)
+      }
+    }
     const targetElems = sliceElems(target)
     const sourceElems = sliceElems(source)
     if (isPlainElementType(elem)) {

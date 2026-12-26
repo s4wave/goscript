@@ -155,7 +155,7 @@ export function setTwo(__typeArgs: $.GenericTypeArgs | undefined, m: globalThis.
 }
 
 export function pair(__typeArgs: $.GenericTypeArgs | undefined, v: any): any[] {
-	return $.arrayValue([$.copyElement(v), $.copyElement(v)])
+	return $.arrayValue([$.copyElement(v), $.copyElement(v)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 }
 
 export function makeBox(__typeArgs: $.GenericTypeArgs | undefined, v: any): box {

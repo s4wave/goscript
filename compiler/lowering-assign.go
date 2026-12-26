@@ -449,22 +449,28 @@ func (o *LoweringOwner) lowerArrayAssignment(ctx lowerFileContext, target, value
 }
 
 // lowerArrayClone copies value, an array of type typ. The copy takes the type
-// info of the array only if its elements are copied by their type.
+// info of the array only if its elements are copied by their type, as those of
+// a type parameter that may stand for a struct or array type are.
 func (o *LoweringOwner) lowerArrayClone(ctx lowerFileContext, typ types.Type, value string) string {
 	elem := types.Unalias(typ).Underlying().(*types.Array).Elem()
 	typeInfo := ""
-	if !isPlainAssignType(elem) && !isInterfaceType(elem) {
+	if typeParamMayHoldValueType(elem) || (!isPlainAssignType(elem) && !isInterfaceType(elem)) {
 		typeInfo = ", " + o.lowerArrayTypeInfo(ctx, typ)
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperCloneArrayValue) + "(" + value + typeInfo + ")"
 }
 
 // lowerArrayTypeInfo returns the runtime type info of the array type typ
-// for a copy of an array value, which runs each time the code does. A
-// descriptor that no type parameter or local type changes is created once
-// for the file.
+// for a copy of an array value, which runs each time the code does. A type
+// parameter in scope is described by its type argument, and so an instance of
+// a generic array type by its elements, which its name does not tell. A
+// descriptor that no type parameter or local type changes is created once for
+// the file.
 func (o *LoweringOwner) lowerArrayTypeInfo(ctx lowerFileContext, typ types.Type) string {
-	return o.hoistTypeInfo(ctx, typ, o.runtimeTypeInfoExpr(typ))
+	if named, ok := types.Unalias(typ).(*types.Named); ok && named.TypeArgs().Len() != 0 {
+		typ = named.Underlying()
+	}
+	return o.hoistTypeInfo(ctx, typ, o.runtimeTypeAssertInfoExpr(ctx, typ))
 }
 
 // hoistTypeInfo hoists info, the runtime type info of typ, if no type

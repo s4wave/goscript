@@ -1,0 +1,82 @@
+zero 0 0
+var 1 9
+lit 1 9 1
+assign 1 9 9
+keyed 0 1 9 9
+arg 1
+box 1 1 9
+zero box 1 0 9
+assign box 2
+assign box 2 9
+empty box 0 9
+deep 1 9
+named 1 2
+nested 1 9 1
+any 1 9
+range 2
+zero 0 0
+var 1 9
+lit 1 9 1
+assign 1 9 9
+keyed 0 1 9 9
+arg 1
+box 1 1 9
+zero box 1 0 9
+assign box 2
+assign box 2 9
+empty box 0 9
+deep 1 9
+named 1 2
+nested 1 9 1
+any 1 9
+range 2
+zero 0 0
+var 1 9
+lit 1 9 1
+assign 1 9 9
+keyed 0 1 9 9
+arg 1
+box 1 1 9
+zero box 1 0 9
+assign box 2
+assign box 2 9
+empty box 0 9
+deep 1 9
+named 1 2
+nested 1 9 1
+any 1 9
+range 2
+zero 0 0
+var 1 9
+lit 1 9 1
+assign 1 9 9
+keyed 0 1 9 9
+arg 1
+box 1 1 9
+zero box 1 0 9
+assign box 2
+assign box 2 9
+empty box 0 9
+deep 1 9
+named 1 2
+nested 1 9 1
+any 1 9
+range 2
+zero -1 -1
+var 1 9
+lit 1 9 1
+assign 1 9 9
+keyed -1 1 9 9
+arg 1
+box 1 1 9
+zero box 1 -1 9
+assign box 2
+assign box 2 9
+empty box -1 9
+deep 1 9
+named 1 2
+nested 1 9 1
+any 1 9
+range 2
+Arr[S] 1 9
+Box[S] 1 9 3 4

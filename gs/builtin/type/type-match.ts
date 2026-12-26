@@ -938,10 +938,23 @@ export function arrayValueTypeInfo(
   return info === true ? undefined : info
 }
 
+// arrayElementTypeInfo returns the element type of the array type typeInfo, or
+// undefined for another type.
+function arrayElementTypeInfo(
+  typeInfo: string | TypeInfo | undefined,
+): TypeInfo | undefined {
+  const info = typeInfo === undefined ? undefined : normalizeTypeInfo(typeInfo)
+  return info?.kind === TypeKind.Array && info.elemType !== undefined ?
+      normalizeTypeInfo(info.elemType)
+    : undefined
+}
+
 /**
  * cloneArrayValue copies array storage and its value-typed elements. Scalar
  * arrays can omit typeInfo; composite arrays require their descriptor unless
- * the value carries it. The copy is marked as an array value.
+ * the value carries it. The descriptor that the value carries also tells the
+ * elements of a type parameter, which typeInfo describes as an interface. The
+ * copy is marked as an array value.
  */
 export function cloneArrayValue<T>(value: T, typeInfo?: string | TypeInfo): T {
   if (isTypedSlice(value)) {
@@ -952,11 +965,11 @@ export function cloneArrayValue<T>(value: T, typeInfo?: string | TypeInfo): T {
   }
 
   typeInfo ??= arrayValueTypeInfo(value)
-  const info = typeInfo === undefined ? undefined : normalizeTypeInfo(typeInfo)
-  const element =
-    info?.kind === TypeKind.Array && info.elemType !== undefined ?
-      normalizeTypeInfo(info.elemType)
-    : undefined
+  let element = arrayElementTypeInfo(typeInfo)
+  if (element?.kind === TypeKind.Interface) {
+    typeInfo = arrayValueTypeInfo(value) ?? typeInfo
+    element = arrayElementTypeInfo(typeInfo)
+  }
   if (element?.kind === TypeKind.Array) {
     return arrayValue(
       value.map((item) => cloneArrayValue(item, element)),
