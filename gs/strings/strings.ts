@@ -404,7 +404,8 @@ export function Map(
 
 // nonASCII matches a byte that is not ASCII. JavaScript maps the case of
 // ASCII letters as Go does, and of no other text held as bytes.
-const nonASCII = /[-ÿ]/
+// eslint-disable-next-line no-control-regex
+const nonASCII = /[^\x00-\x7f]/
 
 // Repeat returns a new string consisting of count copies of the string s.
 export function Repeat(s: string, count: number): string {
