@@ -11,10 +11,20 @@ export const TypeSymbol: Type = 5
 export const TypeObject: Type = 6
 export const TypeFunction: Type = 7
 
+const rawValueSentinel = Symbol('js.Value.raw')
+
+function makeValue(raw: unknown): Value {
+  return new Value(rawValueSentinel, raw)
+}
+
 export class Value {
   public _raw: unknown
 
-  constructor(init?: Partial<{ raw: unknown }> | unknown) {
+  constructor(init?: Partial<{ raw: unknown }> | unknown, raw?: unknown) {
+    if (init === rawValueSentinel) {
+      this._raw = raw
+      return
+    }
     if (isRawInit(init)) {
       this._raw = init.raw
       return
@@ -23,7 +33,7 @@ export class Value {
   }
 
   public clone(): Value {
-    return new Value({ raw: this._raw })
+    return makeValue(this._raw)
   }
 
   public Equal(w: Value): boolean {
@@ -69,12 +79,12 @@ export class Value {
 
   public Get(p: string): Value {
     this.requireObject('Value.Get')
-    return new Value({ raw: Reflect.get(this._raw as object, $.jsString(p)) })
+    return makeValue((this._raw as Record<string, unknown>)[$.jsString(p)])
   }
 
   public Set(p: string, x: unknown): void {
     this.requireObject('Value.Set')
-    Reflect.set(this._raw as object, $.jsString(p), ValueOf(x)._raw)
+    Reflect.set(this._raw as object, $.jsString(p), rawValueOf(x))
   }
 
   public Delete(p: string): void {
@@ -84,55 +94,95 @@ export class Value {
 
   public Index(i: number): Value {
     this.requireObject('Value.Index')
-    return new Value({ raw: Reflect.get(this._raw as object, i) })
+    return makeValue((this._raw as Record<number, unknown>)[i])
   }
 
   public SetIndex(i: number, x: unknown): void {
     this.requireObject('Value.SetIndex')
-    Reflect.set(this._raw as object, i, ValueOf(x)._raw)
+    Reflect.set(this._raw as object, i, rawValueOf(x))
   }
 
   public Length(): number {
     this.requireObject('Value.SetIndex')
-    return Number(Reflect.get(this._raw as object, 'length') ?? 0)
+    return Number((this._raw as { length?: unknown }).length ?? 0)
   }
 
   public Call(m: string, ...args: unknown[]): Value {
     this.requireObject('Value.Call')
     m = $.jsString(m)
-    const fn = Reflect.get(this._raw as object, m)
+    const fn = (this._raw as Record<string, unknown>)[m]
     if (typeof fn !== 'function') {
       $.panic(
-        `syscall/js: Value.Call: property ${m} is not a function, got ${Type_String(ValueOf(fn).Type())}`,
+        'syscall/js: Value.Call: property ' +
+          m +
+          ' is not a function, got ' +
+          Type_String(ValueOf(fn).Type()),
       )
     }
-    return callJS(() =>
-      fn.apply(
-        this._raw,
-        args.map((arg) => ValueOf(arg)._raw),
-      ),
-    )
+    let raw: unknown
+    try {
+      const len = args.length
+      if (len === 0) {
+        raw = fn.call(this._raw)
+      } else {
+        for (let i = 0; i < len; i++) {
+          args[i] = rawValueOf(args[i])
+        }
+        raw = fn.apply(this._raw, args)
+      }
+    } catch (err) {
+      if (err instanceof $.GoPanic) {
+        throw err
+      }
+      panicJSError(err)
+    }
+    return makeValue(raw)
   }
 
   public Invoke(...args: unknown[]): Value {
-    if (typeof this._raw !== 'function') {
+    const fn = this._raw
+    if (typeof fn !== 'function') {
       $.panic(new ValueError({ Method: 'Value.Invoke', Type: this.Type() }))
     }
-    const fn = this._raw
-    return callJS(() => fn(...args.map((arg) => ValueOf(arg)._raw)))
+    let raw: unknown
+    try {
+      const len = args.length
+      if (len === 0) {
+        raw = fn()
+      } else {
+        for (let i = 0; i < len; i++) {
+          args[i] = rawValueOf(args[i])
+        }
+        raw = fn(...args)
+      }
+    } catch (err) {
+      if (err instanceof $.GoPanic) {
+        throw err
+      }
+      panicJSError(err)
+    }
+    return makeValue(raw)
   }
 
   public New(...args: unknown[]): Value {
-    if (typeof this._raw !== 'function') {
+    const fn = this._raw
+    if (typeof fn !== 'function') {
       $.panic(new ValueError({ Method: 'Value.New', Type: this.Type() }))
     }
-    const fn = this._raw
-    return callJS(() =>
-      Reflect.construct(
-        fn,
-        args.map((arg) => ValueOf(arg)._raw),
-      ),
-    )
+    let raw: unknown
+    try {
+      const len = args.length
+      for (let i = 0; i < len; i++) {
+        args[i] = rawValueOf(args[i])
+      }
+      raw = Reflect.construct(fn, args)
+    } catch (err) {
+      if (err instanceof $.GoPanic) {
+        throw err
+      }
+      panicJSError(err)
+    }
+    return makeValue(raw)
   }
 
   public InstanceOf(t: Value): boolean {
@@ -185,7 +235,8 @@ export class Value {
   }
 
   private requireObject(method: string): void {
-    if (!Type_isObject(this.Type())) {
+    const raw = this._raw
+    if (raw === null || (typeof raw !== 'object' && typeof raw !== 'function')) {
       $.panic(new ValueError({ Method: method, Type: this.Type() }))
     }
   }
@@ -312,22 +363,6 @@ panicJSError = (err: unknown): never => {
   $.panic($.interfaceValue(thrown, 'js.Error', 'js.Error'))
 }
 
-// callJS runs a JavaScript call and wraps its result. A thrown JavaScript value
-// panics with Error, as Value.Call, Invoke and New do in Go, so a deferred
-// recover can catch it. A GoPanic thrown by a Go callback unwinds unchanged.
-function callJS(call: () => unknown): Value {
-  let raw: unknown
-  try {
-    raw = call()
-  } catch (err) {
-    if (err instanceof $.GoPanic) {
-      throw err
-    }
-    panicJSError(err)
-  }
-  return new Value({ raw })
-}
-
 export class ValueError {
   public Method: string
   public Type: Type
@@ -399,65 +434,65 @@ export function Undefined(): Value {
 }
 
 export function Null(): Value {
-  return new Value({ raw: null })
+  return makeValue(null)
 }
 
 export function Global(): Value {
-  return new Value({ raw: globalThis })
+  return makeValue(globalThis)
 }
 
-export function ValueOf(x: unknown): Value {
+function rawValueOf(x: unknown): unknown {
+  if (x === null || x === undefined) {
+    return null
+  }
+  const t = typeof x
+  if (t === 'number' || t === 'boolean') {
+    return x
+  }
+  if (t === 'string') {
+    return $.jsString(x as string)
+  }
+  if (t === 'bigint') {
+    return Number(x)
+  }
   if (x instanceof Value) {
-    return x.clone()
+    return x._raw
   }
   if (x instanceof EmbeddedValue && jsFuncMarker in x) {
-    return x.Value.clone()
+    return x.Value._raw
   }
   if ($.isTypedNilValue(x)) {
-    // Like Go, a nil slice converts to an empty array and a nil map to an
-    // empty object.
     if (x.__goType.startsWith('[]')) {
-      return new Value({ raw: [] })
+      return []
     }
     if (x.__goType.startsWith('map[')) {
-      return new Value({ raw: {} })
+      return {}
     }
-    return Null()
+    return null
   }
   if (isGoInterfaceValue(x)) {
-    return ValueOf(x.__goValue)
+    return rawValueOf(x.__goValue)
   }
-  if (x === null || x === undefined) {
-    return Null()
-  }
-  if (typeof x === 'boolean' || typeof x === 'number') {
-    return new Value({ raw: x })
-  }
-  if (typeof x === 'string') {
-    // A Go string becomes JavaScript text.
-    return new Value({ raw: $.jsString(x) })
-  }
-  if (typeof x === 'bigint') {
-    return new Value({ raw: Number(x) })
-  }
-  // A slice held in a typed array is a typed array that views exactly its
-  // elements, sharing their memory, as a byte slice is a Uint8Array.
   const typed = $.typedElements(x)
   if (typed !== undefined) {
-    return new Value({ raw: typed })
+    return typed
   }
   if ($.isArrayOrGoSlice(x)) {
-    return new Value({ raw: x.map((item) => ValueOf(item)._raw) })
+    return x.map((item) => rawValueOf(item))
   }
   if (x instanceof Map) {
     const out: Record<string, unknown> = {}
     for (const [key, value] of x.entries()) {
       out[typeof key === 'string' ? $.jsString(key) : String(key)] =
-        ValueOf(value)._raw
+        rawValueOf(value)
     }
-    return new Value({ raw: out })
+    return out
   }
-  return new Value({ raw: x })
+  return x
+}
+
+export function ValueOf(x: unknown): Value {
+  return makeValue(rawValueOf(x))
 }
 
 function isGoInterfaceValue(value: unknown): value is { __goValue: unknown } {
