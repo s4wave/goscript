@@ -809,12 +809,24 @@ export function collectionValue(value: unknown): unknown {
   return value
 }
 
+// goStringBytes returns the bytes of a Go string, one per character.
 export function goStringBytes(value: string): Uint8Array {
   const out = new Uint8Array(value.length)
-  for (let i = 0; i < value.length; i++) {
-    out[i] = value.charCodeAt(i) & 0xff
-  }
+  storeStringBytes(out, 0, value, value.length)
   return out
+}
+
+// storeStringBytes stores the first count bytes of a Go string in out from
+// at on.
+export function storeStringBytes(
+  out: Uint8Array | number[],
+  at: number,
+  value: string,
+  count: number,
+): void {
+  for (let i = 0; i < count; i++) {
+    out[at + i] = value.charCodeAt(i) & 0xff
+  }
 }
 
 // goStringFromBytes returns the Go string of bytes, one character per

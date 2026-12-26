@@ -25,7 +25,7 @@ import {
   arrayViewProxyHandler,
   asArray,
   collectionValue,
-  goStringBytes,
+  storeStringBytes,
   isArrayOrGoSlice,
   outOfRangeIndex,
   sliceIndexProperty,
@@ -1474,26 +1474,19 @@ export function copyByteRanges(
 export function copyFromString<T>(dst: Slice<T> | TypedSlice, src: string): number {
   // Copy as many bytes as both hold.
   const dstLen = isTypedSlice(dst) ? dst.length : len(dst)
-  const bytes = goStringBytes(src)
-  const count = Math.min(dstLen, bytes.length)
+  const count = Math.min(dstLen, src.length)
   if (count === 0) {
     return 0
   }
 
   // A window writes its backing array; an array or byte array itself.
   if (isTypedSlice(dst)) {
-    for (let i = 0; i < count; i++) {
-      dst[i] = bytes[i]
-    }
+    storeStringBytes(dst as Uint8Array, 0, src, count)
   } else if (isComplexSlice(dst)) {
     const dstMeta = dst.__meta__
-    for (let i = 0; i < count; i++) {
-      dstMeta.backing[dstMeta.offset + i] = bytes[i] as T
-    }
+    storeStringBytes(dstMeta.backing as number[], dstMeta.offset, src, count)
   } else if (Array.isArray(dst)) {
-    for (let i = 0; i < count; i++) {
-      dst[i] = bytes[i] as T
-    }
+    storeStringBytes(dst as number[], 0, src, count)
   }
 
   return count
