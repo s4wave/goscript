@@ -4,60 +4,43 @@ import { getCallbackFS, type CallbackStat } from "./callbackfs.js";
 
 import * as fs from "@goscript/io/fs/index.js"
 
-// Stat returns a [FileInfo] describing the named file.
-// If there is an error, it will be of type [*PathError].
-export async function Stat(name: string): Promise<[fs.FileInfo, $.GoError]> {
+async function statWithHost(op: "stat" | "lstat", name: string): Promise<[fs.FileInfo, $.GoError]> {
+	const syncMethod = op === "stat" ? "statSync" : "lstatSync"
 	const denoObj = getDeno()
-	if (denoObj?.statSync) {
+	if (denoObj?.[syncMethod]) {
 		try {
-			return [createFileInfo(name, denoObj.statSync(name)), null]
+			return [createFileInfo(name, denoObj[syncMethod](name)), null]
 		} catch (err) {
 			return [null, newHostError(err)]
 		}
 	}
 	const nodeFS = getNodeFS()
-	if (nodeFS?.statSync) {
+	if (nodeFS?.[syncMethod]) {
 		try {
-			return [createFileInfo(name, nodeFS.statSync(name)), null]
+			return [createFileInfo(name, nodeFS[syncMethod](name)), null]
 		} catch (err) {
 			return [null, newHostError(err)]
 		}
 	}
-	return callbackStat("stat", name)
+	if (op === "stat" || getCallbackFS() !== null) {
+		const [stat, err] = await callbackFSResult(op, name)
+		return err !== null ? [null, err] : [createFileInfo(name, stat as CallbackStat), null]
+	}
+	return Stat(name)
 }
 
-// callbackStat stats the named file with the given function of the
-// callback filesystem, if there is one.
-async function callbackStat(op: "stat" | "lstat", name: string): Promise<[fs.FileInfo, $.GoError]> {
-	const [stat, err] = await callbackFSResult(op, name)
-	return err !== null ? [null, err] : [createFileInfo(name, stat as CallbackStat), null]
+// Stat returns a [FileInfo] describing the named file.
+// If there is an error, it will be of type [*PathError].
+export function Stat(name: string): Promise<[fs.FileInfo, $.GoError]> {
+	return statWithHost("stat", name)
 }
 
 // Lstat returns a [FileInfo] describing the named file.
 // If the file is a symbolic link, the returned FileInfo
 // describes the symbolic link. Lstat makes no attempt to follow the link.
 // If there is an error, it will be of type [*PathError].
-export async function Lstat(name: string): Promise<[fs.FileInfo, $.GoError]> {
-	const denoObj = getDeno()
-	if (denoObj?.lstatSync) {
-		try {
-			return [createFileInfo(name, denoObj.lstatSync(name)), null]
-		} catch (err) {
-			return [null, newHostError(err)]
-		}
-	}
-	const nodeFS = getNodeFS()
-	if (nodeFS?.lstatSync) {
-		try {
-			return [createFileInfo(name, nodeFS.lstatSync(name)), null]
-		} catch (err) {
-			return [null, newHostError(err)]
-		}
-	}
-	if (getCallbackFS() !== null) {
-		return callbackStat("lstat", name)
-	}
-	return Stat(name)
+export function Lstat(name: string): Promise<[fs.FileInfo, $.GoError]> {
+	return statWithHost("lstat", name)
 }
 
 // statNolog is the same as Stat, for use in DirFS.
