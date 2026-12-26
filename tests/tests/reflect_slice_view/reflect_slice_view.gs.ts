@@ -83,10 +83,10 @@ export class holder {
 
 	constructor(__goscriptValue?: boolean, Items$?: $.Slice<number>, Array$?: number[], Name$?: string, items$?: $.Slice<number>, array$?: number[], name$?: string, counts$?: globalThis.Map<string, number> | null, count$?: number, inner$?: inner, embeddedItems$?: embeddedItems) {
 		this.Items = Items$ ?? (null! as $.Slice<number>)
-		this.Array = Array$ ?? $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0))
+		this.Array = Array$ ?? $.arrayValue(new globalThis.Array<number>(4).fill(0))
 		this.Name = Name$ ?? ""
 		this.items = items$ ?? (null! as $.Slice<number>)
-		this.array = array$ ?? $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0))
+		this.array = array$ ?? $.arrayValue(new globalThis.Array<number>(4).fill(0))
 		this.name = name$ ?? ""
 		this.counts = counts$ ?? (null! as globalThis.Map<string, number> | null)
 		this.count = count$ ?? 0
@@ -229,10 +229,10 @@ export async function derived(): globalThis.Promise<void> {
 		v.FieldByName("Name").Slice(0, 9)
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 	await $.println(message($.functionValue(() => {
-		reflect.ValueOf($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 3 }, () => 0)), "[3]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))).Slice(0, 1)
+		reflect.ValueOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(3).fill(0)), "[3]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))).Slice(0, 1)
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 	await $.println(message($.functionValue(() => {
-		reflect.ValueOf($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 3 }, () => 0)), "[3]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))).Slice3(0, 1, 1)
+		reflect.ValueOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(3).fill(0)), "[3]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))).Slice3(0, 1, 1)
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 	await $.println(message($.functionValue(() => {
 		reflect.ValueOf("abc").Slice3(0, 1, 1)

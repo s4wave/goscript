@@ -45,10 +45,10 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("paren:", parenIndexValue(buf, 2))
 
 	let m = $.varRef($.arrayValue([0, 1, 2, 0xfffffffe, 4, 5, 6, 0x80000007]))
-	let col: $.VarRef<number[]> = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)))
+	let col: $.VarRef<number[]> = $.varRef($.arrayValue(new globalThis.Array<number>(2).fill(0)))
 	readColumn(m, 3, col)
 	await $.println("column:", col.value[0], col.value[1])
-	let dst: $.VarRef<words> = $.varRef($.arrayValue(globalThis.Array.from({ length: 8 }, () => 0)))
+	let dst: $.VarRef<words> = $.varRef($.arrayValue(new globalThis.Array<number>(8).fill(0)))
 	copyColumn(m, 3, dst, 1)
 	await $.println("copied:", dst.value[0], dst.value[1], dst.value[4], dst.value[5])
 	let nilWords: $.VarRef<words> | null = null! as $.VarRef<words> | null

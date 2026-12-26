@@ -69,7 +69,7 @@ export function Matrix_Sum(__goscriptReceiver2: Matrix): number {
 }
 
 export async function main(): globalThis.Promise<void> {
-	let [left, right] = flags_values($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)))
+	let [left, right] = flags_values($.arrayValue(new globalThis.Array<number>(2).fill(0)))
 	await $.println(left)
 	await $.println(right)
 

@@ -625,13 +625,34 @@ func zeroValueExpr(typ types.Type) string {
 		if isByteType(typed.Elem()) {
 			return "new Uint8Array(" + strconv.FormatInt(typed.Len(), 10) + ")"
 		}
-		elem := zeroValueExpr(typed.Elem())
-		return "globalThis.Array.from({ length: " + strconv.FormatInt(typed.Len(), 10) + " }, () => " + arrowBodyExpr(elem) + ")"
+		return zeroArrayExpr(typed.Len(), zeroValueExpr(typed.Elem()), "")
 	case *types.Struct:
 		return anonymousStructZeroValueExpr(typed, zeroValueExpr)
 	default:
 		return "null"
 	}
+}
+
+// zeroArrayExpr returns an array of length zero values elem. A primitive or
+// null fills the array, which is many times faster than a call for each
+// element, and any other value is made for each element, as each is its own.
+// elemType is the TypeScript type of a null elem, or "" if it is not known.
+func zeroArrayExpr(length int64, elem string, elemType string) string {
+	switch elem {
+	case "0":
+		elemType = "number"
+	case "0n":
+		elemType = "bigint"
+	case "false":
+		elemType = "boolean"
+	case `""`:
+		elemType = "string"
+	}
+	count := strconv.FormatInt(length, 10)
+	if elemType != "" {
+		return "new globalThis.Array<" + elemType + ">(" + count + ").fill(" + elem + ")"
+	}
+	return "globalThis.Array.from({ length: " + count + " }, () => " + arrowBodyExpr(elem) + ")"
 }
 
 func anonymousStructZeroValueExpr(structType *types.Struct, zero func(types.Type) string) string {

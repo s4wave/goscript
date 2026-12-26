@@ -28,7 +28,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(4096, e[0].value, e[1].value, e[4095].value, f[0].value)
 
 	// Nested arrays allocate separate inner arrays for each element.
-	let g = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3), 2))
+	let g = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<number>(3).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3), 2))
 	g[0][1] = 11
 	await $.println((g[0])[1], (g[1])[1])
 }

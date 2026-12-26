@@ -33,7 +33,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// Compound assignments and the bit vector arithmetic of regexp's
 	// backtracker, with constant operands.
-	let visited: number[] = $.arrayValue(globalThis.Array.from({ length: 8 }, () => 0))
+	let visited: number[] = $.arrayValue(new globalThis.Array<number>(8).fill(0))
 	for (let pc = 0; pc < 5; pc = ((pc + 1) >>> 0)) {
 		for (let pos = 0; pos < 7; pos++) {
 			let n = $.uint((pc * (7 + 1)) + pos, 64)

@@ -12,9 +12,9 @@ export class Pose {
 	public declare Inner: {"B": number[]}
 
 	constructor(__goscriptValue?: boolean, M$?: number[], A$?: number[], Inner$?: {"B": number[]}) {
-		this.M = M$ ?? $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4))
-		this.A = A$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
-		this.Inner = Inner$ ?? $.anonymousStructValue({"B": $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), [0], 0, true)] })
+		this.M = M$ ?? $.arrayValue(new globalThis.Array<number>(4).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4))
+		this.A = A$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
+		this.Inner = Inner$ ?? $.anonymousStructValue({"B": $.arrayValue(new globalThis.Array<number>(2).fill(0))}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), [0], 0, true)] })
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -72,7 +72,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("c after b:", c.value.M[1], d.value.M[1], a.value.M[1])
 
 	// Index of an array element set from an array.
-	let arrs = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2)))
+	let arrs = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2)))
 	reflect.ValueOf($.interfaceValue(arrs, "*[2][2]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2)))).Elem().Index(0).Set(av.Field(1))
 	a.value.A[1] = 400
 	await $.println("arrs:", (arrs.value[0])[1])

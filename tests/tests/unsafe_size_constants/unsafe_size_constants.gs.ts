@@ -53,7 +53,7 @@ export class Mixed {
 	constructor(__goscriptValue?: boolean, Flag$?: boolean, N$?: number, V$?: number[]) {
 		this.Flag = Flag$ ?? false
 		this.N = N$ ?? 0
-		this.V = V$ ?? $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))
+		this.V = V$ ?? $.arrayValue(new globalThis.Array<number>(3).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 

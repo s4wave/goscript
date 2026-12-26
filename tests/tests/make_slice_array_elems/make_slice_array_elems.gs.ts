@@ -39,14 +39,14 @@ export class point {
 
 export async function main(): globalThis.Promise<void> {
 	// Elements of a made slice of arrays are zero arrays that can be written.
-	let a = $.makeSlice<number[]>(3, undefined, undefined, () => $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0)))
+	let a = $.makeSlice<number[]>(3, undefined, undefined, () => $.arrayValue(new globalThis.Array<number>(4).fill(0)))
 	$.plainSliceIndex(a!, 1)[2] = 5
 	await $.println("arrays:", ($.plainSliceIndex(a!, 0))[0], ($.plainSliceIndex(a!, 1))[2], 4)
 
 	// Arrays of structs and named array types too.
 	let b = $.makeSlice<point[]>(2, undefined, undefined, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => new point(true)), /* @__PURE__ */ $.arrayType("main.point", 2)));
 	;($.plainSliceIndex(b!, 1))[1].X = 3
-	let q = $.makeSlice<quad>(1, undefined, undefined, () => $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0)))
+	let q = $.makeSlice<quad>(1, undefined, undefined, () => $.arrayValue(new globalThis.Array<number>(4).fill(0)))
 	$.plainSliceIndex(q!, 0)[3] = 9
 	await $.println("struct arrays:", ($.plainSliceIndex(b!, 0))[0].X, ($.plainSliceIndex(b!, 1))[1].X, ($.plainSliceIndex(q!, 0))[3])
 
@@ -56,7 +56,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("unnamed structs:", $.plainSliceIndex(u!, 0).A, $.plainSliceIndex(u!, 1).B)
 
 	// Spare capacity holds zero arrays as well.
-	let c: $.Slice<number[]> = $.makeSlice<number[]>(2, 5, undefined, () => $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0)))
+	let c: $.Slice<number[]> = $.makeSlice<number[]>(2, 5, undefined, () => $.arrayValue(new globalThis.Array<number>(4).fill(0)))
 	c = $.goSlice(c, undefined, 4)
 	$.plainSliceIndex(c!, 3)[0] = 7
 	await $.println("spare capacity:", ($.plainSliceIndex(c!, 2))[1], ($.plainSliceIndex(c!, 3))[0])
@@ -66,7 +66,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("distinct:", ($.plainSliceIndex(a!, 0))[0], ($.plainSliceIndex(a!, 2))[0])
 
 	// Clearing a slice of arrays or structs leaves zero values to write to.
-	$.clear(a, () => $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0)))
+	$.clear(a, () => $.arrayValue(new globalThis.Array<number>(4).fill(0)))
 	$.plainSliceIndex(a!, 2)[1] = 6
 	$.clear($.goSlice(u, 1, undefined), () => $.anonymousStructValue({"A": 0, "B": 0}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("int"), [1], 8, true)] }))
 	$.plainSliceIndex(u!, 1).A = 8

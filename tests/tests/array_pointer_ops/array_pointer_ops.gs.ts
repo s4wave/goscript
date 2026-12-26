@@ -35,7 +35,7 @@ export class arrays {
 	public declare items: item[]
 
 	constructor(__goscriptValue?: boolean, slices$?: $.Slice<number>[], items$?: item[]) {
-		this.slices = slices$ ?? $.arrayValue(globalThis.Array.from({ length: 1 }, (): $.Slice<number> => null))
+		this.slices = slices$ ?? $.arrayValue(new globalThis.Array<$.Slice<number>>(1).fill(null))
 		this.items = items$ ?? $.arrayValue(globalThis.Array.from({ length: 1 }, () => new item(true)), /* @__PURE__ */ $.arrayType("main.item", 1))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
@@ -112,7 +112,7 @@ export async function main(): globalThis.Promise<void> {
 	rows[1][0] = 9
 	await $.println("row copy:", (rows[0])[0], (rows[0])[1], (rows[1])[0], (rows[1])[1])
 
-	let buckets: bigint[][] = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0n))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint64"), 3), 2))
+	let buckets: bigint[][] = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<bigint>(3).fill(0n))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint64"), 3), 2))
 	let cache = $.indexRef(buckets, 1)
 
 	await $.println("len:", 3)

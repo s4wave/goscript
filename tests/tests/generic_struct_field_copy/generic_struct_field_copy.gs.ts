@@ -173,7 +173,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// copies of type argument fields of struct, array, pointer and unnamed
 	// struct types
-	let arr = new Sides(true, $.arrayValue([1, 2]), $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)))
+	let arr = new Sides(true, $.arrayValue([1, 2]), $.arrayValue(new globalThis.Array<number>(2).fill(0)), $.arrayValue(new globalThis.Array<number>(2).fill(0)), $.arrayValue(new globalThis.Array<number>(2).fill(0)))
 	let arr2 = (arr).clone()
 	arr2.Top[0] = 9
 	await $.println("array:", arr.Top[0], arr2.Top[0])

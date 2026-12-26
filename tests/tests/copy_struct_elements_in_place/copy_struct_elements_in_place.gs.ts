@@ -12,7 +12,7 @@ export class inner {
 	public declare N: number[]
 
 	constructor(__goscriptValue?: boolean, N$?: number[]) {
-		this.N = N$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+		this.N = N$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 

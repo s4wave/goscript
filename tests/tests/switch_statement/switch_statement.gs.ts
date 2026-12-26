@@ -135,7 +135,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 
 	// Arrays, structs, and complex numbers match their cases by value.
-	let slots = $.arrayToSlice<bigint[]>([$.arrayValue([3n, 4n]), $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0n))])
+	let slots = $.arrayToSlice<bigint[]>([$.arrayValue([3n, 4n]), $.arrayValue(new globalThis.Array<bigint>(2).fill(0n))])
 	await $.println("\nArray switch:")
 	for (let __goscriptRangeTarget0 = slots, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let slot = $.cloneArrayValue((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as bigint[]), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint64"), 2))
@@ -147,7 +147,7 @@ export async function main(): globalThis.Promise<void> {
 					await $.println("three four")
 					break
 				}
-				case $.arrayEqual(__goscriptSwitch0, $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0n))):
+				case $.arrayEqual(__goscriptSwitch0, $.arrayValue(new globalThis.Array<bigint>(2).fill(0n))):
 				{
 					await $.println("empty")
 					break

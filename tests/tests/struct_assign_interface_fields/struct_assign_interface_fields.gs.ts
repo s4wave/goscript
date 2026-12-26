@@ -97,7 +97,7 @@ export class outer {
 	public declare P: pair
 
 	constructor(__goscriptValue?: boolean, P$?: pair) {
-		this.P = P$ ?? new pair(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)))
+		this.P = P$ ?? new pair(true, $.arrayValue(new globalThis.Array<number>(2).fill(0)), $.arrayValue(new globalThis.Array<number>(2).fill(0)))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 

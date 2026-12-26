@@ -46,7 +46,7 @@ export class Outer {
 
 	constructor(__goscriptValue?: boolean, In$?: Inner, Arr$?: number[], Ptr$?: Inner | $.VarRef<Inner> | null, N$?: number) {
 		this.In = In$ ?? new Inner(true)
-		this.Arr = Arr$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+		this.Arr = Arr$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
 		this.Ptr = Ptr$ ?? (null! as Inner | $.VarRef<Inner> | null)
 		this.N = N$ ?? 0
 		;(this as any).__goStructValue = __goscriptValue === true

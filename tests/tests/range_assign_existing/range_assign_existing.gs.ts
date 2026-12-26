@@ -90,7 +90,7 @@ export async function main(): globalThis.Promise<void> {
 		}
 	}
 	await $.println("fields:", sum, c.X, c.Y, c.Z)
-	let arr: number[] = $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+	let arr: number[] = $.arrayValue(new globalThis.Array<number>(2).fill(0))
 	for (let __goscriptRangeKey3 = 0; __goscriptRangeKey3 < 4; __goscriptRangeKey3++) {
 		arr[1] = __goscriptRangeKey3
 		arr[0] += arr[1]

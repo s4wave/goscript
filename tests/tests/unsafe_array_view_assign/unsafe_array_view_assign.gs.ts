@@ -11,8 +11,8 @@ export class digest {
 	public declare block: number[]
 
 	constructor(__goscriptValue?: boolean, chain$?: number[], block$?: number[]) {
-		this.chain = chain$ ?? $.arrayValue(globalThis.Array.from({ length: 8 }, () => 0))
-		this.block = block$ ?? $.arrayValue(globalThis.Array.from({ length: 16 }, () => 0))
+		this.chain = chain$ ?? $.arrayValue(new globalThis.Array<number>(8).fill(0))
+		this.block = block$ ?? $.arrayValue(new globalThis.Array<number>(16).fill(0))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -44,7 +44,7 @@ export function compress(chain: $.VarRef<number[]> | null, block: $.VarRef<numbe
 
 export async function main(): globalThis.Promise<void> {
 	// Assign an array read through an unsafe view of a larger array.
-	let compressed: number[] = $.arrayValue(globalThis.Array.from({ length: 16 }, () => 0))
+	let compressed: number[] = $.arrayValue(new globalThis.Array<number>(16).fill(0))
 	for (let __goscriptRangeTarget1 = compressed, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		compressed[$.checkArrayIndex(i, 16)] = $.uint(i + 1, 32)
 	}
@@ -55,7 +55,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("after source write:", d.chain[0])
 
 	// Take the message block as a view of a larger array.
-	let words: number[] = $.arrayValue(globalThis.Array.from({ length: 32 }, () => 0))
+	let words: number[] = $.arrayValue(new globalThis.Array<number>(32).fill(0))
 	for (let __goscriptRangeTarget2 = words, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), i = 0; i < __goscriptRangeWindow2.length; i++) {
 		words[$.checkArrayIndex(i, 32)] = $.uint(i * 7, 32)
 	}
@@ -63,7 +63,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("word0:", $.arrayIndex($.pointerValue<number[]>(block), 0), "word15:", $.arrayIndex($.pointerValue<number[]>(block), 15))
 
 	// Chain two compressions as a multi-block hash does.
-	let out: $.VarRef<number[]> = $.varRef($.arrayValue(globalThis.Array.from({ length: 16 }, () => 0)))
+	let out: $.VarRef<number[]> = $.varRef($.arrayValue(new globalThis.Array<number>(16).fill(0)))
 	for (let round = 0; round < 2; round++) {
 		compress($.fieldRef(d, "chain"), block, out)
 		$.assignFieldValue(d.chain, $.unsafePointerCast<$.VarRef<number[]> | null>($.arrayPointerFromIndexRef<number>($.indexRef(out.value, 0), 8, 4, 4))!.value, __goscriptStatic0())

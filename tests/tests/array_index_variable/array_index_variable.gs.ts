@@ -40,7 +40,7 @@ export class holder {
 
 	constructor(__goscriptValue?: boolean, points$?: point[], names$?: string[]) {
 		this.points = points$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => new point(true)), /* @__PURE__ */ $.arrayType("main.point", 2))
-		this.names = names$ ?? $.arrayValue(globalThis.Array.from({ length: 3 }, () => ""))
+		this.names = names$ ?? $.arrayValue(new globalThis.Array<string>(3).fill(""))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 

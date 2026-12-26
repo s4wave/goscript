@@ -120,7 +120,7 @@ export class Deep {
 	public declare Z: number
 
 	constructor(__goscriptValue?: boolean, A$?: number[], B$?: $.Slice<Enum>, C$?: KV, D$?: List, E$?: $.VarRef<List> | null, F$?: $.VarRef<$.VarRef<number> | null> | null, G$?: {"X": number, "Y": $.Slice<{"Z": $.VarRef<string> | null}>}, H$?: $.VarRef<{"Q": bigint}> | null, I$?: globalThis.Map<bigint, number> | null, J$?: Plain, K$?: time.Time, M$?: Deep | $.VarRef<Deep> | null, N$?: $.GoError, O$?: any, P$?: $.Slice<any>, Q$?: Deep2[], R$?: $.Slice<Deep2>, S$?: globalThis.Map<string, Deep2> | null, T$?: $.Slice<Deep2 | $.VarRef<Deep2> | null>, U$?: number, V$?: $.Slice<number>, W$?: json.Number, X$?: json.RawMessage, Y$?: Uint8Array, Z$?: number) {
-		this.A = A$ ?? $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0))
+		this.A = A$ ?? $.arrayValue(new globalThis.Array<number>(3).fill(0))
 		this.B = B$ ?? (null! as $.Slice<Enum>)
 		this.C = C$ ?? (null! as KV)
 		this.D = D$ ?? (null! as List)
@@ -296,8 +296,8 @@ export class Opt {
 	constructor(__goscriptValue?: boolean, A$?: number, B$?: time.Time, C$?: number[], D$?: number[], E$?: $.VarRef<number> | null, F$?: globalThis.Map<string, number> | null, G$?: boolean, H$?: bigint, I$?: string, J$?: number, K$?: number, L$?: {"X": number}, M$?: $.VarRef<bigint> | null, N$?: Text, O$?: Text | $.VarRef<Text> | null, P$?: number, _ue9$?: number, _ud6$?: number) {
 		this.A = A$ ?? 0
 		this.B = B$ ?? $.markAsStructValue(new time.Time())
-		this.C = C$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
-		this.D = D$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+		this.C = C$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
+		this.D = D$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
 		this.E = E$ ?? (null! as $.VarRef<number> | null)
 		this.F = F$ ?? (null! as globalThis.Map<string, number> | null)
 		this.G = G$ ?? false
@@ -526,7 +526,7 @@ export class Mix {
 		this.E = E$ ?? (null! as globalThis.Map<string, number> | null)
 		this.F = F$ ?? new Deep2(true)
 		this.G = G$ ?? (null! as Deep2 | $.VarRef<Deep2> | null)
-		this.H = H$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => ""))
+		this.H = H$ ?? $.arrayValue(new globalThis.Array<string>(2).fill(""))
 		this.I = I$ ?? (null! as $.Slice<number>)
 		this.J = J$ ?? new Text(true)
 		this.K = K$ ?? 0
@@ -1039,7 +1039,7 @@ function __goscriptStatic26(): any {
 
 var __goscriptStatic27$value: any
 function __goscriptStatic27(): any {
-	return __goscriptStatic27$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), zero: () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)) }})
+	return __goscriptStatic27$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), zero: () => $.arrayValue(new globalThis.Array<number>(2).fill(0)) }})
 }
 
 var __goscriptStatic28$value: any

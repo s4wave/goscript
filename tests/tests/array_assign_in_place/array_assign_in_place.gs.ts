@@ -41,7 +41,7 @@ export class S {
 
 	constructor(__goscriptValue?: boolean, A$?: T[], N$?: number[]) {
 		this.A = A$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => new T(true)), /* @__PURE__ */ $.arrayType("main.T", 2))
-		this.N = N$ ?? $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0))
+		this.N = N$ ?? $.arrayValue(new globalThis.Array<number>(3).fill(0))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -151,10 +151,10 @@ export async function main(): globalThis.Promise<void> {
 	x = $.assignFieldValue(x, __goscriptTuple0[0], __goscriptStatic0())
 	x[0].v++
 	await $.println("map:", (r$ as T).v, ($.mapGet<number, T[], T[]>(m, 1, $.arrayValue(globalThis.Array.from({ length: 2 }, () => new T(true)), /* @__PURE__ */ $.arrayType("main.T", 2)))[0])[0].v)
-	let floats = $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))
+	let floats = $.arrayValue(new globalThis.Array<number>(3).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))
 	let fp = $.indexRef(floats, 1)
 	floats = $.assignFieldValue(floats, $.arrayValue([1, 2.5, 3], __goscriptStatic3()), __goscriptStatic3())
-	let words = $.arrayValue(globalThis.Array.from({ length: 2 }, () => ""))
+	let words = $.arrayValue(new globalThis.Array<string>(2).fill(""))
 	let wp = $.indexRef(words, 1)
 	words = $.assignFieldValue(words, $.arrayValue(["a", "b"]), __goscriptStatic4())
 	await $.println("basic:", $.pointerValue<number>(fp), $.pointerValue<string>(wp))
@@ -170,7 +170,7 @@ export async function main(): globalThis.Promise<void> {
 	let view = $.goSlice(sliced, undefined, undefined)
 	sliced = $.assignFieldValue(sliced, pair(25, 26), __goscriptStatic0())
 	await $.println("sliced:", $.plainSliceIndex(view!, 0).v, $.plainSliceIndex(view!, 1).v)
-	let captured = $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+	let captured = $.arrayValue(new globalThis.Array<number>(2).fill(0))
 	let read = $.functionValue((): number => {
 		return captured[1]
 	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))

@@ -40,7 +40,7 @@ export async function main(): globalThis.Promise<void> {
 		await $.println($.plainSliceIndex(s!, i))
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await recoverMsg("array:", $.functionValue(async () => {
-		let a: number[] = $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0))
+		let a: number[] = $.arrayValue(new globalThis.Array<number>(3).fill(0))
 		let i = 7
 		await $.println(a[$.checkArrayIndex(i, 3)])
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))

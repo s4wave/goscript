@@ -118,7 +118,7 @@ export function c(): any {
 
 export function d(): any {
 	type keys = string[]
-	let x: {"K": keys} = $.anonymousStructValue({"K": $.arrayValue(globalThis.Array.from({ length: 2 }, () => ""))}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("K", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("string"), 2, "main.keys·lbbeg2"), [0], 0, true)] })
+	let x: {"K": keys} = $.anonymousStructValue({"K": $.arrayValue(new globalThis.Array<string>(2).fill(""))}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("K", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("string"), 2, "main.keys·lbbeg2"), [0], 0, true)] })
 	return $.interfaceValue(x, "struct{K main.keys}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("K", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("string"), 2, "main.keys·lbbeg2"), [0], 0, true)] })
 }
 

@@ -97,7 +97,7 @@ export class Counter {
 	}
 
 	public Array(): number[] {
-		return $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+		return $.arrayValue(new globalThis.Array<number>(2).fill(0))
 	}
 
 	public Bytes(): $.Slice<number> {

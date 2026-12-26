@@ -1325,13 +1325,12 @@ func (o *LoweringOwner) lowerZeroValueExprFor(ctx lowerFileContext, typ types.Ty
 		if isByteType(typed.Elem()) {
 			return o.lowerArrayValue("new Uint8Array("+strconv.FormatInt(typed.Len(), 10)+")", typed)
 		}
-		// A null zero element infers null[], so the fill names the element type.
 		elem := o.lowerZeroValueExprFor(ctx, typed.Elem())
-		fill := "()"
+		elemType := ""
 		if elem == "null" {
-			fill += ": " + o.tsTypeFor(ctx, typed.Elem())
+			elemType = o.tsTypeFor(ctx, typed.Elem())
 		}
-		return o.lowerArrayValue("globalThis.Array.from({ length: "+strconv.FormatInt(typed.Len(), 10)+" }, "+fill+" => "+arrowBodyExpr(elem)+")", typed)
+		return o.lowerArrayValue(zeroArrayExpr(typed.Len(), elem, elemType), typed)
 	case *types.Struct:
 		return o.lowerAnonymousStructValue(anonymousStructZeroValueExpr(typed, func(fieldType types.Type) string {
 			return o.lowerZeroValueExprFor(ctx, fieldType)

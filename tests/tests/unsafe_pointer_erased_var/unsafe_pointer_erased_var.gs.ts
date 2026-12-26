@@ -32,7 +32,7 @@ export class entry {
 		this.tag = tag$ ?? 0
 		this.delta = delta$ ?? 0
 		this.___proto__ = ___proto__$ ?? 0
-		this.words = words$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0n))
+		this.words = words$ ?? $.arrayValue(new globalThis.Array<bigint>(2).fill(0n))
 		this.weight = weight$ ?? 0
 		this.live = live$ ?? false
 		;(this as any).__goStructValue = __goscriptValue === true

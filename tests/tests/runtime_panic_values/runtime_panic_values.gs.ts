@@ -28,7 +28,7 @@ export class T {
 	public declare s: $.Slice<number>
 
 	constructor(__goscriptValue?: boolean, a$?: number[], m$?: globalThis.Map<string, number> | null, p$?: $.VarRef<number> | null, s$?: $.Slice<number>) {
-		this.a = a$ ?? $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0))
+		this.a = a$ ?? $.arrayValue(new globalThis.Array<number>(3).fill(0))
 		this.m = m$ ?? (null! as globalThis.Map<string, number> | null)
 		this.p = p$ ?? (null! as $.VarRef<number> | null)
 		this.s = s$ ?? (null! as $.Slice<number>)
@@ -115,7 +115,7 @@ export function idx(i: number): number {
 }
 
 export async function main(): globalThis.Promise<void> {
-	let arr: number[] = $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0))
+	let arr: number[] = $.arrayValue(new globalThis.Array<number>(3).fill(0))
 	let s = $.arrayToSlice<number>([1, 2, 3])
 	let np: T | $.VarRef<T> | null = null! as T | $.VarRef<T> | null
 	let ni: any = null! as any
@@ -268,7 +268,7 @@ export async function main(): globalThis.Promise<void> {
 	let u64 = 5n
 	let up = 1
 	fmt.Println($.wideUintSub(0n, u) == $.uint("18446744073709551611", 64), $.basicInterfaceValue($.uint64Sub(0n, u64), "uint64"), $.uint($.wideUintSub(0n, up), 64) == $.uint("18446744073709551615", 64))
-	let quad: $.VarRef<number[]> = $.varRef($.arrayValue(globalThis.Array.from({ length: 4 }, () => 0)))
+	let quad: $.VarRef<number[]> = $.varRef($.arrayValue(new globalThis.Array<number>(4).fill(0)))
 	let bi = 300
 	let b = $.uint(bi, 8)
 	void (() => {
@@ -310,7 +310,7 @@ export async function main(): globalThis.Promise<void> {
 			__defer.defer(() => { (() => {
 				fmt.Println($.recover())
 			})() })
-			let m = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2))
+			let m = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2))
 			m[$.checkArrayIndex(bi - 299, 2)][$.checkArrayIndex(bi, 2)] = 1
 		} catch (e) {
 			__defer.disposePanic(e)

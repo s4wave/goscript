@@ -135,8 +135,8 @@ export class mixedKey {
 
 	constructor(__goscriptValue?: boolean, name$?: string, words$?: string[], grid$?: number[][], pairs$?: pair[]) {
 		this.name = name$ ?? ""
-		this.words = words$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => ""))
-		this.grid = grid$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2))
+		this.words = words$ ?? $.arrayValue(new globalThis.Array<string>(2).fill(""))
+		this.grid = grid$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2))
 		this.pairs = pairs$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => new pair(true)), /* @__PURE__ */ $.arrayType("main.pair", 2))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
@@ -357,8 +357,8 @@ export async function boundaries(): globalThis.Promise<void> {
 	let bools = $.makeMap<boolean[], number>([])
 	$.mapSet(bools, $.arrayValue([true, false, true]), 1)
 	$.mapSet(bools, $.arrayValue([false, true, true]), 2)
-	$.mapSet(bools, $.arrayValue(globalThis.Array.from({ length: 3 }, () => false)), 3)
-	await $.println("bools:", $.len(bools), $.mapGet<boolean[], number, number>(bools, $.arrayValue([true, false, true]), 0)[0], $.mapGet<boolean[], number, number>(bools, $.arrayValue([false, true, true]), 0)[0], $.mapGet<boolean[], number, number>(bools, $.arrayValue(globalThis.Array.from({ length: 3 }, () => false)), 0)[0])
+	$.mapSet(bools, $.arrayValue(new globalThis.Array<boolean>(3).fill(false)), 3)
+	await $.println("bools:", $.len(bools), $.mapGet<boolean[], number, number>(bools, $.arrayValue([true, false, true]), 0)[0], $.mapGet<boolean[], number, number>(bools, $.arrayValue([false, true, true]), 0)[0], $.mapGet<boolean[], number, number>(bools, $.arrayValue(new globalThis.Array<boolean>(3).fill(false)), 0)[0])
 
 	// Empty arrays are all equal.
 	let empty = $.makeMap<Uint8Array, number>([])
@@ -370,9 +370,9 @@ export async function boundaries(): globalThis.Promise<void> {
 	await $.println("empty bytes deleted:", $.len(empty))
 
 	let emptyInts = $.makeMap<number[], string>([])
-	$.mapSet(emptyInts, $.arrayValue(globalThis.Array.from({ length: 0 }, () => 0)), "only")
-	$.mapSet(emptyInts, $.arrayValue(globalThis.Array.from({ length: 0 }, () => 0)), "again")
-	await $.println("empty ints:", $.len(emptyInts), $.mapGet<number[], string, string>(emptyInts, $.arrayValue(globalThis.Array.from({ length: 0 }, () => 0)), "")[0])
+	$.mapSet(emptyInts, $.arrayValue(new globalThis.Array<number>(0).fill(0)), "only")
+	$.mapSet(emptyInts, $.arrayValue(new globalThis.Array<number>(0).fill(0)), "again")
+	await $.println("empty ints:", $.len(emptyInts), $.mapGet<number[], string, string>(emptyInts, $.arrayValue(new globalThis.Array<number>(0).fill(0)), "")[0])
 
 	let emptyField = $.makeMap<emptyKey, number>([])
 	$.mapSet(emptyField, new emptyKey(true, undefined, 1), 1)
@@ -386,10 +386,10 @@ export async function boundaries(): globalThis.Promise<void> {
 	$.mapSet(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array([1, 2, 0])), "[3]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 3)), 2)
 	$.mapSet(anyKeys, $.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), 3)
 	$.mapSet(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array(0)), "[0]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 0)), 4)
-	$.mapSet(anyKeys, $.interfaceValue($.arrayValue(globalThis.Array.from({ length: 0 }, () => 0)), "[0]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 0)), 5)
+	$.mapSet(anyKeys, $.interfaceValue($.arrayValue(new globalThis.Array<number>(0).fill(0)), "[0]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 0)), 5)
 	$.mapSet(anyKeys, "\x01\x02", 6)
 	$.mapSet(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array([1, 2])), "[2]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2)), 7)
-	await $.println("any keys:", $.len(anyKeys), $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array([1, 2])), "[2]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array([1, 2, 0])), "[3]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 3)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array(0)), "[0]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 0)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(globalThis.Array.from({ length: 0 }, () => 0)), "[0]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 0)), 0)[0], $.mapGet<any, number, number>(anyKeys, "\x01\x02", 0)[0])
+	await $.println("any keys:", $.len(anyKeys), $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array([1, 2])), "[2]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array([1, 2, 0])), "[3]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 3)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new Uint8Array(0)), "[0]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 0)), 0)[0], $.mapGet<any, number, number>(anyKeys, $.interfaceValue($.arrayValue(new globalThis.Array<number>(0).fill(0)), "[0]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 0)), 0)[0], $.mapGet<any, number, number>(anyKeys, "\x01\x02", 0)[0])
 }
 
 export async function floats(): globalThis.Promise<void> {
@@ -450,7 +450,7 @@ export async function floats(): globalThis.Promise<void> {
 		public declare at: number[]
 
 		constructor(init?: Partial<{at?: number[]}>, __goscriptValue?: boolean) {
-			this.at = init?.at !== undefined ? $.cloneArrayValue(init.at, __goscriptStatic8()) : $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 2))
+			this.at = init?.at !== undefined ? $.cloneArrayValue(init.at, __goscriptStatic8()) : $.arrayValue(new globalThis.Array<number>(2).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 2))
 			;(this as any).__goStructValue = __goscriptValue === true
 		}
 
@@ -535,7 +535,7 @@ export async function composites(): globalThis.Promise<void> {
 	$.mapSet(ptrs, $.arrayValue([x, null]), 3)
 	$.mapSet(ptrs, $.arrayValue([x, y]), 4)
 	x.value = 5
-	await $.println("ptrs:", $.len(ptrs), $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue([x, y]), 0)[0], $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue([y, x]), 0)[0], $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue([x, null]), 0)[0], $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue(globalThis.Array.from({ length: 2 }, (): $.VarRef<number> | null => null)), 0)[0])
+	await $.println("ptrs:", $.len(ptrs), $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue([x, y]), 0)[0], $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue([y, x]), 0)[0], $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue([x, null]), 0)[0], $.mapGet<($.VarRef<number> | null)[], number, number>(ptrs, $.arrayValue(new globalThis.Array<$.VarRef<number> | null>(2).fill(null)), 0)[0])
 }
 
 export async function interfaces(): globalThis.Promise<void> {
@@ -545,7 +545,7 @@ export async function interfaces(): globalThis.Promise<void> {
 	$.mapSet(m, $.arrayValue([$.basicInterfaceValue(1n, "int64"), "a"]), 3)
 	$.mapSet(m, $.arrayValue([null, null]), 4)
 	$.mapSet(m, $.arrayValue([$.basicInterfaceValue(1, "int"), "a"]), 5)
-	await $.println("any:", $.len(m), $.mapGet<any[], number, number>(m, $.arrayValue([$.basicInterfaceValue(1, "int"), "a"]), 0)[0], $.mapGet<any[], number, number>(m, $.arrayValue(["1", "a"]), 0)[0], $.mapGet<any[], number, number>(m, $.arrayValue([$.basicInterfaceValue(1n, "int64"), "a"]), 0)[0], $.mapGet<any[], number, number>(m, $.arrayValue(globalThis.Array.from({ length: 2 }, (): any => null)), 0)[0])
+	await $.println("any:", $.len(m), $.mapGet<any[], number, number>(m, $.arrayValue([$.basicInterfaceValue(1, "int"), "a"]), 0)[0], $.mapGet<any[], number, number>(m, $.arrayValue(["1", "a"]), 0)[0], $.mapGet<any[], number, number>(m, $.arrayValue([$.basicInterfaceValue(1n, "int64"), "a"]), 0)[0], $.mapGet<any[], number, number>(m, $.arrayValue(new globalThis.Array<any>(2).fill(null)), 0)[0])
 	$.mapSet(m, $.arrayValue([$.interfaceValue($.arrayValue(new Uint8Array([1, 2])), "[2]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2)), $.structInterfaceValue(new pair(true, 1, "a"), "main.pair", "main.pair")]), 6)
 	await $.println("any composite:", $.len(m), $.mapGet<any[], number, number>(m, $.arrayValue([$.interfaceValue($.arrayValue(new Uint8Array([1, 2])), "[2]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2)), $.structInterfaceValue(new pair(true, 1, "a"), "main.pair", "main.pair")]), 0)[0])
 

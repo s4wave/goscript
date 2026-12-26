@@ -123,7 +123,7 @@ export function arr(): $.VarRef<number[]> | null {
 	return backing
 }
 
-export let backing: $.VarRef<number[]> = $.varRef($.arrayValue(globalThis.Array.from({ length: 3 }, () => 0)))
+export let backing: $.VarRef<number[]> = $.varRef($.arrayValue(new globalThis.Array<number>(3).fill(0)))
 
 export function __goscript_set_backing(__goscriptValue: number[]): void {
 	backing.value = $.assignFieldValue(backing.value, __goscriptValue, __goscriptStatic0())

@@ -256,7 +256,7 @@ export function __goscript_set_WithCount(__goscriptValue: $.Slice<any>): void {
 	WithCount = __goscriptValue
 }
 
-export let masks: string[][] = $.arrayValue([$.arrayValue(globalThis.Array.from({ length: 4 }, () => "")), $.arrayValue(["zero", "one", "two", "three"])], __goscriptStatic1())
+export let masks: string[][] = $.arrayValue([$.arrayValue(new globalThis.Array<string>(4).fill("")), $.arrayValue(["zero", "one", "two", "three"])], __goscriptStatic1())
 
 export function __goscript_set_masks(__goscriptValue: string[][]): void {
 	masks = $.assignFieldValue(masks, __goscriptValue, __goscriptStatic1())

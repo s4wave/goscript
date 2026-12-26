@@ -33,12 +33,12 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3), zero: () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0)) }})
+	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3), zero: () => $.arrayValue(new globalThis.Array<number>(3).fill(0)) }})
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 4), zero: () => $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0)) }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 4), zero: () => $.arrayValue(new globalThis.Array<number>(4).fill(0)) }})
 }
 
 if ($.isMainScript(import.meta)) {

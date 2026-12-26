@@ -86,11 +86,11 @@ export class item {
 	public declare _blank4: number[]
 
 	constructor(__goscriptValue?: boolean, Matrix$?: number[], Colors$?: vec4[], Index$?: number, Flags$?: number, _blank4$?: number[]) {
-		this.Matrix = Matrix$ ?? $.arrayValue(globalThis.Array.from({ length: 4 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4))
+		this.Matrix = Matrix$ ?? $.arrayValue(new globalThis.Array<number>(4).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4))
 		this.Colors = Colors$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => new vec4(true)), /* @__PURE__ */ $.arrayType("main.vec4", 2))
 		this.Index = Index$ ?? 0
 		this.Flags = Flags$ ?? 0
-		this._blank4 = _blank4$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 2))
+		this._blank4 = _blank4$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 2))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -130,7 +130,7 @@ export class header {
 	constructor(__goscriptValue?: boolean, Sig$?: Uint8Array, Size$?: number, Res$?: number[], In$?: inner, Width$?: number) {
 		this.Sig = Sig$ ?? $.arrayValue(new Uint8Array(2))
 		this.Size = Size$ ?? 0
-		this.Res = Res$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+		this.Res = Res$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
 		this.In = In$ ?? new inner(true)
 		this.Width = Width$ ?? 0
 		;(this as any).__goStructValue = __goscriptValue === true

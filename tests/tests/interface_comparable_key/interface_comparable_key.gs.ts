@@ -506,7 +506,7 @@ export async function reflectedFunctions(): globalThis.Promise<void> {
 	}, ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), "func(main.pair)", ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue($.functionValue((_p0: couple) => {
 	}, ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo)), "func(main.couple)", ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo))))
 	await compare("arrays of two names:", $.interfaceValue($.arrayValue([1, 2]), "main.pair", "main.pair"), reflect.ValueOf($.interfaceValue($.arrayValue([1, 2]), "main.couple", "main.couple")).Interface())
-	await compare("array and its named type:", $.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), zero($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "main.pair", "main.pair")))
+	await compare("array and its named type:", $.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), zero($.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "main.pair", "main.pair")))
 	await $.println("zero function key:", await _catch($.functionValue(() => {
 		$.makeMap<any, number>([[zero(fn), 1]])
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))

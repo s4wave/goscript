@@ -20,9 +20,9 @@ export class Grid {
 	public declare B: boolean[]
 
 	constructor(__goscriptValue?: boolean, N$?: number[], F$?: number[], B$?: boolean[]) {
-		this.N = N$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
-		this.F = F$ ?? $.arrayValue(globalThis.Array.from({ length: 3 }, () => 0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))
-		this.B = B$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => false))
+		this.N = N$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
+		this.F = F$ ?? $.arrayValue(new globalThis.Array<number>(3).fill(0), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))
+		this.B = B$ ?? $.arrayValue(new globalThis.Array<boolean>(2).fill(false))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -58,14 +58,14 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("fields:", g.value.N[0], g.value.N[1], g.value.F[2], g.value.B[0], g.value.B[1])
 
 	// Set a whole array through a pointer.
-	let arr: $.VarRef<number[]> = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)))
+	let arr: $.VarRef<number[]> = $.varRef($.arrayValue(new globalThis.Array<number>(2).fill(0)))
 	reflect.ValueOf($.interfaceValue(arr, "*[2]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)))).Elem().Set(reflect.ValueOf($.interfaceValue($.arrayValue([5, 6]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))))
 	await $.println("array:", arr.value[0], arr.value[1])
 
 	// Array types keep their length and element type, and named array and
 	// map types their names.
 	await $.println("types:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue(f, "[3]float32", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3)))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(new Uint8Array(2)), "[2]uint8", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 2)))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	await $.println("named:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "main.Pair", "main.Pair"))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "main.Pair", "main.Pair"))).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println("named:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "main.Pair", "main.Pair"))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "main.Pair", "main.Pair"))).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	await $.println("maps:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue($.makeMap<string, number>([]), "main.Counts", "main.Counts"))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	// The interface holds a copy of the array.

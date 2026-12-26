@@ -34,7 +34,7 @@ export class point {
 export async function main(): globalThis.Promise<void> {
 	let src = $.arrayToSlice<number[]>([$.arrayValue([1])])
 
-	let dst = $.makeSlice<number[]>(1, undefined, undefined, () => $.arrayValue(globalThis.Array.from({ length: 1 }, () => 0)))
+	let dst = $.makeSlice<number[]>(1, undefined, undefined, () => $.arrayValue(new globalThis.Array<number>(1).fill(0)))
 	$.copy(dst, src)
 	$.plainSliceIndex(dst!, 0)[0] = 9
 	await $.println("copy:", ($.plainSliceIndex(src!, 0))[0])

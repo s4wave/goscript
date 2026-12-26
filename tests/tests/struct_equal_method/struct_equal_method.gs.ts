@@ -178,7 +178,7 @@ export class withArray {
 	public declare Vals: number[]
 
 	constructor(__goscriptValue?: boolean, Vals$?: number[]) {
-		this.Vals = Vals$ ?? $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))
+		this.Vals = Vals$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 

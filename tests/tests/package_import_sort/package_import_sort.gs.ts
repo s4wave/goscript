@@ -268,7 +268,7 @@ export async function main(): globalThis.Promise<void> {
 	// Stable keeps the order of equal elements, also in many merged blocks.
 	for (let __goscriptRangeTarget1 = $.arrayToSlice<number>([0, 1, 20, 21, 41, 1000]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let n = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number)
-		let pairs = ($.makeSlice<number[]>(n, undefined, undefined, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))) as pairList)
+		let pairs = ($.makeSlice<number[]>(n, undefined, undefined, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))) as pairList)
 		for (let __goscriptRangeTarget0 = pairs, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow1.length; i++) {
 			$.assignFieldValue((__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i], $.arrayValue([(i * 7919) % 13, i]), __goscriptStatic9())
 		}
