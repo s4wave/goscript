@@ -9,7 +9,7 @@ export async function main(): globalThis.Promise<void> {
 	$.copy($.goSlice(arr, undefined, undefined), decodeMapInitialize)
 
 	// Check that arr is initialized with 255 values
-	for (let i = 0; i < $.len(arr); i++) {
+	for (let i = 0; i < 10; i++) {
 		if (arr[$.checkArrayIndex(i, 10)] != 255) {
 			$.panic("copy failed")
 		}

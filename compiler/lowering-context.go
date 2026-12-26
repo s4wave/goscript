@@ -1597,14 +1597,6 @@ func lowerConstantStringByteSlice(ctx lowerFileContext, expr ast.Expr) (string, 
 	return byteSliceLiteral([]byte(constant.StringVal(value))), true
 }
 
-func lowerConstantStringLen(ctx lowerFileContext, expr ast.Expr) (string, bool) {
-	value := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)].Value
-	if value == nil || value.Kind() != constant.String {
-		return "", false
-	}
-	return strconv.Itoa(len([]byte(constant.StringVal(value)))), true
-}
-
 func goEmbedPatterns(groups ...*ast.CommentGroup) []string {
 	var patterns []string
 	for _, group := range groups {

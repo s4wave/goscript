@@ -132,7 +132,7 @@ export function namedMap_Add(v: namedMap, n: number): number {
 }
 
 export function namedArray_Add(v: namedArray, n: number): number {
-	return $.len(v) + n
+	return 2 + n
 }
 
 export function namedInt_Add(v: namedInt, n: number): number {

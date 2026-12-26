@@ -102,6 +102,16 @@ func addLocalLiteral(ctx lowerFileContext, literals map[*types.Var]*ast.Composit
 	literals[v] = lit
 }
 
+// isLenOrCapCall reports whether call calls the builtin len or cap.
+func isLenOrCapCall(info *types.Info, call *ast.CallExpr) bool {
+	fun, ok := ast.Unparen(call.Fun).(*ast.Ident)
+	if !ok {
+		return false
+	}
+	builtin, ok := info.Uses[fun].(*types.Builtin)
+	return ok && (builtin.Name() == "len" || builtin.Name() == "cap")
+}
+
 // isLocalLiteralUse reports whether ident, a use of a local whose path from
 // the body is path, only indexes it, without taking the address of the
 // element, passes it to len or cap, ranges over it or assigns to it.
@@ -126,12 +136,7 @@ func isLocalLiteralUse(info *types.Info, path []ast.Node, ident *ast.Ident) bool
 
 	// The builtins len and cap only read the length.
 	case *ast.CallExpr:
-		fun, ok := ast.Unparen(typed.Fun).(*ast.Ident)
-		if !ok {
-			return false
-		}
-		builtin, ok := info.Uses[fun].(*types.Builtin)
-		return ok && (builtin.Name() == "len" || builtin.Name() == "cap")
+		return isLenOrCapCall(info, typed)
 
 	// A range loop reads the elements, and an assignment replaces the local.
 	case *ast.RangeStmt:

@@ -31,8 +31,10 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 
 		// A constant uintptr call, such as unsafe.Sizeof, unsafe.Alignof or
 		// unsafe.Offsetof, lowers to its value: those calls have no runtime
-		// implementation, and Go computes them at compile time.
-		if _, ok := unwrapParenExpr(expr).(*ast.CallExpr); ok && isUintptrType(tv.Type) {
+		// implementation, and Go computes them at compile time. So does the
+		// constant len or cap of an array or string, whose operand Go does
+		// not evaluate.
+		if call, ok := unwrapParenExpr(expr).(*ast.CallExpr); ok && (isUintptrType(tv.Type) || isLenOrCapCall(ctx.semPkg.source.TypesInfo, call)) {
 			if constantValue, ok := lowerConstantValue(tv.Value); ok {
 				return constantValue, nil
 			}
@@ -796,9 +798,6 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 				return o.runtimeOwner.QualifiedHelper(RuntimeHelperDeleteMapEntry) + "(" + strings.Join(args, ", ") + ")", diagnostics
 			case "len":
 				if len(expr.Args) == 1 {
-					if literalLen, ok := lowerConstantStringLen(ctx, expr.Args[0]); ok {
-						return literalLen, diagnostics
-					}
 					argType := ctx.semPkg.source.TypesInfo.TypeOf(expr.Args[0])
 					args[0] = o.lowerArrayPointerTarget(ctx, args[0], argType)
 					// The length of a string or slice, known by its static
