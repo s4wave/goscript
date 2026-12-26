@@ -1,5 +1,3 @@
-import * as $ from "@goscript/builtin/index.js";
-
 // PathSeparator OS-specific path separator.
 export let PathSeparator: number = 47
 
@@ -13,37 +11,29 @@ export function IsPathSeparator(c: number): boolean {
 
 // splitPath returns the base name and parent directory.
 export function splitPath(path: string): [string, string] {
-	// if no better parent is found, the path is relative from "here"
-	let dirname = "."
-
+	const len = path.length
+	let start = 0
 	// Remove all but one leading slash.
-	for (; $.len(path) > 1 && $.indexString(path, 0) == 47 && $.indexString(path, 1) == 47; ) {
-		path = $.sliceString(path, 1, undefined)
+	while (len - start > 1 && path.charCodeAt(start) === 47 && path.charCodeAt(start + 1) === 47) {
+		start++
 	}
 
-	let i = $.len(path) - 1
-
-	// Remove trailing slashes.
-	for (; i > 0 && $.indexString(path, i) == 47; i--) {
-		path = $.sliceString(path, undefined, i)
+	let end = len
+	// Remove trailing slashes, keeping a lone leading slash.
+	while (end - start > 1 && path.charCodeAt(end - 1) === 47) {
+		end--
 	}
 
-	// if no slashes in path, base is path
-	let basename = path
-
-	// Remove leading directory path
-	for (i--; i >= 0; i--) {
-		if ($.indexString(path, i) == 47) {
-			if (i == 0) {
-				dirname = $.sliceString(path, undefined, 1)
-			} else {
-				dirname = $.sliceString(path, undefined, i)
-			}
-			basename = $.sliceString(path, i + 1, undefined)
-			break
-		}
+	if (end - start <= 1) {
+		return [".", start === 0 && end === len ? path : path.slice(start, end)]
 	}
 
-	return [dirname, basename]
+	const slash = path.lastIndexOf("/", end - 2)
+	if (slash < start) {
+		return [".", start === 0 && end === len ? path : path.slice(start, end)]
+	}
+	if (slash === start) {
+		return ["/", path.slice(slash + 1, end)]
+	}
+	return [path.slice(start, slash), path.slice(slash + 1, end)]
 }
-
