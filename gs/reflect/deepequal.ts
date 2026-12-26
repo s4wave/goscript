@@ -49,80 +49,83 @@
 // values that have been compared before, it treats the values as
 // equal rather than examining the values to which they point.
 // This ensures that DeepEqual terminates.
-import {
-  isNamedValueBox,
-  isStructObject,
-  isVarRef,
-  ownKeys,
-} from '../builtin/index.js'
+import * as $ from '../builtin/index.js'
 import { ReflectValue } from './types.js'
-
-// differentGoTypes reports whether x and y both carry a Go type, and not the
-// same one.
-function differentGoTypes(x: unknown, y: unknown): boolean {
-  const xType = (x as { __goType?: unknown }).__goType
-  const yType = (y as { __goType?: unknown }).__goType
-  return (
-    typeof xType === 'string' && typeof yType === 'string' && xType !== yType
-  )
-}
 
 export function DeepEqual(
   x: ReflectValue | null | undefined,
   y: ReflectValue | null | undefined,
 ): boolean {
-  // Only nil functions are equal, and any other value is equal to itself,
-  // but a box may hold a NaN or a function.
+  return deepValueEqual(x, y)
+}
+
+// deepValueEqual reports whether two values of the given static type are
+// deeply equal. Without a type, or with that of an interface, they have the
+// types they carry. The type tells a struct from a pointer to it, which is the
+// same object, and an array from a slice.
+function deepValueEqual(
+  x: unknown,
+  y: unknown,
+  type?: $.TypeInfo | string,
+): boolean {
+  // Functions are equal only if both are nil.
   if (x === null || y === null || x === undefined || y === undefined) {
     return x === y
   }
   if (typeof x === 'function' || typeof y === 'function') {
     return false
   }
-  if (x === y && !isNamedValueBox(x)) {
+
+  // Two interfaces are equal only if they hold values of the same type.
+  let info = $.resolveTypeInfo(type)
+  if (info === undefined || info.kind === $.TypeKind.Interface) {
+    if (differentGoTypes(x, y)) {
+      return false
+    }
+    info = dynamicTypeInfo(x) ?? dynamicTypeInfo(y)
+  }
+
+  // A box is a transparent carrier for the value of a type, so it also
+  // compares with a raw value.
+  const xBoxed = $.isNamedValueBox(x)
+  const yBoxed = $.isNamedValueBox(y)
+  if (xBoxed || yBoxed) {
+    return deepValueEqual(
+      xBoxed ? x.__goValue : x,
+      yBoxed ? y.__goValue : y,
+      info,
+    )
+  }
+  if (isTypedNil(x) || isTypedNil(y)) {
+    return isTypedNil(x) && isTypedNil(y) && !differentGoTypes(x, y)
+  }
+
+  // A pointer, slice, map or channel equals itself whatever it refers to. A
+  // struct, array or complex number does not if it holds a NaN or a function.
+  if (x === y && !isCompositeValue(x, info)) {
     return true
   }
 
-  // Boxed named-type interface values: their valueOf, toString, and
-  // symbol-keyed members are runtime plumbing closures, not Go-level data.
-  // Two values that carry their Go types compare by them first; a box against
-  // a raw value unwraps the box, because it is a transparent carrier for the
-  // value.
-  const xBoxed = isNamedValueBox(x)
-  const yBoxed = isNamedValueBox(y)
-  if ((xBoxed || yBoxed) && differentGoTypes(x, y)) {
-    return false
-  }
-  if (xBoxed && yBoxed) {
-    return DeepEqual(x.__goValue as ReflectValue, y.__goValue as ReflectValue)
-  }
-  if (xBoxed) {
-    return DeepEqual(x.__goValue as ReflectValue, y as ReflectValue)
-  }
-  if (yBoxed) {
-    return DeepEqual(x as ReflectValue, y.__goValue as ReflectValue)
-  }
-
-  // A pointer to a struct is either the struct object itself, as &T{} and
-  // reflect.New make it, or a reference to a struct variable, as &v makes
-  // it; both point to the struct, so the reference compares as its struct.
-  // A struct object is also a struct value, so the types that interface
-  // values were boxed with tell a pointer from a value, which are unequal.
-  const xp = structPointee(x)
-  const yp = structPointee(y)
-  if (xp !== null || yp !== null || isStructObject(x)) {
-    const xPointer = boxedAsPointer(x)
-    const yPointer = boxedAsPointer(y)
-    if (
-      xPointer !== undefined &&
-      yPointer !== undefined &&
-      xPointer !== yPointer
-    ) {
-      return false
+  // Pointers are equal if they are the same or if they point to deeply equal
+  // values. A pointer to a struct is either the struct object itself, as &T{}
+  // and reflect.New make it, or a reference to a struct variable, as &v makes
+  // it.
+  if (info?.kind === $.TypeKind.Pointer) {
+    if ($.pointerEqual(x, y)) {
+      return true
     }
+    info = $.resolveTypeInfo(info.elemType)
   }
-  if ((xp !== null) !== (yp !== null)) {
-    return DeepEqual(xp ?? x, yp ?? y)
+  const xRef = $.isVarRef(x)
+  const yRef = $.isVarRef(y)
+  if (xRef && yRef) {
+    return deepValueEqual(x.value, y.value, info)
+  }
+  if (xRef && $.isStructObject(x.value)) {
+    return deepValueEqual(x.value, y, info)
+  }
+  if (yRef && $.isStructObject(y.value)) {
+    return deepValueEqual(x, y.value, info)
   }
 
   // Different types are never equal
@@ -131,18 +134,26 @@ export function DeepEqual(
   }
 
   // Handle arrays and slices, which are JavaScript arrays or windows on a
-  // backing array.
+  // backing array. Slices of the same storage are equal, but not arrays.
   const xs = sliceWindow(x)
   const ys = sliceWindow(y)
   if (xs !== null && ys !== null) {
     if (xs.length !== ys.length) {
       return false
     }
+    if (!isCompositeValue(x, info) && sameStorage(xs, ys)) {
+      return true
+    }
+    const elemType =
+      info?.kind === $.TypeKind.Array || info?.kind === $.TypeKind.Slice ?
+        info.elemType
+      : undefined
     for (let i = 0; i < xs.length; i++) {
       if (
-        !DeepEqual(
-          xs.backing[xs.offset + i] as ReflectValue,
-          ys.backing[ys.offset + i] as ReflectValue,
+        !deepValueEqual(
+          xs.backing[xs.offset + i],
+          ys.backing[ys.offset + i],
+          elemType,
         )
       ) {
         return false
@@ -161,11 +172,9 @@ export function DeepEqual(
     if (x.size !== y.size) {
       return false
     }
+    const elemType = info?.kind === $.TypeKind.Map ? info.elemType : undefined
     for (const [key, value] of x) {
-      if (
-        !y.has(key) ||
-        !DeepEqual(value as ReflectValue, y.get(key) as ReflectValue)
-      ) {
+      if (!y.has(key) || !deepValueEqual(value, y.get(key), elemType)) {
         return false
       }
     }
@@ -175,19 +184,30 @@ export function DeepEqual(
   // Handle objects (structs)
   if (typeof x === 'object' && typeof y === 'object') {
     // A struct object only equals a struct object.
-    if (isStructObject(x) !== isStructObject(y)) {
+    if ($.isStructObject(x) !== $.isStructObject(y)) {
       return false
     }
 
-    const keysX = ownKeys(x)
-    const keysY = ownKeys(y)
+    const keysX = $.ownKeys(x)
+    const keysY = $.ownKeys(y)
     if (keysX.length !== keysY.length) {
       return false
     }
+    const struct =
+      info?.kind === $.TypeKind.Struct ?
+        info
+      : $.resolveTypeInfo($.structValueTypeInfo(x))
+    const fields = struct?.kind === $.TypeKind.Struct ? struct.fields : []
     for (const key of keysX) {
-      const xObj = x as Record<string, ReflectValue>
-      const yObj = y as Record<string, ReflectValue>
-      if (!keysY.includes(key) || !DeepEqual(xObj[key], yObj[key])) {
+      const field = fields.find((f) => $.structFieldRuntimeKey(f) === key)
+      if (
+        !keysY.includes(key) ||
+        !deepValueEqual(
+          (x as Record<string, unknown>)[key],
+          (y as Record<string, unknown>)[key],
+          field?.type,
+        )
+      ) {
         return false
       }
     }
@@ -198,11 +218,109 @@ export function DeepEqual(
   return x === y
 }
 
+// goType returns the name of the Go type that a value in an interface
+// carries, or undefined.
+function goType(value: unknown): string | undefined {
+  const name = (value as { __goType?: unknown }).__goType
+  return typeof name === 'string' ? name : undefined
+}
+
+// differentGoTypes reports whether x and y both carry a Go type, and not the
+// same one. The name of a type may be spelled in two ways, such as with any or
+// interface {}, so types with different names are compared by their parts.
+function differentGoTypes(x: unknown, y: unknown): boolean {
+  const xType = goType(x)
+  const yType = goType(y)
+  if (xType === undefined || yType === undefined || xType === yType) {
+    return false
+  }
+  const xInfo = (x as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo
+  const yInfo = (y as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo
+  return (
+    xInfo === undefined ||
+    yInfo === undefined ||
+    !$.areTypeInfosIdentical(xInfo, yInfo)
+  )
+}
+
+// dynamicTypeInfo returns the type that a value in an interface carries, or
+// undefined. A struct object without a type is a value only if it is marked
+// as one, and else a pointer.
+function dynamicTypeInfo(value: unknown): $.TypeInfo | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined
+  }
+  const name = goType(value)
+  if (name !== undefined) {
+    const info =
+      $.resolveTypeInfo(
+        (value as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo,
+      ) ?? $.resolveTypeInfo(name)
+    if (info !== undefined) {
+      return info
+    }
+    if (name.startsWith('*')) {
+      return { kind: $.TypeKind.Pointer }
+    }
+  }
+  return $.resolveTypeInfo(
+    $.isMarkedAsStructValue(value) ?
+      $.structValueTypeInfo(value)
+    : $.arrayValueTypeInfo(value),
+  )
+}
+
+// isTypedNil reports whether value is a nil of some type in an interface.
+function isTypedNil(value: unknown): boolean {
+  return (value as { __isTypedNil?: unknown }).__isTypedNil === true
+}
+
+// isCompositeValue reports whether value, of the type info if known, is a
+// struct, an array or a complex number, which is equal to itself only if each
+// of its parts is.
+function isCompositeValue(
+  value: unknown,
+  info: $.TypeInfo | undefined,
+): boolean {
+  switch (info?.kind) {
+    case $.TypeKind.Struct:
+    case $.TypeKind.Array:
+      return true
+    case undefined:
+      return (
+        $.isArrayValue(value) ||
+        ($.isComplexValue(value) && !$.isStructObject(value))
+      )
+    case $.TypeKind.Basic:
+      return $.isComplexValue(value)
+    default:
+      return false
+  }
+}
+
+// SliceWindow is a part of a backing array.
+interface SliceWindow {
+  backing: ArrayLike<unknown>
+  offset: number
+  length: number
+}
+
+// sameStorage reports whether two windows start at the same element.
+function sameStorage(x: SliceWindow, y: SliceWindow): boolean {
+  // Typed slices are views, which may differ, of a shared buffer.
+  if (ArrayBuffer.isView(x.backing) && ArrayBuffer.isView(y.backing)) {
+    return (
+      x.backing.buffer === y.backing.buffer &&
+      x.backing.byteOffset === y.backing.byteOffset &&
+      x.offset === y.offset
+    )
+  }
+  return x.backing === y.backing && x.offset === y.offset
+}
+
 // sliceWindow returns the elements of a JavaScript array or of a slice window
 // as a backing array, offset and length, or null for any other value.
-function sliceWindow(
-  value: unknown,
-): { backing: ArrayLike<unknown>; offset: number; length: number } | null {
+function sliceWindow(value: unknown): SliceWindow | null {
   // An array, or a typed slice, which is a view of exactly its elements, is a
   // window over itself.
   if (globalThis.Array.isArray(value) || ArrayBuffer.isView(value)) {
@@ -233,23 +351,4 @@ function sliceWindow(
 
   // Any other value is not a slice.
   return null
-}
-
-// structPointee returns the struct that a reference to a struct variable
-// points to, or null for any other value.
-function structPointee(value: unknown): ReflectValue | null {
-  if (isVarRef(value) && isStructObject(value.value)) {
-    return value.value as ReflectValue
-  }
-  return null
-}
-
-// boxedAsPointer reports whether value was boxed in an interface as a
-// pointer, as a value, or neither (undefined).
-function boxedAsPointer(value: unknown): boolean | undefined {
-  if (typeof value !== 'object' || value === null) {
-    return undefined
-  }
-  const name = (value as { __goType?: unknown }).__goType
-  return typeof name === 'string' ? name.startsWith('*') : undefined
 }

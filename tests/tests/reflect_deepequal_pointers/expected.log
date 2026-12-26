@@ -17,3 +17,15 @@ nan: false false
 nan inside: true true true
 functions: true false
 in structs: false true
+complex: false false false true
+struct: false false true true
+struct of function: false true true
+array: false false false false true true
+array of function: false true
+array of parts: false false false
+references: true true true true true true
+nested: true true true
+nested array: false true
+nested interface: false
+slices: true false false
+types: false false false

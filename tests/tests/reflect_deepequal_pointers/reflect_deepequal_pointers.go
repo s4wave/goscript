@@ -89,6 +89,7 @@ func main() {
 	var nilp *int
 	println("nil:", reflect.DeepEqual(nilp, ni.Interface()))
 	selfUnequal()
+	compositeValues()
 }
 
 type (
@@ -113,4 +114,54 @@ func selfUnequal() {
 // mk returns an Inner with the given name.
 func mk(name string) Inner {
 	return Inner{Name: name}
+}
+
+type (
+	number struct{ X float64 }
+	hook   struct{ F func() }
+	vec    [1]float64
+	other  struct{ X float64 }
+	nested struct {
+		A [2]number
+		P *number
+		S []float64
+		M map[string]float64
+		I any
+	}
+)
+
+func (vec) M() {}
+
+// compositeValues compares complex numbers, structs and arrays with themselves,
+// which are equal only if each part is.
+func compositeValues() {
+	self := func(v any) bool { return reflect.DeepEqual(v, v) }
+	nan := math.NaN()
+	fn := func() {}
+	println("complex:", self(complex(nan, 0)), self(complex(0, nan)), self(complex64(complex(nan, 0))), self(complex(1, 2)))
+	println("struct:", self(number{nan}), self(struct{ X float64 }{nan}), self(number{1}), self(struct{ X float64 }{1}))
+	println("struct of function:", self(hook{fn}), self(hook{}), self(&hook{fn}))
+	println("array:", self([1]float64{nan}), self(vec{nan}), self([1]float32{float32(nan)}), self([1]any{nan}), self([1]float64{1}), self(vec{1}))
+	println("array of function:", self([1]func(){fn}), self([1]func(){}))
+	println("array of parts:", self([1]number{{nan}}), self([1][1]float64{{nan}}), self([1]complex128{complex(nan, 0)}))
+
+	// A reference to such a value is equal to itself.
+	println("references:", self(&number{nan}), self(&[1]float64{nan}), self([1]*number{{nan}}), self([]number{{nan}}), self(map[string]number{"a": {nan}}), self([]func(){fn}))
+
+	// The parts of a struct are compared by their static types, so a pointer to
+	// a struct variable is not taken for the struct.
+	v := number{nan}
+	n := nested{P: &v, S: []float64{nan}, M: map[string]float64{"a": nan}, I: &v}
+	m := n
+	println("nested:", self(n), reflect.DeepEqual(n, m), reflect.DeepEqual(&n, &m))
+	m.A[1] = v
+	println("nested array:", self(m), self(&m))
+	m = n
+	m.I = v
+	println("nested interface:", self(m))
+
+	// Slices of the same storage are equal, and types are compared.
+	s := []float64{nan, 1}
+	println("slices:", reflect.DeepEqual(s, s[:]), reflect.DeepEqual(s[:1], s), reflect.DeepEqual(s, []float64{nan, 1}))
+	println("types:", reflect.DeepEqual(number{1}, other{1}), reflect.DeepEqual([1]float64{1}, vec{1}), reflect.DeepEqual(any(&v), any(v)))
 }
