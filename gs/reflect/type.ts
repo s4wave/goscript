@@ -1239,6 +1239,7 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
       }
       return {
         kind: $.TypeKind.Interface,
+        ...(typeName !== '' ? { name: typeName } : {}),
         methods: typeMethods(typ).map((method) => ({
           name: method.name,
           args: method.args,

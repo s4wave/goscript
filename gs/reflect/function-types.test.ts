@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  areTypeInfosIdentical,
   arrayToSlice,
   asArray,
   functionValue,
@@ -16,8 +17,10 @@ import {
   SliceOf,
   TypeFor,
   TypeOf,
+  typeInfoFromReflectType,
   ValueOf,
 } from './type.js'
+import { InterfaceType } from './type-composite.js'
 
 describe('Function Type Detection', () => {
   it('should detect regular function types', () => {
@@ -620,6 +623,29 @@ describe('Function Type Detection', () => {
       (stringerMakeValue.Interface() as (value: unknown) => Promise<string>)(7),
     ).rejects.toThrow(
       /reflect.MakeFunc: cannot use int as type interface .* in argument 0/,
+    )
+  })
+
+  it('keeps the name of an interface that is not registered', () => {
+    const method = { name: 'Foo', args: [], returns: [] }
+    const named = new InterfaceType('example.Foo', 'example.Foo', [method])
+    expect(typeInfoFromReflectType(named)).toEqual({
+      kind: TypeKind.Interface,
+      name: 'example.Foo',
+      methods: [method],
+    })
+
+    // Functions that differ only in the name of an interface differ in type.
+    const literal = new InterfaceType('interface { Foo() }', undefined, [
+      method,
+    ])
+    const infoOfFunc = (typ: InterfaceType) =>
+      typeInfoFromReflectType(FuncOf(arrayToSlice([typ]), null, false))
+    expect(areTypeInfosIdentical(infoOfFunc(named), infoOfFunc(named))).toBe(
+      true,
+    )
+    expect(areTypeInfosIdentical(infoOfFunc(named), infoOfFunc(literal))).toBe(
+      false,
     )
   })
 
