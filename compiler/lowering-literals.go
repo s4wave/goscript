@@ -889,7 +889,7 @@ func (o *LoweringOwner) genericInstanceMethodsExpr(ctx lowerFileContext, named *
 	// The method table is the one that boxes a pointer to the instance in an
 	// interface.
 	pointer := types.NewPointer(named)
-	if !genericMethodSetHasReceiverTypeParams(pointer) {
+	if !o.hasGenericMethods(pointer) {
 		return ""
 	}
 	methods := o.genericMethodDescriptorsForType(ctx, named, pointer, make(map[types.Type]bool))
@@ -959,7 +959,7 @@ func (o *LoweringOwner) lowerNamedValueInterfaceWrapper(
 	if receiver == nil {
 		receiver, methodSetType = genericMethodSetDescriptorTarget(sourceType)
 		if receiver == nil ||
-			(!genericMethodSetHasReceiverTypeParams(methodSetType) && !genericMethodSetHasReceiverTypeParams(targetType)) {
+			(!o.hasGenericMethods(methodSetType) && !o.hasGenericMethods(targetType)) {
 			return ""
 		}
 	}

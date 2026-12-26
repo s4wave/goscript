@@ -806,22 +806,41 @@ func namedNonStructMethodSetType(typ types.Type) (*types.Named, types.Type) {
 	return named, typ
 }
 
-func genericMethodSetHasReceiverTypeParams(typ types.Type) bool {
+// hasGenericMethods reports whether a generic type declares a method of the
+// method set of typ, which can be promoted from an embedded field.
+func (o *LoweringOwner) hasGenericMethods(typ types.Type) bool {
 	if typ == nil {
 		return false
 	}
-	for method := range types.NewMethodSet(typ).Methods() {
-		fn, _ := method.Obj().(*types.Func)
-		if fn == nil {
-			continue
+
+	// The methods of an interface are at hand.
+	if iface, ok := types.Unalias(typ).Underlying().(*types.Interface); ok {
+		for method := range iface.Methods() {
+			if isGenericTypeMethod(method) {
+				return true
+			}
 		}
-		signature, _ := fn.Type().(*types.Signature)
-		if signature != nil && signature.Recv() != nil &&
-			len(genericReceiverTypeParams(signature.Recv().Type())) != 0 {
+		return false
+	}
+
+	// The methods of a pointer to a type, which are kept for each type,
+	// include those of the type. Few types have any that are generic.
+	if named := receiverNamedType(typ); named != nil && !slices.ContainsFunc(o.pointerMethods(named), isGenericTypeMethod) {
+		return false
+	}
+	for method := range types.NewMethodSet(typ).Methods() {
+		if isGenericTypeMethod(method.Obj()) {
 			return true
 		}
 	}
 	return false
+}
+
+// isGenericTypeMethod reports whether obj is a method of a generic type or of
+// an instance of one.
+func isGenericTypeMethod(obj types.Object) bool {
+	named := methodReceiverNamedType(obj)
+	return named != nil && named.Origin().TypeParams().Len() != 0
 }
 
 func methodFunctionName(receiver *types.Named, method string) string {
