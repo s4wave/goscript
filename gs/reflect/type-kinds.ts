@@ -665,6 +665,7 @@ export class PointerType implements Type {
   constructor(
     private _elemType: Type,
     private _methods: $.MethodSignature[] = [],
+    private _typeName: string = '',
   ) {}
 
   public String(): string {
@@ -672,7 +673,7 @@ export class PointerType implements Type {
   }
 
   public runtimeString(): string {
-    return '*' + runtimeTypeString(this._elemType)
+    return this._typeName || '*' + runtimeTypeString(this._elemType)
   }
 
   public Kind(): Kind {
@@ -716,12 +717,11 @@ export class PointerType implements Type {
   }
 
   public PkgPath(): string {
-    return ''
+    return this._typeName ? $.typePackagePath(this._typeName) : ''
   }
 
   public Name(): string {
-    // Pointer types are unnamed composite types
-    return ''
+    return this._typeName ? typeNameName(this._typeName) : ''
   }
 
   public Field(_i: number): StructField {

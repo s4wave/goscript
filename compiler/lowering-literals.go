@@ -644,7 +644,7 @@ func (o *LoweringOwner) lowerValueForTargetTypes(
 	if wrapper := o.lowerNamedValueInterfaceWrapper(ctx, targetType, sourceType, value); wrapper != "" {
 		return wrapper
 	}
-	if wrapper := o.lowerNamedBasicInterfaceBox(ctx, targetType, sourceType, value); wrapper != "" {
+	if wrapper := o.lowerTypedInterfaceBox(ctx, targetType, sourceType, value); wrapper != "" {
 		return wrapper
 	}
 
@@ -1013,12 +1013,13 @@ func isLiteralValueText(value string) bool {
 	return err == nil && strings.HasPrefix(value, `"`)
 }
 
-// lowerNamedBasicInterfaceBox boxes a value of a named basic type, or of a
-// type parameter that may be one, converted to an interface type, so that its
-// Go type is known to type assertions and type switches. A raw primitive in an
+// lowerTypedInterfaceBox boxes a value of a named basic, pointer or
+// channel type, or of a type parameter that may be one, converted to an
+// interface type, so that its Go type is known to type assertions and type
+// switches. A raw primitive in an
 // interface has an unnamed basic type. Named basic types with methods for the
 // target interface are boxed by lowerNamedValueInterfaceWrapper.
-func (o *LoweringOwner) lowerNamedBasicInterfaceBox(
+func (o *LoweringOwner) lowerTypedInterfaceBox(
 	ctx lowerFileContext,
 	targetType types.Type,
 	sourceType types.Type,
@@ -1041,15 +1042,25 @@ func (o *LoweringOwner) lowerNamedBasicInterfaceBox(
 			value + ", " + o.genericTypeDescriptorExpr(ctx, sourceType) + ")"
 	}
 
-	// A named basic value is boxed with its type and no methods.
+	// A named basic, pointer or channel value is boxed with its type and no
+	// methods, as is a channel of one direction. A pointer or channel shares
+	// its object with values of other types, so the object carries only the
+	// type *T or chan T, and a box carries any other.
 	if isInterfaceType(sourceType) {
 		return ""
 	}
-	named, ok := types.Unalias(sourceType).(*types.Named)
-	if !ok || named.Obj() == nil {
-		return ""
-	}
-	if _, ok := named.Underlying().(*types.Basic); !ok {
+	switch typed := types.Unalias(sourceType).(type) {
+	case *types.Named:
+		switch typed.Underlying().(type) {
+		case *types.Basic, *types.Pointer, *types.Chan:
+		default:
+			return ""
+		}
+	case *types.Chan:
+		if typed.Dir() == types.SendRecv {
+			return ""
+		}
+	default:
 		return ""
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperNamedValueInterfaceValue) +
@@ -1418,6 +1429,13 @@ func (o *LoweringOwner) runtimeTypeAssertInfoExprWithSeen(ctx lowerFileContext, 
 		if slice, ok := types.Unalias(named.Underlying()).(*types.Slice); ok {
 			return o.runtimeDescriptorExpr(RuntimeHelperSliceType, o.runtimeTypeAssertInfoExprWithSeen(ctx, slice.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))
 		}
+		// A named pointer or channel type is not registered by name.
+		switch underlying := types.Unalias(named.Underlying()).(type) {
+		case *types.Pointer:
+			return o.runtimeDescriptorExpr(RuntimeHelperPointerType, o.runtimeTypeAssertInfoExprWithSeen(ctx, underlying.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))
+		case *types.Chan:
+			return o.runtimeDescriptorExpr(RuntimeHelperChannelType, o.runtimeTypeAssertInfoExprWithSeen(ctx, underlying.Elem(), seen), strconv.Quote(channelDirectionString(underlying.Dir())), strconv.Quote(runtimeNamedTypeName(named)))
+		}
 		// The registered methods of a generic interface type, and of one
 		// declared in a generic function, do not know the type arguments, so
 		// the descriptor of an instance carries its own.
@@ -1498,6 +1516,13 @@ func (o *LoweringOwner) runtimeTypeInfoExprWithSeen(typ types.Type, seen map[typ
 		}
 		if slice, ok := types.Unalias(named.Underlying()).(*types.Slice); ok {
 			return o.runtimeDescriptorExpr(RuntimeHelperSliceType, o.runtimeTypeInfoExprWithSeen(slice.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))
+		}
+		// A named pointer or channel type is not registered by name.
+		switch underlying := types.Unalias(named.Underlying()).(type) {
+		case *types.Pointer:
+			return o.runtimeDescriptorExpr(RuntimeHelperPointerType, o.runtimeTypeInfoExprWithSeen(underlying.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))
+		case *types.Chan:
+			return o.runtimeDescriptorExpr(RuntimeHelperChannelType, o.runtimeTypeInfoExprWithSeen(underlying.Elem(), seen), strconv.Quote(channelDirectionString(underlying.Dir())), strconv.Quote(runtimeNamedTypeName(named)))
 		}
 		// A local map or array type is not registered by name, so its
 		// descriptor carries the underlying type with the name.

@@ -248,7 +248,7 @@ function __goscriptStatic12(): any {
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= ("main.namedChan")
+	return __goscriptStatic13$value ??= (/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both", "main.namedChan"))
 }
 
 var __goscriptStatic14$value: any

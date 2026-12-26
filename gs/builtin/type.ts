@@ -772,7 +772,8 @@ function namedValueMethodEntries(
  * boxed with the methods of the type argument, as namedValueInterfaceValue
  * boxes a value of a concrete named basic type, and a number of an unnamed
  * numeric type is boxed with its type, as basicInterfaceValue boxes a
- * number converted to an interface. Other values are returned unchanged.
+ * number converted to an interface. A pointer or channel of a named type is
+ * boxed with that type. Other values are returned unchanged.
  */
 export function typeParamInterfaceValue<T = any>(
   value: unknown,
@@ -790,11 +791,26 @@ export function typeParamInterfaceValue<T = any>(
         (value as T)
       : interfaceValue<T>(value, name, descriptor.type)
   }
-  if (descriptor?.type === undefined || !isPrimitiveValue(value)) {
-    return value as T
-  }
+  if (descriptor?.type === undefined) return value as T
   const info = normalizeTypeInfo(descriptor.type)
   const methods = descriptor.methods ?? {}
+
+  // A pointer or channel object carries only the type *T or chan T.
+  if (
+    info.kind === TypeKind.Pointer ? info.typeName !== undefined
+    : info.kind === TypeKind.Channel ?
+      info.typeName !== undefined || info.direction !== 'both'
+    : false
+  ) {
+    return namedValueInterfaceValue<T>(
+      value,
+      typeInfoGoString(info) ?? '',
+      methods,
+      descriptor.type,
+      descriptor.methodSignatures,
+    )
+  }
+  if (!isPrimitiveValue(value)) return value as T
   if (info.kind !== TypeKind.Basic) {
     return value as T
   }

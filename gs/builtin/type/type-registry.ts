@@ -296,9 +296,14 @@ export function basicType(name: string, typeName?: string): BasicTypeInfo {
   return info
 }
 
-/** Construct a fresh pointer descriptor for generated reflection metadata. */
-export function pointerType(elemType: TypeInfo | string): PointerTypeInfo {
-  return { kind: TypeKind.Pointer, elemType }
+/** Construct a fresh pointer descriptor, preserving an optional named type. */
+export function pointerType(
+  elemType: TypeInfo | string,
+  typeName?: string,
+): PointerTypeInfo {
+  const info: PointerTypeInfo = { kind: TypeKind.Pointer, elemType }
+  if (typeName !== undefined) info.typeName = typeName
+  return info
 }
 
 /** Construct a fresh slice descriptor, preserving an optional named type. */
@@ -337,8 +342,11 @@ export function mapType(
 export function channelType(
   elemType: TypeInfo | string,
   direction: ChannelTypeInfo['direction'],
+  typeName?: string,
 ): ChannelTypeInfo {
-  return { kind: TypeKind.Channel, direction, elemType }
+  const info: ChannelTypeInfo = { kind: TypeKind.Channel, direction, elemType }
+  if (typeName !== undefined) info.typeName = typeName
+  return info
 }
 
 // isStructTypeInfo Type guard functions for TypeInfo variants.

@@ -57,6 +57,16 @@ import {
 } from '../builtin/index.js'
 import { ReflectValue } from './types.js'
 
+// differentGoTypes reports whether x and y both carry a Go type, and not the
+// same one.
+function differentGoTypes(x: unknown, y: unknown): boolean {
+  const xType = (x as { __goType?: unknown }).__goType
+  const yType = (y as { __goType?: unknown }).__goType
+  return (
+    typeof xType === 'string' && typeof yType === 'string' && xType !== yType
+  )
+}
+
 export function DeepEqual(
   x: ReflectValue | null | undefined,
   y: ReflectValue | null | undefined,
@@ -72,18 +82,21 @@ export function DeepEqual(
 
   // Boxed named-type interface values: their valueOf, toString, and
   // symbol-keyed members are runtime plumbing closures, not Go-level data.
-  // Two boxes compare by Go type and value; a box against a raw value
-  // unwraps the box, because it is a transparent carrier for the value.
-  if (isNamedValueBox(x) && isNamedValueBox(y)) {
-    if (x.__goType !== y.__goType) {
-      return false
-    }
+  // Two values that carry their Go types compare by them first; a box against
+  // a raw value unwraps the box, because it is a transparent carrier for the
+  // value.
+  const xBoxed = isNamedValueBox(x)
+  const yBoxed = isNamedValueBox(y)
+  if ((xBoxed || yBoxed) && differentGoTypes(x, y)) {
+    return false
+  }
+  if (xBoxed && yBoxed) {
     return DeepEqual(x.__goValue as ReflectValue, y.__goValue as ReflectValue)
   }
-  if (isNamedValueBox(x)) {
+  if (xBoxed) {
     return DeepEqual(x.__goValue as ReflectValue, y as ReflectValue)
   }
-  if (isNamedValueBox(y)) {
+  if (yBoxed) {
     return DeepEqual(x as ReflectValue, y.__goValue as ReflectValue)
   }
 

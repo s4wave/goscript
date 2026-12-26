@@ -591,7 +591,7 @@ export function typeConvertibleTo(source: Type, target: Type | null): boolean {
   if (
     from === Chan &&
     to === Chan &&
-    reflectInternalHooks.channelDirectionFromString!(source.String()) === 'both' &&
+    source.ChanDir() === BothDir &&
     (!typeIsNamed(source) || !typeIsNamed(target)) &&
     typeIdentityKey(source.Elem()) === typeIdentityKey(target.Elem())
   )
@@ -653,8 +653,8 @@ export function conversionUnderlyingEqual(
       )
     case Chan:
       return (
-        reflectInternalHooks.channelDirectionFromString!(source.String()) ===
-          reflectInternalHooks.channelDirectionFromString!(target.String()) &&
+        source.ChanDir() ===
+          target.ChanDir() &&
         conversionTypeEqual(source.Elem(), target.Elem(), seen)
       )
     case Ptr:
@@ -1194,6 +1194,7 @@ export class ChannelType implements Type {
   constructor(
     private _elemType: Type,
     private _dir: ChanDir,
+    private _typeName: string = '',
   ) {}
 
   public String(): string {
@@ -1201,6 +1202,7 @@ export class ChannelType implements Type {
   }
 
   public runtimeString(): string {
+    if (this._typeName) return this._typeName
     // Format: chan T, <-chan T, or chan<- T
     const elem = runtimeTypeString(this._elemType)
     switch (this._dir) {
@@ -1256,12 +1258,11 @@ export class ChannelType implements Type {
   }
 
   public PkgPath(): string {
-    return ''
+    return this._typeName ? $.typePackagePath(this._typeName) : ''
   }
 
   public Name(): string {
-    // Channel types are unnamed composite types
-    return ''
+    return this._typeName ? typeNameName(this._typeName) : ''
   }
 
   public Field(_i: number): StructField {

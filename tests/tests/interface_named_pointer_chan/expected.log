@@ -1,0 +1,17 @@
+intPtr false 1 main.intPtr intPtr ptr
+*int false 1 *int  ptr
+pointPtr false 1 main.pointPtr pointPtr ptr
+*point false 1 *main.point  ptr
+pipe false 1 main.pipe pipe chan
+chan int false 1 chan int  chan
+source false 1 main.source source chan
+<-chan int false 1 <-chan int  chan
+nil intPtr false 1 main.intPtr intPtr ptr
+phase false 1 main.phase phase complex128
+keys: 10 0 1 4 5 6
+generic: true true true
+pointers: 4 1 2 3 false true
+shared: 5 9 7
+reflect: 8 4 9
+deep: true false
+&{9} &{X:9} <nil> main.source

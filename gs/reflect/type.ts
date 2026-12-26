@@ -881,7 +881,8 @@ function typeInfoCacheKey(info: $.TypeInfo | string | undefined): string {
     }
     case $.TypeKind.Pointer: {
       const elem = typeInfoCacheKey((info as $.PointerTypeInfo).elemType)
-      return elem === '' ? '' : '*' + elem
+      if (elem === '') return ''
+      return '*' + elem + (info.typeName ? '|' + info.typeName : '')
     }
     case $.TypeKind.Slice: {
       const elem = typeInfoCacheKey((info as $.SliceTypeInfo).elemType)
@@ -1093,6 +1094,7 @@ function typeFromStructuredTypeInfoWithSeen(
           seen,
         ),
         chanDirFromTypeInfo(info.direction),
+        info.typeName,
       )
     case $.TypeKind.Function:
       return functionTypeFromInfo(info, seen)
@@ -1126,6 +1128,8 @@ function typeFromStructuredTypeInfoWithSeen(
           info.elemType ?? { kind: $.TypeKind.Basic, name: 'unknown' },
           seen,
         ),
+        [],
+        info.typeName,
       )
     default:
       return StructType.createTypeFromFieldInfo(info, seen)
@@ -1252,6 +1256,7 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
     case Ptr:
       return {
         kind: $.TypeKind.Pointer,
+        ...(typeName !== '' ? { typeName } : {}),
         elemType: typeInfoFromReflectType(typ.Elem()),
       }
     case Map:
@@ -1263,8 +1268,9 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
     case Chan:
       return {
         kind: $.TypeKind.Channel,
+        ...(typeName !== '' ? { typeName } : {}),
         elemType: typeInfoFromReflectType(typ.Elem()),
-        direction: channelDirectionFromString(typ.String()),
+        direction: channelDirection(typ.ChanDir()),
       }
     case Func:
       return functionTypeInfoFromType(typ)
@@ -1308,16 +1314,15 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
   }
 }
 
-function channelDirectionFromString(
-  typeName: string,
-): 'send' | 'receive' | 'both' {
-  if (typeName.startsWith('<-chan ')) {
-    return 'receive'
+function channelDirection(dir: ChanDir): 'send' | 'receive' | 'both' {
+  switch (dir) {
+    case SendDir:
+      return 'send'
+    case RecvDir:
+      return 'receive'
+    default:
+      return 'both'
   }
-  if (typeName.startsWith('chan<- ')) {
-    return 'send'
-  }
-  return 'both'
 }
 
 function interfaceTypeFromInfo(
@@ -1584,7 +1589,6 @@ reflectInternalHooks.SliceType = SliceType
 reflectInternalHooks.StructType = StructType
 reflectInternalHooks.Value = Value
 reflectInternalHooks.ValueOf = ValueOf
-reflectInternalHooks.channelDirectionFromString = channelDirectionFromString
 reflectInternalHooks.functionTypeInfoFromType = functionTypeInfoFromType
 reflectInternalHooks.interfaceTypeFromInfo = interfaceTypeFromInfo
 reflectInternalHooks.isNamedStructObject = isNamedStructObject

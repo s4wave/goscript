@@ -383,7 +383,7 @@ export function typeUnderlyingIdentityKey(t: Type, seen = new Set<Type>()): stri
     case Array:
       return `array:${t.Len()}:${typeIdentityKey(t.Elem(), seen)}`
     case Chan:
-      return `chan:${reflectInternalHooks.runtimeTypeString!(t)}:${typeIdentityKey(t.Elem(), seen)}`
+      return `chan:${t.ChanDir()}:${typeIdentityKey(t.Elem(), seen)}`
     case Ptr:
       return `ptr:${typeIdentityKey(t.Elem(), seen)}`
     case Slice:

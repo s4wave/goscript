@@ -1337,6 +1337,7 @@ export function typeAssert<T>(
     // the dynamic type exactly when its name is the dynamic type's name.
     if (
       typeInfo.kind === TypeKind.Pointer &&
+      typeInfo.typeName === undefined &&
       typeof typeInfo.elemType === 'string'
     ) {
       return typeAssertNamedPointer<T>(value, typeInfo.elemType)
