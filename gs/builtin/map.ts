@@ -974,13 +974,19 @@ let nextPointerKeyID = 1
 // identityText returns the index text of a pointer or channel: a number
 // given to its identity.
 function identityText(value: object): string {
+  return 'p' + pointerID(value) + ';'
+}
+
+// pointerID returns the number given to the identity of a pointer or channel,
+// which is the same for equal pointers.
+export function pointerID(value: object): number {
   const identity = canonicalPointerIdentity(value)
   let id = pointerKeyIDs.get(identity)
   if (id === undefined) {
     id = nextPointerKeyID++
     pointerKeyIDs.set(identity, id)
   }
-  return 'p' + id + ';'
+  return id
 }
 
 // structKeyFieldText returns the index text of a struct key field of the

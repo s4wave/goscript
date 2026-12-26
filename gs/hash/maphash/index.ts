@@ -180,7 +180,7 @@ export class ComparableHasher<T = any> {
   }
 
   public Hash(h: Hash | $.VarRef<Hash> | null, v: T): void {
-    WriteComparable(h, v)
+    writeValue($.pointerValue<Hash>(h), v, undefined)
   }
 
   public Equal(x: T, y: T): boolean {
@@ -223,29 +223,47 @@ export function String(seed: Seed, s: string): bigint {
   return h.Sum64()
 }
 
-// Comparable returns the hash of v with the given seed.
-export function Comparable<T = any>(seed: Seed, v: T): bigint {
+// Comparable returns the hash of v with the given seed. The type argument
+// tells a struct value from a pointer to one.
+export function Comparable<T = any>(
+  typeArgs: $.GenericTypeArgs | undefined,
+  seed: Seed,
+  v: T,
+): bigint {
   const h = new Hash()
   h.SetSeed(seed)
-  writeValue(h, v)
+  writeValue(h, v, typeArgs?.T?.type)
   return h.Sum64()
 }
 
 // WriteComparable adds x to the data hashed by h.
 // A *Hash of a variable whose address is taken is a VarRef.
 export function WriteComparable<T = any>(
+  typeArgs: $.GenericTypeArgs | undefined,
   h: Hash | $.VarRef<Hash> | null,
   x: T,
 ): void {
-  writeValue($.pointerValue<Hash>(h), x)
+  writeValue($.pointerValue<Hash>(h), x, typeArgs?.T?.type)
 }
 
-// objectIDs gives pointers, maps, and channels a stable identity, matching
-// Go's hashing of their addresses.
-const objectIDs = new WeakMap<object, number>()
-let nextObjectID = 1
+// writeValue writes x, a value of the given static type or an interface value
+// if the type is undefined, to h, so that equal values write the same bytes.
+// Go panics for a value that cannot be hashed.
+function writeValue(
+  h: Hash,
+  x: unknown,
+  type: $.TypeInfo | string | undefined,
+): void {
+  $.requireHashable(x)
+  writeHashable(h, x, type)
+}
 
-function writeValue(h: Hash, v: unknown): void {
+// writeHashable is writeValue for a value known to be hashable.
+function writeHashable(
+  h: Hash,
+  v: unknown,
+  type: $.TypeInfo | string | undefined,
+): void {
   switch (typeof v) {
     case 'string':
       h.WriteByte(1)
@@ -254,7 +272,7 @@ function writeValue(h: Hash, v: unknown): void {
       return
     case 'number':
       h.WriteByte(2)
-      writeFloat(h, v === 0 ? 0 : v)
+      writeFloat(h, v)
       return
     case 'bigint':
       h.WriteByte(3)
@@ -268,40 +286,123 @@ function writeValue(h: Hash, v: unknown): void {
     h.WriteByte(0)
     return
   }
-  if ($.isArrayOrGoSlice(v)) {
-    h.WriteByte(6)
-    for (const item of v) {
-      writeValue(h, item)
-    }
-    return
+  if (typeof v === 'object') {
+    writeObject(h, v, type)
   }
-  const fields = $.isStructObject(v) ? v : undefined
-  if ($.isMarkedAsStructValue(v) && fields) {
-    h.WriteByte(7)
-    for (const key of $.ownKeys(fields)) {
-      writeValue(h, fields[key])
-    }
-    return
-  }
-  let id = objectIDs.get(v as object)
-  if (id === undefined) {
-    id = nextObjectID++
-    objectIDs.set(v as object, id)
-  }
-  h.WriteByte(8)
-  writeFloat(h, id)
 }
 
+// writeObject is writeHashable for a value that is an object.
+function writeObject(
+  h: Hash,
+  v: object,
+  type: $.TypeInfo | string | undefined,
+): void {
+  // A pointer or channel is hashed by its identity.
+  const info = type === undefined ? undefined : $.resolveTypeInfo(type)
+  if ($.isReferenceTypeInfo(info) || $.isVarRef(v)) {
+    writeIdentity(h, v)
+    return
+  }
+
+  // An interface holds a value of its dynamic type, which only a struct value
+  // or an array may leave out of the interface value.
+  if (info === undefined || info.kind === $.TypeKind.Interface) {
+    const boxed = v as {
+      __goType?: string
+      __goTypeInfo?: $.TypeInfo | string
+      __goValue?: unknown
+    }
+    if (typeof boxed.__goType === 'string') {
+      h.WriteString(boxed.__goType)
+      if ($.holdsNil(v)) {
+        h.WriteByte(0)
+        return
+      }
+      if (boxed.__goType.startsWith('*')) {
+        writeIdentity(h, v)
+        return
+      }
+      if ('__goValue' in boxed) {
+        writeHashable(h, boxed.__goValue, boxed.__goTypeInfo)
+        return
+      }
+    }
+    const reflectType = $.reflectTypeIdentity(v)
+    if (reflectType !== undefined) {
+      h.WriteString(reflectType)
+      return
+    }
+  }
+
+  // Arrays and complex numbers are hashed by their parts.
+  if (v instanceof Uint8Array) {
+    h.WriteByte(6)
+    h.Write(v)
+    return
+  }
+  if ($.isArrayOrGoSlice(v) || $.isTypedSlice(v)) {
+    const array = info ?? $.resolveTypeInfo($.arrayValueTypeInfo(v) ?? '')
+    const elem = array?.kind === $.TypeKind.Array ? array.elemType : undefined
+    h.WriteByte(6)
+    for (const item of v) {
+      writeHashable(h, item, elem)
+    }
+    return
+  }
+  if ($.isComplexValue(v)) {
+    h.WriteByte(9)
+    writeFloat(h, v.real)
+    writeFloat(h, v.imag)
+    return
+  }
+
+  // A struct value is hashed by its fields, without blank ones. A struct
+  // object that is not a value is a pointer.
+  const struct = $.resolveTypeInfo($.structValueTypeInfo(v) ?? '') ?? info
+  if (
+    struct?.kind === $.TypeKind.Struct &&
+    (info?.kind === $.TypeKind.Struct || $.isMarkedAsStructValue(v))
+  ) {
+    h.WriteByte(7)
+    for (const field of struct.fields) {
+      if (field.name !== '_') {
+        writeHashable(
+          h,
+          (v as Record<string, unknown>)[$.structFieldRuntimeKey(field)],
+          field.type,
+        )
+      }
+    }
+    return
+  }
+  writeIdentity(h, v)
+}
+
+// writeIdentity writes the identity of a pointer or channel, matching Go's
+// hashing of its address.
+function writeIdentity(h: Hash, v: object): void {
+  h.WriteByte(8)
+  writeFloat(h, $.pointerID(v))
+}
+
+// scratch holds the bytes of the number being written.
+const scratch = new Uint8Array(8)
+const scratchView = new DataView(scratch.buffer)
+
+// writeFloat writes a number as equal numbers are: zeros of either sign alike,
+// and a NaN, which equals nothing, at random.
 function writeFloat(h: Hash, v: number): void {
-  const bytes = new Uint8Array(8)
-  new DataView(bytes.buffer).setFloat64(0, v)
-  h.Write(bytes)
+  if (Number.isNaN(v)) {
+    globalThis.crypto.getRandomValues(scratch)
+  } else {
+    scratchView.setFloat64(0, v + 0)
+  }
+  h.Write(scratch)
 }
 
 function writeUint64(h: Hash, v: bigint): void {
-  const bytes = new Uint8Array(8)
-  new DataView(bytes.buffer).setBigUint64(0, v)
-  h.Write(bytes)
+  scratchView.setBigUint64(0, v)
+  h.Write(scratch)
 }
 
 // finalize is the murmur3 32-bit finalizer with a lane-specific multiplier.

@@ -6,3 +6,36 @@ true
 true
 true
 true true
+int true false
+Celsius true false
+zero true true
+nan false false
+nested nan false false
+int64 true true
+struct true false
+ptr true false false
+ptr int true
+ptr mutate true true
+ptr var mutate true true true
+nil true true
+arr true false true
+bytes true
+key true false true
+key typed true false
+fkey true
+complex true false
+anon true false
+blank true
+chan true false
+bool true false
+reflect.Type true
+runtime error: hash of unhashable type []int
+runtime error: hash of unhashable type []int
+runtime error: hash of unhashable type map[string]int
+runtime error: hash of unhashable type func()
+runtime error: hash of unhashable type []int
+runtime error: hash of unhashable type []string
+runtime error: hash of unhashable type struct { F func() }
+runtime error: hash of unhashable type main.Slice
+true
+true true

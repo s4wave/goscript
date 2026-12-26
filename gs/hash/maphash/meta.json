@@ -1,3 +1,7 @@
 {
-  "dependencies": ["hash"]
+  "dependencies": ["hash"],
+  "typeArgFunctions": {
+    "Comparable": true,
+    "WriteComparable": true
+  }
 }

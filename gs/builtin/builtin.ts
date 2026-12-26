@@ -409,6 +409,12 @@ export function markReflectTypeIdentity(value: object, identity: string): void {
   reflectTypeIdentities.set(value, identity)
 }
 
+// reflectTypeIdentity returns the identity of value if it is a reflect.Type,
+// which is the same for equal types.
+export function reflectTypeIdentity(value: object): string | undefined {
+  return reflectTypeIdentities.get(value)
+}
+
 export function arrayEqual(a: unknown, b: unknown): boolean {
   return comparableEqual(a, b)
 }

@@ -50,8 +50,12 @@ describe('hash/maphash override', () => {
 
   it('hashes comparable values by value', () => {
     const seed = MakeSeed()
-    expect(Comparable(seed, 'x')).toBe(Comparable(seed, 'x'))
-    expect(Comparable(seed, 0)).toBe(Comparable(seed, -0))
-    expect(Comparable(seed, 1)).not.toBe(Comparable(seed, 2))
+    expect(Comparable(undefined, seed, 'x')).toBe(
+      Comparable(undefined, seed, 'x'),
+    )
+    expect(Comparable(undefined, seed, 0)).toBe(Comparable(undefined, seed, -0))
+    expect(Comparable(undefined, seed, 1)).not.toBe(
+      Comparable(undefined, seed, 2),
+    )
   })
 })
