@@ -384,15 +384,27 @@ export function Map(
 
   // As in Go, invalid UTF-8 bytes are mapped as RuneError, and a negative
   // mapping drops the rune.
+  // The runes that stay the same are copied a run at a time.
   let result = ''
-  for (const [, r] of $.rangeString(s)) {
+  let copied = 0 // end of the part of s that result covers
+  for (let i = 0; i < s.length; ) {
+    let r = s.charCodeAt(i)
+    let size = 1
+    if (r >= 0x80) [r, size] = $.decodeRuneInString(s, i)
     const mapped = mapping(r)
-    if (mapped >= 0) {
-      result += $.runeToString(mapped)
+    if (mapped !== r || (r === 0xfffd && size === 1)) {
+      if (copied < i) result += s.substring(copied, i)
+      if (mapped >= 0) result += $.runeToString(mapped)
+      copied = i + size
     }
+    i += size
   }
-  return result
+  return copied === 0 ? s : result + s.substring(copied)
 }
+
+// nonASCII matches a byte that is not ASCII. JavaScript maps the case of
+// ASCII letters as Go does, and of no other text held as bytes.
+const nonASCII = /[-ÿ]/
 
 // Repeat returns a new string consisting of count copies of the string s.
 export function Repeat(s: string, count: number): string {
@@ -404,7 +416,7 @@ export function Repeat(s: string, count: number): string {
 
 // ToUpper returns s with all Unicode letters mapped to their upper case.
 export function ToUpper(s: string): string {
-  return Map(unicode.ToUpper, s)
+  return nonASCII.test(s) ? Map(unicode.ToUpper, s) : s.toUpperCase()
 }
 
 // ToUpperSpecial returns s with all Unicode letters mapped to their upper case using the case mapping specified by c.
@@ -414,7 +426,7 @@ export function ToUpperSpecial(c: unicode.SpecialCase, s: string): string {
 
 // ToLower returns s with all Unicode letters mapped to their lower case.
 export function ToLower(s: string): string {
-  return Map(unicode.ToLower, s)
+  return nonASCII.test(s) ? Map(unicode.ToLower, s) : s.toLowerCase()
 }
 
 // ToLowerSpecial returns s with all Unicode letters mapped to their lower case using the case mapping specified by c.
@@ -424,7 +436,7 @@ export function ToLowerSpecial(c: unicode.SpecialCase, s: string): string {
 
 // ToTitle returns a copy of the string s with all Unicode letters mapped to their Unicode title case.
 export function ToTitle(s: string): string {
-  return Map(unicode.ToTitle, s)
+  return nonASCII.test(s) ? Map(unicode.ToTitle, s) : s.toUpperCase()
 }
 
 // ToTitleSpecial returns a copy of s with all Unicode letters mapped to their Unicode title case using the case mapping specified by c.

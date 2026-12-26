@@ -1,8 +1,37 @@
 package main
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
+
+// caseMapping maps the case of every ASCII byte and of text that is not ASCII.
+func caseMapping() {
+	ascii := make([]byte, 128)
+	for i := range ascii {
+		ascii[i] = byte(i)
+	}
+	texts := []string{"", string(ascii), "a\u00e9\u4e16Z", "\u01c6 stra\u00dfe \u0149", "x\xffY\xe4\xb8", "\u212a\u0130", "\ufffd\u00e9"}
+	for _, text := range texts {
+		println("case:", strconv.QuoteToASCII(strings.ToUpper(text)))
+		println(strconv.QuoteToASCII(strings.ToLower(text)))
+		println(strconv.QuoteToASCII(strings.ToTitle(text)))
+		println(strconv.QuoteToASCII(strings.Map(func(r rune) rune {
+			switch r {
+			case 'x', 'é':
+				return -1
+			case 'a':
+				return '世'
+			case '世':
+				return 0xd800
+			}
+			return r
+		}, text)))
+	}
+}
 
 func main() {
+	caseMapping()
 	// This should trigger the unhandled make call error
 	// strings.Builder uses make internally for its buffer
 	var builder strings.Builder
