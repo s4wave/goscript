@@ -85,7 +85,7 @@ func rangeBodyChangesOnlyLocals(ctx lowerFileContext, body *ast.BlockStmt) bool 
 		case *ast.AssignStmt:
 			ok = rangeBodyStoresLocally(info, body, typed.Lhs...)
 		case *ast.IncDecStmt:
-			ok = rangeBodyStoresLocally(info, body, typed.X)
+			ok = rangeBodyStoresExprLocally(info, body, typed.X)
 		case *ast.RangeStmt:
 			ok = rangeOverValues(info, body, typed)
 		}
@@ -124,26 +124,27 @@ func callChangesNothing(info *types.Info, call *ast.CallExpr) bool {
 // which holds a value of its own.
 func rangeBodyStoresLocally(info *types.Info, body *ast.BlockStmt, lhs ...ast.Expr) bool {
 	for _, expr := range lhs {
-		// Fields of a struct variable are stored to in its own value.
-		ident, ok := ast.Unparen(expr).(*ast.Ident)
-		if !ok {
-			if !storesIntoBodyStruct(info, body, expr) {
-				return false
-			}
-			continue
-		}
-		if ident.Name == "_" || info.Defs[ident] != nil {
-			continue
-		}
-
-		// A local struct or array variable may be assigned in place, so only
-		// other locals qualify.
-		obj, ok := info.Uses[ident].(*types.Var)
-		if !ok || obj.Pkg() == nil || obj.Parent() == nil || obj.Parent() == obj.Pkg().Scope() || isValueCopyType(obj.Type()) {
+		if !rangeBodyStoresExprLocally(info, body, expr) {
 			return false
 		}
 	}
 	return true
+}
+
+func rangeBodyStoresExprLocally(info *types.Info, body *ast.BlockStmt, expr ast.Expr) bool {
+	// Fields of a struct variable are stored to in its own value.
+	ident, ok := ast.Unparen(expr).(*ast.Ident)
+	if !ok {
+		return storesIntoBodyStruct(info, body, expr)
+	}
+	if ident.Name == "_" || info.Defs[ident] != nil {
+		return true
+	}
+
+	// A local struct or array variable may be assigned in place, so only
+	// other locals qualify.
+	obj, ok := info.Uses[ident].(*types.Var)
+	return ok && obj.Pkg() != nil && obj.Parent() != nil && obj.Parent() != obj.Pkg().Scope() && !isValueCopyType(obj.Type())
 }
 
 // storesIntoBodyStruct reports whether expr selects a field, through struct
@@ -190,10 +191,11 @@ func rangeOverValues(info *types.Info, body *ast.BlockStmt, stmt *ast.RangeStmt)
 	if stmt.Tok != token.ASSIGN {
 		return true
 	}
-	for _, expr := range []ast.Expr{stmt.Key, stmt.Value} {
-		if expr != nil && !rangeBodyStoresLocally(info, body, expr) {
-			return false
-		}
+	if stmt.Key != nil && !rangeBodyStoresExprLocally(info, body, stmt.Key) {
+		return false
+	}
+	if stmt.Value != nil && !rangeBodyStoresExprLocally(info, body, stmt.Value) {
+		return false
 	}
 	return true
 }
