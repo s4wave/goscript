@@ -5,7 +5,6 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -771,7 +770,7 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 // call alone, so as not to double the code.
 func directPointerMethodCall(receiver, receiverType, name string, args []string, call string) string {
 	// Only a plain local receiver can be read more than once.
-	if !plainLocalName.MatchString(receiver) || len(strings.Join(args, ", ")) > maxDirectCallArgsLen {
+	if !isPlainLocalName(receiver) || len(strings.Join(args, ", ")) > maxDirectCallArgsLen {
 		return call
 	}
 
@@ -1468,7 +1467,7 @@ func (o *LoweringOwner) interfaceMethodReceiver(ctx lowerFileContext, receiver s
 	// Only a plain local can be read more than once.
 	nonNil := o.tsNonNilTypeFor(ctx, receiverType)
 	slow := o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) + "<" + nonNil + ">(" + receiver + ")"
-	if !plainLocalName.MatchString(receiver) {
+	if !isPlainLocalName(receiver) {
 		return slow
 	}
 
@@ -1481,9 +1480,19 @@ func (o *LoweringOwner) interfaceMethodReceiver(ctx lowerFileContext, receiver s
 		receiver + " as " + nonNil + ") : " + slow + ")"
 }
 
-// plainLocalName matches a JavaScript identifier, the lowered form of a
-// local variable that can be read more than once without side effects.
-var plainLocalName = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$]*$`)
+// isPlainLocalName reports whether s is a JavaScript identifier, the lowered
+// form of a local variable that can be read more than once without side effects.
+func isPlainLocalName(s string) bool {
+	if s == "" || !isJSIdentifierStartByte(s[0]) {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if !isJSIdentifierPartByte(s[i]) {
+			return false
+		}
+	}
+	return true
+}
 
 // isOverrideFieldValue reports whether expr selects a struct field declared by
 // an override package type.
