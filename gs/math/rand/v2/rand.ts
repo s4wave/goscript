@@ -46,7 +46,15 @@ type wordSource = { [nextWords](): void }
 
 // isWordSource reports whether src is a source of this package.
 function isWordSource(src: unknown): src is wordSource {
-  return typeof src === 'object' && src !== null && nextWords in src
+  return (
+    src !== null &&
+    typeof src === 'object' &&
+    (src as wordSource)[nextWords] !== undefined
+  )
+}
+
+function unwrapRand(self: Rand): Rand {
+  return self instanceof Rand ? self : $.pointerValue<Rand>(self)
 }
 
 // words holds the low and high 32 bits of the last uint64 of a source; see
@@ -68,10 +76,10 @@ function mulHi32(a: number, b: number): number {
   // by powers of two is exact.
   const loPart = (a & 0xffff) * b
   const hiPart = (a >>> 16) * b
-  const hiTop = Math.floor(hiPart * twoNeg16)
+  const hiTop = (hiPart * twoNeg16) >>> 0
   const mid = (hiPart - hiTop * 65536) * 65536 + loPart
   mulLo[0] = mid
-  return hiTop + Math.floor(mid * twoNeg32)
+  return hiTop + ((mid * twoNeg32) >>> 0)
 }
 
 // uint64Words sets words to the next value of r's source.
@@ -180,7 +188,7 @@ export class Rand {
   // Int64 returns a non-negative pseudo-random 63-bit integer as an int64.
   public Int64(): bigint {
     // The value without its sign bit.
-    uint64Words($.pointerValue<Rand>(this))
+    uint64Words(unwrapRand(this))
     words[1] &= 0x7fffffff
     return wordsInt64[0]
   }
@@ -188,14 +196,14 @@ export class Rand {
   // Uint32 returns a pseudo-random 32-bit value as a uint32.
   public Uint32(): number {
     // The high word.
-    uint64Words($.pointerValue<Rand>(this))
+    uint64Words(unwrapRand(this))
     return words[1] >>> 0
   }
 
   // Uint64 returns a pseudo-random 64-bit value as a uint64.
   public Uint64(): bigint {
     // A source of this package makes its bigint from words.
-    const r = $.pointerValue<Rand>(this)
+    const r = unwrapRand(this)
     const src = r.src
     if (isWordSource(src)) {
       src[nextWords]()
@@ -207,21 +215,21 @@ export class Rand {
   // Int32 returns a non-negative pseudo-random 31-bit integer as an int32.
   public Int32(): number {
     // The high 31 bits.
-    uint64Words($.pointerValue<Rand>(this))
+    uint64Words(unwrapRand(this))
     return words[1] >>> 1
   }
 
   // Int returns a non-negative pseudo-random int.
   public Int(): number {
     // The value without its sign bit, rounded to a float64 above 2**53.
-    uint64Words($.pointerValue<Rand>(this))
+    uint64Words(unwrapRand(this))
     return (words[1] & 0x7fffffff) * two32 + (words[0] >>> 0)
   }
 
   // Uint returns a pseudo-random uint.
   public Uint(): number {
     // The value, rounded to a float64 above 2**53.
-    uint64Words($.pointerValue<Rand>(this))
+    uint64Words(unwrapRand(this))
     return (words[1] >>> 0) * two32 + (words[0] >>> 0)
   }
 
@@ -232,7 +240,7 @@ export class Rand {
     if (n <= 0n) {
       $.panic('invalid argument to Int64N')
     }
-    return uint64nBig($.pointerValue<Rand>(this), n)
+    return uint64nBig(unwrapRand(this), n)
   }
 
   // Uint64N returns, as a uint64, a non-negative pseudo-random number in the
@@ -242,7 +250,7 @@ export class Rand {
     if (n === 0n) {
       $.panic('invalid argument to Uint64N')
     }
-    return uint64nBig($.pointerValue<Rand>(this), n)
+    return uint64nBig(unwrapRand(this), n)
   }
 
   // Int32N returns, as an int32, a non-negative pseudo-random number in the
@@ -252,7 +260,7 @@ export class Rand {
     if (n <= 0) {
       $.panic('invalid argument to Int32N')
     }
-    return uint64nWords($.pointerValue<Rand>(this), n)
+    return uint64nWords(unwrapRand(this), n)
   }
 
   // Uint32N returns, as a uint32, a non-negative pseudo-random number in the
@@ -262,7 +270,7 @@ export class Rand {
     if (n === 0) {
       $.panic('invalid argument to Uint32N')
     }
-    return uint64nWords($.pointerValue<Rand>(this), n)
+    return uint64nWords(unwrapRand(this), n)
   }
 
   // IntN returns, as an int, a non-negative pseudo-random number in the
@@ -272,7 +280,7 @@ export class Rand {
     if (n <= 0) {
       $.panic('invalid argument to IntN')
     }
-    return uint64nWords($.pointerValue<Rand>(this), n)
+    return uint64nWords(unwrapRand(this), n)
   }
 
   // UintN returns, as a uint, a non-negative pseudo-random number in the
@@ -282,7 +290,7 @@ export class Rand {
     if (n === 0) {
       $.panic('invalid argument to UintN')
     }
-    return uint64nWords($.pointerValue<Rand>(this), n)
+    return uint64nWords(unwrapRand(this), n)
   }
 
   // N returns a pseudo-random number in the half-open interval [0,n). The
@@ -293,7 +301,7 @@ export class Rand {
     if (n <= 0) {
       $.panic('invalid argument to N')
     }
-    const r = $.pointerValue<Rand>(this)
+    const r = unwrapRand(this)
     return (
       typeof n === 'bigint' ?
         uint64nBig(r, n)
@@ -303,14 +311,14 @@ export class Rand {
   // Float64 returns, as a float64, a pseudo-random number in the half-open
   // interval [0.0,1.0).
   public Float64(): number {
-    return float64Of($.pointerValue<Rand>(this))
+    return float64Of(unwrapRand(this))
   }
 
   // Float32 returns, as a float32, a pseudo-random number in the half-open
   // interval [0.0,1.0).
   public Float32(): number {
     // The low 24 bits of the high word, scaled.
-    uint64Words($.pointerValue<Rand>(this))
+    uint64Words(unwrapRand(this))
     return (words[1] & 0xffffff) * twoNeg24
   }
 
@@ -318,7 +326,7 @@ export class Rand {
   // integers in the half-open interval [0,n).
   public Perm(n: number): $.Slice<number> {
     // Shuffle the identity permutation, as Go does.
-    const r = $.pointerValue<Rand>(this)
+    const r = unwrapRand(this)
     const p = $.makeSlice<number>(n, undefined, 'number')
     const elems = $.sliceElems(p)
     for (let i = 0; i < n; i++) {
@@ -342,7 +350,7 @@ export class Rand {
   ): $.CallbackResult<R, void> {
     // Swap from the end, continuing asynchronously after a swap that
     // suspends.
-    const r = $.pointerValue<Rand>(this)
+    const r = unwrapRand(this)
     if (n < 0) {
       $.panic('invalid argument to Shuffle')
     }
@@ -364,7 +372,7 @@ export class Rand {
   public NormFloat64(): number {
     // The ziggurat method of normal.go: the low word picks the point and
     // the high word the layer.
-    const r = $.pointerValue<Rand>(this)
+    const r = unwrapRand(this)
     for (;;) {
       uint64Words(r)
       const j = words[0]
@@ -401,7 +409,7 @@ export class Rand {
   //	sample = ExpFloat64() / desiredRateParameter
   public ExpFloat64(): number {
     // The ziggurat method of exp.go, like NormFloat64.
-    const r = $.pointerValue<Rand>(this)
+    const r = unwrapRand(this)
     for (;;) {
       uint64Words(r)
       const j = words[0] >>> 0
