@@ -444,6 +444,40 @@ func BenchmarkStdSortInts(b *testing.B) {
 	}
 }
 
+// stdPairs is a sort.Interface.
+type stdPairs [][2]int
+
+func (p stdPairs) Len() int           { return len(p) }
+func (p stdPairs) Less(i, j int) bool { return p[i][0] < p[j][0] }
+func (p stdPairs) Swap(i, j int)      { p[i], p[j] = p[j], p[i] }
+
+func BenchmarkStdSortSort(b *testing.B) {
+	pairs := make(stdPairs, len(stdInts))
+	for range b.N {
+		for i, v := range stdInts {
+			pairs[i] = [2]int{v, i}
+		}
+		sort.Sort(pairs)
+	}
+}
+
+func BenchmarkStdSortSlice(b *testing.B) {
+	ints := make([]int, len(stdInts))
+	for range b.N {
+		copy(ints, stdInts)
+		sort.Slice(ints, func(i, j int) bool { return ints[i] < ints[j] })
+	}
+}
+
+func BenchmarkStdSortStrings(b *testing.B) {
+	words := strings.Fields(stdText)
+	sorted := make([]string, len(words))
+	for range b.N {
+		copy(sorted, words)
+		sort.Strings(sorted)
+	}
+}
+
 func BenchmarkStdSlicesSort(b *testing.B) {
 	ints := make([]int, len(stdInts))
 	for range b.N {

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"math"
 	"reflect"
 	"slices"
 )
@@ -166,8 +168,48 @@ func main() {
 	intSlice.Swap(0, 2)
 	println("IntSlice reverse and swap:", intSlice[0], intSlice[1], intSlice[2])
 
+	// A NaN sorts before every other number.
+	nan := math.NaN()
+	float64s := []float64{3, nan, -1, math.Inf(1), 2, nan, math.Inf(-1), 0.5}
+	sort.Float64s(float64s[1:7])
+	fmt.Println("Float64s in part:", float64s)
+	slices.Sort(float64s)
+	fmt.Println("Float64 slice:", float64s, slices.IsSorted(float64s))
+	float32s := []float32{3, float32(nan), -1, 2}
+	slices.Sort(float32s)
+	fmt.Println("Float32 slice:", float32s)
+	int32s := []int32{5, -3, 100, 2, 10}
+	slices.Sort(int32s[:3])
+	fmt.Println("Int32 slice:", int32s)
+	int64s := []int64{5, math.MinInt64, 10, math.MaxInt64, -3}
+	slices.Sort(int64s)
+	fmt.Println("Int64 slice:", int64s)
+	texts := []string{"z", "\U00010000", "\ue000", "a", "é", ""}
+	sort.Strings(texts)
+	fmt.Printf("Strings by byte: %+q %d\n", texts, sort.SearchStrings(texts, "\ue000"))
+
+	// Stable keeps the order of equal elements, also in many merged blocks.
+	for _, n := range []int{0, 1, 20, 21, 41, 1000} {
+		pairs := make(pairList, n)
+		for i := range pairs {
+			pairs[i] = [2]int{i * 7919 % 13, i}
+		}
+		sort.Stable(pairs)
+		ordered := slices.IsSortedFunc(pairs, func(a, b [2]int) int {
+			return slices.Compare(a[:], b[:])
+		})
+		sort.Sort(sort.Reverse(pairs))
+		fmt.Println("Stable:", n, ordered, sort.IsSorted(sort.Reverse(pairs)))
+	}
+
 	println("test finished")
 }
+
+type pairList [][2]int
+
+func (p pairList) Len() int           { return len(p) }
+func (p pairList) Less(i, j int) bool { return p[i][0] < p[j][0] }
+func (p pairList) Swap(i, j int)      { p[i], p[j] = p[j], p[i] }
 
 type nameList []string
 

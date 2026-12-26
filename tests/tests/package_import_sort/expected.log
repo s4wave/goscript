@@ -26,4 +26,16 @@ StringSlice sort: a b c 1
 Float64Slice sort: 2 true 1
 IntSlice interface sort: 1 2 3 3
 IntSlice reverse and swap: 1 2 3
+Float64s in part: [3 NaN NaN -Inf -1 2 +Inf 0.5]
+Float64 slice: [NaN NaN -Inf -1 0.5 2 3 +Inf] true
+Float32 slice: [NaN -1 2 3]
+Int32 slice: [-3 5 100 2 10]
+Int64 slice: [-9223372036854775808 -3 5 10 9223372036854775807]
+Strings by byte: ["" "a" "z" "\u00e9" "\ue000" "\U00010000"] 4
+Stable: 0 true true
+Stable: 1 true true
+Stable: 20 true true
+Stable: 21 true true
+Stable: 41 true true
+Stable: 1000 true true
 test finished

@@ -2,6 +2,8 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
+import * as fmt from "@goscript/fmt/index.js"
+import * as math from "@goscript/math/index.js"
 import * as reflect from "@goscript/reflect/index.js"
 import * as slices from "@goscript/slices/index.js"
 import * as sort2 from "@goscript/sort/index.js"
@@ -20,6 +22,22 @@ $.registerNamedValueType(
 	"*main.byFreq",
 	{Len: (receiver: any) => (byFreq_Len as any)($.pointerValue(receiver)), Less: (receiver: any, ...args: any[]) => (byFreq_Less as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (byFreq_Swap as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), sort: (receiver: any, ...args: any[]) => (byFreq_sort as any)(receiver, ...$.stripGenericTypeArgs(args))},
 	[$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("sort", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]])]
+);
+
+export type pairList = $.Slice<number[]>
+
+$.registerNamedType("main.pairList", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)));
+
+$.registerNamedValueType(
+	"main.pairList",
+	{Len: (receiver: any) => (pairList_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (pairList_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (pairList_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))},
+	[$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])]
+);
+
+$.registerNamedValueType(
+	"*main.pairList",
+	{Len: (receiver: any) => (pairList_Len as any)($.pointerValue(receiver)), Less: (receiver: any, ...args: any[]) => (pairList_Less as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (pairList_Swap as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args))},
+	[$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])]
 );
 
 export type nameList = $.Slice<string>
@@ -227,7 +245,57 @@ export async function main(): globalThis.Promise<void> {
 	sort2.IntSlice_Swap(intSlice, 0, 2)
 	await $.println("IntSlice reverse and swap:", $.plainSliceIndex(intSlice!, 0), $.plainSliceIndex(intSlice!, 1), $.plainSliceIndex(intSlice!, 2))
 
+	// A NaN sorts before every other number.
+	let nan = math.NaN()
+	let float64s = ($.typedSliceOf(Float64Array, [3, nan, -1, math.Inf(1), 2, nan, math.Inf(-1), 0.5]) as $.Slice<number>)
+	sort2.Float64s($.goSlice(float64s, 1, 7))
+	fmt.Println("Float64s in part:", $.interfaceValue(float64s, "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64"))))
+	slices.Sort(float64s)
+	fmt.Println("Float64 slice:", $.interfaceValue(float64s, "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64"))), slices.IsSorted(float64s))
+	let float32s = ($.typedSliceOf(Float32Array, [3, globalThis.Math.fround(nan), -1, 2]) as $.Slice<number>)
+	slices.Sort(float32s)
+	fmt.Println("Float32 slice:", $.interfaceValue(float32s, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))))
+	let int32s = ($.typedSliceOf(Int32Array, [5, -3, 100, 2, 10]) as $.Slice<number>)
+	slices.Sort($.goSlice(int32s, undefined, 3))
+	fmt.Println("Int32 slice:", $.interfaceValue(int32s, "[]int32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32"))))
+	let int64s = $.arrayToSlice<bigint>([5n, -9223372036854775808n, 10n, 9223372036854775807n, -3n])
+	slices.Sort(int64s)
+	fmt.Println("Int64 slice:", $.interfaceValue(int64s, "[]int64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int64"))))
+	let texts = $.arrayToSlice<string>(["z", "\xf0\x90\x80\x80", "\xee\x80\x80", "a", "\xc3\xa9", ""])
+	sort2.Strings(texts)
+	fmt.Printf("Strings by byte: %+q %d\n", $.interfaceValue(texts, "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), $.basicInterfaceValue(sort2.SearchStrings(texts, "\xee\x80\x80"), "int"))
+
+	// Stable keeps the order of equal elements, also in many merged blocks.
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<number>([0, 1, 20, 21, 41, 1000]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let n = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number)
+		let pairs = ($.makeSlice<number[]>(n, undefined, undefined, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => 0))) as pairList)
+		for (let __goscriptRangeTarget0 = pairs, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow1.length; i++) {
+			$.assignFieldValue((__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i], $.arrayValue([(i * 7919) % 13, i]), __goscriptStatic9())
+		}
+		sort2.Stable($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!)
+		let ordered = slices.IsSortedFunc((pairs as pairList), $.functionValue((a: number[], b: number[]): number => {
+			return slices.Compare($.goSlice(a, undefined, undefined), $.goSlice(b, undefined, undefined))
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+		sort2.Sort($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!))!)
+		fmt.Println("Stable:", $.basicInterfaceValue(n, "int"), ordered, (sort2.IsSorted($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!))!) as boolean))
+	}
+
 	await $.println("test finished")
+}
+
+export function pairList_Len(p: pairList): number {
+	return $.sliceLen((p as pairList))
+}
+
+export function pairList_Less(p: pairList, i: number, j: number): boolean {
+	return ($.plainSliceIndex(p!, i))[0] < ($.plainSliceIndex(p!, j))[0]
+}
+
+export function pairList_Swap(p: pairList, i: number, j: number): void {
+	let __goscriptAssign2_0: number[] = $.cloneArrayValue($.plainSliceIndex(p!, j), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+	let __goscriptAssign2_1: number[] = $.cloneArrayValue($.plainSliceIndex(p!, i), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, i)], __goscriptAssign2_0, __goscriptStatic9())
+	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, j)], __goscriptAssign2_1, __goscriptStatic9())
 }
 
 export function nameList_First(n: nameList): string {
@@ -285,6 +353,26 @@ function __goscriptStatic7(): any {
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
 	return __goscriptStatic8$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Search", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Sort"), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= ({Len: (receiver: any) => (pairList_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (pairList_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (pairList_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), "main.pairList"))
+}
+
+var __goscriptStatic12$value: any
+function __goscriptStatic12(): any {
+	return __goscriptStatic12$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
 }
 
 var __goscriptAwait: any

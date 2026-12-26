@@ -1,7 +1,5 @@
 import * as $ from '@goscript/builtin/index.js'
 
-import { compareStrings } from './order.js'
-
 // Search uses binary search to find and return the smallest index i
 // in [0, n) at which f(i) is true, assuming that on the range [0, n),
 // f(i) == true implies f(i+1) == true. That is, Search requires that
@@ -61,7 +59,8 @@ export function Search<R extends $.MaybePromise<boolean>>(
 			let right = n
 			while (left < right) {
 				const mid = Math.floor((left + right) / 2)
-				if (yield f(mid)) {
+				const found = f(mid)
+				if (found instanceof Promise ? yield found : found) {
 					right = mid
 				} else {
 					left = mid + 1
@@ -106,7 +105,8 @@ export function Find<R extends $.MaybePromise<number>>(
 			let right = n
 			while (left < right) {
 				const mid = Math.floor((left + right) / 2)
-				if ((yield cmp(mid)) <= 0) {
+				const order = cmp(mid)
+				if ((order instanceof Promise ? yield order : order) <= 0) {
 					right = mid
 				} else {
 					left = mid + 1
@@ -139,8 +139,5 @@ export function SearchFloat64s(a: $.Slice<number>, x: number): number {
 // present (it could be len(a)).
 // The slice must be sorted in ascending order.
 export function SearchStrings(a: $.Slice<string>, x: string): number {
-	return Search(
-		$.len(a),
-		(i: number) => compareStrings($.index(a, i) as string, x) >= 0,
-	)
+	return Search($.len(a), (i: number) => ($.index(a, i) as string) >= x)
 }

@@ -21,7 +21,8 @@ function setInSlice<T>(slice: $.Slice<T>, i: number, value: T): void {
   }
 }
 
-// sortIndexRange merge sorts indices[lo:hi], yielding each less result.
+// sortIndexRange merge sorts indices[lo:hi], yielding each less result that is
+// a promise.
 function* sortIndexRange(
   indices: number[],
   lo: number,
@@ -33,7 +34,9 @@ function* sortIndexRange(
     for (let i = lo + 1; i < hi; i++) {
       const value = indices[i]
       let j = i
-      while (j > lo && (yield less(value, indices[j - 1]))) {
+      while (j > lo) {
+        const before = less(value, indices[j - 1])
+        if (!(before instanceof Promise ? yield before : before)) break
         indices[j] = indices[j - 1]
         j--
       }
@@ -50,7 +53,8 @@ function* sortIndexRange(
   let left = lo
   let right = mid
   while (left < mid && right < hi) {
-    if (yield less(indices[right], indices[left])) {
+    const before = less(indices[right], indices[left])
+    if (before instanceof Promise ? yield before : before) {
       merged.push(indices[right])
       right++
     } else {
@@ -102,7 +106,8 @@ export function SliceIsSorted<R extends $.MaybePromise<boolean>>(
       if (!s) return true
 
       for (let i = $.len(s) - 1; i > 0; i--) {
-        if (yield less(i, i - 1)) {
+        const before = less(i, i - 1)
+        if (before instanceof Promise ? yield before : before) {
           return false
         }
       }

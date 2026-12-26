@@ -1185,54 +1185,61 @@ export function normalizeBytes(
 }
 
 /**
- * sortSlice sorts the current backing window in ascending order.
+ * sortSlice sorts a slice of ordered values in ascending order in place, as
+ * slices.Sort does: a NaN is less than any other number, and strings, whose
+ * characters are their bytes, compare by byte.
  */
 export function sortSlice<T extends string | number | bigint>(
   s: Slice<T>,
 ): void {
-  if (s === null || s === undefined) {
+  // A typed array sorts its own numbers, with each NaN last.
+  if (isTypedSlice(s)) {
+    ;(s as TypedSlice).sort()
+    moveNaNsFirst(s as TypedSlice)
     return
   }
+  if (!isArrayOrGoSlice(s) || s.length < 2) return
 
-  // SliceProxy targets are arrays too, so handle metadata-backed slices before
-  // the plain Array path. Sorting the sparse proxy target would leave backing
-  // storage unchanged.
-  if (isSliceProxy(s)) {
-    const proxy = s as SliceProxy<T>
-    const meta = proxy.__meta__
-    const section = meta.backing.slice(meta.offset, meta.offset + meta.length)
-    section.sort(ascendingOrdered)
-    for (let i = 0; i < section.length; i++) {
-      meta.backing[meta.offset + i] = section[i]
-    }
-    return
-  }
-
-  if (isArrayOrGoSlice(s)) {
-    s.sort(ascendingOrdered)
-    return
-  }
-
-  if (s instanceof Uint8Array) {
-    s.sort()
-    return
+  // The elements are sorted apart from the backing array, of which the slice
+  // may be a part.
+  const elems = sliceElems(s) as T[]
+  const start = sliceSlot(s, 0)
+  const sorted = sortedValues(elems.slice(start, start + s.length))
+  for (let i = 0; i < sorted.length; i++) {
+    elems[start + i] = sorted[i]
   }
 }
 
-// ascendingOrdered compares two ordered values for an ascending sort. Numbers
-// and bigints order numerically (the default Array.sort would order them
-// lexically by string form); strings order lexically.
-function ascendingOrdered<T extends string | number | bigint>(
-  a: T,
-  b: T,
-): number {
-  if (a < b) {
-    return -1
+// sortedValues returns values in ascending order. The engine sorts strings,
+// and numbers in a typed array, much faster without a comparison function.
+function sortedValues<T extends string | number | bigint>(
+  values: T[],
+): ArrayLike<T> {
+  if (values.every((value) => typeof value === 'number')) {
+    const numbers = Float64Array.from(values as number[]).sort()
+    moveNaNsFirst(numbers)
+    return numbers as ArrayLike<number> as ArrayLike<T>
   }
-  if (a > b) {
-    return 1
+  if (values.every((value) => typeof value === 'string')) {
+    return values.sort()
   }
-  return 0
+
+  // Bigints, which may be mixed with numbers, order by value.
+  return values.sort((a, b) =>
+    a < b ? -1
+    : a > b ? 1
+    : 0,
+  )
+}
+
+// moveNaNsFirst moves the NaNs at the end of sorted to its start.
+function moveNaNsFirst(sorted: TypedSlice): void {
+  let end = sorted.length
+  while (end > 0 && Number.isNaN(sorted[end - 1])) end--
+  if (end < sorted.length) {
+    sorted.copyWithin(sorted.length - end, 0, end)
+    sorted.fill(NaN, 0, sorted.length - end)
+  }
 }
 
 /**
