@@ -33,12 +33,14 @@ $.registerInterfaceType('zlib.Resetter', null, [
   ),
 ])
 
+const zlibErrors = {
+  header: () => ErrHeader,
+  checksum: () => ErrChecksum,
+  dictionary: () => ErrDictionary,
+}
+
 class zlibReader implements io.ReadCloser, Resetter {
-  private readonly decompressor = new Inflater('zlib', {
-    header: () => ErrHeader,
-    checksum: () => ErrChecksum,
-    dictionary: () => ErrDictionary,
-  })
+  private readonly decompressor = new Inflater('zlib', zlibErrors)
   Read(p: $.Bytes): io.Awaitable<io.IOResult> { return this.decompressor.Read(p) }
   Close(): io.Awaitable<$.GoError> { return this.decompressor.Close() }
   Reset(r: io.Reader | null, dict: $.Bytes | null): io.Awaitable<$.GoError> {
