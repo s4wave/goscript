@@ -6,7 +6,8 @@ const offset128Lower = 0x62b821756295c58dn
 const offset128Higher = 0x6c62272e07bb0142n
 const offset128 = (offset128Higher << 64n) | offset128Lower
 const prime32 = 0x01000193
-const prime64 = 0x00000100000001b3n
+// The 64-bit prime is 2^40 plus prime64Low.
+const prime64Low = 0x1b3
 const prime128 = (1n << 88n) | 0x13bn
 const uint64Mask = 0xffffffffffffffffn
 const uint128Mask = 0xffffffffffffffffffffffffffffffffn
@@ -102,19 +103,28 @@ class FNV64 {
 
   Write(data: $.Bytes): [number, $.GoError] {
     const bytes = $.bytesToUint8Array(data)
-    let hash = this.hash
-    if (this.alternate) {
-      for (const c of bytes) {
-        hash ^= BigInt(c)
-        hash = (hash * prime64) & uint64Mask
+    // The hash is two 32-bit words. A product with the low half of the prime
+    // is below 2^53, so numbers hold it exactly, and its bits above 32 carry
+    // into the high word. The bit of the prime above them adds the low word
+    // shifted left by 40 bits.
+    let hi = Number(this.hash >> 32n)
+    let lo = Number(this.hash & 0xffffffffn)
+    for (const c of bytes) {
+      if (this.alternate) {
+        lo = (lo ^ c) >>> 0
       }
-    } else {
-      for (const c of bytes) {
-        hash = (hash * prime64) & uint64Mask
-        hash ^= BigInt(c)
+      const low = lo * prime64Low
+      hi =
+        (Math.imul(hi, prime64Low) +
+          (lo << 8) +
+          Math.floor(low / 0x100000000)) >>>
+        0
+      lo = low >>> 0
+      if (!this.alternate) {
+        lo = (lo ^ c) >>> 0
       }
     }
-    this.hash = hash
+    this.hash = (BigInt(hi) << 32n) | BigInt(lo)
     return [bytes.length, null]
   }
 

@@ -37,6 +37,27 @@ describe('hash/fnv override', () => {
     expect(hex(await h128a.Sum(null))).toBe('e3e1efd54283d94f7081314b599d31b3')
   })
 
+  it('carries between the words of a 64 bit hash', () => {
+    // The sums follow from their definition, with a bigint for the hash.
+    const data = Uint8Array.from({ length: 512 }, (_, i) => (i * 151) ^ 0xff)
+    let sum = 0xcbf29ce484222325n
+    let sumA = sum
+    for (const c of data) {
+      sum = BigInt.asUintN(64, sum * 0x100000001b3n) ^ BigInt(c)
+      sumA = BigInt.asUintN(64, (sumA ^ BigInt(c)) * 0x100000001b3n)
+    }
+
+    // A hash written in two parts continues from its state.
+    const h64 = New64()
+    h64.Write(data.subarray(0, 100))
+    h64.Write(data.subarray(100))
+    expect(h64.Sum64()).toBe(sum)
+    const h64a = New64a()
+    h64a.Write(data.subarray(0, 100))
+    h64a.Write(data.subarray(100))
+    expect(h64a.Sum64()).toBe(sumA)
+  })
+
   it('marshals and restores state', async () => {
     const hash = New128a()
     hash.Write($.stringToBytes('hello'))
