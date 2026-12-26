@@ -1,6 +1,9 @@
 package main
 
-import "slices"
+import (
+	"context"
+	"slices"
+)
 
 // mutate writes to its copy of v.
 func mutate(v struct{ N int }) {
@@ -47,4 +50,9 @@ func main() {
 		r.N = 9
 	}
 	println("range:", s[0].N)
+
+	// An interface field keeps the error it holds.
+	for _, r := range []struct{ err error }{{context.DeadlineExceeded}} {
+		println("interface:", r.err == context.DeadlineExceeded, r.err.Error())
+	}
 }

@@ -2,7 +2,9 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
+import * as context from "@goscript/context/index.js"
 import * as slices from "@goscript/slices/index.js"
+import "@goscript/context/index.js"
 
 export function mutate(v: {"N": number}): void {
 	v.N = 7
@@ -55,12 +57,20 @@ export async function main(): globalThis.Promise<void> {
 		r.N = 9
 	}
 	await $.println("range:", $.plainSliceIndex(s!, 0).N)
+
+	// An interface field keeps the error it holds.
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<{"err": $.GoError}>([$.anonymousStructValue({err: context.DeadlineExceeded}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("err", "error", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_value_copy" })] })]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+		let r = $.markAsStructValue($.cloneStructValue((__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as {"err": $.GoError})))
+		await $.println("interface:", $.comparableEqual(r.err, context.DeadlineExceeded), (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(r.err).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	}
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ($.typeSwitchSite([{ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("N", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }]))
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

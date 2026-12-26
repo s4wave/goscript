@@ -610,7 +610,9 @@ export function structValueTypeInfo(
 }
 
 // cloneAnonymousStruct copies each field of an anonymous struct value, cloning
-// the struct and array fields that Go copies by value.
+// the struct and array fields that Go copies by value. An interface field may
+// hold a struct value with no clone method, such as context.DeadlineExceeded,
+// which the copy shares.
 export function cloneAnonymousStruct(
   value: Record<string, unknown>,
   typeInfo: string | TypeInfo,
@@ -622,7 +624,7 @@ export function cloneAnonymousStruct(
       const key = structFieldRuntimeKey(field)
       const fieldValue = clone[key]
       if (isMarkedAsStructValue(fieldValue)) {
-        clone[key] = markAsStructValue(cloneStructValue(fieldValue))
+        clone[key] = copyElement(fieldValue)
         continue
       }
       if (normalizeTypeInfo(field.type).kind === TypeKind.Array) {
