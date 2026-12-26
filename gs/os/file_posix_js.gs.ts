@@ -17,59 +17,48 @@ export function ignoringEINTR2(fn: () => [string, $.GoError]): [string, $.GoErro
 	return fn()
 }
 
+function runSyncOrHostError(fn: () => void): $.GoError {
+	try {
+		fn()
+		return null
+	} catch (err) {
+		return newHostError(err)
+	}
+}
+
 export async function Chmod(name: string, mode: number): Promise<$.GoError> {
 	const denoObj = getDeno()
-	if (denoObj?.chmodSync) {
-		try {
-			denoObj.chmodSync(name, mode)
-			return null
-		} catch (err) {
-			return newHostError(err)
-		}
+	const denoChmod = denoObj?.chmodSync
+	if (denoChmod) {
+		return runSyncOrHostError(() => denoChmod.call(denoObj, name, mode))
 	}
 	const nodeFS = getNodeFS()
-	if (nodeFS?.chmodSync) {
-		try {
-			nodeFS.chmodSync(name, mode)
-			return null
-		} catch (err) {
-			return newHostError(err)
-		}
+	const nodeChmod = nodeFS?.chmodSync
+	if (nodeChmod) {
+		return runSyncOrHostError(() => nodeChmod.call(nodeFS, name, mode))
 	}
 	return callbackFSErr("chmod", name, mode)
 }
 
 export async function Chown(name: string, uid: number, gid: number): Promise<$.GoError> {
 	const denoObj = getDeno()
-	if (denoObj?.chownSync) {
-		try {
-			denoObj.chownSync(name, uid, gid)
-			return null
-		} catch (err) {
-			return newHostError(err)
-		}
+	const denoChown = denoObj?.chownSync
+	if (denoChown) {
+		return runSyncOrHostError(() => denoChown.call(denoObj, name, uid, gid))
 	}
 	const nodeFS = getNodeFS()
-	if (nodeFS?.chownSync) {
-		try {
-			nodeFS.chownSync(name, uid, gid)
-			return null
-		} catch (err) {
-			return newHostError(err)
-		}
+	const nodeChown = nodeFS?.chownSync
+	if (nodeChown) {
+		return runSyncOrHostError(() => nodeChown.call(nodeFS, name, uid, gid))
 	}
 	return callbackFSErr("chown", name, uid, gid)
 }
 
 export async function Lchown(name: string, uid: number, gid: number): Promise<$.GoError> {
 	const nodeFS = getNodeFS()
-	if (nodeFS?.lchownSync) {
-		try {
-			nodeFS.lchownSync(name, uid, gid)
-			return null
-		} catch (err) {
-			return newHostError(err)
-		}
+	const nodeLchown = nodeFS?.lchownSync
+	if (nodeLchown) {
+		return runSyncOrHostError(() => nodeLchown.call(nodeFS, name, uid, gid))
 	}
 	return callbackFSErr("lchown", name, uid, gid)
 }
@@ -79,28 +68,29 @@ export async function Lchown(name: string, uid: number, gid: number): Promise<$.
 // time is read back and passed through.
 export async function Chtimes(name: string, atime: time.Time, mtime: time.Time): Promise<$.GoError> {
 	const denoObj = getDeno()
-	const nodeFS = getNodeFS()
-	let stat: () => any
-	let utimes: (at: Date, mt: Date) => void
 	if (denoObj?.utimeSync) {
-		stat = () => denoObj.statSync(name)
-		utimes = (at, mt) => denoObj.utimeSync(name, at, mt)
-	} else if (nodeFS?.utimesSync && nodeFS.statSync) {
-		const { statSync, utimesSync } = nodeFS
-		stat = () => statSync(name)
-		utimes = (at, mt) => utimesSync(name, at, mt)
-	} else if (getCallbackFS() !== null) {
+		try {
+			const current = atime.IsZero() || mtime.IsZero() ? denoObj.statSync(name) : null
+			denoObj.utimeSync(name, fileTime(atime, current?.atime), fileTime(mtime, current?.mtime))
+			return null
+		} catch (err) {
+			return newHostError(err)
+		}
+	}
+	const nodeFS = getNodeFS()
+	if (nodeFS?.utimesSync && nodeFS.statSync) {
+		try {
+			const current = atime.IsZero() || mtime.IsZero() ? nodeFS.statSync(name) : null
+			nodeFS.utimesSync(name, fileTime(atime, current?.atime), fileTime(mtime, current?.mtime))
+			return null
+		} catch (err) {
+			return newHostError(err)
+		}
+	}
+	if (getCallbackFS() !== null) {
 		return chtimesCallback(name, atime, mtime)
-	} else {
-		return ErrUnimplemented
 	}
-	try {
-		const current = atime.IsZero() || mtime.IsZero() ? stat() : null
-		utimes(fileTime(atime, current?.atime), fileTime(mtime, current?.mtime))
-		return null
-	} catch (err) {
-		return newHostError(err)
-	}
+	return ErrUnimplemented
 }
 
 // fileTime converts t to a host Date, keeping current when t is zero.
