@@ -1,7 +1,14 @@
 import * as $ from '@goscript/builtin/index.js'
 import * as io from '@goscript/io/index.js'
+import {
+  p256 as nobleP256,
+  p384 as nobleP384,
+  p521 as nobleP521,
+} from '@noble/curves/nist.js'
 
-export type Curve = x25519Curve | unsupportedCurve
+import { fillSecureBytes } from '@goscript/crypto/internal/sysrand/secure.js'
+
+export type Curve = x25519Curve | nistCurve
 export type KeyExchanger = PrivateKey
 
 const x25519PublicKeySize = 32
@@ -166,42 +173,87 @@ export function X25519(): Curve {
 
 export const x25519 = new x25519Curve()
 
-export class unsupportedCurve {
-  constructor(private readonly name: string) {}
+// nistCurve is a NIST prime curve. Private keys are big endian scalars and
+// public keys are uncompressed points, both of a fixed length.
+export class nistCurve {
+  constructor(
+    private readonly name: string,
+    private readonly curve: typeof nobleP256,
+  ) {}
 
+  // GenerateKey returns a random key. As in Go, it reads the host's secure
+  // random source and ignores the given reader.
   public GenerateKey(_r: io.Reader | null): [PrivateKey | null, $.GoError] {
+    const key = new Uint8Array(this.curve.lengths.secretKey!)
+    for (;;) {
+      // Draw a candidate scalar.
+      const err = fillSecureBytes(key)
+      if (err !== null) {
+        return [null, $.newError(err)]
+      }
+
+      // The order of P-521 has 521 bits, so its first byte holds a single bit.
+      if (this.curve === nobleP521) {
+        key[0] &= 1
+      }
+
+      // Draw again for zero and for a scalar not below the order.
+      if (this.curve.utils.isValidSecretKey(key)) {
+        return this.NewPrivateKey(key)
+      }
+    }
+  }
+
+  // NewPrivateKey returns the key of a scalar between zero and the order of
+  // the curve, both excluded.
+  public NewPrivateKey(key: $.Bytes): [PrivateKey | null, $.GoError] {
+    // The length is checked here, since noble also takes a shorter P-521 key.
+    const privateKey = copyBytes(key)
+    if (
+      privateKey.length !== this.curve.lengths.secretKey ||
+      !this.curve.utils.isValidSecretKey(privateKey)
+    ) {
+      return [null, $.newError('crypto/ecdh: invalid private key')]
+    }
+
+    // The public key is the uncompressed point of the scalar.
+    const publicKey = this.curve.getPublicKey(privateKey, false)
     return [
+      new PrivateKey({
+        curve: this,
+        privateKey,
+        publicKey: new PublicKey({ curve: this, publicKey }),
+      }),
       null,
-      $.newError(`crypto/ecdh: ${this.name} is not implemented in GoScript`),
     ]
   }
 
-  public NewPrivateKey(_key: $.Bytes): [PrivateKey | null, $.GoError] {
-    return [
-      null,
-      $.newError(`crypto/ecdh: ${this.name} is not implemented in GoScript`),
-    ]
-  }
-
-  public NewPublicKey(_key: $.Bytes): [PublicKey | null, $.GoError] {
-    return [
-      null,
-      $.newError(`crypto/ecdh: ${this.name} is not implemented in GoScript`),
-    ]
+  // NewPublicKey returns the key of an uncompressed point on the curve. It
+  // rejects compressed points and the point at infinity.
+  public NewPublicKey(key: $.Bytes): [PublicKey | null, $.GoError] {
+    const publicKey = copyBytes(key)
+    if (
+      publicKey[0] !== 4 ||
+      !this.curve.utils.isValidPublicKey(publicKey, false)
+    ) {
+      return [null, $.newError('crypto/ecdh: invalid public key')]
+    }
+    return [new PublicKey({ curve: this, publicKey }), null]
   }
 
   public String(): string {
     return this.name
   }
 
-  public ecdh(
-    _local: PrivateKey | null,
-    _remote: PublicKey | null,
-  ): [$.Bytes, $.GoError] {
-    return [
-      null,
-      $.newError(`crypto/ecdh: ${this.name} is not implemented in GoScript`),
-    ]
+  // ecdh returns the x coordinate of the shared point. Both keys were checked
+  // when they were made, so the point is never the point at infinity.
+  public ecdh(local: PrivateKey, remote: PublicKey): [$.Bytes, $.GoError] {
+    const point = this.curve.getSharedSecret(
+      copyBytes(local.privateKey),
+      copyBytes(remote.publicKey),
+      false,
+    )
+    return [point.slice(1, 1 + (point.length - 1) / 2), null]
   }
 }
 
@@ -217,9 +269,9 @@ export function P521(): Curve {
   return p521
 }
 
-const p256 = new unsupportedCurve('P-256')
-const p384 = new unsupportedCurve('P-384')
-const p521 = new unsupportedCurve('P-521')
+const p256 = new nistCurve('P-256', nobleP256)
+const p384 = new nistCurve('P-384', nobleP384)
+const p521 = new nistCurve('P-521', nobleP521)
 
 function scalarMult(scalar: $.Bytes, point: $.Bytes): Uint8Array {
   const e = copyBytes(scalar)

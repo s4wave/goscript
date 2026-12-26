@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { X25519 } from './index.js'
+import {
+  P256,
+  P384,
+  P521,
+  X25519,
+  type Curve,
+  type PrivateKey,
+} from './index.js'
 
 describe('crypto/ecdh override', () => {
   it('matches the RFC 7748 X25519 test vector', () => {
@@ -32,11 +39,129 @@ describe('crypto/ecdh override', () => {
 
     expect(err?.Error()).toContain('low order point')
   })
+
+  describe.each([
+    {
+      name: 'P-256',
+      curve: P256(),
+      size: 32,
+      first: '11',
+      order: 'ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551',
+      publicKey:
+        '0217e617f0b6443928278f96999e69a23a4f2c152bdf6d6cdf66e5b80282d4ed194a7debcb97712d2dda3ca85aa8765a56f45fc758599652f2897c65306e5794',
+      shared:
+        'ccfc261f58193c98ca4ad4a53bbac6f0ee29bc4d48438090446908622ca79af6',
+    },
+    {
+      name: 'P-384',
+      curve: P384(),
+      size: 48,
+      first: '11',
+      order:
+        'ffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973',
+      publicKey:
+        '386e767ea5cb716c9cd620ff7342129c892a6fccefe612140c80bff59e943468019dda16e5079b0c1d9001d23a624b6dd088d0c3826394194787403e8a7d07e5e22f7e9c0b8e80fa1faff5d28b4bb597b267f0b87023ca61fc8454bddefd2e0e',
+      shared:
+        '2ac3da23c114b5b1f3aa200cf3c57bebd1b3b880a0e68066ab5d00dda50dcfe6cd03410292346187a84b1f12d53569c0',
+    },
+    {
+      name: 'P-521',
+      curve: P521(),
+      size: 66,
+      first: '01',
+      order:
+        '01fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa51868783bf2f966b7fcc0148f709a5d03bb5c9b8899c47aebb6fb71e91386409',
+      publicKey:
+        '01f17c0111ebe63872f40a45aeeddec7ca8946aa5b2e798487ddec42f579edf7c5b5d780199bb7cea72401def9ced4475e538e61bfa6e9cd7bbfafc8e47051a6fad301527f7dbcf2ec7dd744f72998138bd4907950ae2bf7aaa83810f9b08be6ae4e00ce606dd875a849187e7235735df2a9256ff662e096cfc19273c208f0f3d93ee1a1',
+      shared:
+        '011feb6c7d6b1bbe1d4cb373e65b17993e4f1fe7f8b6ff3ee6f16279efb54de8c8ed08e4832de4c5c6d0f7067729164beb87ed72711d5a7ee08a0da98a3c3206d693',
+    },
+  ])('$name', ({ curve, size, first, order, publicKey, shared }) => {
+    // Go's crypto/ecdh gave publicKey for the scalar of 0x11 bytes, and shared
+    // for that key with the one of 0x22 bytes. A P-521 scalar starts with 1.
+    const alice = () => newPrivateKey(curve, first + '11'.repeat(size - 1))
+    const bob = () =>
+      newPrivateKey(
+        curve,
+        (first === '11' ? '22' : first) + '22'.repeat(size - 1),
+      )
+
+    it('matches the keys and shared secret of Go', () => {
+      expect(toHex(alice().PublicKey().Bytes())).toBe('04' + publicKey)
+      const [bobPublic, err] = curve.NewPublicKey(bob().PublicKey().Bytes())
+      expect(err).toBeNull()
+
+      expect(alice().ECDH(bobPublic)).toEqual([hex(shared), null])
+      expect(bob().ECDH(alice().PublicKey())).toEqual([hex(shared), null])
+    })
+
+    it('generates keys that agree on a secret', async () => {
+      const [local, localErr] = await curve.GenerateKey(null)
+      const [remote, remoteErr] = await curve.GenerateKey(null)
+      expect([localErr, remoteErr]).toEqual([null, null])
+      expect(local!.Bytes()).toHaveLength(size)
+      expect(local!.Equal(remote)).toBe(false)
+
+      const [secret, err] = local!.ECDH(remote!.PublicKey())
+      expect(err).toBeNull()
+      expect(secret).toHaveLength(size)
+      expect(remote!.ECDH(local!.PublicKey())).toEqual([secret, null])
+    })
+
+    it('rejects private keys outside the range of scalars', () => {
+      const scalars = [
+        '',
+        '00'.repeat(size),
+        order,
+        'ff'.repeat(size),
+        '11'.repeat(size - 1),
+        '00' + '11'.repeat(size),
+      ]
+      for (const scalar of scalars) {
+        const [key, err] = curve.NewPrivateKey(hex(scalar))
+        expect(key).toBeNull()
+        expect(err?.Error()).toBe('crypto/ecdh: invalid private key')
+      }
+    })
+
+    it('rejects public keys that are not uncompressed points', () => {
+      const x = publicKey.slice(0, 2 * size)
+      const points = [
+        '',
+        '00',
+        '02' + x,
+        '03' + x,
+        '04' + x,
+        '04' + '11'.repeat(2 * size),
+        '04' + publicKey + '00',
+      ]
+      for (const point of points) {
+        const [key, err] = curve.NewPublicKey(hex(point))
+        expect(key).toBeNull()
+        expect(err?.Error()).toBe('crypto/ecdh: invalid public key')
+      }
+    })
+
+    it('rejects a key of another curve', () => {
+      const [remote] = X25519().NewPublicKey(new Uint8Array(32).fill(9))
+      const [, err] = alice().ECDH(remote)
+      expect(err?.Error()).toBe(
+        'crypto/ecdh: private key and public key curves do not match',
+      )
+    })
+  })
 })
+
+// newPrivateKey returns the key of a hex scalar, which must be valid.
+function newPrivateKey(curve: Curve, scalar: string): PrivateKey {
+  const [key, err] = curve.NewPrivateKey(hex(scalar))
+  expect(err).toBeNull()
+  return key!
+}
 
 function hex(value: string): Uint8Array {
   return new Uint8Array(
-    value.match(/../g)!.map((byte) => Number.parseInt(byte, 16)),
+    (value.match(/../g) ?? []).map((byte) => Number.parseInt(byte, 16)),
   )
 }
 
