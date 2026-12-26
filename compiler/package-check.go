@@ -129,8 +129,8 @@ func (c *packageChecker) checkPackages(
 // transitively, in package path order.
 func (g *PackageGraph) reachablePackages() []*packages.Package {
 	// Visit each package once from every node.
-	seen := make(map[*packages.Package]bool)
-	var pkgs []*packages.Package
+	seen := make(map[*packages.Package]bool, len(g.Nodes))
+	pkgs := make([]*packages.Package, 0, len(g.Nodes))
 	var visit func(pkg *packages.Package)
 	visit = func(pkg *packages.Package) {
 		if seen[pkg] {
