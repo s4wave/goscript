@@ -220,4 +220,21 @@ func valueKeys() {
 		}
 	}
 	println("counts:", counts)
+
+	// A deleted key can be stored again, also as another type.
+	m[7] = 1
+	delete(m, count(7))
+	m[count(7)] = 2
+	m[label("7")], m["7"], m[true], m[flag(true)] = 3, 4, 5, 6
+	delete(m, flag(true))
+	_, found = m[flag(true)]
+	println("stored again:", len(m), m[7], m[count(7)], m[label("7")], m["7"], m[true], found)
+	clear(m)
+	m[7]++
+	println("after clear:", len(m), m[7], m[count(7)])
 }
+
+type (
+	label string
+	flag  bool
+)

@@ -25,6 +25,7 @@ import { isVarRef } from './varRef.js'
 
 // GoMap indexes struct, array and boxed interface keys by their canonical text
 // (see mapKeyText); a string key, being canonical, is its own native Map key.
+// A primitive held in an interface is found by its type and value alone.
 // Pointer-key maps use backing identity without inspecting their targets.
 // Iteration retains the original key; object and struct equality stays in the
 // shared comparison path below. Keys without an indexed representation
@@ -48,6 +49,9 @@ class GoMap<K, V> extends Map<K, V> {
   // typedNilKeys holds the stored typed nil key of each Go type. All typed
   // nils of a type are equal, so the map holds at most one of them.
   private typedNilKeys?: Map<string, K>
+  // boxedKeys holds the stored key of each Go type and primitive value held
+  // in an interface, which are equal only with the same type and value.
+  private boxedKeys?: Map<string, Map<PrimitiveKey, K>>
 
   constructor(keyType?: TypeInfo | string) {
     super()
@@ -55,13 +59,29 @@ class GoMap<K, V> extends Map<K, V> {
     this.pointerKeys = info?.kind === TypeKind.Pointer
   }
 
+  // The methods for one key handle a primitive themselves and leave any other
+  // key to another method, so that engines inline them for the primitives.
   override set(key: K, value: V): this {
-    if (isPrimitiveKey(key)) {
-      if (Number.isNaN(key)) {
-        return this.addNaNKey(key, value)
-      }
-      return super.set(key, value)
-    }
+    if (!isPrimitiveKey(key)) return this.setObjectKey(key, value)
+    return typeof key === 'number' && Number.isNaN(key) ?
+        this.addNaNKey(key, value)
+      : super.set(key, value)
+  }
+
+  override get(key: K): V | undefined {
+    return super.get(isPrimitiveKey(key) ? key : this.storedKey(key))
+  }
+
+  override has(key: K): boolean {
+    return super.has(isPrimitiveKey(key) ? key : this.storedKey(key))
+  }
+
+  override delete(key: K): boolean {
+    return isPrimitiveKey(key) ? super.delete(key) : this.deleteObjectKey(key)
+  }
+
+  // setObjectKey is set for a key that is not a primitive.
+  private setObjectKey(key: K, value: V): this {
     if (this.pointerKeys) {
       key = this.storedKey(key)
       if (typeof key === 'object' && key !== null) {
@@ -79,6 +99,8 @@ class GoMap<K, V> extends Map<K, V> {
       }
       index.set(canonicalPointerIdentity(key), stored)
       key = stored
+    } else if (isBoxedPrimitiveKey(key)) {
+      return this.setBoxed(key, value)
     } else if (isTypedNilKey(key)) {
       const stored = this.storedKey(key)
       this.typedNilKeys ??= new Map<string, K>()
@@ -97,26 +119,36 @@ class GoMap<K, V> extends Map<K, V> {
     return super.set(key, value)
   }
 
+  // setBoxed sets the value of a key that is a primitive held in an interface.
+  private setBoxed(key: K & BoxedPrimitive, value: V): this {
+    const held = key.__goValue
+    if (Number.isNaN(held)) return this.addNaNKey(key, value)
+    this.boxedKeys ??= new Map<string, Map<PrimitiveKey, K>>()
+    let index = this.boxedKeys.get(key.__goType)
+    if (index === undefined) {
+      index = new Map<PrimitiveKey, K>()
+      this.boxedKeys.set(key.__goType, index)
+    }
+    const stored = index.get(held)
+    if (stored !== undefined) return super.set(stored, value)
+    index.set(held, key)
+    return super.set(key, value)
+  }
+
   // addNaNKey adds an entry for a key that is not equal to itself.
   private addNaNKey(key: K, value: V): this {
     this.hasNaNKeys = true
     return super.set(new NaNKey(key) as K, value)
   }
 
-  override get(key: K): V | undefined {
-    return super.get(this.storedKey(key))
-  }
-
-  override has(key: K): boolean {
-    return super.has(this.storedKey(key))
-  }
-
-  override delete(key: K): boolean {
-    if (isPrimitiveKey(key)) return super.delete(key)
+  // deleteObjectKey is delete for a key that is not a primitive.
+  private deleteObjectKey(key: K): boolean {
     const stored = this.storedKey(key)
     if (this.pointerKeys) {
       if (typeof key === 'object' && key !== null)
         this.pointerIndex?.delete(canonicalPointerIdentity(key))
+    } else if (isBoxedPrimitiveKey(key)) {
+      this.boxedKeys?.get(key.__goType)?.delete(key.__goValue)
     } else if (isInterfacePointerKey(key)) {
       const index = this.interfacePointers?.get(key.__goType)
       index?.delete(canonicalPointerIdentity(key))
@@ -133,6 +165,7 @@ class GoMap<K, V> extends Map<K, V> {
     this.interfacePointers?.clear()
     this.indexedKeys?.clear()
     this.typedNilKeys?.clear()
+    this.boxedKeys?.clear()
     this.hasNaNKeys = false
     super.clear()
   }
@@ -189,8 +222,9 @@ class GoMap<K, V> extends Map<K, V> {
     return undefined
   }
 
+  // storedKey returns the key of the entry that a key that is not a primitive
+  // finds, or key itself if there is none.
   private storedKey(key: K): K {
-    if (isPrimitiveKey(key)) return key
     if (this.pointerKeys) {
       return typeof key === 'object' && key !== null ?
           (this.pointerIndex?.get(canonicalPointerIdentity(key)) ?? key)
@@ -210,6 +244,10 @@ class GoMap<K, V> extends Map<K, V> {
         ) ?
           stored
         : key
+    }
+
+    if (isBoxedPrimitiveKey(key)) {
+      return this.boxedKeys?.get(key.__goType)?.get(key.__goValue) ?? key
     }
 
     // A typed nil key is the stored typed nil of its type, which Go also
@@ -283,9 +321,14 @@ function goKey<K>(stored: K): K {
   return stored instanceof NaNKey ? (stored.key as K) : stored
 }
 
+type PrimitiveKey = string | number | bigint | boolean
+
+// BoxedPrimitive is a primitive held in an interface with its Go type.
+type BoxedPrimitive = { __goType: string; __goValue: PrimitiveKey }
+
 // isPrimitiveKey reports whether key is a string, number, bigint or boolean,
 // which needs none of the indexes of GoMap.
-function isPrimitiveKey(key: unknown): boolean {
+function isPrimitiveKey(key: unknown): key is PrimitiveKey {
   switch (typeof key) {
     case 'string':
     case 'number':
@@ -295,6 +338,33 @@ function isPrimitiveKey(key: unknown): boolean {
     default:
       return false
   }
+}
+
+// isBoxedPrimitiveKey reports whether key is a primitive held in an interface
+// with its Go type, such as an int or a value of a named string type.
+function isBoxedPrimitiveKey(key: unknown): key is BoxedPrimitive {
+  if (typeof key !== 'object' || key === null) return false
+  const boxed = key as { __goType?: unknown; __goValue?: unknown }
+  return (
+    typeof boxed.__goType === 'string' &&
+    !boxed.__goType.startsWith('*') &&
+    isPrimitiveKey(boxed.__goValue)
+  )
+}
+
+// findsKey reports whether the methods of map find key as Go does. Such a key
+// can be hashed and needs neither index text nor the comparison scan. It is
+// small so that engines inline it for the most common keys, the primitives.
+function findsKey<K, V>(map: Map<K, V>, key: K): boolean {
+  return isPrimitiveKey(key) || findsObjectKey(map, key)
+}
+
+// findsObjectKey is findsKey for a key that is not a primitive.
+function findsObjectKey<K, V>(map: Map<K, V>, key: K): boolean {
+  return (
+    map instanceof GoMap &&
+    (map.pointerKeys || isInterfacePointerKey(key) || isBoxedPrimitiveKey(key))
+  )
 }
 
 // isInterfacePointerKey reports whether key is a pointer held in an
@@ -410,7 +480,14 @@ export function mapGet<K, V, D>(
   key: K,
   defaultValue: D,
 ): [V, true] | [D, false] {
+  // A primitive is its own key in the native map.
   if (map && isPrimitiveKey(key)) {
+    const value = Map.prototype.get.call(map, key) as V | undefined
+    return value !== undefined || Map.prototype.has.call(map, key) ?
+        [value as V, true]
+      : [defaultValue, false]
+  }
+  if (map && findsObjectKey(map, key)) {
     const value = map.get(key)
     return value !== undefined || map.has(key) ?
         [value as V, true]
@@ -429,7 +506,12 @@ export const mapSet = <K, V>(map: Map<K, V> | null, key: K, value: V): void => {
   if (!map) {
     runtimePanic('assignment to entry in nil map')
   }
-  if (isPrimitiveKey(key)) {
+  // A primitive is its own key in the native map, unless it is NaN.
+  if (isPrimitiveKey(key) && !(typeof key === 'number' && Number.isNaN(key))) {
+    Map.prototype.set.call(map, key, value)
+    return
+  }
+  if (findsKey(map, key)) {
     map.set(key, value)
     return
   }
@@ -453,7 +535,7 @@ export const mapSet = <K, V>(map: Map<K, V> | null, key: K, value: V): void => {
 // requireHashable panics, as Go's hash of an interface value does, if the
 // dynamic type of key cannot be hashed.
 export function requireHashable(key: unknown): void {
-  if (isPrimitiveKey(key)) return
+  if (isPrimitiveKey(key) || isBoxedPrimitiveKey(key)) return
   const type = unhashableKeyType(key) ?? unhashableElementType(key)
   if (type !== undefined) {
     runtimePanic(`runtime error: hash of unhashable type ${type}`)
@@ -463,21 +545,13 @@ export function requireHashable(key: unknown): void {
 // goMapKeyText returns the canonical index key of a key of a GoMap, or
 // undefined if the map or key is of a kind that mapKeyText does not index.
 function goMapKeyText<K, V>(map: Map<K, V>, key: K): string | undefined {
-  if (
-    !(map instanceof GoMap) ||
-    map.pointerKeys ||
-    typeof key !== 'object' ||
-    key === null
-  ) {
-    return undefined
-  }
-  return mapKeyText(key)
+  return map instanceof GoMap ? mapKeyText(key) : undefined
 }
 
 // deleteMapEntry removes a key using Go value equality.
 export const deleteMapEntry = <K, V>(map: Map<K, V> | null, key: K): void => {
-  if (isPrimitiveKey(key)) {
-    map?.delete(key)
+  if (map && findsKey(map, key)) {
+    map.delete(key)
     return
   }
   const entry = findMapEntry(map, key)
@@ -488,11 +562,12 @@ export const deleteMapEntry = <K, V>(map: Map<K, V> | null, key: K): void => {
 
 // mapHas reports membership using Go value equality.
 export const mapHas = <K, V>(map: Map<K, V> | null, key: K): boolean => {
-  if (isPrimitiveKey(key)) return map?.has(key) ?? false
+  if (map && findsKey(map, key)) return map.has(key)
   return findMapEntry(map, key).found
 }
 
-// findMapEntry finds the entry of a key that is not a primitive.
+// findMapEntry finds the entry of a key that findsKey does not cover, or of
+// any key in a nil map.
 function findMapEntry<K, V>(
   map: Map<K, V> | null,
   key: K,
@@ -522,10 +597,7 @@ function findMapEntry<K, V>(
   if (map.has(key)) {
     return { found: true, key, value: map.get(key)! }
   }
-  if (
-    map instanceof GoMap &&
-    (map.pointerKeys || isInterfacePointerKey(key) || isTypedNilKey(key))
-  ) {
+  if (map instanceof GoMap && isTypedNilKey(key)) {
     return { found: false }
   }
   if (key === null || (typeof key !== 'object' && typeof key !== 'function')) {
@@ -575,8 +647,8 @@ function mapKeyText(key: unknown): string | undefined {
   }
   if (isAnonymousStructValue(key)) return structText(key)
 
-  // A number or a value of a named type held in an interface is indexed by
-  // its type and value. A pointer or typed nil has an index of its own.
+  // Any other value held in an interface is indexed by its type and value,
+  // such as a named array. A pointer or typed nil has an index of its own.
   const boxed = key as { __goType?: unknown }
   return (
       typeof boxed.__goType === 'string' &&

@@ -83,6 +83,10 @@ export type wave = $.Complex
 
 export type ratio = number
 
+export type label = string
+
+export type flag = boolean
+
 export class holder {
 	public declare v: any
 
@@ -365,6 +369,28 @@ export async function valueKeys(): globalThis.Promise<void> {
 		}
 	}
 	await $.println("counts:", counts)
+
+	// A deleted key can be stored again, also as another type.
+	$.mapSet(m, $.basicInterfaceValue(7, "int"), 1)
+	$.deleteMapEntry(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")))
+	$.mapSet(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), 2)
+	let __goscriptAssign2_0: number = 3
+	let __goscriptAssign2_1: number = 4
+	let __goscriptAssign2_2: number = 5
+	let __goscriptAssign2_3: number = 6
+	$.mapSet(m, $.namedValueInterfaceValue<any>("7", "main.label", {}, /* @__PURE__ */ $.basicType("string", "main.label")), __goscriptAssign2_0)
+	$.mapSet(m, "7", __goscriptAssign2_1)
+	$.mapSet(m, true, __goscriptAssign2_2)
+	$.mapSet(m, $.namedValueInterfaceValue<any>(true, "main.flag", {}, /* @__PURE__ */ $.basicType("bool", "main.flag")), __goscriptAssign2_3)
+	$.deleteMapEntry(m, $.namedValueInterfaceValue<any>(true, "main.flag", {}, /* @__PURE__ */ $.basicType("bool", "main.flag")))
+	let __goscriptTuple0: any = $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(true, "main.flag", {}, /* @__PURE__ */ $.basicType("bool", "main.flag")), 0)
+	found = __goscriptTuple0[1]
+	await $.println("stored again:", $.len(m), $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "int"), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>("7", "main.label", {}, /* @__PURE__ */ $.basicType("string", "main.label")), 0)[0], $.mapGet<any, number, number>(m, "7", 0)[0], $.mapGet<any, number, number>(m, true, 0)[0], found)
+	$.clear(m)
+	const __goscriptMap1 = m
+	const __goscriptMapKey1 = $.basicInterfaceValue(7, "int")
+	$.mapSet(__goscriptMap1, __goscriptMapKey1, $.mapGet<any, number, number>(__goscriptMap1, __goscriptMapKey1, 0)[0] + 1)
+	await $.println("after clear:", $.len(m), $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "int"), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), 0)[0])
 }
 
 var __goscriptStatic0$value: any
