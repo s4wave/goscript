@@ -121,7 +121,8 @@ func newOverrideBoundary(overridePkgs []*types.Package, overrideFacts *OverrideF
 	b.methodSets = implementationMethodSets(concretes)
 	b.methodSetIndex = indexImplementationMethodSets(b.methodSets)
 	for idx, iface := range b.ifaces {
-		for method := range iface.Methods() {
+		for i := range iface.NumMethods() {
+			method := iface.Method(i)
 			b.ifaceIndex[method.Name()] = append(b.ifaceIndex[method.Name()], idx)
 		}
 	}
@@ -153,20 +154,30 @@ func (b *overrideBoundary) syncDeclared(named *types.Named) bool {
 // suspends in the method only as a named override type that metadata marks
 // async, which the implementation graph colors.
 func (b *overrideBoundary) trustedFor(typ types.Type, method *types.Func) bool {
-	return slices.ContainsFunc(b.syncInterfaces, func(named *types.Named) bool {
+	methodName := method.Name()
+	methodType := method.Type()
+	for _, named := range b.syncInterfaces {
 		iface := named.Underlying().(*types.Interface)
-		hasMethod := slices.ContainsFunc(slices.Collect(iface.Methods()), func(sync *types.Func) bool {
-			return sync.Name() == method.Name() && types.Identical(sync.Type(), method.Type())
-		})
-		return hasMethod && types.Implements(typ, iface)
-	})
+		hasMethod := false
+		for i := range iface.NumMethods() {
+			sync := iface.Method(i)
+			if sync.Name() == methodName && types.Identical(sync.Type(), methodType) {
+				hasMethod = true
+				break
+			}
+		}
+		if hasMethod && types.Implements(typ, iface) {
+			return true
+		}
+	}
+	return false
 }
 
 // trustsAllFor reports whether a value of typ suspends in the methods of
 // iface only where metadata says.
 func (b *overrideBoundary) trustsAllFor(typ types.Type, iface *types.Interface) bool {
-	for method := range iface.Methods() {
-		if !b.trustedFor(typ, method) {
+	for i := range iface.NumMethods() {
+		if !b.trustedFor(typ, iface.Method(i)) {
 			return false
 		}
 	}
@@ -211,7 +222,8 @@ func (b *overrideBoundary) collectPackage(pkg *types.Package) []*types.Named {
 // a struct, the types of its exported fields.
 func (b *overrideBoundary) exposeMethods(named *types.Named) {
 	// Exported methods return values from the package.
-	for method := range named.Methods() {
+	for i := range named.NumMethods() {
+		method := named.Method(i)
 		if method.Exported() {
 			b.expose(method.Type())
 		}
@@ -219,7 +231,8 @@ func (b *overrideBoundary) exposeMethods(named *types.Named) {
 
 	// An override may fill the exported fields of a struct.
 	if st, ok := named.Underlying().(*types.Struct); ok {
-		for field := range st.Fields() {
+		for i := range st.NumFields() {
+			field := st.Field(i)
 			if field.Exported() {
 				b.expose(field.Type())
 			}
@@ -244,8 +257,8 @@ func (b *overrideBoundary) expose(typ types.Type) {
 			iface.Complete()
 			b.ifaces = append(b.ifaces, iface)
 			b.ifaceNames = append(b.ifaceNames, types.TypeString(typ, nil)+" through "+b.source)
-			for method := range iface.Methods() {
-				b.expose(method.Type())
+			for i := range iface.NumMethods() {
+				b.expose(iface.Method(i).Type())
 			}
 		}
 		return
@@ -274,8 +287,8 @@ func (b *overrideBoundary) expose(typ types.Type) {
 		b.exposeTuple(typed.Params())
 		b.exposeTuple(typed.Results())
 	case *types.Struct:
-		for field := range typed.Fields() {
-			b.expose(field.Type())
+		for i := range typed.NumFields() {
+			b.expose(typed.Field(i).Type())
 		}
 	}
 }
@@ -583,11 +596,13 @@ func (w *overrideValueWalker) walkSignatureParts(signature, producer *types.Sign
 	if signature == nil {
 		return
 	}
-	for v := range signature.Params().Variables() {
-		w.walk(v.Type(), !outward, nil)
+	params := signature.Params()
+	for i := range params.Len() {
+		w.walk(params.At(i).Type(), !outward, nil)
 	}
-	for v := range signature.Results().Variables() {
-		w.walk(v.Type(), outward, producer)
+	results := signature.Results()
+	for i := range results.Len() {
+		w.walk(results.At(i).Type(), outward, producer)
 	}
 }
 
@@ -611,12 +626,13 @@ func (w *overrideValueWalker) walk(typ types.Type, outward bool, producer *types
 	case *types.Named:
 		w.walkNamed(typed, outward, producer)
 	case *types.Interface:
-		for method := range typed.Methods() {
-			signature, _ := method.Type().(*types.Signature)
+		for i := range typed.NumMethods() {
+			signature, _ := typed.Method(i).Type().(*types.Signature)
 			w.walkSignatureParts(signature, signature, outward)
 		}
 	case *types.Struct:
-		for field := range typed.Fields() {
+		for i := range typed.NumFields() {
+			field := typed.Field(i)
 			if field.Exported() {
 				w.walk(field.Type(), outward, producer)
 			}
@@ -636,7 +652,8 @@ func (w *overrideValueWalker) walkNamed(named *types.Named, outward bool, produc
 	if named.Obj().Pkg() == nil || !w.pkgPaths[named.Obj().Pkg().Path()] {
 		return
 	}
-	for method := range named.Methods() {
+	for i := range named.NumMethods() {
+		method := named.Method(i)
 		if method.Exported() {
 			signature, _ := method.Type().(*types.Signature)
 			w.walkSignatureParts(signature, signature, true)
@@ -654,14 +671,19 @@ func (w *overrideValueWalker) walkNamed(named *types.Named, outward bool, produc
 // nothing else is never async by itself and is not added.
 func (w *overrideValueWalker) addValue(signature, producer *types.Signature) {
 	// The node calls through the classes of the function parameters.
-	shapes := make(map[string]bool)
-	for _, sig := range []*types.Signature{signature, producer} {
+	var shapes map[string]bool
+	for _, sig := range [2]*types.Signature{signature, producer} {
 		if sig == nil {
 			continue
 		}
-		for v := range sig.Params().Variables() {
+		params := sig.Params()
+		for i := range params.Len() {
+			v := params.At(i)
 			shape := funcValueShape(v.Type())
 			if shape != "" && (sig == signature || !types.Identical(v.Type().Underlying(), signature)) {
+				if shapes == nil {
+					shapes = make(map[string]bool)
+				}
 				shapes[shape] = true
 			}
 		}
