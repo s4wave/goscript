@@ -50,7 +50,9 @@ func (o *CompilerCacheOwner) Trim(req *CompileRequest) {
 			return
 		}
 	}
-	if err := os.WriteFile(trimPath, []byte(strconv.FormatInt(now.Unix(), 10)+"\n"), 0o644); err != nil {
+	var trimBuf [24]byte
+	trimBytes := append(strconv.AppendInt(trimBuf[:0], now.Unix(), 10), '\n')
+	if err := os.WriteFile(trimPath, trimBytes, 0o644); err != nil {
 		return
 	}
 
