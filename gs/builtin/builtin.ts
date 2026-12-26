@@ -544,13 +544,14 @@ export function equalsItself(
   let info = resolveTypeInfo(type)
   if (info === undefined || info.kind === TypeKind.Interface) {
     if (hasGoType(value)) {
-      if (value.__isTypedNil || value.__goType.startsWith('*')) return true
+      // A nil of an uncomparable type panics as its other values do.
       const dynamic = value.__goTypeInfo
       if (dynamic !== undefined && !isTypeInfoComparable(dynamic)) {
         runtimePanic(
           `runtime error: comparing uncomparable type ${boxedTypeString(value)}`,
         )
       }
+      if (holdsNil(value) || value.__goType.startsWith('*')) return true
       info = resolveTypeInfo(dynamic)
       if (hasGoValue(value)) return equalsItself(value.__goValue, info)
     } else {

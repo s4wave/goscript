@@ -760,9 +760,9 @@ function valueText(value: unknown, type?: TypeInfo): string | undefined {
   }
   if (value === null) return 'z'
 
-  // A value held in an interface carries its dynamic type: a typed nil is
-  // indexed by that type and a pointer by its identity, and a value that
-  // cannot be hashed has no text.
+  // A value held in an interface carries its dynamic type. A value of a type
+  // that cannot be hashed has no text, even if it is nil. A typed nil is
+  // indexed by its type and a pointer by its identity.
   const boxed = value as {
     __goType?: unknown
     __goTypeInfo?: TypeInfo | string
@@ -770,16 +770,16 @@ function valueText(value: unknown, type?: TypeInfo): string | undefined {
   }
   const goType = boxed.__goType
   if (typeof goType === 'string') {
-    if (holdsNil(value)) {
-      return 'Z' + goType.length + ':' + goType
-    }
-    if (goType.startsWith('*')) return identityText(value)
     if (
       boxed.__goTypeInfo !== undefined &&
       !isTypeInfoComparable(boxed.__goTypeInfo)
     ) {
       return undefined
     }
+    if (holdsNil(value)) {
+      return 'Z' + goType.length + ':' + goType
+    }
+    if (goType.startsWith('*')) return identityText(value)
   }
 
   // A pointer or channel is indexed by its identity.

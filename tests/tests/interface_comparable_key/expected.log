@@ -129,3 +129,102 @@ deleted: 0
 nils with methods: true true
 nils of two types: false false
 nil and pointer: false false true
+array of zero function: runtime error: hash of unhashable type func()
+array of nil slice: runtime error: hash of unhashable type []int
+array and itself: runtime error: comparing uncomparable type []int
+0 array set: runtime error: hash of unhashable type func()
+0 array get: hash of unhashable type: func()
+0 array delete: hash of unhashable type: func()
+0 struct set: runtime error: hash of unhashable type func()
+0 struct get: hash of unhashable type: func()
+0 nested set: runtime error: hash of unhashable type func()
+0 set: runtime error: hash of unhashable type func() 0 0 0
+0 array equal: runtime error: comparing uncomparable type func()
+0 struct equal: runtime error: comparing uncomparable type func()
+0 interface equal: runtime error: comparing uncomparable type func()
+1 array set: runtime error: hash of unhashable type func()
+1 array get: hash of unhashable type: func()
+1 array delete: hash of unhashable type: func()
+1 struct set: runtime error: hash of unhashable type func()
+1 struct get: hash of unhashable type: func()
+1 nested set: runtime error: hash of unhashable type func()
+1 set: runtime error: hash of unhashable type func() 0 0 0
+1 array equal: runtime error: comparing uncomparable type func()
+1 struct equal: runtime error: comparing uncomparable type func()
+1 interface equal: runtime error: comparing uncomparable type func()
+2 array set: runtime error: hash of unhashable type []int
+2 array get: hash of unhashable type: []int
+2 array delete: hash of unhashable type: []int
+2 struct set: runtime error: hash of unhashable type []int
+2 struct get: hash of unhashable type: []int
+2 nested set: runtime error: hash of unhashable type []int
+2 set: runtime error: hash of unhashable type []int 0 0 0
+2 array equal: runtime error: comparing uncomparable type []int
+2 struct equal: runtime error: comparing uncomparable type []int
+2 interface equal: runtime error: comparing uncomparable type []int
+3 array set: runtime error: hash of unhashable type []int
+3 array get: hash of unhashable type: []int
+3 array delete: hash of unhashable type: []int
+3 struct set: runtime error: hash of unhashable type []int
+3 struct get: hash of unhashable type: []int
+3 nested set: runtime error: hash of unhashable type []int
+3 set: runtime error: hash of unhashable type []int 0 0 0
+3 array equal: runtime error: comparing uncomparable type []int
+3 struct equal: runtime error: comparing uncomparable type []int
+3 interface equal: runtime error: comparing uncomparable type []int
+4 array set: runtime error: hash of unhashable type map[string]int
+4 array get: hash of unhashable type: map[string]int
+4 array delete: hash of unhashable type: map[string]int
+4 struct set: runtime error: hash of unhashable type map[string]int
+4 struct get: hash of unhashable type: map[string]int
+4 nested set: runtime error: hash of unhashable type map[string]int
+4 set: runtime error: hash of unhashable type map[string]int 0 0 0
+4 array equal: runtime error: comparing uncomparable type map[string]int
+4 struct equal: runtime error: comparing uncomparable type map[string]int
+4 interface equal: runtime error: comparing uncomparable type map[string]int
+5 array set: runtime error: hash of unhashable type main.action
+5 array get: hash of unhashable type: main.action
+5 array delete: hash of unhashable type: main.action
+5 struct set: runtime error: hash of unhashable type main.action
+5 struct get: hash of unhashable type: main.action
+5 nested set: runtime error: hash of unhashable type main.action
+5 set: runtime error: hash of unhashable type main.action 0 0 0
+5 array equal: runtime error: comparing uncomparable type main.action
+5 struct equal: runtime error: comparing uncomparable type main.action
+5 interface equal: runtime error: comparing uncomparable type main.action
+6 array set: runtime error: hash of unhashable type main.action
+6 array get: hash of unhashable type: main.action
+6 array delete: hash of unhashable type: main.action
+6 struct set: runtime error: hash of unhashable type main.action
+6 struct get: hash of unhashable type: main.action
+6 nested set: runtime error: hash of unhashable type main.action
+6 set: runtime error: hash of unhashable type main.action 0 0 0
+6 array equal: runtime error: comparing uncomparable type main.action
+6 struct equal: runtime error: comparing uncomparable type main.action
+6 interface equal: runtime error: comparing uncomparable type main.action
+7 array set: runtime error: hash of unhashable type main.table
+7 array get: hash of unhashable type: main.table
+7 array delete: hash of unhashable type: main.table
+7 struct set: runtime error: hash of unhashable type main.table
+7 struct get: hash of unhashable type: main.table
+7 nested set: runtime error: hash of unhashable type main.table
+7 set: runtime error: hash of unhashable type main.table 0 0 0
+7 array equal: runtime error: comparing uncomparable type main.table
+7 struct equal: runtime error: comparing uncomparable type main.table
+7 interface equal: runtime error: comparing uncomparable type main.table
+8 array set: runtime error: hash of unhashable type main.table
+8 array get: hash of unhashable type: main.table
+8 array delete: hash of unhashable type: main.table
+8 struct set: runtime error: hash of unhashable type main.table
+8 struct get: hash of unhashable type: main.table
+8 nested set: runtime error: hash of unhashable type main.table
+8 set: runtime error: hash of unhashable type main.table 0 0 0
+8 array equal: runtime error: comparing uncomparable type main.table
+8 struct equal: runtime error: comparing uncomparable type main.table
+8 interface equal: runtime error: comparing uncomparable type main.table
+0 pointer: 2 1 true true
+1 pointer: 2 1 true true
+2 pointer: 2 1 true true
+3 pointer: 2 1 true true
+4 pointer: 2 1 true true
+5 pointer: 2 1 true true

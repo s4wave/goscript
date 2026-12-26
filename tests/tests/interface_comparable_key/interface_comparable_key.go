@@ -93,6 +93,7 @@ func main() {
 	nilFunctions()
 	reflectedFunctions()
 	reflectedNils()
+	unhashableNils()
 }
 
 // unhashableKeys uses keys that hold values that cannot be hashed.
@@ -331,4 +332,40 @@ func reflectedNils() {
 	println("nils of two types:", any((*tally)(nil)) == any((*counter)(nil)), any(handle(nil)) == any((*int)(nil)))
 	n := new(tally)
 	println("nil and pointer:", any(n) == any((*tally)(nil)), any(new(counter)) == any((*counter)(nil)), any(n) == reflect.ValueOf(n).Interface())
+}
+
+// unhashableNils uses nils of types that cannot be compared inside of arrays
+// and structs, which panic as other values of those types do.
+func unhashableNils() {
+	zero := func(v any) any { return reflect.Zero(reflect.TypeOf(v)).Interface() }
+	fn := func() {}
+	println("array of zero function:", catch(func() { _ = map[[1]any]int{{zero(fn)}: 1} }))
+	println("array of nil slice:", catch(func() { _ = map[[1]any]int{{([]int)(nil)}: 1} }))
+	a := [1]any{([]int)(nil)}
+	println("array and itself:", catch(func() { println(a == a) }))
+	for i, v := range []any{(func())(nil), zero(fn), []int(nil), zero([]int{}), map[string]int(nil), action(nil), zero(action(fn)), table(nil), zero(table{})} {
+		a, h := [1]any{v}, holder{v}
+		arrays, structs, keys := map[[1]any]int{}, map[holder]int{}, map[any]int{}
+		println(i, "array set:", catch(func() { arrays[a] = 1 }))
+		println(i, "array get:", catch(func() { _ = arrays[a] }))
+		println(i, "array delete:", catch(func() { delete(arrays, a) }))
+		println(i, "struct set:", catch(func() { structs[h] = 1 }))
+		println(i, "struct get:", catch(func() { _ = structs[h] }))
+		println(i, "nested set:", catch(func() { keys[[1]any{box{h}}] = 1 }))
+		println(i, "set:", catch(func() { keys[v] = 1 }), len(arrays), len(structs), len(keys))
+		println(i, "array equal:", catch(func() { println(a == a) }))
+		println(i, "struct equal:", catch(func() { println(h == h) }))
+		var x any = a
+		println(i, "interface equal:", catch(func() { println(x == x) }))
+	}
+
+	// A pointer to a value of such a type is comparable, and so is its nil.
+	s := []int(nil)
+	b := box{s}
+	for i, v := range []any{&s, (*[]int)(nil), &b, (*box)(nil), (*func())(nil), (chan []int)(nil)} {
+		a := [1]any{v}
+		m := map[[1]any]int{a: 1}
+		m[a]++
+		println(i, "pointer:", m[a], len(m), a == a, holder{v} == holder{v})
+	}
 }
