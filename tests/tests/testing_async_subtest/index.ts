@@ -1,1 +1,1 @@
-export { RunSubtest } from "./testing_async_subtest.gs.ts"
+export { CleanUp, RunSubtest } from "./testing_async_subtest.gs.ts"

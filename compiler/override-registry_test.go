@@ -98,6 +98,9 @@ func TestOverrideRegistryFactsIndexPackages(t *testing.T) {
 	if !facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "handler") {
 		t.Fatalf("expected net/http ServeMux.HandleFunc to await its handler")
 	}
+	if !facts.AwaitsCallback("sync", "WaitGroup.Go", "f") {
+		t.Fatalf("expected sync WaitGroup.Go to await its function")
+	}
 	if facts.AwaitsCallback("net/http", "ServeMux.HandleFunc", "pattern") {
 		t.Fatalf("pattern is not a callback")
 	}

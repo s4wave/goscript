@@ -13,9 +13,27 @@ export async function RunSubtest(t: testing.T | $.VarRef<testing.T> | null, ch: 
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("testing.T")], results: [] } as $.FunctionTypeInfo)))
 }
 
+export function CleanUp(t: testing.T | $.VarRef<testing.T> | null, tb: testing.TB | null, ch: $.Channel<string> | null, wait: ((_p0: $.Channel<string> | null) => string | globalThis.Promise<string>) | null): void {
+	$.pointerValue<testing.T>(t).Cleanup($.functionValue(async () => {
+		let got = (__goscriptAwait = wait!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		await $.println("cleaned up:", got)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	void (tb !== null && (tb as any).__isVarRef !== true && ((tb as any).__goValue === undefined || (tb as any).__goType?.charCodeAt(0) !== 42) ? (tb as Exclude<testing.TB, null>) : $.pointerValue<Exclude<testing.TB, null>>(tb)).Cleanup($.functionValue(async () => {
+		let got = (__goscriptAwait = wait!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		await $.println("cleaned up:", got)
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+}
+
+export async function receive(ch: $.Channel<string> | null): globalThis.Promise<string> {
+	return await $.chanRecv(ch)
+}
+
 export async function main(): globalThis.Promise<void> {
+	receive
 	await $.println("testing async subtest compiled")
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

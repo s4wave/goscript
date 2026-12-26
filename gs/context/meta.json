@@ -12,5 +12,8 @@
     "WithoutCancel": false,
     "Cause": false,
     "AfterFunc": false
+  },
+  "asyncCallbacks": {
+    "AfterFunc": ["f"]
   }
 } 

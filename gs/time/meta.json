@@ -2,5 +2,8 @@
   "dependencies": [],
   "asyncFunctions": {
     "Sleep": true
+  },
+  "asyncCallbacks": {
+    "AfterFunc": ["f"]
   }
 }

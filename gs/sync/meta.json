@@ -17,7 +17,8 @@
   "asyncCallbacks": {
     "OnceFunc": ["f"],
     "OnceValue": ["f"],
-    "OnceValues": ["f"]
+    "OnceValues": ["f"],
+    "WaitGroup.Go": ["f"]
   },
   "asyncWhenFields": {
     "Pool.Get": [
