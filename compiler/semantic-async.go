@@ -250,7 +250,10 @@ func recordCallbackOverrideCall(
 // or takes as values.
 func asyncWhenMethodFunctions(model *SemanticModel, overrideFacts *OverrideFacts, values []funcValue) map[string][]*types.Func {
 	// Both called functions and function values are candidates.
-	candidates := slices.Collect(maps.Keys(model.functionCallers))
+	candidates := make([]*types.Func, 0, len(model.functionCallers)+len(values))
+	for key := range model.functionCallers {
+		candidates = append(candidates, key)
+	}
 	for _, value := range values {
 		candidates = append(candidates, value.key)
 	}
@@ -722,7 +725,12 @@ func (c *asyncColoring) checkSyncFunctionCalls() []Diagnostic {
 	// Each sync function's calls and variable reads are checked.
 	var diagnostics []Diagnostic
 	for _, semFn := range c.model.syncFunctions() {
-		for _, called := range slices.SortedFunc(maps.Keys(semFn.calls), compareFuncPos) {
+		calls := make([]*types.Func, 0, len(semFn.calls))
+		for called := range semFn.calls {
+			calls = append(calls, called)
+		}
+		slices.SortFunc(calls, compareFuncPos)
+		for _, called := range calls {
 			callee := c.model.semanticFunctionFor(called)
 			if callee != nil && callee.async && callee.hasBody && !isInterfaceMethod(called) {
 				diagnostics = append(diagnostics, c.syncFunctionError(semFn, semFn.function.Pos(),
