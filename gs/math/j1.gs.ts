@@ -3,7 +3,6 @@
 import { Inf, IsInf, IsNaN, NaN } from "./bits.gs.js"
 import { Log } from "./log.gs.js"
 import { Cos } from "./sin.gs.js"
-import { Sincos } from "./sincos.gs.js"
 import { Sqrt } from "./sqrt.gs.js"
 
 // J1 returns the order-one Bessel function of the first kind.
@@ -32,7 +31,7 @@ export function J1(x: number): number {
 		sign = true
 	}
 	if (x >= 2) {
-		let [s, c] = Sincos(x)
+		const s = Math.sin(x); const c = Math.cos(x)
 		let ss = -s - c
 		let cc = s - c
 
@@ -103,7 +102,7 @@ export function Y1(x: number): number {
 	}
 
 	if (x >= 2) {
-		let [s, c] = Sincos(x)
+		const s = Math.sin(x); const c = Math.cos(x)
 		let ss = -s - c
 		let cc = s - c
 

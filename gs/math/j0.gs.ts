@@ -4,7 +4,6 @@ import { Abs } from "./abs.gs.js"
 import { Inf, IsInf, IsNaN, NaN } from "./bits.gs.js"
 import { Log } from "./log.gs.js"
 import { Cos } from "./sin.gs.js"
-import { Sincos } from "./sincos.gs.js"
 import { Sqrt } from "./sqrt.gs.js"
 
 // J0 returns the order-zero Bessel function of the first kind.
@@ -35,7 +34,7 @@ export function J0(x: number): number {
 
 	x = Abs(x)
 	if (x >= 2) {
-		let [s, c] = Sincos(x)
+		const s = Math.sin(x); const c = Math.cos(x)
 		let ss = s - c
 		let cc = s + c
 
@@ -118,7 +117,7 @@ export function Y0(x: number): number {
 		//     sin(x) +- cos(x) = -cos(2x)/(sin(x) -+ cos(x))
 		// to compute the worse one.
 
-		let [s, c] = Sincos(x)
+		const s = Math.sin(x); const c = Math.cos(x)
 		let ss = s - c
 		let cc = s + c
 

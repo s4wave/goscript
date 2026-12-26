@@ -5,7 +5,6 @@ import { Inf, IsInf, IsNaN, NaN } from "./bits.gs.js"
 import { J0, Y0 } from "./j0.gs.js"
 import { J1, Y1 } from "./j1.gs.js"
 import { Log } from "./log.gs.js"
-import { Sincos } from "./sincos.gs.js"
 import { Sqrt } from "./sqrt.gs.js"
 
 // Jn returns the order-n Bessel function of the first kind.
@@ -72,7 +71,7 @@ export function Jn(n: number, x: number): number {
 
 			let temp = 0
 			{
-				let [s, c] = Sincos(x)
+				const s = Math.sin(x); const c = Math.cos(x)
 				switch (n & 3) {
 					case 0:
 					{
@@ -279,7 +278,7 @@ export function Yn(n: number, x: number): number {
 
 		let temp = 0
 		{
-			let [s, c] = Sincos(x)
+			const s = Math.sin(x); const c = Math.cos(x)
 			switch (n & 3) {
 				case 0:
 				{
