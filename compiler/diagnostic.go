@@ -65,12 +65,19 @@ func (e *CompileError) Error() string {
 
 // FormatDiagnostics returns the canonical human-readable diagnostic summary.
 func FormatDiagnostics(diagnostics []Diagnostic) string {
+	if len(diagnostics) == 0 {
+		return ""
+	}
+	if len(diagnostics) == 1 {
+		return FormatDiagnostic(diagnostics[0])
+	}
 	var b strings.Builder
+	b.Grow(len(diagnostics) * 80)
 	for i, diag := range diagnostics {
 		if i != 0 {
 			b.WriteString("; ")
 		}
-		b.WriteString(FormatDiagnostic(diag))
+		writeDiagnostic(&b, diag)
 	}
 	return b.String()
 }
@@ -78,8 +85,13 @@ func FormatDiagnostics(diagnostics []Diagnostic) string {
 // FormatDiagnostic returns the canonical human-readable form of one diagnostic.
 func FormatDiagnostic(diag Diagnostic) string {
 	var b strings.Builder
-	if pos := formatDiagnosticPosition(diag.Position); pos != "" {
-		b.WriteString(pos)
+	b.Grow(len(diag.Code) + len(diag.Message) + len(diag.Detail) + 32)
+	writeDiagnostic(&b, diag)
+	return b.String()
+}
+
+func writeDiagnostic(b *strings.Builder, diag Diagnostic) {
+	if writeDiagnosticPosition(b, diag.Position) {
 		b.WriteString(": ")
 	}
 	if diag.Code != "" {
@@ -90,31 +102,34 @@ func FormatDiagnostic(diag Diagnostic) string {
 	if diag.Detail != "" {
 		b.WriteString(" (")
 		b.WriteString(diag.Detail)
-		b.WriteString(")")
+		b.WriteByte(')')
 	}
-	return b.String()
 }
 
-func formatDiagnosticPosition(pos *DiagnosticPosition) string {
+func writeDiagnosticPosition(b *strings.Builder, pos *DiagnosticPosition) bool {
 	if pos == nil || pos.Line <= 0 {
-		return ""
+		return false
 	}
 	file := strings.TrimSpace(pos.DisplayFile)
 	if file == "" {
 		file = strings.TrimSpace(pos.File)
 	}
 	if file == "" {
-		return ""
+		return false
 	}
-	var b strings.Builder
-	b.WriteString(filepath.ToSlash(file))
-	b.WriteString(":")
-	b.WriteString(strconv.Itoa(pos.Line))
+	if filepath.Separator == '/' {
+		b.WriteString(file)
+	} else {
+		b.WriteString(filepath.ToSlash(file))
+	}
+	b.WriteByte(':')
+	var numBuf [20]byte
+	b.Write(strconv.AppendInt(numBuf[:0], int64(pos.Line), 10))
 	if pos.Column > 0 {
-		b.WriteString(":")
-		b.WriteString(strconv.Itoa(pos.Column))
+		b.WriteByte(':')
+		b.Write(strconv.AppendInt(numBuf[:0], int64(pos.Column), 10))
 	}
-	return b.String()
+	return true
 }
 
 func diagnosticPositionFromSource(pos sourcePosition, displayRoot string) *DiagnosticPosition {
