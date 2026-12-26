@@ -2,7 +2,6 @@ package compiler
 
 import (
 	"context"
-	"maps"
 	"slices"
 
 	"golang.org/x/tools/go/packages"
@@ -278,7 +277,10 @@ func (s *CompileService) Compile(ctx context.Context, req *CompileRequest) (*Com
 	}
 	result.CompiledPackages = append(result.CompiledPackages, compiledPackages...)
 	result.AsyncReport = asyncReport
-	result.CompiledPackages = slices.AppendSeq(result.CompiledPackages, maps.Keys(replayed))
+	result.CompiledPackages = slices.Grow(result.CompiledPackages, len(replayed))
+	for pkgPath := range replayed {
+		result.CompiledPackages = append(result.CompiledPackages, pkgPath)
+	}
 	slices.Sort(result.CompiledPackages)
 	artifactEntries = generated.entries
 
