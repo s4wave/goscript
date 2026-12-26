@@ -31,7 +31,7 @@ export async function main(): globalThis.Promise<void> {
 	// 64-bit values shift by constant counts.
 	let wide = 18364758544493064720n
 	let signed = -81985529216486895n
-	await $.println("uint64-const", $.uint64Shr(wide, 1), $.uint64Shr(wide, 12), $.uint64Shr(wide, 63), $.uint64Shl(wide, 4), $.uint64Mul(wide, (2 ** 63)))
+	await $.println("uint64-const", $.uint64Shr(wide, 1), $.uint64Shr(wide, 12), $.uint64Shr(wide, 63), $.uint64Shl(wide, 4), $.uint64Shl(wide, 63))
 	await $.println("int64-const", $.int64Shr(signed, 1), $.int64Shr(signed, 12), $.int64Shr(signed, 63), $.int64Shl(signed, 4))
 }
 

@@ -4,7 +4,7 @@
 import * as $ from "@goscript/builtin/index.js"
 
 export function high(v: bigint): bigint {
-	return $.uint64Mul(v, (2 ** 40))
+	return $.uint64Shl(v, 40)
 }
 
 export async function main(): globalThis.Promise<void> {

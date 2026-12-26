@@ -27,7 +27,7 @@ export async function main(): globalThis.Promise<void> {
 		let a = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as number)
 		for (let __goscriptRangeTarget2 = $.arrayToSlice<number>([0, 1, 5, 31, 32, 33, 52, 53, 63, 64, 70]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
 			let s = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as number)
-			await $.println(a, s, $.wideUintShl(a, s), $.wideUintShr(a, s), $.wideUintShl(a, 3), $.wideUintShr(a, 3), $.uint($.uint64Mul(a, (2 ** 40)), 64), $.wideUintShr(a, 40))
+			await $.println(a, s, $.wideUintShl(a, s), $.wideUintShr(a, s), $.wideUintShl(a, 3), $.wideUintShr(a, 3), $.wideUintShl(a, 40), $.wideUintShr(a, 40))
 		}
 	}
 

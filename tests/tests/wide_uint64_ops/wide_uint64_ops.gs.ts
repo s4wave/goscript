@@ -15,11 +15,11 @@ export function mix(a: bigint, b: bigint): bigint {
 }
 
 export function highAfterMask(v: bigint): bigint {
-	return $.uint64Mul(($.uint64And(v, 65535n)), (2 ** 48))
+	return $.uint64Shl(($.uint64And(v, 65535n)), 48)
 }
 
 export function combineHighLow(v: bigint, low: bigint): bigint {
-	return $.uint64Add(($.uint64Mul(($.uint64And(v, 65535n)), (2 ** 48))), $.uint64($.uintFromWide(low, 16)))
+	return $.uint64Add(($.uint64Shl(($.uint64And(v, 65535n)), 48)), $.uint64($.uintFromWide(low, 16)))
 }
 
 export function maxUint64Divisor(d: bigint): bigint {

@@ -186,8 +186,6 @@ function unwrapGoValue<T>(value: T): T {
 export type Bytes = Uint8Array | Slice<number>
 export type ByteData = TypedSlice | number[] | SliceProxy<number>
 
-export const maxUint64BigInt = 0xffffffffffffffffn
-
 // maxSafeUintBigInt is the largest unsigned value JS number represents exactly.
 // uint/uintptr are typed number but carry a runtime bigint above this bound so
 // full 64-bit width (e.g. ^uint(0)) survives; see uint().
@@ -442,28 +440,13 @@ export function genericConvert<T>(
 // bigint with two's-complement wraparound. int64 and uint64 are the Go types
 // GoScript represents as TypeScript bigint; narrower ints stay number.
 export function int64(value: number | bigint | string): bigint {
-  // A number whose integer part is safe converts through its words.
-  if (typeof value === 'number' && isSafeNumber(value)) {
-    return wideFromSafeInteger(Math.trunc(value))
-  }
-  if (typeof value === 'string') {
-    value = BigInt(value)
-  }
-  return int64Result(int64Value(value))
+  return int64Value(typeof value === 'string' ? BigInt(value) : value)
 }
 
 // uint64 converts a value to a Go uint64, preserving the full 64-bit range as a
 // bigint with modular wraparound.
 export function uint64(value: number | bigint | string): bigint {
-  // A non-negative number whose integer part is safe converts through its
-  // words.
-  if (typeof value === 'number' && value > -1 && isSafeNumber(value)) {
-    return wideFromSafeInteger(Math.trunc(value))
-  }
-  if (typeof value === 'string') {
-    value = BigInt(value)
-  }
-  return uint64Result(uint64Value(value))
+  return uint64Value(typeof value === 'string' ? BigInt(value) : value)
 }
 
 // isSafeNumber reports whether the integer part of a number converts to a
@@ -750,51 +733,36 @@ export function narrowShl(value: number, shift: number): number {
   return shift < 32 ? value << shift : 0
 }
 
+// int64Value returns the integer part of a value, wrapped to an int64. The
+// asIntN and asUintN of 64 bits compile to a machine operation, which a
+// comparison of the value with the bounds of the type does not.
 export function int64Value(value: number | bigint): bigint {
   if (typeof value === 'bigint') {
-    if (value >= -0x8000000000000000n && value <= 0x7fffffffffffffffn) {
-      return value
-    }
     return BigInt.asIntN(64, value)
   }
-  if (Number.isFinite(value)) {
-    const truncated = Math.trunc(value)
-    if (
-      truncated >= Number.MIN_SAFE_INTEGER &&
-      truncated <= Number.MAX_SAFE_INTEGER
-    ) {
-      return BigInt(truncated)
-    }
+  if (isSafeNumber(value)) {
+    return wideFromSafeInteger(Math.trunc(value))
   }
   return BigInt.asIntN(64, BigInt(Math.trunc(value)))
 }
 
+// int64Result wraps the bigint result of an operation to an int64.
 export function int64Result(value: bigint): bigint {
-  if (value >= -0x8000000000000000n && value <= 0x7fffffffffffffffn) {
-    return value
-  }
   return BigInt.asIntN(64, value)
 }
 
+// uint64Value returns the integer part of a value, wrapped to a uint64.
 export function uint64Value(value: number | bigint): bigint {
   if (typeof value === 'bigint') {
-    if (value >= 0n && value <= maxUint64BigInt) {
-      return value
-    }
     return BigInt.asUintN(64, value)
   }
-  if (Number.isFinite(value)) {
-    const truncated = Math.trunc(value)
-    if (truncated >= 0 && truncated <= Number.MAX_SAFE_INTEGER) {
-      return BigInt(truncated)
-    }
+  if (isSafeNumber(value)) {
+    return BigInt.asUintN(64, wideFromSafeInteger(Math.trunc(value)))
   }
   return BigInt.asUintN(64, BigInt(Math.trunc(value)))
 }
 
+// uint64Result wraps the bigint result of an operation to a uint64.
 export function uint64Result(value: bigint): bigint {
-  if (value >= 0n && value <= maxUint64BigInt) {
-    return value
-  }
   return BigInt.asUintN(64, value)
 }

@@ -407,13 +407,6 @@ func (o *LoweringOwner) lowerWideShiftExpr(ctx lowerFileContext, expr *ast.Binar
 		return wrap(o.runtimeOwner.QualifiedHelper(bit) + "(" + right + ")")
 	}
 
-	// An unsigned shift left by a constant of 32 or more multiplies.
-	if constantAmount && amount >= 32 && expr.Op == token.SHL && !signed {
-		base := o.lowerWideShiftLeftOperand(ctx, expr.X, left)
-		return wrap(o.runtimeOwner.QualifiedHelper(RuntimeHelperUint64Mul) +
-			"(" + base + ", " + shiftMultiplier(amount) + ")")
-	}
-
 	// Other shifts call the helper.
 	return wideIntegerHelperCall(o.runtimeOwner, ctx.semPkg.source.TypesInfo.TypeOf(expr), helper, left, right)
 }
@@ -477,23 +470,6 @@ func wideIntegerHelper(signed bool, unsigned RuntimeHelper, signedHelper Runtime
 	return unsigned
 }
 
-func (o *LoweringOwner) lowerWideShiftLeftOperand(ctx lowerFileContext, expr ast.Expr, fallback string) string {
-	call, ok := unwrapParenExpr(expr).(*ast.CallExpr)
-	if !ok || len(call.Args) != 1 {
-		return fallback
-	}
-	targetType := typeFromExpr(ctx, call.Fun)
-	if bits, ok := unsignedIntegerBits(targetType); !ok || bits < 64 {
-		return fallback
-	}
-	sourceType := ctx.semPkg.source.TypesInfo.TypeOf(call.Args[0])
-	if _, ok := signedIntegerBits(sourceType); !ok {
-		return fallback
-	}
-	value, _ := o.lowerExpr(ctx, call.Args[0])
-	return value
-}
-
 func constantShiftAmount(ctx lowerFileContext, expr ast.Expr) (int, bool) {
 	value := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)].Value
 	if value == nil {
@@ -536,10 +512,6 @@ func isOneIntegerExpr(ctx lowerFileContext, expr ast.Expr) bool {
 func isZeroIntegerExpr(ctx lowerFileContext, expr ast.Expr) bool {
 	value := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)].Value
 	return value != nil && value.Kind() == constant.Int && constant.Sign(value) == 0
-}
-
-func shiftMultiplier(amount int) string {
-	return "(2 ** " + strconv.Itoa(amount) + ")"
 }
 
 func (o *LoweringOwner) lowerNamedStructConversion(
