@@ -1,4 +1,9 @@
-import { comparableEqual } from './builtin.js'
+import {
+  comparableEqual,
+  equalsItself,
+  functionTypeString,
+  isReferenceTypeInfo,
+} from './builtin.js'
 import { runtimePanic } from './panic.js'
 import { isComplexValue } from './runtime/numeric.js'
 import {
@@ -29,8 +34,9 @@ import { isVarRef } from './varRef.js'
 // struct value, as Go does.
 //
 // A string, number, bigint or boolean key compares in a native Map as Go
-// compares it, except NaN, which Go finds equal to no key. Each NaN key is
-// stored as its own NaNKey, and iteration gives NaN back.
+// compares it, except NaN, which Go finds equal to no key. Each NaN key, and
+// each key that holds a NaN, is stored as its own NaNKey outside the indexes,
+// and iteration gives the key back.
 class GoMap<K, V> extends Map<K, V> {
   readonly pointerKeys: boolean
   // hasNaNKeys is set once the map stores a NaN key, which only clear removes.
@@ -52,8 +58,7 @@ class GoMap<K, V> extends Map<K, V> {
   override set(key: K, value: V): this {
     if (isPrimitiveKey(key)) {
       if (Number.isNaN(key)) {
-        this.hasNaNKeys = true
-        return super.set(new NaNKey() as K, value)
+        return this.addNaNKey(key, value)
       }
       return super.set(key, value)
     }
@@ -80,14 +85,22 @@ class GoMap<K, V> extends Map<K, V> {
       this.typedNilKeys.set(key.__goType, stored)
       key = stored
     } else {
-      const stored = this.indexedEntry(key)
-      if (stored !== undefined) {
-        key = stored
-      } else {
-        this.addIndexedKey(key)
+      const canonical = mapKeyText(key)
+      if (canonical !== undefined) {
+        this.setIndexed(key, canonical, value)
+        return this
+      }
+      if (!super.has(key) && !keyEqualsItself(key)) {
+        return this.addNaNKey(key, value)
       }
     }
     return super.set(key, value)
+  }
+
+  // addNaNKey adds an entry for a key that is not equal to itself.
+  private addNaNKey(key: K, value: V): this {
+    this.hasNaNKeys = true
+    return super.set(new NaNKey(key) as K, value)
   }
 
   override get(key: K): V | undefined {
@@ -208,21 +221,18 @@ class GoMap<K, V> extends Map<K, V> {
     return this.indexedEntry(key) ?? key
   }
 
-  private addIndexedKey(key: K): void {
-    const canonical = mapKeyText(key)
-    if (canonical === undefined) return
-    this.addIndexedKeyText(key, canonical)
-  }
-
-  // setIndexed sets the value of a struct or array key, whose canonical
-  // index key is given, computing it only once for the whole operation.
+  // setIndexed sets the value of a key whose canonical index text is given,
+  // computing it only once for the whole operation. The text of a key that
+  // holds a NaN has NaN in it.
   setIndexed(key: K, canonical: string, value: V): void {
     const stored = this.indexLookup(key, canonical)
-    if (stored === undefined) {
+    if (stored !== undefined) {
+      super.set(stored, value)
+    } else if (canonical.includes('NaN') && !keyEqualsItself(key)) {
+      this.addNaNKey(key, value)
+    } else {
       this.addIndexedKeyText(key, canonical)
       super.set(key, value)
-    } else {
-      super.set(stored, value)
     }
   }
 
@@ -250,13 +260,27 @@ class GoMap<K, V> extends Map<K, V> {
   }
 }
 
-// NaNKey stands for one NaN key of a GoMap. Each is a different object, so
-// each NaN key has its own entry and no lookup finds it.
-class NaNKey {}
+// NaNKey stands for one key of a GoMap that is not equal to itself. Each is a
+// different object, so each such key has its own entry and no lookup finds it.
+class NaNKey {
+  constructor(readonly key: unknown) {}
+}
+
+// keyEqualsItself reports whether a key that is not a primitive equals itself.
+// A struct object marked as a value is a key of its struct type; one held in
+// an interface carries its dynamic type.
+function keyEqualsItself(key: unknown): boolean {
+  if (typeof key !== 'object' || key === null) return true
+  const type =
+    !isInterfacePointerKey(key) && isMarkedAsStructValue(key) ?
+      structValueTypeInfo(key)
+    : undefined
+  return equalsItself(key, type)
+}
 
 // goKey returns the Go key that a key stored in a GoMap stands for.
 function goKey<K>(stored: K): K {
-  return stored instanceof NaNKey ? (NaN as K) : stored
+  return stored instanceof NaNKey ? (stored.key as K) : stored
 }
 
 // isPrimitiveKey reports whether key is a string, number, bigint or boolean,
@@ -306,6 +330,7 @@ function isTypedNilKey(key: unknown): key is { __goType: string } {
 // interface value of a type that cannot be hashed, such as a slice, map or
 // function, or undefined when key can be hashed.
 function unhashableKeyType(key: unknown): string | undefined {
+  if (typeof key === 'function') return functionTypeString(key)
   if (typeof key !== 'object' || key === null) return undefined
   const boxed = key as { __goType?: unknown; __goTypeInfo?: TypeInfo | string }
   if (
@@ -326,10 +351,19 @@ function unhashableKeyType(key: unknown): string | undefined {
 // text of a key holds no such value.
 function unhashableElementType(value: unknown): string | undefined {
   // Pointers are hashed by their address, not by what they point to.
-  if (typeof value !== 'object' || value === null) return undefined
-  if (isInterfacePointerKey(value) || isVarRef(value)) return undefined
   const unhashable = unhashableKeyType(value)
   if (unhashable !== undefined) return unhashable
+  if (typeof value !== 'object' || value === null) return undefined
+  if (isInterfacePointerKey(value) || isVarRef(value)) return undefined
+
+  // A value of a named type held in an interface is hashed as the value it
+  // holds.
+  if ('__goValue' in value) {
+    const boxed = value as { __goValue: unknown; __goTypeInfo?: TypeInfo }
+    return isReferenceTypeInfo(boxed.__goTypeInfo) ? undefined : (
+        unhashableElementType(boxed.__goValue)
+      )
+  }
 
   // An array is hashed through its elements.
   if (Array.isArray(value)) {
@@ -714,7 +748,7 @@ function valueText(value: unknown, type?: TypeInfo): string | undefined {
   // A value of a named type held in an interface is indexed by that type
   // and the value it holds.
   if (typeof goType === 'string' && '__goValue' in value) {
-    const held = valueText(boxed.__goValue)
+    const held = valueText(boxed.__goValue, resolveTypeInfo(boxed.__goTypeInfo))
     if (held === undefined) return undefined
     return 'b' + goType.length + ':' + goType + held
   }

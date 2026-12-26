@@ -1,3 +1,3 @@
-export type { count, ratio, ref, valueHash } from "./interface_comparable_key.gs.ts"
-export { valueHash_Key } from "./interface_comparable_key.gs.ts"
+export type { box, celsius, count, ratio, ref, valueHash, vector, wave } from "./interface_comparable_key.gs.ts"
+export { box_M, celsius_M, holder, loop, valueHash_Key, vector_M } from "./interface_comparable_key.gs.ts"
 import "./interface_comparable_key.gs.ts"

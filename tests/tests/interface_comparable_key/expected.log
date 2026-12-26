@@ -13,3 +13,59 @@ value keys: 600 7 1007 2007 3007 4007 5007
 missing: false false 4000 0
 after delete: 599 false 3008 1007 8
 counts: 100
+0 set: runtime error: hash of unhashable type func()
+0 get: hash of unhashable type: func()
+0 delete: hash of unhashable type: func()
+0 store: runtime error: hash of unhashable type func()
+0 load: runtime error: hash of unhashable type func()
+0 equal: runtime error: comparing uncomparable type func() 0
+1 set: runtime error: hash of unhashable type []int
+1 get: hash of unhashable type: []int
+1 delete: hash of unhashable type: []int
+1 store: runtime error: hash of unhashable type []int
+1 load: runtime error: hash of unhashable type []int
+1 equal: runtime error: comparing uncomparable type []int 0
+2 set: runtime error: hash of unhashable type map[string]int
+2 get: hash of unhashable type: map[string]int
+2 delete: hash of unhashable type: map[string]int
+2 store: runtime error: hash of unhashable type map[string]int
+2 load: runtime error: hash of unhashable type map[string]int
+2 equal: runtime error: comparing uncomparable type map[string]int 0
+3 set: runtime error: hash of unhashable type func()
+3 get: hash of unhashable type: func()
+3 delete: hash of unhashable type: func()
+3 store: runtime error: hash of unhashable type func()
+3 load: runtime error: hash of unhashable type func()
+3 equal: runtime error: comparing uncomparable type func() 0
+4 set: runtime error: hash of unhashable type []int
+4 get: hash of unhashable type: []int
+4 delete: hash of unhashable type: []int
+4 store: runtime error: hash of unhashable type []int
+4 load: runtime error: hash of unhashable type []int
+4 equal: runtime error: comparing uncomparable type []int 0
+5 set: runtime error: hash of unhashable type []string
+5 get: hash of unhashable type: []string
+5 delete: hash of unhashable type: []string
+5 store: runtime error: hash of unhashable type []string
+5 load: runtime error: hash of unhashable type []string
+5 equal: runtime error: comparing uncomparable type []string 0
+6 set: runtime error: hash of unhashable type []int
+6 get: hash of unhashable type: []int
+6 delete: hash of unhashable type: []int
+6 store: runtime error: hash of unhashable type []int
+6 load: runtime error: hash of unhashable type []int
+6 equal: runtime error: comparing uncomparable type []int 0
+hashable: 1 2 2
+nan 0 false true 3 0 false false 2 0
+nan 1 false true 3 0 false false 2 0
+nan 2 false true 3 0 false false 2 0
+nan 3 false true 3 0 false false 2 0
+nan 4 false true 3 0 false false 2 0
+nan 5 false true 3 0 false false 2 0
+nan 6 false true 3 0 false false 2 0
+nan 7 false true 3 0 false false 2 0
+nan 8 false true 3 0 false false 2 0
+nan 9 false true 3 0 false false 2 0
+nan values: false false 2
+pointers: true true 2 2 3
+fields: true true true

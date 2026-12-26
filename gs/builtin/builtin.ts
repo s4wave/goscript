@@ -22,10 +22,12 @@ import type { Slice, SliceProxy } from './slice.js'
 import {
   arrayValueTypeInfo,
   cloneArrayValue,
+  dynamicTypeString,
   ownKeys,
   isArrayValue,
   isMarkedAsStructValue,
   isTypeInfoComparable,
+  pointerEqual,
   pointerIdentityEqual,
   resolveTypeInfo,
   structFieldRuntimeKey,
@@ -418,8 +420,14 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
       runtimePanic(`runtime error: comparing uncomparable type ${a.__goType}`)
     }
   }
+  if (typeof a === 'function' && typeof b === 'function') {
+    const type = functionTypeString(a)
+    if (type !== undefined && type === functionTypeString(b)) {
+      runtimePanic(`runtime error: comparing uncomparable type ${type}`)
+    }
+  }
   if (a === b) {
-    return true
+    return typeof a !== 'object' || a === null || equalsItself(a)
   }
   if (a === null || a === undefined || b === null || b === undefined) {
     return false
@@ -478,7 +486,9 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
       return (
         hasGoValue(a) &&
         hasGoValue(b) &&
-        comparableEqual(a.__goValue, b.__goValue)
+        (isReferenceTypeInfo(a.__goTypeInfo) ?
+          pointerEqual(a.__goValue, b.__goValue)
+        : comparableEqual(a.__goValue, b.__goValue))
       )
     }
   }
@@ -505,6 +515,67 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
 }
 
 /**
+ * equalsItself reports whether value == value in Go, which is false for a
+ * value that holds a NaN in itself, its elements, its fields or an interface
+ * among them. It panics if it reaches an interface that holds an uncomparable
+ * type first. The type is the static type of value, or undefined for the
+ * value of an interface. A pointer to a struct is the struct object itself,
+ * so a struct object is compared by its fields only if its type tells that it
+ * is a value; pointers equal themselves and are never followed.
+ */
+export function equalsItself(
+  value: unknown,
+  type?: TypeInfo | string,
+): boolean {
+  // Only a NaN among the primitives differs from itself.
+  if (typeof value === 'number') return !Number.isNaN(value)
+  if (typeof value === 'function') return comparableEqual(value, value)
+  if (typeof value !== 'object' || value === null) return true
+
+  // An interface holds a value of its dynamic type.
+  let info = resolveTypeInfo(type)
+  if (info === undefined || info.kind === TypeKind.Interface) {
+    if (hasGoType(value)) {
+      if (value.__isTypedNil || value.__goType.startsWith('*')) return true
+      const dynamic = value.__goTypeInfo
+      if (dynamic !== undefined && !isTypeInfoComparable(dynamic)) {
+        runtimePanic(
+          `runtime error: comparing uncomparable type ${value.__goType}`,
+        )
+      }
+      info = resolveTypeInfo(dynamic)
+      if (hasGoValue(value)) return equalsItself(value.__goValue, info)
+    } else {
+      info = resolveTypeInfo(arrayValueTypeInfo(value))
+    }
+  }
+
+  // Pointers equal themselves, and the bytes of an array are never NaN.
+  if (isReferenceTypeInfo(info) || value instanceof Uint8Array) return true
+  if (isArrayLike(value)) {
+    const elemType =
+      info?.kind === TypeKind.Array ? resolveTypeInfo(info.elemType) : undefined
+    const elems = sliceElems(value)
+    for (let i = 0; i < value.length; i++) {
+      if (!equalsItself(elems[sliceSlot(value, i)], elemType)) return false
+    }
+    return true
+  }
+  if (info?.kind === TypeKind.Struct) {
+    const struct = value as Record<string, unknown>
+    return info.fields.every(
+      (field) =>
+        field.name === '_' ||
+        equalsItself(struct[structFieldRuntimeKey(field)], field.type),
+    )
+  }
+  return (
+    !isComplexValue(value) ||
+    !(Number.isNaN(value.real) || Number.isNaN(value.imag))
+  )
+}
+
+/**
  * structEqual compares two values of the same struct type, as for == on
  * operands whose static type is that struct, by comparing their fields.
  * It ignores the dynamic type that interfaceValue records on a struct
@@ -516,9 +587,9 @@ export function structEqual(
   b: unknown,
   typeInfo?: TypeInfo | string,
 ): boolean {
-  // The same object is equal to itself.
+  // The same object is equal to itself unless it holds a NaN.
   if (a === b) {
-    return true
+    return equalsItself(a, structValueTypeInfo(a) ?? typeInfo)
   }
 
   // The operands may be a named and an unnamed struct of the same underlying
@@ -553,6 +624,23 @@ function isArrayLike(
   value: unknown,
 ): value is unknown[] | GoSlice<unknown> | TypedSlice {
   return isArrayOrGoSlice(value) || isTypedSlice(value)
+}
+
+// isReferenceTypeInfo reports whether info describes a pointer or channel
+// type, whose values are compared and hashed by identity.
+export function isReferenceTypeInfo(
+  info: TypeInfo | string | undefined,
+): boolean {
+  const kind = resolveTypeInfo(info)?.kind
+  return kind === TypeKind.Pointer || kind === TypeKind.Channel
+}
+
+// functionTypeString returns the Go type of a function value that carries its
+// type, or undefined for a function of the runtime.
+export function functionTypeString(value: unknown): string | undefined {
+  return typeof value === 'function' && '__typeInfo' in value ?
+      dynamicTypeString(value)
+    : undefined
 }
 
 function hasGoType(value: unknown): value is {

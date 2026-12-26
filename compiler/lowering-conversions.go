@@ -172,6 +172,12 @@ func (o *LoweringOwner) lowerConversionExpr(
 	if isComplexType(targetType) && (isIntegerType(sourceType) || isFloatType(sourceType)) {
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperComplex) + "(" + value + ", 0)", diagnostics
 	}
+	if isComplexType(targetType) && isComplexType(sourceType) {
+		if constantValue, ok := o.lowerNumericConstantExprForTarget(ctx, expr.Args[0], targetType); ok {
+			return constantValue, diagnostics
+		}
+		return grouped, diagnostics
+	}
 	if isNumericType(targetType) {
 		if constantValue, ok := o.lowerNumericConstantExprForTarget(ctx, expr.Args[0], targetType); ok {
 			return constantValue, diagnostics
