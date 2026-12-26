@@ -36,7 +36,7 @@ export async function recoverMsg(label: string, fn: (() => void) | null): global
 export async function main(): globalThis.Promise<void> {
 	await recoverMsg("array:", $.functionValue(async () => {
 		let values = new Uint8Array([1, 2]) as $.Slice<number>
-		let arr = $.cloneArrayValue(($.sliceToArray<number>(values, 4, "byte") as Uint8Array), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4))
+		let arr = $.cloneArrayValue(($.sliceToArray<number>(values, 4, "byte") as Uint8Array))
 		await $.println(arr[0])
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await recoverMsg("pointer:", $.functionValue(async () => {

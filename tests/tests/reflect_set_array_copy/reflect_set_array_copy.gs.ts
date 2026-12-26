@@ -78,7 +78,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("arrs:", (arrs.value[0])[1])
 
 	// Interface returns a copy of an array.
-	let x = $.cloneArrayValue($.mustTypeAssert<number[]>(av.Field(1).Interface(), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+	let x = $.cloneArrayValue($.mustTypeAssert<number[]>(av.Field(1).Interface(), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)))
 	a.value.A[1] = 500
 	await $.println("interface:", x[1])
 }

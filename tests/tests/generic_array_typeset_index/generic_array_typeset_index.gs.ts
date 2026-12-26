@@ -27,7 +27,7 @@ export async function main(): globalThis.Promise<void> {
 	let three = $.arrayToSlice<number[]>([$.arrayValue([0, 9, 1]), $.arrayValue([10, 19, 2]), $.arrayValue([20, 29, 3])])
 	await $.println((search(__goscriptStatic0(), three, 15))[2], (search(__goscriptStatic0(), three, 25))[2], (search(__goscriptStatic0(), three, 40))[2])
 	let four = $.arrayToSlice<number[]>([$.arrayValue([0, 9, 1, 5]), $.arrayValue([10, 19, 2, 6])])
-	let r = ($.cloneArrayValue(search(__goscriptStatic1(), four, 3), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 4)) as number[])
+	let r = ($.cloneArrayValue(search(__goscriptStatic1(), four, 3)) as number[])
 	await $.println(r[2], r[3], 4)
 }
 

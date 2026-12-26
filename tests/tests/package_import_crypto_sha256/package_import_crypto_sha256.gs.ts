@@ -13,7 +13,7 @@ import "@goscript/io/index.js"
 
 export async function main(): globalThis.Promise<void> {
 	// The one-shot SHA-256 digest has its standard size and byte encoding.
-	let sum = $.cloneArrayValue(await sha256.Sum256(new Uint8Array([97, 98, 99])), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32))
+	let sum = $.cloneArrayValue(await sha256.Sum256(new Uint8Array([97, 98, 99])))
 	await $.println("sum len", 32)
 	await $.println("sum first", sum[0])
 	await $.println("sum last", sum[31])

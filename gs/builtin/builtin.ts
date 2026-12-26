@@ -230,6 +230,10 @@ export function assignFieldValue(
     const targetElems = sliceElems(target)
     const sourceElems = sliceElems(source)
     if (isPlainElementType(elem)) {
+      if (targetElems === target && sourceElems === source) {
+        for (let i = 0; i < info.length; i++) targetElems[i] = sourceElems[i]
+        return target
+      }
       for (let i = 0; i < info.length; i++) {
         targetElems[sliceSlot(target, i)] = sourceElems[sliceSlot(source, i)]
       }

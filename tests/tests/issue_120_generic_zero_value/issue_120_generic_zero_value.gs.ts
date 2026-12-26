@@ -99,7 +99,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("zeroStr == \"\":", $.stringEqual(zeroStr, ""))
 
 	// Test 6: T{} returns the instantiated array zero value.
-	let zeroPair = ($.cloneArrayValue(ZeroArrayLiteral(__goscriptStatic2()), "main.Pair") as Pair)
+	let zeroPair = ($.cloneArrayValue(ZeroArrayLiteral(__goscriptStatic2())) as Pair)
 	await $.println("ZeroArrayLiteral[Pair] len:", 2)
 	await $.println("ZeroArrayLiteral[Pair] zero:", (zeroPair[0] == 0) && (zeroPair[1] == 0))
 }

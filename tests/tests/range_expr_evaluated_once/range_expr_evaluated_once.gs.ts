@@ -63,7 +63,7 @@ export async function main(): globalThis.Promise<void> {
 	// the loop do not reach the values it reads.
 	let arr = $.arrayValue([1, 2, 3])
 	let ranged = 0
-	for (let __goscriptRangeTarget1 = $.cloneArrayValue(arr, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3)), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+	for (let __goscriptRangeTarget1 = $.cloneArrayValue(arr), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as number)
 		arr[2] = 9
 		ranged = (ranged * 10) + v
@@ -72,7 +72,7 @@ export async function main(): globalThis.Promise<void> {
 
 	let sa = $.arrayValue([new pt(true, 1), new pt(true, 2)], __goscriptStatic1())
 	ranged = 0
-	for (let __goscriptRangeTarget2 = $.cloneArrayValue(sa, /* @__PURE__ */ $.arrayType("main.pt", 2)), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+	for (let __goscriptRangeTarget2 = $.cloneArrayValue(sa, __goscriptStatic1()), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 		let v = ((__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as pt)).clone()
 		sa[1].x = 9
 		ranged = (ranged * 10) + v.x
@@ -80,7 +80,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("struct array:", ranged, sa[1].x)
 
 	ranged = 0
-	for (let __goscriptRangeTarget3 = $.cloneArrayValue(table.value, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3)), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow3.length; i++) {
+	for (let __goscriptRangeTarget3 = $.cloneArrayValue(table.value), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow3.length; i++) {
 		let v = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + i] as number)
 		if (i == 0) {
 			bump(table)
@@ -101,7 +101,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// The value is assigned to an element of the ranged array.
 	let dst = $.arrayValue([1, 2, 3])
-	for (let __goscriptRangeTarget5 = $.cloneArrayValue(dst, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3)), __goscriptRangeWindow5 = $.sliceRange(__goscriptRangeTarget5), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow5.length; __rangeIndex++) {
+	for (let __goscriptRangeTarget5 = $.cloneArrayValue(dst), __goscriptRangeWindow5 = $.sliceRange(__goscriptRangeTarget5), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow5.length; __rangeIndex++) {
 		let __goscriptRangeValue0 = (__goscriptRangeWindow5.backing[__goscriptRangeWindow5.offset + __rangeIndex] as number)
 		dst[2] = __goscriptRangeValue0
 	}

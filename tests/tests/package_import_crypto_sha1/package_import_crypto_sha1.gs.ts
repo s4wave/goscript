@@ -9,7 +9,7 @@ import "@goscript/hash/index.js"
 import "@goscript/io/index.js"
 
 export async function main(): globalThis.Promise<void> {
-	let sum = $.cloneArrayValue(await sha1.Sum(new Uint8Array([97, 98, 99])), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 20))
+	let sum = $.cloneArrayValue(await sha1.Sum(new Uint8Array([97, 98, 99])))
 	await $.println("sum len", 20)
 	await $.println("sum first", sum[0])
 	await $.println("sum last", sum[19])

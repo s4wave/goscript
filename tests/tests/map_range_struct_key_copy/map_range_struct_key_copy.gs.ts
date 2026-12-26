@@ -95,7 +95,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 	let arrs = $.makeMap<string, number[]>([["a", $.arrayValue([1, 2])]])
 	for (const [__rangeKey, __goscriptRangeValue1] of arrs?.entries() ?? []) {
-		let a = $.cloneArrayValue(__goscriptRangeValue1, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+		let a = $.cloneArrayValue(__goscriptRangeValue1)
 		a[0] = 9
 	}
 	await $.println($.mapGet<string, Pos, Pos>(vals, "v", new Pos(true))[0].Line, ($.mapGet<string, number[], number[]>(arrs, "a", $.arrayValue(new globalThis.Array<number>(2).fill(0)))[0])[0])

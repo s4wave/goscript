@@ -137,8 +137,8 @@ export async function main(): globalThis.Promise<void> {
 	let r = $.indexRef(x, 0)
 	let r$: T = r == null ? $.pointerTarget<T>(r) : (r as any).__isVarRef === true ? (r as any).value : (r as any).__goValue === undefined ? (r as any) : $.pointerTarget<T>(r)
 	y[0].v = 20
-	let __goscriptAssign0_0: T[] = $.cloneArrayValue(y, /* @__PURE__ */ $.arrayType("main.T", 2))
-	let __goscriptAssign0_1: T[] = $.cloneArrayValue(x, /* @__PURE__ */ $.arrayType("main.T", 2))
+	let __goscriptAssign0_0: T[] = $.cloneArrayValue(y, __goscriptStatic0())
+	let __goscriptAssign0_1: T[] = $.cloneArrayValue(x, __goscriptStatic0())
 	x = $.assignFieldValue(x, __goscriptAssign0_0, __goscriptStatic0())
 	y = $.assignFieldValue(y, __goscriptAssign0_1, __goscriptStatic0())
 	await $.println("tuple:", (r$ as T).v)

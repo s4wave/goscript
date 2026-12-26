@@ -129,7 +129,7 @@ export async function main(): globalThis.Promise<void> {
 	// An array seen through a pointer converted from a slice.
 	let s = $.arrayToSlice<number>([7, 8, 9, 10])
 	let ap = $.sliceToArrayPointer<number>($.goSlice(s, 1, undefined), 3)
-	let arr = $.cloneArrayValue($.pointerValue<number[]>(ap), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))
+	let arr = $.cloneArrayValue($.pointerValue<number[]>(ap))
 	await $.println("view", arr[$.checkArrayIndex(k, 3)], (($.pointerValue<number[]>(ap)))[$.checkArrayIndex(k + 1, 3)])
 
 	// Out of range variable indexes panic with the Go message.

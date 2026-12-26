@@ -652,7 +652,7 @@ func (o *LoweringOwner) lowerValueForTargetTypes(
 	// reflection sees its length, element type and name.
 	if isInterfaceType(targetType) && !isInterfaceType(sourceType) && isArrayType(sourceType) {
 		if cloneStructValue {
-			value = o.runtimeOwner.QualifiedHelper(RuntimeHelperCloneArrayValue) + "(" + value + ", " + o.runtimeTypeInfoExpr(sourceType) + ")"
+			value = o.lowerArrayClone(ctx, sourceType, value)
 		}
 		return o.lowerInterfaceValueExpr(ctx, targetType, sourceType, value)
 	}
@@ -675,7 +675,7 @@ func (o *LoweringOwner) lowerValueForTargetTypes(
 	}
 	// Arrays retain value semantics at assignment, argument, and return boundaries.
 	if isArrayType(targetType) && isArrayType(sourceType) && cloneStructValue {
-		return o.runtimeOwner.QualifiedHelper(RuntimeHelperCloneArrayValue) + "(" + value + ", " + o.runtimeTypeInfoExpr(sourceType) + ")"
+		return o.lowerArrayClone(ctx, sourceType, value)
 	}
 	if isIntegerType(targetType) && isIntegerType(sourceType) {
 		if isBigIntBackedType(targetType) {
@@ -1121,7 +1121,7 @@ func (o *LoweringOwner) lowerUnnamedToNamedStruct(
 		values := make([]string, structType.NumFields())
 		for idx := range structType.NumFields() {
 			field := structType.Field(idx)
-			values[idx] = o.lowerFieldValueCopy(field.Type(), "__goscriptSource."+tsStructFieldName(field.Name(), idx))
+			values[idx] = o.lowerFieldValueCopy(ctx, field.Type(), "__goscriptSource."+tsStructFieldName(field.Name(), idx))
 		}
 		return "((__goscriptSource) => " + o.lowerPositionalStructExpr(ctx, target, true, values) + ")(" + value + ")", true
 	}
@@ -1266,12 +1266,12 @@ func (o *LoweringOwner) genericStructFieldZeros(ctx lowerFileContext, named *typ
 
 // lowerFieldValueCopy returns a copy of value, a value of typ stored in a
 // field, for a positional constructor, which keeps the values it takes.
-func (o *LoweringOwner) lowerFieldValueCopy(typ types.Type, value string) string {
+func (o *LoweringOwner) lowerFieldValueCopy(ctx lowerFileContext, typ types.Type, value string) string {
 	switch {
 	case isStructValueType(typ):
 		return o.lowerStructCloneOf(typ, value)
 	case isArrayType(typ):
-		return o.runtimeOwner.QualifiedHelper(RuntimeHelperCloneArrayValue) + "(" + value + ", " + o.runtimeTypeInfoExpr(typ) + ")"
+		return o.lowerArrayClone(ctx, typ, value)
 	case typeParamMayHoldValueType(typ):
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperCopyElement) + "(" + value + ")"
 	default:

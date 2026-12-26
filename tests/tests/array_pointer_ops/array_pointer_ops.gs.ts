@@ -86,17 +86,17 @@ export function closureArrayAddress(): number {
 
 export async function main(): globalThis.Promise<void> {
 	let slices = $.arrayValue([$.arrayToSlice<number>([1])])
-	let slicesCopy = $.cloneArrayValue(slices, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), 1))
+	let slicesCopy = $.cloneArrayValue(slices)
 	$.sliceElems(slicesCopy[0]!)[$.sliceSlot(slicesCopy[0]!, 0)] = 7
 	await $.println("slice sharing:", $.plainSliceIndex(slices[0]!, 0))
 
 	let structs = $.arrayValue([new item(true, 1)], __goscriptStatic1())
-	let structsCopy = $.cloneArrayValue(structs, /* @__PURE__ */ $.arrayType("main.item", 1))
+	let structsCopy = $.cloneArrayValue(structs, __goscriptStatic1())
 	structsCopy[0].value = 7
 	await $.println("struct copy:", structs[0].value, structsCopy[0].value)
 
 	let pointers = $.arrayValue([new item(false, 1)])
-	let pointersCopy = $.cloneArrayValue(pointers, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.pointerType("main.item"), 1))
+	let pointersCopy = $.cloneArrayValue(pointers)
 	$.pointerValue<item>(pointersCopy[0]).value = 7
 	await $.println("pointer sharing:", $.pointerValue<item>(pointers[0]).value, (pointers[0] === pointersCopy[0] || ($.pointerAliasesMade || (pointers[0] as any)?.__goElementBacking !== undefined) && $.pointerEqual(pointers[0], pointersCopy[0])))
 

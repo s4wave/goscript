@@ -138,7 +138,7 @@ export async function main(): globalThis.Promise<void> {
 	let slots = $.arrayToSlice<bigint[]>([$.arrayValue([3n, 4n]), $.arrayValue(new globalThis.Array<bigint>(2).fill(0n))])
 	await $.println("\nArray switch:")
 	for (let __goscriptRangeTarget0 = slots, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
-		let slot = $.cloneArrayValue((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as bigint[]), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint64"), 2))
+		let slot = $.cloneArrayValue((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as bigint[]))
 		{
 			let __goscriptSwitch0 = slot
 			switch ((true as boolean)) {

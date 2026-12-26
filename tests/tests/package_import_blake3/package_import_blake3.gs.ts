@@ -17,7 +17,7 @@ export async function main(): globalThis.Promise<void> {
 		for (let __goscriptRangeTarget0 = _in, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow1.length; i++) {
 			;(__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i] = $.uint((i * 7) + 3, 8)
 		}
-		let sum = $.cloneArrayValue(blake3.Sum256(_in), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32))
+		let sum = $.cloneArrayValue(blake3.Sum256(_in))
 		let key = $.makeSlice<number>(32, undefined, "byte")
 		blake3.DeriveKey("goscript blake3 compliance context that is longer than one block", _in, key)
 		await $.println(n, hex.EncodeToString($.goSlice(sum, undefined, undefined)), hex.EncodeToString(key))

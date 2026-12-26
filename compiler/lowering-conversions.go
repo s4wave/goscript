@@ -549,7 +549,7 @@ func (o *LoweringOwner) lowerNamedStructConversion(
 	for idx := range structType.NumFields() {
 		field := structType.Field(idx)
 		name := tsStructFieldName(field.Name(), idx)
-		fields = append(fields, loweredConversionField{name: name, copy: o.lowerFieldValueCopy(field.Type(), temp+"."+name)})
+		fields = append(fields, loweredConversionField{name: name, copy: o.lowerFieldValueCopy(ctx, field.Type(), temp+"."+name)})
 	}
 	return &loweredNamedStructConversionExpr{
 		positional: o.hasGeneratedClone(target),

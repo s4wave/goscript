@@ -10,7 +10,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = seed, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
 		seed[$.checkArrayIndex(i, 32)] = $.uint(i + 1, 8)
 	}
-	let r = rand.NewChaCha8($.cloneArrayValue(seed, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)))
+	let r = rand.NewChaCha8($.cloneArrayValue(seed))
 	for (let i = 0; i < 8; i++) {
 		await $.println((r !== null && (r as any).__isVarRef !== true && (r as any).__goValue === undefined ? ((r as any) as rand.ChaCha8).Uint64() : rand.ChaCha8.prototype.Uint64.call($.pointerValue<rand.ChaCha8>(r))))
 	}
@@ -31,7 +31,7 @@ export async function main(): globalThis.Promise<void> {
 		let v = $.uint((__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as number), 8)
 		await $.println(v)
 	}
-	let r2 = rand.NewChaCha8($.cloneArrayValue(seed, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)))
+	let r2 = rand.NewChaCha8($.cloneArrayValue(seed))
 	{
 		let __goscriptShadow0 = (r2 !== null && (r2 as any).__isVarRef !== true && (r2 as any).__goValue === undefined ? ((r2 as any) as rand.ChaCha8).UnmarshalBinary(b) : rand.ChaCha8.prototype.UnmarshalBinary.call($.pointerValue<rand.ChaCha8>(r2), b))
 		if (__goscriptShadow0 != null) {

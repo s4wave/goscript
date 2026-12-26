@@ -228,9 +228,9 @@ export async function byteArrayKeys(): globalThis.Promise<void> {
 
 	// The map holds its own copy of an array key.
 	let k = $.arrayValue(new Uint8Array([1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
-	$.mapSet(m, $.cloneArrayValue(k, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)), 1)
+	$.mapSet(m, $.cloneArrayValue(k), 1)
 	k[0] = 9
-	let [, mutated] = $.mapGet<Uint8Array, number, number>(m, $.cloneArrayValue(k, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)), 0)
+	let [, mutated] = $.mapGet<Uint8Array, number, number>(m, $.cloneArrayValue(k), 0)
 	await $.println("bytes mutated lookup:", mutated)
 	await $.println("bytes original lookup:", $.mapGet<Uint8Array, number, number>(m, $.arrayValue(new Uint8Array([1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])), 0)[0])
 	$.mapSet(m, k, 2)
@@ -244,8 +244,8 @@ export async function byteArrayKeys(): globalThis.Promise<void> {
 	let sum = 0
 	let count = 0
 	for (const [__goscriptRangeKey0, v] of m?.entries() ?? []) {
-		let key = $.cloneArrayValue(__goscriptRangeKey0, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32))
-		if ($.mapGet<Uint8Array, number, number>(m, $.cloneArrayValue(key, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)), 0)[0] != v) {
+		let key = $.cloneArrayValue(__goscriptRangeKey0)
+		if ($.mapGet<Uint8Array, number, number>(m, $.cloneArrayValue(key), 0)[0] != v) {
 			await $.println("bytes range mismatch")
 		}
 		// A ranged key is a copy too.
@@ -364,7 +364,7 @@ export async function boundaries(): globalThis.Promise<void> {
 	let empty = $.makeMap<Uint8Array, number>([])
 	$.mapSet(empty, $.arrayValue(new Uint8Array(0)), 1)
 	let none: Uint8Array = $.arrayValue(new Uint8Array(0))
-	$.mapSet(empty, $.cloneArrayValue(none, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 0)), 2)
+	$.mapSet(empty, $.cloneArrayValue(none), 2)
 	await $.println("empty bytes:", $.len(empty), $.mapGet<Uint8Array, number, number>(empty, $.arrayValue(new Uint8Array(0)), 0)[0])
 	$.deleteMapEntry(empty, none)
 	await $.println("empty bytes deleted:", $.len(empty))
@@ -407,8 +407,8 @@ export async function floats(): globalThis.Promise<void> {
 	$.mapSet(n, $.arrayValue([nan], __goscriptStatic9()), 1)
 	$.mapSet(n, $.arrayValue([nan], __goscriptStatic9()), 2)
 	let k = $.arrayValue([nan], __goscriptStatic9())
-	$.mapSet(n, $.cloneArrayValue(k, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), 3)
-	let [, ok] = $.mapGet<number[], number, number>(n, $.cloneArrayValue(k, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), 0)
+	$.mapSet(n, $.cloneArrayValue(k), 3)
+	let [, ok] = $.mapGet<number[], number, number>(n, $.cloneArrayValue(k), 0)
 	await $.println("nan:", $.len(n), ok)
 	$.deleteMapEntry(n, k)
 	await $.println("nan after delete:", $.len(n))
@@ -488,7 +488,7 @@ export async function composites(): globalThis.Promise<void> {
 	$.mapSet(grid, $.arrayValue([$.arrayValue([1, 2]), $.arrayValue([3, 4])], __goscriptStatic5()), "d")
 	await $.println("grid:", $.len(grid), $.mapGet<number[][], string, string>(grid, $.arrayValue([$.arrayValue([1, 2]), $.arrayValue([3, 4])], __goscriptStatic5()), "")[0], $.mapGet<number[][], string, string>(grid, $.arrayValue([$.arrayValue([1, 2]), $.arrayValue([4, 3])], __goscriptStatic5()), "")[0], $.mapGet<number[][], string, string>(grid, $.arrayValue([$.arrayValue([12, 0]), $.arrayValue([3, 4])], __goscriptStatic5()), "")[0])
 	let g = $.arrayValue([$.arrayValue([5, 6]), $.arrayValue([7, 8])], __goscriptStatic5())
-	$.mapSet(grid, $.cloneArrayValue(g, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2)), "g")
+	$.mapSet(grid, $.cloneArrayValue(g, __goscriptStatic5()), "g")
 	g[1][0] = 70
 	let [, mutated] = $.mapGet<number[][], string, string>(grid, g, "")
 	await $.println("grid mutated:", mutated, $.mapGet<number[][], string, string>(grid, $.arrayValue([$.arrayValue([5, 6]), $.arrayValue([7, 8])], __goscriptStatic5()), "")[0])
@@ -502,7 +502,7 @@ export async function composites(): globalThis.Promise<void> {
 	$.mapSet(pairs, $.arrayValue([new pair(true, 1, "a"), new pair(true, 2, "b")], __goscriptStatic6()), 4)
 	await $.println("pairs:", $.len(pairs), $.mapGet<pair[], number, number>(pairs, $.arrayValue([new pair(true, 1, "a"), new pair(true, 2, "b")], __goscriptStatic6()), 0)[0], $.mapGet<pair[], number, number>(pairs, $.arrayValue([new pair(true, 1, "a"), new pair(true, 2, "c")], __goscriptStatic6()), 0)[0], $.mapGet<pair[], number, number>(pairs, $.arrayValue([new pair(true, 2, "b"), new pair(true, 1, "a")], __goscriptStatic6()), 0)[0])
 	let ps = $.arrayValue([new pair(true, 9, "x"), new pair(true, 8, "y")], __goscriptStatic6())
-	$.mapSet(pairs, $.cloneArrayValue(ps, /* @__PURE__ */ $.arrayType("main.pair", 2)), 5)
+	$.mapSet(pairs, $.cloneArrayValue(ps, __goscriptStatic6()), 5)
 	ps[0].A = 90
 	let __goscriptTuple1: any = $.mapGet<pair[], number, number>(pairs, ps, 0)
 	mutated = __goscriptTuple1[1]

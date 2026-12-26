@@ -74,11 +74,11 @@ export async function main(): globalThis.Promise<void> {
 	fmt.Println("stat:", __goscript_stat_js.statCtime())
 
 	let sa4 = $.markAsStructValue(new syscall.SockaddrInet4())
-	let addr4 = netip.AddrFrom4($.cloneArrayValue(sa4.Addr, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4)))
+	let addr4 = netip.AddrFrom4($.cloneArrayValue(sa4.Addr))
 	$.assignFieldValue(sa4.Addr, addr4.As4(), __goscriptStatic3())
 
 	let sa6 = $.markAsStructValue(new syscall.SockaddrInet6())
-	let addr6 = netip.AddrFrom16($.cloneArrayValue(sa6.Addr, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 16)))
+	let addr6 = netip.AddrFrom16($.cloneArrayValue(sa6.Addr))
 	$.assignFieldValue(sa6.Addr, addr6.As16(), __goscriptStatic4())
 
 	fmt.Println("set nonblock ok")

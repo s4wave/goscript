@@ -39,7 +39,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// Arrays also copy at the argument boundary.
 	let row = $.arrayValue([3, 4])
-	let rows = $.appendOne<number[]>(null, $.cloneArrayValue(row, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)))
+	let rows = $.appendOne<number[]>(null, $.cloneArrayValue(row))
 	row[0] = 9
 	await $.println("array:", ($.plainSliceIndex(rows!, 0))[0], row[0])
 

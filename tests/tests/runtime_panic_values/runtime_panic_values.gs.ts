@@ -325,7 +325,7 @@ export async function main(): globalThis.Promise<void> {
 		const __defer = new $.DisposableStack()
 		try {
 			__defer.defer(() => { (() => {
-				fmt.Println($.recover(), $.interfaceValue($.cloneArrayValue(quad.value, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 4)), "[4]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 4)))
+				fmt.Println($.recover(), $.interfaceValue($.cloneArrayValue(quad.value), "[4]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 4)))
 			})() })
 			let __goscriptAssign0_0: number = 1
 			let __goscriptAssign0_1: number = 2

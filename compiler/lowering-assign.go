@@ -448,6 +448,17 @@ func (o *LoweringOwner) lowerArrayAssignment(ctx lowerFileContext, target, value
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperAssignFieldValue) + "(" + target + ", " + value + ", " + o.lowerArrayTypeInfo(ctx, typ) + ")"
 }
 
+// lowerArrayClone copies value, an array of type typ. The copy takes the type
+// info of the array only if its elements are copied by their type.
+func (o *LoweringOwner) lowerArrayClone(ctx lowerFileContext, typ types.Type, value string) string {
+	elem := types.Unalias(typ).Underlying().(*types.Array).Elem()
+	typeInfo := ""
+	if !isPlainAssignType(elem) && !isInterfaceType(elem) {
+		typeInfo = ", " + o.lowerArrayTypeInfo(ctx, typ)
+	}
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperCloneArrayValue) + "(" + value + typeInfo + ")"
+}
+
 // lowerArrayTypeInfo returns the runtime type info of the array type typ
 // for a copy of an array value, which runs each time the code does. A
 // descriptor that no type parameter or local type changes is created once

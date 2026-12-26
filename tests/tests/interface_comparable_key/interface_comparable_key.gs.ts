@@ -564,13 +564,13 @@ export async function unhashableNils(): globalThis.Promise<void> {
 		let structs = $.makeMap<holder, number>([])
 		let keys = $.makeMap<any, number>([])
 		await $.println(i, "array set:", await _catch($.functionValue(() => {
-			$.mapSet(arrays, $.cloneArrayValue(__goscriptShadow0, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), 1)
+			$.mapSet(arrays, $.cloneArrayValue(__goscriptShadow0), 1)
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 		await $.println(i, "array get:", await _catch($.functionValue(() => {
-			$.mapGet<any[], number, number>(arrays, $.cloneArrayValue(__goscriptShadow0, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), 0)[0]
+			$.mapGet<any[], number, number>(arrays, $.cloneArrayValue(__goscriptShadow0), 0)[0]
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 		await $.println(i, "array delete:", await _catch($.functionValue(() => {
-			$.deleteMapEntry(arrays, $.cloneArrayValue(__goscriptShadow0, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)))
+			$.deleteMapEntry(arrays, $.cloneArrayValue(__goscriptShadow0))
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 		await $.println(i, "struct set:", await _catch($.functionValue(() => {
 			$.mapSet(structs, (h).clone(), 1)
@@ -590,7 +590,7 @@ export async function unhashableNils(): globalThis.Promise<void> {
 		await $.println(i, "struct equal:", await _catch($.functionValue(async () => {
 			await $.println(($.comparableEqual(h.v, h.v)))
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
-		let x: any = $.interfaceValue($.cloneArrayValue(__goscriptShadow0, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))
+		let x: any = $.interfaceValue($.cloneArrayValue(__goscriptShadow0), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))
 		await $.println(i, "interface equal:", await _catch($.functionValue(async () => {
 			await $.println($.comparableEqual(x, x))
 		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
@@ -602,11 +602,11 @@ export async function unhashableNils(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget4 = $.arrayToSlice<any>([$.interfaceValue(s, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.interfaceValue(null, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.namedValueInterfaceValue<any>(b, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), $.namedValueInterfaceValue<any>(null, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), $.interfaceValue(null, "*func()", /* @__PURE__ */ $.pointerType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "chan []int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), "both"))]), __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget4), i = 0; i < __goscriptRangeWindow4.length; i++) {
 		let v = (__goscriptRangeWindow4.backing[__goscriptRangeWindow4.offset + i] as any)
 		let __goscriptShadow1 = $.arrayValue([v])
-		let m = $.makeMap<any[], number>([[$.cloneArrayValue(__goscriptShadow1, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), 1]])
+		let m = $.makeMap<any[], number>([[$.cloneArrayValue(__goscriptShadow1), 1]])
 		const __goscriptMap4 = m
-		const __goscriptMapKey4 = $.cloneArrayValue(__goscriptShadow1, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))
+		const __goscriptMapKey4 = $.cloneArrayValue(__goscriptShadow1)
 		$.mapSet(__goscriptMap4, __goscriptMapKey4, $.mapGet<any[], number, number>(__goscriptMap4, __goscriptMapKey4, 0)[0] + 1)
-		await $.println(i, "pointer:", $.mapGet<any[], number, number>(m, $.cloneArrayValue(__goscriptShadow1, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), 0)[0], $.len(m), $.arrayEqual(__goscriptShadow1, __goscriptShadow1), $.structEqual(new holder(true, v), new holder(true, v)))
+		await $.println(i, "pointer:", $.mapGet<any[], number, number>(m, $.cloneArrayValue(__goscriptShadow1), 0)[0], $.len(m), $.arrayEqual(__goscriptShadow1, __goscriptShadow1), $.structEqual(new holder(true, v), new holder(true, v)))
 	}
 }
 

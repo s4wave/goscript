@@ -148,7 +148,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 	await $.println("grid:", total)
 	for (let __goscriptRangeTarget8 = grid, __goscriptRangeWindow8 = $.sliceRange(__goscriptRangeTarget8), i = 0; i < __goscriptRangeWindow8.length; i++) {
-		let row = $.cloneArrayValue((__goscriptRangeWindow8.backing[__goscriptRangeWindow8.offset + i] as number[]), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2));
+		let row = $.cloneArrayValue((__goscriptRangeWindow8.backing[__goscriptRangeWindow8.offset + i] as number[]));
 		;((__goscriptRangeWindow8.backing as any[])[__goscriptRangeWindow8.offset + i] as number[])[0] = 9
 		await $.println("grid store:", row[0], (((__goscriptRangeWindow8.backing as any[])[__goscriptRangeWindow8.offset + i] as number[]))[0])
 	}

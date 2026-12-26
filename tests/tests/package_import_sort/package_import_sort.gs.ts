@@ -292,8 +292,8 @@ export function pairList_Less(p: pairList, i: number, j: number): boolean {
 }
 
 export function pairList_Swap(p: pairList, i: number, j: number): void {
-	let __goscriptAssign2_0: number[] = $.cloneArrayValue($.plainSliceIndex(p!, j), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
-	let __goscriptAssign2_1: number[] = $.cloneArrayValue($.plainSliceIndex(p!, i), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+	let __goscriptAssign2_0: number[] = $.cloneArrayValue($.plainSliceIndex(p!, j))
+	let __goscriptAssign2_1: number[] = $.cloneArrayValue($.plainSliceIndex(p!, i))
 	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, i)], __goscriptAssign2_0, __goscriptStatic9())
 	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, j)], __goscriptAssign2_1, __goscriptStatic9())
 }

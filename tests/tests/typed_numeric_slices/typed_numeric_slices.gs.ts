@@ -220,7 +220,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("array slice:", arr[1], $.sliceLen(_as), $.cap(_as))
 	_as = $.appendOne(_as, 30, $.typedSliceHints.float32)
 	await $.println("array append:", arr[3])
-	let arr2 = $.cloneArrayValue($.sliceToArray<number>($.goSlice(w, undefined, 3), 3), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint32"), 3))
+	let arr2 = $.cloneArrayValue($.sliceToArray<number>($.goSlice(w, undefined, 3), 3))
 	arr2[0] = 100
 	await $.println("slice to array:", arr2[0], $.typedSliceIndex(w!, 0), 3)
 	let ap = $.sliceToArrayPointer<number>($.goSlice(w, 1, undefined), 2)

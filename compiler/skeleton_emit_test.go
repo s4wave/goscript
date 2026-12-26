@@ -1074,7 +1074,7 @@ func TestCompilePackagesUnwrapsImportedArrayPackageVarReads(t *testing.T) {
 	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "imported-array-var", "main.gs.ts")
 	for _, want := range []string{
 		"($.pointerValue<number[]>(dep.Table))[1]",
-		"dep.Sum($.cloneArrayValue($.pointerValue<number[]>(dep.Table),",
+		"dep.Sum($.cloneArrayValue($.pointerValue<number[]>(dep.Table)))",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing imported array package var read %q:\n%s", want, text)
@@ -1136,7 +1136,7 @@ func TestCompilePackagesUnwrapsAliasedArrayPackageVarReads(t *testing.T) {
 	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "aliased-array-var", "read.gs.ts")
 	for _, want := range []string{
 		"($.pointerValue<number[]>(__goscript_table.Table))[1]",
-		"Sum($.cloneArrayValue($.pointerValue<number[]>(__goscript_table.Table),",
+		"Sum($.cloneArrayValue($.pointerValue<number[]>(__goscript_table.Table)))",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing aliased array package var read %q:\n%s", want, text)

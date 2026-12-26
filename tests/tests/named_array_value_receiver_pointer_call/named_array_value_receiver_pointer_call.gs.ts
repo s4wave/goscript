@@ -40,16 +40,16 @@ export function flags__set(f: $.VarRef<flags> | null, idx: number): void {
 }
 
 export function flags_values(__goscriptReceiver0: flags): [number, number] {
-	let f: $.VarRef<flags> = $.varRef($.cloneArrayValue(__goscriptReceiver0, "main.flags"))
+	let f: $.VarRef<flags> = $.varRef($.cloneArrayValue(__goscriptReceiver0))
 	flags__set(f, 0)
 	flags__set(f, 1)
 	return [f.value[0], f.value[1] + 1]
 }
 
 export function Matrix_Scaled(__goscriptReceiver1: Matrix, s: number): Matrix {
-	let m: $.VarRef<Matrix> = $.varRef($.cloneArrayValue(__goscriptReceiver1, "main.Matrix"))
+	let m: $.VarRef<Matrix> = $.varRef($.cloneArrayValue(__goscriptReceiver1))
 	Matrix_Scale(m, s)
-	return $.cloneArrayValue(m.value, "main.Matrix")
+	return $.cloneArrayValue(m.value)
 }
 
 export function Matrix_Scale(m: $.VarRef<Matrix> | null, s: number): void {
@@ -59,7 +59,7 @@ export function Matrix_Scale(m: $.VarRef<Matrix> | null, s: number): void {
 }
 
 export function Matrix_Sum(__goscriptReceiver2: Matrix): number {
-	let m: Matrix = $.cloneArrayValue(__goscriptReceiver2, "main.Matrix")
+	let m: Matrix = $.cloneArrayValue(__goscriptReceiver2)
 	let t = 0
 	for (let __goscriptRangeTarget1 = m, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		t = globalThis.Math.fround(t + (m[$.checkArrayIndex(i, 4)]))
@@ -78,7 +78,7 @@ export async function main(): globalThis.Promise<void> {
 
 export async function receiverCopies(): globalThis.Promise<void> {
 	let m = $.varRef($.arrayValue([1, 2, 3, 4], __goscriptStatic0()))
-	let original = $.cloneArrayValue(m.value, "main.Matrix")
+	let original = $.cloneArrayValue(m.value)
 	let r = Matrix_Scaled(m.value, 2)
 	await $.println("m:", m.value[0], m.value[1], m.value[2], m.value[3])
 	await $.println("r:", r[0], r[1], r[2], r[3])
