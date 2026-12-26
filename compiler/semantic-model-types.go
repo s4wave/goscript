@@ -128,6 +128,9 @@ type semanticPackage struct {
 	deadCode *packageDeadCodeRefs
 	// initOrder records package variables in declaration order.
 	initOrder []types.Object
+	// declFiles caches packageDeclFiles across semantic analysis and lowering.
+	declFilesReady bool
+	declFiles      map[types.Object]string
 	// lazyVars holds the package variables initialized lazily through a
 	// getter.
 	lazyVars map[types.Object]bool
@@ -881,4 +884,16 @@ func (m *SemanticModel) allPackages() []*semanticPackage {
 		pkgs = append(pkgs, semPkg)
 	}
 	return pkgs
+}
+
+// cachedDeclFiles computes packageDeclFiles at most once per semanticPackage.
+func (p *semanticPackage) cachedDeclFiles() map[types.Object]string {
+	if p == nil {
+		return nil
+	}
+	if !p.declFilesReady {
+		p.declFiles = packageDeclFiles(p)
+		p.declFilesReady = true
+	}
+	return p.declFiles
 }

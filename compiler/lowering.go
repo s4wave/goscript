@@ -289,7 +289,7 @@ func (o *LoweringOwner) lowerPackage(
 		name:        semPkg.name,
 		moduleIndex: model.liveCode != nil,
 	}
-	declFiles := packageDeclFiles(semPkg)
+	declFiles := semPkg.cachedDeclFiles()
 	outputNames := packageOutputNames(semPkg)
 	protobufBindings, bindingDiagnostics := protobufTypeScriptBindings(semPkg, options)
 	for sourcePath, binding := range protobufBindings {

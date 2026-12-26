@@ -836,7 +836,10 @@ func packageOutputNames(semPkg *semanticPackage) map[string]string {
 // a getter. The answer depends only on the package's own syntax and
 // initialization order.
 func lazyPackageVars(semPkg *semanticPackage) map[types.Object]bool {
-	declFiles := packageDeclFiles(semPkg)
+	return lazyPackageVarsWithDeclFiles(semPkg, semPkg.cachedDeclFiles())
+}
+
+func lazyPackageVarsWithDeclFiles(semPkg *semanticPackage, declFiles map[types.Object]string) map[types.Object]bool {
 	varOrder := make(map[types.Object]int)
 	for idx, obj := range semPkg.initOrder {
 		varOrder[obj] = idx
