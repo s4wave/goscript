@@ -30,6 +30,9 @@ export function formatFloat(
   const a = Math.abs(f)
   const shortest = prec < 0
   const lower = fmt.toLowerCase()
+  if (lower === 'f' && fixedRoundsAsGo(a, prec)) {
+    return sign + a.toFixed(prec)
+  }
   let digs: Digits
   if (shortest) {
     digs = shortestDigits(a, bitSize)
@@ -89,6 +92,24 @@ export function formatFloat(
     }
   }
 }
+
+// fixedRoundsAsGo reports whether toFixed rounds the non-negative value a to
+// prec decimals as Go does. Both round the exact value to the nearest decimal,
+// but toFixed rounds a tie up and Go rounds it to even. At a tie, twice a
+// scaled by 10^prec is an odd integer, which a number below 2^53 holds exactly.
+function fixedRoundsAsGo(a: number, prec: number): boolean {
+  if (prec < 0 || prec >= powersOfTen.length) {
+    return false
+  }
+  const halves = a * 2 * powersOfTen[prec]
+  return halves < 9007199254740992 && halves % 2 !== 1
+}
+
+// powersOfTen holds the powers of ten that are exact numbers.
+const powersOfTen = [
+  1, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14,
+  1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
+]
 
 // Digits are the decimal digits d of a non-negative value 0.d * 10^dp,
 // without trailing zeros, and with d empty for zero.
