@@ -175,7 +175,7 @@ func TestCompilePackagesPropagatesAsyncInterfaceMethodsFromTestImports(t *testin
 		t.Fatal(err.Error())
 	}
 	testText := string(testContent)
-	if want := "let [got, err] = await (p !== null && (p as any).__isVarRef !== true && ((p as any).__goValue === undefined || (p as any).__goType?.charCodeAt(0) !== 42) ? (p as Exclude<iface.Provider, null>) : $.pointerValue<Exclude<iface.Provider, null>>(p)).Create(context.Background())"; !strings.Contains(testText, want) {
+	if want := "let [got, err] = ((__goscriptAwait = (p !== null && (p as any).__isVarRef !== true && ((p as any).__goValue === undefined || (p as any).__goType?.charCodeAt(0) !== 42) ? (p as Exclude<iface.Provider, null>) : $.pointerValue<Exclude<iface.Provider, null>>(p)).Create(context.Background()), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [string, $.GoError])"; !strings.Contains(testText, want) {
 		t.Fatalf("test package call was not awaited:\n%s", testText)
 	}
 }

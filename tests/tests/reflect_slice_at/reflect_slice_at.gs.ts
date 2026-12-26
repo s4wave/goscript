@@ -84,17 +84,17 @@ export function fieldValue(obj: any, fld: reflect.StructField): reflect.Value {
 
 export async function newAtOffsets(): globalThis.Promise<void> {
 	let typ = reflect.TypeOf($.structInterfaceValue((pt.value).clone(), "main.T", "main.T"))
-	let [fld, ] = await (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("Mbr2")
+	let [fld, ] = ((__goscriptAwait = (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("Mbr2"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	fieldValue($.interfaceValue(pt, "*main.T", /* @__PURE__ */ $.pointerType("main.T")), fld).Elem().Set(reflect.ValueOf($.basicInterfaceValue(10, "int")))
 	await $.println("newat-offset:", pt.value.Mbr2)
 
-	let __goscriptTuple0: any = await (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("Mbr1")
+	let __goscriptTuple0: any = ((__goscriptAwait = (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("Mbr1"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	fld = $.assignStruct(fld, __goscriptTuple0[0])
 	fieldValue($.interfaceValue(pt, "*main.T", /* @__PURE__ */ $.pointerType("main.T")), fld).Elem().Set(reflect.ValueOf("new"))
 	await $.println("newat-offset:", pt.value.Mbr1, pt.value.Mbr2)
 
-	let [sf, ] = await (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("S")
-	let [yf, ] = await $.pointerValue<Exclude<reflect.Type, null>>(sf.Type).FieldByName("Y")
+	let [sf, ] = ((__goscriptAwait = (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("S"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
+	let [yf, ] = ((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(sf.Type).FieldByName("Y"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	let ov = reflect.ValueOf($.interfaceValue(pt, "*main.T", /* @__PURE__ */ $.pointerType("main.T")))
 	reflect.NewAt($.pointerValueOrNil(yf.Type)!, ($.wideUintAdd(($.wideUintAdd(ov.Pointer(), sf.Offset)), yf.Offset) as any)).Elem().SetString("sub")
 	await $.println("newat-offset:", pt.value.S.Y)
@@ -171,6 +171,8 @@ var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
 	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

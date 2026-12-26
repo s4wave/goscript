@@ -19,7 +19,7 @@ export async function main(): globalThis.Promise<void> {
 			if (readErr != null) {
 				void (__goscriptAwait = (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).WriteHeader(500), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 				{
-					let [, writeErr] = await (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Write($.stringToBytes("read error: " + (__goscriptAwait = (readErr !== null && (readErr as any).__isVarRef !== true && ((readErr as any).__goValue === undefined || (readErr as any).__goType?.charCodeAt(0) !== 42) ? (readErr as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(readErr)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)))
+					let [, writeErr] = ((__goscriptAwait = (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Write($.stringToBytes("read error: " + (__goscriptAwait = (readErr !== null && (readErr as any).__isVarRef !== true && ((readErr as any).__goValue === undefined || (readErr as any).__goType?.charCodeAt(0) !== 42) ? (readErr as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(readErr)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 					if (writeErr != null) {
 						return
 					}
@@ -29,7 +29,7 @@ export async function main(): globalThis.Promise<void> {
 		}
 		if ($.sliceLen(data) != 0) {
 			{
-				let [, writeErr] = await (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Write($.stringToBytes($.pointerValue<http.Request>(r).Method + ":" + $.bytesToString(data)))
+				let [, writeErr] = ((__goscriptAwait = (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Write($.stringToBytes($.pointerValue<http.Request>(r).Method + ":" + $.bytesToString(data))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 				if (writeErr != null) {
 					return
 				}
@@ -37,7 +37,7 @@ export async function main(): globalThis.Promise<void> {
 			return
 		}
 		{
-			let [, writeErr] = await (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Write($.stringToBytes($.pointerValue<http.Request>(r).Method))
+			let [, writeErr] = ((__goscriptAwait = (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Write($.stringToBytes($.pointerValue<http.Request>(r).Method)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 			if (writeErr != null) {
 				return
 			}

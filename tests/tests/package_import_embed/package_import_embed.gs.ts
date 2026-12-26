@@ -39,19 +39,19 @@ export async function main(): globalThis.Promise<void> {
 	err = __goscriptTuple1[1]
 	await $.println("readat end:", n, $.comparableEqual(err, io.EOF), $.bytesToString($.goSlice(b, undefined, n)))
 
-	let __goscriptTuple2: any = await (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(-5n, 2)
+	let __goscriptTuple2: any = ((__goscriptAwait = (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(-5n, 2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [bigint, $.GoError])
 	let pos: bigint = __goscriptTuple2[0]
 	err = __goscriptTuple2[1]
 	await $.println("seek end:", pos, err == null)
-	let __goscriptTuple3: any = await (f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<fs.File, null>) : $.pointerValue<Exclude<fs.File, null>>(f)).Read(b)
+	let __goscriptTuple3: any = ((__goscriptAwait = (f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<fs.File, null>) : $.pointerValue<Exclude<fs.File, null>>(f)).Read(b), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 	n = __goscriptTuple3[0]
 	await $.println("read after seek:", $.bytesToString($.goSlice(b, undefined, n)))
-	let __goscriptTuple4: any = await (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(0n, 0)
+	let __goscriptTuple4: any = ((__goscriptAwait = (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(0n, 0), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [bigint, $.GoError])
 	pos = __goscriptTuple4[0]
-	let __goscriptTuple5: any = await (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(6n, 1)
+	let __goscriptTuple5: any = ((__goscriptAwait = (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(6n, 1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [bigint, $.GoError])
 	pos = __goscriptTuple5[0]
 	await $.println("seek current:", pos)
-	let __goscriptTuple6: any = await (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(-1n, 0)
+	let __goscriptTuple6: any = ((__goscriptAwait = (sk !== null && (sk as any).__isVarRef !== true && ((sk as any).__goValue === undefined || (sk as any).__goType?.charCodeAt(0) !== 42) ? (sk as Exclude<io.Seeker, null>) : $.pointerValue<Exclude<io.Seeker, null>>(sk)).Seek(-1n, 0), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [bigint, $.GoError])
 	err = __goscriptTuple6[1]
 	await $.println("seek invalid:", err != null)
 

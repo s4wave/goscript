@@ -56,7 +56,7 @@ export class lexer {
 		const l$: lexer = l == null ? $.pointerTarget<lexer>(l) : (l as any).__isVarRef === true ? (l as any).value : (l as any).__goValue === undefined ? (l as any) : $.pointerTarget<lexer>(l)
 		while ($.sliceLen((l$ as lexer).stack) > 0) {
 			let n = $.sliceLen((l$ as lexer).stack) - 1
-			let [v, ok] = await $.plainSliceIndex((l$ as lexer).stack!, n).next!()
+			let [v, ok] = ((__goscriptAwait = $.plainSliceIndex((l$ as lexer).stack!, n).next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 			if (!ok) {
 				void (__goscriptAwait = $.plainSliceIndex((l$ as lexer).stack!, n).stop!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait);
 				;(l$ as lexer).stack = $.goSlice((l$ as lexer).stack, undefined, n)
@@ -177,16 +177,16 @@ export async function finite(): globalThis.Promise<void> {
 	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple1[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple1[1]
 	while (true) {
-		let [v, ok] = await next!()
+		let [v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 		await $.println("next:", v, ok)
 		if (!ok) {
 			break
 		}
 	}
-	let [v, ok] = await next!()
+	let [v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	await $.println("after end:", v, ok)
 	void (__goscriptAwait = stop!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	let __goscriptTuple2: any = await next!()
+	let __goscriptTuple2: any = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	v = __goscriptTuple2[0]
 	ok = __goscriptTuple2[1]
 	await $.println("after stop:", v, ok)
@@ -202,7 +202,7 @@ export async function stopEarly(): globalThis.Promise<void> {
 	let __goscriptTuple3: any = iter.Pull(__goscriptStatic0(), count(5, log))
 	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple3[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple3[1]
-	let [v, ok] = await next!()
+	let [v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	await $.println("first:", v, ok)
 	await $.println("log before stop:", $.sliceLen(log.value))
 	void (__goscriptAwait = stop!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
@@ -210,7 +210,7 @@ export async function stopEarly(): globalThis.Promise<void> {
 		let line = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as string)
 		await $.println("log:", line)
 	}
-	let __goscriptTuple4: any = await next!()
+	let __goscriptTuple4: any = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	v = __goscriptTuple4[0]
 	ok = __goscriptTuple4[1]
 	await $.println("after stop:", v, ok)
@@ -231,7 +231,7 @@ export async function infinite(): globalThis.Promise<void> {
 	let stop: (() => void) | null = __goscriptTuple6[1]
 	let sum = 0
 	for (let __rangeIndex = 0; __rangeIndex < 5; __rangeIndex++) {
-		let [v, ] = await next!()
+		let [v, ] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 		sum += v
 	}
 	void (__goscriptAwait = stop!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
@@ -248,7 +248,7 @@ export async function pull2(): globalThis.Promise<void> {
 		const __goscriptDeferCallee1 = stop
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 		while (true) {
-			let [k, v, ok] = await next!()
+			let [k, v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number, boolean])
 			await $.println("pair:", k, v, ok)
 			if (!ok) {
 				break
@@ -275,7 +275,7 @@ export async function nilSeq(): globalThis.Promise<void> {
 		let seq: iter.Seq<number> | null = null! as iter.Seq<number> | null
 		let __goscriptTuple8: any = iter.Pull(__goscriptStatic0(), seq)
 		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple8[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
-		await next!()
+		void (__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		await $.println("not reached")
 	} catch (e) {
 		await __defer.disposePanic(e)
@@ -306,9 +306,9 @@ export async function panicking(): globalThis.Promise<void> {
 			stop = __goscriptTuple9[1]
 			const __goscriptDeferCallee2 = stop
 			__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
-			let [v, ok] = await next.value!()
+			let [v, ok] = ((__goscriptAwait = next.value!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 			await $.println("before panic:", v, ok)
-			await next.value!()
+			void (__goscriptAwait = next.value!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		} catch (e) {
 			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
@@ -318,7 +318,7 @@ export async function panicking(): globalThis.Promise<void> {
 			await __defer.dispose()
 		}
 	})()
-	let [v, ok] = await next.value!()
+	let [v, ok] = ((__goscriptAwait = next.value!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	await $.println("after panic:", v, ok)
 }
 
@@ -332,7 +332,7 @@ export async function nested(): globalThis.Promise<void> {
 		const __goscriptDeferCallee3 = stop
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee3!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 		while (true) {
-			let [v, ok] = await next!()
+			let [v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 			if (!ok) {
 				break
 			}
@@ -363,8 +363,8 @@ export async function interleaved(): globalThis.Promise<void> {
 		const __goscriptDeferCallee5 = stopB
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee5!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 		while (true) {
-			let [a, okA] = await nextA!()
-			let [b, okB] = await nextB!()
+			let [a, okA] = ((__goscriptAwait = nextA!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
+			let [b, okB] = ((__goscriptAwait = nextB!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 			await $.println("interleaved:", a, okA, b, okB)
 			if (!okA) {
 				break

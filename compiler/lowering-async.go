@@ -446,7 +446,8 @@ const conditionalAwaitTemp = "__goscriptAwait"
 // the Go result types. A composite result, unlike a basic or interface result,
 // carries element types, so it is asserted to its Go type for the
 // code that consumes it, such as the type inference of a generic call, which
-// cannot infer element types from an untyped value. It returns false for other
+// cannot infer element types from an untyped value, and so are several
+// results, which a call returns as a tuple. It returns false for other
 // calls, which are always awaited.
 func (o *LoweringOwner) conditionalAwait(ctx lowerFileContext, call *ast.CallExpr, lowered string) (string, bool) {
 	// Only an async function with a temporary can await conditionally.
@@ -464,7 +465,7 @@ func (o *LoweringOwner) conditionalAwait(ctx lowerFileContext, call *ast.CallExp
 		return "", false
 	}
 	signature := signatureForType(pkg.TypesInfo.TypeOf(fun))
-	if signature == nil || signature.Results().Len() > 1 {
+	if signature == nil {
 		return "", false
 	}
 
@@ -472,13 +473,17 @@ func (o *LoweringOwner) conditionalAwait(ctx lowerFileContext, call *ast.CallExp
 	*ctx.awaitTemp = true
 	t := conditionalAwaitTemp
 	expr := "(" + t + " = " + lowered + ", " + t + " instanceof Promise ? await " + t + " : " + t + ")"
-	if signature.Results().Len() == 1 {
-		result := signature.Results().At(0).Type()
+	switch results := signature.Results(); results.Len() {
+	case 0:
+	case 1:
+		result := results.At(0).Type()
 		switch result.Underlying().(type) {
 		case *types.Basic, *types.Interface:
 		default:
 			expr = "(" + expr + " as " + o.tsTypeFor(ctx, result) + ")"
 		}
+	default:
+		expr = "(" + expr + " as " + o.tsSignatureResultFor(ctx, signature) + ")"
 	}
 	return expr, true
 }

@@ -117,9 +117,9 @@ export async function main(): globalThis.Promise<void> {
 		return
 	}
 	// Method.Func takes the receiver as its first argument.
-	let [sum, ] = await (pt !== null && (pt as any).__isVarRef !== true && ((pt as any).__goValue === undefined || (pt as any).__goType?.charCodeAt(0) !== 42) ? (pt as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(pt)).MethodByName("Sum")
+	let [sum, ] = ((__goscriptAwait = (pt !== null && (pt as any).__isVarRef !== true && ((pt as any).__goValue === undefined || (pt as any).__goType?.charCodeAt(0) !== 42) ? (pt as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(pt)).MethodByName("Sum"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.Method, boolean])
 	await $.println("func:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(sum.Func.Type()).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.plainSliceIndex((await sum.Func.Call($.arrayToSlice<reflect.Value>([reflect.ValueOf($.structInterfaceValue((p.value).clone(), "main.pair", "main.pair"))])))!, 0).Int())
-	let [addm, ] = await $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue(p, "*main.pair", /* @__PURE__ */ $.pointerType("main.pair")))).MethodByName("Add")
+	let [addm, ] = ((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.interfaceValue(p, "*main.pair", /* @__PURE__ */ $.pointerType("main.pair")))).MethodByName("Add"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.Method, boolean])
 	await addm.Func.Call($.arrayToSlice<reflect.Value>([reflect.ValueOf($.interfaceValue(p, "*main.pair", /* @__PURE__ */ $.pointerType("main.pair"))), reflect.ValueOf($.basicInterfaceValue(5, "int"))]))
 	await $.println("ptr func:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(addm.Func.Type()).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), p.value.A)
 	let ft = reflect.TypeOf($.interfaceValue($.goFunc(strings.Repeat, "strings.Repeat"), "func(s string, count int) string", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo)))

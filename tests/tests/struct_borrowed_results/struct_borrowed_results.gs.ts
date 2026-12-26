@@ -381,7 +381,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// interface and method value calls get copies
 	let m: matcher | null = $.interfaceValue<matcher | null>(r, "*main.rule", /* @__PURE__ */ $.pointerType("main.rule"))
-	let [, viaIface, ] = await (m !== null && (m as any).__isVarRef !== true && ((m as any).__goValue === undefined || (m as any).__goType?.charCodeAt(0) !== 42) ? (m as Exclude<matcher, null>) : $.pointerValue<Exclude<matcher, null>>(m)).match((scope).clone(), 0)
+	let [, viaIface, ] = ((__goscriptAwait = (m !== null && (m as any).__isVarRef !== true && ((m as any).__goValue === undefined || (m as any).__goType?.charCodeAt(0) !== 42) ? (m as Exclude<matcher, null>) : $.pointerValue<Exclude<matcher, null>>(m)).match((scope).clone(), 0), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, Region, number])
 	viaIface.Start.Line = 11
 	let fn: ((scope: Region, depth: number) => [boolean, Region, number] | globalThis.Promise<[boolean, Region, number]>) | null = $.functionValue(((__receiver) => (scope: Region, depth: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as rule).match(scope, depth) : rule.prototype.match.call(__receiver, scope, depth)))(r), ({ kind: $.TypeKind.Function, params: ["main.Region", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool"), "main.Region", /* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*rule).match-fm")
 	let [, viaValue, ] = (fn!((scope).clone(), 0) as [boolean, Region, number])
@@ -427,6 +427,8 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("reads:", reads(r, new Region(true, new Pos(true, 1, 2), new Pos(true, 3, 4))))
 	await $.println("calls:", calls)
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

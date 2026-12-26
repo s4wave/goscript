@@ -41,13 +41,13 @@ export async function main(): globalThis.Promise<void> {
 			let updated = crc32.Update(crc32.Update(0, tc.table, $.goSlice(data, undefined, split)), tc.table, $.goSlice(data, split, undefined))
 			let stream = crc32.New(tc.table)
 			{
-				let [n, err] = await (stream !== null && (stream as any).__isVarRef !== true && ((stream as any).__goValue === undefined || (stream as any).__goType?.charCodeAt(0) !== 42) ? (stream as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(stream)).Write($.goSlice(data, undefined, split))
+				let [n, err] = ((__goscriptAwait = (stream !== null && (stream as any).__isVarRef !== true && ((stream as any).__goValue === undefined || (stream as any).__goType?.charCodeAt(0) !== 42) ? (stream as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(stream)).Write($.goSlice(data, undefined, split)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 				if ((n != split) || (err != null)) {
 					$.panic("first stream write")
 				}
 			}
 			{
-				let [n, err] = await (stream !== null && (stream as any).__isVarRef !== true && ((stream as any).__goValue === undefined || (stream as any).__goType?.charCodeAt(0) !== 42) ? (stream as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(stream)).Write($.goSlice(data, split, undefined))
+				let [n, err] = ((__goscriptAwait = (stream !== null && (stream as any).__isVarRef !== true && ((stream as any).__goValue === undefined || (stream as any).__goType?.charCodeAt(0) !== 42) ? (stream as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(stream)).Write($.goSlice(data, split, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 				if ((n != (length - split)) || (err != null)) {
 					$.panic("second stream write")
 				}
@@ -64,13 +64,13 @@ export async function main(): globalThis.Promise<void> {
 	}
 	let ieee = crc32.NewIEEE()
 	{
-		let [, err] = await (ieee !== null && (ieee as any).__isVarRef !== true && ((ieee as any).__goValue === undefined || (ieee as any).__goType?.charCodeAt(0) !== 42) ? (ieee as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(ieee)).Write($.goSlice(payload, undefined, 113))
+		let [, err] = ((__goscriptAwait = (ieee !== null && (ieee as any).__isVarRef !== true && ((ieee as any).__goValue === undefined || (ieee as any).__goType?.charCodeAt(0) !== 42) ? (ieee as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(ieee)).Write($.goSlice(payload, undefined, 113)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		if (err != null) {
 			$.panic((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		}
 	}
 	{
-		let [, err] = await (ieee !== null && (ieee as any).__isVarRef !== true && ((ieee as any).__goValue === undefined || (ieee as any).__goType?.charCodeAt(0) !== 42) ? (ieee as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(ieee)).Write($.goSlice(payload, 113, undefined))
+		let [, err] = ((__goscriptAwait = (ieee !== null && (ieee as any).__isVarRef !== true && ((ieee as any).__goValue === undefined || (ieee as any).__goType?.charCodeAt(0) !== 42) ? (ieee as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(ieee)).Write($.goSlice(payload, 113, undefined)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		if (err != null) {
 			$.panic((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		}
@@ -90,7 +90,7 @@ export async function main(): globalThis.Promise<void> {
 	if (!ok) {
 		$.panic("BinaryMarshaler")
 	}
-	let __goscriptTuple0: any = await (marshaler !== null && (marshaler as any).__isVarRef !== true && ((marshaler as any).__goValue === undefined || (marshaler as any).__goType?.charCodeAt(0) !== 42) ? (marshaler as Exclude<encoding.BinaryMarshaler, null>) : $.pointerValue<Exclude<encoding.BinaryMarshaler, null>>(marshaler)).MarshalBinary()
+	let __goscriptTuple0: any = ((__goscriptAwait = (marshaler !== null && (marshaler as any).__isVarRef !== true && ((marshaler as any).__goValue === undefined || (marshaler as any).__goType?.charCodeAt(0) !== 42) ? (marshaler as Exclude<encoding.BinaryMarshaler, null>) : $.pointerValue<Exclude<encoding.BinaryMarshaler, null>>(marshaler)).MarshalBinary(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [$.Slice<number>, $.GoError])
 	let state: $.Slice<number> = __goscriptTuple0[0]
 	let err: $.GoError = __goscriptTuple0[1]
 	if (err != null) {
@@ -102,7 +102,7 @@ export async function main(): globalThis.Promise<void> {
 	if (!ok) {
 		$.panic("BinaryAppender")
 	}
-	let __goscriptTuple2: any = await (appender !== null && (appender as any).__isVarRef !== true && ((appender as any).__goValue === undefined || (appender as any).__goType?.charCodeAt(0) !== 42) ? (appender as Exclude<encoding.BinaryAppender, null>) : $.pointerValue<Exclude<encoding.BinaryAppender, null>>(appender)).AppendBinary(new Uint8Array([4, 5]) as $.Slice<number>)
+	let __goscriptTuple2: any = ((__goscriptAwait = (appender !== null && (appender as any).__isVarRef !== true && ((appender as any).__goValue === undefined || (appender as any).__goType?.charCodeAt(0) !== 42) ? (appender as Exclude<encoding.BinaryAppender, null>) : $.pointerValue<Exclude<encoding.BinaryAppender, null>>(appender)).AppendBinary(new Uint8Array([4, 5]) as $.Slice<number>), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [$.Slice<number>, $.GoError])
 	let appended: $.Slice<number> = __goscriptTuple2[0]
 	err = __goscriptTuple2[1]
 	if ((((err != null) || ($.sliceLen(appended) != ($.sliceLen(state) + 2))) || ($.typedSliceIndex(appended!, 0) != 4)) || ($.typedSliceIndex(appended!, 1) != 5)) {
@@ -132,7 +132,7 @@ export async function main(): globalThis.Promise<void> {
 		$.panic("restored state")
 	}
 	{
-		let [, __goscriptShadow1] = await (restored !== null && (restored as any).__isVarRef !== true && ((restored as any).__goValue === undefined || (restored as any).__goType?.charCodeAt(0) !== 42) ? (restored as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(restored)).Write(new Uint8Array([116, 97, 105, 108]))
+		let [, __goscriptShadow1] = ((__goscriptAwait = (restored !== null && (restored as any).__isVarRef !== true && ((restored as any).__goValue === undefined || (restored as any).__goType?.charCodeAt(0) !== 42) ? (restored as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(restored)).Write(new Uint8Array([116, 97, 105, 108])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		if (__goscriptShadow1 != null) {
 			$.panic((__goscriptAwait = (__goscriptShadow1 !== null && (__goscriptShadow1 as any).__isVarRef !== true && ((__goscriptShadow1 as any).__goValue === undefined || (__goscriptShadow1 as any).__goType?.charCodeAt(0) !== 42) ? (__goscriptShadow1 as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(__goscriptShadow1)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		}
@@ -165,23 +165,23 @@ export async function main(): globalThis.Promise<void> {
 		}
 	}
 
-	let cloneSource = crc32.NewIEEE()
-	await (cloneSource !== null && (cloneSource as any).__isVarRef !== true && ((cloneSource as any).__goValue === undefined || (cloneSource as any).__goType?.charCodeAt(0) !== 42) ? (cloneSource as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(cloneSource)).Write(new Uint8Array([112, 114, 101, 102, 105, 120]))
+	let cloneSource = crc32.NewIEEE();
+	;((__goscriptAwait = (cloneSource !== null && (cloneSource as any).__isVarRef !== true && ((cloneSource as any).__goValue === undefined || (cloneSource as any).__goType?.charCodeAt(0) !== 42) ? (cloneSource as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(cloneSource)).Write(new Uint8Array([112, 114, 101, 102, 105, 120])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 	let __goscriptTuple4: any = $.typeAssertTuple<hash.Cloner | null>(cloneSource, "hash.Cloner")
 	let cloner: hash.Cloner | null = __goscriptTuple4[0]
 	ok = __goscriptTuple4[1]
 	if (!ok) {
 		$.panic("Cloner")
 	}
-	let __goscriptTuple5: any = await (cloner !== null && (cloner as any).__isVarRef !== true && ((cloner as any).__goValue === undefined || (cloner as any).__goType?.charCodeAt(0) !== 42) ? (cloner as Exclude<hash.Cloner, null>) : $.pointerValue<Exclude<hash.Cloner, null>>(cloner)).Clone()
+	let __goscriptTuple5: any = ((__goscriptAwait = (cloner !== null && (cloner as any).__isVarRef !== true && ((cloner as any).__goValue === undefined || (cloner as any).__goType?.charCodeAt(0) !== 42) ? (cloner as Exclude<hash.Cloner, null>) : $.pointerValue<Exclude<hash.Cloner, null>>(cloner)).Clone(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [hash.Cloner | null, $.GoError])
 	let clonedHash: hash.Cloner | null = __goscriptTuple5[0]
 	err = __goscriptTuple5[1]
 	if (err != null) {
 		$.panic((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	}
-	let clone = $.mustTypeAssert<hash.Hash32 | null>(clonedHash, "hash.Hash32")
-	await (cloneSource !== null && (cloneSource as any).__isVarRef !== true && ((cloneSource as any).__goValue === undefined || (cloneSource as any).__goType?.charCodeAt(0) !== 42) ? (cloneSource as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(cloneSource)).Write(new Uint8Array([108, 101, 102, 116]))
-	await (clone !== null && (clone as any).__isVarRef !== true && ((clone as any).__goValue === undefined || (clone as any).__goType?.charCodeAt(0) !== 42) ? (clone as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(clone)).Write(new Uint8Array([114, 105, 103, 104, 116]))
+	let clone = $.mustTypeAssert<hash.Hash32 | null>(clonedHash, "hash.Hash32");
+	;((__goscriptAwait = (cloneSource !== null && (cloneSource as any).__isVarRef !== true && ((cloneSource as any).__goValue === undefined || (cloneSource as any).__goType?.charCodeAt(0) !== 42) ? (cloneSource as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(cloneSource)).Write(new Uint8Array([108, 101, 102, 116])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError]);
+	;((__goscriptAwait = (clone !== null && (clone as any).__isVarRef !== true && ((clone as any).__goValue === undefined || (clone as any).__goType?.charCodeAt(0) !== 42) ? (clone as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(clone)).Write(new Uint8Array([114, 105, 103, 104, 116])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 	if (((__goscriptAwait = (cloneSource !== null && (cloneSource as any).__isVarRef !== true && ((cloneSource as any).__goValue === undefined || (cloneSource as any).__goType?.charCodeAt(0) !== 42) ? (cloneSource as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(cloneSource)).Sum32(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) != crc32.ChecksumIEEE(new Uint8Array([112, 114, 101, 102, 105, 120, 108, 101, 102, 116]))) || ((__goscriptAwait = (clone !== null && (clone as any).__isVarRef !== true && ((clone as any).__goValue === undefined || (clone as any).__goType?.charCodeAt(0) !== 42) ? (clone as Exclude<hash.Hash32, null>) : $.pointerValue<Exclude<hash.Hash32, null>>(clone)).Sum32(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) != crc32.ChecksumIEEE(new Uint8Array([112, 114, 101, 102, 105, 120, 114, 105, 103, 104, 116])))) {
 		$.panic("clone independence")
 	}

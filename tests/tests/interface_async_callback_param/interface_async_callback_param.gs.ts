@@ -92,7 +92,7 @@ export async function openStage(store: any): globalThis.Promise<[number, (() => 
 }
 
 export async function resolve(__typeArgs: $.GenericTypeArgs | undefined, callback: (() => [any, (() => void) | null, $.GoError] | globalThis.Promise<[any, (() => void) | null, $.GoError]>) | null): globalThis.Promise<any> {
-	let [value, release, err] = await callback!()
+	let [value, release, err] = ((__goscriptAwait = callback!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [any, (() => void) | null, $.GoError])
 	if (err != null) {
 		$.panic((err as any))
 	}
@@ -123,6 +123,8 @@ var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

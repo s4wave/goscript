@@ -280,7 +280,7 @@ export class memoryRpcStream {
 
 	public async MsgSend(msg: srpc.Message | null): globalThis.Promise<$.GoError> {
 		const m: memoryRpcStream | $.VarRef<memoryRpcStream> | null = this;
-		let __goscriptTuple1: any = await (msg !== null && (msg as any).__isVarRef !== true && ((msg as any).__goValue === undefined || (msg as any).__goType?.charCodeAt(0) !== 42) ? (msg as Exclude<protobuf_go_lite.Message, null>) : $.pointerValue<Exclude<protobuf_go_lite.Message, null>>(msg)).MarshalVT()
+		let __goscriptTuple1: any = ((__goscriptAwait = (msg !== null && (msg as any).__isVarRef !== true && ((msg as any).__goValue === undefined || (msg as any).__goType?.charCodeAt(0) !== 42) ? (msg as Exclude<protobuf_go_lite.Message, null>) : $.pointerValue<Exclude<protobuf_go_lite.Message, null>>(msg)).MarshalVT(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [$.Slice<number>, $.GoError])
 		let data: $.Slice<number> = __goscriptTuple1[0]
 		let err: $.GoError = __goscriptTuple1[1]
 		if (err != null) {
@@ -409,7 +409,7 @@ export async function closeEmbedded(strm: embeddedStream): globalThis.Promise<$.
 }
 
 export async function recvOne(__typeArgs: $.GenericTypeArgs | undefined, strm: srpc.StreamRecv | null): globalThis.Promise<$.GoError> {
-	let [, err] = await $.callInterfaceMethod((strm !== null && (strm as any).__isVarRef !== true && ((strm as any).__goValue === undefined || (strm as any).__goType?.charCodeAt(0) !== 42) ? (strm as Exclude<srpc.StreamRecv, null>) : $.pointerValue<Exclude<srpc.StreamRecv, null>>(strm)), "Recv", {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+	let [, err] = ((__goscriptAwait = $.callInterfaceMethod((strm !== null && (strm as any).__isVarRef !== true && ((strm as any).__goValue === undefined || (strm as any).__goType?.charCodeAt(0) !== 42) ? (strm as Exclude<srpc.StreamRecv, null>) : $.pointerValue<Exclude<srpc.StreamRecv, null>>(strm)), "Recv", {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [any, $.GoError])
 	return err
 }
 
@@ -440,7 +440,7 @@ export async function openHeldStreams(ctx: context.Context | null, client: srpc.
 	for (let __goscriptRangeCount0 = count, i = 0; i < __goscriptRangeCount0; i++) {
 		const __goscriptDeferArg0 = i
 		$.go(async () => { await (async (idx: number) => {
-			let [strm, err] = await (client !== null && (client as any).__isVarRef !== true && ((client as any).__goValue === undefined || (client as any).__goType?.charCodeAt(0) !== 42) ? (client as Exclude<srpc.Client, null>) : $.pointerValue<Exclude<srpc.Client, null>>(client)).NewStream(ctx, "svc", "hold", null)
+			let [strm, err] = ((__goscriptAwait = (client !== null && (client as any).__isVarRef !== true && ((client as any).__goValue === undefined || (client as any).__goType?.charCodeAt(0) !== 42) ? (client as Exclude<srpc.Client, null>) : $.pointerValue<Exclude<srpc.Client, null>>(client)).NewStream(ctx, "svc", "hold", null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [srpc.Stream | null, $.GoError])
 			if (err == null) {
 				err = (__goscriptAwait = (strm !== null && (strm as any).__isVarRef !== true && ((strm as any).__goValue === undefined || (strm as any).__goType?.charCodeAt(0) !== 42) ? (strm as Exclude<srpc.Stream, null>) : $.pointerValue<Exclude<srpc.Stream, null>>(strm)).MsgSend($.interfaceValue<srpc.Message | null>(srpc.NewRawMessage(new Uint8Array([$.uint(idx, 8)]) as $.Slice<number>, false), "*srpc.RawMessage", /* @__PURE__ */ $.pointerType("srpc.RawMessage"))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			}
@@ -542,7 +542,7 @@ export async function probeConcurrentStreams(ctx: context.Context | null, client
 }
 
 export async function probeStream(ctx: context.Context | null, client: srpc.Client | null, a: number, b: number): globalThis.Promise<[number, $.GoError]> {
-	let [strm, err] = await (client !== null && (client as any).__isVarRef !== true && ((client as any).__goValue === undefined || (client as any).__goType?.charCodeAt(0) !== 42) ? (client as Exclude<srpc.Client, null>) : $.pointerValue<Exclude<srpc.Client, null>>(client)).NewStream(ctx, "svc", "stream", null)
+	let [strm, err] = ((__goscriptAwait = (client !== null && (client as any).__isVarRef !== true && ((client as any).__goValue === undefined || (client as any).__goType?.charCodeAt(0) !== 42) ? (client as Exclude<srpc.Client, null>) : $.pointerValue<Exclude<srpc.Client, null>>(client)).NewStream(ctx, "svc", "stream", null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [srpc.Stream | null, $.GoError])
 	if (err != null) {
 		return [0, err]
 	}
@@ -884,8 +884,8 @@ export async function main(): globalThis.Promise<void> {
 	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 
 	let mux = srpc.NewMux(null);
-	;(__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).Register($.structInterfaceValue<srpc.Handler | null>(new handler(true), "main.handler", "main.handler")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	await (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).InvokeMethod("svc", "method", null)
+	;(__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).Register($.structInterfaceValue<srpc.Handler | null>(new handler(true), "main.handler", "main.handler")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait);
+	;((__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).InvokeMethod("svc", "method", null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, $.GoError])
 	closeEmbedded
 	$.functionValue(async (strm: srpc.StreamRecv | null): globalThis.Promise<$.GoError> => await recvOne(__goscriptStatic5(), strm), ({ kind: $.TypeKind.Function, params: ["srpc.StreamRecv"], results: ["error"] } as $.FunctionTypeInfo))
 	srpc.NewRawMessage(new Uint8Array([1, 2, 3]) as $.Slice<number>, true)
@@ -898,7 +898,7 @@ export async function main(): globalThis.Promise<void> {
 		return
 	}
 	await $.println("exec bytes:", $.sliceLen((unaryResp !== null && (unaryResp as any).__isVarRef !== true && (unaryResp as any).__goValue === undefined ? ((unaryResp as any) as srpc.RawMessage).GetData() : srpc.RawMessage.prototype.GetData.call(unaryResp))))
-	let __goscriptTuple10: any = await (client !== null && (client as any).__isVarRef !== true && ((client as any).__goValue === undefined || (client as any).__goType?.charCodeAt(0) !== 42) ? (client as Exclude<srpc.Client, null>) : $.pointerValue<Exclude<srpc.Client, null>>(client)).NewStream(ctx, "svc", "stream", null)
+	let __goscriptTuple10: any = ((__goscriptAwait = (client !== null && (client as any).__isVarRef !== true && ((client as any).__goValue === undefined || (client as any).__goType?.charCodeAt(0) !== 42) ? (client as Exclude<srpc.Client, null>) : $.pointerValue<Exclude<srpc.Client, null>>(client)).NewStream(ctx, "svc", "stream", null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [srpc.Stream | null, $.GoError])
 	let strm: srpc.Stream | null = __goscriptTuple10[0]
 	err = __goscriptTuple10[1]
 	if (err != null) {

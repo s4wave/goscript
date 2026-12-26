@@ -37,7 +37,7 @@ export class Item {
 
 export async function main(): globalThis.Promise<void> {
 	// A non-ASCII struct tag is a Go string of its UTF-8 bytes.
-	let [field, ] = await $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.structInterfaceValue(new Item(true), "main.Item", "main.Item"))).FieldByName("Size")
+	let [field, ] = ((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.structInterfaceValue(new Item(true), "main.Item", "main.Item"))).FieldByName("Size"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	let label = reflect.StructTag_Get(field.Tag, "label")
 	await $.println("label:", label, $.stringLen(label), $.stringEqual(label, "Gr\xc3\xb6\xc3\x9fe"))
 
@@ -49,6 +49,8 @@ export async function main(): globalThis.Promise<void> {
 	let err = (json.Unmarshal(data, $.interfaceValue(back, "*main.Item", /* @__PURE__ */ $.pointerType("main.Item"))) as $.GoError)
 	await $.println("back:", err == null, back.value.Size, back.value.Plain)
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

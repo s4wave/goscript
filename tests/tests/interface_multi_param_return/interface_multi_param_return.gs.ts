@@ -49,7 +49,7 @@ export async function main(): globalThis.Promise<void> {
 	let processor: MultiParamReturner | null = $.structInterfaceValue<MultiParamReturner | null>(new MyProcessor(true), "main.MyProcessor", "main.MyProcessor")
 
 	let data = new Uint8Array([1, 2, 3]) as $.Slice<number>
-	let [success, ] = await (processor !== null && (processor as any).__isVarRef !== true && ((processor as any).__goValue === undefined || (processor as any).__goType?.charCodeAt(0) !== 42) ? (processor as Exclude<MultiParamReturner, null>) : $.pointerValue<Exclude<MultiParamReturner, null>>(processor)).Process(data, 5, "unused")
+	let [success, ] = ((__goscriptAwait = (processor !== null && (processor as any).__isVarRef !== true && ((processor as any).__goValue === undefined || (processor as any).__goType?.charCodeAt(0) !== 42) ? (processor as Exclude<MultiParamReturner, null>) : $.pointerValue<Exclude<MultiParamReturner, null>>(processor)).Process(data, 5, "unused"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, $.GoError])
 
 	if (success) {
 		await $.println("Main: Success reported")
@@ -58,7 +58,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 
 	// test case: re-use success variable, ignore second variable
-	let __goscriptTuple0: any = await (processor !== null && (processor as any).__isVarRef !== true && ((processor as any).__goValue === undefined || (processor as any).__goType?.charCodeAt(0) !== 42) ? (processor as Exclude<MultiParamReturner, null>) : $.pointerValue<Exclude<MultiParamReturner, null>>(processor)).Process(data, 5, "unused")
+	let __goscriptTuple0: any = ((__goscriptAwait = (processor !== null && (processor as any).__isVarRef !== true && ((processor as any).__goValue === undefined || (processor as any).__goType?.charCodeAt(0) !== 42) ? (processor as Exclude<MultiParamReturner, null>) : $.pointerValue<Exclude<MultiParamReturner, null>>(processor)).Process(data, 5, "unused"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, $.GoError])
 	success = __goscriptTuple0[0]
 	if (success) {
 		await $.println("Main: Success reported")
@@ -66,6 +66,8 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("Main: Failure reported")
 	}
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

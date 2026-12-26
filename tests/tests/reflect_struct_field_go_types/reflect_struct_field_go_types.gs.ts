@@ -109,7 +109,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(f.Name, (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(f.Type).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), reflect.StructTag_Get(f.Tag, "json"))
 
 	// Index is a []int that can be appended to.
-	let [_of, ] = await $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.structInterfaceValue(new Outer(true), "main.Outer", "main.Outer"))).FieldByName("X")
+	let [_of, ] = ((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.structInterfaceValue(new Outer(true), "main.Outer", "main.Outer"))).FieldByName("X"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	_of.Index = $.appendSlice($.arrayToSlice<number>([9]), _of.Index)
 	await $.println($.sliceLen(_of.Index), $.plainSliceIndex(_of.Index!, 0), $.plainSliceIndex(_of.Index!, 1), $.plainSliceIndex(_of.Index!, 2))
 

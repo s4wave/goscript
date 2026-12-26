@@ -101,7 +101,7 @@ export async function pullAll(seq: ((_yield: ((_p0: number) => boolean | globalT
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 		let out: $.Slice<number> = null! as $.Slice<number>
 		while (true) {
-			let [v, ok] = await next!()
+			let [v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 			if (!ok) {
 				return out
 			}
@@ -133,8 +133,8 @@ export async function zip(a: ((_yield: ((_p0: number) => boolean | globalThis.Pr
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 		let out: $.Slice<number[]> = null! as $.Slice<number[]>
 		while (true) {
-			let [va, okA] = await nextA!()
-			let [vb, okB] = await nextB!()
+			let [va, okA] = ((__goscriptAwait = nextA!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
+			let [vb, okB] = ((__goscriptAwait = nextB!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 			if (!okA || !okB) {
 				return out
 			}
@@ -180,7 +180,7 @@ export async function main(): globalThis.Promise<void> {
 	let next: (() => [string, point, boolean] | globalThis.Promise<[string, point, boolean]>) | null = (__goscriptTuple3[0] as (() => [string, point, boolean] | globalThis.Promise<[string, point, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple3[1]
 	while (true) {
-		let [name, p, ok] = await next!()
+		let [name, p, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [string, point, boolean])
 		await $.println("point:", name, p.x, p.y, ok)
 		if (!ok) {
 			break
@@ -192,17 +192,17 @@ export async function main(): globalThis.Promise<void> {
 	let __goscriptTuple4: any = iter.Pull(__goscriptStatic0(), numbers(2))
 	let nextInt: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple4[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stopInt: (() => void) | null = __goscriptTuple4[1]
-	let [v, ok] = await nextInt!()
+	let [v, ok] = ((__goscriptAwait = nextInt!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	await $.println("explicit:", v, ok)
 	void (__goscriptAwait = stopInt!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	let pull: ((seq: ((_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null) => [(() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null, (() => void) | null] | globalThis.Promise<[(() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null, (() => void) | null]>) | null = $.functionValue((seq: iter.Seq<any> | null): [(() => [any, boolean] | globalThis.Promise<[any, boolean]>) | null, (() => void) | null] => iter.Pull(__goscriptStatic0(), seq), ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)], results: [({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }, /* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)] } as $.FunctionTypeInfo))
 	let [nextValue, stopValue] = (pull!(numbers(2)) as [(() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null, (() => void) | null])
-	let __goscriptTuple5: any = await nextValue!()
+	let __goscriptTuple5: any = ((__goscriptAwait = nextValue!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	v = __goscriptTuple5[0]
 	ok = __goscriptTuple5[1]
 	await $.println("value:", v, ok)
 	void (__goscriptAwait = stopValue!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	let __goscriptTuple6: any = await nextValue!()
+	let __goscriptTuple6: any = ((__goscriptAwait = nextValue!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	ok = __goscriptTuple6[1]
 	await $.println("value after stop:", ok)
 }

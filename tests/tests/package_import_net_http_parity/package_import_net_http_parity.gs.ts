@@ -103,7 +103,7 @@ export async function transfer(network: string, address: string): globalThis.Pro
 	$.go(async () => {
 		await using __defer = new $.AsyncDisposableStack()
 		// Close the accepted connection after reading the client's payload.
-		let [conn, __goscriptShadow0] = await (listener !== null && (listener as any).__isVarRef !== true && ((listener as any).__goValue === undefined || (listener as any).__goType?.charCodeAt(0) !== 42) ? (listener as Exclude<net.Listener, null>) : $.pointerValue<Exclude<net.Listener, null>>(listener)).Accept()
+		let [conn, __goscriptShadow0] = ((__goscriptAwait = (listener !== null && (listener as any).__isVarRef !== true && ((listener as any).__goValue === undefined || (listener as any).__goType?.charCodeAt(0) !== 42) ? (listener as Exclude<net.Listener, null>) : $.pointerValue<Exclude<net.Listener, null>>(listener)).Accept(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [net.Conn | null, $.GoError])
 		if (__goscriptShadow0 != null) {
 			await $.chanSend(done, false)
 			return
@@ -130,7 +130,7 @@ export async function transfer(network: string, address: string): globalThis.Pro
 	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) });
 	;(__goscriptAwait = (conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn)).SetWriteDeadline($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(time.Now())).Add(5000000000n)))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	{
-		let __goscriptTuple6: any = await (conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn)).Write(new Uint8Array([112, 105, 110, 103]))
+		let __goscriptTuple6: any = ((__goscriptAwait = (conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn)).Write(new Uint8Array([112, 105, 110, 103])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		err = __goscriptTuple6[1]
 		if (err != null) {
 			return false

@@ -34,7 +34,7 @@ export async function main(): globalThis.Promise<void> {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue(3, "int")), reflect.ValueOf(true)])
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
 	let tuple: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = $.mustTypeAssert<(() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null>(tupleValue.Interface(), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
-	let [_number, ok] = await tuple!()
+	let [_number, ok] = ((__goscriptAwait = tuple!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	await $.println("tuple direct:", _number, ok)
 	let reflectedTuple = await tupleValue.Call(null)
 	await $.println("tuple reflected:", $.plainSliceIndex(reflectedTuple!, 0).Int(), $.plainSliceIndex(reflectedTuple!, 1).Bool())

@@ -62,8 +62,8 @@ export async function main(): globalThis.Promise<void> {
 		let n: number = await $.chanRecv(ch)
 		return [n, n + 1]
 	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))) as (() => [number, number] | globalThis.Promise<[number, number]>) | null)
-	let [a, b] = await pair!()
-	let [c, d] = await pair!()
+	let [a, b] = ((__goscriptAwait = pair!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+	let [c, d] = ((__goscriptAwait = pair!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
 	await $.println("values", a, b, c, d)
 
 	// An async panic is cached and replayed without another channel receive.

@@ -28,7 +28,7 @@ export class Snapshot {
 
 	public async Apply(n: number, cb: ((n: number) => [$.VarRef<number> | null, $.Slice<number>, $.GoError] | globalThis.Promise<[$.VarRef<number> | null, $.Slice<number>, $.GoError]>) | null): globalThis.Promise<[number, $.GoError]> {
 		const s: Snapshot | $.VarRef<Snapshot> | null = this;
-		let __goscriptTuple0: any = await cb!($.pointerValue<Snapshot>(s).base + n)
+		let __goscriptTuple0: any = ((__goscriptAwait = cb!($.pointerValue<Snapshot>(s).base + n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [$.VarRef<number> | null, $.Slice<number>, $.GoError])
 		let next: $.VarRef<number> | null = __goscriptTuple0[0]
 		let results: $.Slice<number> = __goscriptTuple0[1]
 		let err: $.GoError = __goscriptTuple0[2]
@@ -97,7 +97,7 @@ export async function main(): globalThis.Promise<void> {
 
 	let h = new Host()
 	$.pointerValue<Host>(h).process.Store(process)
-	let [got, err] = await (h !== null && (h as any).__isVarRef !== true && (h as any).__goValue === undefined ? ((h as any) as Host).processor() : Host.prototype.processor.call(h))!(1)
+	let [got, err] = ((__goscriptAwait = (h !== null && (h as any).__isVarRef !== true && (h as any).__goValue === undefined ? ((h as any) as Host).processor() : Host.prototype.processor.call(h))!(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 	await $.println("pointer callback", got, err == null)
 }
 
@@ -105,6 +105,8 @@ var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Snapshot"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), "error"] } as $.FunctionTypeInfo), zero: () => null }})
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()
