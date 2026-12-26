@@ -80,12 +80,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Other: (receiver: any) => $.pointerValue(receiver).Other(__goscriptStatic0()), Value: (receiver: any) => $.pointerValue(receiver).Value(__goscriptStatic0())}, [$.methodSignature("Other", [], [/* @__PURE__ */ $.basicType("string")], true, false), $.methodSignature("Value", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
+	return __goscriptStatic1$value ??= ([{Other: (receiver: any) => (impl.prototype.Other as any).call($.pointerValueOrNil(receiver), __goscriptStatic0()), Value: (receiver: any) => (impl.prototype.Value as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("Other", [], [/* @__PURE__ */ $.basicType("string")], true, false), $.methodSignature("Value", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Other: (receiver: any) => $.pointerValue(receiver).Other(__goscriptStatic0()), Value: (receiver: any) => $.pointerValue(receiver).Value(__goscriptStatic0())})
+	return __goscriptStatic2$value ??= ({Other: (receiver: any) => (impl.prototype.Other as any).call($.pointerValueOrNil(receiver), __goscriptStatic0()), Value: (receiver: any) => (impl.prototype.Value as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())})
 }
 
 var __goscriptStatic3$value: any

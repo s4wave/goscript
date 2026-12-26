@@ -144,12 +144,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Resolve: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Resolve(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Resolve", ["context.Context", "main.Handler"], ["error"], true, false)]])
+	return __goscriptStatic1$value ??= ([{Resolve: (receiver: any, ...args: any[]) => (genericResolver.prototype.Resolve as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Resolve", ["context.Context", "main.Handler"], ["error"], true, false)]])
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Resolve: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Resolve(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic2$value ??= ({Resolve: (receiver: any, ...args: any[]) => (genericResolver.prototype.Resolve as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic3$value: any

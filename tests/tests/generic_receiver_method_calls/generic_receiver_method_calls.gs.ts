@@ -48,7 +48,7 @@ export class holder {
 	public declare box: box
 
 	constructor(__goscriptValue?: boolean, box$?: box) {
-		this.box = box$ ?? $.genericInstance(new box(true, null), () => [{Value: (receiver: any) => $.pointerValue(receiver).Value({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("Value", [], [{ kind: $.TypeKind.Interface, methods: [] }], true, false)]])
+		this.box = box$ ?? $.genericInstance(new box(true, null), () => [{Value: (receiver: any) => (box.prototype.Value as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("Value", [], [{ kind: $.TypeKind.Interface, methods: [] }], true, false)]])
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -95,7 +95,7 @@ export async function main(): globalThis.Promise<void> {
 	let b = $.genericInstance(new box(false, 7), __goscriptStatic1)
 	await $.println("direct:", direct(__goscriptStatic0(), b))
 	await $.println("interface:", await throughInterface(__goscriptStatic0(), $.namedValueInterfaceValue<reader | null>(b, "*main.box", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())))
-	await $.println("promoted:", promoted(__goscriptStatic0(), $.genericInstance(new holder(false, ($.pointerValue<box>(b)).clone()), __goscriptStatic1)))
+	await $.println("promoted:", promoted(__goscriptStatic0(), $.genericInstance(new holder(false, ($.pointerValue<box>(b)).clone()), __goscriptStatic5)))
 	await $.println("expression:", methodExpression(__goscriptStatic0(), b))
 }
 
@@ -106,12 +106,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Value: (receiver: any) => $.pointerValue(receiver).Value(__goscriptStatic0())}, [$.methodSignature("Value", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
+	return __goscriptStatic1$value ??= ([{Value: (receiver: any) => (box.prototype.Value as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("Value", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Value: (receiver: any) => $.pointerValue(receiver).Value(__goscriptStatic0())})
+	return __goscriptStatic2$value ??= ({Value: (receiver: any) => (box.prototype.Value as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())})
 }
 
 var __goscriptStatic3$value: any
@@ -122,6 +122,11 @@ function __goscriptStatic3(): any {
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
 	return __goscriptStatic4$value ??= ([$.methodSignature("Value", [], [/* @__PURE__ */ $.basicType("int")])])
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ([{Value: (receiver: any) => $.pointerValue(receiver).Value(__goscriptStatic0())}, [$.methodSignature("Value", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptAwait: any

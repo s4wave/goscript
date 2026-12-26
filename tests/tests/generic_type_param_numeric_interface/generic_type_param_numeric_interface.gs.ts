@@ -102,7 +102,7 @@ function __goscriptStatic1(): any {
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic1())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
+	return __goscriptStatic2$value ??= ([{Kind: (receiver: any) => (Base.prototype.Kind as any).call($.pointerValueOrNil(receiver), __goscriptStatic1())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
 }
 
 var __goscriptStatic3$value: any
@@ -112,7 +112,7 @@ function __goscriptStatic3(): any {
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic3())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
+	return __goscriptStatic4$value ??= ([{Kind: (receiver: any) => (Base.prototype.Kind as any).call($.pointerValueOrNil(receiver), __goscriptStatic3())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
 }
 
 var __goscriptStatic5$value: any
@@ -122,7 +122,7 @@ function __goscriptStatic5(): any {
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic5())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
+	return __goscriptStatic6$value ??= ([{Kind: (receiver: any) => (Base.prototype.Kind as any).call($.pointerValueOrNil(receiver), __goscriptStatic5())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
 }
 
 var __goscriptStatic7$value: any
@@ -132,7 +132,7 @@ function __goscriptStatic7(): any {
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic7())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
+	return __goscriptStatic8$value ??= ([{Kind: (receiver: any) => (Base.prototype.Kind as any).call($.pointerValueOrNil(receiver), __goscriptStatic7())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
 }
 
 var __goscriptStatic9$value: any
@@ -142,7 +142,7 @@ function __goscriptStatic9(): any {
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic9())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
+	return __goscriptStatic10$value ??= ([{Kind: (receiver: any) => (Base.prototype.Kind as any).call($.pointerValueOrNil(receiver), __goscriptStatic9())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
 }
 
 var __goscriptStatic11$value: any
@@ -152,7 +152,7 @@ function __goscriptStatic11(): any {
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic11())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
+	return __goscriptStatic12$value ??= ([{Kind: (receiver: any) => (Base.prototype.Kind as any).call($.pointerValueOrNil(receiver), __goscriptStatic11())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")], true, false)]])
 }
 
 var __goscriptStatic13$value: any

@@ -199,7 +199,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{FirstName: (receiver: any) => $.pointerValue(receiver).FirstName(__goscriptStatic0()), Window: (receiver: any) => $.pointerValue(receiver).Window(__goscriptStatic0())}, [$.methodSignature("FirstName", [], [/* @__PURE__ */ $.basicType("string")], true, false), $.methodSignature("Window", [], ["main.Window"], true, false)]])
+	return __goscriptStatic1$value ??= ([{FirstName: (receiver: any) => (AppBase.prototype.FirstName as any).call($.pointerValueOrNil(receiver), __goscriptStatic0()), Window: (receiver: any) => (AppBase.prototype.Window as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("FirstName", [], [/* @__PURE__ */ $.basicType("string")], true, false), $.methodSignature("Window", [], ["main.Window"], true, false)]])
 }
 
 var __goscriptStatic2$value: any
@@ -209,7 +209,7 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ([{AppWindowName: (receiver: any) => $.pointerValue(receiver).AppWindowName(__goscriptStatic2()), Name: (receiver: any) => $.pointerValue(receiver).Name(__goscriptStatic2())}, [$.methodSignature("AppWindowName", [], [/* @__PURE__ */ $.basicType("string")], true, false), $.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic3$value ??= ([{AppWindowName: (receiver: any) => (WindowBase.prototype.AppWindowName as any).call($.pointerValueOrNil(receiver), __goscriptStatic2()), Name: (receiver: any) => (WindowBase.prototype.Name as any).call($.pointerValueOrNil(receiver), __goscriptStatic2())}, [$.methodSignature("AppWindowName", [], [/* @__PURE__ */ $.basicType("string")], true, false), $.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic4$value: any

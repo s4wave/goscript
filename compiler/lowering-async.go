@@ -656,7 +656,12 @@ func (o *LoweringOwner) genericMethodDescriptorsForType(
 			}
 			params, rest := o.methodDescriptorParams(method)
 			callArgs = append(callArgs, rest...)
-			methods = append(methods, method.Name()+": (receiver: any"+params+") => "+receiverExpr+"."+method.Name()+"("+strings.Join(callArgs, ", ")+")")
+			callee := receiverExpr + "." + method.Name()
+			if len(selection.Index()) == 1 && o.callsNilReceiver(ctx, named, method) {
+				callee = "(" + namedValueExpr(ctx, named) + ".prototype." + method.Name() + " as any).call"
+				callArgs = append([]string{o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValueOrNil) + "(receiver)"}, callArgs...)
+			}
+			methods = append(methods, method.Name()+": (receiver: any"+params+") => "+callee+"("+strings.Join(callArgs, ", ")+")")
 			continue
 		}
 		receiver := "receiver"
@@ -685,6 +690,17 @@ func (o *LoweringOwner) genericMethodDescriptorsForType(
 		return ""
 	}
 	return "{" + strings.Join(methods, ", ") + "}"
+}
+
+// callsNilReceiver reports whether method, declared by the struct type named,
+// has a pointer receiver, which may be nil, and is called through the
+// prototype of the generated class of named, as nil has no methods.
+func (o *LoweringOwner) callsNilReceiver(ctx lowerFileContext, named *types.Named, method *types.Func) bool {
+	signature, _ := method.Type().(*types.Signature)
+	return signature != nil && signature.Recv() != nil && isPointerType(signature.Recv().Type()) &&
+		o.hasGeneratedClassShape(named.Origin()) &&
+		o.canSpellNamedType(ctx, named) &&
+		!crossPackageUnexportedNamedType(ctx, named)
 }
 
 // methodDescriptorParams returns the parameters after the receiver of a

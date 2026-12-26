@@ -307,7 +307,7 @@ function __goscriptStatic1(): any {
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Walk: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Walk(...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Walk: (receiver: any, ...args: any[]) => (Node.prototype.Walk as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptAwait: any

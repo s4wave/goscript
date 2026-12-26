@@ -127,7 +127,7 @@ export class Single {
 	public declare Count: number
 
 	constructor(__goscriptValue?: boolean, Base$?: Base, Count$?: number) {
-		this.Base = Base$ ?? $.genericInstance(new Base(true, null), () => [{Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
+		this.Base = Base$ ?? $.genericInstance(new Base(true, null), () => [{Is: (receiver: any, ...args: any[]) => (Base.prototype.Is as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (Base.prototype.Set as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
 		this.Count = Count$ ?? 0
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
@@ -175,9 +175,9 @@ export async function main(): globalThis.Promise<void> {
 	void (__goscriptAwait = (f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<Flagger, null>) : $.pointerValue<Exclude<Flagger, null>>(f)).Set(3n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.println("interface:", (__goscriptAwait = (f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<Flagger, null>) : $.pointerValue<Exclude<Flagger, null>>(f)).Is(3n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<Flagger, null>) : $.pointerValue<Exclude<Flagger, null>>(f)).Is(6n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
-	let s = $.genericInstance(new Single(), __goscriptStatic1)
-	await $.println("generic outer:", check(__goscriptStatic3(), s))
-	await $.println("generic outer string:", check(__goscriptStatic6(), $.genericInstance(new Single(), __goscriptStatic5)))
+	let s = $.genericInstance(new Single(), __goscriptStatic3)
+	await $.println("generic outer:", check(__goscriptStatic4(), s))
+	await $.println("generic outer string:", check(__goscriptStatic7(), $.genericInstance(new Single(), __goscriptStatic6)))
 }
 
 var __goscriptStatic0$value: any
@@ -187,7 +187,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
+	return __goscriptStatic1$value ??= ([{Is: (receiver: any, ...args: any[]) => (Base.prototype.Is as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (Base.prototype.Set as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
 }
 
 var __goscriptStatic2$value: any
@@ -197,22 +197,27 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, W: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Single", "main.Single[*main.App]", () => [/* @__PURE__ */ $.structField("Base", /* @__PURE__ */ $.genericStructType("main.Base", "main.Base[*main.App]", () => [/* @__PURE__ */ $.structField("App", /* @__PURE__ */ $.pointerType("main.App"), [0], 0, true), /* @__PURE__ */ $.structField("flags", /* @__PURE__ */ $.basicType("int64", "main.Flags"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_method_type_arg" })]), [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [1], 16, true)])), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic3$value ??= ([{Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, W: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Single", "main.Single[*main.App]", () => [/* @__PURE__ */ $.structField("Base", /* @__PURE__ */ $.genericStructType("main.Base", "main.Base[*main.App]", () => [/* @__PURE__ */ $.structField("App", /* @__PURE__ */ $.pointerType("main.App"), [0], 0, true), /* @__PURE__ */ $.structField("flags", /* @__PURE__ */ $.basicType("int64", "main.Flags"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_method_type_arg" })]), [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [1], 16, true)])), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ([{Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic4(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic4(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, W: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Single", "main.Single[string]", () => [/* @__PURE__ */ $.structField("Base", /* @__PURE__ */ $.genericStructType("main.Base", "main.Base[string]", () => [/* @__PURE__ */ $.structField("App", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("flags", /* @__PURE__ */ $.basicType("int64", "main.Flags"), [1], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_method_type_arg" })]), [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [1], 24, true)])), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic4(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic4(), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic6$value ??= ([{Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic5(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic5(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Is", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [/* @__PURE__ */ $.basicType("bool")], true, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int64", "main.Flags")], [], true, false)]])
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, W: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Single", "main.Single[string]", () => [/* @__PURE__ */ $.structField("Base", /* @__PURE__ */ $.genericStructType("main.Base", "main.Base[string]", () => [/* @__PURE__ */ $.structField("App", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("flags", /* @__PURE__ */ $.basicType("int64", "main.Flags"), [1], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_method_type_arg" })]), [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Count", /* @__PURE__ */ $.basicType("int"), [1], 24, true)])), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(__goscriptStatic5(), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(__goscriptStatic5(), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptAwait: any

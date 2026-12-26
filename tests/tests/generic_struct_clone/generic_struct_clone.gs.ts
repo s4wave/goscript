@@ -186,7 +186,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{setAll: (receiver: any, ...args: any[]) => $.pointerValue(receiver).setAll(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("setAll", ["main.unit"], [], true, false)]])
+	return __goscriptStatic1$value ??= ([{setAll: (receiver: any, ...args: any[]) => (sides.prototype.setAll as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("setAll", ["main.unit"], [], true, false)]])
 }
 
 var __goscriptStatic2$value: any
@@ -196,7 +196,7 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ([{setAll: (receiver: any, ...args: any[]) => $.pointerValue(receiver).setAll(__goscriptStatic2(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("setAll", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
+	return __goscriptStatic3$value ??= ([{setAll: (receiver: any, ...args: any[]) => (sides.prototype.setAll as any).call($.pointerValueOrNil(receiver), __goscriptStatic2(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("setAll", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
 }
 
 if ($.isMainScript(import.meta)) {

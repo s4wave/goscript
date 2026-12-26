@@ -92,12 +92,12 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, Point: { type: /* @__PURE__ */ $.pointerType("main.point"), zero: () => null, methods: {Add: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Add(...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, Point: { type: /* @__PURE__ */ $.pointerType("main.point"), zero: () => null, methods: {Add: (receiver: any, ...args: any[]) => (point.prototype.Add as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Add: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Add(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Zero: (receiver: any) => $.pointerValue(receiver).Zero(__goscriptStatic0())}, [$.methodSignature("Add", [/* @__PURE__ */ $.pointerType("main.point"), /* @__PURE__ */ $.pointerType("main.point")], [/* @__PURE__ */ $.pointerType("main.point")], true, false), $.methodSignature("Zero", [], [/* @__PURE__ */ $.pointerType("main.point")], true, false)]])
+	return __goscriptStatic1$value ??= ([{Add: (receiver: any, ...args: any[]) => (nistCurve.prototype.Add as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Zero: (receiver: any) => (nistCurve.prototype.Zero as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("Add", [/* @__PURE__ */ $.pointerType("main.point"), /* @__PURE__ */ $.pointerType("main.point")], [/* @__PURE__ */ $.pointerType("main.point")], true, false), $.methodSignature("Zero", [], [/* @__PURE__ */ $.pointerType("main.point")], true, false)]])
 }
 
 var __goscriptAwait: any

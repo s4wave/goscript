@@ -464,7 +464,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Pop: (receiver: any) => $.pointerValue(receiver).Pop(__goscriptStatic0()), Push: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Push(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Pop", [], [/* @__PURE__ */ $.basicType("int64")], true, false), $.methodSignature("Push", [/* @__PURE__ */ $.basicType("int64")], [], true, false)]])
+	return __goscriptStatic1$value ??= ([{Pop: (receiver: any) => (Stack.prototype.Pop as any).call($.pointerValueOrNil(receiver), __goscriptStatic0()), Push: (receiver: any, ...args: any[]) => (Stack.prototype.Push as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Pop", [], [/* @__PURE__ */ $.basicType("int64")], true, false), $.methodSignature("Push", [/* @__PURE__ */ $.basicType("int64")], [], true, false)]])
 }
 
 var __goscriptStatic2$value: any

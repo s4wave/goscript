@@ -434,7 +434,7 @@ function __goscriptStatic5(): any {
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([{Get: (receiver: any) => $.pointerValue(receiver).Get(__goscriptStatic5())}, [$.methodSignature("Drop", [], [/* @__PURE__ */ $.basicType("int")], true, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
+	return __goscriptStatic6$value ??= ([{Get: (receiver: any) => (Box.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic5())}, [$.methodSignature("Drop", [], [/* @__PURE__ */ $.basicType("int")], true, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptStatic7$value: any

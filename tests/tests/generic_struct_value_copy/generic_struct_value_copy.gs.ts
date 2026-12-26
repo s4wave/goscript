@@ -237,7 +237,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{SetAll: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetAll(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), SetHorizontal: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetHorizontal(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAll", ["main.Value"], [], true, false), $.methodSignature("SetHorizontal", ["main.Value"], [], true, false)]])
+	return __goscriptStatic1$value ??= ([{SetAll: (receiver: any, ...args: any[]) => (Sides.prototype.SetAll as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args)), SetHorizontal: (receiver: any, ...args: any[]) => (Sides.prototype.SetHorizontal as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAll", ["main.Value"], [], true, false), $.methodSignature("SetHorizontal", ["main.Value"], [], true, false)]])
 }
 
 var __goscriptStatic2$value: any
@@ -247,7 +247,7 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ([{SetAll: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetAll(__goscriptStatic2(), ...$.stripGenericTypeArgs(args)), SetHorizontal: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetHorizontal(__goscriptStatic2(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAll", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("SetHorizontal", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
+	return __goscriptStatic3$value ??= ([{SetAll: (receiver: any, ...args: any[]) => (Sides.prototype.SetAll as any).call($.pointerValueOrNil(receiver), __goscriptStatic2(), ...$.stripGenericTypeArgs(args)), SetHorizontal: (receiver: any, ...args: any[]) => (Sides.prototype.SetHorizontal as any).call($.pointerValueOrNil(receiver), __goscriptStatic2(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAll", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("SetHorizontal", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
 }
 
 if ($.isMainScript(import.meta)) {

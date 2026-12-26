@@ -9,7 +9,6 @@ import {
   isStructTypeInfo,
   methodSignature,
   namedValueBoxMarker,
-  normalizeTypeInfo,
   pointerType,
   registerStructType,
   resolveTypeInfo,
@@ -27,7 +26,6 @@ import {
 } from './type/type-registry.js'
 import {
   isMarkedAsStructValue,
-  isPrimitiveValue,
   markPointerAlias,
   structValueMarker,
 } from './type/type-match.js'
@@ -769,71 +767,64 @@ function namedValueMethodEntries(
 
 /**
  * typeParamInterfaceValue converts a value of a type parameter to an
- * interface value. A primitive of a named basic type, or with methods, is
- * boxed with the methods of the type argument, as namedValueInterfaceValue
- * boxes a value of a concrete named basic type, and a number of an unnamed
- * numeric type is boxed with its type, as basicInterfaceValue boxes a
- * number converted to an interface. A pointer or channel of a named type is
- * boxed with that type. Other values are returned unchanged.
+ * interface value, as the compiler converts a value of its type argument. A
+ * value of a type argument that is an interface keeps its own dynamic type,
+ * and any other, a nil among them, gets the type argument as its type.
  */
 export function typeParamInterfaceValue<T = any>(
   value: unknown,
   descriptor: GenericTypeDescriptor | undefined,
 ): T {
-  // A struct value of a named type argument is named by it.
-  if (
-    descriptor?.type !== undefined &&
-    typeof value === 'object' &&
-    value !== null &&
-    isMarkedAsStructValue(value)
-  ) {
-    const name = dynamicTypeName(descriptor.type)
-    return name === undefined ?
-        (value as T)
-      : interfaceValue<T>(value, name, descriptor.type)
-  }
-  if (descriptor?.type === undefined) return value as T
-  const info = normalizeTypeInfo(descriptor.type)
-  const methods = descriptor.methods ?? {}
+  // An unknown type argument leaves the value as it is.
+  const type = descriptor?.type
+  if (type === undefined) return value as T
+  const info = resolveTypeInfo(type)
+  const named = info?.typeName !== undefined
+  const methods = descriptor!.methods
 
-  // A pointer or channel object carries only the type *T or chan T.
+  // A named type that is not a struct, and a pointer to one, has its methods
+  // in the box.
   if (
-    info.kind === TypeKind.Pointer ? info.typeName !== undefined
-    : info.kind === TypeKind.Channel ?
-      info.typeName !== undefined || info.direction !== 'both'
-    : false
+    descriptor!.methodSignatures !== undefined &&
+    methods !== undefined &&
+    Object.keys(methods).length !== 0
   ) {
     return namedValueInterfaceValue<T>(
-      value,
-      typeInfoGoString(info) ?? '',
+      value ?? null,
+      typeInfoGoString(type) ?? '',
       methods,
-      descriptor.type,
-      descriptor.methodSignatures,
+      type,
+      descriptor!.methodSignatures,
     )
   }
-  if (!isPrimitiveValue(value)) return value as T
-  if (info.kind !== TypeKind.Basic) {
-    return value as T
+
+  // A number does not tell its type (float64 or int), nor an unsafe.Pointer
+  // that it is one, so each is boxed with it. A string or boolean does.
+  if (info?.kind === TypeKind.Basic && !named) {
+    return (
+        info.name === undefined ||
+          typeof value === 'string' ||
+          typeof value === 'boolean'
+      ) ?
+        (value as T)
+      : basicInterfaceValue<T>(value ?? null, info.name)
   }
-  if (!info.typeName && Object.keys(methods).length === 0) {
-    // A number does not tell its type (float64 or int), so it is boxed
-    // with the type argument, as a value of a numeric type converted to an
-    // interface is.
-    if (
-      info.name !== undefined &&
-      (typeof value === 'number' || typeof value === 'bigint')
-    ) {
-      return basicInterfaceValue<T>(value, info.name)
-    }
-    return value as T
+
+  // A pointer or channel object carries only the type *T or chan T, so that
+  // of a named type, or a channel of one direction, is boxed with its type,
+  // as is a value of a named basic type.
+  const name = dynamicTypeName(type)
+  if (name === undefined) return value as T
+  if (
+    (named &&
+      (info?.kind === TypeKind.Basic ||
+        info?.kind === TypeKind.Pointer ||
+        info?.kind === TypeKind.Channel)) ||
+    (info?.kind === TypeKind.Channel && info.direction !== 'both')
+  ) {
+    return namedValueInterfaceValue<T>(value ?? null, name, {}, type)
   }
-  return namedValueInterfaceValue<T>(
-    value,
-    info.typeName ?? info.name ?? '',
-    methods,
-    descriptor.type,
-    descriptor.methodSignatures,
-  )
+  return interfaceValue<T>(value, name, type)
 }
 
 /**

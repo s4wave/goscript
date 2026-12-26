@@ -161,7 +161,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Label", [/* @__PURE__ */ $.basicType("string")], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic1$value ??= ([{Label: (receiver: any, ...args: any[]) => (Inner.prototype.Label as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Label", [/* @__PURE__ */ $.basicType("string")], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic2$value: any
@@ -171,12 +171,12 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ([{Get: (receiver: any) => $.pointerValue(receiver).Get(__goscriptStatic2()), Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(...$.stripGenericTypeArgs(args)), Name: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Name(...$.stripGenericTypeArgs(args))}, [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("float64")], true, false), $.methodSignature("Label", [/* @__PURE__ */ $.basicType("string")], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Name", [/* @__PURE__ */ $.basicType("string")], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic3$value ??= ([{Get: (receiver: any) => (Outer.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic2()), Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(...$.stripGenericTypeArgs(args)), Name: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Name(...$.stripGenericTypeArgs(args))}, [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("float64")], true, false), $.methodSignature("Label", [/* @__PURE__ */ $.basicType("string")], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Name", [/* @__PURE__ */ $.basicType("string")], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({Get: (receiver: any) => $.pointerValue(receiver).Get(__goscriptStatic2()), Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(...$.stripGenericTypeArgs(args)), Name: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Name(...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic4$value ??= ({Get: (receiver: any) => (Outer.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic2()), Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(...$.stripGenericTypeArgs(args)), Name: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Name(...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic5$value: any
@@ -191,7 +191,7 @@ function __goscriptStatic6(): any {
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, P: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Outer", "main.Outer[float64]", () => [/* @__PURE__ */ $.structField("Meta", "main.Meta", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Inner", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Inner", "main.Inner[int]", () => [/* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_plain_method" })])), [1], 16, true, { anonymous: true }), /* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("float64"), [2], 24, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_plain_method" })])), zero: () => null, methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(__goscriptStatic2()), Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(...$.stripGenericTypeArgs(args)), Name: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Name(...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, P: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Outer", "main.Outer[float64]", () => [/* @__PURE__ */ $.structField("Meta", "main.Meta", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Inner", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Inner", "main.Inner[int]", () => [/* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_plain_method" })])), [1], 16, true, { anonymous: true }), /* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("float64"), [2], 24, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_promoted_plain_method" })])), zero: () => null, methods: {Get: (receiver: any) => (Outer.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic2()), Label: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Label(...$.stripGenericTypeArgs(args)), Name: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Name(...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptAwait: any

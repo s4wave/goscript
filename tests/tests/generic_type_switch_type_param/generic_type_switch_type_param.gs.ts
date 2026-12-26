@@ -164,12 +164,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{SetAny: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetAny(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAny", [{ kind: $.TypeKind.Interface, methods: [] }], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic1$value ??= ([{SetAny: (receiver: any, ...args: any[]) => (Sides.prototype.SetAny as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAny", [{ kind: $.TypeKind.Interface, methods: [] }], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({SetAny: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetAny(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic2$value ??= ({SetAny: (receiver: any, ...args: any[]) => (Sides.prototype.SetAny as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic3$value: any
@@ -189,7 +189,7 @@ function __goscriptStatic5(): any {
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([{SetAny: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetAny(__goscriptStatic5(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAny", [{ kind: $.TypeKind.Interface, methods: [] }], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic6$value ??= ([{SetAny: (receiver: any, ...args: any[]) => (Sides.prototype.SetAny as any).call($.pointerValueOrNil(receiver), __goscriptStatic5(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAny", [{ kind: $.TypeKind.Interface, methods: [] }], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic7$value: any
@@ -199,7 +199,7 @@ function __goscriptStatic7(): any {
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ([{SetAny: (receiver: any, ...args: any[]) => $.pointerValue(receiver).SetAny(__goscriptStatic7(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAny", [{ kind: $.TypeKind.Interface, methods: [] }], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic8$value ??= ([{SetAny: (receiver: any, ...args: any[]) => (Sides.prototype.SetAny as any).call($.pointerValueOrNil(receiver), __goscriptStatic7(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("SetAny", [{ kind: $.TypeKind.Interface, methods: [] }], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 if ($.isMainScript(import.meta)) {

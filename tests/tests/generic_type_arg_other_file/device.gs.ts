@@ -11,5 +11,5 @@ export async function create(d: __goscript_descriptor.descriptor | $.VarRef<__go
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.descriptor", zero: () => new __goscript_descriptor.descriptor(true) }, P: { type: /* @__PURE__ */ $.pointerType("main.descriptor"), zero: () => null, methods: {toJS: (receiver: any) => $.pointerValue(receiver).toJS()} }})
+	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.descriptor", zero: () => new __goscript_descriptor.descriptor(true) }, P: { type: /* @__PURE__ */ $.pointerType("main.descriptor"), zero: () => null, methods: {toJS: (receiver: any) => (__goscript_descriptor.descriptor.prototype.toJS as any).call($.pointerValueOrNil(receiver))} }})
 }

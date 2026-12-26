@@ -366,7 +366,7 @@ function __goscriptStatic4(): any {
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ([{Get: (receiver: any) => $.pointerValue(receiver).Get(__goscriptStatic4())}, [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
+	return __goscriptStatic5$value ??= ([{Get: (receiver: any) => (cell.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic4())}, [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptStatic6$value: any

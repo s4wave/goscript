@@ -189,7 +189,7 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.pointerType("main.customErr"), zero: () => null, methods: {Error: (receiver: any) => $.pointerValue(receiver).Error(), Timeout: (receiver: any) => $.pointerValue(receiver).Timeout()} }})
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.pointerType("main.customErr"), zero: () => null, methods: {Error: (receiver: any) => (customErr.prototype.Error as any).call($.pointerValueOrNil(receiver)), Timeout: (receiver: any) => (customErr.prototype.Timeout as any).call($.pointerValueOrNil(receiver))} }})
 }
 
 var __goscriptStatic4$value: any

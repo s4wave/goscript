@@ -1,0 +1,140 @@
+ptr *main.S ptr true
+ptr twice *main.S ptr true
+ptr zero *main.S ptr true
+ptr field *main.S ptr true
+ptr *S *S false true
+ptrint *int ptr true
+ptrint twice *int ptr true
+ptrint zero *int ptr true
+ptrint field *int ptr true
+ptrint *int *int false true
+slice []int slice true
+slice twice []int slice true
+slice zero []int slice true
+slice field []int slice true
+slice []int []int false true
+map map[string]int map true
+map twice map[string]int map true
+map zero map[string]int map true
+map field map[string]int map true
+map map map false true
+func func() func true
+func twice func() func true
+func zero func() func true
+func field func() func true
+func func func false true
+chan chan int chan true
+chan twice chan int chan true
+chan zero chan int chan true
+chan field chan int chan true
+chan chan chan false true
+rchan <-chan int chan true
+rchan twice <-chan int chan true
+rchan zero <-chan int chan true
+rchan field <-chan int chan true
+rchan other other false true
+up unsafe.Pointer unsafe.Pointer true
+up twice unsafe.Pointer unsafe.Pointer true
+up zero unsafe.Pointer unsafe.Pointer true
+up field unsafe.Pointer unsafe.Pointer true
+up unsafe.Pointer unsafe.Pointer false true
+UP main.UP unsafe.Pointer true
+UP twice main.UP unsafe.Pointer true
+UP zero main.UP unsafe.Pointer true
+UP field main.UP unsafe.Pointer true
+UP UP UP false true
+PS main.PS ptr true
+PS twice main.PS ptr true
+PS zero main.PS ptr true
+PS field main.PS ptr true
+PS PS PS false true
+G *main.G[int] ptr true
+G twice *main.G[int] ptr true
+G zero *main.G[int] ptr true
+G field *main.G[int] ptr true
+G other other false true
+pp **main.S ptr true
+pp twice **main.S ptr true
+pp zero **main.S ptr true
+pp field **main.S ptr true
+pp other other false true
+error untyped nil
+error twice untyped nil
+error zero untyped nil
+error field untyped nil
+error nil nil true false
+any untyped nil
+any twice untyped nil
+any zero untyped nil
+any field untyped nil
+any nil nil true false
+ptrv *main.S ptr false
+ptrv twice *main.S ptr false
+ptrv zero *main.S ptr true
+ptrv field *main.S ptr false
+ptrv *S *S false true
+ptrintv *int ptr false
+ptrintv twice *int ptr false
+ptrintv zero *int ptr true
+ptrintv field *int ptr false
+ptrintv *int *int false true
+upv unsafe.Pointer unsafe.Pointer false
+upv twice unsafe.Pointer unsafe.Pointer false
+upv zero unsafe.Pointer unsafe.Pointer true
+upv field unsafe.Pointer unsafe.Pointer false
+upv unsafe.Pointer unsafe.Pointer false true
+UPv main.UP unsafe.Pointer false
+UPv twice main.UP unsafe.Pointer false
+UPv zero main.UP unsafe.Pointer true
+UPv field main.UP unsafe.Pointer false
+UPv UP UP false true
+complex64 complex64 complex64 false
+complex64 twice complex64 complex64 false
+complex64 zero complex64 complex64 false
+complex64 field complex64 complex64 false
+complex64 other other false true
+rune int32 int32 false
+rune twice int32 int32 false
+rune zero int32 int32 false
+rune field int32 int32 false
+rune other other false true
+celsius main.Celsius float64 false
+celsius twice main.Celsius float64 false
+celsius zero main.Celsius float64 false
+celsius field main.Celsius float64 false
+celsius other other false true
+array [2]int array false
+array twice [2]int array false
+array zero [2]int array false
+array field [2]int array false
+array other other false true
+struct struct { X int } struct false
+struct twice struct { X int } struct false
+struct zero struct { X int } struct false
+struct field struct { X int } struct false
+struct other other false true
+named struct main.S struct false
+named struct twice main.S struct false
+named struct zero main.S struct false
+named struct field main.S struct false
+named struct other other false true
+ptr methods *main.NS ptr true
+ptr methods twice *main.NS ptr true
+ptr methods zero *main.NS ptr true
+ptr methods field *main.NS ptr true
+ptr methods other other false true
+slice methods main.NS slice false
+slice methods twice main.NS slice false
+slice methods zero main.NS slice true
+slice methods field main.NS slice false
+slice methods other other false true
+ptr methods value *main.NS ptr false
+ptr methods value twice *main.NS ptr false
+ptr methods value zero *main.NS ptr true
+ptr methods value field *main.NS ptr false
+ptr methods value other other false true
+G nil S G S S
+nil S/nil S G/G NS1/NS1
+NS1 NS1 NS0
+*main.S unsafe.Pointer <nil>
+Slice M F C

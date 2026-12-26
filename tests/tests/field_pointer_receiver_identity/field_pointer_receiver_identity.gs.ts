@@ -341,12 +341,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Is(...$.stripGenericTypeArgs(args)), Register: (receiver: any) => $.pointerValue(receiver).Register(), Rename: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Rename(...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Wait(...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => (Node.prototype.Is as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Register: (receiver: any) => (Node.prototype.Register as any).call($.pointerValueOrNil(receiver)), Rename: (receiver: any, ...args: any[]) => (Node.prototype.Rename as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => (Node.prototype.Wait as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ([{Add: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Add(__goscriptStatic1(), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Get(__goscriptStatic1(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Add", [/* @__PURE__ */ $.pointerType("main.Node")], [], true, false), $.methodSignature("Get", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.pointerType("main.Node")], true, false)]])
+	return __goscriptStatic2$value ??= ([{Add: (receiver: any, ...args: any[]) => (Box.prototype.Add as any).call($.pointerValueOrNil(receiver), __goscriptStatic1(), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (Box.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic1(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Add", [/* @__PURE__ */ $.pointerType("main.Node")], [], true, false), $.methodSignature("Get", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.pointerType("main.Node")], true, false)]])
 }
 
 var __goscriptStatic3$value: any
@@ -356,7 +356,7 @@ function __goscriptStatic3(): any {
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([{Keep: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Keep(__goscriptStatic3(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Keep", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
+	return __goscriptStatic4$value ??= ([{Keep: (receiver: any, ...args: any[]) => (Self.prototype.Keep as any).call($.pointerValueOrNil(receiver), __goscriptStatic3(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Keep", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
 }
 
 var __goscriptAwait: any

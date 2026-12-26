@@ -138,12 +138,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Count: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Count(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Wait(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Count", ["context.Context", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], [/* @__PURE__ */ $.basicType("int")], true, true), $.methodSignature("Wait", ["context.Context", /* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.basicType("int")], true, false)]])
+	return __goscriptStatic1$value ??= ([{Count: (receiver: any, ...args: any[]) => (genericBox.prototype.Count as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => (genericBox.prototype.Wait as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Count", ["context.Context", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], [/* @__PURE__ */ $.basicType("int")], true, true), $.methodSignature("Wait", ["context.Context", /* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Count: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Count(__goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Wait(__goscriptStatic0(), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic2$value ??= ({Count: (receiver: any, ...args: any[]) => (genericBox.prototype.Count as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => (genericBox.prototype.Wait as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic3$value: any
@@ -158,7 +158,7 @@ function __goscriptStatic4(): any {
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({Count: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Count(...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Wait(...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic5$value ??= ({Count: (receiver: any, ...args: any[]) => (intBox.prototype.Count as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => (intBox.prototype.Wait as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic6$value: any

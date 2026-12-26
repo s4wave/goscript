@@ -73,17 +73,17 @@ export class tree {
 }
 
 export function newTree(__typeArgs: $.GenericTypeArgs | undefined, less: ((a: any, b: any) => boolean | globalThis.Promise<boolean>) | null): tree | $.VarRef<tree> | null {
-	let tr = $.genericInstance(new tree(false, undefined, $.genericZero(__typeArgs, "T", null)), () => [{get: (receiver: any) => $.pointerValue(receiver).get({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("get", [], [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], true, false)]])
+	let tr = $.genericInstance(new tree(false, undefined, $.genericZero(__typeArgs, "T", null)), () => [{get: (receiver: any) => (tree.prototype.get as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("get", [], [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], true, false)]])
 	$.pointerValue<tree>(tr).less = less
 	return tr
 }
 
 export function literalTree(__typeArgs: $.GenericTypeArgs | undefined): tree {
-	return $.genericInstance(new tree(true, undefined, $.genericZero(__typeArgs, "T", null), 1), () => [{get: (receiver: any) => $.pointerValue(receiver).get({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("get", [], [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], true, false)]])
+	return $.genericInstance(new tree(true, undefined, $.genericZero(__typeArgs, "T", null), 1), () => [{get: (receiver: any) => (tree.prototype.get as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("get", [], [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], true, false)]])
 }
 
 export function varTree(__typeArgs: $.GenericTypeArgs | undefined): tree {
-	let tr: tree = $.genericInstance(new tree(true, undefined, $.genericZero(__typeArgs, "T", null)), () => [{get: (receiver: any) => $.pointerValue(receiver).get({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("get", [], [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], true, false)]])
+	let tr: tree = $.genericInstance(new tree(true, undefined, $.genericZero(__typeArgs, "T", null)), () => [{get: (receiver: any) => (tree.prototype.get as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("get", [], [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], true, false)]])
 	return tr
 }
 

@@ -83,7 +83,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{New: (receiver: any) => $.pointerValue(receiver).New(__goscriptStatic0())}, [$.methodSignature("New", [], [/* @__PURE__ */ $.pointerType("main.item")], true, false)]])
+	return __goscriptStatic1$value ??= ([{New: (receiver: any) => (arena.prototype.New as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("New", [], [/* @__PURE__ */ $.pointerType("main.item")], true, false)]])
 }
 
 if ($.isMainScript(import.meta)) {

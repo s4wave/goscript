@@ -76,12 +76,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{GetConfigID: (receiver: any) => $.pointerValue(receiver).GetConfigID(__goscriptStatic0())}, [$.methodSignature("GetConfigID", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic1$value ??= ([{GetConfigID: (receiver: any) => (factory.prototype.GetConfigID as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("GetConfigID", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({GetConfigID: (receiver: any) => $.pointerValue(receiver).GetConfigID(__goscriptStatic0())})
+	return __goscriptStatic2$value ??= ({GetConfigID: (receiver: any) => (factory.prototype.GetConfigID as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())})
 }
 
 var __goscriptStatic3$value: any
