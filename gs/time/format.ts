@@ -420,6 +420,57 @@ class Fields {
     this.zoneOffset = text[0] === '-' ? 0 - offset : offset
   }
 
+  // rfc3339 reads the value as RFC 3339 text without a layout, and reports
+  // whether it is such text with each part in its range, but for the day.
+  public rfc3339(): boolean {
+    // Each part of the date and time has its place.
+    const text = this.value
+    this.year = digits(text, 0, 4)
+    this.month = digits(text, 5, 7)
+    this.day = digits(text, 8, 10)
+    this.hour = digits(text, 11, 13)
+    this.min = digits(text, 14, 16)
+    this.sec = digits(text, 17, 19)
+    if (
+      !(this.year >= 0 && this.month >= 1 && this.month <= 12) ||
+      !(this.day >= 1 && this.hour <= 23 && this.min <= 59 && this.sec <= 59) ||
+      text[4] !== '-' ||
+      text[7] !== '-' ||
+      text[10] !== 'T' ||
+      text[13] !== ':' ||
+      text[16] !== ':'
+    ) {
+      return false
+    }
+
+    // A fraction of any length may follow the seconds.
+    let end = 19
+    if (text[end] === '.') {
+      do end++
+      while (digits(text, end, end + 1) >= 0)
+      if (end === 20) return false
+      this.fraction(text.slice(19, end))
+    }
+
+    // The zone is Z or an offset in hours and minutes.
+    const sign = text[end]
+    if (sign === 'Z') {
+      this.utc = true
+      return text.length === end + 1
+    }
+    const hour = digits(text, end + 1, end + 3)
+    const min = digits(text, end + 4, end + 6)
+    const offset = (hour * 60 + min) * 60
+    this.zoneOffset = sign === '-' ? 0 - offset : offset
+    return (
+      (sign === '-' || sign === '+') &&
+      hour <= 23 &&
+      min <= 59 &&
+      text[end + 3] === ':' &&
+      text.length === end + 6
+    )
+  }
+
   // setDate sets the month and day from the day of the year, if any, or to
   // their defaults. It returns the message for a date that does not exist.
   public setDate(): string {
@@ -531,6 +582,20 @@ function layoutParts(layout: string): LayoutPart[] {
   return lastLayout.parts
 }
 
+// digits returns the number that the decimal digits of text from start to end
+// stand for, or NaN if there is another character among them.
+function digits(text: string, start: number, end: number): number {
+  let n = 0
+  for (let i = start; i < end; i++) {
+    const digit = text.charCodeAt(i) - 0x30
+    if (!(digit >= 0 && digit <= 9)) {
+      return NaN
+    }
+    n = n * 10 + digit
+  }
+  return n
+}
+
 // parseTime parses value according to layout, using defaultLocation when
 // value has no zone and matching zone offsets and names against local.
 function parseTime(
@@ -539,6 +604,15 @@ function parseTime(
   defaultLocation: Location,
   local: Location,
 ): [Time, $.GoError] {
+  // Most timestamps are RFC 3339 text, which is read without the layout. Any
+  // other text, and all errors, are left to it.
+  if (layout === RFC3339 || layout === RFC3339Nano) {
+    const direct = new Fields(value)
+    if (direct.rfc3339() && direct.setDate() === '') {
+      return [direct.time(defaultLocation, local), null]
+    }
+  }
+
   const fields = new Fields(value)
   const fail = (
     LayoutElem: string,

@@ -80,6 +80,19 @@ export async function main(): globalThis.Promise<void> {
 		}
 		await $.println("parsed:", $.markAsStructValue($.cloneStructValue(t)).Format(time.RFC3339Nano), time.Location.prototype.String.call($.pointerValue<time.Location>($.markAsStructValue($.cloneStructValue(t)).Location())), $.markAsStructValue($.cloneStructValue(t)).Unix())
 	}
+	await rfc3339()
+}
+
+export async function rfc3339(): globalThis.Promise<void> {
+	for (let __goscriptRangeTarget6 = $.arrayToSlice<string>(["2024-02-29T00:00:00+23:59", "0000-01-01T00:00:00Z", "9999-12-31T23:59:59.999999999-00:00", "2025-01-01T23:59:59.1234567891234Z", "2025-01-01T3:59:59Z", "2025-01-01T23:59:59,5Z", "2023-02-29T00:00:00Z", "2025-01-00T00:00:00Z", "2025-01-01T24:00:00Z", "2025-01-01T23:59:60Z", "2025-01-01T23:59:59.Z", "2025-01-01T03:59:59+24:00", "2025-01-01T03:59:59+07:60", "2025-01-01T03:59:59+0700", "2025-01-01T03:59:59", "2025-01-01T03:59:59Zx", "2025-01-01T03:59:59*01:00", "+025-01-01T03:59:59Z"]), __goscriptRangeWindow6 = $.sliceRange(__goscriptRangeTarget6), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow6.length; __rangeIndex++) {
+		let v = (__goscriptRangeWindow6.backing[__goscriptRangeWindow6.offset + __rangeIndex] as string)
+		let [t, err] = time.Parse(time.RFC3339, v)
+		if (err != null) {
+			await $.println((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+			continue
+		}
+		await $.println(v, "=>", $.markAsStructValue($.cloneStructValue(t)).Format(time.RFC3339Nano), $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(t)).UTC())).String())
+	}
 }
 
 var __goscriptAwait: any
