@@ -58,7 +58,8 @@ func (o *PackageGraphOwner) LoadTestGraph(ctx context.Context, req *CompileReque
 
 	graph := &PackageTestGraph{
 		RequestedPatterns: slices.Clone(req.Patterns),
-		packagesByPath:    make(map[string]*PackageTestGraphPackage),
+		Packages:          make([]*PackageTestGraphPackage, 0, len(pkgs)),
+		packagesByPath:    make(map[string]*PackageTestGraphPackage, len(pkgs)),
 	}
 	var diagnostics []Diagnostic
 	for _, pkg := range pkgs {
