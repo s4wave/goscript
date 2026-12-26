@@ -5,7 +5,6 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -170,14 +169,24 @@ func pointerAssertTypeName(typ types.Type) (string, bool) {
 	return goRuntimeTypeString(typ), true
 }
 
-// plainVariableRead matches the lowering of a read of a variable, which can
-// be repeated without side effects.
-var plainVariableRead = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$]*(\.value)?$`)
-
 // isPlainVariableRead reports whether value is the lowering of a read of a
-// variable.
+// variable, which can be repeated without side effects.
 func isPlainVariableRead(value string) bool {
-	return plainVariableRead.MatchString(value)
+	value = strings.TrimSuffix(value, ".value")
+	if value == "" {
+		return false
+	}
+	b := value[0]
+	if !((b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || b == '_' || b == '$') {
+		return false
+	}
+	for i := 1; i < len(value); i++ {
+		b = value[i]
+		if !((b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '$') {
+			return false
+		}
+	}
+	return true
 }
 
 func (o *LoweringOwner) lowerTupleExpr(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {
@@ -449,9 +458,14 @@ func (o *LoweringOwner) lowerOverrideFunctionValue(
 	}
 	signature := fn.Signature()
 	params := signature.Params()
-	if !slices.ContainsFunc(slices.Collect(params.Variables()), func(param *types.Var) bool {
-		return isNonEmptyInterfaceType(param.Type())
-	}) {
+	hasInterfaceParam := false
+	for i := range params.Len() {
+		if isNonEmptyInterfaceType(params.At(i).Type()) {
+			hasInterfaceParam = true
+			break
+		}
+	}
+	if !hasInterfaceParam {
 		return "", false
 	}
 
@@ -798,7 +812,8 @@ func (o *LoweringOwner) overrideTypeInfo(ctx lowerFileContext, sourceType types.
 	case *types.Interface:
 		// Unexported methods are left out, as hand-written values may not
 		// have them.
-		for method := range underlying.Methods() {
+		for i := range underlying.NumMethods() {
+			method := underlying.Method(i)
 			if method.Exported() {
 				signatures = append(signatures, o.runtimeMethodSignature(method, make(map[types.Type]bool)))
 			}
@@ -819,7 +834,8 @@ func (o *LoweringOwner) overrideStructMethodSignatures(named *types.Named) []str
 	methodSet := types.NewMethodSet(types.NewPointer(named))
 	valueMethods := types.NewMethodSet(named)
 	signatures := make([]string, 0, methodSet.Len())
-	for selection := range methodSet.Methods() {
+	for i := range methodSet.Len() {
+		selection := methodSet.At(i)
 		method, _ := selection.Obj().(*types.Func)
 		if method == nil || !method.Exported() {
 			continue
@@ -900,7 +916,9 @@ func (o *LoweringOwner) genericInstanceMethodsExpr(ctx lowerFileContext, named *
 	// The signatures mark the methods that only a pointer has.
 	valueMethods := types.NewMethodSet(named)
 	var signatures []string
-	for selection := range types.NewMethodSet(pointer).Methods() {
+	pointerMethods := types.NewMethodSet(pointer)
+	for i := range pointerMethods.Len() {
+		selection := pointerMethods.At(i)
 		if method, _ := selection.Obj().(*types.Func); method != nil {
 			pointerOnly := valueMethods.Lookup(method.Pkg(), method.Name()) == nil
 			signatures = append(signatures, o.genericInstanceMethodSignature(ctx, method, pointerOnly))
@@ -927,7 +945,8 @@ func (o *LoweringOwner) genericInstanceMethodSignature(ctx lowerFileContext, met
 	signature, _ := method.Type().(*types.Signature)
 	describe := func(tuple *types.Tuple) string {
 		var infos []string
-		for v := range tuple.Variables() {
+		for i := range tuple.Len() {
+			v := tuple.At(i)
 			infos = append(infos, o.runtimeTypeAssertInfoExprWithSeen(ctx, v.Type(), make(map[types.Type]bool)))
 		}
 		return "[" + strings.Join(infos, ", ") + "]"
@@ -1777,7 +1796,8 @@ func (o *LoweringOwner) runtimeAnonymousStructMethodsExpr(structType *types.Stru
 	// Each method is described with the embedded field it is promoted from.
 	valueMethodSet := types.NewMethodSet(structType)
 	methods := make([]string, 0, methodSet.Len())
-	for selection := range methodSet.Methods() {
+	for i := range methodSet.Len() {
+		selection := methodSet.At(i)
 		method, _ := selection.Obj().(*types.Func)
 		idx := selection.Index()[0]
 		field := structType.Field(idx)
@@ -1809,9 +1829,9 @@ func embeddedFieldHasMethodMembers(typ types.Type) bool {
 
 func (o *LoweringOwner) runtimeStructFieldsExpr(structType *types.Struct, seen map[types.Type]bool) string {
 	fields := make([]string, 0, structType.NumFields())
-	var vars []*types.Var
-	for field := range structType.Fields() {
-		vars = append(vars, field)
+	vars := make([]*types.Var, structType.NumFields())
+	for i := range structType.NumFields() {
+		vars[i] = structType.Field(i)
 	}
 	offsets := structFieldOffsets(goScriptTypeSizes(), vars)
 	for idx := range structType.NumFields() {
@@ -1844,9 +1864,9 @@ func (o *LoweringOwner) runtimeStructFieldsExpr(structType *types.Struct, seen m
 
 func (o *LoweringOwner) runtimeStructAssertFieldsExpr(ctx lowerFileContext, structType *types.Struct, seen map[types.Type]bool) string {
 	fields := make([]string, 0, structType.NumFields())
-	var vars []*types.Var
-	for field := range structType.Fields() {
-		vars = append(vars, field)
+	vars := make([]*types.Var, structType.NumFields())
+	for i := range structType.NumFields() {
+		vars[i] = structType.Field(i)
 	}
 	offsets := structFieldOffsets(goScriptTypeSizes(), vars)
 	for idx := range structType.NumFields() {

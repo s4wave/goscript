@@ -99,9 +99,9 @@ func TestPlainLocalNameAndSimpleLoweredOperand(t *testing.T) {
 	}
 
 	for expr, want := range map[string]bool{
-		"x":                                             true,
-		"s.field!.nested":                               true,
-		"$.pointerValue<MyStruct>(ptr)":                 true,
+		"x":                             true,
+		"s.field!.nested":               true,
+		"$.pointerValue<MyStruct>(ptr)": true,
 		"$.pointerValue<Map<string, number>>(m)!.value": true,
 		"$.arrayIndex($.pointerTarget(p), idx)":         true,
 		"compute(x)":                                    false,
@@ -124,6 +124,25 @@ func TestPlainLocalNameAndSimpleLoweredOperand(t *testing.T) {
 	} {
 		if got := hasSimpleOperandCall(expr); got != want {
 			t.Fatalf("hasSimpleOperandCall(%q) = %v, want %v", expr, got, want)
+		}
+	}
+}
+
+func TestIsPlainVariableRead(t *testing.T) {
+	for value, want := range map[string]bool{
+		"x":                 true,
+		"x.value":           true,
+		"$tmp_0.value":      true,
+		"_local123":         true,
+		"":                  false,
+		".value":            false,
+		"123.value":         false,
+		"s.field":           false,
+		"s.value.other":     false,
+		"$.pointerValue(x)": false,
+	} {
+		if got := isPlainVariableRead(value); got != want {
+			t.Fatalf("isPlainVariableRead(%q) = %v, want %v", value, got, want)
 		}
 	}
 }
