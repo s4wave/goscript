@@ -2,23 +2,30 @@ package compiler
 
 import "bytes"
 
-// blankFuncBodies overwrites the body of every function declared in src with
-// spaces, so that parsing the file costs only its declarations. It keeps the
+// blankDeclBodies overwrites the body of every function declared in src, and
+// the elements of the composite literals that declared variables start with,
+// with spaces, so that parsing and checking the file costs only its
+// declarations: neither changes the type of what it declares. It keeps the
 // braces and newlines, so every remaining token keeps its position. Function
-// literals outside of declared functions stay.
+// literals and composite literals inside of other expressions stay.
 //
 // It keeps a body it cannot delimit: one whose signature breaks a line outside
 // of parentheses, or one the file ends in the middle of.
-func blankFuncBodies(src []byte) {
+func blankDeclBodies(src []byte) {
 	// Every declaration starts with a keyword at depth zero, so a statement
-	// there that starts with func declares a function.
+	// there that starts with func declares a function, and with var variables.
 	depth, start := 0, true
 	for i := 0; i < len(src); {
 		c := src[i]
 		if isGoIdentByte(c) {
 			end := goIdentEnd(src, i)
-			if start && depth == 0 && string(src[i:end]) == "func" {
-				end = blankFuncBody(src, end)
+			if start && depth == 0 {
+				switch string(src[i:end]) {
+				case "func":
+					end = blankFuncBody(src, end)
+				case "var":
+					end = blankVarLiterals(src, end)
+				}
 			}
 			i, start = end, false
 			continue
@@ -48,19 +55,78 @@ func blankFuncBody(src []byte, i int) int {
 			return i
 		}
 		if depth == 0 && c == '{' && !inType {
-			end := goBlockEnd(src, i)
-			for j := i + 1; j < end-1; j++ {
-				if src[j] != '\n' {
-					src[j] = ' '
-				}
-			}
-			return max(end, i+1)
+			return blankBlock(src, i)
 		}
 		inType = inType && c != '}'
 		depth += goBracketDepth(c)
 		i = goTokenEnd(src, i)
 	}
 	return i
+}
+
+// blankVarLiterals blanks the literals in the values of the variable
+// declaration whose var keyword ends at src[i]. It returns the offset at which
+// the declaration ends, or an earlier one if a value continues on a new line.
+func blankVarLiterals(src []byte, i int) int {
+	// The specs of a grouped declaration are inside of its parentheses.
+	for i < len(src) && (src[i] == ' ' || src[i] == '\t') {
+		i++
+	}
+	outer := 0
+	if i < len(src) && src[i] == '(' {
+		outer = 1
+	}
+
+	// A block in a value, outside of any brackets, holds the elements of a
+	// literal or the body of a function literal, unless it follows struct or
+	// interface. The length of an array type [...]T is that of its elements.
+	depth, inValue, inType, openLength := 0, false, false, false
+	for i < len(src) {
+		c := src[i]
+		if isGoIdentByte(c) {
+			end := goIdentEnd(src, i)
+			word := string(src[i:end])
+			i, inType = end, word == "struct" || word == "interface"
+			continue
+		}
+		if depth == outer {
+			switch c {
+			case '\n', ';':
+				if outer == 0 {
+					return i
+				}
+				inValue, openLength = false, false
+			case '=':
+				inValue = true
+			case '{':
+				if inValue && !inType && !openLength {
+					i = blankBlock(src, i)
+					continue
+				}
+			}
+		}
+		openLength = openLength || bytes.HasPrefix(src[i:], []byte("..."))
+		inType = inType && c != '}'
+		depth += goBracketDepth(c)
+		i = goTokenEnd(src, i)
+		if depth < outer {
+			return i
+		}
+	}
+	return i
+}
+
+// blankBlock blanks what is between the brace at src[i] and the one that
+// closes it. It returns the offset after the block, or after the brace if the
+// file ends before the block does.
+func blankBlock(src []byte, i int) int {
+	end := goBlockEnd(src, i)
+	for j := i + 1; j < end-1; j++ {
+		if src[j] != '\n' {
+			src[j] = ' '
+		}
+	}
+	return max(end, i+1)
 }
 
 // goBlockEnd returns the offset after the brace that closes the one at src[i],

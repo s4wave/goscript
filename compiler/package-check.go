@@ -275,7 +275,7 @@ func (c *packageChecker) check(ctx context.Context, pkg *packages.Package, full,
 // newPackageTypesInfo returns the type information a check fills. Unless full
 // is set, it records only the objects the package declares, which are all that
 // is read of a package that is never lowered (see declaredObjects). The other
-// facts would hold an entry for every expression of its variable tables.
+// facts would hold an entry for every expression of its declarations.
 func newPackageTypesInfo(full bool) *types.Info {
 	info := &types.Info{Defs: make(map[*ast.Ident]types.Object)}
 	if full {
@@ -291,8 +291,9 @@ func newPackageTypesInfo(full bool) *types.Info {
 }
 
 // parse returns the syntax of one file, parsing it on first use. Unless full
-// is set, the syntax has no comments, and the bodies of declared functions are
-// blanked before the parse, keeping the positions of their braces.
+// is set, the syntax has no comments, and the bodies of declared functions and
+// the elements of variable literals are blanked before the parse, keeping the
+// positions of their braces.
 func (c *packageChecker) parse(ctx context.Context, name string, full bool) (*ast.File, error) {
 	// Wait for a parse another package started, or claim the file.
 	key := parsedKey{name: name, full: full}
@@ -323,7 +324,7 @@ func (c *packageChecker) parse(ctx context.Context, name string, full bool) (*as
 	if full {
 		mode |= parser.ParseComments
 	} else {
-		blankFuncBodies(src)
+		blankDeclBodies(src)
 	}
 	parsed.file, parsed.err = parser.ParseFile(c.fset, name, src, mode)
 	return parsed.file, parsed.err
