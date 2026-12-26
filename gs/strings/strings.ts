@@ -34,11 +34,32 @@ function lastRuneBefore(s: string, end: number): [number, number] {
   return [r, size]
 }
 
+// asciiSet is a 128-bit bitmask of ASCII bytes, matching Go stdlib's asciiSet.
+type AsciiSet = [number, number, number, number]
+
+// makeAsciiSet builds a 128-bit bitmask when every byte in chars is ASCII.
+function makeAsciiSet(chars: string): AsciiSet | null {
+  const set: AsciiSet = [0, 0, 0, 0]
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars.charCodeAt(i)
+    if (c >= 0x80) {
+      return null
+    }
+    set[c >> 5] |= 1 << (c & 31)
+  }
+  return set
+}
+
+function asciiSetContains(set: AsciiSet, c: number): boolean {
+  return (set[c >> 5] & (1 << (c & 31))) !== 0
+}
+
 // runeCount returns the number of runes in s.
 function runeCount(s: string): number {
   let n = 0
   for (let i = 0; i < s.length; n++) {
-    i += runeAt(s, i)[1]
+    const c = s.charCodeAt(i)
+    i += c < 0x80 ? 1 : $.decodeRuneInString(s, i)[1]
   }
   return n
 }
@@ -47,7 +68,8 @@ function runeCount(s: string): number {
 function runeStrings(s: string): string[] {
   const out: string[] = []
   for (let i = 0; i < s.length; ) {
-    const size = runeAt(s, i)[1]
+    const c = s.charCodeAt(i)
+    const size = c < 0x80 ? 1 : $.decodeRuneInString(s, i)[1]
     out.push(s.substring(i, i + size))
     i += size
   }
@@ -173,12 +195,36 @@ export function IndexAny(s: string, chars: string): number {
   if (chars === '') {
     return -1
   }
-  for (let i = 0; i < s.length; ) {
-    const [r, size] = runeAt(s, i)
-    if (runeSetContains(chars, r)) {
-      return i
+  if (chars.length === 1) {
+    const c = chars.charCodeAt(0)
+    if (c < 0x80) {
+      return s.indexOf(chars)
     }
-    i += size
+  }
+  const as = makeAsciiSet(chars)
+  if (as !== null) {
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i)
+      if (c < 0x80 && asciiSetContains(as, c)) {
+        return i
+      }
+    }
+    return -1
+  }
+  for (let i = 0; i < s.length; ) {
+    const c = s.charCodeAt(i)
+    if (c < 0x80) {
+      if (runeSetContains(chars, c)) {
+        return i
+      }
+      i++
+    } else {
+      const [r, size] = $.decodeRuneInString(s, i)
+      if (runeSetContains(chars, r)) {
+        return i
+      }
+      i += size
+    }
   }
   return -1
 }
@@ -187,6 +233,22 @@ export function IndexAny(s: string, chars: string): number {
 export function LastIndexAny(s: string, chars: string): number {
   // Each rune of s, from the end, is looked up among the runes of chars.
   if (chars === '') {
+    return -1
+  }
+  if (chars.length === 1) {
+    const c = chars.charCodeAt(0)
+    if (c < 0x80) {
+      return s.lastIndexOf(chars)
+    }
+  }
+  const as = makeAsciiSet(chars)
+  if (as !== null) {
+    for (let i = s.length - 1; i >= 0; i--) {
+      const c = s.charCodeAt(i)
+      if (c < 0x80 && asciiSetContains(as, c)) {
+        return i
+      }
+    }
     return -1
   }
   for (let end = s.length; end > 0; ) {
@@ -314,8 +376,30 @@ function explode(s: string, n: number): string[] {
 }
 
 // Fields splits the string s around each instance of one or more consecutive white space characters.
+const ASCII_SPACE = makeAsciiSet(' \t\n\v\f\r')!
+
 export function Fields(s: string): $.Slice<string> {
-  return FieldsFunc(s, unicode.IsSpace)
+  // Fast path for ASCII strings, falling back to FieldsFunc on any non-ASCII byte.
+  const parts: string[] = []
+  let start = -1
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (c >= 0x80) {
+      return FieldsFunc(s, unicode.IsSpace)
+    }
+    if (asciiSetContains(ASCII_SPACE, c)) {
+      if (start >= 0) {
+        parts.push(s.substring(start, i))
+        start = -1
+      }
+    } else if (start < 0) {
+      start = i
+    }
+  }
+  if (start >= 0) {
+    parts.push(s.substring(start))
+  }
+  return $.arrayToSlice(parts)
 }
 
 // FieldsFunc splits the string s at each run of Unicode code points c satisfying f(c) and returns an array of slices of s.
@@ -528,11 +612,33 @@ export function Trim(s: string, cutset: string): string {
 
 // TrimLeft returns a slice of the string s with all leading Unicode code points contained in cutset removed.
 export function TrimLeft(s: string, cutset: string): string {
+  if (s === '' || cutset === '') return s
+  const as = makeAsciiSet(cutset)
+  if (as !== null) {
+    let start = 0
+    while (start < s.length) {
+      const c = s.charCodeAt(start)
+      if (c >= 0x80 || !asciiSetContains(as, c)) break
+      start++
+    }
+    return start === 0 ? s : s.substring(start)
+  }
   return TrimLeftFunc(s, (r: number) => runeSetContains(cutset, r))
 }
 
 // TrimRight returns a slice of the string s with all trailing Unicode code points contained in cutset removed.
 export function TrimRight(s: string, cutset: string): string {
+  if (s === '' || cutset === '') return s
+  const as = makeAsciiSet(cutset)
+  if (as !== null) {
+    let end = s.length
+    while (end > 0) {
+      const c = s.charCodeAt(end - 1)
+      if (c >= 0x80 || !asciiSetContains(as, c)) break
+      end--
+    }
+    return end === s.length ? s : s.substring(0, end)
+  }
   return TrimRightFunc(s, (r: number) => runeSetContains(cutset, r))
 }
 
