@@ -209,25 +209,60 @@ function detectNodeCrypto(processObj: any | null): NodeCryptoModule | null {
   return null
 }
 
+function isASCIIAlpha(c: number): boolean {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+}
+
 function hasURLScheme(path: string): boolean {
-  return /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(path)
+  const len = path.length
+  if (len < 2 || !isASCIIAlpha(path.charCodeAt(0))) {
+    return false
+  }
+  for (let i = 1; i < len; i++) {
+    const c = path.charCodeAt(i)
+    if (c === 58) {
+      return true
+    }
+    if (
+      !isASCIIAlpha(c) &&
+      (c < 48 || c > 57) &&
+      c !== 43 &&
+      c !== 45 &&
+      c !== 46
+    ) {
+      return false
+    }
+  }
+  return false
 }
 
 function isAbsoluteScriptPath(path: string): boolean {
-  return path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path)
+  if (path.length === 0) return false
+  const c0 = path.charCodeAt(0)
+  if (c0 === 47) return true
+  if (path.length >= 3 && isASCIIAlpha(c0) && path.charCodeAt(1) === 58) {
+    const c2 = path.charCodeAt(2)
+    return c2 === 47 || c2 === 92
+  }
+  return false
 }
 
 function normalizePath(path: string): string {
-  return path.replace(/\\/g, '/')
+  return path.indexOf('\\') < 0 ? path : path.replaceAll('\\', '/')
 }
 
 function absolutePathToFileURL(path: string, isDirectory: boolean): string {
   const normalized = normalizePath(path)
   const suffix = isDirectory && !normalized.endsWith('/') ? '/' : ''
-  if (/^[A-Za-z]:\//.test(normalized)) {
-    return new URL(`file:///${normalized}${suffix}`).href
+  if (
+    normalized.length >= 3 &&
+    isASCIIAlpha(normalized.charCodeAt(0)) &&
+    normalized.charCodeAt(1) === 58 &&
+    normalized.charCodeAt(2) === 47
+  ) {
+    return new URL('file:///' + normalized + suffix).href
   }
-  return new URL(`file://${normalized}${suffix}`).href
+  return new URL('file://' + normalized + suffix).href
 }
 
 export function getCurrentWorkingDirectory(): string | null {
