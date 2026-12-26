@@ -133,13 +133,16 @@ function main() {
 })
 
 describe('Generated main guard stripping', () => {
-  test('removes GoScript import.meta main guard before function execution', () => {
+  test.each([
+    'await $.runMain(main)',
+    'await main()',
+  ])('removes the guard that calls %s before function execution', (call) => {
     const code = `export async function main(): Promise<void> {
   $.println("Hello")
 }
 
 if ($.isMainScript(import.meta)) {
-\tawait $.runMain(main)
+\t${call}
 }
 `
     const result = stripGeneratedMainGuard(code)

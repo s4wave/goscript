@@ -177,6 +177,109 @@ describe('runMain', () => {
     expect(run.stderr).toContain('late')
   })
 
+  it('writes the whole report to a pipe before it exits', () => {
+    const run = runProgram(`
+      await $.runMain(() => $.panic('x'.repeat(1 << 19)))
+    `)
+
+    expect(run.status).toBe(2)
+    expect(run.stderr).toContain(
+      'panic: ' + 'x'.repeat(1 << 19) + '\n\ngoroutine 1 [running]:',
+    )
+  })
+
+  it.each([
+    ['a Go string', "$.panic($.goString('é → 漢'))", 'panic: é → 漢'],
+    [
+      'a JavaScript error',
+      "{ throw new RangeError('é → 漢') }",
+      'panic: RangeError: é → 漢',
+    ],
+  ])('writes the report of %s as UTF-8', (_, body, want) => {
+    const run = runProgram(`await $.runMain(() => ${body})`)
+
+    expect(run.status).toBe(2)
+    expect(run.stderr.split('\n')[0]).toBe(want)
+  })
+
+  it('exits 2 when standard error is closed', () => {
+    const run = runProgram(`
+      (await import('node:fs')).closeSync(2)
+      await $.runMain(() => $.panic('boom'))
+    `)
+
+    expect(run.status).toBe(2)
+  })
+
+  it('exits 2 when the Error method of a panic value panics', () => {
+    const run = runProgram(`
+      setInterval(() => {}, 60000)
+      await $.runMain(() =>
+        $.panic({ Error: async () => $.panic($.goString('wörse')) }),
+      )
+    `)
+
+    expect(run.status).toBe(2)
+    expect(run.stderr).toBe(
+      'fatal error: panic while printing panic value: wörse\n\ngoroutine 1 [running]:\n',
+    )
+  })
+
+  it.each(['main', 'another goroutine'])(
+    'waits for the report of a panic in %s',
+    async (where) => {
+      // The panic value formats itself once format is called.
+      const { $, fatals } = await load()
+      let format = (_text: string) => {}
+      const value = {
+        Error: () => new Promise<string>((resolve) => (format = resolve)),
+      }
+
+      // runMain stays pending until the report is out.
+      let returned = false
+      const done = $.runMain(async () => {
+        if (where === 'main') {
+          $.panic(value)
+        }
+        $.go(() => $.panic(value))
+        await settle()
+      }).then(() => (returned = true))
+      await settle()
+      await settle()
+      expect(returned).toBe(false)
+      expect(fatals).toEqual([])
+
+      format('late')
+      await done
+      expect(fatals).toHaveLength(1)
+      expect(fatals[0]).toMatchObject({ exitCode: 2, error: { value } })
+      expect(fatals[0].message).toMatch(/^panic: late\n/)
+    },
+  )
+
+  it('prints and raises a panic in a page', async () => {
+    delete (globalThis as { Deno?: unknown }).Deno
+    ;(globalThis as { process?: unknown }).process = { env: {} }
+    vi.resetModules()
+    const $ = await import('../index.js')
+    const print = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const raise = vi.fn()
+    vi.stubGlobal('reportError', raise)
+
+    try {
+      await $.runMain(() => $.panic('boom'))
+      expect(print).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(/^panic: boom\n\ngoroutine 1 /),
+      )
+      expect(raise).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ message: 'panic: boom' }),
+      )
+    } finally {
+      vi.unstubAllGlobals()
+      print.mockRestore()
+    }
+  })
+
   it('keeps other goroutines running when main calls runtime.Goexit', async () => {
     const { $, fatals } = await load()
     const { Goexit } = await import('../../runtime/runtime.js')

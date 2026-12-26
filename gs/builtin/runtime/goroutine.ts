@@ -1,5 +1,10 @@
-import { exitHostProcess } from '../hostio.js'
-import { panicMessage } from '../panic.js'
+import {
+  exitHostProcess,
+  hasHostProcess,
+  writeHostStderrText,
+} from '../hostio.js'
+import { GoPanic, panicMessage } from '../panic.js'
+import { goString, jsString } from '../slice.js'
 
 // GoroutineFatal describes the goroutine failure that ended the program.
 export interface GoroutineFatal {
@@ -9,7 +14,8 @@ export interface GoroutineFatal {
   // goroutine passed to os.Exit.
   exitCode: number
   // message is the report Go prints to standard error: "panic: <text>"
-  // followed by the goroutine and its stack. It is empty for os.Exit.
+  // followed by the goroutine and its stack, as JavaScript text rather than a
+  // Go string. It is empty for os.Exit.
   message: string
   // error is the value that escaped the goroutine.
   error: unknown
@@ -27,6 +33,9 @@ let nextGoroutine = 1
 let liveGoroutines = 1
 let dead = false
 let fatalHandler: FatalHandler = hostFatal
+// fatalPending settles once the fatal handler has received a panic, whose
+// report may wait for the panic value to format itself. It is null before.
+let fatalPending: Promise<void> | null = null
 
 // go starts task as a new goroutine. The compiler lowers every go statement
 // to a call of go, so this is the one place a goroutine starts and ends.
@@ -71,17 +80,20 @@ export async function runMain(main: () => unknown): Promise<void> {
   // A failure of main goes to the fatal handler.
   try {
     await main()
+    liveGoroutines--
   } catch (err) {
     goroutineFailed(1, err)
+    await fatalPending
     return
   }
-  liveGoroutines--
 
   // Another goroutine may have panicked while its report is still being
   // written. Its failure decides the exit status.
-  if (!dead) {
-    exitHostProcess(0)
+  if (dead) {
+    await fatalPending
+    return
   }
+  exitHostProcess(0)
 }
 
 // numGoroutine returns the number of goroutines that exist, counting main.
@@ -116,8 +128,25 @@ function goroutineFailed(id: number, err: unknown): void {
     })
     return
   }
-  void goroutineReport(id, err).then((message) =>
-    fatalHandler({ goroutine: id, exitCode: 2, message, error: err }),
+  fatalPending = goroutineReport(id, err)
+    .catch((cause: unknown) => unprintableReport(id, cause))
+    .then((message) =>
+      fatalHandler({ goroutine: id, exitCode: 2, message, error: err }),
+    )
+}
+
+// unprintableReport is the report of a panic whose value panicked with cause
+// while it formatted itself, as Go words it.
+function unprintableReport(id: number, cause: unknown): string {
+  // Only a text is safe to print, since cause may fail to format as well.
+  const value = cause instanceof GoPanic ? cause.value : cause
+  const text = value instanceof Error ? value.message : value
+  return (
+    'fatal error: panic while printing panic value' +
+    (typeof text === 'string' ? ': ' + jsString(text) : '') +
+    '\n\ngoroutine ' +
+    id +
+    ' [running]:'
   )
 }
 
@@ -125,7 +154,11 @@ function goroutineFailed(id: number, err: unknown): void {
 // that is not a Go panic, such as a TypeError or a WebCrypto rejection, keeps
 // its name, which says more than its message alone.
 async function goroutineReport(id: number, err: unknown): Promise<string> {
+  // A Go panic is worded with Go strings, and any other error is not.
   let text = await panicMessage(err)
+  if (err instanceof GoPanic) {
+    text = jsString(text)
+  }
   if (err instanceof Error && err.name !== 'Error' && err.name !== 'GoPanic') {
     const name = err.name
     if (!text.startsWith('panic: ' + name)) {
@@ -144,15 +177,27 @@ async function goroutineReport(id: number, err: unknown): Promise<string> {
 
 // hostFatal is the default fatal handler.
 function hostFatal(fatal: GoroutineFatal): void {
-  // Print the report and exit where the host has a process.
-  if (fatal.message) {
-    console.error(fatal.message)
-  }
-  if (exitHostProcess(fatal.exitCode) || fatal.exitCode === 0) {
+  // Where the host has a process, write the report synchronously, so that the
+  // exit cannot cut it off, and exit.
+  if (hasHostProcess()) {
+    try {
+      if (fatal.message) {
+        writeHostStderrText(goString(fatal.message + '\n'))
+      }
+    } catch {
+      // Standard error may be closed. The exit status still tells the failure.
+    }
+    exitHostProcess(fatal.exitCode)
     return
   }
 
-  // Raise the failure as an uncaught error elsewhere.
+  // Elsewhere, print the report and raise the failure as an uncaught error.
+  if (fatal.message) {
+    console.error(fatal.message)
+  }
+  if (fatal.exitCode === 0) {
+    return
+  }
   const err = new Error(
     fatal.message ?
       fatal.message.split('\n')[0]

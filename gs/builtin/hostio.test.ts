@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  exitHostProcess,
   getHostRuntime,
+  hasHostProcess,
   HostRuntimeOwner,
   type HostRuntime,
   isMainScript,
@@ -200,6 +202,82 @@ describe('hostio text writes', () => {
     expect(consoleLog).toHaveBeenCalledWith('ok')
     expect(consoleLog).toHaveBeenCalledWith('err')
     expect(consoleError).not.toHaveBeenCalled()
+  })
+})
+
+describe('hostio exitHostProcess', () => {
+  const versions = { node: '26.0.0' }
+
+  // useHost installs the process and Deno globals of a host.
+  function useHost(process: object | undefined, deno?: object): void {
+    ;(globalThis as any).process = process
+    ;(globalThis as any).Deno = deno
+    resetHostRuntimeForTests()
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('exits a Node or Bun process once', () => {
+    const exit = vi.fn()
+    useHost({ versions, exit })
+
+    expect(hasHostProcess()).toBe(true)
+    expect(exit).not.toHaveBeenCalled()
+    expect(exitHostProcess(3)).toBe(true)
+    expect(exit).toHaveBeenCalledExactlyOnceWith(3)
+  })
+
+  it('exits through Deno where there is one', () => {
+    const exit = vi.fn()
+    const denoExit = vi.fn()
+    useHost({ versions, exit }, { exit: denoExit })
+
+    expect(exitHostProcess(3)).toBe(true)
+    expect(denoExit).toHaveBeenCalledExactlyOnceWith(3)
+    expect(exit).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a page', () => undefined],
+    ['a page with a bundled process', () => ({})],
+    ['an Electron renderer', () => ({ versions, type: 'renderer' })],
+    [
+      'a worker',
+      () => {
+        // globalThis counts as an instance of the stubbed scope.
+        class Scope {
+          static [Symbol.hasInstance](value: unknown): boolean {
+            return value === globalThis
+          }
+        }
+        vi.stubGlobal('WorkerGlobalScope', Scope)
+        return { versions }
+      },
+    ],
+  ])('has no process to exit in %s', (_, host) => {
+    const exit = vi.fn()
+    const process = host()
+    useHost(process && { ...process, exit })
+
+    expect(hasHostProcess()).toBe(false)
+    expect(exitHostProcess(3)).toBe(false)
+    expect(exit).not.toHaveBeenCalled()
+  })
+
+  it('has no Deno process to exit in a worker', () => {
+    const exit = vi.fn()
+    class Scope {
+      static [Symbol.hasInstance](): boolean {
+        return true
+      }
+    }
+    vi.stubGlobal('WorkerGlobalScope', Scope)
+    useHost(undefined, { exit })
+
+    expect(exitHostProcess(3)).toBe(false)
+    expect(exit).not.toHaveBeenCalled()
   })
 })
 

@@ -458,20 +458,46 @@ export function writeHostStderrText(data: string): void {
   getHostRuntime().writeStderrText(data)
 }
 
-// exitHostProcess ends the process of Node, Bun or Deno with status code. It
-// returns false in a browser, which has no process to end, including one where
-// a bundler defines a process object.
-export function exitHostProcess(code: number): boolean {
+// hostProcessExit returns the function that ends the host's process, or null
+// where the program has no process of its own: in a page, even one where a
+// bundler defines a process object, in a web worker, and in an Electron
+// renderer, whose process belongs to the window.
+function hostProcessExit(): ((code: number) => void) | null {
+  // A worker shares the process of the program that started it.
+  const { WorkerGlobalScope: workerScope } = globalThis as {
+    WorkerGlobalScope?: unknown
+  }
+  if (typeof workerScope === 'function' && globalThis instanceof workerScope) {
+    return null
+  }
+
+  // An Electron renderer has a Node process object.
   const { deno, processObj } = getHostRuntime()
+  if (processObj?.type === 'renderer') {
+    return null
+  }
+
+  // Deno exits through its own namespace, Node and Bun through process.
   if (typeof deno?.exit === 'function') {
-    deno.exit(code)
-    return true
+    return (code) => deno.exit(code)
   }
   if (processObj?.versions?.node && typeof processObj.exit === 'function') {
-    processObj.exit(code)
-    return true
+    return (code) => processObj.exit(code)
   }
-  return false
+  return null
+}
+
+// hasHostProcess reports whether exitHostProcess can end a process.
+export function hasHostProcess(): boolean {
+  return hostProcessExit() !== null
+}
+
+// exitHostProcess ends the process of Node, Bun or Deno with status code. It
+// returns false where the program has no process to end.
+export function exitHostProcess(code: number): boolean {
+  const exit = hostProcessExit()
+  exit?.(code)
+  return exit !== null
 }
 
 // isMainScript reports whether the module of meta is the script that the host

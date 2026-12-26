@@ -6,10 +6,6 @@ import * as runtime from "@goscript/runtime/index.js"
 
 import * as syscall from "@goscript/syscall/index.js"
 
-interface ProcessLike {
-	exit?: (code?: number) => never | void
-}
-
 export class ProcessExitError extends Error {
 	public readonly __goscriptExitCode: number
 
@@ -82,10 +78,10 @@ export function Exit(code: number): void {
 	// enable us to write out a coverage data file.
 	runtime_beforeExit(code)
 
-	// In JavaScript environment, use process.exit if available.
-	const process = (globalThis as { process?: ProcessLike }).process
-	if (process?.exit !== undefined) {
-		process.exit(code)
+	// Exit the process of Node, Bun or Deno. Elsewhere, unwind the goroutine,
+	// which ends the program.
+	if ($.exitHostProcess(code)) {
+		return
 	}
 	throw new ProcessExitError(code)
 }
