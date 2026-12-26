@@ -491,8 +491,10 @@ function structWriter(shape: structShape): valueWriter {
   }
 
   // The struct writer runs the field writers in order.
+  const nFields = fields.length
   return (view, at, value, little) => {
-    for (const field of fields) {
+    for (let i = 0; i < nFields; i++) {
+      const field = fields[i]
       field.write(view, at + field.offset, value[field.key], little)
     }
   }
@@ -507,16 +509,29 @@ function zeroWriter(width: number): valueWriter {
   }
 }
 
+const directScalarWriters: Record<string, valueWriter> = {
+  bool: (view, at, value) => view.setUint8(at, value ? 1 : 0),
+  int8: (view, at, value) => view.setInt8(at, value),
+  uint8: (view, at, value) => view.setUint8(at, value),
+  int16: (view, at, value, little) => view.setInt16(at, value, little),
+  uint16: (view, at, value, little) => view.setUint16(at, value, little),
+  int32: (view, at, value, little) => view.setInt32(at, value, little),
+  uint32: (view, at, value, little) => view.setUint32(at, value, little),
+  int64: (view, at, value, little) =>
+    view.setBigInt64(at, typeof value === 'bigint' ? value : BigInt(value), little),
+  uint64: (view, at, value, little) =>
+    view.setBigUint64(at, typeof value === 'bigint' ? value : BigInt(value), little),
+  float32: (view, at, value, little) => view.setFloat32(at, value, little),
+  float64: (view, at, value, little) => view.setFloat64(at, value, little),
+}
+
 // scalarWriter returns the closure that writes a scalar of kind.
 function scalarWriter(kind: string): valueWriter {
+  const direct = directScalarWriters[kind]
+  if (direct !== undefined) {
+    return direct
+  }
   const set = scalarAccessors[kind].set
-  if (kind === 'bool') {
-    return (view, at, value) => view.setUint8(at, value ? 1 : 0)
-  }
-  if (kind === 'int64' || kind === 'uint64') {
-    return (view, at, value, little) =>
-      (view as any)[set](at, BigInt(value), little)
-  }
   return (view, at, value, little) => (view as any)[set](at, value, little)
 }
 
@@ -564,22 +579,59 @@ function structReader(shape: structShape): valueReader {
   }
 
   // The struct reader runs the field readers in order on the struct.
+  const nFields = fields.length
   return (view, at, holder, key, little) => {
     const value = holder[key]
-    for (const field of fields) {
+    for (let i = 0; i < nFields; i++) {
+      const field = fields[i]
       field.read(view, at + field.offset, value, field.key, little)
     }
   }
 }
 
+const directScalarReaders: Record<string, valueReader> = {
+  bool: (view, at, holder, key) => {
+    holder[key] = view.getUint8(at) !== 0
+  },
+  int8: (view, at, holder, key) => {
+    holder[key] = view.getInt8(at)
+  },
+  uint8: (view, at, holder, key) => {
+    holder[key] = view.getUint8(at)
+  },
+  int16: (view, at, holder, key, little) => {
+    holder[key] = view.getInt16(at, little)
+  },
+  uint16: (view, at, holder, key, little) => {
+    holder[key] = view.getUint16(at, little)
+  },
+  int32: (view, at, holder, key, little) => {
+    holder[key] = view.getInt32(at, little)
+  },
+  uint32: (view, at, holder, key, little) => {
+    holder[key] = view.getUint32(at, little)
+  },
+  int64: (view, at, holder, key, little) => {
+    holder[key] = view.getBigInt64(at, little)
+  },
+  uint64: (view, at, holder, key, little) => {
+    holder[key] = view.getBigUint64(at, little)
+  },
+  float32: (view, at, holder, key, little) => {
+    holder[key] = view.getFloat32(at, little)
+  },
+  float64: (view, at, holder, key, little) => {
+    holder[key] = view.getFloat64(at, little)
+  },
+}
+
 // scalarReader returns the closure that reads a scalar of kind.
 function scalarReader(kind: string): valueReader {
-  const get = scalarAccessors[kind].get
-  if (kind === 'bool') {
-    return (view, at, holder, key) => {
-      holder[key] = view.getUint8(at) !== 0
-    }
+  const direct = directScalarReaders[kind]
+  if (direct !== undefined) {
+    return direct
   }
+  const get = scalarAccessors[kind].get
   return (view, at, holder, key, little) => {
     holder[key] = (view as any)[get](at, little)
   }
