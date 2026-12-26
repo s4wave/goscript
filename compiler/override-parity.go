@@ -6,9 +6,11 @@ import (
 	"io/fs"
 	"path"
 	"strings"
+	"sync"
 
 	jsoniter "github.com/aperturerobotics/json-iterator-lite"
 	"github.com/pkg/errors"
+	gs "github.com/s4wave/goscript"
 )
 
 type overrideParityStatus string
@@ -31,6 +33,16 @@ type overrideParityEntry struct {
 	Since  string
 }
 
+type cachedOverrideParityLedger struct {
+	ledger overrideParityLedger
+	err    error
+}
+
+// embeddedOverrideParityCache caches parsed parity ledgers for the immutable
+// embedded gs.GsOverrides filesystem, keyed by package directory. Callers only
+// read ledger.Symbols.
+var embeddedOverrideParityCache sync.Map
+
 func newOverrideParityLedger() overrideParityLedger {
 	return overrideParityLedger{
 		Symbols: make(map[string]overrideParityEntry),
@@ -38,14 +50,38 @@ func newOverrideParityLedger() overrideParityLedger {
 }
 
 func loadOverrideParityLedger(root overridePackageRoot) (overrideParityLedger, error) {
-	ledger := newOverrideParityLedger()
-	data, err := fs.ReadFile(root.fsys, path.Join(root.dir, "parity.json"))
+	if root.fsys == gs.GsOverrides {
+		if cached, ok := embeddedOverrideParityCache.Load(root.dir); ok {
+			entry := cached.(cachedOverrideParityLedger)
+			return entry.ledger, entry.err
+		}
+		ledger, err := parseOverrideParityLedger(root)
+		embeddedOverrideParityCache.Store(root.dir, cachedOverrideParityLedger{
+			ledger: ledger,
+			err:    err,
+		})
+		return ledger, err
+	}
+	return parseOverrideParityLedger(root)
+}
+
+func parseOverrideParityLedger(root overridePackageRoot) (overrideParityLedger, error) {
+	parityPath := "parity.json"
+	if root.dir != "" {
+		if strings.HasPrefix(root.dir, "/") || strings.Contains(root.dir, "..") || strings.HasSuffix(root.dir, "/") {
+			parityPath = path.Join(root.dir, "parity.json")
+		} else {
+			parityPath = root.dir + "/parity.json"
+		}
+	}
+	data, err := fs.ReadFile(root.fsys, parityPath)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return ledger, nil
+			return overrideParityLedger{}, nil
 		}
 		return overrideParityLedger{}, err
 	}
+	var ledger overrideParityLedger
 	iter := jsoniter.ParseBytes(data)
 	for field := iter.ReadObject(); field != ""; field = iter.ReadObject() {
 		switch field {
@@ -54,6 +90,9 @@ func loadOverrideParityLedger(root overridePackageRoot) (overrideParityLedger, e
 		case "strict":
 			ledger.Strict = iter.ReadBool()
 		case "symbols":
+			if ledger.Symbols == nil {
+				ledger.Symbols = make(map[string]overrideParityEntry)
+			}
 			for symbol := iter.ReadObject(); symbol != ""; symbol = iter.ReadObject() {
 				entry := overrideParityEntry{}
 				for entryField := iter.ReadObject(); entryField != ""; entryField = iter.ReadObject() {
