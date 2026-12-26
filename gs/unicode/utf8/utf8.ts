@@ -18,16 +18,17 @@ export const MaxRune = 0x10ffff
 // UTFMax is the maximum number of bytes of a UTF-8 encoded Unicode character.
 export const UTFMax = 4
 
+const scratchRune = new Uint8Array(UTFMax)
+
 // AppendRune appends the UTF-8 encoding of r to the end of p and returns the extended buffer.
 export function AppendRune(p: $.Bytes, r: number): $.Bytes {
   if (r >= 0 && r < RuneSelf) {
     return $.append(p as $.Slice<number>, r, $.byteSliceHint)
   }
-  const encoded = new Uint8Array(UTFMax)
-  const n = encodeRune(encoded, 0, r)
+  const n = encodeRune(scratchRune, 0, r)
   return $.appendSlice(
     p as $.Slice<number>,
-    encoded.subarray(0, n),
+    scratchRune.subarray(0, n),
     $.byteSliceHint,
   )
 }
@@ -87,13 +88,39 @@ export function DecodeLastRuneInString(
   if (low < 0 || low > end || end > s.length) {
     $.sliceString(s, low, high)
   }
-  if (end !== low && s.charCodeAt(end - 1) < RuneSelf) {
-    return [s.charCodeAt(end - 1), 1]
+  if (end === low) {
+    return [RuneError, 0]
+  }
+  let start = end - 1
+  const last = s.charCodeAt(start)
+  if (last < RuneSelf) {
+    return [last, 1]
+  }
+  if (last > 0xff) {
+    const winStart = Math.max(low, end - UTFMax)
+    return DecodeLastRune($.stringToBytes(s.substring(winStart, end)))
   }
 
-  // Only the last bytes of the string can hold its last rune.
-  const start = Math.max(low, end - UTFMax)
-  return DecodeLastRune($.stringToBytes(s.substring(start, end)))
+  // The first byte of the rune is at most UTFMax bytes back.
+  const lim = Math.max(end - UTFMax, low)
+  for (start--; start >= lim; start--) {
+    const b = s.charCodeAt(start)
+    if (b > 0xff) {
+      const winStart = Math.max(low, end - UTFMax)
+      return DecodeLastRune($.stringToBytes(s.substring(winStart, end)))
+    }
+    if ((b & 0xc0) !== 0x80) {
+      break
+    }
+  }
+  if (start < low) {
+    start = low
+  }
+  const decoded =
+    end === s.length ?
+      $.decodeRuneInString(s, start)
+    : $.decodeRuneInString(s.substring(start, end), 0)
+  return start + decoded[1] === end ? decoded : [RuneError, 1]
 }
 
 // DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and its width in bytes.
@@ -216,7 +243,43 @@ function fullRune(bytes: Uint8Array, low: number, high: number): boolean {
 
 // FullRuneInString is like FullRune but its input is a string.
 export function FullRuneInString(s: string): boolean {
-  return FullRune($.stringToBytes(s.slice(0, UTFMax)))
+  const n = s.length
+  if (n === 0) {
+    return false
+  }
+  const b0 = s.charCodeAt(0)
+  if (b0 < RuneSelf) {
+    return true
+  }
+  if (b0 > 0xff) {
+    return FullRune($.stringToBytes(s.slice(0, UTFMax)))
+  }
+  let size: number
+  let lo = 0x80
+  let hi = 0xbf
+  if (b0 >= 0xc2 && b0 <= 0xdf) {
+    size = 2
+  } else if (b0 >= 0xe0 && b0 <= 0xef) {
+    size = 3
+    if (b0 === 0xe0) lo = 0xa0
+    else if (b0 === 0xed) hi = 0x9f
+  } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+    size = 4
+    if (b0 === 0xf0) lo = 0x90
+    else if (b0 === 0xf4) hi = 0x8f
+  } else {
+    return true
+  }
+  if (n >= size) {
+    return true
+  }
+  if (n > 1) {
+    const b1 = s.charCodeAt(1)
+    if (b1 < lo || b1 > hi) {
+      return true
+    }
+  }
+  return n > 2 && (s.charCodeAt(2) & 0xc0) !== 0x80
 }
 
 // RuneCount returns the number of runes in p.
@@ -232,17 +295,94 @@ export function RuneCount(p: $.Bytes, low: number = 0, high?: number): number {
 // byte is one rune.
 function runeCount(bytes: Uint8Array, low: number, high: number): number {
   let n = 0
-  for (let i = low; i < high; n++) {
-    i += bytes[i] < RuneSelf ? 1 : $.decodeRune(bytes, i, high)[1]
+  let i = low
+  while (i < high) {
+    const b0 = bytes[i]
+    n++
+    if (b0 < RuneSelf) {
+      i++
+      continue
+    }
+    if (b0 >= 0xc2 && b0 <= 0xdf) {
+      if (i + 1 < high && (bytes[i + 1] & 0xc0) === 0x80) {
+        i += 2
+        continue
+      }
+    } else if (b0 >= 0xe0 && b0 <= 0xef) {
+      if (i + 2 < high) {
+        const b1 = bytes[i + 1]
+        const lo = b0 === 0xe0 ? 0xa0 : 0x80
+        const hi = b0 === 0xed ? 0x9f : 0xbf
+        if (b1 >= lo && b1 <= hi && (bytes[i + 2] & 0xc0) === 0x80) {
+          i += 3
+          continue
+        }
+      }
+    } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+      if (i + 3 < high) {
+        const b1 = bytes[i + 1]
+        const lo = b0 === 0xf0 ? 0x90 : 0x80
+        const hi = b0 === 0xf4 ? 0x8f : 0xbf
+        if (
+          b1 >= lo &&
+          b1 <= hi &&
+          (bytes[i + 2] & 0xc0) === 0x80 &&
+          (bytes[i + 3] & 0xc0) === 0x80
+        ) {
+          i += 4
+          continue
+        }
+      }
+    }
+    i++
   }
   return n
 }
 
 // RuneCountInString is like RuneCount but its input is a string.
 export function RuneCountInString(s: string): number {
+  const len = s.length
   let n = 0
-  for (let i = 0; i < s.length; n++) {
-    i += s.charCodeAt(i) < RuneSelf ? 1 : $.decodeRuneInString(s, i)[1]
+  let i = 0
+  while (i < len) {
+    const b0 = s.charCodeAt(i)
+    n++
+    if (b0 < RuneSelf) {
+      i++
+      continue
+    }
+    if (b0 >= 0xc2 && b0 <= 0xdf) {
+      if (i + 1 < len && (s.charCodeAt(i + 1) & 0xc0) === 0x80) {
+        i += 2
+        continue
+      }
+    } else if (b0 >= 0xe0 && b0 <= 0xef) {
+      if (i + 2 < len) {
+        const b1 = s.charCodeAt(i + 1)
+        const lo = b0 === 0xe0 ? 0xa0 : 0x80
+        const hi = b0 === 0xed ? 0x9f : 0xbf
+        if (b1 >= lo && b1 <= hi && (s.charCodeAt(i + 2) & 0xc0) === 0x80) {
+          i += 3
+          continue
+        }
+      }
+    } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+      if (i + 3 < len) {
+        const b1 = s.charCodeAt(i + 1)
+        const lo = b0 === 0xf0 ? 0x90 : 0x80
+        const hi = b0 === 0xf4 ? 0x8f : 0xbf
+        if (
+          b1 >= lo &&
+          b1 <= hi &&
+          (s.charCodeAt(i + 2) & 0xc0) === 0x80 &&
+          (s.charCodeAt(i + 3) & 0xc0) === 0x80
+        ) {
+          i += 4
+          continue
+        }
+      }
+    }
+    i++
   }
   return n
 }
@@ -268,16 +408,40 @@ export function Valid(p: $.Bytes, low: number = 0, high?: number): boolean {
 
 // valid reports whether every rune of bytes[low:high] decodes without error.
 function valid(bytes: Uint8Array, low: number, high: number): boolean {
-  for (let i = low; i < high; ) {
-    if (bytes[i] < RuneSelf) {
+  let i = low
+  while (i < high) {
+    const b0 = bytes[i]
+    if (b0 < RuneSelf) {
       i++
       continue
     }
-    const [r, size] = $.decodeRune(bytes, i, high)
-    if (r === RuneError && size === 1) {
+    if (b0 >= 0xc2 && b0 <= 0xdf) {
+      if (i + 1 >= high || (bytes[i + 1] & 0xc0) !== 0x80) return false
+      i += 2
+    } else if (b0 >= 0xe0 && b0 <= 0xef) {
+      if (i + 2 >= high) return false
+      const b1 = bytes[i + 1]
+      const lo = b0 === 0xe0 ? 0xa0 : 0x80
+      const hi = b0 === 0xed ? 0x9f : 0xbf
+      if (b1 < lo || b1 > hi || (bytes[i + 2] & 0xc0) !== 0x80) return false
+      i += 3
+    } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+      if (i + 3 >= high) return false
+      const b1 = bytes[i + 1]
+      const lo = b0 === 0xf0 ? 0x90 : 0x80
+      const hi = b0 === 0xf4 ? 0x8f : 0xbf
+      if (
+        b1 < lo ||
+        b1 > hi ||
+        (bytes[i + 2] & 0xc0) !== 0x80 ||
+        (bytes[i + 3] & 0xc0) !== 0x80
+      ) {
+        return false
+      }
+      i += 4
+    } else {
       return false
     }
-    i += size
   }
   return true
 }
@@ -289,16 +453,43 @@ export function ValidRune(r: number): boolean {
 
 // ValidString reports whether s consists entirely of valid UTF-8-encoded runes.
 export function ValidString(s: string): boolean {
-  for (let i = 0; i < s.length; ) {
-    if (s.charCodeAt(i) < RuneSelf) {
+  const len = s.length
+  let i = 0
+  while (i < len) {
+    const b0 = s.charCodeAt(i)
+    if (b0 < RuneSelf) {
       i++
       continue
     }
-    const [r, size] = $.decodeRuneInString(s, i)
-    if (r === RuneError && size === 1) {
+    if (b0 >= 0xc2 && b0 <= 0xdf) {
+      if (i + 1 >= len || (s.charCodeAt(i + 1) & 0xc0) !== 0x80) return false
+      i += 2
+    } else if (b0 >= 0xe0 && b0 <= 0xef) {
+      if (i + 2 >= len) return false
+      const b1 = s.charCodeAt(i + 1)
+      const lo = b0 === 0xe0 ? 0xa0 : 0x80
+      const hi = b0 === 0xed ? 0x9f : 0xbf
+      if (b1 < lo || b1 > hi || (s.charCodeAt(i + 2) & 0xc0) !== 0x80) {
+        return false
+      }
+      i += 3
+    } else if (b0 >= 0xf0 && b0 <= 0xf4) {
+      if (i + 3 >= len) return false
+      const b1 = s.charCodeAt(i + 1)
+      const lo = b0 === 0xf0 ? 0x90 : 0x80
+      const hi = b0 === 0xf4 ? 0x8f : 0xbf
+      if (
+        b1 < lo ||
+        b1 > hi ||
+        (s.charCodeAt(i + 2) & 0xc0) !== 0x80 ||
+        (s.charCodeAt(i + 3) & 0xc0) !== 0x80
+      ) {
+        return false
+      }
+      i += 4
+    } else {
       return false
     }
-    i += size
   }
   return true
 }
