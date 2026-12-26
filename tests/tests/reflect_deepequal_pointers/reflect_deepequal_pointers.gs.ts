@@ -2,7 +2,12 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
+import * as math from "@goscript/math/index.js"
 import * as reflect from "@goscript/reflect/index.js"
+
+export type ratio = number
+
+export type action = (() => void) | null
 
 export class Inner {
 	public declare Name: string
@@ -180,6 +185,47 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("reflect map:", reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([$.interfaceValue($.makeMap<string, any>([["A", $.basicInterfaceValue(1, "int")]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([m.Interface()]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))
 	let nilp: $.VarRef<number> | null = null! as $.VarRef<number> | null
 	await $.println("nil:", reflect.DeepEqual($.interfaceValue(nilp, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), ni.Interface()))
+	await selfUnequal()
+}
+
+export async function selfUnequal(): globalThis.Promise<void> {
+	let nan = $.varRef(math.NaN())
+	let a: any = $.basicInterfaceValue(nan.value, "float64")
+	let b: any = $.namedValueInterfaceValue<any>(nan.value, "main.ratio", {}, /* @__PURE__ */ $.basicType("float64", "main.ratio"))
+	await $.println("nan:", reflect.DeepEqual(a, a), reflect.DeepEqual(b, b))
+	let s: any = $.interfaceValue(($.typedSliceOf(Float64Array, [nan.value]) as $.Slice<number>), "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64")))
+	let m: any = $.interfaceValue($.makeMap<string, number>([["a", nan.value]]), "map[string]float64", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("float64")))
+	await $.println("nan inside:", reflect.DeepEqual(s, s), reflect.DeepEqual(m, m), reflect.DeepEqual($.interfaceValue(nan, "*float64", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float64"))), $.interfaceValue(nan, "*float64", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float64")))))
+	let f: any = $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	let g: any = $.interfaceValue($.namedFunction($.functionValue(() => {
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	await $.println("functions:", reflect.DeepEqual(f, f), reflect.DeepEqual(g, g))
+	class box {
+		public declare V: any
+
+		constructor(init?: Partial<{V?: any}>, __goscriptValue?: boolean) {
+			this.V = init?.V ?? (null! as any)
+			;(this as any).__goStructValue = __goscriptValue === true
+		}
+
+		public clone(): box {
+			return new box(this, true)
+		}
+
+		public __goscriptAssign(source: box): this {
+			this.V = $.assignFieldValue(this.V, source.V)
+			return this
+		}
+
+		static __typeInfo = $.registerStructType(
+			"main.box",
+			() => new box(),
+			[],
+			box,
+			() => [/* @__PURE__ */ $.structField("V", { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true)]
+		)
+	}
+	await $.println("in structs:", reflect.DeepEqual($.interfaceValue(new box({V: a}), "*main.box", /* @__PURE__ */ $.pointerType("main.box")), $.interfaceValue(new box({V: a}), "*main.box", /* @__PURE__ */ $.pointerType("main.box"))), reflect.DeepEqual($.structInterfaceValue($.markAsStructValue(new box({V: $.basicInterfaceValue(1, "int")})), "main.box", "main.box"), $.structInterfaceValue($.markAsStructValue(new box({V: $.basicInterfaceValue(1, "int")})), "main.box", "main.box")))
 }
 
 export function mk(name: string): Inner {

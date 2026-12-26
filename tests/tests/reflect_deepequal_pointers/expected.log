@@ -13,3 +13,7 @@ pointer vs value: false false false false
 in interfaces: true false
 reflect map: true
 nil: false
+nan: false false
+nan inside: true true true
+functions: true false
+in structs: false true

@@ -71,13 +71,16 @@ export function DeepEqual(
   x: ReflectValue | null | undefined,
   y: ReflectValue | null | undefined,
 ): boolean {
-  // Handle null/undefined cases
-  if (x === y) {
-    return true
-  }
-
+  // Only nil functions are equal, and any other value is equal to itself,
+  // but a box may hold a NaN or a function.
   if (x === null || y === null || x === undefined || y === undefined) {
     return x === y
+  }
+  if (typeof x === 'function' || typeof y === 'function') {
+    return false
+  }
+  if (x === y && !isNamedValueBox(x)) {
+    return true
   }
 
   // Boxed named-type interface values: their valueOf, toString, and
@@ -120,11 +123,6 @@ export function DeepEqual(
   }
   if ((xp !== null) !== (yp !== null)) {
     return DeepEqual(xp ?? x, yp ?? y)
-  }
-
-  // Check for identical references first
-  if (x === y) {
-    return true
   }
 
   // Different types are never equal

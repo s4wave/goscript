@@ -1,6 +1,9 @@
 package main
 
-import "reflect"
+import (
+	"math"
+	"reflect"
+)
 
 type Inner struct {
 	Name string
@@ -85,6 +88,26 @@ func main() {
 	println("reflect map:", reflect.DeepEqual([]any{map[string]any{"A": 1}}, []any{m.Interface()}))
 	var nilp *int
 	println("nil:", reflect.DeepEqual(nilp, ni.Interface()))
+	selfUnequal()
+}
+
+type (
+	ratio  float64
+	action func()
+)
+
+// selfUnequal compares values that hold a NaN or a function with themselves.
+// Only a pointer, slice or map to them equals itself.
+func selfUnequal() {
+	nan := math.NaN()
+	var a, b any = nan, ratio(nan)
+	println("nan:", reflect.DeepEqual(a, a), reflect.DeepEqual(b, b))
+	var s, m any = []float64{nan}, map[string]float64{"a": nan}
+	println("nan inside:", reflect.DeepEqual(s, s), reflect.DeepEqual(m, m), reflect.DeepEqual(&nan, &nan))
+	var f, g any = action(nil), action(func() {})
+	println("functions:", reflect.DeepEqual(f, f), reflect.DeepEqual(g, g))
+	type box struct{ V any }
+	println("in structs:", reflect.DeepEqual(&box{a}, &box{a}), reflect.DeepEqual(box{1}, box{1}))
 }
 
 // mk returns an Inner with the given name.
