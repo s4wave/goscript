@@ -1,6 +1,8 @@
 package compiler
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"net/url"
 	"path"
 	"slices"
@@ -56,7 +58,16 @@ func (p *ExternalEmbedPolicy) key() string {
 // contents, so that names stay unique when the files of many packages are
 // copied into one directory, and a changed file gets a new URL.
 func externalEmbedName(file goEmbedFile) string {
-	return sha256Hex(file.data)[:16] + "-" + path.Base(file.path)
+	sum := sha256.Sum256(file.data)
+	base := path.Base(file.path)
+	var b strings.Builder
+	b.Grow(17 + len(base))
+	var hexBuf [16]byte
+	hex.Encode(hexBuf[:], sum[:8])
+	b.Write(hexBuf[:])
+	b.WriteByte('-')
+	b.WriteString(base)
+	return b.String()
 }
 
 // externalEmbedEntry returns the TypeScript literal of an external file of an
@@ -65,9 +76,22 @@ func externalEmbedName(file goEmbedFile) string {
 // the external files are copied beside that file. It records the contents of
 // the file in assets, by their output path relative to the package output.
 func externalEmbedEntry(file goEmbedFile, assets map[string][]byte) string {
-	name := externalEmbedDir + "/" + externalEmbedName(file)
-	assets[name] = file.data
-	ref := "./" + externalEmbedDir + "/" + url.PathEscape(externalEmbedName(file))
-	href := "new URL(" + lowerGoStringLiteral(ref) + ", import.meta.url).href"
-	return "[" + lowerGoStringLiteral(file.path) + ", " + strconv.Itoa(len(file.data)) + ", " + href + "]"
+	embedName := externalEmbedName(file)
+	assets[externalEmbedDir+"/"+embedName] = file.data
+	ref := "./" + externalEmbedDir + "/" + url.PathEscape(embedName)
+	pathLit := lowerGoStringLiteral(file.path)
+	refLit := lowerGoStringLiteral(ref)
+	var intBuf [20]byte
+	sizeText := strconv.AppendInt(intBuf[:0], int64(len(file.data)), 10)
+
+	var b strings.Builder
+	b.Grow(len(pathLit) + len(sizeText) + len(refLit) + 42)
+	b.WriteByte('[')
+	b.WriteString(pathLit)
+	b.WriteString(", ")
+	b.Write(sizeText)
+	b.WriteString(", new URL(")
+	b.WriteString(refLit)
+	b.WriteString(", import.meta.url).href]")
+	return b.String()
 }
