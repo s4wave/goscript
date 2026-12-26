@@ -1,4 +1,5 @@
 import {
+  boxedTypeString,
   comparableEqual,
   equalsItself,
   functionTypeString,
@@ -410,7 +411,7 @@ function unhashableKeyType(key: unknown): string | undefined {
   ) {
     return undefined
   }
-  return boxed.__goType
+  return boxedTypeString(key as { __goType: string })
 }
 
 // unhashableElementType returns the dynamic type of the first interface

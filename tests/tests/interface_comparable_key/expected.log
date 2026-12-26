@@ -81,3 +81,32 @@ function and nil pointer: none none false
 function and int: none none false
 in structs: runtime error: comparing uncomparable type func() runtime error: comparing uncomparable type func() false
 in arrays: runtime error: comparing uncomparable type main.action runtime error: comparing uncomparable type main.action false
+function of any and nil: runtime error: comparing uncomparable type func(interface {}) false
+function of any and nil: runtime error: comparing uncomparable type func(interface {}) false
+function of any and zero: runtime error: comparing uncomparable type func(interface {}) false
+function of any and zero: runtime error: comparing uncomparable type func(interface {}) false
+nil and zero: runtime error: comparing uncomparable type func(interface {}) false
+nil and zero: runtime error: comparing uncomparable type func(interface {}) false
+named function and zero: runtime error: comparing uncomparable type main.action false
+named function and zero: runtime error: comparing uncomparable type main.action false
+function of error and zero: runtime error: comparing uncomparable type func(error, ...interface {}) (map[string]interface {}, error) false
+function of error and zero: runtime error: comparing uncomparable type func(error, ...interface {}) (map[string]interface {}, error) false
+other function and zero: none false
+other function and zero: none false
+slices of any: runtime error: comparing uncomparable type []interface {} false
+slices of any: runtime error: comparing uncomparable type []interface {} false
+nil pointers to any: none true
+nil pointers to any: none true
+maps of two names: none false
+maps of two names: none false
+map and its named type: none false
+map and its named type: none false
+slices of two named maps: none false
+slices of two named maps: none false
+functions of two named arrays: none false
+functions of two named arrays: none false
+arrays of two names: none false
+arrays of two names: none false
+array and its named type: none false
+array and its named type: none false
+zero function key: runtime error: hash of unhashable type func(interface {})

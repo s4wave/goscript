@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"reflect"
 	"sync"
 )
 
@@ -90,6 +91,7 @@ func main() {
 	nanKeys()
 	nanPointers()
 	nilFunctions()
+	reflectedFunctions()
 }
 
 // unhashableKeys uses keys that hold values that cannot be hashed.
@@ -242,6 +244,13 @@ type (
 
 type action func()
 
+type (
+	table  map[string]int
+	sheet  map[string]int
+	pair   [2]int
+	couple [2]int
+)
+
 // nilFunctions compares functions with nil functions held in interfaces, which
 // panics if their types are the same.
 func nilFunctions() {
@@ -261,4 +270,34 @@ func nilFunctions() {
 	compare("function and int:", null, 1)
 	compare("in structs:", holder{fn}, holder{null})
 	compare("in arrays:", [1]any{act}, [1]any{nullAct})
+}
+
+// reflectedFunctions compares values whose types the compiler and reflect
+// describe, which may spell them in two ways.
+func reflectedFunctions() {
+	zero := func(v any) any { return reflect.Zero(reflect.TypeOf(v)).Interface() }
+	compare := func(name string, a, b any) {
+		var equal, reversed bool
+		println(name, catch(func() { equal = a == b }), equal)
+		println(name, catch(func() { reversed = b == a }), reversed)
+	}
+	var fn, null any = func(any) {}, (func(interface{}))(nil)
+	compare("function of any and nil:", fn, null)
+	compare("function of any and zero:", fn, zero(fn))
+	compare("nil and zero:", null, zero(fn))
+	act := action(func() {})
+	compare("named function and zero:", act, zero(act))
+	failing := func(error, ...any) (map[string]any, error) { return nil, nil }
+	compare("function of error and zero:", failing, zero(failing))
+	compare("other function and zero:", func(int) {}, zero(fn))
+	made := reflect.MakeSlice(reflect.TypeOf([]any{}), 0, 0).Interface()
+	compare("slices of any:", []any{}, made)
+	compare("nil pointers to any:", (*any)(nil), zero((*any)(nil)))
+	compare("maps of two names:", table{}, zero(sheet(nil)))
+	compare("map and its named type:", map[string]int{}, zero(table(nil)))
+	compare("slices of two named maps:", []table{}, zero([]sheet(nil)))
+	compare("functions of two named arrays:", func(pair) {}, zero(func(couple) {}))
+	compare("arrays of two names:", pair{1, 2}, reflect.ValueOf(couple{1, 2}).Interface())
+	compare("array and its named type:", [2]int{}, zero(pair{}))
+	println("zero function key:", catch(func() { _ = map[any]int{zero(fn): 1} }))
 }

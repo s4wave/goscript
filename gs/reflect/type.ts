@@ -1233,6 +1233,10 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
         ...(typeName !== '' ? { typeName } : {}),
       }
     case Interface:
+      // The predeclared type error has a name but no package.
+      if (typ.PkgPath() === '' && $.getTypeByName(typ.Name()) !== undefined) {
+        return typ.Name()
+      }
       return {
         kind: $.TypeKind.Interface,
         methods: typeMethods(typ).map((method) => ({
@@ -1250,6 +1254,7 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
     case Array:
       return {
         kind: $.TypeKind.Array,
+        ...(typeName !== '' ? { typeName } : {}),
         elemType: typeInfoFromReflectType(typ.Elem()),
         length: typ.Len(),
       }
@@ -1262,6 +1267,7 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
     case Map:
       return {
         kind: $.TypeKind.Map,
+        ...(typeName !== '' ? { typeName } : {}),
         keyType: typeInfoFromReflectType(typ.Key()),
         elemType: typeInfoFromReflectType(typ.Elem()),
       }

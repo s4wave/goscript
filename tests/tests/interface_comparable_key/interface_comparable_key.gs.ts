@@ -3,6 +3,7 @@
 
 import * as $ from "@goscript/builtin/index.js"
 import * as math from "@goscript/math/index.js"
+import * as reflect from "@goscript/reflect/index.js"
 import * as sync from "@goscript/sync/index.js"
 
 export type ref = {
@@ -12,7 +13,7 @@ export type ref = {
 $.registerInterfaceType(
 	"main.ref",
 	null,
-	() => [{ name: "Key", args: [], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }]
+	() => [$.methodSignature("Key", [], [{ kind: $.TypeKind.Interface, methods: [] }])]
 );
 
 export type valueHash = Uint8Array
@@ -89,6 +90,22 @@ export type flag = boolean
 
 export type action = (() => void) | null
 
+export type table = globalThis.Map<string, number> | null
+
+$.registerNamedType("main.table", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")));
+
+export type sheet = globalThis.Map<string, number> | null
+
+$.registerNamedType("main.sheet", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")));
+
+export type pair = number[]
+
+$.registerNamedType("main.pair", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2));
+
+export type couple = number[]
+
+$.registerNamedType("main.couple", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2));
+
 export class holder {
 	public declare v: any
 
@@ -111,7 +128,7 @@ export class holder {
 		() => new holder(),
 		[],
 		holder,
-		() => [{ name: "v", key: "v", type: { kind: $.TypeKind.Interface, methods: [] } }]
+		() => [/* @__PURE__ */ $.structField("v", { kind: $.TypeKind.Interface, methods: [] }, [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/interface_comparable_key" })]
 	)
 }
 
@@ -141,7 +158,7 @@ export class loop {
 		() => new loop(),
 		[],
 		loop,
-		() => [{ name: "next", key: "next", type: /* @__PURE__ */ $.pointerType("main.loop") }, { name: "v", key: "v", type: { kind: $.TypeKind.Interface, methods: [] } }]
+		() => [/* @__PURE__ */ $.structField("next", /* @__PURE__ */ $.pointerType("main.loop"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/interface_comparable_key" }), /* @__PURE__ */ $.structField("v", { kind: $.TypeKind.Interface, methods: [] }, [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/interface_comparable_key" })]
 	)
 }
 
@@ -236,6 +253,7 @@ export async function main(): globalThis.Promise<void> {
 	await nanKeys()
 	await nanPointers()
 	await nilFunctions()
+	await reflectedFunctions()
 }
 
 export async function unhashableKeys(): globalThis.Promise<void> {
@@ -422,6 +440,51 @@ export async function nilFunctions(): globalThis.Promise<void> {
 	await compare("function and int:", _null, $.basicInterfaceValue(1, "int"))
 	await compare("in structs:", $.structInterfaceValue(new holder(true, fn), "main.holder", "main.holder"), $.structInterfaceValue(new holder(true, _null), "main.holder", "main.holder"))
 	await compare("in arrays:", $.interfaceValue($.arrayValue([act]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), $.interfaceValue($.arrayValue([nullAct]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)))
+}
+
+export async function reflectedFunctions(): globalThis.Promise<void> {
+	let zero = $.functionValue((v: any): any => {
+		return reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
+	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	let compare = $.functionValue(async (name: string, a: any, b: any) => {
+		let equal = false
+		let reversed = false
+		await $.println(name, await _catch($.functionValue(() => {
+			equal = $.comparableEqual(a, b)
+		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), equal)
+		await $.println(name, await _catch($.functionValue(() => {
+			reversed = $.comparableEqual(b, a)
+		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), reversed)
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+	let fn: any = $.interfaceValue($.functionValue((_p0: any) => {
+	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)), "func(any)", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+	let _null: any = $.interfaceValue(null, "func(interface{})", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+	await compare("function of any and nil:", fn, _null)
+	await compare("function of any and zero:", fn, zero(fn))
+	await compare("nil and zero:", _null, zero(fn))
+	let act = $.namedFunction($.functionValue(() => {
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	await compare("named function and zero:", $.interfaceValue(act, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue(act, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))))
+	let failing = $.functionValue((_p0: $.GoError, _p1: $.Slice<any>): [globalThis.Map<string, any> | null, $.GoError] => {
+		return [null, null]
+	}, ({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo))
+	await compare("function of error and zero:", $.interfaceValue(failing, "func(error, ...any) (map[string]any, error)", ({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo)), zero($.interfaceValue(failing, "func(error, ...any) (map[string]any, error)", ({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo))))
+	await compare("other function and zero:", $.interfaceValue($.functionValue((_p0: number) => {
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), "func(int)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), zero(fn))
+	let made = reflect.MakeSlice($.pointerValueOrNil(reflect.TypeOf($.interfaceValue($.arrayToSlice<any>([]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))!, 0, 0).Interface()
+	await compare("slices of any:", $.interfaceValue($.arrayToSlice<any>([]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), made)
+	await compare("nil pointers to any:", $.interfaceValue(null, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] })), zero($.interfaceValue(null, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))))
+	await compare("maps of two names:", $.interfaceValue($.makeMap<string, number>([]), "main.table", "main.table"), zero($.interfaceValue(null, "main.sheet", "main.sheet")))
+	await compare("map and its named type:", $.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))), zero($.interfaceValue(null, "main.table", "main.table")))
+	await compare("slices of two named maps:", $.interfaceValue($.arrayToSlice<table>([]), "[]main.table", /* @__PURE__ */ $.sliceType("main.table")), zero($.interfaceValue(null, "[]main.sheet", /* @__PURE__ */ $.sliceType("main.sheet"))))
+	await compare("functions of two named arrays:", $.interfaceValue($.functionValue((_p0: pair) => {
+	}, ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), "func(main.pair)", ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue($.functionValue((_p0: couple) => {
+	}, ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo)), "func(main.couple)", ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo))))
+	await compare("arrays of two names:", $.interfaceValue($.arrayValue([1, 2]), "main.pair", "main.pair"), reflect.ValueOf($.interfaceValue($.arrayValue([1, 2]), "main.couple", "main.couple")).Interface())
+	await compare("array and its named type:", $.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), zero($.interfaceValue($.arrayValue(globalThis.Array.from({ length: 2 }, () => 0)), "main.pair", "main.pair")))
+	await $.println("zero function key:", await _catch($.functionValue(() => {
+		$.makeMap<any, number>([[zero(fn), 1]])
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 }
 
 var __goscriptStatic0$value: any

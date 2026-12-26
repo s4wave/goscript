@@ -20,6 +20,7 @@ import {
 } from './slice.js'
 import type { Slice, SliceProxy } from './slice.js'
 import {
+  areTypeInfosIdentical,
   arrayValueTypeInfo,
   cloneArrayValue,
   dynamicTypeString,
@@ -414,10 +415,16 @@ export function arrayEqual(a: unknown, b: unknown): boolean {
 export function comparableEqual(a: unknown, b: unknown): boolean {
   // Go panics when both operands hold the same uncomparable dynamic type,
   // even when they hold the same value.
-  if (hasGoType(a) && hasGoType(b) && a.__goType === b.__goType) {
+  if (hasGoType(a) && hasGoType(b)) {
     const typeInfo = a.__goTypeInfo ?? b.__goTypeInfo
-    if (typeInfo !== undefined && !isTypeInfoComparable(typeInfo)) {
-      runtimePanic(`runtime error: comparing uncomparable type ${a.__goType}`)
+    if (
+      typeInfo !== undefined &&
+      !isTypeInfoComparable(typeInfo) &&
+      sameGoType(a, b)
+    ) {
+      runtimePanic(
+        `runtime error: comparing uncomparable type ${boxedTypeString(a)}`,
+      )
     }
   }
   if (typeof a === 'function' || typeof b === 'function') {
@@ -449,7 +456,7 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
   // Arrays compare element by element, read through the window of a slice.
   // Two arrays held in interfaces as different types are not equal.
   if (isArrayLike(a) && isArrayLike(b)) {
-    if (hasGoType(a) && hasGoType(b) && a.__goType !== b.__goType) {
+    if (hasGoType(a) && hasGoType(b) && !sameGoType(a, b)) {
       return false
     }
     if (a.length !== b.length) {
@@ -473,7 +480,7 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
     )
   }
   if (hasGoType(a) || hasGoType(b)) {
-    if (!hasGoType(a) || !hasGoType(b) || a.__goType !== b.__goType) {
+    if (!hasGoType(a) || !hasGoType(b) || !sameGoType(a, b)) {
       return false
     }
     if (a.__isTypedNil || b.__isTypedNil) {
@@ -540,7 +547,7 @@ export function equalsItself(
       const dynamic = value.__goTypeInfo
       if (dynamic !== undefined && !isTypeInfoComparable(dynamic)) {
         runtimePanic(
-          `runtime error: comparing uncomparable type ${value.__goType}`,
+          `runtime error: comparing uncomparable type ${boxedTypeString(value)}`,
         )
       }
       info = resolveTypeInfo(dynamic)
@@ -644,11 +651,40 @@ export function functionTypeString(value: unknown): string | undefined {
 }
 
 // functionOrNilTypeString is functionTypeString that also returns the Go type
-// of a typed nil, which a nil function held in an interface is.
+// of a typed nil or of a box, which hold a nil function in an interface.
 function functionOrNilTypeString(value: unknown): string | undefined {
-  return hasGoType(value) && value.__isTypedNil ?
-      value.__goType
+  return hasGoType(value) && (value.__isTypedNil || hasGoValue(value)) ?
+      dynamicTypeString(value)
     : functionTypeString(value)
+}
+
+// unnamedType matches the name of a type that is made of other types, such as
+// []any. The name may be spelled in two ways, such as with interface {}.
+const unnamedType = /^(?:\*|\[|map\[|func\(|chan[ <]|<-chan |struct ?\{)/
+
+// boxedTypeString returns the Go type that a value in an interface carries, as
+// Go spells it in an error message.
+export function boxedTypeString(value: { __goType: string }): string {
+  return unnamedType.test(value.__goType) ?
+      dynamicTypeString(value)
+    : value.__goType
+}
+
+// sameGoType reports whether two values in interfaces carry the same Go type.
+// Unnamed types whose names differ in their spelling are compared by their
+// parts. A named type is the same only as the type of that name.
+export function sameGoType(
+  a: { __goType: string; __goTypeInfo?: TypeInfo | string },
+  b: { __goType: string; __goTypeInfo?: TypeInfo | string },
+): boolean {
+  return (
+    a.__goType === b.__goType ||
+    (a.__goTypeInfo !== undefined &&
+      b.__goTypeInfo !== undefined &&
+      unnamedType.test(a.__goType) &&
+      unnamedType.test(b.__goType) &&
+      areTypeInfosIdentical(a.__goTypeInfo, b.__goTypeInfo))
+  )
 }
 
 function hasGoType(value: unknown): value is {
