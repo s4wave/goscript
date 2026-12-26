@@ -326,14 +326,16 @@ func (o *PackageGraphOwner) collect(
 	// types it exposes join the graph.
 	var imports []string
 	if node.OverrideCandidate {
-		imports = slices.Clone(overrideFacts.Metadata(path).NativeDependencies)
-	} else {
-		imports = make([]string, 0, len(pkg.Imports))
-		for importPath := range pkg.Imports {
-			imports = append(imports, importPath)
+		deps := overrideFacts.Metadata(path).NativeDependencies
+		if len(deps) <= 1 || slices.IsSorted(deps) {
+			imports = deps
+		} else {
+			imports = slices.Clone(deps)
+			slices.Sort(imports)
 		}
+	} else {
+		imports = node.Imports
 	}
-	slices.Sort(imports)
 	for _, importPath := range imports {
 		o.collect(graph, pkg.Imports[importPath], mode, requested, samePackageTestVariants, overrideFacts, seen)
 	}
