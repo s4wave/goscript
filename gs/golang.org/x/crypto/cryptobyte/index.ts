@@ -32,15 +32,29 @@ function bytesArray(bytes: $.Bytes | string | null | undefined): number[] {
 }
 
 function bytesFromArray(bytes: number[]): $.Bytes {
-  return new Uint8Array(bytes.map(byte))
+  return new Uint8Array(bytes)
 }
 
 function bytesFromString(value: string): $.Bytes {
-  return new Uint8Array(Array.from(value, (ch) => ch.charCodeAt(0) & 0xff))
+  const len = value.length
+  const out = new Uint8Array(len)
+  for (let i = 0; i < len; i++) {
+    out[i] = value.charCodeAt(i) & 0xff
+  }
+  return out
 }
 
 function bytesToAscii(bytes: $.Bytes): string {
-  return globalThis.String.fromCharCode(...bytesArray(bytes))
+  const raw = $.readBytes(bytes)
+  const len = raw.length
+  if (len === 0) {
+    return ''
+  }
+  let out = ''
+  for (let i = 0; i < len; i++) {
+    out += globalThis.String.fromCharCode(raw[i])
+  }
+  return out
 }
 
 function stringValue(s: $.VarRef<String> | null): String {
@@ -62,20 +76,25 @@ function read(s: $.VarRef<String> | null, n: number): $.Bytes | null {
   return out
 }
 
-function readUint(bytes: $.Bytes): number {
+function readUintFrom(raw: Uint8Array, n: number): number {
   let out = 0
-  for (const b of bytesArray(bytes)) {
-    out = out * 256 + b
+  for (let i = 0; i < n; i++) {
+    out = out * 256 + raw[i]
   }
   return out
 }
 
-function readUint64Value(bytes: $.Bytes): bigint {
-  let out = 0n
-  for (const b of bytesArray(bytes)) {
-    out = (out << 8n) | BigInt(b)
-  }
-  return $.uint64(out)
+function readUint(bytes: $.Bytes): number {
+  const raw = $.readBytes(bytes)
+  return readUintFrom(raw, raw.length)
+}
+
+function readUint64From(raw: Uint8Array): bigint {
+  const hi =
+    ((raw[0] << 24) | (raw[1] << 16) | (raw[2] << 8) | raw[3]) >>> 0
+  const lo =
+    ((raw[4] << 24) | (raw[5] << 16) | (raw[6] << 8) | raw[7]) >>> 0
+  return (BigInt(hi) << 32n) | BigInt(lo)
 }
 
 function writeRef<T>(out: $.VarRef<T> | null, value: T): void {
@@ -88,18 +107,26 @@ function writeRef<T>(out: $.VarRef<T> | null, value: T): void {
 }
 
 export function String_Skip(s: $.VarRef<String> | null, n: number): boolean {
-  return read(s, n) !== null
+  const data = stringValue(s)
+  if ($.len(data) < n) {
+    return false
+  }
+  s!.value = $.goSlice(data, n)
+  return true
 }
 
 export function String_ReadUint8(
   s: $.VarRef<String> | null,
   out: $.VarRef<number> | null,
 ): boolean {
-  const v = read(s, 1)
-  if (v == null) {
+  const data = stringValue(s)
+  const raw = $.readBytes(data)
+  if (raw.length < 1) {
     return false
   }
-  writeRef(out, bytesArray(v)[0])
+  const value = raw[0]
+  s!.value = $.goSlice(data, 1)
+  writeRef(out, value)
   return true
 }
 
@@ -107,11 +134,14 @@ export function String_ReadUint16(
   s: $.VarRef<String> | null,
   out: $.VarRef<number> | null,
 ): boolean {
-  const v = read(s, 2)
-  if (v == null) {
+  const data = stringValue(s)
+  const raw = $.readBytes(data)
+  if (raw.length < 2) {
     return false
   }
-  writeRef(out, readUint(v))
+  const value = (raw[0] << 8) | raw[1]
+  s!.value = $.goSlice(data, 2)
+  writeRef(out, value)
   return true
 }
 
@@ -119,11 +149,14 @@ export function String_ReadUint24(
   s: $.VarRef<String> | null,
   out: $.VarRef<number> | null,
 ): boolean {
-  const v = read(s, 3)
-  if (v == null) {
+  const data = stringValue(s)
+  const raw = $.readBytes(data)
+  if (raw.length < 3) {
     return false
   }
-  writeRef(out, readUint(v))
+  const value = (raw[0] << 16) | (raw[1] << 8) | raw[2]
+  s!.value = $.goSlice(data, 3)
+  writeRef(out, value)
   return true
 }
 
@@ -131,11 +164,15 @@ export function String_ReadUint32(
   s: $.VarRef<String> | null,
   out: $.VarRef<number> | null,
 ): boolean {
-  const v = read(s, 4)
-  if (v == null) {
+  const data = stringValue(s)
+  const raw = $.readBytes(data)
+  if (raw.length < 4) {
     return false
   }
-  writeRef(out, $.uint(readUint(v), 32))
+  const value =
+    ((raw[0] << 24) | (raw[1] << 16) | (raw[2] << 8) | raw[3]) >>> 0
+  s!.value = $.goSlice(data, 4)
+  writeRef(out, value)
   return true
 }
 
@@ -143,11 +180,16 @@ export function String_ReadUint48(
   s: $.VarRef<String> | null,
   out: $.VarRef<number> | null,
 ): boolean {
-  const v = read(s, 6)
-  if (v == null) {
+  const data = stringValue(s)
+  const raw = $.readBytes(data)
+  if (raw.length < 6) {
     return false
   }
-  writeRef(out, readUint(v))
+  const hi = (raw[0] << 8) | raw[1]
+  const lo =
+    ((raw[2] << 24) | (raw[3] << 16) | (raw[4] << 8) | raw[5]) >>> 0
+  s!.value = $.goSlice(data, 6)
+  writeRef(out, hi * 0x100000000 + lo)
   return true
 }
 
@@ -155,11 +197,14 @@ export function String_ReadUint64(
   s: $.VarRef<String> | null,
   out: $.VarRef<bigint> | null,
 ): boolean {
-  const v = read(s, 8)
-  if (v == null) {
+  const data = stringValue(s)
+  const raw = $.readBytes(data)
+  if (raw.length < 8) {
     return false
   }
-  writeRef(out, readUint64Value(v))
+  const value = readUint64From(raw)
+  s!.value = $.goSlice(data, 8)
+  writeRef(out, value)
   return true
 }
 
@@ -169,11 +214,12 @@ function readLengthPrefixed(
   out: $.VarRef<String> | null,
 ): boolean {
   const data = stringValue(s)
-  if ($.len(data) < lenLen) {
+  const raw = $.readBytes(data)
+  if (raw.length < lenLen) {
     return false
   }
-  const length = readUint($.goSlice(data, 0, lenLen))
-  if ($.len(data) < lenLen + length) {
+  const length = readUintFrom(raw, lenLen)
+  if (raw.length < lenLen + length) {
     return false
   }
   writeRef(out, $.goSlice(data, lenLen, lenLen + length))
