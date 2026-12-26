@@ -40,56 +40,104 @@ func newPackageTestGraphVariant(pkg *packages.Package, diagnostics []Diagnostic)
 		imports = append(imports, importPath)
 	}
 	slices.Sort(imports)
+	pkgPath := packagePath(pkg)
+	tests, benchmarks := discoverPackageTestAndBenchmarkFunctions(pkg, pkgPath)
 	return &PackageTestGraphVariant{
 		ID:              pkg.ID,
-		PkgPath:         packagePath(pkg),
+		PkgPath:         pkgPath,
 		Name:            pkg.Name,
 		ForTest:         pkg.ForTest,
 		GoFiles:         slices.Clone(pkg.GoFiles),
 		CompiledGoFiles: slices.Clone(pkg.CompiledGoFiles),
 		Imports:         imports,
 		Diagnostics:     slices.Clone(diagnostics),
-		Tests:           discoverPackageTestFunctions(pkg, "Test", "T"),
-		Benchmarks:      discoverPackageTestFunctions(pkg, "Benchmark", "B"),
+		Tests:           tests,
+		Benchmarks:      benchmarks,
 	}
 }
 
-// discoverPackageTestFunctions returns the functions in the package whose
-// names have the given prefix (such as Test) and that take a pointer to the
-// given testing type (such as T).
-func discoverPackageTestFunctions(pkg *packages.Package, prefix, testingType string) []PackageTestFunction {
+// testingAliasSet records the local identifiers bound to package "testing" in
+// one Go source file without allocating a map in the common zero- or one-alias
+// cases.
+type testingAliasSet struct {
+	first string
+	extra map[string]bool
+	count int
+}
+
+func (s *testingAliasSet) add(name string) {
+	if s.count == 0 {
+		s.first = name
+		s.count = 1
+		return
+	}
+	if s.first == name {
+		return
+	}
+	if s.extra == nil {
+		s.extra = map[string]bool{s.first: true}
+	}
+	s.extra[name] = true
+	s.count++
+}
+
+func (s *testingAliasSet) has(name string) bool {
+	if s.count == 0 {
+		return false
+	}
+	if s.extra == nil {
+		return s.first == name
+	}
+	return s.extra[name]
+}
+
+// discoverPackageTestAndBenchmarkFunctions finds both TestXxx(*testing.T) and
+// BenchmarkXxx(*testing.B) functions in a single pass over pkg.Syntax.
+func discoverPackageTestAndBenchmarkFunctions(pkg *packages.Package, pkgPath string) ([]PackageTestFunction, []PackageTestFunction) {
 	if pkg == nil {
-		return nil
+		return nil, nil
 	}
 	var tests []PackageTestFunction
+	var benchmarks []PackageTestFunction
 	for _, file := range pkg.Syntax {
-		testingAliases := fileTestingAliases(file)
+		aliases := fileTestingAliases(file)
+		if aliases.count == 0 {
+			continue
+		}
 		for _, decl := range file.Decls {
-			fn, _ := decl.(*ast.FuncDecl)
-			if !isOrdinaryTestFuncDecl(fn, testingAliases, prefix, testingType) {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv != nil || fn.Type == nil {
 				continue
 			}
-			tests = append(tests, PackageTestFunction{
-				Name:        fn.Name.Name,
-				PackagePath: packagePath(pkg),
-			})
+			name := fn.Name.Name
+			if isTestName(name, "Test") {
+				if isOrdinaryTestFuncSignature(fn.Type, aliases, "T") {
+					tests = append(tests, PackageTestFunction{
+						Name:        name,
+						PackagePath: pkgPath,
+					})
+				}
+			} else if isTestName(name, "Benchmark") {
+				if isOrdinaryTestFuncSignature(fn.Type, aliases, "B") {
+					benchmarks = append(benchmarks, PackageTestFunction{
+						Name:        name,
+						PackagePath: pkgPath,
+					})
+				}
+			}
 		}
 	}
-	return tests
+	return tests, benchmarks
 }
 
-func isOrdinaryTestFuncDecl(fn *ast.FuncDecl, testingAliases map[string]bool, prefix, testingType string) bool {
-	// A test is a plain function with the test prefix, no results, and one parameter.
-	if fn == nil || fn.Recv != nil || !isTestName(fn.Name.Name, prefix) || fn.Type == nil {
+func isOrdinaryTestFuncSignature(fnType *ast.FuncType, testingAliases testingAliasSet, testingType string) bool {
+	if fnType.Results != nil && len(fnType.Results.List) != 0 {
 		return false
 	}
-	if fn.Type.Results != nil && len(fn.Type.Results.List) != 0 {
+	if fnType.Params == nil || len(fnType.Params.List) != 1 {
 		return false
 	}
-	if fn.Type.Params == nil || len(fn.Type.Params.List) != 1 {
-		return false
-	}
-	param := fn.Type.Params.List[0]
+	param := fnType.Params.List[0]
 	if len(param.Names) > 1 {
 		return false
 	}
@@ -97,30 +145,36 @@ func isOrdinaryTestFuncDecl(fn *ast.FuncDecl, testingAliases map[string]bool, pr
 	return ok && isTestingType(ptr.X, testingAliases, testingType)
 }
 
-func fileTestingAliases(file *ast.File) map[string]bool {
-	aliases := make(map[string]bool)
+func fileTestingAliases(file *ast.File) testingAliasSet {
+	var aliases testingAliasSet
 	for _, imp := range file.Imports {
-		path, err := strconv.Unquote(imp.Path.Value)
-		if err != nil || path != "testing" {
-			continue
+		raw := imp.Path.Value
+		if raw != "\"testing\"" && raw != "\x60testing\x60" {
+			if strings.IndexByte(raw, '\\') < 0 {
+				continue
+			}
+			unquoted, err := strconv.Unquote(raw)
+			if err != nil || unquoted != "testing" {
+				continue
+			}
 		}
 		name := "testing"
 		if imp.Name != nil {
 			name = imp.Name.Name
 		}
-		aliases[name] = true
+		aliases.add(name)
 	}
 	return aliases
 }
 
 // isTestingType reports whether expr names the given type of the testing package.
-func isTestingType(expr ast.Expr, aliases map[string]bool, testingType string) bool {
+func isTestingType(expr ast.Expr, aliases testingAliasSet, testingType string) bool {
 	switch typed := expr.(type) {
 	case *ast.SelectorExpr:
 		base, _ := typed.X.(*ast.Ident)
-		return base != nil && aliases[base.Name] && typed.Sel.Name == testingType
+		return base != nil && typed.Sel.Name == testingType && aliases.has(base.Name)
 	case *ast.Ident:
-		return aliases["."] && typed.Name == testingType
+		return typed.Name == testingType && aliases.has(".")
 	default:
 		return false
 	}
@@ -129,10 +183,14 @@ func isTestingType(expr ast.Expr, aliases map[string]bool, testingType string) b
 // isTestName reports whether name is a test function name with the given
 // prefix (such as Test or Benchmark), following the go test rules.
 func isTestName(name, prefix string) bool {
-	if !strings.HasPrefix(name, prefix) || name == prefix {
+	if len(name) <= len(prefix) || !strings.HasPrefix(name, prefix) {
 		return false
 	}
-	for _, r := range strings.TrimPrefix(name, prefix) {
+	c := name[len(prefix)]
+	if c < 0x80 {
+		return c < 'a' || c > 'z'
+	}
+	for _, r := range name[len(prefix):] {
 		return !unicode.IsLower(r)
 	}
 	return false
