@@ -147,12 +147,12 @@ func selectorTakesReceiverAddress(info *types.Info, expr *ast.SelectorExpr) bool
 // happens, and never awaits, as the variables it reads are initialized
 // without calls. It runs after the shard's changed variables are marked.
 func collectEffectFreeFunctions(shard *SemanticModel, pkg *packages.Package) {
-	// The package's own variable initializers are known.
-	inits := newPackageVarInitsOf(pkg.Types)
-	for _, file := range pkg.Syntax {
-		inits.addFile(pkg.TypesInfo, file)
+	pure := effectFreeExpr{
+		info:    pkg.TypesInfo,
+		pkg:     pkg.Types,
+		syntax:  pkg.Syntax,
+		changed: shard.changedVars,
 	}
-
 	for _, file := range pkg.Syntax {
 		for _, decl := range file.Decls {
 			// Only a plain function with a single return statement qualifies.
@@ -168,7 +168,6 @@ func collectEffectFreeFunctions(shard *SemanticModel, pkg *packages.Package) {
 			}
 
 			// Its result is built without effects.
-			pure := effectFreeExpr{info: pkg.TypesInfo, pkg: pkg.Types, changed: shard.changedVars, inits: inits}
 			if pure.check(ret.Results[0]) {
 				shard.markEffectFreeFunc(fn)
 			}
@@ -180,13 +179,24 @@ func collectEffectFreeFunctions(shard *SemanticModel, pkg *packages.Package) {
 type effectFreeExpr struct {
 	info    *types.Info
 	pkg     *types.Package
+	syntax  []*ast.File
 	changed map[types.Object]bool
 	inits   *packageVarInits
 }
 
+func (e *effectFreeExpr) packageInits() *packageVarInits {
+	if e.inits == nil {
+		e.inits = newPackageVarInitsOf(e.pkg)
+		for _, file := range e.syntax {
+			e.inits.addFile(e.info, file)
+		}
+	}
+	return e.inits
+}
+
 // check reports whether expr evaluates without effects or panics to a value
 // that depends only on the function's parameters.
-func (e effectFreeExpr) check(expr ast.Expr) bool {
+func (e *effectFreeExpr) check(expr ast.Expr) bool {
 	// A constant is.
 	if tv, ok := e.info.Types[expr]; ok && tv.Value != nil {
 		return true
@@ -219,13 +229,13 @@ func (e effectFreeExpr) check(expr ast.Expr) bool {
 // ident reports whether ident reads nil, a parameter or local of the
 // function, or an unchanging unexported variable of the package that is
 // initialized without calls.
-func (e effectFreeExpr) ident(ident *ast.Ident) bool {
+func (e *effectFreeExpr) ident(ident *ast.Ident) bool {
 	switch obj := e.info.Uses[ident].(type) {
 	case *types.Nil:
 		return true
 	case *types.Var:
 		if v := packageLevelVar(obj); v != nil {
-			return v.Pkg() == e.pkg && !v.Exported() && !e.changed[v] && e.inits.sync(v)
+			return v.Pkg() == e.pkg && !v.Exported() && !e.changed[v] && e.packageInits().sync(v)
 		}
 		return true
 	}
@@ -234,7 +244,7 @@ func (e effectFreeExpr) ident(ident *ast.Ident) bool {
 
 // composite reports whether every element and key of lit is effect free.
 // A non-constant interface map key can panic as unhashable.
-func (e effectFreeExpr) composite(lit *ast.CompositeLit) bool {
+func (e *effectFreeExpr) composite(lit *ast.CompositeLit) bool {
 	litType := types.Unalias(e.info.TypeOf(lit)).Underlying()
 	for _, elt := range lit.Elts {
 		// A key of a map is a value, and of a struct a field name.
@@ -256,7 +266,7 @@ func (e effectFreeExpr) composite(lit *ast.CompositeLit) bool {
 
 // mapKey reports whether key is an effect-free key of a composite literal of
 // type litType.
-func (e effectFreeExpr) mapKey(litType types.Type, key ast.Expr) bool {
+func (e *effectFreeExpr) mapKey(litType types.Type, key ast.Expr) bool {
 	if mapType, ok := litType.(*types.Map); ok && types.IsInterface(mapType.Key()) {
 		tv := e.info.Types[key]
 		return tv.Value != nil
@@ -266,7 +276,7 @@ func (e effectFreeExpr) mapKey(litType types.Type, key ast.Expr) bool {
 
 // unary reports whether expr is the address of an effect-free composite
 // literal or an arithmetic or logical operation on an effect-free operand.
-func (e effectFreeExpr) unary(expr *ast.UnaryExpr) bool {
+func (e *effectFreeExpr) unary(expr *ast.UnaryExpr) bool {
 	switch expr.Op {
 	case token.AND:
 		lit, ok := ast.Unparen(expr.X).(*ast.CompositeLit)
@@ -280,7 +290,7 @@ func (e effectFreeExpr) unary(expr *ast.UnaryExpr) bool {
 // index reports whether expr reads an array element whose index is always in
 // range. A map read is not effect free: an unchanging variable still shares
 // its map, whose entries any holder may set or delete.
-func (e effectFreeExpr) index(expr *ast.IndexExpr) bool {
+func (e *effectFreeExpr) index(expr *ast.IndexExpr) bool {
 	typ, ok := types.Unalias(e.info.TypeOf(expr.X)).Underlying().(*types.Array)
 	return ok && indexInRange(e.info, expr.Index, typ.Len()) && e.check(expr.X) && e.check(expr.Index)
 }
