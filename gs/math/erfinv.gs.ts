@@ -1,10 +1,5 @@
 // Compiled by GoScript from math/erfinv.go, with its constants rounded to float64.
 
-import * as $ from "@goscript/builtin/index.js"
-import { Inf, IsNaN, NaN } from "./bits.gs.js"
-import { Log } from "./log.gs.js"
-import { Sqrt } from "./sqrt.gs.js"
-
 // Erfinv returns the inverse error function of x.
 //
 // Special cases are:
@@ -15,11 +10,14 @@ import { Sqrt } from "./sqrt.gs.js"
 //	Erfinv(NaN) = NaN.
 export function Erfinv(x: number): number {
 	// special cases
-	if ((IsNaN(x) || (x <= -1)) || (x >= 1)) {
-		if ((x == -1) || (x == 1)) {
-			return Inf($.int(x))
+	if (!(x > -1 && x < 1)) {
+		if (x === 1) {
+			return Infinity
 		}
-		return NaN()
+		if (x === -1) {
+			return -Infinity
+		}
+		return Number.NaN
 	}
 
 	let sign = false
@@ -28,16 +26,16 @@ export function Erfinv(x: number): number {
 		sign = true
 	}
 
-	let ans = 0
+	let ans: number
 	if (x <= 0.85) {
-		let r = 0.180625 - ((0.25 * x) * x)
-		let z1 = (((((((((((((887.0940696254552 * r) + 11819.493347062295) * r) + 23782.041382114385) * r) + 16235.862515167575) * r) + 4854.886889384388) * r) + 697.062665343896) * r) + 47.07268811238398) * r) + 1.1975323115670913
-		let z2 = (((((((((((((5226.495278852854 * r) + 28729.085735721943) * r) + 39307.89580009271) * r) + 21213.794301586597) * r) + 5394.196021424751) * r) + 687.1870074920579) * r) + 42.31333070160091) * r) + 1
+		const r = 0.180625 - 0.25 * x * x
+		const z1 = (((((((((((((887.0940696254552 * r) + 11819.493347062295) * r) + 23782.041382114385) * r) + 16235.862515167575) * r) + 4854.886889384388) * r) + 697.062665343896) * r) + 47.07268811238398) * r) + 1.1975323115670913
+		const z2 = (((((((((((((5226.495278852854 * r) + 28729.085735721943) * r) + 39307.89580009271) * r) + 21213.794301586597) * r) + 5394.196021424751) * r) + 687.1870074920579) * r) + 42.31333070160091) * r) + 1
 		ans = (x * z1) / z2
 	} else {
-		let z1 = 0
-		let z2 = 0
-		let r = Sqrt(0.6931471805599453 - Log(1.0 - x))
+		let z1: number
+		let z2: number
+		let r = Math.sqrt(0.6931471805599453 - Math.log(1.0 - x))
 		if (r <= 5.0) {
 			r -= 1.6
 			z1 = (((((((((((((0.0007745450142783414 * r) + 0.022723844989269184) * r) + 0.2417807251774506) * r) + 1.2704582524523684) * r) + 3.6478483247632045) * r) + 5.769497221460691) * r) + 4.630337846156546) * r) + 1.4234371107496835
@@ -50,10 +48,7 @@ export function Erfinv(x: number): number {
 		ans = z1 / z2
 	}
 
-	if (sign) {
-		return -ans
-	}
-	return ans
+	return sign ? -ans : ans
 }
 
 // Erfcinv returns the inverse of [Erfc](x).
