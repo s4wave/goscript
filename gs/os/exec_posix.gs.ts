@@ -18,9 +18,7 @@ export class ProcessState {
 	}
 
 	public clone(): ProcessState {
-		const cloned = new ProcessState()
-		cloned.pid = this.pid
-		return cloned
+		return new ProcessState(this)
 	}
 
 	// JavaScript does not expose process timing and wait status details.
