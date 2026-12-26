@@ -680,7 +680,11 @@ export const len = <T = unknown, V = unknown>(
     | null
     | undefined,
 ): number => {
-  // A window object and a typed slice have their length.
+  // A string is told apart by its type, and a window object and a typed slice
+  // have their length.
+  if (typeof obj === 'string') {
+    return stringLen(obj)
+  }
   if (obj instanceof GoSlice || isTypedSlice(obj)) {
     return obj.length
   }
