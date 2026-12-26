@@ -100,13 +100,12 @@ func (o *LoweringOwner) lowerIdentityReceiverMethodCall(
 	// address as its receiver.
 	name := reflectTwinCallName(ctx, selector, method.Name())
 	if prototype, ok := o.pointerMethodPrototype(ctx, method, name); ok {
-		return prototype + ".call(" + strings.Join(append([]string{address}, args...), ", ") + ")", diagnostics, true
+		return formatIdentityReceiverCall(prototype+".call", address, "", args), diagnostics, true
 	}
 
 	// A class the file cannot name is found from the struct.
-	callArgs := append([]string{address, strconv.Quote(name)}, args...)
-	call := o.runtimeOwner.QualifiedHelper(RuntimeHelperCallPointerMethod) + "(" + strings.Join(callArgs, ", ") + ")"
-	return call, diagnostics, true
+	helper := o.runtimeOwner.QualifiedHelper(RuntimeHelperCallPointerMethod)
+	return formatIdentityReceiverCall(helper, address, strconv.Quote(name), args), diagnostics, true
 }
 
 // pointerMethodPrototype returns the pointer method of a struct type, or
@@ -182,4 +181,31 @@ func (o *LoweringOwner) embeddedForwarderIdentityReceiver(ctx lowerFileContext, 
 		return "", false
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperFieldRef) + "(" + parent + ", " + strconv.Quote(name) + ")", true
+}
+
+// formatIdentityReceiverCall formats callee(first[, second][, args...]) into a
+// single presized builder without intermediate argument slices.
+func formatIdentityReceiverCall(callee, first, second string, args []string) string {
+	size := len(callee) + 2 + len(first)
+	if second != "" {
+		size += 2 + len(second)
+	}
+	for _, arg := range args {
+		size += 2 + len(arg)
+	}
+	var b strings.Builder
+	b.Grow(size)
+	b.WriteString(callee)
+	b.WriteByte('(')
+	b.WriteString(first)
+	if second != "" {
+		b.WriteString(", ")
+		b.WriteString(second)
+	}
+	for _, arg := range args {
+		b.WriteString(", ")
+		b.WriteString(arg)
+	}
+	b.WriteByte(')')
+	return b.String()
 }
