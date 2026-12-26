@@ -14,9 +14,14 @@ export async function ReadDir(name: string): Promise<[$.Slice<DirEntry>, $.GoErr
 	if (err !== null) {
 		return [null, err]
 	}
-	const entries = infos!
-		.map((info) => FileInfoToDirEntry(info))
-		.filter((entry): entry is DirEntry => entry !== null)
+	const list = infos!
+	const entries: DirEntry[] = []
+	for (let i = 0; i < list.length; i++) {
+		const entry = FileInfoToDirEntry(list[i])
+		if (entry !== null) {
+			entries.push(entry)
+		}
+	}
 	entries.sort((a, b) => $.stringCompare(a?.Name() ?? "", b?.Name() ?? ""))
 	return [$.arrayToSlice(entries), null]
 }
