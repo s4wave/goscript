@@ -17,7 +17,7 @@ class Sha1Error {
 }
 
 class Digest {
-  private chunks: Uint8Array[] = []
+  private chunks: Uint8Array[] | null = null
   private dataLength = 0
   private hash: NodeCryptoHash | null
   private canCopyHash: boolean
@@ -28,9 +28,10 @@ class Digest {
   }
 
   Write(p: $.Bytes): [number, $.GoError] {
-    const bytes = $.bytesToUint8Array(p)
+    const bytes = p instanceof Uint8Array ? p : $.bytesToUint8Array(p)
     this.hash?.update(bytes)
     if (!this.canCopyHash) {
+      this.chunks ??= []
       this.chunks.push(new Uint8Array(bytes))
       this.dataLength += bytes.length
     }
@@ -46,7 +47,7 @@ class Digest {
   }
 
   Reset(): void {
-    this.chunks = []
+    this.chunks = null
     this.dataLength = 0
     this.hash = createNodeHash()
     this.canCopyHash = typeof this.hash?.copy === 'function'
@@ -61,7 +62,7 @@ class Digest {
   }
 
   private snapshotBytes(): Uint8Array {
-    return concatChunks(this.chunks, this.dataLength)
+    return this.chunks === null ? new Uint8Array(0) : concatChunks(this.chunks, this.dataLength)
   }
 }
 
@@ -76,9 +77,10 @@ export async function Sum(data: $.Bytes): Promise<Uint8Array> {
 }
 
 async function sum(data: $.Bytes): Promise<Uint8Array> {
+  const bytes = data instanceof Uint8Array ? data : $.bytesToUint8Array(data)
   const hash = createNodeHash()
   if (hash != null) {
-    return new Uint8Array(hash.update($.bytesToUint8Array(data)).digest())
+    return new Uint8Array(hash.update(bytes).digest())
   }
 
   const subtle = subtleCrypto()
@@ -96,6 +98,9 @@ async function sum(data: $.Bytes): Promise<Uint8Array> {
 }
 
 function appendDigest(prefix: $.Bytes, digest: Uint8Array): $.Bytes {
+  if (prefix == null) {
+    return digest
+  }
   return $.appendSlice(prefix as any, digest, $.byteSliceHint) as $.Bytes
 }
 
