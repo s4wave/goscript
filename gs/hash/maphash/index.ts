@@ -304,8 +304,10 @@ function writeObject(
     return
   }
 
-  // An interface holds a value of its dynamic type, which only a struct value
-  // or an array may leave out of the interface value.
+  // An interface holds a value with its dynamic type. A nil or a value of a
+  // basic type is held in a box of its own and hashed with its type. Any other
+  // object is itself marked with the type, also for those who hold it outside
+  // the interface, so its hash leaves the type out.
   if (info === undefined || info.kind === $.TypeKind.Interface) {
     const boxed = v as {
       __goType?: string
@@ -313,8 +315,8 @@ function writeObject(
       __goValue?: unknown
     }
     if (typeof boxed.__goType === 'string') {
-      h.WriteString(boxed.__goType)
       if ($.holdsNil(v)) {
+        h.WriteString(boxed.__goType)
         h.WriteByte(0)
         return
       }
@@ -323,6 +325,9 @@ function writeObject(
         return
       }
       if ('__goValue' in boxed) {
+        if (typeof boxed.__goValue !== 'object') {
+          h.WriteString(boxed.__goType)
+        }
         writeHashable(h, boxed.__goValue, boxed.__goTypeInfo)
         return
       }
@@ -341,7 +346,14 @@ function writeObject(
     return
   }
   if ($.isArrayOrGoSlice(v) || $.isTypedSlice(v)) {
-    const array = info ?? $.resolveTypeInfo($.arrayValueTypeInfo(v) ?? '')
+    const array =
+      info?.kind === $.TypeKind.Array ?
+        info
+      : $.resolveTypeInfo(
+          (v as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo ??
+            $.arrayValueTypeInfo(v) ??
+            '',
+        )
     const elem = array?.kind === $.TypeKind.Array ? array.elemType : undefined
     h.WriteByte(6)
     for (const item of v) {
@@ -356,14 +368,15 @@ function writeObject(
     return
   }
 
-  // A struct value is hashed by its fields, without blank ones. A struct
-  // object that is not a value is a pointer.
+  // A struct value is hashed by its type and its fields, without blank ones.
+  // A struct object that is not a value is a pointer.
   const struct = $.resolveTypeInfo($.structValueTypeInfo(v) ?? '') ?? info
   if (
     struct?.kind === $.TypeKind.Struct &&
     (info?.kind === $.TypeKind.Struct || $.isMarkedAsStructValue(v))
   ) {
     h.WriteByte(7)
+    h.WriteString(struct.name ?? '')
     for (const field of struct.fields) {
       if (field.name !== '_') {
         writeHashable(

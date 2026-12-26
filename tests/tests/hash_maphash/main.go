@@ -44,6 +44,44 @@ func panics(f func()) (s string) {
 	return "no panic"
 }
 
+// hashed returns the hash of v that the ComparableHasher of its type writes.
+func hashed[T comparable](seed maphash.Seed, v T) uint64 {
+	var h maphash.Hash
+	h.SetSeed(seed)
+	var hasher maphash.ComparableHasher[T]
+	hasher.Hash(&h, v)
+	return h.Sum64()
+}
+
+// boxed checks that holding v in an interface does not change its hashes.
+func boxed[T comparable](name string, seed maphash.Seed, v T) {
+	h1, h2 := hashed(seed, v), maphash.Comparable(seed, v)
+	_ = any(v)
+	println("boxed", name, h1 == hashed(seed, v), h2 == maphash.Comparable(seed, v))
+}
+
+// boxedValues checks values that the program also holds in interfaces.
+func boxedValues(seed maphash.Seed) {
+	s := &S{1}
+	h1, h2 := hashed(seed, s), maphash.Comparable(seed, any([1]*S{s}))
+	_ = any(s)
+	println("boxed *S", h1 == hashed(seed, s), h2 == maphash.Comparable(seed, any([1]*S{s})))
+	println("other *S", h1 == hashed(seed, &S{1}), h2 == maphash.Comparable(seed, any([1]*S{{1}})))
+	elems := []S{{1}, {2}}
+	x := 5
+	boxed("ptr", seed, &S{1})
+	boxed("elem ptr", seed, &elems[1])
+	boxed("int ptr", seed, &x)
+	boxed("array ptr", seed, &[1]int{4})
+	boxed("chan", seed, make(chan int))
+	boxed("struct", seed, S{1})
+	boxed("nested struct", seed, key{A: S{1}, P: s})
+	boxed("ptr array", seed, [1]*S{s})
+	boxed("struct array", seed, [1]S{{1}})
+	boxed("any array", seed, [2]any{S{1}, 2})
+	boxed("any", seed, any(S{1}))
+}
+
 // comparableValues checks that equal values have equal hashes, whether they
 // are held in interfaces or not.
 func comparableValues(seed maphash.Seed) {
@@ -130,4 +168,5 @@ func main() {
 	println(stripe("block") == stripe("block"), stripe("block") < 4096)
 
 	comparableValues(seed)
+	boxedValues(seed)
 }

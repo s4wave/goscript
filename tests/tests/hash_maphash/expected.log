@@ -39,3 +39,16 @@ runtime error: hash of unhashable type struct { F func() }
 runtime error: hash of unhashable type main.Slice
 true
 true true
+boxed *S true true
+other *S false false
+boxed ptr true true
+boxed elem ptr true true
+boxed int ptr true true
+boxed array ptr true true
+boxed chan true true
+boxed struct true true
+boxed nested struct true true
+boxed ptr array true true
+boxed struct array true true
+boxed any array true true
+boxed any true true
