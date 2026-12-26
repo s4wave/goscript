@@ -81,3 +81,49 @@ func TestEmbeddedTextLiteral(t *testing.T) {
 		t.Fatal("escaped text longer than the limit written as text")
 	}
 }
+
+func TestPlainLocalNameAndSimpleLoweredOperand(t *testing.T) {
+	for name, want := range map[string]bool{
+		"x":            true,
+		"$tmp_1":       true,
+		"_local":       true,
+		"":             false,
+		"1abc":         false,
+		"a.b":          false,
+		"$.fn(x)":      false,
+		"local-dashed": false,
+	} {
+		if got := isPlainLocalName(name); got != want {
+			t.Fatalf("isPlainLocalName(%q) = %v, want %v", name, got, want)
+		}
+	}
+
+	for expr, want := range map[string]bool{
+		"x":                                             true,
+		"s.field!.nested":                               true,
+		"$.pointerValue<MyStruct>(ptr)":                 true,
+		"$.pointerValue<Map<string, number>>(m)!.value": true,
+		"$.arrayIndex($.pointerTarget(p), idx)":         true,
+		"compute(x)":                                    false,
+		"$.other<T>(x)":                                 false,
+		"await fetchVal()":                              false,
+		"":                                              false,
+		"a + b":                                         false,
+	} {
+		if got := isSimpleLoweredOperand(expr); got != want {
+			t.Fatalf("isSimpleLoweredOperand(%q) = %v, want %v", expr, got, want)
+		}
+	}
+
+	for expr, want := range map[string]bool{
+		"x":                    false,
+		"s.field":              false,
+		"$.pointerValue<T>(p)": true,
+		"fn(a)":                true,
+		"a < b":                false,
+	} {
+		if got := hasSimpleOperandCall(expr); got != want {
+			t.Fatalf("hasSimpleOperandCall(%q) = %v, want %v", expr, got, want)
+		}
+	}
+}

@@ -4,7 +4,6 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -619,7 +618,8 @@ func (o *LoweringOwner) genericMethodDescriptorsForType(
 	// Describe each method of the type's method set.
 	methodSet := types.NewMethodSet(methodSetType)
 	methods := make([]string, 0, methodSet.Len())
-	for selection := range methodSet.Methods() {
+	for i := range methodSet.Len() {
+		selection := methodSet.At(i)
 		method, _ := selection.Obj().(*types.Func)
 		if method == nil {
 			continue
@@ -728,7 +728,8 @@ func (o *LoweringOwner) genericMethodSignatureDescriptors(ctx lowerFileContext, 
 	inScope := typeContainsTypeParam(methodSetType)
 	methodSet := types.NewMethodSet(methodSetType)
 	methods := make([]string, 0, methodSet.Len())
-	for method := range methodSet.Methods() {
+	for i := range methodSet.Len() {
+		method := methodSet.At(i)
 		fn, _ := method.Obj().(*types.Func)
 		switch {
 		case fn == nil:
@@ -815,7 +816,8 @@ func (o *LoweringOwner) hasGenericMethods(typ types.Type) bool {
 
 	// The methods of an interface are at hand.
 	if iface, ok := types.Unalias(typ).Underlying().(*types.Interface); ok {
-		for method := range iface.Methods() {
+		for i := range iface.NumMethods() {
+			method := iface.Method(i)
 			if isGenericTypeMethod(method) {
 				return true
 			}
@@ -828,7 +830,9 @@ func (o *LoweringOwner) hasGenericMethods(typ types.Type) bool {
 	if named := receiverNamedType(typ); named != nil && !slices.ContainsFunc(o.pointerMethods(named), isGenericTypeMethod) {
 		return false
 	}
-	for method := range types.NewMethodSet(typ).Methods() {
+	methodSet := types.NewMethodSet(typ)
+	for i := range methodSet.Len() {
+		method := methodSet.At(i)
 		if isGenericTypeMethod(method.Obj()) {
 			return true
 		}
@@ -1291,27 +1295,97 @@ func isSimpleLoweredOperand(value string) bool {
 		return false
 	}
 
-	// The only calls are of runtime readers without side effects.
-	for _, call := range simpleOperandCalls.FindAllStringSubmatch(value, -1) {
-		switch call[1] {
-		case "$.pointerValue", "$.pointerTarget", "$.arrayIndex", "$.plainSliceIndex", "$.typedSliceIndex":
-		default:
-			return false
+	// The expression may contain only names, property reads, indexes and assertions.
+	hasCall := false
+	for i := 0; i < len(value); i++ {
+		b := value[i]
+		if b == '(' {
+			hasCall = true
+			continue
 		}
-	}
-
-	// The rest is names, property reads, indexes and assertions.
-	for _, r := range value {
-		if strings.ContainsRune("_$.!()<>, |[]", r) || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+		if isSimpleOperandByte(b) {
 			continue
 		}
 		return false
 	}
+	if !hasCall {
+		return true
+	}
+
+	// The only calls are of runtime readers without side effects.
+	return visitSimpleOperandCalls(value, isPureRuntimeReaderCallee)
+}
+
+// hasSimpleOperandCall reports whether value contains any call matched by
+// visitSimpleOperandCalls.
+func hasSimpleOperandCall(value string) bool {
+	if strings.IndexByte(value, '(') < 0 {
+		return false
+	}
+	return !visitSimpleOperandCalls(value, func(string) bool { return false })
+}
+
+// visitSimpleOperandCalls calls visit with each callee in value and stops early
+// if visit returns false.
+func visitSimpleOperandCalls(value string, visit func(callee string) bool) bool {
+	for i := 0; i < len(value); {
+		if !isSimpleCalleeByte(value[i]) {
+			i++
+			continue
+		}
+		start := i
+		for i < len(value) && isSimpleCalleeByte(value[i]) {
+			i++
+		}
+		end := i
+		if end < len(value) && value[end] == '<' {
+			p := end + 1
+			lastGT := -1
+			for p < len(value) && value[p] != '(' && value[p] != ')' {
+				if value[p] == '>' {
+					lastGT = p
+				}
+				p++
+			}
+			if lastGT >= 0 && lastGT+1 < len(value) && value[lastGT+1] == '(' {
+				if !visit(value[start:end]) {
+					return false
+				}
+				i = lastGT + 2
+				continue
+			}
+		} else if end < len(value) && value[end] == '(' {
+			if !visit(value[start:end]) {
+				return false
+			}
+			i = end + 1
+		}
+	}
 	return true
 }
 
-// simpleOperandCalls matches the callee of each call in a lowered expression.
-var simpleOperandCalls = regexp.MustCompile(`([\w$.]+)(?:<[^()]*>)?\(`)
+func isSimpleCalleeByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '$' || b == '.'
+}
+
+func isSimpleOperandByte(b byte) bool {
+	if isSimpleCalleeByte(b) {
+		return true
+	}
+	switch b {
+	case '!', ')', '<', '>', ',', ' ', '|', '[', ']':
+		return true
+	}
+	return false
+}
+
+func isPureRuntimeReaderCallee(callee string) bool {
+	switch callee {
+	case "$.pointerValue", "$.pointerTarget", "$.arrayIndex", "$.plainSliceIndex", "$.typedSliceIndex":
+		return true
+	}
+	return false
+}
 
 // isSharedValueType reports whether typ is reflect.Value, a struct type whose
 // override values are never modified in place, so that copies of a value

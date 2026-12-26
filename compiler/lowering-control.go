@@ -1355,7 +1355,7 @@ func (o *LoweringOwner) lowerStructEqualityExpr(ctx lowerFileContext, expr *ast.
 	// repeat.
 	if types.Identical(leftType, rightType) && isRereadableStructOperand(left) && isRereadableStructOperand(right) {
 		inline, ok := o.lowerInlineStructEqual(leftType, left, right)
-		if ok && (strings.Count(inline, " && ") < 2 || !simpleOperandCalls.MatchString(left+right)) {
+		if ok && (strings.Count(inline, " && ") < 2 || (!hasSimpleOperandCall(left) && !hasSimpleOperandCall(right))) {
 			value = "(" + inline + ")"
 		}
 	}
