@@ -78,9 +78,13 @@ func (m *SemanticModel) deferredImportDiagnostics(pkg *semanticPackage, path, al
 	}
 
 	// Sort and deduplicate references for stable diagnostic output.
-	slices.Sort(references)
-	references = slices.Compact(references)
+	detailList := references[0]
+	if len(references) > 1 {
+		slices.Sort(references)
+		references = slices.Compact(references)
+		detailList = strings.Join(references, ", ")
+	}
 
 	// Report the references that keep the deferred package eager.
-	return []Diagnostic{{Severity: DiagnosticSeverityError, Code: "goscript/deferred:eager-reference", Message: "deferred package has eager references; move shared declarations to an eager package", Detail: pkg.pkgPath + " imports " + path + ": " + strings.Join(references, ", ")}}
+	return []Diagnostic{{Severity: DiagnosticSeverityError, Code: "goscript/deferred:eager-reference", Message: "deferred package has eager references; move shared declarations to an eager package", Detail: pkg.pkgPath + " imports " + path + ": " + detailList}}
 }
