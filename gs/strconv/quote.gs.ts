@@ -71,9 +71,35 @@ function quoteWith(
 	graphicOnly: boolean,
 ): string {
 	// Each rune is escaped as needed, an ASCII byte being its own rune.
-	let out = String.fromCharCode(quote);
-	for (let i = 0; i < s.length; ) {
+	const q = quote === 0x22 ? '"' : String.fromCharCode(quote);
+	const len = s.length;
+	let i = 0;
+	while (i < len) {
 		const c = s.charCodeAt(i);
+		if (c < 0x20 || c >= 0x7f || c === quote || c === 0x5c) {
+			break;
+		}
+		i++;
+	}
+	if (i === len) {
+		return q + s + q;
+	}
+	let out = i > 0 ? q + s.slice(0, i) : q;
+	while (i < len) {
+		const c = s.charCodeAt(i);
+		if (c >= 0x20 && c < 0x7f && c !== quote && c !== 0x5c) {
+			const start = i;
+			i++;
+			while (i < len) {
+				const ch = s.charCodeAt(i);
+				if (ch < 0x20 || ch >= 0x7f || ch === quote || ch === 0x5c) {
+					break;
+				}
+				i++;
+			}
+			out += s.slice(start, i);
+			continue;
+		}
 		if (c < 0x80) {
 			out += appendEscapedRune(c, quote, asciiOnly, graphicOnly);
 			i++;
@@ -92,7 +118,7 @@ function quoteWith(
 		out += appendEscapedRune(r, quote, asciiOnly, graphicOnly);
 		i += width;
 	}
-	return out + String.fromCharCode(quote);
+	return out + q;
 }
 
 // quoteRuneWith renders a single rune as a Go quoted character literal.
@@ -150,8 +176,7 @@ export function QuoteRuneToGraphic(r: number): string {
 // single-line backquoted string. Go decodes UTF-8 runes: a tab is allowed, but
 // other control bytes below space, a backtick, DEL, an invalid byte
 // (utf8.RuneError at width 1), and a BOM (U+FEFF, invisible) are rejected.
-export function CanBackquote(s: string): boolean {
-	const bytes = $.stringToBytes(s);
+function canBackquoteBytes(bytes: Uint8Array): boolean {
 	let i = 0;
 	while (i < bytes.length) {
 		const [r, wid] = decodeRune(bytes, i);
@@ -166,6 +191,36 @@ export function CanBackquote(s: string): boolean {
 			return false; // utf8.RuneError from an invalid single byte.
 		}
 		if ((r < 0x20 && r !== 0x09) || r === 0x60 || r === 0x7f) {
+			return false;
+		}
+	}
+	return true;
+}
+
+export function CanBackquote(s: string): boolean {
+	const len = s.length;
+	let i = 0;
+	while (i < len) {
+		const c = s.charCodeAt(i);
+		if (c < 0x80) {
+			if ((c < 0x20 && c !== 0x09) || c === 0x60 || c === 0x7f) {
+				return false;
+			}
+			i++;
+			continue;
+		}
+		if (c > 0xff) {
+			return canBackquoteBytes($.stringToBytes(s));
+		}
+		const [r, wid] = $.decodeRuneInString(s, i);
+		i += wid;
+		if (wid > 1) {
+			if (r === 0xfeff) {
+				return false;
+			}
+			continue;
+		}
+		if (r === 0xfffd) {
 			return false;
 		}
 	}
@@ -341,6 +396,43 @@ export function UnquoteChar(s: string, quote: number): [number, boolean, string,
 // Unquote interprets s as a single-quoted, double-quoted, or backquoted Go
 // string literal, returning the string value that s quotes.
 export function Unquote(s: string): [string, $.GoError] {
+	const slen = s.length;
+	if (slen < 2) {
+		return ["", ErrSyntax];
+	}
+	const q0 = s.charCodeAt(0);
+	if (q0 !== s.charCodeAt(slen - 1)) {
+		return ["", ErrSyntax];
+	}
+	// Fast path for plain ASCII double-quoted and backquoted literals.
+	if (q0 === 0x22) {
+		let simple = true;
+		for (let i = 1; i < slen - 1; i++) {
+			const c = s.charCodeAt(i);
+			if (c >= 0x80 || c === 0x5c || c === 0x22 || c === 0x0a) {
+				simple = false;
+				break;
+			}
+		}
+		if (simple) {
+			return [s.slice(1, slen - 1), null];
+		}
+	} else if (q0 === 0x60) {
+		let simple = true;
+		for (let i = 1; i < slen - 1; i++) {
+			const c = s.charCodeAt(i);
+			if (c >= 0x80 || c === 0x60 || c === 0x0d) {
+				simple = false;
+				break;
+			}
+		}
+		if (simple) {
+			return [s.slice(1, slen - 1), null];
+		}
+	} else if (q0 !== 0x27) {
+		return ["", ErrSyntax];
+	}
+
 	const bytes = $.stringToBytes(s);
 	const n = bytes.length;
 	if (n < 2) {
