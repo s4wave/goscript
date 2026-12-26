@@ -36,9 +36,9 @@ export class Location {
     if (this._offset !== null) {
       return this._name
     }
-    for (const locale of ['en-US', 'en-GB']) {
-      const name = zoneName(locale, 'short', this.timeZone, ms)
-      if (!/^(GMT|UTC)[+-]/.test(name)) {
+    for (let i = 0; i < shortZoneLocales.length; i++) {
+      const name = zoneName(shortZoneLocales[i], 'short', this.timeZone, ms)
+      if (!isOffsetZoneAbbreviation(name)) {
         return name
       }
     }
@@ -100,12 +100,13 @@ export function LoadLocation(name: string): [Location | null, $.GoError] {
   if (name === 'Local') {
     return [Local, null]
   }
-  if (name.includes('..') || /^[/\\]/.test(name)) {
+  const first = name.charCodeAt(0)
+  if (first === 47 || first === 92 || name.includes('..')) {
     return [null, $.newError('time: invalid location name')]
   }
   // Intl also takes offsets such as "+01:00", which are no names.
   try {
-    if (/^[A-Za-z]/.test(name)) {
+    if ((first >= 65 && first <= 90) || (first >= 97 && first <= 122)) {
       zoneName('en-US', 'longOffset', name, 0)
       return [new Location(name, null, name), null]
     }
@@ -127,24 +128,75 @@ export function LoadLocationFromTZData(
     : [location, null]
 }
 
+const shortZoneLocales = ['en-US', 'en-GB']
+
+const twoDigitTable: string[] = Array.from({ length: 100 }, (_, i) =>
+  i < 10 ? '0' + i : String(i),
+)
+
+function isOffsetZoneAbbreviation(name: string): boolean {
+  if (name.length < 4) return false
+  const c3 = name.charCodeAt(3)
+  if (c3 !== 43 && c3 !== 45) return false
+  return name.startsWith('GMT') || name.startsWith('UTC')
+}
+
 // offsetText formats an offset in hours and minutes, such as "-0700".
 export function offsetText(offset: number, separator = ''): string {
   const minutes = Math.trunc(Math.abs(offset) / 60)
   const hours = Math.trunc(minutes / 60)
+  const mins = minutes - hours * 60
+  const hourStr = hours < 100 ? twoDigitTable[hours] : String(hours)
   return (
-    (offset <= -60 ? '-' : '+') +
-    String(hours).padStart(2, '0') +
-    separator +
-    String(minutes % 60).padStart(2, '0')
+    (offset <= -60 ? '-' : '+') + hourStr + separator + twoDigitTable[mins]
   )
 }
 
 // offsetSeconds returns the offset in a long name such as "GMT-04:56:02".
 function offsetSeconds(name: string): number {
-  const [, sign, h, m, s] =
-    /([+\-\u2212])(\d+):(\d+)(?::(\d+))?/.exec(name) ?? []
-  const offset = Number(h ?? 0) * 3600 + Number(m ?? 0) * 60 + Number(s ?? 0)
-  return sign === undefined || sign === '+' ? offset : -offset
+  let i = 0
+  const len = name.length
+  while (i < len) {
+    const c = name.charCodeAt(i)
+    if (c === 43 || c === 45 || c === 0x2212) break
+    i++
+  }
+  if (i >= len) return 0
+  const positive = name.charCodeAt(i) === 43
+  i++
+  let h = 0
+  let digits = 0
+  while (i < len) {
+    const d = name.charCodeAt(i) - 48
+    if (d < 0 || d > 9) break
+    h = h * 10 + d
+    digits++
+    i++
+  }
+  if (digits === 0 || i >= len || name.charCodeAt(i) !== 58) return 0
+  i++
+  let m = 0
+  digits = 0
+  while (i < len) {
+    const d = name.charCodeAt(i) - 48
+    if (d < 0 || d > 9) break
+    m = m * 10 + d
+    digits++
+    i++
+  }
+  if (digits === 0) return 0
+  let s = 0
+  if (i < len && name.charCodeAt(i) === 58) {
+    i++
+    while (i < len) {
+      const d = name.charCodeAt(i) - 48
+      if (d < 0 || d > 9) break
+      s = s * 10 + d
+      i++
+    }
+  }
+  const offset = h * 3600 + m * 60 + s
+  return positive ? offset : -offset
 }
 
 // zoneNameFormats holds the formats of zone names, as creating an
@@ -176,7 +228,10 @@ function zoneName(
     zoneNameFormats.set(key, entry)
   }
   const parts = entry.format.formatToParts(ms)
-  return parts.find((part) => part.type === 'timeZoneName')?.value ?? ''
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].type === 'timeZoneName') return parts[i].value
+  }
+  return ''
 }
 
 // hostZoneProbe identifies the host zone by its offsets in January and July
