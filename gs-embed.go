@@ -434,6 +434,7 @@ import "embed"
 //go:embed gs/unicode/utf8/meta.json
 //go:embed gs/unicode/utf8/utf8.ts
 //go:embed gs/unique/index.ts
+//go:embed gs/unique/meta.json
 //go:embed gs/unsafe/index.ts
 //go:embed gs/unsafe/unsafe.ts
 var GsOverrides embed.FS

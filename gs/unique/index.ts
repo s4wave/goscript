@@ -1,7 +1,8 @@
 import * as $ from '@goscript/builtin/index.js'
 
-const handles = new Map<string, Handle<any>>()
-let nextNonReflexiveKey = 0
+// handles holds the handles made for each type argument, named by its Go type
+// string, in a map with the Go equality of its values.
+const handles = new Map<string, Map<unknown, Handle>>()
 
 export class Handle<T = any> {
   private readonly value: T | undefined
@@ -43,84 +44,24 @@ export class Handle<T = any> {
   )
 }
 
+// Make returns the handle of value, which is the same for equal values of a
+// type and a new one for a value that is not equal to itself.
 export function Make<T = any>(
-  typeArgsOrValue: $.GenericTypeArgs | T | undefined,
-  maybeValue?: T,
+  typeArgs: $.GenericTypeArgs | undefined,
+  value: T,
 ): Handle<T> {
-  const value = arguments.length === 1 ? (typeArgsOrValue as T) : maybeValue
-  const key = stableKey(value)
-  const existing = handles.get(key)
-  if (existing) {
-    return existing as Handle<T>
+  const type = typeArgs?.T?.type
+  const name = $.typeInfoGoString(type) ?? ''
+  let made = handles.get(name)
+  if (made === undefined) {
+    made = $.makeMap<unknown, Handle>([], type)
+    handles.set(name, made)
+  }
+  const [existing, found] = $.mapGet(made, value, null)
+  if (found) {
+    return existing
   }
   const handle = new Handle<T>({ value })
-  handles.set(key, handle)
+  $.mapSet(made, value, handle)
   return handle
-}
-
-function stableKey(value: unknown): string {
-  const seen = new WeakMap<object, number>()
-  let nextID = 0
-  return JSON.stringify(normalize(value, seen, () => nextID++))
-}
-
-function normalize(
-  value: unknown,
-  seen: WeakMap<object, number>,
-  nextID: () => number,
-): unknown {
-  if (typeof value === 'bigint') {
-    return { $bigint: value.toString() }
-  }
-  if (typeof value === 'number') {
-    if (Number.isNaN(value)) {
-      return { $nan: nextNonReflexiveKey++ }
-    }
-    if (value === Infinity) {
-      return { $number: '+Inf' }
-    }
-    if (value === -Infinity) {
-      return { $number: '-Inf' }
-    }
-    return value
-  }
-  if (value == null || typeof value !== 'object') {
-    return value
-  }
-  const cached = seen.get(value)
-  if (cached !== undefined) {
-    return { $ref: cached }
-  }
-  seen.set(value, nextID())
-  if ($.isVarRef(value)) {
-    return { $varRef: normalize(value.value, seen, nextID) }
-  }
-  if ($.isArrayOrGoSlice(value)) {
-    return value.map((entry) => normalize(entry, seen, nextID))
-  }
-  if (value instanceof Map) {
-    return {
-      $map: [...value.entries()]
-        .map(([key, entry]) => [
-          normalize(key, seen, nextID),
-          normalize(entry, seen, nextID),
-        ])
-        .sort(([a], [b]) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
-    }
-  }
-  if ($.isStructObject(value)) {
-    return {
-      $type: value.constructor.name,
-      $fields: normalize(
-        Object.fromEntries($.ownKeys(value).map((k) => [k, value[k]])),
-        seen,
-        nextID,
-      ),
-    }
-  }
-  const entries = Object.entries(value)
-    .filter(([, entry]) => typeof entry !== 'function')
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, entry]) => [key, normalize(entry, seen, nextID)])
-  return { $object: entries }
 }

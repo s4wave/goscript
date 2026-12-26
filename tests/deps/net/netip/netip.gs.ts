@@ -604,7 +604,7 @@ export class Addr {
 			$.assignStruct(ip.z, $.markAsStructValue($.cloneStructValue(z6noz)))
 			return (ip).clone()
 		}
-		$.assignStruct(ip.z, ($.markAsStructValue($.cloneStructValue(_unique.Make(new addrDetail({isV6: true, zoneV6: zone}, true)))) as _unique.Handle<addrDetail>))
+		$.assignStruct(ip.z, ($.markAsStructValue($.cloneStructValue(_unique.Make(__goscriptStatic0(), new addrDetail({isV6: true, zoneV6: zone}, true)))) as _unique.Handle<addrDetail>))
 		return (ip).clone()
 	}
 
@@ -1358,13 +1358,13 @@ export function __goscript_set_z0(__goscriptValue: _unique.Handle<addrDetail>): 
 	$.assignStruct(z0, __goscriptValue)
 }
 
-export let z4: _unique.Handle<addrDetail> = $.markAsStructValue($.cloneStructValue(_unique.Make(new addrDetail(undefined, true))))
+export let z4: _unique.Handle<addrDetail> = $.markAsStructValue($.cloneStructValue(_unique.Make(__goscriptStatic0(), new addrDetail(undefined, true))))
 
 export function __goscript_set_z4(__goscriptValue: _unique.Handle<addrDetail>): void {
 	$.assignStruct(z4, __goscriptValue)
 }
 
-export let z6noz: _unique.Handle<addrDetail> = $.markAsStructValue($.cloneStructValue(_unique.Make(new addrDetail({isV6: true}, true))))
+export let z6noz: _unique.Handle<addrDetail> = $.markAsStructValue($.cloneStructValue(_unique.Make(__goscriptStatic0(), new addrDetail({isV6: true}, true))))
 
 export function __goscript_set_z6noz(__goscriptValue: _unique.Handle<addrDetail>): void {
 	$.assignStruct(z6noz, __goscriptValue)
