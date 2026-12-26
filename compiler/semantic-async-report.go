@@ -156,7 +156,9 @@ type asyncReporter struct {
 	model        *SemanticModel
 	wholeProgram bool
 	boundary     *overrideBoundary
-	ids          map[any]int
+	semFnIDs     map[*semanticFunction]int
+	fnIDs        map[*types.Func]int
+	ifaceIDs     map[string]int
 	nodes        []asyncReportNode
 	edges        [][]int
 	edgeSet      map[[2]int]bool
@@ -177,11 +179,18 @@ const noReportNode = -1
 
 // newAsyncReporter returns a reporter for a coloring of model.
 func newAsyncReporter(model *SemanticModel, boundary *overrideBoundary, wholeProgram bool) *asyncReporter {
+	n := 0
+	if model != nil {
+		n = len(model.functions)
+	}
 	return &asyncReporter{
 		model:        model,
 		wholeProgram: wholeProgram,
 		boundary:     boundary,
-		ids:          make(map[any]int),
+		semFnIDs:     make(map[*semanticFunction]int, n),
+		nodes:        make([]asyncReportNode, 0, n),
+		edges:        make([][]int, 0, n),
+		firstFrom:    make([]int, 0, n),
 		edgeSet:      make(map[[2]int]bool),
 		rootNodes:    make(map[int]bool),
 		cuts:         make(map[*types.Func]int),
@@ -189,17 +198,23 @@ func newAsyncReporter(model *SemanticModel, boundary *overrideBoundary, wholePro
 	}
 }
 
-// node returns the id of the node with identity key, adding it when new.
-func (r *asyncReporter) node(key any, node asyncReportNode) int {
-	// A known key keeps its node; a new one gets the next id.
-	if id, ok := r.ids[key]; ok {
-		return id
-	}
+func (r *asyncReporter) appendNode(node asyncReportNode) int {
 	id := len(r.nodes)
-	r.ids[key] = id
 	r.nodes = append(r.nodes, node)
 	r.edges = append(r.edges, nil)
 	r.firstFrom = append(r.firstFrom, noReportNode)
+	return id
+}
+
+func (r *asyncReporter) fnNode(fn *types.Func) int {
+	if id, ok := r.fnIDs[fn]; ok {
+		return id
+	}
+	if r.fnIDs == nil {
+		r.fnIDs = make(map[*types.Func]int)
+	}
+	id := r.appendNode(asyncReportNode{fn: fn})
+	r.fnIDs[fn] = id
 	return id
 }
 
@@ -211,7 +226,7 @@ func (r *asyncReporter) keyNode(key *types.Func) int {
 	if semFn := r.model.semanticFunctionFor(key); semFn != nil {
 		return r.semFnNode(semFn)
 	}
-	return r.node(key, asyncReportNode{fn: key})
+	return r.fnNode(key)
 }
 
 // semFnNode returns the node of a semantic function. The function of an
@@ -220,19 +235,31 @@ func (r *asyncReporter) semFnNode(semFn *semanticFunction) int {
 	if semFn.function != nil && isInterfaceMethod(semFn.function) {
 		return r.interfaceNode(semFn.function)
 	}
-	return r.node(semFn, asyncReportNode{semFn: semFn})
+	if id, ok := r.semFnIDs[semFn]; ok {
+		return id
+	}
+	id := r.appendNode(asyncReportNode{semFn: semFn})
+	r.semFnIDs[semFn] = id
+	return id
 }
 
 // interfaceNode returns the node of an interface method. The coloring marks
 // a named interface's method by full name, so its instances share a node.
 func (r *asyncReporter) interfaceNode(method *types.Func) int {
-	var key any = method
 	if interfaceMethodHasNamedReceiver(method) {
 		if fullName := r.model.functionFullName(method); fullName != "" {
-			key = "iface:" + fullName
+			if id, ok := r.ifaceIDs[fullName]; ok {
+				return id
+			}
+			if r.ifaceIDs == nil {
+				r.ifaceIDs = make(map[string]int)
+			}
+			id := r.appendNode(asyncReportNode{fn: method})
+			r.ifaceIDs[fullName] = id
+			return id
 		}
 	}
-	return r.node(key, asyncReportNode{fn: method})
+	return r.fnNode(method)
 }
 
 // isInterfaceMethod reports whether fn is a method of an interface.
