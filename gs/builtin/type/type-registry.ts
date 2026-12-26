@@ -484,7 +484,7 @@ export function typePackagePath(typeName: string): string {
  * which the Go spelling leaves out.
  */
 export function goTypeString(name: string): string {
-  return name.includes('·') ? name.replace(/·[0-9a-z]+/g, '') : name
+  return name.indexOf('·') >= 0 ? name.replace(/·[0-9a-z]+/g, '') : name
 }
 
 /**
@@ -505,20 +505,33 @@ export function typeInfoGoString(
 
   // Composite types spell their element types.
   switch (info.kind) {
-    case TypeKind.Pointer:
-      return spellType`*${info.elemType}`
-    case TypeKind.Slice:
-      return spellType`[]${info.elemType}`
-    case TypeKind.Array:
-      return spellType`[${String(info.length)}]${info.elemType}`
-    case TypeKind.Channel:
+    case TypeKind.Pointer: {
+      const elem = typeInfoGoString(info.elemType)
+      return elem === undefined ? undefined : '*' + elem
+    }
+    case TypeKind.Slice: {
+      const elem = typeInfoGoString(info.elemType)
+      return elem === undefined ? undefined : '[]' + elem
+    }
+    case TypeKind.Array: {
+      const elem = typeInfoGoString(info.elemType)
+      return elem === undefined ? undefined : '[' + info.length + ']' + elem
+    }
+    case TypeKind.Channel: {
+      const elem = typeInfoGoString(info.elemType)
+      if (elem === undefined) return undefined
       return (
-        info.direction === 'send' ? spellType`chan<- ${info.elemType}`
-        : info.direction === 'receive' ? spellType`<-chan ${info.elemType}`
-        : spellType`chan ${info.elemType}`
+        info.direction === 'send' ? 'chan<- ' + elem
+        : info.direction === 'receive' ? '<-chan ' + elem
+        : 'chan ' + elem
       )
-    case TypeKind.Map:
-      return spellType`map[${info.keyType}]${info.elemType}`
+    }
+    case TypeKind.Map: {
+      const key = typeInfoGoString(info.keyType)
+      if (key === undefined) return undefined
+      const elem = typeInfoGoString(info.elemType)
+      return elem === undefined ? undefined : 'map[' + key + ']' + elem
+    }
     case TypeKind.Function: {
       const signature = signatureString(
         info.params,
@@ -528,15 +541,19 @@ export function typeInfoGoString(
       return signature && 'func' + signature
     }
     case TypeKind.Interface: {
-      const methods = info.methods.map((method) => {
-        const signature = signatureString(
-          method.args.map((arg) => arg.type),
-          method.returns.map((result) => result.type),
+      const methods = info.methods
+      const spelled = new Array<string | undefined>(methods.length)
+      for (let i = 0; i < methods.length; i++) {
+        const method = methods[i]
+        const signature = methodSignatureString(
+          method.args,
+          method.returns,
           method.variadic,
         )
-        return signature && method.name + signature
-      })
-      return blockString('interface', methods.sort())
+        if (signature === undefined) return undefined
+        spelled[i] = method.name + signature
+      }
+      return blockString('interface', spelled.sort())
     }
     case TypeKind.Struct:
       return blockString('struct', info.fields.map(structFieldString))
@@ -544,42 +561,77 @@ export function typeInfoGoString(
   return undefined
 }
 
-// spellType is a template tag that spells the types between the strings, or
-// undefined if one of them cannot be spelled.
-function spellType(
-  strings: TemplateStringsArray,
-  ...types: (string | TypeInfo | undefined)[]
-): string | undefined {
-  let text = strings[0]
-  for (let i = 0; i < types.length; i++) {
-    const spelled = typeInfoGoString(types[i])
-    if (spelled === undefined) return undefined
-    text += spelled + strings[i + 1]
-  }
-  return text
-}
-
 // signatureString spells the parameters and results of a function type.
 function signatureString(
-  params: (string | TypeInfo)[] = [],
-  results: (string | TypeInfo)[] = [],
+  params?: (string | TypeInfo)[],
+  results?: (string | TypeInfo)[],
   variadic = false,
 ): string | undefined {
-  // The last parameter of a variadic function is spelled ...T, not []T.
-  const ins = params.map(typeInfoGoString)
-  const outs = results.map(typeInfoGoString)
-  if (ins.includes(undefined) || outs.includes(undefined)) {
-    return undefined
+  let text = '('
+  if (params !== undefined) {
+    const lastIdx = params.length - 1
+    for (let i = 0; i < params.length; i++) {
+      let spelled = typeInfoGoString(params[i])
+      if (spelled === undefined) return undefined
+      if (variadic && i === lastIdx && spelled.startsWith('[]')) {
+        spelled = '...' + spelled.slice(2)
+      }
+      if (i > 0) text += ', '
+      text += spelled
+    }
   }
-  if (variadic) {
-    ins.push(ins.pop()?.replace(/^\[\]/, '...'))
+  text += ')'
+  if (results === undefined || results.length === 0) {
+    return text
   }
-  const text = '(' + ins.join(', ') + ')'
-  return (
-    outs.length === 0 ? text
-    : outs.length === 1 ? text + ' ' + outs[0]
-    : text + ' (' + outs.join(', ') + ')'
-  )
+  if (results.length === 1) {
+    const out = typeInfoGoString(results[0])
+    return out === undefined ? undefined : text + ' ' + out
+  }
+  text += ' ('
+  for (let i = 0; i < results.length; i++) {
+    const out = typeInfoGoString(results[i])
+    if (out === undefined) return undefined
+    if (i > 0) text += ', '
+    text += out
+  }
+  return text + ')'
+}
+
+// methodSignatureString spells the arguments and returns of a method without
+// allocating intermediate type arrays.
+function methodSignatureString(
+  args: MethodArg[],
+  returns: MethodArg[],
+  variadic = false,
+): string | undefined {
+  let text = '('
+  const lastIdx = args.length - 1
+  for (let i = 0; i < args.length; i++) {
+    let spelled = typeInfoGoString(args[i].type)
+    if (spelled === undefined) return undefined
+    if (variadic && i === lastIdx && spelled.startsWith('[]')) {
+      spelled = '...' + spelled.slice(2)
+    }
+    if (i > 0) text += ', '
+    text += spelled
+  }
+  text += ')'
+  if (returns.length === 0) {
+    return text
+  }
+  if (returns.length === 1) {
+    const out = typeInfoGoString(returns[0].type)
+    return out === undefined ? undefined : text + ' ' + out
+  }
+  text += ' ('
+  for (let i = 0; i < returns.length; i++) {
+    const out = typeInfoGoString(returns[i].type)
+    if (out === undefined) return undefined
+    if (i > 0) text += ', '
+    text += out
+  }
+  return text + ')'
 }
 
 // blockString spells an interface or struct type with the given members.
@@ -926,8 +978,8 @@ export function areFuncParamOrResultArraysIdentical(
   if (arr1 === undefined && arr2 === undefined) return true
   if (arr1 === undefined || arr2 === undefined) return false
   if (arr1.length !== arr2.length) return false
-  for (const [index, typeInfo] of arr1.entries()) {
-    if (!areTypeInfosIdenticalWithSeen(typeInfo, arr2[index], state)) {
+  for (let i = 0; i < arr1.length; i++) {
+    if (!areTypeInfosIdenticalWithSeen(arr1[i], arr2[i], state)) {
       return false
     }
   }
@@ -1286,11 +1338,14 @@ export function areStructTypeInfosIdentical(
   struct2: StructTypeInfo,
   state: TypeInfoComparisonState,
 ): boolean {
-  if (struct1.fields.length !== struct2.fields.length) {
+  const fields1 = struct1.fields
+  const fields2 = struct2.fields
+  if (fields1.length !== fields2.length) {
     return false
   }
-  for (const [index, field1] of struct1.fields.entries()) {
-    const field2 = struct2.fields[index]
+  for (let i = 0; i < fields1.length; i++) {
+    const field1 = fields1[i]
+    const field2 = fields2[i]
     if (
       field2 === undefined ||
       field1.name !== field2.name ||
@@ -1310,13 +1365,19 @@ export function areInterfaceTypeInfosIdentical(
   interface2: InterfaceTypeInfo,
   state: TypeInfoComparisonState,
 ): boolean {
-  const methods1 = sortedMethodSignatures(interface1.methods)
-  const methods2 = sortedMethodSignatures(interface2.methods)
-  if (methods1.length !== methods2.length) {
+  const raw1 = interface1.methods
+  const raw2 = interface2.methods
+  if (raw1.length !== raw2.length) {
     return false
   }
-  for (const [index, method1] of methods1.entries()) {
-    const method2 = methods2[index]
+  if (raw1.length === 0) {
+    return true
+  }
+  const methods1 = sortedMethodSignatures(raw1)
+  const methods2 = sortedMethodSignatures(raw2)
+  for (let i = 0; i < methods1.length; i++) {
+    const method1 = methods1[i]
+    const method2 = methods2[i]
     if (
       method2 === undefined ||
       method1.name !== method2.name ||
@@ -1332,6 +1393,19 @@ export function areInterfaceTypeInfosIdentical(
 export function sortedMethodSignatures(
   methods: MethodSignature[] = [],
 ): MethodSignature[] {
+  if (methods.length <= 1) {
+    return methods
+  }
+  let sorted = true
+  for (let i = 1; i < methods.length; i++) {
+    if (methods[i - 1].name > methods[i].name) {
+      sorted = false
+      break
+    }
+  }
+  if (sorted) {
+    return methods
+  }
   return [...methods].sort((left, right) =>
     left.name < right.name ? -1
     : left.name > right.name ? 1
@@ -1347,8 +1421,9 @@ export function areMethodArgArraysIdentical(
   if (args1.length !== args2.length) {
     return false
   }
-  for (const [index, arg1] of args1.entries()) {
-    const arg2 = args2[index]
+  for (let i = 0; i < args1.length; i++) {
+    const arg1 = args1[i]
+    const arg2 = args2[i]
     if (
       arg2 === undefined ||
       !areTypeInfosIdenticalWithSeen(arg1.type, arg2.type, state)
