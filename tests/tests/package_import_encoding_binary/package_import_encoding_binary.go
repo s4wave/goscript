@@ -22,6 +22,30 @@ func main() {
 		println(int(b))
 	}
 	fixedWidth()
+	varints()
+}
+
+// varints encodes and decodes integers of each length, and reads encodings
+// that are cut short or too long.
+func varints() {
+	for _, x := range []uint64{0, 127, 128, 1<<49 - 1, 1 << 49, 1<<53 + 1, 1 << 63, 1<<64 - 1} {
+		window := append(make([]byte, 0, 16), 9)
+		enc := binary.AppendUvarint(window, x)[1:]
+		var arr [binary.MaxVarintLen64]byte
+		n := binary.PutUvarint(arr[:], x)
+		got, size := binary.Uvarint(enc)
+		_, short := binary.Uvarint(enc[:len(enc)-1])
+		println("uvarint:", got, size, n, short, bytes.Equal(enc, arr[:n]), enc[0], enc[len(enc)-1])
+		signed := binary.AppendVarint(nil, int64(x))
+		back, size := binary.Varint(signed)
+		println("varint:", back, size)
+	}
+	long := bytes.Repeat([]byte{0xff}, 12)
+	v, n := binary.Uvarint(long)
+	println("too long:", v, n)
+	long[9] = 2
+	v, n = binary.Uvarint(long)
+	println("overflow:", v, n)
 }
 
 // fixedWidth stores, reads and appends integers of each size in windows of a

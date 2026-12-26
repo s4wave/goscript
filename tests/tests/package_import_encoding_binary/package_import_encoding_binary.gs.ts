@@ -30,11 +30,38 @@ export async function main(): globalThis.Promise<void> {
 		await $.println(b)
 	}
 	await fixedWidth()
+	await varints()
+}
+
+export async function varints(): globalThis.Promise<void> {
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<bigint>([0n, 127n, 128n, 562949953421311n, 562949953421312n, 9007199254740993n, 9223372036854775808n, 18446744073709551615n]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+		let x = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as bigint)
+		let window = $.append($.makeSlice<number>(0, 16, "byte"), 9, $.byteSliceHint)
+		let enc = $.goSlice(binary.AppendUvarint(window, x), 1, undefined)
+		let arr: Uint8Array = $.arrayValue(new Uint8Array(10))
+		let n = binary.PutUvarint($.goSlice(arr, undefined, undefined), x)
+		let [got, size] = binary.Uvarint(enc)
+		let [, short] = binary.Uvarint($.goSlice(enc, undefined, $.sliceLen(enc) - 1))
+		await $.println("uvarint:", got, size, n, short, bytes.Equal(enc, $.goSlice(arr, undefined, n)), $.typedSliceIndex(enc!, 0), $.typedSliceIndex(enc!, $.sliceLen(enc) - 1))
+		let signed = binary.AppendVarint(null, $.int64(x))
+		let __goscriptTuple0: any = binary.Varint(signed)
+		let back: bigint = __goscriptTuple0[0]
+		size = __goscriptTuple0[1]
+		await $.println("varint:", back, size)
+	}
+	let long = bytes.Repeat(new Uint8Array([255]) as $.Slice<number>, 12)
+	let [v, n] = binary.Uvarint(long)
+	await $.println("too long:", v, n)
+	$.sliceElems(long!)[$.sliceSlot(long!, 9)] = 2
+	let __goscriptTuple1: any = binary.Uvarint(long)
+	v = __goscriptTuple1[0]
+	n = __goscriptTuple1[1]
+	await $.println("overflow:", v, n)
 }
 
 export async function fixedWidth(): globalThis.Promise<void> {
-	for (let __goscriptRangeTarget1 = $.arrayToSlice<any>([$.structInterfaceValue($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic2()), $.structInterfaceValue($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.BigEndian))), "binary.bigEndian", __goscriptStatic1())]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
-		let order = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as any)
+	for (let __goscriptRangeTarget2 = $.arrayToSlice<any>([$.structInterfaceValue($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic2()), $.structInterfaceValue($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.BigEndian))), "binary.bigEndian", __goscriptStatic1())]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+		let order = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as any)
 		// A store changes only its own bytes.
 		let buf = bytes.Repeat(new Uint8Array([238]) as $.Slice<number>, 10)
 		void (__goscriptAwait = (order !== null && (order as any).__isVarRef !== true && ((order as any).__goValue === undefined || (order as any).__goType?.charCodeAt(0) !== 42) ? (order as any) : $.pointerValue<any>(order)).PutUint16($.goSlice(buf, 1, undefined), 0xf1f2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)

@@ -346,45 +346,53 @@ export function AppendUvarint(
   buf: $.Slice<number>,
   x: number | bigint,
 ): $.Slice<number> {
-  let out = buf
-  let value = toUint64(x)
-  while (value >= 0x80n) {
-    out = $.append(out, Number(value & 0x7fn) | 0x80)
-    value >>= 7n
+  const n = encodeUvarint(x)
+  return $.appendSlice(buf, varintBuf.subarray(0, n), $.byteSliceHint)
+}
+
+// varintBuf holds the bytes that encodeUvarint writes.
+const varintBuf = new Uint8Array(MaxVarintLen64)
+
+// encodeUvarint writes the varint of x to varintBuf and returns its length.
+function encodeUvarint(x: number | bigint): number {
+  // The bits above the low 49 are zero in most values, whose other bits are
+  // handled as a number.
+  let i = 0
+  let wide = toUint64(x)
+  while (wide > 0x1ffffffffffffn) {
+    varintBuf[i++] = Number(wide & 0x7fn) | 0x80
+    wide >>= 7n
   }
-  return $.append(out, Number(value))
+  let value = Number(wide)
+  while (value >= 0x80) {
+    varintBuf[i++] = (value % 0x80) | 0x80
+    value = Math.floor(value / 0x80)
+  }
+  varintBuf[i++] = value
+  return i
 }
 
 export function PutUvarint(buf: $.Slice<number>, x: number | bigint): number {
-  let value = toUint64(x)
-  let i = 0
-  while (value >= 0x80n) {
-    setByte(buf, i, Number(value & 0x7fn) | 0x80)
-    value >>= 7n
-    i++
+  const n = encodeUvarint(x)
+  for (let i = 0; i < n; i++) {
+    setByte(buf, i, varintBuf[i])
   }
-  setByte(buf, i, Number(value))
-  return i + 1
+  return n
 }
 
 export function Uvarint(buf: $.Slice<number>): [bigint, number] {
-  const meta = $.isSliceProxy(buf) ? buf.__meta__ : null
-  const length = meta === null ? $.len(buf) : meta.length
-  const byte = (i: number): number =>
-    meta === null ?
-      byteAt(buf, i)
-    : Number(meta.backing[meta.offset + i]) & 0xff
-
+  // The first seven bytes hold 49 bits, which a number holds exactly.
+  const { backing, offset, length } = $.sliceRange(buf)
   let x = 0
-  let s = 0
+  let scale = 1
   const fastLen = Math.min(length, 7)
   for (let i = 0; i < fastLen; i++) {
-    const b = byte(i)
+    const b = backing[offset + i]
     if (b < 0x80) {
-      return [BigInt(x + b * 2 ** s), i + 1]
+      return [BigInt(x + b * scale), i + 1]
     }
-    x += (b & 0x7f) * 2 ** s
-    s += 7
+    x += (b & 0x7f) * scale
+    scale *= 0x80
   }
   if (length < 7) {
     return [uint64Result(0n), 0]
@@ -393,7 +401,7 @@ export function Uvarint(buf: $.Slice<number>): [bigint, number] {
   let wide = BigInt(x)
   let shift = 49n
   for (let i = 7; i < Math.min(length, MaxVarintLen64); i++) {
-    const b = byte(i)
+    const b = backing[offset + i]
     if (b < 0x80) {
       if (i === MaxVarintLen64 - 1 && b > 1) {
         return [uint64Result(0n), -(i + 1)]
