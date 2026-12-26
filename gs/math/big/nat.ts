@@ -49,12 +49,27 @@ export function fromWords(words: Word[]): bigint {
   if (words.length === 2) {
     return (BigInt(words[1]) << 64n) | BigInt(words[0])
   }
-  let hex = ''
-  for (let i = words.length - 1; i >= 0; i--) {
-    hex += BigInt(words[i]).toString(16).padStart(16, '0')
+  if (words.length <= 8) {
+    let out = BigInt(words[words.length - 1])
+    for (let i = words.length - 2; i >= 0; i--) {
+      out = (out << 64n) | BigInt(words[i])
+    }
+    return out
   }
-  return BigInt('0x' + hex)
+  const parts = new Array<string>(words.length)
+  for (let i = words.length - 1, j = 0; i >= 0; i--, j++) {
+    parts[j] = BigInt(words[i]).toString(16).padStart(16, '0')
+  }
+  return BigInt('0x' + parts.join(''))
 }
+
+function hexNibble(code: number): number {
+  return code <= 57 ? code - 48 : (code | 32) - 87
+}
+
+const hexBytes: string[] = Array.from({ length: 256 }, (_, i) =>
+  i.toString(16).padStart(2, '0'),
+)
 
 // low64 returns the least significant 64 bits of v, which must not be negative.
 export function low64(v: bigint): bigint {
@@ -66,20 +81,27 @@ export function bitLen(v: bigint): number {
   if (v === 0n) {
     return 0
   }
+  if (v <= 0xffffffffn) {
+    return 32 - Math.clz32(Number(v))
+  }
   const hex = v.toString(16)
-  return (hex.length - 1) * 4 + 32 - Math.clz32(parseInt(hex[0], 16))
+  return (hex.length - 1) * 4 + 32 - Math.clz32(hexNibble(hex.charCodeAt(0)))
 }
 
 // trailingZeroBits returns the number of consecutive least significant zero
 // bits of v, for v > 0.
 export function trailingZeroBits(v: bigint): number {
+  const lo = Number(v & 0xffffffffn)
+  if (lo !== 0) {
+    return 31 - Math.clz32(lo & -lo)
+  }
   // Count the zero bits below the lowest set bit from the hex digits.
   const hex = v.toString(16)
   let i = hex.length - 1
-  while (hex[i] === '0') {
+  while (hex.charCodeAt(i) === 48) {
     i--
   }
-  const digit = parseInt(hex[i], 16)
+  const digit = hexNibble(hex.charCodeAt(i))
   return (hex.length - 1 - i) * 4 + (31 - Math.clz32(digit & -digit))
 }
 
@@ -462,26 +484,56 @@ export function bytesOf(v: bigint): Uint8Array {
     return new Uint8Array(0)
   }
 
-  // Pad the hex digits to whole bytes and read them pairwise.
-  let hex = v.toString(16)
-  if (hex.length % 2 === 1) {
-    hex = '0' + hex
+  const hex = v.toString(16)
+  const hexLen = hex.length
+  const odd = hexLen & 1
+  const byteLen = (hexLen + odd) >>> 1
+  const out = new Uint8Array(byteLen)
+  let hi = 0
+  let oi = 0
+  if (odd !== 0) {
+    out[0] = hexNibble(hex.charCodeAt(0))
+    hi = 1
+    oi = 1
   }
-  const out = new Uint8Array(hex.length / 2)
-  for (let i = 0; i < out.length; i++) {
-    out[i] = parseInt(hex.slice(2 * i, 2 * i + 2), 16)
+  for (; oi < byteLen; oi++, hi += 2) {
+    out[oi] =
+      (hexNibble(hex.charCodeAt(hi)) << 4) |
+      hexNibble(hex.charCodeAt(hi + 1))
   }
   return out
 }
 
 // valueOfBytes returns the number with the given big-endian bytes.
 export function valueOfBytes(buf: $.Slice<number>): bigint {
-  const bytes = $.bytesToUint8Array(buf)
-  let hex = ''
-  for (const b of bytes) {
-    hex += b.toString(16).padStart(2, '0')
+  const bytes = $.readBytes(buf as $.Bytes)
+  const len = bytes.length
+  if (len === 0) {
+    return 0n
   }
-  return hex === '' ? 0n : BigInt('0x' + hex)
+  if (len <= 64) {
+    let out = 0n
+    let i = 0
+    const end4 = len & ~3
+    for (; i < end4; i += 4) {
+      const w =
+        ((bytes[i] << 24) |
+          (bytes[i + 1] << 16) |
+          (bytes[i + 2] << 8) |
+          bytes[i + 3]) >>>
+        0
+      out = (out << 32n) | BigInt(w)
+    }
+    for (; i < len; i++) {
+      out = (out << 8n) | BigInt(bytes[i])
+    }
+    return out
+  }
+  const parts = new Array<string>(len)
+  for (let i = 0; i < len; i++) {
+    parts[i] = hexBytes[bytes[i]]
+  }
+  return BigInt('0x' + parts.join(''))
 }
 
 // quoteText returns text as a quoted string, for the %q of an error message.
