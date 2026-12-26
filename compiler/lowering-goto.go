@@ -331,13 +331,11 @@ func (o *LoweringOwner) lowerGotoDispatch(
 	for _, idx := range targets {
 		starts[idx] = 0
 	}
-	stateIdxs := slices.Sorted(func(yield func(int) bool) {
-		for idx := range starts {
-			if !yield(idx) {
-				return
-			}
-		}
-	})
+	stateIdxs := make([]int, 0, len(starts))
+	for idx := range starts {
+		stateIdxs = append(stateIdxs, idx)
+	}
+	slices.Sort(stateIdxs)
 	for state, idx := range stateIdxs {
 		starts[idx] = state
 	}
