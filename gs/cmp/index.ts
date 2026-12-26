@@ -16,39 +16,20 @@ export type Ordered = number | string | bigint
 // Floating-point NaN orders below every non-NaN value and equals itself, as in
 // Go's cmp.Compare; raw JS < / > would report two incomparable NaNs as equal.
 export function Compare<T extends Ordered>(a: T, b: T): number {
-  const aNaN = Number.isNaN(a as number)
-  const bNaN = Number.isNaN(b as number)
+  if (a < b) return -1
+  if (a > b) return 1
+  if (a === b) return 0
+  const aNaN = a !== a
+  const bNaN = b !== b
   if (aNaN && bNaN) return 0
-  if (aNaN || a < b) return -1
-  if (bNaN || a > b) return 1
-  return 0
+  return aNaN ? -1 : 1
 }
 
 // Less reports whether a < b, treating NaN as less than any non-NaN value to
 // match Go's cmp.Less.
 export function Less<T extends Ordered>(a: T, b: T): boolean {
-  return (Number.isNaN(a as number) && !Number.isNaN(b as number)) || a < b
-}
-
-// isZeroValue reports whether v equals the zero value for its comparable kind,
-// matching Go's `val != zero` test in cmp.Or. Scalars compare against their
-// typed zero; pointers, interfaces, maps, slices, channels, and funcs are zero
-// only when nil.
-function isZeroValue(v: unknown): boolean {
-  switch (typeof v) {
-    case 'number':
-      return v === 0
-    case 'bigint':
-      return v === 0n
-    case 'string':
-      return v === ''
-    case 'boolean':
-      return v === false
-    case 'undefined':
-      return true
-    default:
-      return v === null
-  }
+  if (a < b) return true
+  return a !== a && b === b
 }
 
 // Or returns the first of its arguments that is not equal to that comparable
@@ -57,11 +38,26 @@ function isZeroValue(v: unknown): boolean {
 export function Or<T>(typeArgs: $.GenericTypeArgs, ...vals: T[]): T
 export function Or<T>(...vals: T[]): T
 export function Or<T>(...args: unknown[]): T {
-  const vals = $.stripGenericTypeArgs(args) as T[]
-  for (const v of vals) {
-    if (!isZeroValue(v)) {
-      return v
+  const len = args.length
+  const first = args[0]
+  const start =
+    typeof first === 'object' &&
+    first !== null &&
+    $.genericTypeArgsMarker in first
+      ? 1
+      : 0
+  for (let i = start; i < len; i++) {
+    const v = args[i]
+    if (
+      v !== 0 &&
+      v !== '' &&
+      v !== false &&
+      v !== null &&
+      v !== undefined &&
+      v !== 0n
+    ) {
+      return v as T
     }
   }
-  return vals.length > 0 ? vals[vals.length - 1] : (undefined as T)
+  return len > start ? (args[len - 1] as T) : (undefined as T)
 }
