@@ -69,14 +69,16 @@ type packageInitCall struct {
 // code returns the statement that makes the call, qualified by the module
 // alias when it is not empty.
 func (c packageInitCall) code(module string) string {
-	call := c.name + "()"
 	if module != "" {
-		call = module + "." + call
+		if c.async {
+			return "await " + module + "." + c.name + "()"
+		}
+		return module + "." + c.name + "()"
 	}
 	if c.async {
-		return "await " + call
+		return "await " + c.name + "()"
 	}
-	return call
+	return c.name + "()"
 }
 
 type loweredImport struct {
