@@ -134,24 +134,37 @@ func typeIsInterface(typ types.Type) bool {
 }
 
 func safeIdentifier(value string) string {
-	var b strings.Builder
-	for idx, r := range value {
-		valid := r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || idx != 0 && r >= '0' && r <= '9'
-		if valid {
-			b.WriteRune(r)
-			continue
-		}
-		if r > 127 {
-			b.WriteString("_u")
-			b.WriteString(strconv.FormatInt(int64(r), 16))
-			continue
-		}
-		b.WriteByte('_')
-	}
-	if b.Len() == 0 {
+	if len(value) == 0 {
 		return "_"
 	}
-	identifier := b.String()
+	// Fast path: most Go identifiers are already valid ASCII JS identifiers.
+	identifier := value
+	allValid := true
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if !(c == '_' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (i != 0 && c >= '0' && c <= '9')) {
+			allValid = false
+			break
+		}
+	}
+	if !allValid {
+		var b strings.Builder
+		b.Grow(len(value))
+		for idx, r := range value {
+			valid := r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || idx != 0 && r >= '0' && r <= '9'
+			if valid {
+				b.WriteByte(byte(r))
+				continue
+			}
+			if r > 127 {
+				b.WriteString("_u")
+				b.WriteString(strconv.FormatInt(int64(r), 16))
+				continue
+			}
+			b.WriteByte('_')
+		}
+		identifier = b.String()
+	}
 	switch identifier {
 	case "abstract", "any", "arguments", "as", "asserts", "async", "await", "boolean",
 		"break", "case", "catch", "class", "const", "constructor", "continue", "debugger",
