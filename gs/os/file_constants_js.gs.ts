@@ -2,14 +2,27 @@ import * as $ from "@goscript/builtin/index.js";
 import { ErrUnimplemented } from "./error.gs.js";
 import { getEnv, getPlatform } from "./types_js.gs.js";
 
-function pickFirstEnv(keys: string[]): string {
-	for (const key of keys) {
-		const value = getEnv(key)
+const tempDirEnvKeys = ["TMPDIR", "TEMP", "TMP"]
+const winCacheDirEnvKeys = ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]
+const winConfigDirEnvKeys = ["APPDATA", "USERPROFILE"]
+const winHomeDirEnvKeys = ["USERPROFILE", "HOMEDRIVE", "HOME"]
+
+function pickFirstEnv(keys: readonly string[]): string {
+	for (let i = 0; i < keys.length; i++) {
+		const value = getEnv(keys[i])
 		if (value !== "") {
 			return value
 		}
 	}
 	return ""
+}
+
+function trimTrailingSlashes(path: string): string {
+	let end = path.length
+	while (end > 0 && path.charCodeAt(end - 1) === 47) {
+		end--
+	}
+	return end === path.length ? path : path.slice(0, end)
 }
 
 // O_RDONLY File open flags - using values compatible with typical Unix systems.
@@ -62,7 +75,7 @@ export class LinkError {
 }
 
 export function TempDir(): string {
-	const value = pickFirstEnv(["TMPDIR", "TEMP", "TMP"])
+	const value = pickFirstEnv(tempDirEnvKeys)
 	if (value !== "") {
 		return value
 	}
@@ -71,13 +84,13 @@ export function TempDir(): string {
 
 export function UserCacheDir(): [string, $.GoError] {
 	if (getPlatform() === "win32") {
-		const value = pickFirstEnv(["LOCALAPPDATA", "APPDATA", "USERPROFILE"])
+		const value = pickFirstEnv(winCacheDirEnvKeys)
 		if (value !== "") {
 			return [value, null]
 		}
 		return ["", ErrUnimplemented]
 	}
-	const value = pickFirstEnv(["XDG_CACHE_HOME"])
+	const value = getEnv("XDG_CACHE_HOME")
 	if (value !== "") {
 		return [value, null]
 	}
@@ -85,18 +98,18 @@ export function UserCacheDir(): [string, $.GoError] {
 	if (err !== null || home === "") {
 		return ["", err ?? ErrUnimplemented]
 	}
-	return [home.replace(/\/+$/, "") + "/.cache", null]
+	return [trimTrailingSlashes(home) + "/.cache", null]
 }
 
 export function UserConfigDir(): [string, $.GoError] {
 	if (getPlatform() === "win32") {
-		const value = pickFirstEnv(["APPDATA", "USERPROFILE"])
+		const value = pickFirstEnv(winConfigDirEnvKeys)
 		if (value !== "") {
 			return [value, null]
 		}
 		return ["", ErrUnimplemented]
 	}
-	const value = pickFirstEnv(["XDG_CONFIG_HOME"])
+	const value = getEnv("XDG_CONFIG_HOME")
 	if (value !== "") {
 		return [value, null]
 	}
@@ -104,12 +117,11 @@ export function UserConfigDir(): [string, $.GoError] {
 	if (err !== null || home === "") {
 		return ["", err ?? ErrUnimplemented]
 	}
-	return [home.replace(/\/+$/, "") + "/.config", null]
+	return [trimTrailingSlashes(home) + "/.config", null]
 }
 
 export function UserHomeDir(): [string, $.GoError] {
-	const keys = getPlatform() === "win32" ? ["USERPROFILE", "HOMEDRIVE", "HOME"] : ["HOME"]
-	const value = pickFirstEnv(keys)
+	const value = getPlatform() === "win32" ? pickFirstEnv(winHomeDirEnvKeys) : getEnv("HOME")
 	if (value !== "") {
 		return [value, null]
 	}
