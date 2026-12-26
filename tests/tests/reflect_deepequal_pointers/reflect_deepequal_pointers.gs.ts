@@ -25,6 +25,10 @@ $.registerNamedValueType(
 	[$.methodSignature("M")]
 );
 
+export type table = globalThis.Map<string, any> | null
+
+$.registerNamedType("main.table", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }));
+
 export class Inner {
 	public declare Name: string
 
@@ -225,6 +229,126 @@ export class nested {
 	)
 }
 
+export class node {
+	public declare V: number
+
+	public declare Next: node | $.VarRef<node> | null
+
+	public declare Any: any
+
+	constructor(__goscriptValue?: boolean, V$?: number, Next$?: node | $.VarRef<node> | null, Any$?: any) {
+		this.V = V$ ?? 0
+		this.Next = Next$ ?? (null! as node | $.VarRef<node> | null)
+		this.Any = Any$ ?? (null! as any)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): node {
+		return new node(true, this.V, this.Next, this.Any)
+	}
+
+	public __goscriptAssign(source: node): this {
+		this.V = source.V
+		this.Next = source.Next
+		this.Any = $.assignFieldValue(this.Any, source.Any)
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.node",
+		() => new node(),
+		[],
+		node,
+		() => [/* @__PURE__ */ $.structField("V", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Next", /* @__PURE__ */ $.pointerType("main.node"), [1], 8, true), /* @__PURE__ */ $.structField("Any", { kind: $.TypeKind.Interface, methods: [] }, [2], 16, true)]
+	)
+}
+
+export class pipes {
+	public declare C: $.Channel<number> | null
+
+	public declare R: $.Channel<number> | null
+
+	constructor(__goscriptValue?: boolean, C$?: $.Channel<number> | null, R$?: $.Channel<number> | null) {
+		this.C = C$ ?? (null! as $.Channel<number> | null)
+		this.R = R$ ?? (null! as $.Channel<number> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): pipes {
+		return new pipes(true, this.C, this.R)
+	}
+
+	public __goscriptAssign(source: pipes): this {
+		this.C = source.C
+		this.R = source.R
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.pipes",
+		() => new pipes(),
+		[],
+		pipes,
+		() => [/* @__PURE__ */ $.structField("C", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), [0], 0, true), /* @__PURE__ */ $.structField("R", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"), [1], 8, true)]
+	)
+}
+
+export class point {
+	public declare X: number
+
+	constructor(__goscriptValue?: boolean, X$?: number) {
+		this.X = X$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): point {
+		return new point(true, this.X)
+	}
+
+	public __goscriptAssign(source: point): this {
+		this.X = source.X
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.point",
+		() => new point(),
+		[],
+		point,
+		() => [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)]
+	)
+}
+
+export class link {
+	public declare P: point | $.VarRef<point> | null
+
+	public declare V: point
+
+	constructor(__goscriptValue?: boolean, P$?: point | $.VarRef<point> | null, V$?: point) {
+		this.P = P$ ?? (null! as point | $.VarRef<point> | null)
+		this.V = V$ ?? new point(true)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): link {
+		return new link(true, this.P, this.V.clone())
+	}
+
+	public __goscriptAssign(source: link): this {
+		this.P = source.P
+		this.V.__goscriptAssign(source.V)
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.link",
+		() => new link(),
+		[],
+		link,
+		() => [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.pointerType("main.point"), [0], 0, true), /* @__PURE__ */ $.structField("V", "main.point", [1], 8, true)]
+	)
+}
+
 export async function main(): globalThis.Promise<void> {
 	// reflect.New of a struct versus &T{}.
 	let n = reflect.New($.pointerValueOrNil(reflect.TypeOf($.structInterfaceValue(new Inner(true), "main.Inner", "main.Inner")))!)
@@ -323,6 +447,9 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("nil:", reflect.DeepEqual($.interfaceValue(nilp, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), ni.Interface()))
 	await selfUnequal()
 	await compositeValues()
+	await cycles()
+	await channels()
+	await nils()
 }
 
 export async function selfUnequal(): globalThis.Promise<void> {
@@ -407,6 +534,107 @@ export async function compositeValues(): globalThis.Promise<void> {
 	await $.println("types:", reflect.DeepEqual($.structInterfaceValue(new _number(true, 1), "main.number", "main.number"), $.structInterfaceValue(new other(true, 1), "main.other", "main.other")), reflect.DeepEqual($.interfaceValue($.arrayValue([1], __goscriptStatic1()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), $.namedValueInterfaceValue<any>($.arrayValue([1], __goscriptStatic1()), "main.vec", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())), reflect.DeepEqual($.interfaceValue(v, "*main.number", /* @__PURE__ */ $.pointerType("main.number")), $.structInterfaceValue((v.value).clone(), "main.number", "main.number")))
 }
 
+export function ring(values: $.Slice<number>): node | $.VarRef<node> | null {
+	let first = new node(false, $.plainSliceIndex(values!, 0))
+	let last: node | $.VarRef<node> | null = first
+	for (let __goscriptRangeTarget0 = $.goSlice(values, 1, undefined), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let v = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number)
+		$.pointerValue<node>(last).Next = new node(false, v)
+		last = $.pointerValue<node>(last).Next
+	}
+	$.pointerValue<node>(last).Next = first
+	return first
+}
+
+export async function cycles(): globalThis.Promise<void> {
+	await $.println("pointer cycles:", reflect.DeepEqual($.interfaceValue(ring($.arrayToSlice<number>([1])), "*main.node", /* @__PURE__ */ $.pointerType("main.node")), $.interfaceValue(ring($.arrayToSlice<number>([1])), "*main.node", /* @__PURE__ */ $.pointerType("main.node"))), reflect.DeepEqual($.interfaceValue(ring($.arrayToSlice<number>([1])), "*main.node", /* @__PURE__ */ $.pointerType("main.node")), $.interfaceValue(ring($.arrayToSlice<number>([2])), "*main.node", /* @__PURE__ */ $.pointerType("main.node"))), reflect.DeepEqual($.interfaceValue(ring($.arrayToSlice<number>([1, 1])), "*main.node", /* @__PURE__ */ $.pointerType("main.node")), $.interfaceValue(ring($.arrayToSlice<number>([1, 1, 1])), "*main.node", /* @__PURE__ */ $.pointerType("main.node"))), reflect.DeepEqual($.interfaceValue(ring($.arrayToSlice<number>([1, 2])), "*main.node", /* @__PURE__ */ $.pointerType("main.node")), $.interfaceValue(ring($.arrayToSlice<number>([1, 2, 3])), "*main.node", /* @__PURE__ */ $.pointerType("main.node"))), reflect.DeepEqual($.structInterfaceValue(($.pointerValue<node>(ring($.arrayToSlice<number>([1, 2])))).clone(), "main.node", "main.node"), $.structInterfaceValue(($.pointerValue<node>(ring($.arrayToSlice<number>([1, 2])))).clone(), "main.node", "main.node")))
+	let a = new node()
+	let b = new node()
+	let a$: node = a == null ? $.pointerTarget<node>(a) : (a as any).__isVarRef === true ? (a as any).value : (a as any).__goValue === undefined ? (a as any) : $.pointerTarget<node>(a)
+	let b$: node = b == null ? $.pointerTarget<node>(b) : (b as any).__isVarRef === true ? (b as any).value : (b as any).__goValue === undefined ? (b as any) : $.pointerTarget<node>(b)
+	let __goscriptAssign0_0: any = $.interfaceValue(a, "*main.node", /* @__PURE__ */ $.pointerType("main.node"))
+	let __goscriptAssign0_1: any = $.interfaceValue(b, "*main.node", /* @__PURE__ */ $.pointerType("main.node"));
+	;(a$ as node).Any = __goscriptAssign0_0;
+	;(b$ as node).Any = __goscriptAssign0_1
+	await $.println("interface cycles:", reflect.DeepEqual($.interfaceValue(a, "*main.node", /* @__PURE__ */ $.pointerType("main.node")), $.interfaceValue(b, "*main.node", /* @__PURE__ */ $.pointerType("main.node"))))
+	let __goscriptAssign1_0: any = $.interfaceValue($.fieldRef((a$ as node), "Any"), "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))
+	let __goscriptAssign1_1: any = $.interfaceValue($.fieldRef((b$ as node), "Any"), "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }));
+	;(a$ as node).Any = __goscriptAssign1_0;
+	;(b$ as node).Any = __goscriptAssign1_1
+	await $.println("variable cycles:", reflect.DeepEqual($.interfaceValue(a, "*main.node", /* @__PURE__ */ $.pointerType("main.node")), $.interfaceValue(b, "*main.node", /* @__PURE__ */ $.pointerType("main.node"))))
+
+	let s = $.makeSlice<any>(2)
+	let t = $.makeSlice<any>(2)
+	let __goscriptAssign2_0: any = $.interfaceValue(s, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))
+	let __goscriptAssign2_1: any = $.interfaceValue(t, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))
+	$.sliceElems(s!)[$.sliceSlot(s!, 0)] = __goscriptAssign2_0
+	$.sliceElems(t!)[$.sliceSlot(t!, 0)] = __goscriptAssign2_1
+	await $.println("slice cycles:", reflect.DeepEqual($.interfaceValue(s, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(t, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))
+	$.sliceElems(t!)[$.sliceSlot(t!, 1)] = $.basicInterfaceValue(1, "int")
+	await $.println("unequal slice cycles:", reflect.DeepEqual($.interfaceValue(s, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(t, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))
+	let __goscriptAssign3_0: any = $.interfaceValue($.goSlice(s, undefined, 1), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))
+	let __goscriptAssign3_1: any = $.interfaceValue($.goSlice(t, undefined, 1), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))
+	$.sliceElems(s!)[$.sliceSlot(s!, 0)] = __goscriptAssign3_0
+	$.sliceElems(t!)[$.sliceSlot(t!, 0)] = __goscriptAssign3_1
+	await $.println("slice window cycles:", reflect.DeepEqual($.interfaceValue($.goSlice(s, undefined, 1), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.goSlice(t, undefined, 1), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))), reflect.DeepEqual($.interfaceValue(s, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(t, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))
+
+	let m = $.makeMap<string, any>([])
+	let n = $.makeMap<string, any>([])
+	let __goscriptAssign4_0: any = $.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))
+	let __goscriptAssign4_1: any = $.interfaceValue(n, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))
+	$.mapSet(m, "a", __goscriptAssign4_0)
+	$.mapSet(n, "a", __goscriptAssign4_1)
+	await $.println("map cycles:", reflect.DeepEqual($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(n, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))))
+	let __goscriptAssign5_0: any = $.basicInterfaceValue(1, "int")
+	let __goscriptAssign5_1: any = $.basicInterfaceValue(2, "int")
+	$.mapSet(m, "b", __goscriptAssign5_0)
+	$.mapSet(n, "b", __goscriptAssign5_1)
+	await $.println("unequal map cycles:", reflect.DeepEqual($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(n, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))))
+	let o = $.makeMap<string, any>([])
+	let p = $.makeMap<string, any>([])
+	let __goscriptAssign6_0: any = $.interfaceValue($.arrayToSlice<any>([$.interfaceValue(o, "main.table", "main.table")]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))
+	let __goscriptAssign6_1: any = $.interfaceValue($.arrayToSlice<any>([$.interfaceValue(p, "main.table", "main.table")]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))
+	$.mapSet(o, "a", __goscriptAssign6_0)
+	$.mapSet(p, "a", __goscriptAssign6_1)
+	await $.println("mixed cycles:", reflect.DeepEqual($.interfaceValue(o, "main.table", "main.table"), $.interfaceValue(p, "main.table", "main.table")))
+
+	// A struct is compared although a pointer to it was compared before.
+	let x = new link(false, undefined, new point(true, 1))
+	let y = new link(false, undefined, new point(true, 2))
+	let x$: link = x == null ? $.pointerTarget<link>(x) : (x as any).__isVarRef === true ? (x as any).value : (x as any).__goValue === undefined ? (x as any) : $.pointerTarget<link>(x)
+	let y$: link = y == null ? $.pointerTarget<link>(y) : (y as any).__isVarRef === true ? (y as any).value : (y as any).__goValue === undefined ? (y as any) : $.pointerTarget<link>(y)
+	let __goscriptAssign7_0: point | $.VarRef<point> | null = $.fieldRef((x$ as link), "V")
+	let __goscriptAssign7_1: point | $.VarRef<point> | null = $.fieldRef((y$ as link), "V");
+	;(x$ as link).P = __goscriptAssign7_0;
+	;(y$ as link).P = __goscriptAssign7_1
+	await $.println("pointer to own field:", reflect.DeepEqual($.interfaceValue(x, "*main.link", /* @__PURE__ */ $.pointerType("main.link")), $.interfaceValue(y, "*main.link", /* @__PURE__ */ $.pointerType("main.link"))));
+	;(y$ as link).V.X = 1
+	await $.println("equal pointer to own field:", reflect.DeepEqual($.interfaceValue(x, "*main.link", /* @__PURE__ */ $.pointerType("main.link")), $.interfaceValue(y, "*main.link", /* @__PURE__ */ $.pointerType("main.link"))))
+	let v = new point(false, 1)
+	let w = new point(false, 1)
+	await $.println("repeated pair:", reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([$.interfaceValue(v, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.structInterfaceValue(($.pointerValue<point>(v)).clone(), "main.point", "main.point"), $.interfaceValue($.arrayToSlice<point>([($.pointerValue<point>(v)).clone()]), "[]main.point", /* @__PURE__ */ $.sliceType("main.point"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([$.interfaceValue(w, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.structInterfaceValue(($.pointerValue<point>(w)).clone(), "main.point", "main.point"), $.interfaceValue($.arrayToSlice<point>([new point(true, 2)]), "[]main.point", /* @__PURE__ */ $.sliceType("main.point"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))), reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([$.interfaceValue(v, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.interfaceValue(v, "*main.point", /* @__PURE__ */ $.pointerType("main.point"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([$.interfaceValue(w, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.structInterfaceValue(($.pointerValue<point>(w)).clone(), "main.point", "main.point")]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))
+}
+
+export async function channels(): globalThis.Promise<void> {
+	let c: $.VarRef<$.Channel<number> | null> = $.varRef($.makeChannel<number>(0, 0, "both"))
+	let d: $.VarRef<$.Channel<number> | null> = $.varRef($.makeChannel<number>(0, 0, "both"))
+	await $.println("channels:", reflect.DeepEqual($.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.interfaceValue(d.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))), reflect.DeepEqual($.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))), reflect.DeepEqual($.interfaceValue($.makeChannel<number>(1, 0, "both"), "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.interfaceValue($.makeChannel<number>(2, 0, "both"), "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))))
+	await $.println("one way channels:", reflect.DeepEqual($.namedValueInterfaceValue<any>(c.value, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive")), $.namedValueInterfaceValue<any>(d.value, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"))), reflect.DeepEqual($.namedValueInterfaceValue<any>(c.value, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive")), $.namedValueInterfaceValue<any>(c.value, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"))), reflect.DeepEqual($.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.namedValueInterfaceValue<any>(c.value, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"))))
+	await $.println("channel fields:", reflect.DeepEqual($.structInterfaceValue(new pipes(true, c.value, c.value), "main.pipes", "main.pipes"), $.structInterfaceValue(new pipes(true, d.value, c.value), "main.pipes", "main.pipes")), reflect.DeepEqual($.structInterfaceValue(new pipes(true, c.value, c.value), "main.pipes", "main.pipes"), $.structInterfaceValue(new pipes(true, c.value, d.value), "main.pipes", "main.pipes")), reflect.DeepEqual($.structInterfaceValue(new pipes(true, c.value, c.value), "main.pipes", "main.pipes"), $.structInterfaceValue(new pipes(true, c.value, c.value), "main.pipes", "main.pipes")), reflect.DeepEqual($.structInterfaceValue(new pipes(true, c.value), "main.pipes", "main.pipes"), $.structInterfaceValue(new pipes(true), "main.pipes", "main.pipes")))
+	await $.println("channel elements:", reflect.DeepEqual($.interfaceValue($.arrayToSlice<$.Channel<number> | null>([c.value]), "[]chan int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))), $.interfaceValue($.arrayToSlice<$.Channel<number> | null>([d.value]), "[]chan int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")))), reflect.DeepEqual($.interfaceValue($.arrayToSlice<$.Channel<number> | null>([c.value]), "[]chan int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))), $.interfaceValue($.arrayToSlice<$.Channel<number> | null>([c.value]), "[]chan int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")))), reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([$.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([$.interfaceValue(d.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))), reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([$.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([$.interfaceValue(c.value, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))
+	await $.println("channel pointers:", reflect.DeepEqual($.interfaceValue(c, "*chan int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))), $.interfaceValue(d, "*chan int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")))), reflect.DeepEqual($.interfaceValue(c, "*chan int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"))), $.interfaceValue(c, "*chan int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")))))
+}
+
+export async function nils(): globalThis.Promise<void> {
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<any>([$.interfaceValue(null, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(null, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.namedValueInterfaceValue<any>(null, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive")), $.interfaceValue(null, "func(any) error", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: ["error"] } as $.FunctionTypeInfo)), $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), $.interfaceValue(null, "main.table", "main.table")]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+		let v = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as any)
+		let zero = reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
+		await $.println("nil:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf(v)).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), reflect.DeepEqual(v, zero), reflect.DeepEqual(zero, v), reflect.DeepEqual(zero, zero), reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([v]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([zero]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))), reflect.DeepEqual(zero, null))
+	}
+	await $.println("nil and empty:", reflect.DeepEqual(reflect.Zero($.pointerValueOrNil(reflect.TypeOf($.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))))!).Interface(), $.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), reflect.DeepEqual(reflect.Zero($.pointerValueOrNil(reflect.TypeOf($.interfaceValue(new point(), "*main.point", /* @__PURE__ */ $.pointerType("main.point"))))!).Interface(), $.interfaceValue(new point(), "*main.point", /* @__PURE__ */ $.pointerType("main.point"))))
+	await $.println("nil types:", reflect.DeepEqual(reflect.Zero($.pointerValueOrNil(reflect.TypeOf($.interfaceValue(new point(), "*main.point", /* @__PURE__ */ $.pointerType("main.point"))))!).Interface(), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))))
+}
+
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= (/* @__PURE__ */ $.arrayType("main.number", 2))
@@ -446,6 +674,8 @@ var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
 	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1), 1))
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await main()

@@ -29,3 +29,31 @@ nested array: false true
 nested interface: false
 slices: true false false
 types: false false false
+pointer cycles: true false true false true
+interface cycles: true
+variable cycles: true
+slice cycles: true
+unequal slice cycles: false
+slice window cycles: true false
+map cycles: true
+unequal map cycles: false
+mixed cycles: true
+pointer to own field: false
+equal pointer to own field: true
+repeated pair: false false
+channels: false true false
+one way channels: false true false
+channel fields: false false true false
+channel elements: false true false true
+channel pointers: false true
+nil: *main.point true true true true false
+nil: *int true true true true false
+nil: []int true true true true false
+nil: map[string]interface {} true true true true false
+nil: chan int true true true true false
+nil: <-chan int true true true true false
+nil: func(interface {}) error true true true true false
+nil: main.action true true true true false
+nil: main.table true true true true false
+nil and empty: false false
+nil types: false

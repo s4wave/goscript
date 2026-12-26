@@ -56,17 +56,19 @@ export function DeepEqual(
   x: ReflectValue | null | undefined,
   y: ReflectValue | null | undefined,
 ): boolean {
-  return deepValueEqual(x, y)
+  return deepValueEqual(x, y, undefined, new globalThis.Map())
 }
 
 // deepValueEqual reports whether two values of the given static type are
 // deeply equal. Without a type, or with that of an interface, they have the
 // types they carry. The type tells a struct from a pointer to it, which is the
-// same object, and an array from a slice.
+// same object, and an array from a slice. The pairs of pointers, slices and
+// maps that were compared before are in visited.
 function deepValueEqual(
   x: unknown,
   y: unknown,
-  type?: $.TypeInfo | string,
+  type: $.TypeInfo | string | undefined,
+  visited: VisitedPairs,
 ): boolean {
   // Functions are equal only if both are nil.
   if (x === null || y === null || x === undefined || y === undefined) {
@@ -79,31 +81,44 @@ function deepValueEqual(
   // Two interfaces are equal only if they hold values of the same type.
   let info = $.resolveTypeInfo(type)
   if (info === undefined || info.kind === $.TypeKind.Interface) {
-    if (differentGoTypes(x, y)) {
+    if (hasGoType(x) && hasGoType(y) && !$.sameGoType(x, y)) {
       return false
     }
     info = dynamicTypeInfo(x) ?? dynamicTypeInfo(y)
   }
 
   // A box is a transparent carrier for the value of a type, so it also
-  // compares with a raw value.
-  const xBoxed = $.isNamedValueBox(x)
-  const yBoxed = $.isNamedValueBox(y)
-  if (xBoxed || yBoxed) {
-    return deepValueEqual(
-      xBoxed ? x.__goValue : x,
-      yBoxed ? y.__goValue : y,
-      info,
-    )
-  }
-  if (isTypedNil(x) || isTypedNil(y)) {
-    return isTypedNil(x) && isTypedNil(y) && !differentGoTypes(x, y)
+  // compares with a raw value. A nil has two forms: a typed nil and a box that
+  // holds null.
+  if (isCarrier(x) || isCarrier(y)) {
+    return deepValueEqual(carriedValue(x), carriedValue(y), info, visited)
   }
 
   // A pointer, slice, map or channel equals itself whatever it refers to. A
   // struct, array or complex number does not if it holds a NaN or a function.
   if (x === y && !isCompositeValue(x, info)) {
     return true
+  }
+
+  // Other channels are different, whatever they hold.
+  if (isChannel(x, info) || isChannel(y, info)) {
+    return false
+  }
+
+  // Values that refer to themselves are compared once: a pair of references
+  // that is compared again is equal if the rest is. The pair of structs that
+  // two pointers point to may be the same objects, but structs are not
+  // looked up here.
+  if (isReference(x, info) && isReference(y, info)) {
+    let seen = visited.get(x)
+    if (seen?.has(y)) {
+      return true
+    }
+    if (seen === undefined) {
+      seen = new Set()
+      visited.set(x, seen)
+    }
+    seen.add(y)
   }
 
   // Pointers are equal if they are the same or if they point to deeply equal
@@ -119,13 +134,13 @@ function deepValueEqual(
   const xRef = $.isVarRef(x)
   const yRef = $.isVarRef(y)
   if (xRef && yRef) {
-    return deepValueEqual(x.value, y.value, info)
+    return deepValueEqual(x.value, y.value, info, visited)
   }
   if (xRef && $.isStructObject(x.value)) {
-    return deepValueEqual(x.value, y, info)
+    return deepValueEqual(x.value, y, info, visited)
   }
   if (yRef && $.isStructObject(y.value)) {
-    return deepValueEqual(x, y.value, info)
+    return deepValueEqual(x, y.value, info, visited)
   }
 
   // Different types are never equal
@@ -154,6 +169,7 @@ function deepValueEqual(
           xs.backing[xs.offset + i],
           ys.backing[ys.offset + i],
           elemType,
+          visited,
         )
       ) {
         return false
@@ -174,7 +190,10 @@ function deepValueEqual(
     }
     const elemType = info?.kind === $.TypeKind.Map ? info.elemType : undefined
     for (const [key, value] of x) {
-      if (!y.has(key) || !deepValueEqual(value, y.get(key), elemType)) {
+      if (
+        !y.has(key) ||
+        !deepValueEqual(value, y.get(key), elemType, visited)
+      ) {
         return false
       }
     }
@@ -206,6 +225,7 @@ function deepValueEqual(
           (x as Record<string, unknown>)[key],
           (y as Record<string, unknown>)[key],
           field?.type,
+          visited,
         )
       ) {
         return false
@@ -218,29 +238,11 @@ function deepValueEqual(
   return x === y
 }
 
-// goType returns the name of the Go type that a value in an interface
-// carries, or undefined.
-function goType(value: unknown): string | undefined {
-  const name = (value as { __goType?: unknown }).__goType
-  return typeof name === 'string' ? name : undefined
-}
-
-// differentGoTypes reports whether x and y both carry a Go type, and not the
-// same one. The name of a type may be spelled in two ways, such as with any or
-// interface {}, so types with different names are compared by their parts.
-function differentGoTypes(x: unknown, y: unknown): boolean {
-  const xType = goType(x)
-  const yType = goType(y)
-  if (xType === undefined || yType === undefined || xType === yType) {
-    return false
-  }
-  const xInfo = (x as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo
-  const yInfo = (y as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo
-  return (
-    xInfo === undefined ||
-    yInfo === undefined ||
-    !$.areTypeInfosIdentical(xInfo, yInfo)
-  )
+// hasGoType reports whether a value in an interface carries its Go type.
+function hasGoType(
+  value: unknown,
+): value is { __goType: string; __goTypeInfo?: $.TypeInfo | string } {
+  return typeof (value as { __goType?: unknown }).__goType === 'string'
 }
 
 // dynamicTypeInfo returns the type that a value in an interface carries, or
@@ -250,16 +252,13 @@ function dynamicTypeInfo(value: unknown): $.TypeInfo | undefined {
   if (typeof value !== 'object' || value === null) {
     return undefined
   }
-  const name = goType(value)
-  if (name !== undefined) {
+  if (hasGoType(value)) {
     const info =
-      $.resolveTypeInfo(
-        (value as { __goTypeInfo?: $.TypeInfo | string }).__goTypeInfo,
-      ) ?? $.resolveTypeInfo(name)
+      $.resolveTypeInfo(value.__goTypeInfo) ?? $.resolveTypeInfo(value.__goType)
     if (info !== undefined) {
       return info
     }
-    if (name.startsWith('*')) {
+    if (value.__goType.startsWith('*')) {
       return { kind: $.TypeKind.Pointer }
     }
   }
@@ -270,9 +269,57 @@ function dynamicTypeInfo(value: unknown): $.TypeInfo | undefined {
   )
 }
 
+// VisitedPairs holds, for each reference on the left of a comparison, those on
+// the right that it was compared with.
+type VisitedPairs = globalThis.Map<object, Set<object>>
+
+// isCarrier reports whether value carries a Go value in an interface, as a box
+// or a typed nil does, instead of being it.
+function isCarrier(value: unknown): boolean {
+  return $.isNamedValueBox(value) || isTypedNil(value)
+}
+
+// carriedValue returns the Go value that value carries, or value itself if it
+// carries none.
+function carriedValue(value: unknown): unknown {
+  if (isTypedNil(value)) {
+    return null
+  }
+  return $.isNamedValueBox(value) ? (value.__goValue ?? null) : value
+}
+
 // isTypedNil reports whether value is a nil of some type in an interface.
 function isTypedNil(value: unknown): boolean {
   return (value as { __isTypedNil?: unknown }).__isTypedNil === true
+}
+
+// isChannel reports whether value, of the type info if known, is a channel.
+function isChannel(value: unknown, info: $.TypeInfo | undefined): boolean {
+  if (info !== undefined) {
+    return info.kind === $.TypeKind.Channel
+  }
+  return (
+    !$.isStructObject(value) &&
+    typeof (value as Partial<$.Channel<unknown>>).selectReceive === 'function'
+  )
+}
+
+// isReference reports whether value, of the type info if known, is a pointer,
+// slice or map, through which a value can refer to itself.
+function isReference(
+  value: unknown,
+  info: $.TypeInfo | undefined,
+): value is object {
+  switch (info?.kind) {
+    case $.TypeKind.Pointer:
+    case $.TypeKind.Slice:
+    case $.TypeKind.Map:
+      return typeof value === 'object'
+    case undefined:
+      return typeof value === 'object' && !isCompositeValue(value, info)
+    default:
+      return false
+  }
 }
 
 // isCompositeValue reports whether value, of the type info if known, is a
