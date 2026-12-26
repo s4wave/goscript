@@ -46,6 +46,6 @@ export function Float64bits(f: number): bigint {
 // Float64frombits(Float64bits(x)) == x. The uint64 argument is a bigint.
 export function Float64frombits(b: bigint): number {
 	// The bits are stored and the float read back.
-	uint64View[0] = BigInt.asUintN(64, b);
+	uint64View[0] = b;
 	return float64View[0];
 }
