@@ -101,4 +101,59 @@ func main() {
 	println("reflect:", x, received.Int(), reflect.ValueOf(values[2]).Elem().Field(0).Int())
 	println("deep:", reflect.DeepEqual(values[2], pointPtr(&point{9})), reflect.DeepEqual(values[2], s))
 	println(fmt.Sprintf("%v %+v %v %T", values[2], values[2], values[8], values[6]))
+	reflectedFields()
+}
+
+type getter struct{ X int }
+
+func (g *getter) Get() int { return g.X }
+
+type getterPtr *getter
+
+type cell[T any] struct{ V T }
+
+func (c *cell[T]) Get() T { return c.V }
+
+type cellPtr *cell[int]
+
+type shared struct {
+	P getterPtr
+	R <-chan int
+	S chan<- int
+	C chan int
+	Q *getter
+	G cellPtr
+}
+
+// reflectedFields reads one pointer and one channel as fields of several types
+// with reflect, which must leave the types of other interfaces to them.
+func reflectedFields() {
+	g, ch, c := &getter{3}, make(chan int, 1), &cell[int]{4}
+	var ptr, pipe any = g, ch
+	fields := reflect.ValueOf(shared{g, ch, ch, ch, g, c})
+	for i := range fields.NumField() {
+		v := fields.Field(i).Interface()
+		_, get := v.(interface{ Get() int })
+		again := fields.Field(i).Interface()
+		fmt.Printf("field: %T %v %v %v %v\n", v, get, v == ptr, v == pipe, v == again)
+		fmt.Println(reflect.TypeOf(v) == fields.Field(i).Type(), reflect.ValueOf(v).Pointer() == fields.Field(i).Pointer())
+
+		_, get = ptr.(interface{ Get() int })
+		_, both := pipe.(chan int)
+		fmt.Printf("others: %T %T %v %v %v %v\n", ptr, pipe, get, both, ptr == any(g), pipe == any(ch))
+	}
+
+	// The boxed channels send and receive.
+	fields.Field(2).Interface().(chan<- int) <- 5
+	fmt.Println("received:", <-fields.Field(1).Interface().(<-chan int))
+	reflect.ValueOf(fields.Field(2).Interface()).Send(reflect.ValueOf(6))
+	r, ok := reflect.ValueOf(fields.Field(1).Interface()).Recv()
+	fmt.Println("received:", r, ok)
+
+	// A nil pointer or channel keeps its type.
+	empty := reflect.ValueOf(shared{})
+	for i := range empty.NumField() {
+		v := empty.Field(i).Interface()
+		fmt.Printf("nil: %T %v %v\n", v, v == nil, v == empty.Field(i).Interface())
+	}
 }

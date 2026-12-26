@@ -15,3 +15,29 @@ shared: 5 9 7
 reflect: 8 4 9
 deep: true false
 &{9} &{X:9} <nil> main.source
+field: main.getterPtr false false false true
+true true
+others: *main.getter chan int true true true true
+field: <-chan int false false false true
+true true
+others: *main.getter chan int true true true true
+field: chan<- int false false false true
+true true
+others: *main.getter chan int true true true true
+field: chan int false false true true
+true true
+others: *main.getter chan int true true true true
+field: *main.getter true true false true
+true true
+others: *main.getter chan int true true true true
+field: main.cellPtr false false false true
+true true
+others: *main.getter chan int true true true true
+received: 5
+received: 6 true
+nil: main.getterPtr false true
+nil: <-chan int false true
+nil: chan<- int false true
+nil: chan int false true
+nil: *main.getter false true
+nil: main.cellPtr false true

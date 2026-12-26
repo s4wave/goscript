@@ -11,6 +11,7 @@ import {
 import {
   Array,
   Bool,
+  BothDir,
   Chan,
   Complex128,
   Complex64,
@@ -893,6 +894,23 @@ export class Value {
     // Find whether the type or its pointer element is named.
     const { typeInfo, typeString, namedType, elemType, namedElemType } =
       boxingInfo(this._type)
+
+    // A pointer or channel shares its object with values of other types, so
+    // the object carries only the type *T or chan T, and a box carries a named
+    // pointer type, which has no methods, or a channel type of one direction,
+    // as the compiler boxes them. A named channel type is boxed below.
+    if (
+      namedType ?
+        this._type.Kind() === Ptr
+      : this._type.Kind() === Chan && this._type.ChanDir!() !== BothDir
+    ) {
+      return $.namedValueInterfaceValue<ReflectValue>(
+        current,
+        typeString,
+        {},
+        typeInfo,
+      )
+    }
 
     // An instance of a generic struct type is boxed with the methods of its
     // instantiated type, as the compiler boxes it, since its methods take
