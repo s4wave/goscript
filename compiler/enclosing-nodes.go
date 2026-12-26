@@ -25,7 +25,7 @@ func enclosingNodes(file *ast.File, pos, end token.Pos) []ast.Node {
 	}
 
 	// Descend only into the nodes that contain the source.
-	var path []ast.Node
+	path := make([]ast.Node, 0, 8)
 	ast.Inspect(file.Decls[idx], func(node ast.Node) bool {
 		if node == nil || node.Pos() > pos || node.End() <= pos || node.End() < end {
 			return false
