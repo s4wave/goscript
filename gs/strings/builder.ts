@@ -1,14 +1,33 @@
 import * as $ from '@goscript/builtin/index.js'
 
+const BYTE_STRINGS: readonly string[] = Array.from({ length: 256 }, (_, i) =>
+  String.fromCharCode(i),
+)
+
 function builderValue(
   builder: Builder | $.VarRef<Builder> | null | undefined,
 ): Builder {
+  if (builder instanceof Builder) {
+    return builder
+  }
   return $.pointerValue<Builder>(builder)
+}
+
+function resolveForWrite(
+  self: Builder | $.VarRef<Builder> | null | undefined,
+): Builder {
+  const builder = self instanceof Builder ? self : $.pointerValue<Builder>(self)
+  if (builder._addr === null) {
+    builder._addr = builder
+  } else if (builder._addr !== builder) {
+    $.panic("strings: illegal use of non-zero Builder copied by value")
+  }
+  return builder
 }
 
 export class Builder {
   private _content: string = ''
-  private _addr: Builder | null = null
+  /** @internal */ _addr: Builder | null = null
 
   constructor(_init?: Partial<{}>) {
     // Simple constructor - no complex initialization needed
@@ -19,15 +38,6 @@ export class Builder {
     cloned._content = this._content
     cloned._addr = this._addr
     return cloned
-  }
-
-  private copyCheck(): void {
-    const builder = builderValue(this)
-    if (builder._addr == null) {
-      builder._addr = builder
-    } else if (builder._addr !== builder) {
-      $.panic('strings: illegal use of non-zero Builder copied by value')
-    }
   }
 
   // String returns the accumulated string.
@@ -59,7 +69,7 @@ export class Builder {
   // another n bytes. After Grow(n), at least n bytes can be written to b
   // without another allocation. If n is negative, Grow panics.
   public Grow(n: number): void {
-    builderValue(this).copyCheck()
+    resolveForWrite(this)
     if (n < 0) {
       $.panic('strings.Builder.Grow: negative count')
     }
@@ -69,27 +79,28 @@ export class Builder {
   // Write appends the contents of p to b's buffer.
   // Write always returns len(p), nil.
   public Write(p: $.Bytes): [number, $.GoError] {
-    builderValue(this).copyCheck()
-    const builder = builderValue(this)
+    const builder = resolveForWrite(this)
     const bytes = $.bytesToUint8Array(p)
     builder._content += $.bytesToString(bytes)
-    return [$.len(p), null]
+    return [bytes.length, null]
   }
 
   // WriteByte appends the byte c to b's buffer.
   // The returned error is always nil.
   public WriteByte(c: number): $.GoError {
-    builderValue(this).copyCheck()
-    const builder = builderValue(this)
-    builder._content += String.fromCharCode(c & 0xff)
+    const builder = resolveForWrite(this)
+    builder._content += BYTE_STRINGS[c & 0xff]
     return null
   }
 
   // WriteRune appends the UTF-8 encoding of Unicode code point r to b's buffer.
   // It returns the length of r and a nil error.
   public WriteRune(r: number): [number, $.GoError] {
-    builderValue(this).copyCheck()
-    const builder = builderValue(this)
+    const builder = resolveForWrite(this)
+    if (r >= 0 && r < 0x80) {
+      builder._content += BYTE_STRINGS[r]
+      return [1, null]
+    }
     const str = $.runeToString(r)
     builder._content += str
     return [str.length, null]
@@ -98,8 +109,7 @@ export class Builder {
   // WriteString appends the contents of s to b's buffer.
   // It returns the length of s and a nil error.
   public WriteString(s: string): [number, $.GoError] {
-    builderValue(this).copyCheck()
-    const builder = builderValue(this)
+    const builder = resolveForWrite(this)
     builder._content += s
     return [s.length, null]
   }
