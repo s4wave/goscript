@@ -43,7 +43,7 @@ const callSiteParamName = "__goscriptCaller"
 // //goscript:callsite marks in the declarations of pkgs. A directive on a
 // function without a body is an error.
 func collectCallSiteDirectives(pkgs []*packages.Package) (map[*types.Func]bool, []Diagnostic) {
-	functions := make(map[*types.Func]bool)
+	var functions map[*types.Func]bool
 	var diagnostics []Diagnostic
 	for _, pkg := range pkgs {
 		if pkg == nil || pkg.TypesInfo == nil {
@@ -71,6 +71,9 @@ func collectCallSiteDirectives(pkgs []*packages.Package) (map[*types.Func]bool, 
 						Position: diagnosticPositionFromSource(sourcePos(pkg, fnDecl.Pos()), ""),
 					})
 					continue
+				}
+				if functions == nil {
+					functions = make(map[*types.Func]bool)
 				}
 				functions[fn] = true
 			}
@@ -107,10 +110,17 @@ func (o *LoweringOwner) callSiteParam(ctx lowerFileContext, fn *types.Func) (low
 // that //goscript:callsite marks or that override metadata says takes one, and
 // whether the call passes one.
 func (o *LoweringOwner) callSiteArg(ctx lowerFileContext, call *ast.CallExpr) (string, bool) {
+	// Fast exit when neither the enclosing function nor any function in the
+	// program uses //goscript:callsite.
+	if !ctx.callSiteFunction && (ctx.model == nil || len(ctx.model.callSiteFunctions) == 0) {
+		return "", false
+	}
+
 	// Only a direct call of such a function, or of such a method on a
 	// concrete receiver, passes one.
 	pkg := ctx.semPkg.source
-	if fun, ok := ast.Unparen(call.Fun).(*ast.SelectorExpr); ok {
+	unparenFun := ast.Unparen(call.Fun)
+	if fun, ok := unparenFun.(*ast.SelectorExpr); ok {
 		if selection := pkg.TypesInfo.Selections[fun]; selection != nil &&
 			(selection.Kind() != types.MethodVal || isInterfaceType(selection.Recv())) {
 			return "", false
@@ -120,7 +130,7 @@ func (o *LoweringOwner) callSiteArg(ctx lowerFileContext, call *ast.CallExpr) (s
 	// An override such as runtime.Caller takes one only from a marked
 	// function, as the frames of other functions come from the JavaScript
 	// stack, which also names their functions.
-	fn := calledFunction(pkg, ast.Unparen(call.Fun))
+	fn := calledFunction(pkg, unparenFun)
 	marked := fn != nil && ctx.model.isCallSiteFunction(fn.Origin())
 	if !marked && !(ctx.callSiteFunction && o.facts.TakesCallSite(fn)) {
 		return "", false
@@ -129,11 +139,25 @@ func (o *LoweringOwner) callSiteArg(ctx lowerFileContext, call *ast.CallExpr) (s
 	// The site names the file as go build -trimpath does, and the line of the
 	// opening parenthesis, as Go reports it.
 	pos := pkg.Fset.Position(call.Lparen)
-	site := "{ file: " + strconv.Quote(callSiteFile(pkg, pos.Filename)) + ", line: " + strconv.Itoa(pos.Line)
+	fileName := callSiteFile(pkg, pos.Filename)
+	var b strings.Builder
+	extra := 24
 	if ctx.callSiteFunction {
-		site += ", caller: " + callSiteParamName
+		extra += 10 + len(callSiteParamName)
 	}
-	return site + " }", true
+	b.Grow(len(fileName) + extra)
+	b.WriteString("{ file: ")
+	var quoteBuf [128]byte
+	b.Write(strconv.AppendQuote(quoteBuf[:0], fileName))
+	b.WriteString(", line: ")
+	var intBuf [20]byte
+	b.Write(strconv.AppendInt(intBuf[:0], int64(pos.Line), 10))
+	if ctx.callSiteFunction {
+		b.WriteString(", caller: ")
+		b.WriteString(callSiteParamName)
+	}
+	b.WriteString(" }")
+	return b.String(), true
 }
 
 // callSiteFile names a source file of pkg as go build -trimpath does: by the
@@ -142,7 +166,17 @@ func (o *LoweringOwner) callSiteArg(ctx lowerFileContext, call *ast.CallExpr) (s
 func callSiteFile(pkg *packages.Package, filename string) string {
 	// A file in its module's directory is named by its path there.
 	if module := pkg.Module; module != nil && module.Dir != "" {
-		rel, err := filepath.Rel(module.Dir, filename)
+		dir := module.Dir
+		if len(filename) > len(dir) &&
+			strings.HasPrefix(filename, dir) &&
+			filename[len(dir)] == '/' &&
+			strings.IndexByte(filename, '\\') < 0 &&
+			!strings.Contains(filename[len(dir)+1:], "..") &&
+			!strings.Contains(filename[len(dir)+1:], "//") &&
+			!strings.HasSuffix(module.Path, "/") {
+			return module.Path + filename[len(dir):]
+		}
+		rel, err := filepath.Rel(dir, filename)
 		if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			return path.Join(module.Path, filepath.ToSlash(rel))
 		}
