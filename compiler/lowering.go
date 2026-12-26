@@ -627,15 +627,16 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 	loweredFile.typePackagePath, loweredFile.typePackageNames = fileTypePackagePath(semPkg, file)
 	loweredFile.noCheck = slices.ContainsFunc(file.Decls, declTooLargeForFlowAnalysis) ||
 		slices.ContainsFunc(associatedMethods, func(decl *ast.FuncDecl) bool { return declTooLargeForFlowAnalysis(decl) })
-	importAliases := make(map[string]string)
-	importPaths := make(map[string]string)
-	importNames := make(map[string]string)
-	importObjects := make(map[*types.PkgName]string)
+	impCap := len(file.Imports)
+	importAliases := make(map[string]string, impCap)
+	importPaths := make(map[string]string, impCap)
+	importNames := make(map[string]string, impCap)
+	importObjects := make(map[*types.PkgName]string, impCap)
 	localRefs := o.analyzeLocalFileReferences(semPkg, file, sourcePath, associatedMethods, declFiles, outputNames)
 	reservedImportAliases := localRefs.reservedNames
-	seenImport := make(map[string]bool)
-	namedImportPaths := make(map[string]bool)
-	imports := make([]lowerFileImport, 0)
+	seenImport := make(map[string]bool, impCap)
+	namedImportPaths := make(map[string]bool, impCap)
+	imports := make([]lowerFileImport, 0, impCap)
 	for idx, importFile := range semPkg.source.Syntax {
 		importSourcePath := sourceFilePath(semPkg, idx, importFile)
 		if !relevantImportFiles[importSourcePath] {
@@ -1106,8 +1107,8 @@ func (o *LoweringOwner) pointerMethods(named *types.Named) []types.Object {
 	}
 	methodSet := types.NewMethodSet(types.NewPointer(named))
 	methods := make([]types.Object, 0, methodSet.Len())
-	for method := range methodSet.Methods() {
-		methods = append(methods, method.Obj())
+	for i := range methodSet.Len() {
+		methods = append(methods, methodSet.At(i).Obj())
 	}
 	if o.methods == nil {
 		o.methods = make(map[*types.Named][]types.Object)
@@ -1195,18 +1196,16 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			addTypeDeps(typed.Type())
 			if named, ok := types.Unalias(typed.Type()).(*types.Named); ok {
 				if structType := structUnderlyingType(named); structType != nil {
-					for field := range structType.Fields() {
-						addRuntimeTypeDeps(field.Type())
+					for i := range structType.NumFields() {
+						addRuntimeTypeDeps(structType.Field(i).Type())
 					}
 				}
-			}
-			if named, ok := types.Unalias(typed.Type()).(*types.Named); ok {
 				// A named value type declared here registers its methods at run
 				// time (see lowerNamedValueTypeRegistration), so it uses them as
 				// values.
 				registered := declFile == sourcePath && registersNamedValueMethods(named)
-				for method := range named.Methods() {
-					addObject(method, registered)
+				for i := range named.NumMethods() {
+					addObject(named.Method(i), registered)
 				}
 			}
 		case *types.Var:
@@ -1222,13 +1221,13 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 				addTypeDeps(receiver.Type())
 			}
 			if params := signature.Params(); params != nil {
-				for param := range params.Variables() {
-					addTypeDeps(param.Type())
+				for i := range params.Len() {
+					addTypeDeps(params.At(i).Type())
 				}
 			}
 			if results := signature.Results(); results != nil {
-				for result := range results.Variables() {
-					addTypeDeps(result.Type())
+				for i := range results.Len() {
+					addTypeDeps(results.At(i).Type())
 				}
 			}
 		}
@@ -1259,15 +1258,19 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 		switch typed := typ.(type) {
 		case *types.Alias:
 			addTypeName(typed.Obj())
-			for arg := range typed.TypeArgs().Types() {
-				addTypeDeps(arg)
+			if typeArgs := typed.TypeArgs(); typeArgs != nil {
+				for i := range typeArgs.Len() {
+					addTypeDeps(typeArgs.At(i))
+				}
 			}
 			addTypeDeps(typed.Rhs())
 			return
 		case *types.Named:
 			local := addTypeName(typed.Obj())
-			for arg := range typed.TypeArgs().Types() {
-				addTypeDeps(arg)
+			if typeArgs := typed.TypeArgs(); typeArgs != nil {
+				for i := range typeArgs.Len() {
+					addTypeDeps(typeArgs.At(i))
+				}
 			}
 			if local {
 				addTypeDeps(typed.Underlying())
@@ -1289,23 +1292,27 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 		case *types.Chan:
 			addTypeDeps(typed.Elem())
 		case *types.Struct:
-			for field := range typed.Fields() {
-				addTypeDeps(field.Type())
+			for i := range typed.NumFields() {
+				addTypeDeps(typed.Field(i).Type())
 			}
 		case *types.Signature:
-			for param := range typed.Params().Variables() {
-				addTypeDeps(param.Type())
+			if params := typed.Params(); params != nil {
+				for i := range params.Len() {
+					addTypeDeps(params.At(i).Type())
+				}
 			}
-			for result := range typed.Results().Variables() {
-				addTypeDeps(result.Type())
+			if results := typed.Results(); results != nil {
+				for i := range results.Len() {
+					addTypeDeps(results.At(i).Type())
+				}
 			}
 		case *types.Interface:
 			typed.Complete()
-			for method := range typed.Methods() {
-				addTypeDeps(method.Type())
+			for i := range typed.NumMethods() {
+				addTypeDeps(typed.Method(i).Type())
 			}
-			for etyp := range typed.EmbeddedTypes() {
-				addTypeDeps(etyp)
+			for i := range typed.NumEmbeddeds() {
+				addTypeDeps(typed.EmbeddedType(i))
 			}
 		}
 	}
@@ -1330,8 +1337,10 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 			switch typed := typ.(type) {
 			case *types.Alias:
 				addObject(typed.Obj(), true)
-				for arg := range typed.TypeArgs().Types() {
-					visit(arg)
+				if typeArgs := typed.TypeArgs(); typeArgs != nil {
+					for i := range typeArgs.Len() {
+						visit(typeArgs.At(i))
+					}
 				}
 				visit(typed.Rhs())
 				return
@@ -1342,8 +1351,10 @@ func (o *LoweringOwner) analyzeLocalFileReferences(
 						addObject(method, true)
 					}
 				}
-				for arg := range typed.TypeArgs().Types() {
-					visit(arg)
+				if typeArgs := typed.TypeArgs(); typeArgs != nil {
+					for i := range typeArgs.Len() {
+						visit(typeArgs.At(i))
+					}
 				}
 				return
 			}
