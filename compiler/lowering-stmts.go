@@ -1099,10 +1099,23 @@ func fixedPointerReceiver(ctx lowerFileContext, x ast.Expr, selection *types.Sel
 // hoistedPrelude returns the statements that evaluate the hoisted temporaries,
 // each ending in a newline.
 func hoistedPrelude(hoisted []string) string {
-	if len(hoisted) == 0 {
+	switch len(hoisted) {
+	case 0:
 		return ""
+	case 1:
+		return hoisted[0] + "\n"
 	}
-	return strings.Join(hoisted, "\n") + "\n"
+	n := len(hoisted)
+	for _, s := range hoisted {
+		n += len(s)
+	}
+	var b strings.Builder
+	b.Grow(n)
+	for _, s := range hoisted {
+		b.WriteString(s)
+		b.WriteByte('\n')
+	}
+	return b.String()
 }
 
 // statementCallNeedsCalleeValue reports whether the function that a defer or
