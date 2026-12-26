@@ -41,8 +41,20 @@ func funcValueShape(typ types.Type) string {
 		return ""
 	}
 	var b strings.Builder
+	b.Grow(64)
 	writeSignatureShape(&b, signature)
 	return b.String()
+}
+
+func writeShapeInt(b *strings.Builder, n int64) {
+	var buf [20]byte
+	b.Write(strconv.AppendInt(buf[:0], n, 10))
+}
+
+func writeShapeCountedString(b *strings.Builder, text string) {
+	writeShapeInt(b, int64(len(text)))
+	b.WriteByte(':')
+	b.WriteString(text)
 }
 
 // writeSignatureShape writes the shape of signature without its receiver.
@@ -55,16 +67,19 @@ func writeSignatureShape(b *strings.Builder, signature *types.Signature) {
 	} else {
 		b.WriteByte('0')
 	}
-	b.WriteString("," + strconv.Itoa(params.Len()) + "," + strconv.Itoa(results.Len()))
+	b.WriteByte(',')
+	writeShapeInt(b, int64(params.Len()))
+	b.WriteByte(',')
+	writeShapeInt(b, int64(results.Len()))
 
 	// The operands are the parameter types, then the result types.
-	for v := range params.Variables() {
+	for i := range params.Len() {
 		b.WriteByte(' ')
-		writeTypeShape(b, v.Type())
+		writeTypeShape(b, params.At(i).Type())
 	}
-	for v := range results.Variables() {
+	for i := range results.Len() {
 		b.WriteByte(' ')
-		writeTypeShape(b, v.Type())
+		writeTypeShape(b, results.At(i).Type())
 	}
 	b.WriteByte(')')
 }
@@ -73,18 +88,36 @@ func writeSignatureShape(b *strings.Builder, signature *types.Signature) {
 func writeTypeShape(b *strings.Builder, typ types.Type) {
 	typ = types.Unalias(typ)
 	switch typed := typ.(type) {
+	case *types.Basic:
+		writeShapeCountedString(b, typed.Name())
 	case *types.TypeParam:
 		b.WriteString(funcShapeWildcard)
 	case *types.Pointer:
-		writeCompositeShape(b, "*", typed.Elem())
+		b.WriteString("(* ")
+		writeTypeShape(b, typed.Elem())
+		b.WriteByte(')')
 	case *types.Slice:
-		writeCompositeShape(b, "[]", typed.Elem())
+		b.WriteString("([] ")
+		writeTypeShape(b, typed.Elem())
+		b.WriteByte(')')
 	case *types.Array:
-		writeCompositeShape(b, "["+strconv.FormatInt(typed.Len(), 10)+"]", typed.Elem())
+		b.WriteString("([")
+		writeShapeInt(b, typed.Len())
+		b.WriteString("] ")
+		writeTypeShape(b, typed.Elem())
+		b.WriteByte(')')
 	case *types.Map:
-		writeCompositeShape(b, "map", typed.Key(), typed.Elem())
+		b.WriteString("(map ")
+		writeTypeShape(b, typed.Key())
+		b.WriteByte(' ')
+		writeTypeShape(b, typed.Elem())
+		b.WriteByte(')')
 	case *types.Chan:
-		writeCompositeShape(b, "chan"+strconv.Itoa(int(typed.Dir())), typed.Elem())
+		b.WriteString("(chan")
+		writeShapeInt(b, int64(typed.Dir()))
+		b.WriteByte(' ')
+		writeTypeShape(b, typed.Elem())
+		b.WriteByte(')')
 	case *types.Signature:
 		writeSignatureShape(b, typed)
 	case *types.Named:
@@ -94,85 +127,124 @@ func writeTypeShape(b *strings.Builder, typ types.Type) {
 	}
 }
 
-// writeCompositeShape writes an operator applied to the shapes of operands.
-func writeCompositeShape(b *strings.Builder, op string, operands ...types.Type) {
-	b.WriteString("(" + op)
-	for _, operand := range operands {
-		b.WriteByte(' ')
-		writeTypeShape(b, operand)
-	}
-	b.WriteByte(')')
-}
-
 // writeNamedShape writes a named type as an atom, or as an operator over its
 // type arguments when it is an instance.
 func writeNamedShape(b *strings.Builder, named *types.Named) {
-	// A type that is not an instance is an atom.
+	// A non-instantiated named type never mentions a type parameter and is an atom.
 	args := named.TypeArgs()
 	if args.Len() == 0 {
-		writeAtomShape(b, named)
+		if named.TypeParams().Len() == 0 {
+			if obj := named.Obj(); obj != nil {
+				name := obj.Name()
+				if pkg := obj.Pkg(); pkg != nil {
+					pkgPath := pkg.Path()
+					writeShapeInt(b, int64(len(pkgPath)+1+len(name)))
+					b.WriteByte(':')
+					b.WriteString(pkgPath)
+					b.WriteByte('.')
+					b.WriteString(name)
+					return
+				}
+				writeShapeCountedString(b, name)
+				return
+			}
+		}
+		writeShapeCountedString(b, types.TypeString(named, nil))
 		return
 	}
-	operands := make([]types.Type, 0, args.Len())
-	for arg := range args.Types() {
-		operands = append(operands, arg)
+	b.WriteString("(n")
+	writeShapeCountedString(b, types.TypeString(named.Origin(), nil))
+	for i := range args.Len() {
+		b.WriteByte(' ')
+		writeTypeShape(b, args.At(i))
 	}
-	name := types.TypeString(named.Origin(), nil)
-	writeCompositeShape(b, "n"+strconv.Itoa(len(name))+":"+name, operands...)
+	b.WriteByte(')')
 }
 
 // writeAtomShape writes typ as an atom, or as the wildcard when it mentions a
 // type parameter.
 func writeAtomShape(b *strings.Builder, typ types.Type) {
-	if typeMentionsTypeParam(typ, make(map[types.Type]bool)) {
+	if typeMentionsTypeParam(typ, nil) {
 		b.WriteString(funcShapeWildcard)
 		return
 	}
-	text := types.TypeString(typ, nil)
-	b.WriteString(strconv.Itoa(len(text)) + ":" + text)
+	writeShapeCountedString(b, types.TypeString(typ, nil))
 }
 
 // typeMentionsTypeParam reports whether typ mentions a type parameter.
 func typeMentionsTypeParam(typ types.Type, seen map[types.Type]bool) bool {
-	// Each type is visited once, which also stops recursive types.
-	if typ == nil || seen[typ] {
+	if typ == nil {
 		return false
 	}
-	seen[typ] = true
+	if seen != nil && seen[typ] {
+		return false
+	}
 
 	// Composite types mention what their parts mention.
 	switch typed := types.Unalias(typ).(type) {
+	case *types.Basic:
+		return false
 	case *types.TypeParam:
 		return true
 	case *types.Named:
-		for arg := range typed.TypeArgs().Types() {
-			if typeMentionsTypeParam(arg, seen) {
+		args := typed.TypeArgs()
+		if args.Len() == 0 {
+			return false
+		}
+		if seen == nil {
+			seen = make(map[types.Type]bool)
+		}
+		seen[typ] = true
+		for i := range args.Len() {
+			if typeMentionsTypeParam(args.At(i), seen) {
 				return true
 			}
 		}
 		return false
 	case *types.Struct:
-		for field := range typed.Fields() {
-			if typeMentionsTypeParam(field.Type(), seen) {
+		if typed.NumFields() == 0 {
+			return false
+		}
+		if seen == nil {
+			seen = make(map[types.Type]bool)
+		}
+		seen[typ] = true
+		for i := range typed.NumFields() {
+			if typeMentionsTypeParam(typed.Field(i).Type(), seen) {
 				return true
 			}
 		}
 		return false
 	case *types.Interface:
-		for method := range typed.Methods() {
-			if typeMentionsTypeParam(method.Type(), seen) {
+		if typed.NumMethods() == 0 && typed.NumEmbeddeds() == 0 {
+			return false
+		}
+		if seen == nil {
+			seen = make(map[types.Type]bool)
+		}
+		seen[typ] = true
+		for i := range typed.NumMethods() {
+			if typeMentionsTypeParam(typed.Method(i).Type(), seen) {
 				return true
 			}
 		}
-		for embedded := range typed.EmbeddedTypes() {
-			if typeMentionsTypeParam(embedded, seen) {
+		for i := range typed.NumEmbeddeds() {
+			if typeMentionsTypeParam(typed.EmbeddedType(i), seen) {
 				return true
 			}
 		}
 		return false
 	case *types.Signature:
+		if seen == nil {
+			seen = make(map[types.Type]bool)
+		}
+		seen[typ] = true
 		return tupleMentionsTypeParam(typed.Params(), seen) || tupleMentionsTypeParam(typed.Results(), seen)
 	case interface{ Elem() types.Type }:
+		if seen == nil {
+			seen = make(map[types.Type]bool)
+		}
+		seen[typ] = true
 		if m, ok := typed.(*types.Map); ok && typeMentionsTypeParam(m.Key(), seen) {
 			return true
 		}
@@ -184,8 +256,8 @@ func typeMentionsTypeParam(typ types.Type, seen map[types.Type]bool) bool {
 // tupleMentionsTypeParam reports whether a variable of tuple mentions a type
 // parameter.
 func tupleMentionsTypeParam(tuple *types.Tuple, seen map[types.Type]bool) bool {
-	for v := range tuple.Variables() {
-		if typeMentionsTypeParam(v.Type(), seen) {
+	for i := range tuple.Len() {
+		if typeMentionsTypeParam(tuple.At(i).Type(), seen) {
 			return true
 		}
 	}
