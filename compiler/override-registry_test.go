@@ -1454,3 +1454,27 @@ func TestCompilePackagesClosesSyncOverrideInterfaces(t *testing.T) {
 		t.Fatalf("an async override implementation did not make the call async:\n%s", text)
 	}
 }
+
+func TestScanOverrideBehaviorTestSymbolsEdgeCases(t *testing.T) {
+	source := strings.Join([]string{
+		"import { Foo, Bar as LocalBar, Unused } from './index.js'",
+		"import type { TypeOnly } from './types.js'",
+		"import * as ns from './ns.js'",
+		"import { External } from 'pkg'",
+		"// comment with Unused and ns.Commented",
+		"const s = 'Unused ns.InString'",
+		"const n = 123LocalBar",
+		"const v = Foo() + LocalBar() + ns.Selected(TypeOnly, External)",
+	}, "\n")
+	got := scanOverrideBehaviorTestSymbols(source)
+	for _, want := range []string{"Foo", "Bar", "Selected"} {
+		if !got[want] {
+			t.Fatalf("missing expected symbol %q in %v", want, got)
+		}
+	}
+	for _, unwanted := range []string{"Unused", "TypeOnly", "External", "Commented", "InString"} {
+		if got[unwanted] {
+			t.Fatalf("unexpected symbol %q in %v", unwanted, got)
+		}
+	}
+}

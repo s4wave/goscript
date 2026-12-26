@@ -13,19 +13,12 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
 
 	jsoniter "github.com/aperturerobotics/json-iterator-lite"
 	gs "github.com/s4wave/goscript"
-)
-
-var (
-	overrideBehaviorTestIdentifierPattern      = regexp.MustCompile(`\b[A-Za-z_$][A-Za-z0-9_$]*\b`)
-	overrideBehaviorTestNamedImportPattern     = regexp.MustCompile(`(?s)import\s+(type\s+)?\{([^}]*)\}\s+from\s+['"]\.[^'"]*['"]`)
-	overrideBehaviorTestNamespaceImportPattern = regexp.MustCompile(`import\s+\*\s+as\s+([A-Za-z_$][A-Za-z0-9_$]*)\s+from\s+['"]\.[^'"]*['"]`)
 )
 
 // OverrideFacts is the immutable compiler-visible view of GoScript overrides.
@@ -173,7 +166,8 @@ func (f *OverrideFacts) AsyncWhenFieldShapes(fn *types.Func) ([]string, bool) {
 
 	// Each listed field has a shape.
 	var shapes []string
-	for field := range structType.Fields() {
+	for i := range structType.NumFields() {
+		field := structType.Field(i)
 		if slices.Contains(fields, field.Name()) {
 			shapes = append(shapes, funcValueShape(field.Type()))
 		}
@@ -611,42 +605,195 @@ func loadOverrideBehaviorTests(
 // scanOverrideBehaviorTestSymbols returns the imported symbols a test file's
 // code uses, by named import or by namespace selector.
 func scanOverrideBehaviorTestSymbols(data string) map[string]bool {
-	// Collect the identifiers in the code outside imports, comments, and strings.
-	body := stripTypeScriptCommentsAndStrings(typeScriptBodyWithoutImports(data))
-	bodyIdentifiers := make(map[string]bool)
-	for _, match := range overrideBehaviorTestIdentifierPattern.FindAllString(body, -1) {
-		bodyIdentifiers[match] = true
+	// Parse relative named and namespace imports directly before scanning body.
+	namedImports, namespaceAliases := scanOverrideRelativeImports(data)
+	symbols := make(map[string]bool)
+	if len(namedImports) == 0 && len(namespaceAliases) == 0 {
+		return symbols
 	}
 
-	// Keep each value named import the code uses.
-	symbols := make(map[string]bool)
-	for _, match := range overrideBehaviorTestNamedImportPattern.FindAllStringSubmatch(data, -1) {
-		if match[1] != "" {
+	// Build a lookup of local target names to avoid retaining every body identifier.
+	var wantedTargets map[string]bool
+	var foundTargets map[string]bool
+	if len(namedImports) > 0 {
+		wantedTargets = make(map[string]bool, len(namedImports))
+		foundTargets = make(map[string]bool, len(namedImports))
+		for _, namedImport := range namedImports {
+			wantedTargets[namedImport.target] = true
+		}
+	}
+
+	// Scan the stripped code body once for matching targets and namespace members.
+	body := stripTypeScriptCommentsAndStrings(typeScriptBodyWithoutImports(data))
+	for i := 0; i < len(body); {
+		b := body[i]
+		if b >= '0' && b <= '9' {
+			// Skip numeric literals so digits followed by letters are not identifiers.
+			i++
+			for i < len(body) && isJSIdentifierPartByte(body[i]) {
+				i++
+			}
 			continue
 		}
-		for _, namedImport := range parseNamedTypeScriptExports(match[2], false) {
-			if bodyIdentifiers[namedImport.target] {
-				symbols[namedImport.source] = true
+		if !isJSIdentifierStartByte(b) {
+			i++
+			continue
+		}
+		start := i
+		i++
+		for i < len(body) && isJSIdentifierPartByte(body[i]) {
+			i++
+		}
+		ident := body[start:i]
+		if wantedTargets[ident] {
+			foundTargets[ident] = true
+		}
+		if namespaceAliases[ident] && i+1 < len(body) && body[i] == '.' && isJSIdentifierStartByte(body[i+1]) {
+			memberStart := i + 1
+			memberEnd := memberStart + 1
+			for memberEnd < len(body) && isJSIdentifierPartByte(body[memberEnd]) {
+				memberEnd++
 			}
+			symbols[body[memberStart:memberEnd]] = true
 		}
 	}
 
-	// Keep each member the code selects from a namespace import.
-	for _, match := range overrideBehaviorTestNamespaceImportPattern.FindAllStringSubmatch(data, -1) {
-		namespaceSelectorPattern := regexp.MustCompile(`\b` + regexp.QuoteMeta(match[1]) + `\.([A-Za-z_$][A-Za-z0-9_$]*)\b`)
-		for _, selector := range namespaceSelectorPattern.FindAllStringSubmatch(body, -1) {
-			symbols[selector[1]] = true
+	// Keep each value named import whose local target appeared in the body.
+	for _, namedImport := range namedImports {
+		if foundTargets[namedImport.target] {
+			symbols[namedImport.source] = true
 		}
 	}
 	return symbols
+}
+
+// scanOverrideRelativeImports extracts relative value named imports and
+// relative namespace import aliases from TypeScript test source.
+func scanOverrideRelativeImports(data string) ([]namedTypeScriptExport, map[string]bool) {
+	var namedImports []namedTypeScriptExport
+	var namespaceAliases map[string]bool
+	for pos := 0; pos < len(data); {
+		rel := strings.Index(data[pos:], "import")
+		if rel < 0 {
+			break
+		}
+		idx := pos + rel
+		pos = idx + len("import")
+		p, ok := skipRequiredASCIISpace(data, pos)
+		if !ok {
+			continue
+		}
+
+		// Handle: import * as <alias> from '. ...'
+		if data[p] == '*' {
+			p, ok = skipRequiredASCIISpace(data, p+1)
+			if !ok || !strings.HasPrefix(data[p:], "as") {
+				continue
+			}
+			p, ok = skipRequiredASCIISpace(data, p+2)
+			if !ok || !isJSIdentifierStartByte(data[p]) {
+				continue
+			}
+			aliasStart := p
+			p++
+			for p < len(data) && isJSIdentifierPartByte(data[p]) {
+				p++
+			}
+			alias := data[aliasStart:p]
+			if next, ok := matchFromRelativeSpecifier(data, p); ok {
+				if namespaceAliases == nil {
+					namespaceAliases = make(map[string]bool)
+				}
+				namespaceAliases[alias] = true
+				pos = next
+			}
+			continue
+		}
+
+		// Handle: import [type ]{ ... } from '. ...'
+		isTypeImport := false
+		if strings.HasPrefix(data[p:], "type") {
+			if afterType, hasSpace := skipRequiredASCIISpace(data, p+4); hasSpace {
+				isTypeImport = true
+				p = afterType
+			}
+		}
+		if p >= len(data) || data[p] != '{' {
+			continue
+		}
+		closeBrace := strings.IndexByte(data[p+1:], '}')
+		if closeBrace < 0 {
+			continue
+		}
+		clause := data[p+1 : p+1+closeBrace]
+		afterBrace := p + 1 + closeBrace + 1
+		if next, ok := matchFromRelativeSpecifier(data, afterBrace); ok {
+			pos = next
+			if !isTypeImport {
+				namedImports = append(namedImports, parseNamedTypeScriptExports(clause, false)...)
+			}
+		}
+	}
+	return namedImports, namespaceAliases
+}
+
+func skipRequiredASCIISpace(s string, pos int) (int, bool) {
+	start := pos
+	for pos < len(s) && isASCIISpaceByte(s[pos]) {
+		pos++
+	}
+	return pos, pos > start && pos < len(s)
+}
+
+func isASCIISpaceByte(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\f'
+}
+
+func isJSIdentifierStartByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || b == '_' || b == '$'
+}
+
+func isJSIdentifierPartByte(b byte) bool {
+	return isJSIdentifierStartByte(b) || (b >= '0' && b <= '9')
+}
+
+func matchFromRelativeSpecifier(data string, pos int) (int, bool) {
+	p, ok := skipRequiredASCIISpace(data, pos)
+	if !ok || !strings.HasPrefix(data[p:], "from") {
+		return pos, false
+	}
+	p, ok = skipRequiredASCIISpace(data, p+4)
+	if !ok || (data[p] != '\'' && data[p] != '"') {
+		return pos, false
+	}
+	if p+1 >= len(data) || data[p+1] != '.' {
+		return pos, false
+	}
+	end := p + 2
+	for end < len(data) {
+		if data[end] == '\'' || data[end] == '"' {
+			return end + 1, true
+		}
+		end++
+	}
+	return pos, false
 }
 
 // typeScriptBodyWithoutImports blanks the import statements in data, keeping
 // its line structure.
 func typeScriptBodyWithoutImports(data string) string {
 	var body strings.Builder
+	body.Grow(len(data))
 	inImport := false
-	for line := range strings.SplitAfterSeq(data, "\n") {
+	for len(data) > 0 {
+		var line string
+		if nl := strings.IndexByte(data, '\n'); nl >= 0 {
+			line = data[:nl+1]
+			data = data[nl+1:]
+		} else {
+			line = data
+			data = ""
+		}
 		trimmed := strings.TrimSpace(line)
 		if !inImport && strings.HasPrefix(trimmed, "import ") {
 			if !strings.Contains(trimmed, " from ") &&
@@ -674,6 +821,7 @@ func typeScriptBodyWithoutImports(data string) string {
 func stripTypeScriptCommentsAndStrings(data string) string {
 	// Track the lexical mode of the current byte.
 	var body strings.Builder
+	body.Grow(len(data))
 	const (
 		modeCode = iota
 		modeLineComment
