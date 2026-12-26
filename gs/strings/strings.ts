@@ -110,8 +110,20 @@ export function ContainsFunc(
 }
 
 // Index returns the index of the first instance of substr in s, or -1 if substr is not present in s.
-export function Index(s: string, substr: string): number {
-  return s.indexOf(substr)
+//
+// Like IndexByte and HasPrefix, it also takes the bounds of a slice of s, which
+// compiled code passes instead of making the slice.
+export function Index(
+  s: string,
+  substr: string,
+  low: number = 0,
+  high?: number,
+): number {
+  if (high !== undefined || low < 0 || low > s.length) {
+    return $.sliceString(s, low, high).indexOf(substr)
+  }
+  const i = s.indexOf(substr, low)
+  return i < 0 ? -1 : i - low
 }
 
 // LastIndex returns the index of the last instance of substr in s, or -1 if substr is not present in s.
@@ -120,8 +132,13 @@ export function LastIndex(s: string, substr: string): number {
 }
 
 // IndexByte returns the index of the first instance of c in s, or -1 if c is not present in s.
-export function IndexByte(s: string, c: number): number {
-  return s.indexOf(String.fromCharCode(c & 0xff))
+export function IndexByte(
+  s: string,
+  c: number,
+  low?: number,
+  high?: number,
+): number {
+  return Index(s, String.fromCharCode(c & 0xff), low, high)
 }
 
 // IndexRune returns the index of the first instance of the Unicode code point r, or -1 if rune is not present in s.
@@ -341,8 +358,16 @@ export function Join(elems: $.Slice<string>, sep: string): string {
 }
 
 // HasPrefix tests whether the string s begins with prefix.
-export function HasPrefix(s: string, prefix: string): boolean {
-  return s.startsWith(prefix)
+export function HasPrefix(
+  s: string,
+  prefix: string,
+  low: number = 0,
+  high?: number,
+): boolean {
+  if (high !== undefined || low < 0 || low > s.length) {
+    return $.sliceString(s, low, high).startsWith(prefix)
+  }
+  return s.startsWith(prefix, low)
 }
 
 // HasSuffix tests whether the string s ends with suffix.

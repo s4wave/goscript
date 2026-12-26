@@ -96,7 +96,9 @@ length and capacity, so each subslice allocates a header. Slices of the
 arrays, as `[]byte` already is, which also lets their memory be
 viewed as bytes without a copy for GPU uploads and other JavaScript APIs.
 Loops over a slice read its backing array and offset once, and constant
-subslices of read-only package tables are created once.
+subslices of read-only package tables are created once. A call such as
+`utf8.DecodeRune(b[i:])` or `binary.LittleEndian.Uint32(b[i:])` passes the
+bounds to the handwritten function, which reads `b` in place.
 
 **GopherJS** represents every slice as a `$Slice` object with `$array`,
 `$offset`, `$length` and `$capacity`, with typed arrays for numeric element

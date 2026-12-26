@@ -996,6 +996,9 @@ func (o *LoweringOwner) lowerCallArgs(
 	// a function that takes it (see callSiteArg), and asks for the results it
 	// may borrow (see collectBorrowCalls).
 	if ctx.hoistArgsCall != expr || ctx.hoistedArgs == nil {
+		if args, diagnostics, ok := o.lowerSliceBoundsCallArgs(ctx, expr, signature); ok {
+			return args, diagnostics
+		}
 		args, diagnostics := o.lowerCallArgValues(ctx, expr, signature, o.callUsesOverridePackage(ctx, expr.Fun))
 		if site, ok := o.callSiteArg(ctx, expr); ok {
 			args = append(args, site)

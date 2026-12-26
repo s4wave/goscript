@@ -1,7 +1,8 @@
 // Package utf8 implements functions and constants to support text encoded in UTF-8.
 //
 // The functions that neither keep nor return their slice also take the bounds
-// of a window of it, for a caller that would otherwise make a slice per call.
+// of a window of it, for a caller that would otherwise make a slice per call,
+// such as compiled code (see sliceBoundsFunctions in meta.json).
 
 import * as $ from '@goscript/builtin/index.js'
 
@@ -76,14 +77,23 @@ function decodeLastRune(
 }
 
 // DecodeLastRuneInString is like DecodeLastRune but its input is a string.
-export function DecodeLastRuneInString(s: string): [number, number] {
-  const end = s.length
-  if (end !== 0 && s.charCodeAt(end - 1) < RuneSelf) {
+export function DecodeLastRuneInString(
+  s: string,
+  low: number = 0,
+  high?: number,
+): [number, number] {
+  // Bounds out of range panic.
+  const end = high ?? s.length
+  if (low < 0 || low > end || end > s.length) {
+    $.sliceString(s, low, high)
+  }
+  if (end !== low && s.charCodeAt(end - 1) < RuneSelf) {
     return [s.charCodeAt(end - 1), 1]
   }
 
   // Only the last bytes of the string can hold its last rune.
-  return DecodeLastRune($.stringToBytes(s.slice(-UTFMax)))
+  const start = Math.max(low, end - UTFMax)
+  return DecodeLastRune($.stringToBytes(s.substring(start, end)))
 }
 
 // DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and its width in bytes.
@@ -100,11 +110,18 @@ export function DecodeRune(
 
 // DecodeRuneInString is like DecodeRune but its input is a string.
 // Also accepts Bytes for Go's []byte to string conversion pattern.
-export function DecodeRuneInString(s: string | $.Bytes): [number, number] {
-  if (typeof s === 'string') {
-    return $.decodeRuneInString(s, 0)
+export function DecodeRuneInString(
+  s: string | $.Bytes,
+  low: number = 0,
+  high?: number,
+): [number, number] {
+  if (typeof s !== 'string') {
+    return DecodeRune($.stringToBytes(s), low, high)
   }
-  return $.decodeRune($.stringToBytes(s))
+  if (high === undefined && low >= 0 && low <= s.length) {
+    return $.decodeRuneInString(s, low)
+  }
+  return $.decodeRuneInString($.sliceString(s, low, high))
 }
 
 // EncodeRune writes into p (which must be large enough) the UTF-8 encoding of the rune.

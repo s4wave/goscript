@@ -1,9 +1,26 @@
 {
-  "dependencies": ["internal/byteorder", "io"],
+  "dependencies": [
+    "internal/byteorder",
+    "io"
+  ],
   "asyncFunctions": {
     "Read": true,
     "ReadUvarint": true,
     "ReadVarint": true,
     "Write": true
+  },
+  "sliceBoundsFunctions": {
+    "bigEndian.Uint16": true,
+    "bigEndian.Uint32": true,
+    "bigEndian.Uint64": true,
+    "bigEndian.PutUint16": true,
+    "bigEndian.PutUint32": true,
+    "bigEndian.PutUint64": true,
+    "littleEndian.Uint16": true,
+    "littleEndian.Uint32": true,
+    "littleEndian.Uint64": true,
+    "littleEndian.PutUint16": true,
+    "littleEndian.PutUint32": true,
+    "littleEndian.PutUint64": true
   }
 }

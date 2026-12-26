@@ -154,6 +154,7 @@ import "embed"
 //go:embed gs/internal/bytealg/index.ts
 //go:embed gs/internal/bytealg/stubs.gs.ts
 //go:embed gs/internal/byteorder/index.ts
+//go:embed gs/internal/byteorder/meta.json
 //go:embed gs/internal/chacha8rand/index.ts
 //go:embed gs/internal/flateio/checksum.ts
 //go:embed gs/internal/flateio/index.ts
@@ -430,6 +431,7 @@ import "embed"
 //go:embed gs/unicode/tables.ts
 //go:embed gs/unicode/unicode.ts
 //go:embed gs/unicode/utf8/index.ts
+//go:embed gs/unicode/utf8/meta.json
 //go:embed gs/unicode/utf8/utf8.ts
 //go:embed gs/unique/index.ts
 //go:embed gs/unsafe/index.ts

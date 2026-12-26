@@ -1,14 +1,11 @@
 {
-  "dependencies": [
-    "errors",
-    "io",
-    "iter",
-    "unicode",
-    "unicode/utf8"
-  ],
+  "dependencies": ["errors", "io", "iter", "unicode", "unicode/utf8"],
   "asyncMethods": {
     "Buffer.ReadFrom": true,
     "Buffer.WriteTo": true,
     "Reader.WriteTo": true
+  },
+  "sliceBoundsFunctions": {
+    "IndexByte": true
   }
 }

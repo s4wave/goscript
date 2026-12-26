@@ -1,0 +1,16 @@
+{
+  "sliceBoundsFunctions": {
+    "BEUint16": true,
+    "BEUint32": true,
+    "BEUint64": true,
+    "BEPutUint16": true,
+    "BEPutUint32": true,
+    "BEPutUint64": true,
+    "LEUint16": true,
+    "LEUint32": true,
+    "LEUint64": true,
+    "LEPutUint16": true,
+    "LEPutUint32": true,
+    "LEPutUint64": true
+  }
+}

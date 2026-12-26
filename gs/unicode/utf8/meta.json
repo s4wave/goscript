@@ -1,0 +1,12 @@
+{
+  "sliceBoundsFunctions": {
+    "DecodeLastRune": true,
+    "DecodeLastRuneInString": true,
+    "DecodeRune": true,
+    "DecodeRuneInString": true,
+    "EncodeRune": true,
+    "FullRune": true,
+    "RuneCount": true,
+    "Valid": true
+  }
+}

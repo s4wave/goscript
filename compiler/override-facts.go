@@ -205,6 +205,16 @@ func (f *OverrideFacts) TakesCallSite(fn *types.Func) bool {
 	return fn != nil && f.functionMetadata(fn).CallSiteFunctions[fn.Name()]
 }
 
+// TakesSliceBounds reports whether override metadata says that fn, a function
+// or a method of a concrete type, takes the bounds of its first argument.
+func (f *OverrideFacts) TakesSliceBounds(fn *types.Func) bool {
+	if fn == nil || fn.Pkg() == nil {
+		return false
+	}
+	pkgPath, name, ok := overrideMetadataName(fn)
+	return ok && f.Metadata(pkgPath).SliceBoundsFunctions[name]
+}
+
 // IsFunctionAsync returns true when override metadata marks fn, a
 // package-level function, async. It returns false for a method, which may share
 // its name with a function: http.Get is async and http.Header.Get is not.
@@ -441,6 +451,8 @@ func loadOverrideMetadata(root overridePackageRoot) (OverrideMetadata, error) {
 			metadata.TypeArgFunctions = readNameFlags(iter)
 		case "callSiteFunctions":
 			metadata.CallSiteFunctions = readNameFlags(iter)
+		case "sliceBoundsFunctions":
+			metadata.SliceBoundsFunctions = readNameFlags(iter)
 		case "asyncWhenMethods":
 			metadata.AsyncWhenMethods = readNameLists(iter)
 		default:

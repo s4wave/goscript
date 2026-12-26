@@ -1,0 +1,42 @@
+0 97 1 65533 0 true true true true
+1 233 2 97 1 true true true true
+2 65533 1 65533 1 true true true true
+3 65533 1 233 2 true true true true
+4 19990 3 65533 1 true true true true
+5 65533 1 65533 1 true true true true
+6 65533 1 65533 1 true true true true
+7 128512 4 19990 3 true true true true
+8 65533 1 65533 1 true true true true
+9 65533 1 65533 1 true true true true
+10 65533 1 65533 1 true true true true
+11 65533 1 128512 4 true true true true
+12 65533 1 65533 1 true true true true
+13 65533 0 65533 1 true true true true
+window: 65533 1 65533 1 false true 6
+runes: 7
+7 0 -1 0 -1
+2 -1 -1
+true false true false
+2 -1 -1
+62193 4126471154 18084759522566862067
+61938 4076074229 17651285859443014395
+240 52 18 120 86 52 18 18 18 52 86 120 
+578437695752307201 12
+22136 303182934
+7 7
+runtime error: slice bounds out of range [5:4]
+runtime error: slice bounds out of range [-1:]
+runtime error: slice bounds out of range [5:4]
+runtime error: slice bounds out of range [:5] with length 4
+runtime error: slice bounds out of range [-1:]
+runtime error: slice bounds out of range [5:4]
+runtime error: slice bounds out of range [3:1]
+runtime error: slice bounds out of range [-1:]
+runtime error: index out of range [3] with length 3
+none
+runtime error: slice bounds out of range [:7] with capacity 6
+runtime error: slice bounds out of range [5:4]
+runtime error: index out of range [7] with length 3
+0 0 0 0
+65533 0 -1 runtime error: index out of range [1] with length 0
+1 1 0 0

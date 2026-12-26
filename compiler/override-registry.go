@@ -85,6 +85,11 @@ type OverrideMetadata struct {
 	// their parameters, as runtime.Caller does to report the frames of
 	// functions that //goscript:callsite marks (see lowering-call-sites.go).
 	CallSiteFunctions map[string]bool
+	// SliceBoundsFunctions names the functions, and the methods by their
+	// Type.Method key, whose TypeScript takes the bounds of a slice of the
+	// first argument after their parameters, as utf8.DecodeRune does to
+	// decode b[i:] without making the slice (see lowering-slice-bounds.go).
+	SliceBoundsFunctions map[string]bool
 }
 
 // OverrideRegistryOwner owns GoScript override package metadata and copy plans.

@@ -69,21 +69,21 @@ export async function windows(): globalThis.Promise<void> {
 	let text = "a\xff\xc3\xa9\xe4\xb8\x96"
 	let b = $.stringToBytes(text)
 	for (let __goscriptRangeCount0 = $.sliceLen(b) + 1, i = 0; i < __goscriptRangeCount0; i++) {
-		let [r, size] = utf8.DecodeRune($.goSlice(b, i, undefined))
-		let [last, lastSize] = utf8.DecodeLastRune($.goSlice(b, undefined, i))
-		let [fromString, stringSize] = utf8.DecodeLastRuneInString($.sliceStringOrBytes(text, undefined, i))
-		await $.println("window:", i, r, size, last, lastSize, fromString, stringSize, utf8.FullRune($.goSlice(b, i, undefined)), utf8.RuneCount($.goSlice(b, undefined, i)), utf8.Valid($.goSlice(b, i, undefined)))
+		let [r, size] = utf8.DecodeRune(b, i)
+		let [last, lastSize] = utf8.DecodeLastRune(b, undefined, i)
+		let [fromString, stringSize] = utf8.DecodeLastRuneInString(text, undefined, i)
+		await $.println("window:", i, r, size, last, lastSize, fromString, stringSize, utf8.FullRune(b, i), utf8.RuneCount(b, undefined, i), utf8.Valid(b, i))
 	}
 
 	// An array and spare capacity are windows of their backing too.
 	let array = $.arrayValue(new Uint8Array([120, 195, 169, 121, 0]))
 	await $.println("array:", utf8.RuneCount($.goSlice(array, 1, 4)), utf8.FullRune($.goSlice(array, 1, 2)))
 	let spare = $.makeSlice<number>(1, 4, "byte")
-	await $.println("spare:", utf8.RuneCount($.goSlice(spare, undefined, 3)))
+	await $.println("spare:", utf8.RuneCount(spare, undefined, 3))
 	let low = 3
 	let high = 2
 	await expectPanic("bounds", $.functionValue(() => {
-		utf8.RuneCount($.goSlice(b, low, high))
+		utf8.RuneCount(b, low, high)
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await expectPanic("low", $.functionValue(() => {
 		utf8.DecodeRune($.goSlice(b, $.sliceLen(b) + low, undefined))

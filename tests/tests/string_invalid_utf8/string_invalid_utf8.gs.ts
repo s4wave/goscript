@@ -18,7 +18,7 @@ export async function main(): globalThis.Promise<void> {
 		await $.println(i, r)
 	}
 
-	let [r, size] = utf8.DecodeRuneInString($.sliceStringOrBytes(s, 7, undefined))
+	let [r, size] = utf8.DecodeRuneInString(s, 7)
 	await $.println(r, size)
 	let __goscriptTuple0: any = utf8.DecodeLastRuneInString(s)
 	r = __goscriptTuple0[0]

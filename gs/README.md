@@ -21,6 +21,9 @@ A package directory contains:
   `callbackAsyncFunctions` marks functions such as `slices.IndexFunc` that
   suspend only when a function argument does, so the compiler awaits only
   those calls.
+  `sliceBoundsFunctions` names functions, and methods as `Type.Method`, that
+  take the bounds of a slice of their first argument after their parameters,
+  so that the compiler passes `f(b, lo, hi)` for `f(b[lo:hi])`.
   `syncInterfaces` names interfaces, such as `reflect.Type`, whose override
   values suspend only where `asyncMethods` says; every override that hands
   out such a value must keep that promise (see

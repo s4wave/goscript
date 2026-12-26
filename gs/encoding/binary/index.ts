@@ -97,33 +97,50 @@ const byteOrderMethods = (): $.MethodSignature[] => {
   ]
 }
 
+// The methods that read or store bytes also take the bounds of a slice of b, as
+// the compiler passes them (see SliceBoundsFunctions in the compiler).
 class littleEndian implements ByteOrder, AppendByteOrder {
   public Uint(b: $.Slice<number>): bigint {
     return this.Uint64(b)
   }
 
-  public Uint16(b: $.Slice<number>): number {
-    return byteorder.LEUint16(b)
+  public Uint16(b: $.Slice<number>, low?: number, high?: number): number {
+    return byteorder.LEUint16(b, low, high)
   }
 
-  public Uint32(b: $.Slice<number>): number {
-    return byteorder.LEUint32(b)
+  public Uint32(b: $.Slice<number>, low?: number, high?: number): number {
+    return byteorder.LEUint32(b, low, high)
   }
 
-  public Uint64(b: $.Slice<number>): bigint {
-    return byteorder.LEUint64(b)
+  public Uint64(b: $.Slice<number>, low?: number, high?: number): bigint {
+    return byteorder.LEUint64(b, low, high)
   }
 
-  public PutUint16(b: $.Slice<number>, v: number): void {
-    byteorder.LEPutUint16(b, v)
+  public PutUint16(
+    b: $.Slice<number>,
+    v: number,
+    low?: number,
+    high?: number,
+  ): void {
+    byteorder.LEPutUint16(b, v, low, high)
   }
 
-  public PutUint32(b: $.Slice<number>, v: number): void {
-    byteorder.LEPutUint32(b, v)
+  public PutUint32(
+    b: $.Slice<number>,
+    v: number,
+    low?: number,
+    high?: number,
+  ): void {
+    byteorder.LEPutUint32(b, v, low, high)
   }
 
-  public PutUint64(b: $.Slice<number>, v: number | bigint): void {
-    byteorder.LEPutUint64(b, v)
+  public PutUint64(
+    b: $.Slice<number>,
+    v: number | bigint,
+    low?: number,
+    high?: number,
+  ): void {
+    byteorder.LEPutUint64(b, v, low, high)
   }
 
   public AppendUint16(b: $.Slice<number>, v: number): $.Slice<number> {
@@ -165,28 +182,43 @@ class bigEndian implements ByteOrder, AppendByteOrder {
     return this.Uint64(b)
   }
 
-  public Uint16(b: $.Slice<number>): number {
-    return byteorder.BEUint16(b)
+  public Uint16(b: $.Slice<number>, low?: number, high?: number): number {
+    return byteorder.BEUint16(b, low, high)
   }
 
-  public Uint32(b: $.Slice<number>): number {
-    return byteorder.BEUint32(b)
+  public Uint32(b: $.Slice<number>, low?: number, high?: number): number {
+    return byteorder.BEUint32(b, low, high)
   }
 
-  public Uint64(b: $.Slice<number>): bigint {
-    return byteorder.BEUint64(b)
+  public Uint64(b: $.Slice<number>, low?: number, high?: number): bigint {
+    return byteorder.BEUint64(b, low, high)
   }
 
-  public PutUint16(b: $.Slice<number>, v: number): void {
-    byteorder.BEPutUint16(b, v)
+  public PutUint16(
+    b: $.Slice<number>,
+    v: number,
+    low?: number,
+    high?: number,
+  ): void {
+    byteorder.BEPutUint16(b, v, low, high)
   }
 
-  public PutUint32(b: $.Slice<number>, v: number): void {
-    byteorder.BEPutUint32(b, v)
+  public PutUint32(
+    b: $.Slice<number>,
+    v: number,
+    low?: number,
+    high?: number,
+  ): void {
+    byteorder.BEPutUint32(b, v, low, high)
   }
 
-  public PutUint64(b: $.Slice<number>, v: number | bigint): void {
-    byteorder.BEPutUint64(b, v)
+  public PutUint64(
+    b: $.Slice<number>,
+    v: number | bigint,
+    low?: number,
+    high?: number,
+  ): void {
+    byteorder.BEPutUint64(b, v, low, high)
   }
 
   public AppendUint16(b: $.Slice<number>, v: number): $.Slice<number> {
