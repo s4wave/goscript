@@ -89,6 +89,7 @@ func main() {
 	unhashableKeys()
 	nanKeys()
 	nanPointers()
+	nilFunctions()
 }
 
 // unhashableKeys uses keys that hold values that cannot be hashed.
@@ -238,3 +239,26 @@ type (
 	label string
 	flag  bool
 )
+
+type action func()
+
+// nilFunctions compares functions with nil functions held in interfaces, which
+// panics if their types are the same.
+func nilFunctions() {
+	var fn, null any = func() {}, (func())(nil)
+	var act, nullAct any = action(func() {}), action(nil)
+	compare := func(name string, a, b any) {
+		var equal bool
+		println(name, catch(func() { equal = a == b }), catch(func() { equal = b == a }), equal)
+	}
+	compare("function and nil:", fn, null)
+	compare("named function and nil:", act, nullAct)
+	compare("nil functions:", null, null)
+	compare("function and named nil:", fn, nullAct)
+	compare("named function and nil function:", act, null)
+	compare("function of another type:", func(int) {}, null)
+	compare("function and nil pointer:", fn, (*int)(nil))
+	compare("function and int:", null, 1)
+	compare("in structs:", holder{fn}, holder{null})
+	compare("in arrays:", [1]any{act}, [1]any{nullAct})
+}

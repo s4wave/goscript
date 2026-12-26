@@ -420,9 +420,9 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
       runtimePanic(`runtime error: comparing uncomparable type ${a.__goType}`)
     }
   }
-  if (typeof a === 'function' && typeof b === 'function') {
-    const type = functionTypeString(a)
-    if (type !== undefined && type === functionTypeString(b)) {
+  if (typeof a === 'function' || typeof b === 'function') {
+    const type = functionOrNilTypeString(a)
+    if (type !== undefined && type === functionOrNilTypeString(b)) {
       runtimePanic(`runtime error: comparing uncomparable type ${type}`)
     }
   }
@@ -641,6 +641,14 @@ export function functionTypeString(value: unknown): string | undefined {
   return typeof value === 'function' && '__typeInfo' in value ?
       dynamicTypeString(value)
     : undefined
+}
+
+// functionOrNilTypeString is functionTypeString that also returns the Go type
+// of a typed nil, which a nil function held in an interface is.
+function functionOrNilTypeString(value: unknown): string | undefined {
+  return hasGoType(value) && value.__isTypedNil ?
+      value.__goType
+    : functionTypeString(value)
 }
 
 function hasGoType(value: unknown): value is {

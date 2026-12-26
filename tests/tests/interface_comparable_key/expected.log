@@ -71,3 +71,13 @@ nan 9 false true 3 0 false false 2 0
 nan values: false false 2
 pointers: true true 2 2 3
 fields: true true true
+function and nil: runtime error: comparing uncomparable type func() runtime error: comparing uncomparable type func() false
+named function and nil: runtime error: comparing uncomparable type main.action runtime error: comparing uncomparable type main.action false
+nil functions: runtime error: comparing uncomparable type func() runtime error: comparing uncomparable type func() false
+function and named nil: none none false
+named function and nil function: none none false
+function of another type: none none false
+function and nil pointer: none none false
+function and int: none none false
+in structs: runtime error: comparing uncomparable type func() runtime error: comparing uncomparable type func() false
+in arrays: runtime error: comparing uncomparable type main.action runtime error: comparing uncomparable type main.action false

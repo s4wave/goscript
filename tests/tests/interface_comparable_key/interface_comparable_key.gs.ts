@@ -87,6 +87,8 @@ export type label = string
 
 export type flag = boolean
 
+export type action = (() => void) | null
+
 export class holder {
 	public declare v: any
 
@@ -233,6 +235,7 @@ export async function main(): globalThis.Promise<void> {
 	await unhashableKeys()
 	await nanKeys()
 	await nanPointers()
+	await nilFunctions()
 }
 
 export async function unhashableKeys(): globalThis.Promise<void> {
@@ -391,6 +394,34 @@ export async function valueKeys(): globalThis.Promise<void> {
 	const __goscriptMapKey1 = $.basicInterfaceValue(7, "int")
 	$.mapSet(__goscriptMap1, __goscriptMapKey1, $.mapGet<any, number, number>(__goscriptMap1, __goscriptMapKey1, 0)[0] + 1)
 	await $.println("after clear:", $.len(m), $.mapGet<any, number, number>(m, $.basicInterfaceValue(7, "int"), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(7, "main.count", {}, /* @__PURE__ */ $.basicType("int", "main.count")), 0)[0])
+}
+
+export async function nilFunctions(): globalThis.Promise<void> {
+	let fn: any = $.interfaceValue($.functionValue(() => {
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	let _null: any = $.interfaceValue(null, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	let act: any = $.interfaceValue($.namedFunction($.functionValue(() => {
+	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	let nullAct: any = $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	let compare = $.functionValue(async (name: string, a: any, b: any) => {
+		let equal = false
+		await $.println(name, await _catch($.functionValue(() => {
+			equal = $.comparableEqual(a, b)
+		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), await _catch($.functionValue(() => {
+			equal = $.comparableEqual(b, a)
+		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), equal)
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+	await compare("function and nil:", fn, _null)
+	await compare("named function and nil:", act, nullAct)
+	await compare("nil functions:", _null, _null)
+	await compare("function and named nil:", fn, nullAct)
+	await compare("named function and nil function:", act, _null)
+	await compare("function of another type:", $.interfaceValue($.functionValue((_p0: number) => {
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), "func(int)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), _null)
+	await compare("function and nil pointer:", fn, $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))))
+	await compare("function and int:", _null, $.basicInterfaceValue(1, "int"))
+	await compare("in structs:", $.structInterfaceValue(new holder(true, fn), "main.holder", "main.holder"), $.structInterfaceValue(new holder(true, _null), "main.holder", "main.holder"))
+	await compare("in arrays:", $.interfaceValue($.arrayValue([act]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), $.interfaceValue($.arrayValue([nullAct]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)))
 }
 
 var __goscriptStatic0$value: any
