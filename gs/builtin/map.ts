@@ -10,6 +10,7 @@ import { isComplexValue } from './runtime/numeric.js'
 import {
   arrayValueTypeInfo,
   canonicalPointerIdentity,
+  holdsNil,
   isMarkedAsStructValue,
   isStructObject,
   isTypeInfoComparable,
@@ -379,22 +380,18 @@ function isInterfacePointerKey(
   key: unknown,
 ): key is object & { __goType: string } {
   if (typeof key !== 'object' || key === null) return false
-  const boxed = key as { __goType?: unknown; __isTypedNil?: unknown }
-  return (
-    typeof boxed.__goType === 'string' &&
-    boxed.__goType.startsWith('*') &&
-    boxed.__isTypedNil !== true
-  )
+  const goType = (key as { __goType?: unknown }).__goType
+  return typeof goType === 'string' && goType.startsWith('*') && !holdsNil(key)
 }
 
-// isTypedNilKey reports whether key is a typed nil, such as a nil pointer
-// held in an interface, which comparableEqual finds equal only to the typed
+// isTypedNilKey reports whether key is a nil of some type, such as a nil
+// pointer held in an interface, which comparableEqual finds equal only to the typed
 // nils of its own type. GoMap indexes such keys by their type, instead of
 // comparing them with every key of the map.
 function isTypedNilKey(key: unknown): key is { __goType: string } {
   if (typeof key !== 'object' || key === null) return false
-  const boxed = key as { __goType?: unknown; __isTypedNil?: unknown }
-  return typeof boxed.__goType === 'string' && boxed.__isTypedNil === true
+  const goType = (key as { __goType?: unknown }).__goType
+  return typeof goType === 'string' && holdsNil(key)
 }
 
 // unhashableKeyType returns the dynamic type of key when key is an
@@ -769,11 +766,10 @@ function valueText(value: unknown, type?: TypeInfo): string | undefined {
     __goType?: unknown
     __goTypeInfo?: TypeInfo | string
     __goValue?: unknown
-    __isTypedNil?: unknown
   }
   const goType = boxed.__goType
   if (typeof goType === 'string') {
-    if (boxed.__isTypedNil === true) {
+    if (holdsNil(value)) {
       return 'Z' + goType.length + ':' + goType
     }
     if (goType.startsWith('*')) return identityText(value)

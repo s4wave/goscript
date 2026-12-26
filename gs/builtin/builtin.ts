@@ -24,6 +24,7 @@ import {
   arrayValueTypeInfo,
   cloneArrayValue,
   dynamicTypeString,
+  holdsNil,
   ownKeys,
   isArrayValue,
   isMarkedAsStructValue,
@@ -483,8 +484,8 @@ export function comparableEqual(a: unknown, b: unknown): boolean {
     if (!hasGoType(a) || !hasGoType(b) || !sameGoType(a, b)) {
       return false
     }
-    if (a.__isTypedNil || b.__isTypedNil) {
-      return a.__isTypedNil === true && b.__isTypedNil === true
+    if (holdsNil(a) || holdsNil(b)) {
+      return holdsNil(a) && holdsNil(b)
     }
     if (a.__goType.startsWith('*')) {
       return false

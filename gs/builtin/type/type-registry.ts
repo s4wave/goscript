@@ -1562,6 +1562,14 @@ export function isTypedNilValue(value: unknown): value is TypedNilValue {
   )
 }
 
+// holdsNil reports whether value, which carries its Go type in an interface,
+// holds a nil of that type. The nil is either a typed nil or a box of a named
+// type or of its pointer that holds null, and Go tells no difference.
+export function holdsNil(value: object): boolean {
+  const carrier = value as { __isTypedNil?: unknown; __goValue?: unknown }
+  return carrier.__isTypedNil === true || carrier.__goValue === null
+}
+
 /**
  * typedNil creates a typed nil value for interface and reflection operations.
  *

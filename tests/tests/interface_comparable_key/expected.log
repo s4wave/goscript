@@ -110,3 +110,22 @@ arrays of two names: none false
 array and its named type: none false
 array and its named type: none false
 zero function key: runtime error: hash of unhashable type func(interface {})
+nil and zero: *main.tally true true false 1 2 1 true
+deleted: 0
+nil and zero: *main.counter true true false 1 2 1 true
+deleted: 0
+nil and zero: *int true true false 1 2 1 true
+deleted: 0
+nil and zero: *[]int true true false 1 2 1 true
+deleted: 0
+nil and zero: *main.box true true false 1 2 1 true
+deleted: 0
+nil and zero: main.handle true true false 1 2 1 true
+deleted: 0
+nil and zero: main.pipe true true false 1 2 1 true
+deleted: 0
+nil and zero: <-chan int true true false 1 2 1 true
+deleted: 0
+nils with methods: true true
+nils of two types: false false
+nil and pointer: false false true

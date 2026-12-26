@@ -92,6 +92,7 @@ func main() {
 	nanPointers()
 	nilFunctions()
 	reflectedFunctions()
+	reflectedNils()
 }
 
 // unhashableKeys uses keys that hold values that cannot be hashed.
@@ -300,4 +301,34 @@ func reflectedFunctions() {
 	compare("arrays of two names:", pair{1, 2}, reflect.ValueOf(couple{1, 2}).Interface())
 	compare("array and its named type:", [2]int{}, zero(pair{}))
 	println("zero function key:", catch(func() { _ = map[any]int{zero(fn): 1} }))
+}
+
+type (
+	tally   int
+	counter int
+	getter  interface{ Get() int }
+	handle  *int
+	pipe    chan int
+)
+
+func (c *counter) Get() int { return 1 }
+
+// reflectedNils compares the nils that the compiler and reflect box, whether
+// or not their types have a name or methods.
+func reflectedNils() {
+	for _, v := range []any{(*tally)(nil), (*counter)(nil), (*int)(nil), (*[]int)(nil), (*box)(nil), handle(nil), pipe(nil), (<-chan int)(nil)} {
+		zero := reflect.Zero(reflect.TypeOf(v)).Interface()
+		keys := map[any]int{v: 1}
+		keys[zero]++
+		arrays := map[[1]any]int{{v}: 1}
+		arrays[[1]any{zero}]++
+		println("nil and zero:", reflect.TypeOf(v).String(), v == zero, zero == v, v == nil, len(keys), keys[v], len(arrays), [1]any{v} == [1]any{zero})
+		delete(keys, zero)
+		println("deleted:", len(keys))
+	}
+	var g getter = (*counter)(nil)
+	println("nils with methods:", any(g) == any((*counter)(nil)), g == getter((*counter)(nil)))
+	println("nils of two types:", any((*tally)(nil)) == any((*counter)(nil)), any(handle(nil)) == any((*int)(nil)))
+	n := new(tally)
+	println("nil and pointer:", any(n) == any((*tally)(nil)), any(new(counter)) == any((*counter)(nil)), any(n) == reflect.ValueOf(n).Interface())
 }

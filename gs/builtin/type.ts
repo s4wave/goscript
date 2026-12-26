@@ -43,6 +43,7 @@ export {
   getTypeByName,
   goSliceMarker,
   goTypeString,
+  holdsNil,
   isArrayTypeInfo,
   isBasicTypeInfo,
   isChannelTypeInfo,

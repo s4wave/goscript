@@ -106,6 +106,30 @@ export type couple = number[]
 
 $.registerNamedType("main.couple", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2));
 
+export type tally = number
+
+export type counter = number
+
+$.registerNamedValueType(
+	"*main.counter",
+	{Get: (receiver: any) => (counter_Get as any)(receiver)},
+	[$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])]
+);
+
+export type getter = {
+	Get(): number
+}
+
+$.registerInterfaceType(
+	"main.getter",
+	null,
+	() => [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])]
+);
+
+export type handle = $.VarRef<number> | null
+
+export type pipe = $.Channel<number> | null
+
 export class holder {
 	public declare v: any
 
@@ -254,6 +278,7 @@ export async function main(): globalThis.Promise<void> {
 	await nanPointers()
 	await nilFunctions()
 	await reflectedFunctions()
+	await reflectedNils()
 }
 
 export async function unhashableKeys(): globalThis.Promise<void> {
@@ -487,6 +512,33 @@ export async function reflectedFunctions(): globalThis.Promise<void> {
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
 }
 
+export function counter_Get(c: $.VarRef<counter> | null): number {
+	return 1
+}
+
+export async function reflectedNils(): globalThis.Promise<void> {
+	for (let __goscriptRangeTarget2 = $.arrayToSlice<any>([$.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16()), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.namedValueInterfaceValue<any>(null, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), $.namedValueInterfaceValue<any>(null, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"), "main.handle")), $.namedValueInterfaceValue<any>(null, "main.pipe", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both", "main.pipe")), $.namedValueInterfaceValue<any>(null, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"))]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+		let v = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as any)
+		let zero = reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
+		let keys = $.makeMap<any, number>([[v, 1]])
+		const __goscriptMap2 = keys
+		const __goscriptMapKey2 = zero
+		$.mapSet(__goscriptMap2, __goscriptMapKey2, $.mapGet<any, number, number>(__goscriptMap2, __goscriptMapKey2, 0)[0] + 1)
+		let arrays = $.makeMap<any[], number>([[$.arrayValue([v]), 1]])
+		const __goscriptMap3 = arrays
+		const __goscriptMapKey3 = $.arrayValue([zero])
+		$.mapSet(__goscriptMap3, __goscriptMapKey3, $.mapGet<any[], number, number>(__goscriptMap3, __goscriptMapKey3, 0)[0] + 1)
+		await $.println("nil and zero:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf(v)).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.comparableEqual(v, zero), $.comparableEqual(zero, v), v == null, $.len(keys), $.mapGet<any, number, number>(keys, v, 0)[0], $.len(arrays), $.arrayEqual($.arrayValue([v]), $.arrayValue([zero])))
+		$.deleteMapEntry(keys, zero)
+		await $.println("deleted:", $.len(keys))
+	}
+	let g: getter | null = $.namedValueInterfaceValue<getter | null>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())
+	await $.println("nils with methods:", $.comparableEqual((g as any), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())), $.comparableEqual(g, $.namedValueInterfaceValue<getter | null>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())))
+	await $.println("nils of two types:", $.comparableEqual($.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())), $.comparableEqual($.namedValueInterfaceValue<any>(null, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"), "main.handle")), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))))
+	let n = $.varRef<tally>(0)
+	await $.println("nil and pointer:", $.comparableEqual($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally")))), $.comparableEqual($.namedValueInterfaceValue<any>($.varRef<counter>(0), "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16()), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())), $.comparableEqual($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), reflect.ValueOf($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally")))).Interface()))
+}
+
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ({Key: (receiver: any) => (valueHash_Key as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
@@ -555,6 +607,21 @@ function __goscriptStatic12(): any {
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
 	return __goscriptStatic13$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
+}
+
+var __goscriptStatic14$value: any
+function __goscriptStatic14(): any {
+	return __goscriptStatic14$value ??= ({Get: (receiver: any) => (counter_Get as any)(receiver)})
+}
+
+var __goscriptStatic15$value: any
+function __goscriptStatic15(): any {
+	return __goscriptStatic15$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.counter")))
+}
+
+var __goscriptStatic16$value: any
+function __goscriptStatic16(): any {
+	return __goscriptStatic16$value ??= ([$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])])
 }
 
 var __goscriptAwait: any
