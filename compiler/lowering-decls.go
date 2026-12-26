@@ -1251,7 +1251,7 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 			lowered.params[0].name = rawName
 			value := rawName
 			if cloneArray {
-				value = o.lowerArrayClone(ctx, receiverObj.Type(), rawName)
+				value = o.lowerArrayClone(functionCtx, receiverObj.Type(), rawName)
 			}
 			if needsVarRef {
 				value = o.runtimeOwner.QualifiedHelper(RuntimeHelperVarRef) + "(" + value + ")"

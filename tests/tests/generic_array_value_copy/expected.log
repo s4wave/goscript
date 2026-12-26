@@ -11,6 +11,8 @@ assign box 2 9
 empty box 0 9
 deep 1 9
 named 1 2
+nested named 1 9
+box named 1 0 9
 nested 1 9 1
 any 1 9
 range 2
@@ -27,6 +29,8 @@ assign box 2 9
 empty box 0 9
 deep 1 9
 named 1 2
+nested named 1 9
+box named 1 0 9
 nested 1 9 1
 any 1 9
 range 2
@@ -43,6 +47,8 @@ assign box 2 9
 empty box 0 9
 deep 1 9
 named 1 2
+nested named 1 9
+box named 1 0 9
 nested 1 9 1
 any 1 9
 range 2
@@ -59,6 +65,8 @@ assign box 2 9
 empty box 0 9
 deep 1 9
 named 1 2
+nested named 1 9
+box named 1 0 9
 nested 1 9 1
 any 1 9
 range 2
@@ -75,8 +83,12 @@ assign box 2 9
 empty box -1 9
 deep 1 9
 named 1 2
+nested named 1 9
+box named 1 -1 9
 nested 1 9 1
 any 1 9
 range 2
 Arr[S] 1 9
 Box[S] 1 9 3 4
+[1]Arr[S] 1 9
+BoxArr[S] 5 0 6

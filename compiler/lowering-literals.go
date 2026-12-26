@@ -1292,14 +1292,15 @@ func genericStructFieldNeedsInstantiatedZero(named *types.Named, idx int) bool {
 	}
 	fieldType := types.Unalias(originType.Field(idx).Type())
 	for {
-		array, ok := fieldType.(*types.Array)
+		if _, ok := fieldType.(*types.TypeParam); ok {
+			return true
+		}
+		array, ok := fieldType.Underlying().(*types.Array)
 		if !ok {
-			break
+			return false
 		}
 		fieldType = types.Unalias(array.Elem())
 	}
-	_, ok = fieldType.(*types.TypeParam)
-	return ok
 }
 
 func (o *LoweringOwner) lowerZeroValueExprFor(ctx lowerFileContext, typ types.Type) string {
@@ -1474,9 +1475,9 @@ func (o *LoweringOwner) runtimeTypeAssertInfoExprWithSeen(ctx lowerFileContext, 
 			return "{ kind: " + typeKind + ".Interface, name: " + strconv.Quote(runtimeNamedTypeName(named)) +
 				", methods: " + o.runtimeMethodAssertSignaturesWithSeen(ctx, iface, seen) + " }"
 		}
-		// A local map or array type is not registered by name, so its
-		// descriptor carries the underlying type with the name.
-		if localNamedType(named) {
+		// A local or instantiated generic map or array type is not registered
+		// by name, so its descriptor carries the underlying type with the name.
+		if localNamedType(named) || named.TypeArgs().Len() != 0 {
 			switch underlying := types.Unalias(named.Underlying()).(type) {
 			case *types.Map:
 				return o.runtimeDescriptorExpr(RuntimeHelperMapType, o.runtimeTypeAssertInfoExprWithSeen(ctx, underlying.Key(), seen), o.runtimeTypeAssertInfoExprWithSeen(ctx, underlying.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))
@@ -1554,9 +1555,9 @@ func (o *LoweringOwner) runtimeTypeInfoExprWithSeen(typ types.Type, seen map[typ
 		case *types.Chan:
 			return o.runtimeDescriptorExpr(RuntimeHelperChannelType, o.runtimeTypeInfoExprWithSeen(underlying.Elem(), seen), strconv.Quote(channelDirectionString(underlying.Dir())), strconv.Quote(runtimeNamedTypeName(named)))
 		}
-		// A local map or array type is not registered by name, so its
-		// descriptor carries the underlying type with the name.
-		if localNamedType(named) {
+		// A local or instantiated generic map or array type is not registered
+		// by name, so its descriptor carries the underlying type with the name.
+		if localNamedType(named) || named.TypeArgs().Len() != 0 {
 			switch underlying := types.Unalias(named.Underlying()).(type) {
 			case *types.Map:
 				return o.runtimeDescriptorExpr(RuntimeHelperMapType, o.runtimeTypeInfoExprWithSeen(underlying.Key(), seen), o.runtimeTypeInfoExprWithSeen(underlying.Elem(), seen), strconv.Quote(runtimeNamedTypeName(named)))

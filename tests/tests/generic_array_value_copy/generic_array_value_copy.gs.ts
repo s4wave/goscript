@@ -83,8 +83,34 @@ export class Deep {
 	)
 }
 
+export class BoxArr {
+	public declare A: Arr
+
+	constructor(__goscriptValue?: boolean, A$?: Arr) {
+		this.A = A$ ?? $.arrayValue(new globalThis.Array<any>(2).fill(null))
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): BoxArr {
+		return $.copyGenericInstance(this, new BoxArr(true, $.cloneArrayValue(this.A, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2))))
+	}
+
+	public __goscriptAssign(source: BoxArr): this {
+		this.A = $.assignFieldValue(this.A, source.A, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2))
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.BoxArr",
+		() => new BoxArr(),
+		[],
+		BoxArr,
+		() => [{ name: "A", key: "A", type: /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2, "main.Arr") }]
+	)
+}
+
 export function Arr__set(__goscriptReceiver0: Arr, __typeArgs: $.GenericTypeArgs | undefined, f: ((_p0: any) => void) | null): void {
-	let a: Arr = $.cloneArrayValue(__goscriptReceiver0, /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2))
+	let a: Arr = $.cloneArrayValue(__goscriptReceiver0, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	let b: Arr = $.cloneArrayValue(a, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(b, 0))
 	a = $.assignFieldValue(a, $.cloneArrayValue(b, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
@@ -146,6 +172,15 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 	let n2 = $.cloneArrayValue(n, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(n2, 1))
 	await $.println("named", (_get!($.copyElement(n[0])) as number), (_get!($.copyElement(n[1])) as number))
+	let na = $.arrayValue([n], /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2, "main.Arr"), 1))
+	let na2 = $.cloneArrayValue(na, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2, "main.Arr"), 1))
+	f!($.indexRef(na2[0], 0))
+	await $.println("nested named", (_get!($.copyElement((na[0])[0])) as number), (_get!($.copyElement((na2[0])[0])) as number))
+	let ba: BoxArr = new BoxArr(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
+	ba.A[0] = $.copyElement(v)
+	let ba2 = (ba).clone()
+	f!($.indexRef(ba2.A, 0))
+	await $.println("box named", (_get!($.copyElement(ba.A[0])) as number), (_get!($.copyElement(ba.A[1])) as number), (_get!($.copyElement(ba2.A[0])) as number))
 	let m = $.arrayValue([$.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))], /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2), 1))
 	let o = $.cloneArrayValue(m, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2), 1))
 	f!($.indexRef(o[0], 0))
@@ -216,6 +251,15 @@ export async function main(): globalThis.Promise<void> {
 	let z2 = (z).clone()
 	z2.A[0].N = 4
 	await $.println("Box[S]", x.A[0].N, y.A[0].N, z.A[0].N, z2.A[0].N)
+	let naS = $.arrayValue([n], __goscriptStatic8())
+	let naS2 = $.cloneArrayValue(naS, __goscriptStatic8());
+	;(naS2[0])[0].N = 9
+	await $.println("[1]Arr[S]", (naS[0])[0].N, (naS2[0])[0].N)
+	let baS: BoxArr = new BoxArr(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => new S(true)), /* @__PURE__ */ $.arrayType("main.S", 2)))
+	baS.A[0].N = 5
+	let baS2 = (baS).clone()
+	baS2.A[0].N = 6
+	await $.println("BoxArr[S]", baS.A[0].N, baS.A[1].N, baS2.A[0].N)
 }
 
 var __goscriptStatic0$value: any
@@ -256,6 +300,11 @@ function __goscriptStatic6(): any {
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
 	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.arrayType("main.S", 2))
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType("main.S", 2, "main.Arr"), 1))
 }
 
 if ($.isMainScript(import.meta)) {

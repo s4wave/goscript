@@ -5,6 +5,7 @@ type S struct{ N int }
 type Box[T any] struct{ A [2]T }
 type Deep[T any] struct{ A [1][2]T }
 type Arr[T any] [2]T
+type BoxArr[T any] struct{ A Arr[T] }
 
 func (a Arr[T]) set(f func(*T)) {
 	b := a
@@ -65,6 +66,15 @@ func fill[T any](v, w T, f func(*T), get func(T) int) {
 	n2 := n
 	f(&n2[1])
 	println("named", get(n[0]), get(n[1]))
+	na := [1]Arr[T]{n}
+	na2 := na
+	f(&na2[0][0])
+	println("nested named", get(na[0][0]), get(na2[0][0]))
+	var ba BoxArr[T]
+	ba.A[0] = v
+	ba2 := ba
+	f(&ba2.A[0])
+	println("box named", get(ba.A[0]), get(ba.A[1]), get(ba2.A[0]))
 	m := [1][2]T{c}
 	o := m
 	f(&o[0][0])
@@ -105,4 +115,13 @@ func main() {
 	z2 := z
 	z2.A[0].N = 4
 	println("Box[S]", x.A[0].N, y.A[0].N, z.A[0].N, z2.A[0].N)
+	naS := [1]Arr[S]{n}
+	naS2 := naS
+	naS2[0][0].N = 9
+	println("[1]Arr[S]", naS[0][0].N, naS2[0][0].N)
+	var baS BoxArr[S]
+	baS.A[0].N = 5
+	baS2 := baS
+	baS2.A[0].N = 6
+	println("BoxArr[S]", baS.A[0].N, baS.A[1].N, baS2.A[0].N)
 }
