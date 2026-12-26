@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  bytesCompare,
   bytesCount,
+  bytesEqual,
   bytesIndexByte,
   bytesIndexOf,
   bytesLastIndexByte,
@@ -41,5 +43,44 @@ describe('byte search', () => {
     expect(bytesCount(w as any, stringToBytes(','))).toBe(3)
     expect(bytesCount(w as any, stringToBytes('ab'))).toBe(2)
     expect(bytesCount(w as any, stringToBytes(''))).toBe(12)
+  })
+})
+
+describe('byte comparison', () => {
+  // Long arrays are compared by words if both start at the same place in one.
+  const data = Uint8Array.from({ length: 600 }, (_, i) => i * 7)
+  const at = (offset: number, bytes: Uint8Array) => {
+    const backing = new Uint8Array(offset + bytes.length + 5).fill(0xee)
+    backing.set(bytes, offset)
+    return backing.subarray(offset, offset + bytes.length)
+  }
+
+  it.each([
+    [0, 0],
+    [1, 5],
+    [3, 3],
+    [2, 3],
+  ])('finds the first difference at offsets %i and %i', (ao, bo) => {
+    const a = at(ao, data)
+    expect(bytesEqual(a, at(bo, data))).toBe(true)
+    expect(bytesCompare(a, at(bo, data))).toBe(0)
+    expect(bytesCompare(a, at(bo, data.subarray(0, 599)))).toBe(1)
+
+    // The order is that of the first byte that differs, not of its word.
+    for (const i of [0, 1, 2, 3, 4, 301, 302, 303, 304, 597, 598, 599]) {
+      const other = data.slice()
+      other[i] ^= 0x80
+      if (i + 1 < other.length) other[i + 1] ^= 0xff
+      const b = at(bo, other)
+      expect(bytesEqual(a, b)).toBe(false)
+      expect(bytesCompare(a, b)).toBe(data[i] < other[i] ? -1 : 1)
+      expect(bytesCompare(b, a)).toBe(data[i] < other[i] ? 1 : -1)
+    }
+  })
+
+  it('compares arrays of both representations', () => {
+    const numbers = goSlice(Array.from(data) as any, 0, 600)
+    expect(bytesEqual(numbers as any, at(1, data))).toBe(true)
+    expect(bytesCompare(numbers as any, at(1, data))).toBe(0)
   })
 })

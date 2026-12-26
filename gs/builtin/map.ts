@@ -1,5 +1,6 @@
 import {
   boxedTypeString,
+  bytesEqual,
   comparableEqual,
   equalsItself,
   functionTypeString,
@@ -903,15 +904,6 @@ function indexedKeysEqual(a: any, b: any): boolean {
       return comparableEqual(a, b)
     }
     return false
-  }
-  return true
-}
-
-// bytesEqual reports whether two byte arrays hold the same bytes.
-function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length !== b.length) return false
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false
   }
   return true
 }

@@ -1293,6 +1293,12 @@ function moveNaNsFirst(sorted: TypedSlice): void {
 export function bytesEqual(a: Bytes | null, b: Bytes | null): boolean {
   if (a === b) return true
 
+  // Two byte arrays are compared without a view of each.
+  if (a instanceof Uint8Array && b instanceof Uint8Array) {
+    const n = a.length
+    return n === b.length && matchingBytes(a, 0, b, 0, n) === n
+  }
+
   // The bytes are read in place. A nil slice is an empty one.
   const av = byteView(a)
   const bv = byteView(b)
@@ -1307,17 +1313,61 @@ export function bytesCompare(a: Bytes | null, b: Bytes | null): number {
   // The bytes are read in place, up to the first that differs.
   const av = byteView(a)
   const bv = byteView(b)
-  const ad = av.data
-  const bd = bv.data
-  const ao = av.off
-  const bo = bv.off
   const n = Math.min(av.len, bv.len)
-  for (let i = 0; i < n; i++) {
-    const x = ad[ao + i]
-    const y = bd[bo + i]
-    if (x !== y) return x < y ? -1 : 1
+  const i = matchingBytes(av.data, av.off, bv.data, bv.off, n)
+  if (i < n) {
+    return av.data[av.off + i] < bv.data[bv.off + i] ? -1 : 1
   }
   return Math.sign(av.len - bv.len)
+}
+
+// matchingBytes returns how many of the n bytes of a from ao on equal those of
+// b from bo on, before the first that differs.
+function matchingBytes(
+  a: ArrayLike<number>,
+  ao: number,
+  b: ArrayLike<number>,
+  bo: number,
+  n: number,
+): number {
+  // Words are compared for as many bytes as repay making their arrays.
+  let i = 0
+  if (n >= 256 && a instanceof Uint8Array && b instanceof Uint8Array) {
+    i = matchingWords(a, ao, b, bo, n)
+  }
+
+  // The bytes from the first word that differs on are compared one by one.
+  while (i < n && a[ao + i] === b[bo + i]) i++
+  return i
+}
+
+// matchingWords returns how many of the n bytes of a from ao on equal those of
+// b from bo on, in whole 32-bit words before the first that differs. It
+// returns 0 if the words of both are not aligned after the same few bytes, or
+// if those bytes differ.
+function matchingWords(
+  a: Uint8Array,
+  ao: number,
+  b: Uint8Array,
+  bo: number,
+  n: number,
+): number {
+  // The bytes before the first word are compared one by one.
+  const at = a.byteOffset + ao
+  const bt = b.byteOffset + bo
+  if ((at & 3) !== (bt & 3)) return 0
+  const head = -at & 3
+  for (let i = 0; i < head; i++) {
+    if (a[ao + i] !== b[bo + i]) return 0
+  }
+
+  // The words are read from the buffers of both arrays.
+  const count = (n - head) >>> 2
+  const aw = new Int32Array(a.buffer, at + head, count)
+  const bw = new Int32Array(b.buffer, bt + head, count)
+  let i = 0
+  while (i < count && aw[i] === bw[i]) i++
+  return head + i * 4
 }
 
 /**
@@ -1431,16 +1481,7 @@ function byteView(bytes: Bytes | null): ByteView {
 // byteViewMatches reports whether the needle occurs in the haystack at the
 // given position, which must leave room for the whole needle.
 function byteViewMatches(h: ByteView, pos: number, n: ByteView): boolean {
-  // The backing arrays are read directly.
-  const hd = h.data
-  const nd = n.data
-  const ho = h.off + pos
-  for (let j = 0; j < n.len; j++) {
-    if (hd[ho + j] !== nd[n.off + j]) {
-      return false
-    }
-  }
-  return true
+  return matchingBytes(h.data, h.off + pos, n.data, n.off, n.len) === n.len
 }
 
 /**
