@@ -25,16 +25,24 @@ export function Compare<T extends cmp.Ordered>(
   s1: $.Slice<T>,
   s2: $.Slice<T>,
 ): number {
-  const len1 = $.len(s1)
-  const len2 = $.len(s2)
+  const r1 = $.sliceRange(s1)
+  const r2 = $.sliceRange(s2)
+  const len1 = r1.length
+  const len2 = r2.length
   const minLen = len1 < len2 ? len1 : len2
+  const b1 = r1.backing
+  const b2 = r2.backing
+  const o1 = r1.offset
+  const o2 = r2.offset
 
   for (let i = 0; i < minLen; i++) {
-    const v1 = $.arrayIndex(s1 as any, i) as T
-    const v2 = $.arrayIndex(s2 as any, i) as T
-    const result = cmp.Compare(v1, v2)
-    if (result !== 0) {
-      return result
+    const v1 = b1[o1 + i] as T
+    const v2 = b2[o2 + i] as T
+    if (v1 !== v2) {
+      const result = cmp.Compare(v1, v2)
+      if (result !== 0) {
+        return result
+      }
     }
   }
 
@@ -287,13 +295,11 @@ export function Sort<T extends cmp.Ordered>(s: $.Slice<T>): void {
 }
 
 export function IsSorted<T extends cmp.Ordered>(x: $.Slice<T>): boolean {
-  for (let i = $.len(x) - 1; i > 0; i--) {
-    if (
-      cmp.Compare(
-        $.arrayIndex(x as any, i) as T,
-        $.arrayIndex(x as any, i - 1) as T,
-      ) < 0
-    ) {
+  const { backing, offset, length } = $.sliceRange(x)
+  for (let i = length - 1; i > 0; i--) {
+    const cur = backing[offset + i] as T
+    const prev = backing[offset + i - 1] as T
+    if (cur !== prev && cmp.Compare(cur, prev) < 0) {
       return false
     }
   }
@@ -301,13 +307,14 @@ export function IsSorted<T extends cmp.Ordered>(x: $.Slice<T>): boolean {
 }
 
 export function Max<T extends cmp.Ordered>(x: $.Slice<T>): T {
-  if ($.len(x) === 0) {
+  const { backing, offset, length } = $.sliceRange(x)
+  if (length === 0) {
     throw new Error('slices.Max: empty list')
   }
-  let max = $.arrayIndex(x as any, 0) as T
-  for (let i = 1; i < $.len(x); i++) {
-    const value = $.arrayIndex(x as any, i) as T
-    if (cmp.Compare(max, value) < 0) {
+  let max = backing[offset] as T
+  for (let i = 1; i < length; i++) {
+    const value = backing[offset + i] as T
+    if (max !== value && cmp.Compare(max, value) < 0) {
       max = value
     }
   }
@@ -315,13 +322,14 @@ export function Max<T extends cmp.Ordered>(x: $.Slice<T>): T {
 }
 
 export function Min<T extends cmp.Ordered>(x: $.Slice<T>): T {
-  if ($.len(x) === 0) {
+  const { backing, offset, length } = $.sliceRange(x)
+  if (length === 0) {
     throw new Error('slices.Min: empty list')
   }
-  let min = $.arrayIndex(x as any, 0) as T
-  for (let i = 1; i < $.len(x); i++) {
-    const value = $.arrayIndex(x as any, i) as T
-    if (cmp.Compare(value, min) < 0) {
+  let min = backing[offset] as T
+  for (let i = 1; i < length; i++) {
+    const value = backing[offset + i] as T
+    if (value !== min && cmp.Compare(value, min) < 0) {
       min = value
     }
   }
@@ -625,13 +633,24 @@ export function Clip<T>(s: $.Slice<T>): $.Slice<T> {
 }
 
 export function Equal<T>(s1: $.Slice<T>, s2: $.Slice<T>): boolean {
-  const len1 = $.len(s1)
-  if (len1 !== $.len(s2)) {
+  const r1 = $.sliceRange(s1)
+  const r2 = $.sliceRange(s2)
+  const len = r1.length
+  if (len !== r2.length) {
     return false
   }
-  for (let i = 0; i < len1; i++) {
+  const b1 = r1.backing
+  const b2 = r2.backing
+  const o1 = r1.offset
+  const o2 = r2.offset
+  for (let i = 0; i < len; i++) {
+    const v1 = b1[o1 + i]
+    const v2 = b2[o2 + i]
+    const t1 = typeof v1
     if (
-      !$.comparableEqual($.arrayIndex(s1 as any, i), $.arrayIndex(s2 as any, i))
+      t1 !== 'object' && t1 !== 'function' && t1 === typeof v2 ?
+        v1 !== v2
+      : !$.comparableEqual(v1, v2)
     ) {
       return false
     }
@@ -744,10 +763,12 @@ export function Insert<T>(s: $.Slice<T>, i: number, ...v: T[]): $.Slice<T> {
 }
 
 export function Reverse<T>(s: $.Slice<T>): void {
-  for (let i = 0, j = $.len(s) - 1; i < j; i++, j--) {
-    const tmp = $.arrayIndex(s as any, i)
-    $.sliceElems(s)[$.sliceSlot(s, i)] = $.arrayIndex(s as any, j)
-    $.sliceElems(s)[$.sliceSlot(s, j)] = tmp
+  const { backing, offset, length } = $.sliceRange(s)
+  const elems = backing as T[]
+  for (let i = offset, j = offset + length - 1; i < j; i++, j--) {
+    const tmp = elems[i]
+    elems[i] = elems[j]
+    elems[j] = tmp
   }
 }
 
@@ -991,7 +1012,16 @@ export function BinarySearch<T extends cmp.Ordered>(
   x: $.Slice<T>,
   target: T,
 ): [number, boolean] {
-  // cmp.Compare returns synchronously, so the search does too.
-  const result = $.runCallbacks(binarySearchFunc(x, target, cmp.Compare))
-  return result as [number, boolean]
+  const { backing, offset, length } = $.sliceRange(x)
+  let i = 0
+  let j = length
+  while (i < j) {
+    const h = (i + j) >>> 1
+    if (cmp.Compare(backing[offset + h] as T, target) < 0) {
+      i = h + 1
+    } else {
+      j = h
+    }
+  }
+  return [i, i < length && cmp.Compare(backing[offset + i] as T, target) === 0]
 }
