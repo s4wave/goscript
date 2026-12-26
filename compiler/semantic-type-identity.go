@@ -10,7 +10,7 @@ import "go/types"
 // one FileSet and parsed-file cache across all production and test variants.
 func identicalVariantTypes(a, b types.Type) bool {
 	// Keep Go's identity rule when the checked objects already agree.
-	if types.IdenticalIgnoreTags(a, b) {
+	if a == b || types.IdenticalIgnoreTags(a, b) {
 		return true
 	}
 
