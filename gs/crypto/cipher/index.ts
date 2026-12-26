@@ -407,12 +407,59 @@ class ctrStream implements Stream {
       return
     }
 
-    // Normalize Go slice headers without copying their contents. Check the
-    // original backing ranges before writing or consuming any keystream.
-    const input = $.goSlice(src, 0, n)!
-    const output = $.goSlice(dst, 0, n)!
-    const [srcBacking, srcOffset] = ctrByteRange(input)
-    const [dstBacking, dstOffset] = ctrByteRange(output)
+    // Resolve backing arrays and base offsets once without allocating Go slice
+    // headers. Check the original backing ranges before writing or consuming
+    // any keystream.
+    let srcBacking: object
+    let srcOffset: number
+    let srcArr: Uint8Array | number[]
+    let srcBase: number
+    if (src instanceof Uint8Array) {
+      srcBacking = src.buffer
+      srcOffset = src.byteOffset
+      srcArr = src
+      srcBase = 0
+    } else if ($.isSliceProxy(src)) {
+      const meta = src.__meta__
+      srcBacking = meta.backing
+      srcOffset = meta.offset
+      srcArr = meta.backing as Uint8Array | number[]
+      srcBase = meta.offset
+    } else if (typeof src === 'string') {
+      const bytes = $.bytesToUint8Array(src)
+      srcBacking = bytes.buffer
+      srcOffset = bytes.byteOffset
+      srcArr = bytes
+      srcBase = 0
+    } else {
+      srcBacking = src as number[]
+      srcOffset = 0
+      srcArr = src as number[]
+      srcBase = 0
+    }
+
+    let dstBacking: object
+    let dstOffset: number
+    let dstArr: Uint8Array | number[]
+    let dstBase: number
+    if (dst instanceof Uint8Array) {
+      dstBacking = dst.buffer
+      dstOffset = dst.byteOffset
+      dstArr = dst
+      dstBase = 0
+    } else if ($.isSliceProxy(dst)) {
+      const meta = dst.__meta__
+      dstBacking = meta.backing
+      dstOffset = meta.offset
+      dstArr = meta.backing as Uint8Array | number[]
+      dstBase = meta.offset
+    } else {
+      dstBacking = dst as number[]
+      dstOffset = 0
+      dstArr = dst as number[]
+      dstBase = 0
+    }
+
     if (
       srcBacking === dstBacking &&
       srcOffset !== dstOffset &&
@@ -422,20 +469,26 @@ class ctrStream implements Stream {
       $.panic('crypto/cipher: invalid buffer overlap')
     }
 
+    const ks = this.keystream
+    const ksLen = ks.length
+    let ksUsed = this.keystreamUsed
     let done = 0
     while (done < n) {
-      if (this.keystreamUsed === this.keystream.length) {
-        this.block.Encrypt(this.keystream, this.counter)
-        this.keystreamUsed = 0
+      if (ksUsed === ksLen) {
+        this.block.Encrypt(ks, this.counter)
+        ksUsed = 0
         this.incrementCounter()
       }
-      const chunk = Math.min(this.keystream.length - this.keystreamUsed, n - done)
+      const chunk = Math.min(ksLen - ksUsed, n - done)
+      const sOff = srcBase + done
+      const dOff = dstBase + done
       for (let i = 0; i < chunk; i++) {
-        $.sliceElems(output)[$.sliceSlot(output, done + i)] = $.arrayIndex(input, done + i) ^ this.keystream[this.keystreamUsed + i]
+        dstArr[dOff + i] = srcArr[sOff + i] ^ ks[ksUsed + i]
       }
       done += chunk
-      this.keystreamUsed += chunk
+      ksUsed += chunk
     }
+    this.keystreamUsed = ksUsed
   }
 
   private incrementCounter(): void {
@@ -446,19 +499,6 @@ class ctrStream implements Stream {
       }
     }
   }
-}
-
-// Keep storage identity separate from the view object. Both typed-array views
-// and GoScript's array-backed slice proxies can alias another slice.
-function ctrByteRange(bytes: NonNullable<$.Bytes>): [object, number] {
-  if (bytes instanceof Uint8Array) {
-    return [bytes.buffer, bytes.byteOffset]
-  }
-  if ($.isSliceProxy(bytes)) {
-    const { backing, offset } = bytes.__meta__
-    return [backing, offset]
-  }
-  return [bytes, 0]
 }
 
 export function NewCTR(b: Block | null, iv: $.Bytes): Stream {
