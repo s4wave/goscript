@@ -275,9 +275,11 @@ func printTestResult(ctx context.Context, w io.Writer, result *gotest.Result) er
 		return errors.New("goscript test result is nil")
 	}
 	for _, pkg := range result.Packages {
-		if strings.TrimSpace(pkg.Output) != "" && !pkg.Streamed {
-			if _, err := io.WriteString(w, strings.TrimSpace(pkg.Output)+"\n"); err != nil {
-				return err
+		if !pkg.Streamed {
+			if output := strings.TrimSpace(pkg.Output); output != "" {
+				if _, err := io.WriteString(w, output+"\n"); err != nil {
+					return err
+				}
 			}
 		}
 		switch pkg.Action {
@@ -300,8 +302,8 @@ func printTestResult(ctx context.Context, w io.Writer, result *gotest.Result) er
 			if _, err := io.WriteString(w, line+"\n"); err != nil {
 				return err
 			}
-			if strings.TrimSpace(pkg.Error) != "" {
-				if _, err := io.WriteString(w, strings.TrimSpace(pkg.Error)+"\n"); err != nil {
+			if errText := strings.TrimSpace(pkg.Error); errText != "" {
+				if _, err := io.WriteString(w, errText+"\n"); err != nil {
 					return err
 				}
 			}
@@ -339,13 +341,14 @@ func formatElapsed(elapsed time.Duration) string {
 	millis := elapsed.Milliseconds()
 	seconds := millis / 1000
 	remainder := millis % 1000
-	return strconv.FormatInt(seconds, 10) + "." + leftPadMillis(remainder) + "s"
-}
-
-func leftPadMillis(value int64) string {
-	raw := strconv.FormatInt(value, 10)
-	for len(raw) < 3 {
-		raw = "0" + raw
-	}
-	return raw
+	var buf [24]byte
+	b := strconv.AppendInt(buf[:0], seconds, 10)
+	b = append(b,
+		'.',
+		byte('0'+remainder/100),
+		byte('0'+(remainder/10)%10),
+		byte('0'+remainder%10),
+		's',
+	)
+	return string(b)
 }
