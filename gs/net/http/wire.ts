@@ -617,33 +617,53 @@ export function ParseTime(text: string): [time.Time, $.GoError] {
   return [time.UnixMilli(BigInt(date.getTime())), null]
 }
 
+const sigUTF16BE = new Uint8Array([0xfe, 0xff])
+const sigUTF16LE = new Uint8Array([0xff, 0xfe])
+const sigUTF8BOM = new Uint8Array([0xef, 0xbb, 0xbf])
+const sigICO = new Uint8Array([0x00, 0x00, 0x01, 0x00])
+const sigCUR = new Uint8Array([0x00, 0x00, 0x02, 0x00])
+const sigPNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+const sigJPEG = new Uint8Array([0xff, 0xd8, 0xff])
+const sigOGG = new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0x00])
+const sigMIDI = new Uint8Array([0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06])
+const sigWEBM = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3])
+const sigTTF = new Uint8Array([0x00, 0x01, 0x00, 0x00])
+const sigGZIP = new Uint8Array([0x1f, 0x8b, 0x08])
+const sigZIP = new Uint8Array([0x50, 0x4b, 0x03, 0x04])
+const sigRAR4 = new Uint8Array([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x00])
+const sigRAR5 = new Uint8Array([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x01, 0x00])
+const sigWASM = new Uint8Array([0x00, 0x61, 0x73, 0x6d])
+
 export function DetectContentType(data: $.Slice<number>): string {
-  const bytes = Uint8Array.from(data ?? []).subarray(0, 512)
+  const raw = $.readBytes(data as $.Bytes)
+  const bytes = raw.length > 512 ? raw.subarray(0, 512) : raw
   const firstNonWS = firstNonWhitespace(bytes)
-  const afterWS = bytes.subarray(firstNonWS)
-  if (
-    htmlSig(afterWS, '<!DOCTYPE HTML') ||
-    htmlSig(afterWS, '<HTML') ||
-    htmlSig(afterWS, '<HEAD') ||
-    htmlSig(afterWS, '<SCRIPT') ||
-    htmlSig(afterWS, '<IFRAME') ||
-    htmlSig(afterWS, '<H1') ||
-    htmlSig(afterWS, '<DIV') ||
-    htmlSig(afterWS, '<FONT') ||
-    htmlSig(afterWS, '<TABLE') ||
-    htmlSig(afterWS, '<A') ||
-    htmlSig(afterWS, '<STYLE') ||
-    htmlSig(afterWS, '<TITLE') ||
-    htmlSig(afterWS, '<B') ||
-    htmlSig(afterWS, '<BODY') ||
-    htmlSig(afterWS, '<BR') ||
-    htmlSig(afterWS, '<P') ||
-    startsWithASCII(afterWS, '<!--')
-  ) {
-    return 'text/html; charset=utf-8'
-  }
-  if (startsWithASCII(afterWS, '<?xml')) {
-    return 'text/xml; charset=utf-8'
+  const afterWS = firstNonWS === 0 ? bytes : bytes.subarray(firstNonWS)
+  if (afterWS.length > 0 && afterWS[0] === 0x3c) {
+    if (
+      htmlSig(afterWS, '<!DOCTYPE HTML') ||
+      htmlSig(afterWS, '<HTML') ||
+      htmlSig(afterWS, '<HEAD') ||
+      htmlSig(afterWS, '<SCRIPT') ||
+      htmlSig(afterWS, '<IFRAME') ||
+      htmlSig(afterWS, '<H1') ||
+      htmlSig(afterWS, '<DIV') ||
+      htmlSig(afterWS, '<FONT') ||
+      htmlSig(afterWS, '<TABLE') ||
+      htmlSig(afterWS, '<A') ||
+      htmlSig(afterWS, '<STYLE') ||
+      htmlSig(afterWS, '<TITLE') ||
+      htmlSig(afterWS, '<B') ||
+      htmlSig(afterWS, '<BODY') ||
+      htmlSig(afterWS, '<BR') ||
+      htmlSig(afterWS, '<P') ||
+      startsWithASCII(afterWS, '<!--')
+    ) {
+      return 'text/html; charset=utf-8'
+    }
+    if (startsWithASCII(afterWS, '<?xml')) {
+      return 'text/xml; charset=utf-8'
+    }
   }
   if (startsWithASCII(bytes, '%PDF-')) {
     return 'application/pdf'
@@ -651,19 +671,16 @@ export function DetectContentType(data: $.Slice<number>): string {
   if (startsWithASCII(bytes, '%!PS-Adobe-')) {
     return 'application/postscript'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0xfe, 0xff]))) {
+  if (startsWithBytes(bytes, sigUTF16BE)) {
     return 'text/plain; charset=utf-16be'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0xff, 0xfe]))) {
+  if (startsWithBytes(bytes, sigUTF16LE)) {
     return 'text/plain; charset=utf-16le'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0xef, 0xbb, 0xbf]))) {
+  if (startsWithBytes(bytes, sigUTF8BOM)) {
     return 'text/plain; charset=utf-8'
   }
-  if (
-    startsWithBytes(bytes, new Uint8Array([0x00, 0x00, 0x01, 0x00])) ||
-    startsWithBytes(bytes, new Uint8Array([0x00, 0x00, 0x02, 0x00]))
-  ) {
+  if (startsWithBytes(bytes, sigICO) || startsWithBytes(bytes, sigCUR)) {
     return 'image/x-icon'
   }
   if (startsWithASCII(bytes, 'BM')) {
@@ -675,15 +692,10 @@ export function DetectContentType(data: $.Slice<number>): string {
   if (isRIFFSignature(bytes, 'WEBPVP')) {
     return 'image/webp'
   }
-  if (
-    startsWithBytes(
-      bytes,
-      new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    )
-  ) {
+  if (startsWithBytes(bytes, sigPNG)) {
     return 'image/png'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0xff, 0xd8, 0xff]))) {
+  if (startsWithBytes(bytes, sigJPEG)) {
     return 'image/jpeg'
   }
   if (isFORMSignature(bytes, 'AIFF')) {
@@ -692,15 +704,10 @@ export function DetectContentType(data: $.Slice<number>): string {
   if (startsWithASCII(bytes, 'ID3')) {
     return 'audio/mpeg'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0x4f, 0x67, 0x67, 0x53, 0x00]))) {
+  if (startsWithBytes(bytes, sigOGG)) {
     return 'application/ogg'
   }
-  if (
-    startsWithBytes(
-      bytes,
-      new Uint8Array([0x4d, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06]),
-    )
-  ) {
+  if (startsWithBytes(bytes, sigMIDI)) {
     return 'audio/midi'
   }
   if (isRIFFSignature(bytes, 'AVI ')) {
@@ -712,13 +719,13 @@ export function DetectContentType(data: $.Slice<number>): string {
   if (isMP4Signature(bytes)) {
     return 'video/mp4'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]))) {
+  if (startsWithBytes(bytes, sigWEBM)) {
     return 'video/webm'
   }
   if (isEOTSignature(bytes)) {
     return 'application/vnd.ms-fontobject'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0x00, 0x01, 0x00, 0x00]))) {
+  if (startsWithBytes(bytes, sigTTF)) {
     return 'font/ttf'
   }
   if (startsWithASCII(bytes, 'OTTO')) {
@@ -733,32 +740,20 @@ export function DetectContentType(data: $.Slice<number>): string {
   if (startsWithASCII(bytes, 'wOF2')) {
     return 'font/woff2'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0x1f, 0x8b, 0x08]))) {
+  if (startsWithBytes(bytes, sigGZIP)) {
     return 'application/x-gzip'
   }
-  if (startsWithBytes(bytes, new Uint8Array([0x50, 0x4b, 0x03, 0x04]))) {
+  if (startsWithBytes(bytes, sigZIP)) {
     return 'application/zip'
   }
-  if (
-    startsWithBytes(
-      bytes,
-      new Uint8Array([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x00]),
-    )
-  ) {
+  if (startsWithBytes(bytes, sigRAR4) || startsWithBytes(bytes, sigRAR5)) {
     return 'application/x-rar-compressed'
   }
-  if (
-    startsWithBytes(
-      bytes,
-      new Uint8Array([0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x01, 0x00]),
-    )
-  ) {
-    return 'application/x-rar-compressed'
-  }
-  if (startsWithBytes(bytes, new Uint8Array([0x00, 0x61, 0x73, 0x6d]))) {
+  if (startsWithBytes(bytes, sigWASM)) {
     return 'application/wasm'
   }
-  for (const byte of afterWS) {
+  for (let i = 0; i < afterWS.length; i++) {
+    const byte = afterWS[i]
     if (
       byte <= 0x08 ||
       byte === 0x0b ||
