@@ -937,15 +937,16 @@ export function functionValue<T extends (...args: any[]) => any>(
   typeInfo: FunctionTypeInfo,
   goName?: string,
 ): T {
-  Object.assign(
-    fn,
-    typeInfo.name ?
-      { __typeInfo: typeInfo, __goTypeName: typeInfo.name }
-    : { __typeInfo: typeInfo },
-  )
-  if (goName !== undefined) {
-    Reflect.set(fn, '__goFuncName', goName)
-  }
+  // Every function literal comes through here, so its properties are set one
+  // by one, which engines do much faster than Object.assign.
+  const value: T & {
+    __typeInfo?: FunctionTypeInfo
+    __goTypeName?: string
+    __goFuncName?: string
+  } = fn
+  value.__typeInfo = typeInfo
+  if (typeInfo.name) value.__goTypeName = typeInfo.name
+  if (goName !== undefined) value.__goFuncName = goName
   return fn
 }
 
