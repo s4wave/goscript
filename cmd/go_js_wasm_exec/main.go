@@ -143,11 +143,16 @@ func requestFromGoToolArgs(args []string) (*gotest.Request, error) {
 }
 
 func splitFlag(arg string) (string, string, bool) {
-	name, value, ok := strings.Cut(arg, "=")
-	return name, value, ok
+	return strings.Cut(arg, "=")
 }
 
 func parseTestBool(value string) (bool, error) {
+	switch value {
+	case "", "1", "t", "true", "test2json":
+		return true, nil
+	case "0", "f", "false":
+		return false, nil
+	}
 	switch strings.ToLower(strings.TrimSpace(value)) {
 	case "", "1", "t", "true", "test2json":
 		return true, nil
@@ -163,8 +168,8 @@ func printResult(w io.Writer, result *gotest.Result) error {
 		return errors.New("goscript browser test result is nil")
 	}
 	for _, pkg := range result.Packages {
-		if strings.TrimSpace(pkg.Output) != "" {
-			if _, err := io.WriteString(w, strings.TrimSpace(pkg.Output)+"\n"); err != nil {
+		if output := strings.TrimSpace(pkg.Output); output != "" {
+			if _, err := io.WriteString(w, output+"\n"); err != nil {
 				return err
 			}
 		}
@@ -185,8 +190,8 @@ func printResult(w io.Writer, result *gotest.Result) error {
 			if _, err := io.WriteString(w, line+"\n"); err != nil {
 				return err
 			}
-			if strings.TrimSpace(pkg.Error) != "" {
-				if _, err := io.WriteString(w, strings.TrimSpace(pkg.Error)+"\n"); err != nil {
+			if errText := strings.TrimSpace(pkg.Error); errText != "" {
+				if _, err := io.WriteString(w, errText+"\n"); err != nil {
 					return err
 				}
 			}
