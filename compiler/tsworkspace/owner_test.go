@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -120,5 +121,29 @@ func TestLineWriterSplitsLines(t *testing.T) {
 	w.flush()
 	if got, want := strings.Join(lines, "|"), "=== RUN   TestA|--- PASS: TestA|PASS"; got != want {
 		t.Fatalf("lines after flush = %q, want %q", got, want)
+	}
+}
+
+func TestLineWriterSplitChunksAndCRLF(t *testing.T) {
+	var got []string
+	w := &lineWriter{line: func(s string) {
+		got = append(got, s)
+	}}
+	chunks := []string{
+		"first\nsecond\r",
+		"\npar",
+		"tial",
+		" line\r\nthird\nlast",
+	}
+	for _, chunk := range chunks {
+		n, err := w.Write([]byte(chunk))
+		if err != nil || n != len(chunk) {
+			t.Fatalf("Write(%q) = (%d, %v)", chunk, n, err)
+		}
+	}
+	w.flush()
+	want := []string{"first", "second", "partial line", "third", "last"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("lineWriter lines = %q, want %q", got, want)
 	}
 }

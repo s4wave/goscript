@@ -407,16 +407,36 @@ type lineWriter struct {
 // Write passes each line that p completes to line, keeps the rest for the
 // next Write, and never fails.
 func (w *lineWriter) Write(p []byte) (int, error) {
-	w.partial = append(w.partial, p...)
-	for {
-		i := bytes.IndexByte(w.partial, '\n')
+	n := len(p)
+	if len(w.partial) > 0 {
+		i := bytes.IndexByte(p, '\n')
 		if i < 0 {
+			w.partial = append(w.partial, p...)
+			return n, nil
+		}
+		w.partial = append(w.partial, p[:i]...)
+		line := w.partial
+		if len(line) > 0 && line[len(line)-1] == '\r' {
+			line = line[:len(line)-1]
+		}
+		w.line(string(line))
+		w.partial = w.partial[:0]
+		p = p[i+1:]
+	}
+	for len(p) > 0 {
+		i := bytes.IndexByte(p, '\n')
+		if i < 0 {
+			w.partial = append(w.partial[:0], p...)
 			break
 		}
-		w.line(strings.TrimSuffix(string(w.partial[:i]), "\r"))
-		w.partial = w.partial[i+1:]
+		line := p[:i]
+		if len(line) > 0 && line[len(line)-1] == '\r' {
+			line = line[:len(line)-1]
+		}
+		w.line(string(line))
+		p = p[i+1:]
 	}
-	return len(p), nil
+	return n, nil
 }
 
 // flush calls line with the rest of the output, which has no line ending.
