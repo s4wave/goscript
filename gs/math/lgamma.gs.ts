@@ -7,7 +7,11 @@ import { Floor } from "./floor.gs.js"
 import { Log } from "./log.gs.js"
 import { Mod } from "./mod.gs.js"
 import { Cos, Sin } from "./sin.gs.js"
-import { Float64bits } from "./unsafe.gs.js"
+const lgammaBuf = new ArrayBuffer(8)
+const lgammaF64 = new Float64Array(lgammaBuf)
+const lgammaU32 = new Uint32Array(lgammaBuf)
+lgammaF64[0] = 1.0
+const lgammaLoIdx = lgammaU32[1] === 0x3ff00000 ? 0 : 1
 
 const _lgamA: readonly number[] = [7.72156649015328655494e-02, 3.22467033424113591611e-01, 6.73523010531292681824e-02, 2.05808084325167332806e-02, 7.38555086081402883957e-03, 2.89051383673415629091e-03, 1.19270763183362067845e-03, 5.10069792153511336608e-04, 2.20862790713908385557e-04, 1.08011567247583939954e-04, 2.52144565451257326939e-05, 4.48640949618915160150e-05]
 
@@ -250,9 +254,10 @@ function sinPi(x: number): number {
 			if (x < 4503599627370496) {
 				z = x + 4503599627370496
 			}
-			n = $.int64ToNumber($.uint64And(1n, Float64bits(z)))
+			lgammaF64[0] = z
+			n = lgammaU32[lgammaLoIdx] & 1
 			x = n
-			n = $.intShl(n, 2)
+			n = n << 2
 		}
 	}
 	switch (n) {
