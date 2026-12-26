@@ -98,8 +98,49 @@ export function IndexRune(s: $.Bytes, r: number): number {
 // It returns the byte index of the first occurrence in s of any of the Unicode
 // code points in chars. It returns -1 if chars is empty or if there is no code
 // point in common.
+// Reusable 128-bit ASCII bitmask shared by synchronous byte search/trim helpers.
+const asciiSet = new Int32Array(4)
+
+function fillASCIISet(chars: string): boolean {
+  asciiSet[0] = 0
+  asciiSet[1] = 0
+  asciiSet[2] = 0
+  asciiSet[3] = 0
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars.charCodeAt(i)
+    if (c >= utf8.RuneSelf) {
+      return false
+    }
+    asciiSet[c >>> 5] |= 1 << (c & 31)
+  }
+  return true
+}
+
 export function IndexAny(s: $.Bytes, chars: string): number {
-  return indexRuneFunc($.readBytes(s), runeIn(chars))
+  if (chars === '') {
+    return -1
+  }
+  const bytes = $.readBytes(s)
+  const len = bytes.length
+  if (len === 0) {
+    return -1
+  }
+  if (chars.length === 1) {
+    const c = chars.charCodeAt(0)
+    if (c < utf8.RuneSelf) {
+      return $.bytesIndexByte(bytes, c)
+    }
+  }
+  if (fillASCIISet(chars)) {
+    for (let i = 0; i < len; i++) {
+      const c = bytes[i]
+      if (c < utf8.RuneSelf && (asciiSet[c >>> 5] & (1 << (c & 31))) !== 0) {
+        return i
+      }
+    }
+    return -1
+  }
+  return indexRuneFunc(bytes, runeIn(chars))
 }
 
 // LastIndexAny interprets s as a sequence of UTF-8-encoded Unicode code
@@ -107,7 +148,30 @@ export function IndexAny(s: $.Bytes, chars: string): number {
 // the Unicode code points in chars. It returns -1 if chars is empty or if
 // there is no code point in common.
 export function LastIndexAny(s: $.Bytes, chars: string): number {
-  return lastIndexRuneFunc($.readBytes(s), runeIn(chars))
+  if (chars === '') {
+    return -1
+  }
+  const bytes = $.readBytes(s)
+  const len = bytes.length
+  if (len === 0) {
+    return -1
+  }
+  if (chars.length === 1) {
+    const c = chars.charCodeAt(0)
+    if (c < utf8.RuneSelf) {
+      return $.bytesLastIndexByte(bytes, c)
+    }
+  }
+  if (fillASCIISet(chars)) {
+    for (let i = len - 1; i >= 0; i--) {
+      const c = bytes[i]
+      if (c < utf8.RuneSelf && (asciiSet[c >>> 5] & (1 << (c & 31))) !== 0) {
+        return i
+      }
+    }
+    return -1
+  }
+  return lastIndexRuneFunc(bytes, runeIn(chars))
 }
 
 // IndexFunc interprets s as a sequence of UTF-8-encoded code points.
@@ -600,7 +664,34 @@ export function Trim(s: $.Bytes, cutset: string): $.Bytes {
   if ($.len(s) === 0) {
     return null
   }
-  return cutset === '' ? s : TrimFunc(s, runeIn(cutset))
+  if (cutset === '') {
+    return s
+  }
+  if (fillASCIISet(cutset)) {
+    const bytes = $.readBytes(s)
+    const len = bytes.length
+    let start = 0
+    while (start < len) {
+      const c = bytes[start]
+      if (c >= utf8.RuneSelf || (asciiSet[c >>> 5] & (1 << (c & 31))) === 0) {
+        break
+      }
+      start++
+    }
+    if (start === len) {
+      return null
+    }
+    let end = len
+    while (end > start) {
+      const c = bytes[end - 1]
+      if (c >= utf8.RuneSelf || (asciiSet[c >>> 5] & (1 << (c & 31))) === 0) {
+        break
+      }
+      end--
+    }
+    return $.goSlice(s, start, end)
+  }
+  return TrimFunc(s, runeIn(cutset))
 }
 
 // TrimLeft returns a subslice of s by slicing off all leading
@@ -609,19 +700,77 @@ export function TrimLeft(s: $.Bytes, cutset: string): $.Bytes {
   if ($.len(s) === 0) {
     return null
   }
-  return cutset === '' ? s : trimLeft(s, runeIn(cutset))
+  if (cutset === '') {
+    return s
+  }
+  if (fillASCIISet(cutset)) {
+    const bytes = $.readBytes(s)
+    const len = bytes.length
+    let start = 0
+    while (start < len) {
+      const c = bytes[start]
+      if (c >= utf8.RuneSelf || (asciiSet[c >>> 5] & (1 << (c & 31))) === 0) {
+        break
+      }
+      start++
+    }
+    return start === len ? null : $.goSlice(s, start)
+  }
+  return trimLeft(s, runeIn(cutset))
 }
 
 // TrimRight returns a subslice of s by slicing off all trailing
 // UTF-8-encoded code points that are contained in cutset.
 export function TrimRight(s: $.Bytes, cutset: string): $.Bytes {
-  return cutset === '' ? s : trimRight(s, runeIn(cutset))
+  if (cutset === '') {
+    return s
+  }
+  if (fillASCIISet(cutset)) {
+    const bytes = $.readBytes(s)
+    let end = bytes.length
+    while (end > 0) {
+      const c = bytes[end - 1]
+      if (c >= utf8.RuneSelf || (asciiSet[c >>> 5] & (1 << (c & 31))) === 0) {
+        break
+      }
+      end--
+    }
+    return $.goSlice(s, 0, end)
+  }
+  return trimRight(s, runeIn(cutset))
 }
 
 // TrimSpace returns a subslice of s by slicing off all leading and
 // trailing white space, as defined by Unicode.
 export function TrimSpace(s: $.Bytes): $.Bytes {
-  return TrimFunc(s, unicode.IsSpace)
+  const bytes = $.readBytes(s)
+  const len = bytes.length
+  let start = 0
+  while (start < len) {
+    const c = bytes[start]
+    if (c >= utf8.RuneSelf) {
+      return TrimFunc($.goSlice(s, start), unicode.IsSpace)
+    }
+    if (c !== 32 && (c < 9 || c > 13)) {
+      break
+    }
+    start++
+  }
+  if (start === len) {
+    return null
+  }
+  let end = len
+  while (end > start) {
+    const c = bytes[end - 1]
+    if (c >= utf8.RuneSelf) {
+      return trimRight($.goSlice(s, start, end), unicode.IsSpace)
+    }
+    if (c !== 32 && (c < 9 || c > 13)) {
+      break
+    }
+    end--
+  }
+  return $.goSlice(s, start, end)
 }
 
 // Runes interprets s as a sequence of UTF-8-encoded code points.
