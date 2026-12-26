@@ -291,9 +291,9 @@ func newPackageTypesInfo(full bool) *types.Info {
 }
 
 // parse returns the syntax of one file, parsing it on first use. Unless full
-// is set, the syntax has no comments, and the bodies of declared functions and
-// the elements of variable literals are blanked before the parse, keeping the
-// positions of their braces.
+// is set, the syntax has no comments, no bodies of declared functions and no
+// elements of variable literals, which are removed before the parse (see
+// blankDeclBodies). Its tokens keep their lines and columns.
 func (c *packageChecker) parse(ctx context.Context, name string, full bool) (*ast.File, error) {
 	// Wait for a parse another package started, or claim the file.
 	key := parsedKey{name: name, full: full}
@@ -324,7 +324,7 @@ func (c *packageChecker) parse(ctx context.Context, name string, full bool) (*as
 	if full {
 		mode |= parser.ParseComments
 	} else {
-		blankDeclBodies(src)
+		src = blankDeclBodies(src)
 	}
 	parsed.file, parsed.err = parser.ParseFile(c.fset, name, src, mode)
 	return parsed.file, parsed.err

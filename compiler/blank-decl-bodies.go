@@ -2,29 +2,39 @@ package compiler
 
 import "bytes"
 
-// blankDeclBodies overwrites the body of every function declared in src, and
-// the elements of the composite literals that declared variables start with,
-// with spaces, so that parsing and checking the file costs only its
-// declarations: neither changes the type of what it declares. It keeps the
-// braces and newlines, so every remaining token keeps its position. Function
-// literals and composite literals inside of other expressions stay.
+// blankDeclBodies removes from src the body of every function it declares, the
+// elements of the composite literals that declared variables start with, and
+// the comments, so that parsing and checking the file costs only its
+// declarations: none of them changes the type of what it declares. It reuses
+// src and returns the text left. It keeps the braces, the newlines, and the
+// width of what a token follows on its line, so every remaining token keeps
+// its line and column. Function literals and composite literals inside of other
+// expressions stay.
 //
 // It keeps a body it cannot delimit: one whose signature breaks a line outside
 // of parentheses, or one the file ends in the middle of.
-func blankDeclBodies(src []byte) {
+func blankDeclBodies(src []byte) []byte {
+	// The comments before the package clause can hold build constraints, which
+	// give the language version of the file.
+	b := declBlanker{src: src}
+	i := 0
+	for i < len(src) && !isGoIdentByte(src[i]) {
+		i = goTokenEnd(src, i)
+	}
+
 	// Every declaration starts with a keyword at depth zero, so a statement
 	// there that starts with func declares a function, and with var variables.
 	depth, start := 0, true
-	for i := 0; i < len(src); {
+	for i < len(src) {
 		c := src[i]
 		if isGoIdentByte(c) {
 			end := goIdentEnd(src, i)
 			if start && depth == 0 {
 				switch string(src[i:end]) {
 				case "func":
-					end = blankFuncBody(src, end)
+					end = b.blankFuncBody(end)
 				case "var":
-					end = blankVarLiterals(src, end)
+					end = b.blankVarLiterals(end)
 				}
 			}
 			i, start = end, false
@@ -32,14 +42,59 @@ func blankDeclBodies(src []byte) {
 		}
 		depth += goBracketDepth(c)
 		start = start || c == '\n' || c == ';'
-		i = goTokenEnd(src, i)
+		i = b.skipToken(i)
 	}
+	return append(src[:b.written], src[b.read:]...)
+}
+
+// declBlanker removes text from src in place, from its start to its end.
+type declBlanker struct {
+	// src holds the text left before written, and the text not yet passed
+	// from read on.
+	src           []byte
+	written, read int
+}
+
+// blank removes the text from start to end but for its newlines and the width
+// of its last line, unless nothing follows it there. No text before start may
+// be removed after.
+func (b *declBlanker) blank(start, end int) {
+	b.written += copy(b.src[b.written:], b.src[b.read:start])
+	b.read = end
+	for {
+		n := bytes.IndexByte(b.src[start:end], '\n')
+		if n < 0 {
+			break
+		}
+		b.src[b.written] = '\n'
+		b.written++
+		start += n + 1
+	}
+	if end == len(b.src) || b.src[end] == '\n' {
+		return
+	}
+	for ; start < end; start++ {
+		b.src[b.written] = ' '
+		b.written++
+	}
+}
+
+// skipToken returns what goTokenEnd does, and blanks the token if it is a
+// comment, other than one that gives the lines after it other positions.
+func (b *declBlanker) skipToken(i int) int {
+	end := goTokenEnd(b.src, i)
+	if b.src[i] == '/' && end > i+1 && !bytes.HasPrefix(b.src[i+2:end], []byte("line ")) {
+		b.blank(i, end)
+	}
+	return end
 }
 
 // blankFuncBody blanks the body of the function whose signature starts at
 // src[i:]. It returns the offset after the body, or the offset at which it
 // found none.
-func blankFuncBody(src []byte, i int) int {
+func (b *declBlanker) blankFuncBody(i int) int {
+	src := b.src
+
 	// The body is the first block outside of the parameters and results. A
 	// block after struct or interface belongs to a result type.
 	depth, inType := 0, false
@@ -55,11 +110,11 @@ func blankFuncBody(src []byte, i int) int {
 			return i
 		}
 		if depth == 0 && c == '{' && !inType {
-			return blankBlock(src, i)
+			return b.blankBlock(i)
 		}
 		inType = inType && c != '}'
 		depth += goBracketDepth(c)
-		i = goTokenEnd(src, i)
+		i = b.skipToken(i)
 	}
 	return i
 }
@@ -67,7 +122,9 @@ func blankFuncBody(src []byte, i int) int {
 // blankVarLiterals blanks the literals in the values of the variable
 // declaration whose var keyword ends at src[i]. It returns the offset at which
 // the declaration ends, or an earlier one if a value continues on a new line.
-func blankVarLiterals(src []byte, i int) int {
+func (b *declBlanker) blankVarLiterals(i int) int {
+	src := b.src
+
 	// The specs of a grouped declaration are inside of its parentheses.
 	for i < len(src) && (src[i] == ' ' || src[i] == '\t') {
 		i++
@@ -100,7 +157,7 @@ func blankVarLiterals(src []byte, i int) int {
 				inValue = true
 			case '{':
 				if inValue && !inType && !openLength {
-					i = blankBlock(src, i)
+					i = b.blankBlock(i)
 					continue
 				}
 			}
@@ -108,7 +165,7 @@ func blankVarLiterals(src []byte, i int) int {
 		openLength = openLength || bytes.HasPrefix(src[i:], []byte("..."))
 		inType = inType && c != '}'
 		depth += goBracketDepth(c)
-		i = goTokenEnd(src, i)
+		i = b.skipToken(i)
 		if depth < outer {
 			return i
 		}
@@ -119,14 +176,13 @@ func blankVarLiterals(src []byte, i int) int {
 // blankBlock blanks what is between the brace at src[i] and the one that
 // closes it. It returns the offset after the block, or after the brace if the
 // file ends before the block does.
-func blankBlock(src []byte, i int) int {
-	end := goBlockEnd(src, i)
-	for j := i + 1; j < end-1; j++ {
-		if src[j] != '\n' {
-			src[j] = ' '
-		}
+func (b *declBlanker) blankBlock(i int) int {
+	end := goBlockEnd(b.src, i)
+	if end < 0 {
+		return i + 1
 	}
-	return max(end, i+1)
+	b.blank(i+1, end-1)
+	return end
 }
 
 // goBlockEnd returns the offset after the brace that closes the one at src[i],
