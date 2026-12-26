@@ -29,21 +29,37 @@ func (o *LoweringOwner) lowerByteCopyRanges(ctx lowerFileContext, expr *ast.Call
 	}
 
 	// Pass the original slices and bounds directly, avoiding temporary views.
-	var args []string
+	var args [6]string
 	var diagnostics []Diagnostic
-	for _, slice := range ranges {
+	for i, slice := range ranges {
 		target, targetDiagnostics := o.lowerExpr(ctx, slice.X)
 		low, lowDiagnostics := o.lowerOptionalExpr(ctx, slice.Low)
 		high, highDiagnostics := o.lowerOptionalExpr(ctx, slice.High)
-		args = append(args, target,
-			o.lowerNumberIndexValue(ctx, slice.Low, low),
-			o.lowerNumberIndexValue(ctx, slice.High, high))
+		base := i * 3
+		args[base] = target
+		args[base+1] = o.lowerNumberIndexValue(ctx, slice.Low, low)
+		args[base+2] = o.lowerNumberIndexValue(ctx, slice.High, high)
 		diagnostics = append(diagnostics, targetDiagnostics...)
 		diagnostics = append(diagnostics, lowDiagnostics...)
 		diagnostics = append(diagnostics, highDiagnostics...)
 	}
-	return o.runtimeOwner.QualifiedHelper(RuntimeHelperCopyByteRanges) +
-		"(" + strings.Join(args, ", ") + ")", diagnostics, true
+	helper := o.runtimeOwner.QualifiedHelper(RuntimeHelperCopyByteRanges)
+	size := len(helper) + 12
+	for _, arg := range args {
+		size += len(arg)
+	}
+	var b strings.Builder
+	b.Grow(size)
+	b.WriteString(helper)
+	b.WriteByte('(')
+	for i, arg := range args {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(arg)
+	}
+	b.WriteByte(')')
+	return b.String(), diagnostics, true
 }
 
 // copyRangeValueIsInert excludes operations that could expose a postponed slice
