@@ -31,8 +31,20 @@ func addReturnInterfaceValueDeps(
 		return
 	}
 
-	// Each return converts its values to the result types.
+	// Skip the AST walk when no result type is an interface.
 	results := signature.Results()
+	hasInterface := false
+	for idx := range results.Len() {
+		if typeIsInterface(results.At(idx).Type()) {
+			hasInterface = true
+			break
+		}
+	}
+	if !hasInterface {
+		return
+	}
+
+	// Each return converts its values to the result types.
 	targets := make([]types.Type, results.Len())
 	for idx := range targets {
 		targets[idx] = results.At(idx).Type()
@@ -81,6 +93,19 @@ func addCompositeInterfaceValueDeps(
 			}
 		}
 	case *types.Struct:
+		if len(lit.Elts) == 0 {
+			return
+		}
+		hasInterfaceField := false
+		for idx := range typed.NumFields() {
+			if typeIsInterface(typed.Field(idx).Type()) {
+				hasInterfaceField = true
+				break
+			}
+		}
+		if !hasInterfaceField {
+			return
+		}
 		nextField := 0
 		for _, elt := range lit.Elts {
 			fieldIdx := nextField
@@ -191,8 +216,16 @@ func methodMemberName(value string) string {
 	return "[" + strconv.Quote(value) + "]"
 }
 
+var defaultParamNames = [...]string{
+	"_p0", "_p1", "_p2", "_p3", "_p4", "_p5", "_p6", "_p7",
+	"_p8", "_p9", "_p10", "_p11", "_p12", "_p13", "_p14", "_p15",
+}
+
 func safeParamName(param *types.Var, idx int) string {
 	if param == nil || param.Name() == "" || param.Name() == "_" {
+		if idx >= 0 && idx < len(defaultParamNames) {
+			return defaultParamNames[idx]
+		}
 		return "_p" + strconv.Itoa(idx)
 	}
 	return safeIdentifier(param.Name())
@@ -1435,8 +1468,8 @@ func zeroValueReferencesOtherFileObjectSeen(
 	case *types.Array:
 		return zeroValueReferencesOtherFileObjectSeen(semPkg, declFiles, sourcePath, typed.Elem(), seen)
 	case *types.Struct:
-		for field := range typed.Fields() {
-			if zeroValueReferencesOtherFileObjectSeen(semPkg, declFiles, sourcePath, field.Type(), seen) {
+		for i := range typed.NumFields() {
+			if zeroValueReferencesOtherFileObjectSeen(semPkg, declFiles, sourcePath, typed.Field(i).Type(), seen) {
 				return true
 			}
 		}
