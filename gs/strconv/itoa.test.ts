@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { FormatInt, Itoa } from './itoa.gs.js'
+import { FormatInt, FormatUint, Itoa } from './itoa.gs.js'
 
 describe('strconv.Itoa', () => {
   // GoScript represents a Go int as a runtime bigint, so Itoa must accept a
@@ -18,6 +18,15 @@ describe('strconv.Itoa', () => {
     expect(Itoa(0)).toBe('0')
     expect(Itoa(42)).toBe('42')
     expect(Itoa(-7)).toBe('-7')
+  })
+})
+
+describe('strconv.FormatUint', () => {
+  it('drops the fraction of a negative number before taking its 64 bits', () => {
+    expect(FormatUint(-1, 16)).toBe('ffffffffffffffff')
+    expect(FormatUint(-1.5, 16)).toBe('ffffffffffffffff')
+    expect(FormatUint(-1n, 10)).toBe('18446744073709551615')
+    expect(FormatUint(2.5, 10)).toBe('2')
   })
 })
 

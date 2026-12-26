@@ -10,7 +10,8 @@ export function FormatUint(i: number | bigint, base: number): string {
 	if (typeof i === "number" && i >= 0) {
 		return Math.trunc(i).toString(base);
 	}
-	return BigInt.asUintN(64, BigInt(i)).toString(base);
+	const wide = typeof i === "number" ? BigInt(Math.trunc(i)) : i;
+	return BigInt.asUintN(64, wide).toString(base);
 }
 
 // FormatInt returns the string representation of i in the given base,
