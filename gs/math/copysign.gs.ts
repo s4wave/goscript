@@ -6,6 +6,10 @@ const copysignView = new DataView(new ArrayBuffer(8))
 // honored, matching Go's bit-level implementation; Math.sign cannot report the
 // sign of NaN.
 export function Copysign(f: number, sign: number): number {
+	if (f === f && sign === sign) {
+		const mag = Math.abs(f)
+		return sign < 0 || (sign === 0 && 1 / sign < 0) ? -mag : mag
+	}
 	// The sign byte of sign replaces that of f, in a view kept for all calls.
 	const dv = copysignView
 	dv.setFloat64(0, sign)
