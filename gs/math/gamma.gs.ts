@@ -1,11 +1,9 @@
 // Compiled by GoScript from math/gamma.go, with its constants rounded to float64.
 
-import * as $ from "@goscript/builtin/index.js"
 import { Abs } from "./abs.gs.js"
 import { Inf, IsInf, IsNaN, NaN } from "./bits.gs.js"
 import { Exp } from "./exp.gs.js"
 import { Floor } from "./floor.gs.js"
-import { Modf } from "./modf.gs.js"
 import { Pow } from "./pow.gs.js"
 import { Signbit } from "./signbit.gs.js"
 import { Sin } from "./sin.gs.js"
@@ -23,9 +21,14 @@ const _gamS: readonly number[] = [7.87311395793093628397e-04, -2.295499616133781
 // The polynomial is valid for 33 <= x <= 172; larger values are only used
 // in reciprocal and produce denormalized floats. The lower precision there
 // masks any imprecision in the polynomial.
-function stirling(x: number): [number, number] {
+let stirlingY1 = 0
+let stirlingY2 = 0
+
+function stirling(x: number): void {
 	if (x > 200) {
-		return [Inf(1), 1]
+		stirlingY1 = Infinity
+		stirlingY2 = 1
+		return
 	}
 	let w = 1 / x
 	w = 1 + (w * ((((((((_gamS[0] * w) + _gamS[1]) * w) + _gamS[2]) * w) + _gamS[3]) * w) + _gamS[4]))
@@ -33,14 +36,13 @@ function stirling(x: number): [number, number] {
 	let y2 = 1.0
 	if (x > 143.01608) {
 		let v = Pow(x, (0.5 * x) - 0.25)
-		let __goscriptAssign0_0: number = v
-		let __goscriptAssign0_1: number = v / y1
-		y1 = __goscriptAssign0_0
-		y2 = __goscriptAssign0_1
+		y2 = v / y1
+		y1 = v
 	} else {
 		y1 = Pow(x, x - 0.5) / y1
 	}
-	return [y1, (2.5066282746310007 * w) * y2]
+	stirlingY1 = y1
+	stirlingY2 = (2.5066282746310007 * w) * y2
 }
 
 // Gamma returns the Gamma function of x.
@@ -76,19 +78,13 @@ export function Gamma(x: number): number {
 	let p = Floor(q)
 	if (q > 33) {
 		if (x >= 0) {
-			let [y1, y2] = stirling(x)
-			return y1 * y2
+			stirling(x)
+			return stirlingY1 * stirlingY2
 		}
 		// Note: x is negative but (checked above) not a negative integer,
 		// so x must be small enough to be in range for conversion to int64.
 		// If |x| were >= 2⁶³ it would have to be an integer.
-		let signgam = 1
-		{
-			let ip = $.int64(p)
-			if (($.int64And(ip, 1n)) == 0n) {
-				signgam = -1
-			}
-		}
+		let signgam = p % 2 === 0 ? -1 : 1
 		let z = q - p
 		if (z > 0.5) {
 			p = p + 1
@@ -98,11 +94,11 @@ export function Gamma(x: number): number {
 		if (z == 0) {
 			return Inf(signgam)
 		}
-		let [sq1, sq2] = stirling(q)
+		stirling(q)
 		let absz: number = Abs(z)
-		let d = (absz * sq1) * sq2
+		let d = (absz * stirlingY1) * stirlingY2
 		if (IsInf(d, 0)) {
-			z = ((3.141592653589793 / absz) / sq1) / sq2
+			z = ((3.141592653589793 / absz) / stirlingY1) / stirlingY2
 		} else {
 			z = 3.141592653589793 / d
 		}
@@ -147,9 +143,5 @@ export function Gamma(x: number): number {
 }
 
 function isNegInt(x: number): boolean {
-	if (x < 0) {
-		let [, xf] = Modf(x)
-		return xf == 0
-	}
-	return false
+	return x < 0 && x === Math.trunc(x)
 }
