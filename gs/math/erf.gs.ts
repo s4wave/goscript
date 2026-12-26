@@ -1,9 +1,13 @@
 // Compiled by GoScript from math/erf.go, with its constants rounded to float64.
 
-import * as $ from "@goscript/builtin/index.js"
 import { IsInf, IsNaN, NaN } from "./bits.gs.js"
 import { Exp } from "./exp.gs.js"
-import { Float64bits, Float64frombits } from "./unsafe.gs.js"
+
+const erfBuf = new ArrayBuffer(8)
+const erfF64 = new Float64Array(erfBuf)
+const erfU32 = new Uint32Array(erfBuf)
+erfF64[0] = 1.0
+const erfLoIdx = erfU32[1] === 0x3ff00000 ? 0 : 1
 
 // Erf returns the error function of x.
 //
@@ -78,7 +82,7 @@ export function Erf(x: number): number {
 		R = -0.0098649429247001 + (s * (-0.799283237680523 + (s * (-17.757954917754752 + (s * (-160.63638485582192 + (s * (-637.5664433683896 + (s * (-1025.0951316110772 + (s * -483.5191916086514)))))))))))
 		S = 1 + (s * (30.33806074348246 + (s * (325.7925129965739 + (s * (1536.729586084437 + (s * (3199.8582195085955 + (s * (2553.0504064331644 + (s * (474.52854120695537 + (s * -22.44095244658582)))))))))))))
 	}
-	let z = Float64frombits($.uint64And(Float64bits(x), 18446744069414584320n))
+	erfF64[0] = x; erfU32[erfLoIdx] = 0; const z = erfF64[0]
 	let r = Exp((-z * z) - 0.5625) * Exp(((z - x) * (z + x)) + (R / S))
 	if (sign) {
 		return (r / x) - 1
@@ -157,7 +161,7 @@ export function Erfc(x: number): number {
 			R = -0.0098649429247001 + (s * (-0.799283237680523 + (s * (-17.757954917754752 + (s * (-160.63638485582192 + (s * (-637.5664433683896 + (s * (-1025.0951316110772 + (s * -483.5191916086514)))))))))))
 			S = 1 + (s * (30.33806074348246 + (s * (325.7925129965739 + (s * (1536.729586084437 + (s * (3199.8582195085955 + (s * (2553.0504064331644 + (s * (474.52854120695537 + (s * -22.44095244658582)))))))))))))
 		}
-		let z = Float64frombits($.uint64And(Float64bits(x), 18446744069414584320n))
+		erfF64[0] = x; erfU32[erfLoIdx] = 0; const z = erfF64[0]
 		let r = Exp((-z * z) - 0.5625) * Exp(((z - x) * (z + x)) + (R / S))
 		if (sign) {
 			return 2 - (r / x)
