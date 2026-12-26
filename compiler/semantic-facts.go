@@ -1,6 +1,8 @@
 package compiler
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"go/token"
 	"go/types"
 	"path/filepath"
@@ -24,19 +26,36 @@ const universeFactsPackage = ""
 // digests of that closure decide whether its lowered output can be reused.
 func (m *SemanticModel) packageFactDigests() map[string]string {
 	fset := m.fileSet()
-	facts := make(map[string][]string)
+	facts := make(map[string][]string, len(m.packages)+1)
+	buf := make([]byte, 0, 128)
+
 	add := func(kind string, obj types.Object, value string) {
 		pkgPath := universeFactsPackage
 		if obj.Pkg() != nil {
 			pkgPath = obj.Pkg().Path()
 		}
-		facts[pkgPath] = append(facts[pkgPath], kind+"|"+objectFactID(fset, obj)+"|"+value)
+		buf = append(buf[:0], kind...)
+		buf = append(buf, '|')
+		buf = appendObjectFactID(buf, fset, obj)
+		buf = append(buf, '|')
+		buf = append(buf, value...)
+		facts[pkgPath] = append(facts[pkgPath], string(buf))
 	}
 
 	for fn, semFn := range m.functions {
-		add("func", fn, strconv.FormatBool(semFn.async)+"|"+
-			strconv.FormatBool(semFn.hasBody)+"|"+
-			strconv.FormatBool(semFn.deferred))
+		pkgPath := universeFactsPackage
+		if fn.Pkg() != nil {
+			pkgPath = fn.Pkg().Path()
+		}
+		buf = append(buf[:0], "func|"...)
+		buf = appendObjectFactID(buf, fset, fn)
+		buf = append(buf, '|')
+		buf = strconv.AppendBool(buf, semFn.async)
+		buf = append(buf, '|')
+		buf = strconv.AppendBool(buf, semFn.hasBody)
+		buf = append(buf, '|')
+		buf = strconv.AppendBool(buf, semFn.deferred)
+		facts[pkgPath] = append(facts[pkgPath], string(buf))
 	}
 	for key, node := range m.valueNodes {
 		if key.Pkg() != nil {
@@ -90,9 +109,27 @@ func (m *SemanticModel) packageFactDigests() map[string]string {
 	}
 
 	digests := make(map[string]string, len(facts))
+	var joinBuf []byte
 	for pkgPath, lines := range facts {
 		slices.Sort(lines)
-		digests[pkgPath] = sha256String(strings.Join(slices.Compact(lines), "\n"))
+		compact := slices.Compact(lines)
+		totalLen := max(len(compact)-1, 0)
+		for _, line := range compact {
+			totalLen += len(line)
+		}
+		if cap(joinBuf) < totalLen {
+			joinBuf = make([]byte, 0, totalLen)
+		} else {
+			joinBuf = joinBuf[:0]
+		}
+		for i, line := range compact {
+			if i > 0 {
+				joinBuf = append(joinBuf, '\n')
+			}
+			joinBuf = append(joinBuf, line...)
+		}
+		sum := sha256.Sum256(joinBuf)
+		digests[pkgPath] = hex.EncodeToString(sum[:])
 	}
 	return digests
 }
@@ -100,7 +137,7 @@ func (m *SemanticModel) packageFactDigests() map[string]string {
 // fileSet returns the file set shared by the loaded packages.
 func (m *SemanticModel) fileSet() *token.FileSet {
 	for _, semPkg := range m.packages {
-		if semPkg.source != nil && semPkg.source.Fset != nil {
+		if semPkg != nil && semPkg.source != nil && semPkg.source.Fset != nil {
 			return semPkg.source.Fset
 		}
 	}
@@ -114,6 +151,28 @@ func objectFactID(fset *token.FileSet, obj types.Object) string {
 	if fset == nil || !obj.Pos().IsValid() {
 		return obj.Name()
 	}
+	var stack [64]byte
+	return string(appendObjectFactID(stack[:0], fset, obj))
+}
+
+func appendObjectFactID(buf []byte, fset *token.FileSet, obj types.Object) []byte {
+	buf = append(buf, obj.Name()...)
+	if fset == nil || !obj.Pos().IsValid() {
+		return buf
+	}
 	pos := fset.PositionFor(obj.Pos(), false)
-	return obj.Name() + "@" + filepath.Base(pos.Filename) + ":" + strconv.Itoa(pos.Offset)
+	buf = append(buf, '@')
+	filename := pos.Filename
+	if strings.IndexByte(filename, '\\') < 0 {
+		if idx := strings.LastIndexByte(filename, '/'); idx >= 0 && idx+1 < len(filename) {
+			filename = filename[idx+1:]
+		} else if idx >= 0 {
+			filename = filepath.Base(filename)
+		}
+	} else {
+		filename = filepath.Base(filename)
+	}
+	buf = append(buf, filename...)
+	buf = append(buf, ':')
+	return strconv.AppendInt(buf, int64(pos.Offset), 10)
 }
