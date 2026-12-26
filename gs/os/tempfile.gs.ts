@@ -6,6 +6,8 @@ import { createHostFile, File, getDeno, getNodeFS, newHostError } from "./types_
 import { getCallbackFS } from "./callbackfs.js";
 import { openFileNolog } from "./file_unix_js.gs.js";
 
+const tempRandomBytes = new Uint8Array(4)
+
 export function joinPath(dir: string, file: string): string {
   if (dir === "" || dir === ".") {
     return file
@@ -13,11 +15,13 @@ export function joinPath(dir: string, file: string): string {
   if (file === "") {
     return dir
   }
-  if (dir.endsWith("/")) {
-    dir = dir.slice(0, -1)
+  const dirSlash = dir.charCodeAt(dir.length - 1) === 47
+  const fileSlash = file.charCodeAt(0) === 47
+  if (dirSlash && fileSlash) {
+    return dir + file.slice(1)
   }
-  if (file.startsWith("/")) {
-    file = file.slice(1)
+  if (dirSlash || fileSlash) {
+    return dir + file
   }
   return dir + "/" + file
 }
@@ -41,13 +45,12 @@ function nextRandom(): [string, $.GoError] {
   if (!crypto || typeof crypto.getRandomValues !== "function") {
     return ["", ErrUnimplemented]
   }
-  const bytes = new Uint8Array(4)
-  crypto.getRandomValues(bytes)
+  crypto.getRandomValues(tempRandomBytes)
   const value =
-    bytes[0] |
-    (bytes[1] << 8) |
-    (bytes[2] << 16) |
-    (bytes[3] << 24)
+    tempRandomBytes[0] |
+    (tempRandomBytes[1] << 8) |
+    (tempRandomBytes[2] << 16) |
+    (tempRandomBytes[3] << 24)
   return [(value >>> 0).toString(10), null]
 }
 
