@@ -1271,7 +1271,9 @@ func parseCombinedRuntimeRecords(output string) ([]combinedRuntimeRecord, bool) 
 	// Read the line protocol without the reporter's terminal formatting.
 	var records []combinedRuntimeRecord
 	for line := range strings.SplitSeq(output, "\n") {
-		line = runtimeStylePattern.ReplaceAllString(line, "")
+		if strings.IndexByte(line, '\x1b') >= 0 {
+			line = runtimeStylePattern.ReplaceAllString(line, "")
+		}
 		line = strings.TrimSuffix(line, "\r")
 		if !strings.HasPrefix(line, combinedRuntimeResultPrefix) {
 			continue
