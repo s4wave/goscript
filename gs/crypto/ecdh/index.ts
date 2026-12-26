@@ -37,7 +37,9 @@ export class PublicKey {
   public Equal(x: PublicKey | $.VarRef<PublicKey> | null): boolean {
     const other = $.pointerValueOrNil(x)
     return (
-      other instanceof PublicKey && bytesEqual(this.publicKey, other.publicKey)
+      other instanceof PublicKey &&
+      this.curve === other.curve &&
+      bytesEqual(this.publicKey, other.publicKey)
     )
   }
 }
@@ -82,6 +84,7 @@ export class PrivateKey {
     const other = $.pointerValueOrNil(x)
     return (
       other instanceof PrivateKey &&
+      this.curve === other.curve &&
       bytesEqual(this.privateKey, other.privateKey)
     )
   }
@@ -368,10 +371,20 @@ function copyBytes(bytes: $.Bytes | null): Uint8Array {
   return new Uint8Array($.bytesToUint8Array(bytes ?? null))
 }
 
+// bytesEqual reports whether a and b hold the same bytes. It compares every
+// byte of two slices of one length, so its time does not show where they
+// first differ.
 function bytesEqual(a: $.Bytes, b: $.Bytes): boolean {
   const aa = $.bytesToUint8Array(a)
   const bb = $.bytesToUint8Array(b)
-  return aa.length === bb.length && aa.every((v, i) => v === bb[i])
+  if (aa.length !== bb.length) {
+    return false
+  }
+  let diff = 0
+  for (let i = 0; i < aa.length; i++) {
+    diff |= aa[i] ^ bb[i]
+  }
+  return diff === 0
 }
 
 function isZero(bytes: Uint8Array): boolean {
