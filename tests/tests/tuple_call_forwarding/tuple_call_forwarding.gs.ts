@@ -227,5 +227,5 @@ export function labeled(label: string): [string, number, boolean] {
 var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

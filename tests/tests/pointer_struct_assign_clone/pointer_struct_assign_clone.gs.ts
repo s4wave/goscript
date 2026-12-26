@@ -78,5 +78,5 @@ export function getStructPointer(): MyStruct | $.VarRef<MyStruct> | null {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

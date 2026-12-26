@@ -155,5 +155,5 @@ export function each(s: $.Slice<pos>, f: ((_p0: pos) => void) | null): void {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

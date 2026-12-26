@@ -101,5 +101,5 @@ function __goscriptStatic1(): any {
 __goscriptInit0()
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

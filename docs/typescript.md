@@ -57,5 +57,9 @@ Bun reads `tsconfig.json` paths, so `bun run` executes a generated
 `package main` directly. Node does not resolve `paths`; bundle the output
 first with Bun, Vite, esbuild, or another bundler that does.
 
-A generated `package main` ends with a guard that calls `main()` only when the
-file is the entry point, so importing it from another module does not run it.
+A generated `package main` ends with a guard that runs `main` only when the file
+is the entry point, so importing it from another module does not run it. The
+guard calls `$.runMain(main)`, which exits the process of Node, Bun or Deno when
+`main` returns, as Go does, even while goroutines, timers or sockets are open. A
+module that imports the package can call `$.runMain(main)` for the same behavior,
+or call `main()` to keep the process running after it returns.

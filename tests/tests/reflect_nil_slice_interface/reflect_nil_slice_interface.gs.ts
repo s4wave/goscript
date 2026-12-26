@@ -123,5 +123,5 @@ export async function show2(name: string, v: reflect.Value): globalThis.Promise<
 var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

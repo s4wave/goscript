@@ -182,5 +182,5 @@ function __goscriptStatic6(): any {
 var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

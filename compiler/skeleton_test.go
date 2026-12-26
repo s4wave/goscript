@@ -126,7 +126,7 @@ func TestCompilePackagesEmitsSimplePackage(t *testing.T) {
 		"$.print(\"total:\", size)",
 		"$.println(\"Hello\", total)",
 		"$.panic(\"unreachable\")",
-		"await main()",
+		"await $.runMain(main)",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, text)

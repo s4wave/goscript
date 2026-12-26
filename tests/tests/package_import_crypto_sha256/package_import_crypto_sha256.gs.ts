@@ -92,5 +92,5 @@ export async function checkClone(name: string, makeHash: (() => hash.Hash | null
 var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

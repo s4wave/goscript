@@ -275,6 +275,7 @@ const (
 	RuntimeHelperWriteHostStdoutText RuntimeHelper = "host.writeHostStdoutText"
 	RuntimeHelperWriteHostStderrText RuntimeHelper = "host.writeHostStderrText"
 	RuntimeHelperIsMainScript        RuntimeHelper = "host.isMainScript"
+	RuntimeHelperRunMain             RuntimeHelper = "host.runMain"
 )
 
 // RuntimeImport is a generated TypeScript import owned by the runtime contract.
@@ -618,6 +619,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperWriteHostStdoutText, "writeHostStdoutText", RuntimeHelperCategoryHost),
 		runtimeHelper(RuntimeHelperWriteHostStderrText, "writeHostStderrText", RuntimeHelperCategoryHost),
 		runtimeHelper(RuntimeHelperIsMainScript, "isMainScript", RuntimeHelperCategoryHost),
+		runtimeHelper(RuntimeHelperRunMain, "runMain", RuntimeHelperCategoryHost),
 	}
 }
 

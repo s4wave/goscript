@@ -45,5 +45,5 @@ export async function checkBounds(index: number): globalThis.Promise<void> {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

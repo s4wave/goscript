@@ -56,5 +56,5 @@ export function buildNamedItems(): [$.Slice<namedItem>, boolean] {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

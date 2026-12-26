@@ -68,5 +68,5 @@ export async function checkInvalidSource(dst: $.Slice<number>, src: $.Slice<numb
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

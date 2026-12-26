@@ -174,5 +174,5 @@ function __goscriptStatic6(): any {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

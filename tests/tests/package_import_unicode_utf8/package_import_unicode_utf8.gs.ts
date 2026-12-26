@@ -131,5 +131,5 @@ export async function expectPanic(label: string, f: (() => void) | null): global
 var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

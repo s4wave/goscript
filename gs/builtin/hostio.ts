@@ -458,6 +458,24 @@ export function writeHostStderrText(data: string): void {
   getHostRuntime().writeStderrText(data)
 }
 
+// exitHostProcess ends the process of Node, Bun or Deno with status code. It
+// returns false in a browser, which has no process to end, including one where
+// a bundler defines a process object.
+export function exitHostProcess(code: number): boolean {
+  const { deno, processObj } = getHostRuntime()
+  if (typeof deno?.exit === 'function') {
+    deno.exit(code)
+    return true
+  }
+  if (processObj?.versions?.node && typeof processObj.exit === 'function') {
+    processObj.exit(code)
+    return true
+  }
+  return false
+}
+
+// isMainScript reports whether the module of meta is the script that the host
+// was started with, rather than one that another module imported.
 export function isMainScript(meta: MainScriptMeta): boolean {
   if (meta.main === true) {
     return true

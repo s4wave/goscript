@@ -343,7 +343,7 @@ func (o *TypeScriptEmitOwner) renderLoweredFileBody(pkg *loweredPackage, file *l
 		b.WriteString("if (")
 		b.WriteString(o.runtimeOwner.QualifiedHelper(RuntimeHelperIsMainScript))
 		b.WriteString("(import.meta)) {\n")
-		b.WriteString("\tawait main()\n")
+		b.WriteString("\tawait " + o.runtimeOwner.QualifiedHelper(RuntimeHelperRunMain) + "(main)\n")
 		b.WriteString("}\n")
 	}
 	return b.String()

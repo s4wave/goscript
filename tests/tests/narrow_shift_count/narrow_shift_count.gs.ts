@@ -51,5 +51,5 @@ export function bit(r: number): number {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

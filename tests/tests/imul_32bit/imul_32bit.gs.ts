@@ -97,5 +97,5 @@ export async function checkPlatformIntWidths(): globalThis.Promise<void> {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

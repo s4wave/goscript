@@ -1,3 +1,4 @@
+import { exitHostProcess } from '../hostio.js'
 import { panicMessage } from '../panic.js'
 
 // GoroutineFatal describes the goroutine failure that ended the program.
@@ -60,13 +61,36 @@ export function go(task: () => unknown): void {
   })
 }
 
+// runMain runs main, the main function of a program, as goroutine 1 and ends
+// the program when it returns. In Node, Bun or Deno the process then exits with
+// status 0, whatever goroutines, timers and sockets are still open, as in Go. A
+// page or worker of a browser has no process to exit, so it stays open and its
+// goroutines keep running. A panic that escapes main ends the program like one
+// that escapes any other goroutine, and runtime.Goexit ends only main.
+export async function runMain(main: () => unknown): Promise<void> {
+  // A failure of main goes to the fatal handler.
+  try {
+    await main()
+  } catch (err) {
+    goroutineFailed(1, err)
+    return
+  }
+  liveGoroutines--
+
+  // Another goroutine may have panicked while its report is still being
+  // written. Its failure decides the exit status.
+  if (!dead) {
+    exitHostProcess(0)
+  }
+}
+
 // numGoroutine returns the number of goroutines that exist, counting main.
 export function numGoroutine(): number {
   return liveGoroutines
 }
 
 // setFatalHandler sets the host's handler for the goroutine failure that ends
-// the program, replacing the default: in Node or Bun, print the report and
+// the program, replacing the default: in Node, Bun or Deno, print the report and
 // exit with its status; elsewhere, print the report and raise it as an
 // uncaught error, so the page's or worker's error reporting sees it.
 export function setFatalHandler(handler: FatalHandler): void {
@@ -120,24 +144,15 @@ async function goroutineReport(id: number, err: unknown): Promise<string> {
 
 // hostFatal is the default fatal handler.
 function hostFatal(fatal: GoroutineFatal): void {
-  const proc = (
-    globalThis as {
-      process?: {
-        versions?: { node?: string }
-        exit?: (code: number) => void
-      }
-    }
-  ).process
+  // Print the report and exit where the host has a process.
   if (fatal.message) {
     console.error(fatal.message)
   }
-  if (proc?.versions?.node && typeof proc.exit === 'function') {
-    proc.exit(fatal.exitCode)
+  if (exitHostProcess(fatal.exitCode) || fatal.exitCode === 0) {
     return
   }
-  if (fatal.exitCode === 0) {
-    return
-  }
+
+  // Raise the failure as an uncaught error elsewhere.
   const err = new Error(
     fatal.message ?
       fatal.message.split('\n')[0]

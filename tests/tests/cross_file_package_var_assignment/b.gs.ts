@@ -20,5 +20,5 @@ export { __goscriptInit0 }
 await __goscript_package_init.__goscript_package_init()
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

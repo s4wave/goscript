@@ -531,5 +531,5 @@ export function dispatchInLoop(n: number): number {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

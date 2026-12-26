@@ -45,5 +45,5 @@ export async function mixed(x: bigint, u: bigint, f: number): globalThis.Promise
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

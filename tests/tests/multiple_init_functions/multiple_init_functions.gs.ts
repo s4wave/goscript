@@ -32,5 +32,5 @@ __goscriptInit0()
 __goscriptInit1()
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

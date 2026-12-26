@@ -275,5 +275,5 @@ export function hold(fn: (() => void) | null): void {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

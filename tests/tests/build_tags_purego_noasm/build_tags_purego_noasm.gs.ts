@@ -23,5 +23,5 @@ export function sqrt(x: number): number {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

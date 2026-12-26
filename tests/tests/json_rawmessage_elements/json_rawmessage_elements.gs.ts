@@ -67,5 +67,5 @@ export async function marshalElements(): globalThis.Promise<void> {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

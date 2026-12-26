@@ -96,5 +96,5 @@ export async function printBuilderPointer(builder: strings.Builder | $.VarRef<st
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

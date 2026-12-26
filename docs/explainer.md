@@ -340,8 +340,12 @@ task itself. A panic or rejection that escapes the goroutine after its deferred
 calls had their chance to recover ends the program, as in Go: the runtime
 prints `panic: <text>` with the goroutine and its stack, starts no further
 goroutine, and hands the failure to the handler set with `$.setFatalHandler`.
-By default Node and Bun exit with status 2, and a browser raises an uncaught
-error.
+By default Node, Bun and Deno exit with status 2, and a browser raises an
+uncaught error.
+
+`main` is goroutine 1, which `$.runMain` runs. When it returns, the process exits
+with status 0 and stops the other goroutines. A browser page stays open and
+keeps running them.
 
 ```go
 go func() {
@@ -410,7 +414,7 @@ imports as `$`:
 | `builtin.ts` | `print`, `println`, `pointerValue`, integer conversions, 64-bit arithmetic |
 | `callback.ts` | `runCallbacks`, which suspends a callback-taking override only when a callback does |
 | `scheduler.ts` | `queueTask`, which yields one full event-loop turn |
-| `goroutine.ts` | `go`, which starts a goroutine and ends the program when a panic escapes it; `setFatalHandler`, `numGoroutine` |
+| `goroutine.ts` | `go`, which starts a goroutine and ends the program when a panic escapes it; `runMain`, which runs `main` and exits when it returns; `setFatalHandler`, `numGoroutine` |
 | `hostio.ts` | host standard output and input |
 | `deferred-package.ts` | late package initialization for `--deferred-function` |
 

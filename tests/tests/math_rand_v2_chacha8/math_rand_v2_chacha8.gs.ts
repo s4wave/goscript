@@ -76,5 +76,5 @@ export async function globalSources(): globalThis.Promise<void> {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

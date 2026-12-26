@@ -358,7 +358,7 @@ func CompileGoToTypeScript(t *testing.T, parentModulePath, testDir, tempDir, out
 
 // WriteTypeScriptRunner generates a "runner.ts" file in the tempDir.
 // This runner script imports the main function from the compiled TypeScript output
-// of the test and executes it.
+// of the test and runs it as a program, which exits when main returns.
 //
 // Parameters:
 //   - t: The testing.T instance for logging and assertions.
@@ -636,12 +636,10 @@ func RunTypeScriptTypeCheck(t *testing.T, workspaceDir, testDir string, tsconfig
 	})
 }
 
-const runnerContentTemplate = `import { main } from %q;
+const runnerContentTemplate = `import { runMain } from "@goscript/builtin/index.js";
+import { main } from %q;
 // NOTE: To debug: add a breakpoint, open a JavaScript Debug Terminal, and bun runner.ts
-await (async () => {
-  await main();
-  await new Promise(resolve => setTimeout(resolve, 100)); // Allow microtasks to settle
-})();
+await runMain(main);
 `
 
 // RunGoScriptTestDir orchestrates the full lifecycle of a single compliance test

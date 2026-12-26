@@ -177,7 +177,7 @@ The runtime provides:
     *   Pointer/value operations: `$.varRef`, `$.unref`, `$.isVarRef`, `$.pointerValue`, `$.markAsStructValue`, `$.assignStruct`
     *   Type operations: `$.typeAssert`, `$.mustTypeAssert`, `$.typeSwitch`, `$.is`, `$.typedNil`
     *   Function/generic operations: `$.namedFunction`, `$.genericZero`, `$.callGenericMethod`
-    *   Control flow: `$.panic`, `$.recover`, `$.println`, `$.isMainScript`
+    *   Control flow: `$.panic`, `$.recover`, `$.println`, `$.isMainScript`, `$.runMain`
     *   Math: `$.int`, `$.byte`
 *   Runtime type information utilities (`$.registerStructType`, `$.registerInterfaceType`, `$.getTypeByName`, `$.TypeKind`). Basic descriptors use `$.basicType(name, typeName?)`; pointer, slice, array, map, and channel descriptors use corresponding runtime constructors. Each call returns a fresh descriptor; named identity and reflection contents remain unchanged. Method signatures use `$.methodSignature(name, args?, returns?)`, with each parameter encoded as a type or a `[name, type]` pair. Full field descriptors use `$.structField(name, type, index, offset, exported, options?)`, preserving storage keys, tags, visibility, and embedding metadata. Struct registration accepts field and method factories, evaluated independently on the first synchronous read and then retained. Registration still publishes the constructor and type name immediately; reflection observes the complete mutable arrays.
 

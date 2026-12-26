@@ -202,5 +202,5 @@ export function encode(rs: $.Slice<number>): string {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

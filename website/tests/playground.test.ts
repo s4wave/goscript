@@ -139,12 +139,13 @@ describe('Generated main guard stripping', () => {
 }
 
 if ($.isMainScript(import.meta)) {
-\tawait main()
+\tawait $.runMain(main)
 }
 `
     const result = stripGeneratedMainGuard(code)
     expect(result).toContain('export async function main')
     expect(result).not.toContain('import.meta')
     expect(result).not.toContain('isMainScript')
+    expect(result).not.toContain('runMain')
   })
 })

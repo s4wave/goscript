@@ -37,5 +37,5 @@ export function swap(a: os.File | $.VarRef<os.File> | null, b: os.File | $.VarRe
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

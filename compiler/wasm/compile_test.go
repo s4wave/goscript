@@ -36,7 +36,7 @@ func TestCompileSourceCompilesSingleFile(t *testing.T) {
 		"public Increment(): void",
 		"export async function main(): globalThis.Promise<void>",
 		"$.println(\"Count:\", $.pointerValue<Counter>(c).value)",
-		"await main()",
+		"await $.runMain(main)",
 	} {
 		if !strings.Contains(output, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, output)

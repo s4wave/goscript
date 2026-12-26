@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { restoreHostGlobalsForTests } from '../hostio.js'
 import type { GoroutineFatal } from './goroutine.js'
 
 type Builtin = typeof import('../index.js')
@@ -113,11 +114,109 @@ describe('goroutine failures', () => {
   })
 
   it('exits 2 with the report on standard error by default in a JavaScript runtime', () => {
-    const entry = fileURLToPath(new URL('../index.ts', import.meta.url))
-    const script = `const $ = await import(${JSON.stringify(entry)}); $.go(() => $.panic('boom'))`
-    const run = spawnSync('bun', ['-e', script], { encoding: 'utf8' })
+    const run = runProgram(`$.go(() => $.panic('boom'))`)
 
     expect(run.status).toBe(2)
     expect(run.stderr).toMatch(/^panic: boom\n\ngoroutine 2 \[running\]:/)
   })
 })
+
+describe('runMain', () => {
+  afterEach(() => {
+    restoreHostGlobalsForTests()
+  })
+
+  it('exits 0 when main returns while timers and goroutines are open', () => {
+    const run = runProgram(`
+      setInterval(() => $.println('tick'), 60000)
+      $.go(() => $.chanRecv($.makeChannel(0, 0, 'both')))
+      await $.runMain(async () => {
+        await Promise.resolve()
+        $.println('done')
+      })
+      $.println('after exit')
+    `)
+
+    expect(run).toMatchObject({ status: 0, signal: null })
+    expect(run.stdout).toBe('done\n')
+  })
+
+  it('exits without losing output that a pipe has not read yet', () => {
+    const run = runProgram(`
+      setInterval(() => {}, 60000)
+      await $.runMain(() => $.writeHostStdoutText('x'.repeat(1 << 20)))
+    `)
+
+    expect(run.status).toBe(0)
+    expect(run.stdout).toHaveLength(1 << 20)
+  })
+
+  it('exits 2 with the report when main panics', () => {
+    const run = runProgram(`
+      setInterval(() => {}, 60000)
+      await $.runMain(() => $.panic('boom'))
+    `)
+
+    expect(run.status).toBe(2)
+    expect(run.stderr).toMatch(/^panic: boom\n\ngoroutine 1 \[running\]:/)
+  })
+
+  it('exits 2 when main returns while a panic is being reported', () => {
+    // The panic value formats itself after main has returned.
+    const run = runProgram(`
+      setInterval(() => {}, 60000)
+      await $.runMain(async () => {
+        $.go(() => $.panic({
+          Error: () => new Promise((resolve) => setTimeout(resolve, 50, 'late')),
+        }))
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      })
+    `)
+
+    expect(run.status).toBe(2)
+    expect(run.stderr).toContain('late')
+  })
+
+  it('keeps other goroutines running when main calls runtime.Goexit', async () => {
+    const { $, fatals } = await load()
+    const { Goexit } = await import('../../runtime/runtime.js')
+    const ran: string[] = []
+
+    await $.runMain(() => Goexit())
+    $.go(() => {
+      ran.push('after')
+    })
+    await settle()
+
+    expect(fatals).toEqual([])
+    expect(ran).toEqual(['after'])
+    expect($.numGoroutine()).toBe(0)
+  })
+
+  it('keeps a browser page running after main returns', async () => {
+    // A bundler may define a process that is not one of a JavaScript runtime.
+    const exit = vi.fn()
+    delete (globalThis as { Deno?: unknown }).Deno
+    ;(globalThis as { process?: unknown }).process = { env: {}, exit }
+    const { $, fatals } = await load()
+    const ran: string[] = []
+
+    await $.runMain(() => {})
+    $.go(() => {
+      ran.push('after')
+    })
+    await settle()
+
+    expect(exit).not.toHaveBeenCalled()
+    expect(fatals).toEqual([])
+    expect(ran).toEqual(['after'])
+  })
+})
+
+// runProgram runs body as a Bun script with the runtime imported as $, and
+// kills it if it does not end by itself.
+function runProgram(body: string) {
+  const entry = fileURLToPath(new URL('../index.ts', import.meta.url))
+  const script = `const $ = await import(${JSON.stringify(entry)}); ${body}`
+  return spawnSync('bun', ['-e', script], { encoding: 'utf8', timeout: 4000 })
+}

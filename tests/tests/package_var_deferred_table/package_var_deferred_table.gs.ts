@@ -155,5 +155,5 @@ export async function main(): globalThis.Promise<void> {
 __goscriptInit0()
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }

@@ -35,5 +35,5 @@ export async function conversionOperands(): globalThis.Promise<void> {
 }
 
 if ($.isMainScript(import.meta)) {
-	await main()
+	await $.runMain(main)
 }
