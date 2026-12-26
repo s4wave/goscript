@@ -18,16 +18,22 @@ type ShaAlgorithm = 'sha384' | 'sha512' | 'sha512-224' | 'sha512-256'
 class Digest {
   // hash owns only incremental digest state; copies never retain prior input.
   private hash: NodeCryptoHash | ReturnType<typeof sha512.create>
+  private readonly digestSize: number
 
   constructor(
     private readonly algorithm: ShaAlgorithm,
     state?: Digest['hash'],
   ) {
+    this.digestSize =
+      algorithm === 'sha384' ? Size384
+      : algorithm === 'sha512-224' ? Size224
+      : algorithm === 'sha512-256' ? Size256
+      : Size
     this.hash = state ?? this.newState()
   }
 
   Write(p: $.Bytes): [number, $.GoError] {
-    const bytes = $.bytesToUint8Array(p)
+    const bytes = p instanceof Uint8Array ? p : $.bytesToUint8Array(p)
     this.hash.update(bytes)
     return [bytes.length, null]
   }
@@ -67,16 +73,7 @@ class Digest {
   }
 
   Size(): number {
-    switch (this.algorithm) {
-      case 'sha384':
-        return Size384
-      case 'sha512-224':
-        return Size224
-      case 'sha512-256':
-        return Size256
-      default:
-        return Size
-    }
+    return this.digestSize
   }
 
   BlockSize(): number {
@@ -125,9 +122,10 @@ async function sum(
   algorithm: ShaAlgorithm,
   data: $.Bytes,
 ): Promise<Uint8Array> {
+  const bytes = data instanceof Uint8Array ? data : $.bytesToUint8Array(data)
   const hash = createNodeHash(algorithm)
   if (hash != null) {
-    return new Uint8Array(hash.update($.bytesToUint8Array(data)).digest())
+    return new Uint8Array(hash.update(bytes).digest())
   }
 
   const subtle = subtleCrypto()
@@ -143,6 +141,9 @@ async function sum(
 }
 
 function appendDigest(prefix: $.Bytes, digest: Uint8Array): $.Bytes {
+  if (prefix == null) {
+    return digest
+  }
   return $.appendSlice(prefix as any, digest, $.byteSliceHint) as $.Bytes
 }
 
