@@ -17,9 +17,7 @@ export class Process {
 	}
 
 	public clone(): Process {
-		const cloned = new Process()
-		cloned.Pid = this.Pid
-		return cloned
+		return new Process(this)
 	}
 
 	// All process operations return ErrUnimplemented in JavaScript
@@ -72,12 +70,7 @@ export class ProcAttr {
 	}
 
 	public clone(): ProcAttr {
-		const cloned = new ProcAttr()
-		cloned.Dir = this.Dir
-		cloned.Env = this.Env
-		cloned.Files = this.Files
-		cloned.Sys = this.Sys
-		return cloned
+		return new ProcAttr(this)
 	}
 
 	// Register this type with the runtime type system
