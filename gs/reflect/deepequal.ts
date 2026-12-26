@@ -336,6 +336,7 @@ function isCompositeValue(
     case undefined:
       return (
         $.isArrayValue(value) ||
+        $.isMarkedAsStructValue(value) ||
         ($.isComplexValue(value) && !$.isStructObject(value))
       )
     case $.TypeKind.Basic:

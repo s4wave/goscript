@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { DeepEqual } from './deepequal.js'
+import { markAsStructValue } from '../builtin/index.js'
 import { Value, BasicType, Int, String as StringType, Uint32 } from './type.js'
 
 describe('DeepEqual', () => {
@@ -43,6 +44,17 @@ describe('DeepEqual', () => {
 
     expect(DeepEqual(left, equal)).toBe(true)
     expect(DeepEqual(left, different)).toBe(false)
+  })
+
+  it('compares the fields of a struct value without a type with itself', () => {
+    const value = markAsStructValue({ X: NaN })
+    expect(DeepEqual(value, value)).toBe(false)
+    const number = markAsStructValue({ X: 1 })
+    expect(DeepEqual(number, number)).toBe(true)
+
+    // A struct object that is not a value is a pointer, equal to itself.
+    const pointer = { X: NaN }
+    expect(DeepEqual(pointer, pointer)).toBe(true)
   })
 
   it('should compare Value objects correctly', () => {
