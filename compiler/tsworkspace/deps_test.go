@@ -122,3 +122,34 @@ func TestInstallDependenciesUsesResolvablePackages(t *testing.T) {
 		t.Fatal("pako should not resolve")
 	}
 }
+
+func TestScanScriptImportsEdgeCases(t *testing.T) {
+	source := []byte(strings.Join([]string{
+		"export { a } from\n  'pkg-a/sub.js'",
+		"  \timport \"@scope/pkg-b/mod.js\"",
+		"const x = import(\n\t'pkg-c'\n)",
+		"const notFrom = xfrom 'ignored-from'",
+		"const notDyn = myimport('ignored-dyn')",
+		"const mid = 1; import 'ignored-mid'",
+		"import ''",
+		"from \"unterminated\n",
+	}, "\n"))
+	declared := map[string]string{
+		"pkg-a":        "1.0.0",
+		"@scope/pkg-b": "2.0.0",
+		"pkg-c":        "3.0.0",
+		"ignored-from": "1.0.0",
+		"ignored-dyn":  "1.0.0",
+		"ignored-mid":  "1.0.0",
+	}
+	got := make(map[string]string)
+	scanScriptImports(source, declared, got)
+	want := map[string]string{
+		"pkg-a":        "1.0.0",
+		"@scope/pkg-b": "2.0.0",
+		"pkg-c":        "3.0.0",
+	}
+	if !maps.Equal(got, want) {
+		t.Fatalf("scanScriptImports = %v, want %v", got, want)
+	}
+}

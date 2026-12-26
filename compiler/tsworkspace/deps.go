@@ -1,21 +1,22 @@
 package tsworkspace
 
 import (
+	"bytes"
 	"context"
 	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/pkg/errors"
 )
 
-// importSpecifierPattern matches the module specifiers of static imports and
-// exports, side-effect imports, and dynamic imports.
-var importSpecifierPattern = regexp.MustCompile(`(?m)(?:\bfrom\s*|^\s*import\s*|\bimport\(\s*)['"]([^'"\n]+)['"]`)
+var (
+	fromKeywordBytes   = []byte("from")
+	importKeywordBytes = []byte("import")
+)
 
 // ImportedPackages returns the npm packages from packages, which maps package
 // names to versions, that are imported by the TypeScript and JavaScript files
@@ -49,14 +50,122 @@ func scanImportedPackages(root string, packages, imported map[string]string) err
 		if err != nil {
 			return err
 		}
-		for _, match := range importSpecifierPattern.FindAllSubmatch(data, -1) {
-			name := npmPackageName(string(match[1]))
-			if version, ok := packages[name]; ok {
-				imported[name] = version
-			}
+		scanScriptImports(data, packages, imported)
+		if len(imported) == len(packages) {
+			return filepath.SkipAll
 		}
 		return nil
 	})
+}
+
+// scanScriptImports scans static imports and exports, side-effect imports, and
+// dynamic imports in data and records matching candidate packages in imported.
+func scanScriptImports(data []byte, packages, imported map[string]string) {
+	// Match \bfrom\s*['"]([^'"\n]+)['"] directly without regexp backtracking.
+	for pos := 0; pos < len(data); {
+		rel := bytes.Index(data[pos:], fromKeywordBytes)
+		if rel < 0 {
+			break
+		}
+		idx := pos + rel
+		pos = idx + len(fromKeywordBytes)
+		if idx > 0 && isImportWordByte(data[idx-1]) {
+			continue
+		}
+		if spec, next, ok := parseQuotedSpecifier(data, pos); ok {
+			pos = next
+			recordImportedSpecifier(spec, packages, imported)
+			if len(imported) == len(packages) {
+				return
+			}
+		}
+	}
+
+	// Match ^\s*import\s*['"]...['"] and \bimport\(\s*['"]...['"].
+	for pos := 0; pos < len(data); {
+		rel := bytes.Index(data[pos:], importKeywordBytes)
+		if rel < 0 {
+			break
+		}
+		idx := pos + rel
+		after := idx + len(importKeywordBytes)
+		pos = after
+		var scanFrom int
+		if after < len(data) && data[after] == '(' {
+			if idx > 0 && isImportWordByte(data[idx-1]) {
+				continue
+			}
+			scanFrom = after + 1
+		} else if isLineStartWithSpace(data, idx) {
+			scanFrom = after
+		} else {
+			continue
+		}
+		if spec, next, ok := parseQuotedSpecifier(data, scanFrom); ok {
+			pos = next
+			recordImportedSpecifier(spec, packages, imported)
+			if len(imported) == len(packages) {
+				return
+			}
+		}
+	}
+}
+
+func isImportWordByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+func isImportSpaceByte(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\f'
+}
+
+func isLineStartWithSpace(data []byte, idx int) bool {
+	for i := idx - 1; i >= 0; i-- {
+		switch data[i] {
+		case '\n':
+			return true
+		case ' ', '\t', '\r', '\f':
+			continue
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+func parseQuotedSpecifier(data []byte, pos int) ([]byte, int, bool) {
+	for pos < len(data) && isImportSpaceByte(data[pos]) {
+		pos++
+	}
+	if pos >= len(data) || (data[pos] != '\'' && data[pos] != '"') {
+		return nil, pos, false
+	}
+	start := pos + 1
+	end := start
+	for end < len(data) {
+		b := data[end]
+		if b == '\'' || b == '"' {
+			if end == start {
+				return nil, end + 1, false
+			}
+			return data[start:end], end + 1, true
+		}
+		if b == '\n' {
+			return nil, end + 1, false
+		}
+		end++
+	}
+	return nil, end, false
+}
+
+func recordImportedSpecifier(spec []byte, packages, imported map[string]string) {
+	name := npmPackageNameBytes(spec)
+	if len(name) == 0 {
+		return
+	}
+	if version, ok := packages[string(name)]; ok {
+		imported[string(name)] = version
+	}
 }
 
 // scriptFile reports whether path is a TypeScript or JavaScript source file.
@@ -71,17 +180,45 @@ func scriptFile(path string) bool {
 // npmPackageName returns the npm package name of a bare module specifier,
 // or "" for a relative, absolute, or scheme-qualified specifier.
 func npmPackageName(specifier string) string {
-	if specifier == "" || strings.HasPrefix(specifier, ".") || strings.HasPrefix(specifier, "/") || strings.Contains(specifier, ":") {
+	if specifier == "" || specifier[0] == '.' || specifier[0] == '/' || strings.IndexByte(specifier, ':') >= 0 {
 		return ""
 	}
-	parts := strings.Split(specifier, "/")
-	if strings.HasPrefix(specifier, "@") {
-		if len(parts) < 2 {
+	firstSlash := strings.IndexByte(specifier, '/')
+	if specifier[0] == '@' {
+		if firstSlash < 0 {
 			return ""
 		}
-		return parts[0] + "/" + parts[1]
+		rest := specifier[firstSlash+1:]
+		if secondSlash := strings.IndexByte(rest, '/'); secondSlash >= 0 {
+			return specifier[:firstSlash+1+secondSlash]
+		}
+		return specifier
 	}
-	return parts[0]
+	if firstSlash >= 0 {
+		return specifier[:firstSlash]
+	}
+	return specifier
+}
+
+func npmPackageNameBytes(specifier []byte) []byte {
+	if len(specifier) == 0 || specifier[0] == '.' || specifier[0] == '/' || bytes.IndexByte(specifier, ':') >= 0 {
+		return nil
+	}
+	firstSlash := bytes.IndexByte(specifier, '/')
+	if specifier[0] == '@' {
+		if firstSlash < 0 {
+			return nil
+		}
+		rest := specifier[firstSlash+1:]
+		if secondSlash := bytes.IndexByte(rest, '/'); secondSlash >= 0 {
+			return specifier[:firstSlash+1+secondSlash]
+		}
+		return specifier
+	}
+	if firstSlash >= 0 {
+		return specifier[:firstSlash]
+	}
+	return specifier
 }
 
 // EnsurePackageJSON writes the module package metadata used by Bun, with the
