@@ -232,8 +232,40 @@ function byteReference(memory: ByteMemory): VarRef<unknown> {
 function readByteValue(bytes: any, offset: number, layout: ByteLayout): any {
   // The js/wasm Go target stores fixed-width numeric values little endian.
   if (layout.kind === 'scalar') {
-    for (let i = 0; i < layout.size; i++)
-      byteScratch.setUint8(i, arrayIndex(bytes, offset + i))
+    if (bytes instanceof Uint8Array) {
+      switch (layout.scalar) {
+        case 'bool':
+          return bytes[offset] !== 0
+        case 'uint8':
+          return bytes[offset]
+        case 'int8':
+          return (bytes[offset] << 24) >> 24
+        case 'uint16':
+          return bytes[offset] | (bytes[offset + 1] << 8)
+        case 'int16':
+          return ((bytes[offset] | (bytes[offset + 1] << 8)) << 16) >> 16
+        case 'uint32':
+          return (
+            (bytes[offset] |
+              (bytes[offset + 1] << 8) |
+              (bytes[offset + 2] << 16) |
+              (bytes[offset + 3] << 24)) >>>
+            0
+          )
+        case 'int32':
+          return (
+            bytes[offset] |
+            (bytes[offset + 1] << 8) |
+            (bytes[offset + 2] << 16) |
+            (bytes[offset + 3] << 24)
+          )
+      }
+      for (let i = 0; i < layout.size; i++)
+        byteScratch.setUint8(i, bytes[offset + i])
+    } else {
+      for (let i = 0; i < layout.size; i++)
+        byteScratch.setUint8(i, arrayIndex(bytes, offset + i))
+    }
     switch (layout.scalar) {
       case 'int':
         return layout.size === 4 ?
@@ -282,17 +314,11 @@ function readByteValue(bytes: any, offset: number, layout: ByteLayout): any {
   if (layout.kind === 'array') {
     view = new Proxy(new Array(layout.length), {
       has(target, key) {
-        const index =
-          typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key) ?
-            Number(key)
-          : -1
+        const index = parseArrayIndex(key)
         return (index >= 0 && index < layout.length) || Reflect.has(target, key)
       },
       get(target, key, receiver) {
-        const index =
-          typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key) ?
-            Number(key)
-          : -1
+        const index = parseArrayIndex(key)
         if (index >= 0 && index < layout.length)
           return child(
             key,
@@ -302,10 +328,7 @@ function readByteValue(bytes: any, offset: number, layout: ByteLayout): any {
         return Reflect.get(target, key, receiver)
       },
       set(target, key, value, receiver) {
-        const index =
-          typeof key === 'string' && /^(0|[1-9][0-9]*)$/.test(key) ?
-            Number(key)
-          : -1
+        const index = parseArrayIndex(key)
         if (index >= 0 && index < layout.length) {
           writeByteValue(
             bytes,
@@ -410,7 +433,26 @@ function writeByteValue(
     default:
       runtimePanic('unsupported unsafe byte scalar')
   }
-  // Commit its bytes through the existing shared element references.
-  for (let i = 0; i < layout.size; i++)
-    indexRef(bytes, offset + i).value = byteScratch.getUint8(i)
+  // Commit its bytes directly for Uint8Array, or through element references.
+  if (bytes instanceof Uint8Array) {
+    for (let i = 0; i < layout.size; i++)
+      bytes[offset + i] = byteScratch.getUint8(i)
+  } else {
+    for (let i = 0; i < layout.size; i++)
+      indexRef(bytes, offset + i).value = byteScratch.getUint8(i)
+  }
+}
+
+function parseArrayIndex(key: PropertyKey): number {
+  if (typeof key !== 'string' || key.length === 0) return -1
+  const c0 = key.charCodeAt(0)
+  if (c0 === 48) return key.length === 1 ? 0 : -1
+  if (c0 < 49 || c0 > 57) return -1
+  let n = c0 - 48
+  for (let i = 1; i < key.length; i++) {
+    const c = key.charCodeAt(i)
+    if (c < 48 || c > 57) return -1
+    n = n * 10 + (c - 48)
+  }
+  return n
 }
