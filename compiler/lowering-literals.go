@@ -1043,9 +1043,9 @@ func (o *LoweringOwner) lowerTypedInterfaceBox(
 	}
 
 	// A named basic, pointer or channel value is boxed with its type and no
-	// methods, as is a channel of one direction. A pointer or channel shares
-	// its object with values of other types, so the object carries only the
-	// type *T or chan T, and a box carries any other.
+	// methods, as is a channel of one direction or an unsafe.Pointer. A pointer
+	// or channel shares its object with values of other types, so the object
+	// carries only the type *T or chan T, and a box carries any other.
 	if isInterfaceType(sourceType) {
 		return ""
 	}
@@ -1056,6 +1056,13 @@ func (o *LoweringOwner) lowerTypedInterfaceBox(
 		default:
 			return ""
 		}
+	case *types.Basic:
+		if typed.Kind() != types.UnsafePointer {
+			return ""
+		}
+		return o.runtimeOwner.QualifiedHelper(RuntimeHelperBasicInterfaceValue) +
+			"<" + o.tsTypeFor(ctx, targetType) + ">(" + value + ", " +
+			strconv.Quote(goRuntimeTypeString(sourceType)) + ")"
 	case *types.Chan:
 		if typed.Dir() == types.SendRecv {
 			return ""
@@ -1689,6 +1696,8 @@ func runtimeBasicTypeInfoExpr(helper string, basic *types.Basic, typeName string
 		name = "string"
 	case basic.Info()&types.IsNumeric != 0:
 		name = basicRuntimeName(basic)
+	case basic.Kind() == types.UnsafePointer:
+		name = goRuntimeTypeString(basic)
 	}
 	parts := []string{strconv.Quote(name)}
 	if typeName != "" {

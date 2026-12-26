@@ -635,13 +635,17 @@ function isArrayLike(
   return isArrayOrGoSlice(value) || isTypedSlice(value)
 }
 
-// isReferenceTypeInfo reports whether info describes a pointer or channel
-// type, whose values are compared and hashed by identity.
+// isReferenceTypeInfo reports whether info describes a pointer, channel or
+// unsafe.Pointer type, whose values are compared and hashed by identity.
 export function isReferenceTypeInfo(
   info: TypeInfo | string | undefined,
 ): boolean {
-  const kind = resolveTypeInfo(info)?.kind
-  return kind === TypeKind.Pointer || kind === TypeKind.Channel
+  const resolved = resolveTypeInfo(info)
+  return (
+    resolved?.kind === TypeKind.Pointer ||
+    resolved?.kind === TypeKind.Channel ||
+    (resolved?.kind === TypeKind.Basic && resolved.name === 'unsafe.Pointer')
+  )
 }
 
 // functionTypeString returns the Go type of a function value that carries its

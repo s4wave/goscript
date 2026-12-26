@@ -682,7 +682,8 @@ export class Value {
 
   // Additional methods needed by various parts of the codebase
   public UnsafePointer(): unknown {
-    return this._value
+    const value = this.currentValue()
+    return this.IsNil() ? null : value
   }
 
   public Pointer(): number {
@@ -897,12 +898,14 @@ export class Value {
 
     // A pointer or channel shares its object with values of other types, so
     // the object carries only the type *T or chan T, and a box carries a named
-    // pointer type, which has no methods, or a channel type of one direction,
-    // as the compiler boxes them. A named channel type is boxed below.
+    // pointer type, which has no methods, a channel type of one direction, or
+    // unsafe.Pointer, as the compiler boxes them. Other named types are boxed
+    // below.
+    const kind = this._type.Kind()
     if (
-      namedType ?
-        this._type.Kind() === Ptr
-      : this._type.Kind() === Chan && this._type.ChanDir!() !== BothDir
+      namedType ? kind === Ptr
+      : kind === Chan ? this._type.ChanDir!() !== BothDir
+      : kind === UnsafePointer
     ) {
       return $.namedValueInterfaceValue<ReflectValue>(
         current,
@@ -971,7 +974,6 @@ export class Value {
     // keeps its type: a raw number in an interface is taken for an int by
     // reflect and %T, a float64 with an integer value too, and for a float32
     // by type assertions and switches.
-    const kind = this._type.Kind()
     if (
       kind >= Int &&
       kind <= Float64 &&

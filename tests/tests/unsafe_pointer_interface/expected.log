@@ -1,0 +1,23 @@
+any up unsafe.Pointer unsafe.Pointer true
+any nil up unsafe.Pointer unsafe.Pointer true
+false true false unsafe.Pointer
+true true
+false
+any up x unsafe.Pointer unsafe.Pointer false
+true false false unsafe.Pointer
+5
+as *int false
+any up st unsafe.Pointer unsafe.Pointer false
+true false *S unsafe.Pointer
+st after *main.S ptr false
+1 2 3 0 3
+unsafe.Pointer <nil> 0x0
+<nil>
+true true true
+elem unsafe.Pointer unsafe.Pointer true
+true
+named main.UP unsafe.Pointer false
+UP false
+field unsafe.Pointer unsafe.Pointer false
+true unsafe.Pointer
+unsafe.Pointer main.UP

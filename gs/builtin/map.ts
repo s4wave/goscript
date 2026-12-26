@@ -784,13 +784,7 @@ function valueText(value: unknown, type?: TypeInfo): string | undefined {
 
   // A pointer or channel is indexed by its identity.
   const kind = type?.kind
-  if (
-    kind === TypeKind.Pointer ||
-    kind === TypeKind.Channel ||
-    isVarRef(value)
-  ) {
-    return identityText(value)
-  }
+  if (isReferenceTypeInfo(type) || isVarRef(value)) return identityText(value)
 
   // Arrays and complex numbers are indexed by their parts.
   if (value instanceof Uint8Array) return bytesText(value)

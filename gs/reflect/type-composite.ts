@@ -1102,6 +1102,8 @@ export function basicTypeFromName(name: string, typeName = ''): BasicType {
       return new reflectInternalHooks.BasicType!(Complex64, 'complex64', 8, typeName)
     case 'complex128':
       return new reflectInternalHooks.BasicType!(Complex128, 'complex128', 16, typeName)
+    case 'unsafe.Pointer':
+      return new reflectInternalHooks.BasicType!(UnsafePointer, name, 8, typeName)
     default:
       return new reflectInternalHooks.BasicType!(Invalid, name, 8, typeName)
   }
