@@ -663,7 +663,11 @@ func (m *SemanticModel) semanticTypeOrOrigin(named *types.Named) *semanticType {
 	if semType := m.types[named]; semType != nil {
 		return semType
 	}
-	return m.types[named.Origin()]
+	origin := named.Origin()
+	if origin == named {
+		return nil
+	}
+	return m.types[origin]
 }
 
 // registerType records or updates a named type on the model and package.
@@ -722,7 +726,7 @@ func (m *SemanticModel) registerValue(
 
 // concreteNamedTypes returns the origin of every non-interface named type in m.
 func (m *SemanticModel) concreteNamedTypes(ctx context.Context) ([]*types.Named, error) {
-	var concretes []*types.Named
+	concretes := make([]*types.Named, 0, len(m.types))
 	for named, semType := range m.types {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -804,7 +808,7 @@ func (m *SemanticModel) applyBodyMarks(
 	resolve func(string) types.Object,
 	addressTaken, needsVarRef, changedVars, effectFreeFuncs []string,
 ) bool {
-	for _, marks := range []struct {
+	for _, marks := range [...]struct {
 		keys []string
 		set  map[types.Object]bool
 	}{
