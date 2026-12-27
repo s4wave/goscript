@@ -82,6 +82,8 @@ export interface WriteSeeker extends Writer, Seeker {}
 export interface ReadWriteSeeker extends Reader, Writer, Seeker {}
 
 export function isAsync<T>(value: Awaitable<T>): value is PromiseLike<T> {
+  // The results of most calls are arrays.
+  if (Array.isArray(value)) return false
   return (
     value != null &&
     (typeof value === 'object' || typeof value === 'function') &&
@@ -432,11 +434,18 @@ export class LimitedReader implements Reader {
   Read(p: $.Bytes): Awaitable<IOResult> {
     if (this.N <= 0n) return [0, EOF]
     if (this.R == null) throw new Error('io.LimitedReader: nil reader')
-    const buf = BigInt($.len(p)) > this.N ? $.goSlice(p, 0, Number(this.N)) : p
-    return mapResult(this.R.Read(buf), ([n, err]) => {
-      this.N -= BigInt(n)
-      return [n, err]
-    })
+    // A limit past the precision of a number is past any length too.
+    const limit = Number(this.N)
+    const result = this.R.Read($.len(p) > limit ? $.goSlice(p, 0, limit) : p)
+    return isAsync(result) ?
+        Promise.resolve(result).then((result) => this.took(result))
+      : this.took(result)
+  }
+
+  // took counts the bytes of the result of a read.
+  private took([n, err]: IOResult): IOResult {
+    this.N -= BigInt(n)
+    return [n, err]
   }
 }
 
@@ -467,12 +476,18 @@ export class SectionReader implements Reader, Seeker, ReaderAt {
 
   Read(p: $.Bytes): Awaitable<IOResult> {
     if (this.off >= this.limit) return [0, EOF]
-    const remaining = this.limit - this.off
-    if (BigInt($.len(p)) > remaining) p = $.goSlice(p, 0, Number(remaining))
-    return mapResult(this.r.ReadAt(p, this.off), ([n, err]) => {
-      this.off = BigInt.asIntN(64, this.off + BigInt(n))
-      return [n, err]
-    })
+    const remaining = Number(this.limit - this.off)
+    if ($.len(p) > remaining) p = $.goSlice(p, 0, remaining)
+    const result = this.r.ReadAt(p, this.off)
+    return isAsync(result) ?
+        Promise.resolve(result).then((result) => this.took(result))
+      : this.took(result)
+  }
+
+  // took moves the offset past the bytes of the result of a read.
+  private took([n, err]: IOResult): IOResult {
+    this.off = BigInt.asIntN(64, this.off + BigInt(n))
+    return [n, err]
   }
 
   Seek(offset: bigint, whence: number): [bigint, $.GoError] {
@@ -499,9 +514,9 @@ export class SectionReader implements Reader, Seeker, ReaderAt {
   ReadAt(p: $.Bytes, off: bigint): Awaitable<IOResult> {
     if (off < 0n || off >= this.Size()) return [0, EOF]
     const absolute = BigInt.asIntN(64, this.base + off)
-    const remaining = this.limit - absolute
-    if (BigInt($.len(p)) > remaining) {
-      p = $.goSlice(p, 0, Number(remaining))
+    const remaining = Number(this.limit - absolute)
+    if ($.len(p) > remaining) {
+      p = $.goSlice(p, 0, remaining)
       return mapResult(this.r.ReadAt(p, absolute), ([n, err]) => [
         n,
         err ?? EOF,
@@ -581,7 +596,8 @@ export async function Copy(
 }
 
 // CopyBuffer stages copying through buf unless a reader or writer owns the copy.
-// A nil buffer grows from 32 KiB to 256 KiB when full reads sustain bulk copying.
+// A nil buffer grows from 32 KiB to 256 KiB when full reads sustain bulk copying,
+// or is as small as the limit of a LimitedReader.
 export async function CopyBuffer(
   dst: WriterLike,
   src: ReaderLike,
@@ -605,9 +621,15 @@ export async function CopyBuffer(
     return await ((dst as ReaderFrom).ReadFrom(src) as any)
   }
 
-  const growBuffer = buf === null
+  let growBuffer = false
   if (buf === null) {
-    buf = $.makeSlice<number>(32 * 1024, undefined, 'byte')
+    let size = 32 * 1024
+    growBuffer = true
+    if (src instanceof LimitedReader && src.N < size) {
+      size = Math.max(Number(src.N), 1)
+      growBuffer = false
+    }
+    buf = new Uint8Array(size)
   }
 
   let written = 0n
@@ -718,41 +740,40 @@ export async function ReadFull(
 // ReadAll reads until EOF or an error, preserving bytes returned with an error.
 // EOF is reported as a nil error; other errors accompany the partial result.
 export async function ReadAll(r: Reader): Promise<[$.Bytes, $.GoError]> {
-  const chunks: $.Bytes[] = []
-  let totalLength = 0
-  let buf = $.makeSlice<number>(512, undefined, 'byte')
+  const full: Uint8Array[] = []
+  let fullLength = 0
+  let buf = new Uint8Array(512)
+  let used = 0
   let readErr: $.GoError = null
-
   while (true) {
-    const [n, err] = await r.Read(buf)
-    if (n > 0) {
-      const chunk = $.makeSlice<number>(n, undefined, 'byte')
-      $.copy(chunk, $.goSlice(buf, 0, n))
-      chunks.push(chunk)
-      totalLength += n
-    }
+    const [n, err] = await r.Read(buf.subarray(used))
+    used += n
+    // As in Go, a count that is out of range panics.
+    if (n < 0 || used > buf.length) $.goSlice(buf, 0, used)
     if (err !== null) {
-      if (err !== EOF) {
-        readErr = err
-      }
+      if (err !== EOF) readErr = err
       break
     }
 
-    // Keep small inputs cheap and amortize calls once the reader fills the buffer.
-    if (n === $.len(buf) && $.len(buf) < 32 * 1024) {
-      buf = $.makeSlice<number>($.len(buf) * 2, undefined, 'byte')
+    // Go on with a longer buffer once this one is nearly full. Small inputs
+    // stay cheap, and large ones take few calls and buffers.
+    if (buf.length - used < buf.length / 16) {
+      full.push(buf.subarray(0, used))
+      fullLength += used
+      buf = new Uint8Array(Math.min(buf.length * 2, 32 * 1024))
+      used = 0
     }
   }
 
-  // Return independently owned bytes after the scratch buffer is no longer needed.
-  const result = $.makeSlice<number>(totalLength, undefined, 'byte')
+  // Join the buffers in a slice of the exact length, or return the only one.
+  if (full.length === 0) return [$.goSlice(buf, 0, used), readErr]
+  const result = new Uint8Array(fullLength + used)
   let offset = 0
-  for (const chunk of chunks) {
-    const resultSlice = $.goSlice(result, offset, offset + $.len(chunk))
-    $.copy(resultSlice, chunk)
-    offset += $.len(chunk)
+  for (const bytes of full) {
+    result.set(bytes, offset)
+    offset += bytes.length
   }
-
+  result.set(buf.subarray(0, used), offset)
   return [result, readErr]
 }
 
