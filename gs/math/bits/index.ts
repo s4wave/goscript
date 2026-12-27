@@ -46,6 +46,14 @@ function word64Result(value: bigint, useBigInt: boolean): Word64 {
     : Number(value)
 }
 
+// word64FromLanes joins two uint32 halves, as word64Result returns a value.
+function word64FromLanes(hi: number, lo: number, useBigInt: boolean): Word64 {
+  if (!useBigInt && hi <= 0x1fffff) {
+    return hi * two32 + lo
+  }
+  return (BigInt(hi) << 32n) | BigInt(lo)
+}
+
 function rotateCount(k: number, n: number): number {
   return ((k % n) + n) % n
 }
@@ -81,23 +89,15 @@ export function TrailingZeros(x: Word64): number {
 }
 
 export function TrailingZeros8(x: number): number {
-  if (x === 0) return 8
-  return Math.min(8, TrailingZeros32(x))
+  return TrailingZeros32((x & 0xff) | 0x100)
 }
 
 export function TrailingZeros16(x: number): number {
-  if (x === 0) return 16
-  return Math.min(16, TrailingZeros32(x))
+  return TrailingZeros32((x & 0xffff) | 0x10000)
 }
 
 export function TrailingZeros32(x: number): number {
-  if (x === 0) return 32
-  let count = 0
-  while ((x & 1) === 0) {
-    count++
-    x >>>= 1
-  }
-  return count
+  return x >>> 0 === 0 ? 32 : trailingZeros32Nonzero(x)
 }
 
 export function TrailingZeros64(x: Word64): number {
@@ -213,32 +213,13 @@ export function Reverse64(x: number): number
 export function Reverse64(x: bigint): bigint
 export function Reverse64(x: Word64): number
 export function Reverse64(x: Word64): Word64 {
-  // Implement 64-bit reverse using similar bit manipulation
-  const useBigInt = useBigIntResult(x)
-  let word = toUint64(x)
-
-  // Swap 32-bit halves
-  word =
-    ((word & 0xffffffff00000000n) >> 32n) |
-    ((word & 0x00000000ffffffffn) << 32n)
-  // Swap 16-bit chunks
-  word =
-    ((word & 0xffff0000ffff0000n) >> 16n) |
-    ((word & 0x0000ffff0000ffffn) << 16n)
-  // Swap 8-bit chunks
-  word =
-    ((word & 0xff00ff00ff00ff00n) >> 8n) | ((word & 0x00ff00ff00ff00ffn) << 8n)
-  // Swap 4-bit chunks
-  word =
-    ((word & 0xf0f0f0f0f0f0f0f0n) >> 4n) | ((word & 0x0f0f0f0f0f0f0f0fn) << 4n)
-  // Swap 2-bit chunks
-  word =
-    ((word & 0xccccccccccccccccn) >> 2n) | ((word & 0x3333333333333333n) << 2n)
-  // Swap 1-bit chunks
-  word =
-    ((word & 0xaaaaaaaaaaaaaaaan) >> 1n) | ((word & 0x5555555555555555n) << 1n)
-
-  return word64Result(word & uint64Mask, useBigInt)
+  // Reverse each half and swap them.
+  const word = toUint64(x)
+  return word64FromLanes(
+    Reverse32(Number(word & 0xffffffffn)),
+    Reverse32(Number(word >> 32n)),
+    typeof x === 'bigint',
+  )
 }
 
 // ReverseBytes --- ReverseBytes ---.
@@ -268,20 +249,12 @@ export function ReverseBytes64(x: number): number
 export function ReverseBytes64(x: bigint): bigint
 export function ReverseBytes64(x: Word64): number
 export function ReverseBytes64(x: Word64): Word64 {
-  const useBigInt = useBigIntResult(x)
+  // Reverse the bytes of each half and swap them.
   const word = toUint64(x)
-
-  return word64Result(
-    (((word & 0xffn) << 56n) |
-      ((word & 0xff00n) << 40n) |
-      ((word & 0xff0000n) << 24n) |
-      ((word & 0xff000000n) << 8n) |
-      ((word & 0xff00000000n) >> 8n) |
-      ((word & 0xff0000000000n) >> 24n) |
-      ((word & 0xff000000000000n) >> 40n) |
-      ((word & 0xff00000000000000n) >> 56n)) &
-      uint64Mask,
-    useBigInt,
+  return word64FromLanes(
+    ReverseBytes32(Number(word & 0xffffffffn)),
+    ReverseBytes32(Number(word >> 32n)),
+    typeof x === 'bigint',
   )
 }
 
@@ -293,23 +266,11 @@ export function Len(x: Word64): number {
 // Len8 is the bit-length primitive (Go uses a len8tab lookup): the minimum
 // number of bits to represent the low 8 bits of x, and 0 for x == 0.
 export function Len8(x: number): number {
-  x &= 0xff
-  let n = 0
-  while (x > 0) {
-    x >>= 1
-    n++
-  }
-  return n
+  return 32 - Math.clz32(x & 0xff)
 }
 
 export function Len16(x: number): number {
-  x &= 0xffff
-  let n = 0
-  while (x > 0) {
-    x >>= 1
-    n++
-  }
-  return n
+  return 32 - Math.clz32(x & 0xffff)
 }
 
 export function Len32(x: number): number {
