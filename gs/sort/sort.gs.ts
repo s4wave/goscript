@@ -340,13 +340,9 @@ export function Ints(x: $.Slice<number>): void {
 
 // IntsAreSorted reports whether the slice x is sorted in increasing order.
 export function IntsAreSorted(x: $.Slice<number>): boolean {
-  if (!x) return true
-  
-  const n = $.len(x)
-  for (let i = n - 1; i > 0; i--) {
-    if (($.index(x, i) as number) < ($.index(x, i - 1) as number)) {
-      return false
-    }
+  const { backing, offset, length } = $.sliceRange(x)
+  for (let i = offset + length - 1; i > offset; i--) {
+    if (backing[i] < backing[i - 1]) return false
   }
   return true
 }
@@ -359,13 +355,9 @@ export function Float64s(x: $.Slice<number>): void {
 
 // Float64sAreSorted reports whether the slice x is sorted in increasing order.
 export function Float64sAreSorted(x: $.Slice<number>): boolean {
-  if (!x) return true
-  
-  const n = $.len(x)
-  for (let i = n - 1; i > 0; i--) {
-    if (lessFloat64($.index(x, i) as number, $.index(x, i - 1) as number)) {
-      return false
-    }
+  const { backing, offset, length } = $.sliceRange(x)
+  for (let i = offset + length - 1; i > offset; i--) {
+    if (lessFloat64(backing[i], backing[i - 1])) return false
   }
   return true
 }
@@ -377,13 +369,9 @@ export function Strings(x: $.Slice<string>): void {
 
 // StringsAreSorted reports whether the slice x is sorted in increasing order.
 export function StringsAreSorted(x: $.Slice<string>): boolean {
-  if (!x) return true
-  
-  const n = $.len(x)
-  for (let i = n - 1; i > 0; i--) {
-    if (($.index(x, i) as string) < ($.index(x, i - 1) as string)) {
-      return false
-    }
+  const { backing, offset, length } = $.sliceRange(x)
+  for (let i = offset + length - 1; i > offset; i--) {
+    if (backing[i] < backing[i - 1]) return false
   }
   return true
 }

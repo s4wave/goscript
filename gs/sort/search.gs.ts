@@ -53,22 +53,35 @@ export function Search<R extends $.MaybePromise<boolean>>(
 	n: number,
 	f: (i: number) => R,
 ): $.CallbackResult<R, number> {
-	return $.runCallbacks(
-		(function* () {
-			let left = 0
-			let right = n
-			while (left < right) {
-				const mid = Math.floor((left + right) / 2)
-				const found = f(mid)
-				if (found instanceof Promise ? yield found : found) {
-					right = mid
-				} else {
-					left = mid + 1
-				}
-			}
-			return left
-		})(),
-	)
+	let left = 0
+	let right = n
+	while (left < right) {
+		const mid = Math.floor((left + right) / 2)
+		const found = f(mid)
+		if (found instanceof Promise) {
+			return searchFrom(left, right, f, found) as $.CallbackResult<R, number>
+		}
+		if (found) right = mid
+		else left = mid + 1
+	}
+	return left as $.CallbackResult<R, number>
+}
+
+// searchFrom continues Search between left and right after f returned the
+// promise found for the middle of the range.
+async function searchFrom(
+	left: number,
+	right: number,
+	f: (i: number) => $.MaybePromise<boolean>,
+	found: $.MaybePromise<boolean>,
+): globalThis.Promise<number> {
+	while (true) {
+		const mid = Math.floor((left + right) / 2)
+		if (await found) right = mid
+		else left = mid + 1
+		if (left >= right) return left
+		found = f(Math.floor((left + right) / 2))
+	}
 }
 
 // Find uses binary search to find and return the smallest index i in [0, n)
@@ -99,23 +112,21 @@ export function Find<R extends $.MaybePromise<number>>(
 	n: number,
 	cmp: (i: number) => R,
 ): $.CallbackResult<R, [number, boolean]> {
-	return $.runCallbacks(
-		(function* (): $.CallbackRun<[number, boolean]> {
-			let left = 0
-			let right = n
-			while (left < right) {
-				const mid = Math.floor((left + right) / 2)
-				const order = cmp(mid)
-				if ((order instanceof Promise ? yield order : order) <= 0) {
-					right = mid
-				} else {
-					left = mid + 1
-				}
-			}
-			const found = left < n && (yield cmp(left)) === 0
-			return [left, found]
-		})(),
-	)
+	const at = Search(n, (i) => {
+		const order: $.MaybePromise<number> = cmp(i)
+		return order instanceof Promise ? order.then((v) => v <= 0) : order <= 0
+	})
+	if (at instanceof Promise) {
+		return at.then(async (i) => [
+			i,
+			i < n && (await cmp(i)) === 0,
+		]) as $.CallbackResult<R, [number, boolean]>
+	}
+	const order = at < n ? cmp(at) : 1
+	return (
+		order instanceof Promise ?
+			order.then((value) => [at, value === 0])
+		:	[at, order === 0]) as $.CallbackResult<R, [number, boolean]>
 }
 
 // SearchInts searches for x in a sorted slice of ints and returns the index
@@ -123,7 +134,7 @@ export function Find<R extends $.MaybePromise<number>>(
 // not present (it could be len(a)).
 // The slice must be sorted in ascending order.
 export function SearchInts(a: $.Slice<number>, x: number): number {
-	return Search($.len(a), (i: number) => ($.index(a, i) as number) >= x)
+	return searchSlice(a, x)
 }
 
 // SearchFloat64s searches for x in a sorted slice of float64s and returns the index
@@ -131,7 +142,7 @@ export function SearchInts(a: $.Slice<number>, x: number): number {
 // present (it could be len(a)).
 // The slice must be sorted in ascending order.
 export function SearchFloat64s(a: $.Slice<number>, x: number): number {
-	return Search($.len(a), (i: number) => ($.index(a, i) as number) >= x)
+	return searchSlice(a, x)
 }
 
 // SearchStrings searches for x in a sorted slice of strings and returns the index
@@ -139,5 +150,18 @@ export function SearchFloat64s(a: $.Slice<number>, x: number): number {
 // present (it could be len(a)).
 // The slice must be sorted in ascending order.
 export function SearchStrings(a: $.Slice<string>, x: string): number {
-	return Search($.len(a), (i: number) => ($.index(a, i) as string) >= x)
+	return searchSlice(a, x)
+}
+
+// searchSlice returns the index of the first element of a not less than x.
+function searchSlice<T>(a: $.Slice<T>, x: T): number {
+	const { backing, offset, length } = $.sliceRange(a)
+	let left = 0
+	let right = length
+	while (left < right) {
+		const mid = (left + right) >>> 1
+		if (backing[offset + mid] >= x) right = mid
+		else left = mid + 1
+	}
+	return left
 }
