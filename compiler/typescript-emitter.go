@@ -276,7 +276,13 @@ func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *lower
 		b.WriteString("\n")
 	}
 	b.WriteString(body)
-	return strings.TrimRight(b.String(), "\n") + "\n"
+
+	// The file ends in one newline.
+	out := b.String()
+	if end := len(strings.TrimRight(out, "\n")); end < len(out) {
+		return out[:end+1]
+	}
+	return out + "\n"
 }
 
 // renderLoweredFileBody renders the declarations of file after its imports.
@@ -355,11 +361,14 @@ func (o *TypeScriptEmitOwner) renderLoweredFileBody(pkg *loweredPackage, file *l
 func calledNamespaces(code string, imports []loweredImport) map[string]bool {
 	aliases := make(map[string]bool, len(imports))
 	for _, imp := range imports {
-		if imp.alias != "" {
+		if imp.alias != "" && imp.sideEffect {
 			aliases[imp.alias] = true
 		}
 	}
 	called := make(map[string]bool)
+	if len(aliases) == 0 {
+		return called
+	}
 	identEnd := func(start int) int {
 		end := start
 		for end < len(code) && isTSIdentByte(code[end]) {
@@ -394,6 +403,9 @@ func calledNamespaces(code string, imports []loweredImport) map[string]bool {
 			memberEnd := identEnd(end + 1)
 			if memberEnd > end+1 && memberEnd < len(code) && code[memberEnd] == '(' {
 				called[alias] = true
+				if len(called) == len(aliases) {
+					return called
+				}
 			}
 		default:
 			idx++
@@ -1380,15 +1392,15 @@ func renderLeadingLines(b *strings.Builder, lines []string, indent int) {
 
 // writeIndentedText indents continuation lines of already-lowered statement text.
 func writeIndentedText(b *strings.Builder, text string, indent int) {
-	lines := strings.Split(text, "\n")
-	for idx, line := range lines {
-		if idx != 0 {
-			b.WriteString("\n")
-			if line != "" {
-				writeIndent(b, indent)
-			}
+	line, rest, more := strings.Cut(text, "\n")
+	b.WriteString(line)
+	for more {
+		line, rest, more = strings.Cut(rest, "\n")
+		b.WriteByte('\n')
+		if line != "" {
+			writeIndent(b, indent)
+			b.WriteString(line)
 		}
-		b.WriteString(line)
 	}
 }
 
@@ -1718,9 +1730,11 @@ func renderIndex(pkg *loweredPackage) string {
 
 // writeIndent emits one tab per nesting level.
 func writeIndent(b *strings.Builder, indent int) {
-	for range indent {
-		b.WriteString("\t")
+	const tabs = "\t\t\t\t\t\t\t\t"
+	for ; indent > len(tabs); indent -= len(tabs) {
+		b.WriteString(tabs)
 	}
+	b.WriteString(tabs[:max(indent, 0)])
 }
 
 // strconvQuote escapes a string literal for emitted TypeScript.
