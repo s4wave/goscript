@@ -368,6 +368,62 @@ describe('math/big Int', () => {
     expect(BigInt(backing[2])).toBe(1n)
   })
 
+  it('fills a window of a buffer and pads it with zeros', () => {
+    const buf = $.arrayToSlice(new Array<number>(8).fill(0xee))
+    const window = $.goSlice(buf, 2, 6)
+    expect(NewInt(-0x1_2345n).FillBytes(window)).toBe(window)
+    expect(buf).toEqual([0xee, 0xee, 0, 1, 0x23, 0x45, 0xee, 0xee])
+    NewInt(0n).FillBytes(window)
+    expect(buf).toEqual([0xee, 0xee, 0, 0, 0, 0, 0xee, 0xee])
+    expect(() => NewInt(1n << 32n).FillBytes(window)).toThrow(
+      'math/big: buffer too small to fit value',
+    )
+  })
+
+  it('writes and reads digits in groups', () => {
+    // Zeros within and at the end of a group of eight digits are kept.
+    const base = 62n
+    for (const [v, want] of [
+      [base ** 8n, '100000000'],
+      [base ** 8n - 1n, 'ZZZZZZZZ'],
+      [base ** 16n + base, '10000000000000010'],
+      [-(base ** 9n), '-1000000000'],
+    ] as const) {
+      const text = new Int().put(v).Text(62)
+      expect(text).toBe(want)
+      const [z, ok] = new Int().SetString(text, 62)
+      expect([z!._v, ok]).toEqual([v, true])
+    }
+  })
+
+  it('accepts only digits of the base after a sign', () => {
+    const set = (s: string, base: number) => new Int().SetString(s, base)[0]?._v
+    const big = '9'.repeat(400)
+    expect(set(big, 10)).toBe(BigInt(big))
+    expect(set('-' + big, 10)).toBe(-BigInt(big))
+    expect(set('+0012', 10)).toBe(12n)
+    expect(set('-fF', 16)).toBe(-255n)
+    for (const s of ['', '-', '+-1', ' 1', '1 ', '0x1', '1_0', '1f', '1.0']) {
+      expect(set(s, 10), s).toBeUndefined()
+    }
+    for (const s of ['0x1', 'fg', '@', '`']) {
+      expect(set(s, 16), s).toBeUndefined()
+    }
+  })
+
+  it('multiplies long ranges', () => {
+    const range = (a: bigint, b: bigint) => new Int().MulRange(a, b)._v
+    let want = 1n
+    for (let i = 1n; i <= 60n; i++) {
+      want *= i
+      expect(range(1n, i)).toBe(want)
+    }
+    expect(range(-60n, -1n)).toBe(want)
+    expect(range(-59n, -1n)).toBe(-want / 60n)
+    expect(range(-3n, 50n)).toBe(0n)
+    expect(range(3n, 2n)).toBe(1n)
+  })
+
   it('reads the words SetBits was given', () => {
     const words: (number | bigint)[] = [5n, 7n]
     expect(new Int().SetBits(words).String()).toBe(

@@ -17,10 +17,12 @@ import {
   abs,
   bitLen,
   bytesOf,
+  digitsValue,
   fromWords,
   isqrt,
   low64,
   modPow,
+  putHex,
   quoteText,
   scanNat,
   ScanReader,
@@ -65,6 +67,18 @@ function euclid(x: bigint, y: bigint): [bigint, bigint] {
     }
   }
   return [q, r]
+}
+
+// product returns the product of the integers from a to b. It multiplies numbers
+// of about the same length, which takes the least time.
+function product(a: bigint, b: bigint): bigint {
+  if (b - a < 8n) {
+    let v = a
+    for (let i = a + 1n; i <= b; i++) v *= i
+    return v
+  }
+  const mid = (a + b) >> 1n
+  return product(a, mid) * product(mid + 1n, b)
 }
 
 // gcd returns g = GCD(a, b) and the cofactors x and y with a*x + b*y = g, with
@@ -277,9 +291,7 @@ export class Int {
       if (a <= 0n && b >= 0n) {
         v = 0n
       } else {
-        for (let i = a; i <= b; i++) {
-          v *= i
-        }
+        v = product(a, b)
       }
     }
     this.put(v)
@@ -735,14 +747,12 @@ export class Int {
   // not fit in buf, FillBytes will panic.
   public FillBytes(buf: $.Slice<number>): $.Slice<number> {
     // Right-align the magnitude in the buffer, padded with zeros on the left.
-    const bytes = bytesOf(abs(this._v))
-    const n = $.len(buf)
-    if (bytes.length > n) {
+    const hex = this._v === 0n ? '' : abs(this._v).toString(16)
+    const { backing, offset, length } = $.sliceRange(buf)
+    if (hex.length > length * 2) {
       $.panic('math/big: buffer too small to fit value')
     }
-    const out = new Uint8Array(n)
-    out.set(bytes, n - bytes.length)
-    $.copy(buf, out)
+    putHex(backing as number[], offset, length, hex)
     return buf
   }
 
@@ -751,6 +761,8 @@ export class Int {
   // prefix, must be valid for success. If SetString fails, the value of z is
   // undefined but the returned value is nil.
   public SetString(s: string, base: number): [Int | null, boolean] {
+    const v = digitsValue(s, base)
+    if (v !== null) return [this.put(v), true]
     const r = new StringReader(s)
     const [z] = scanInt(this, r, base)
     if (z === null || !r.consumed()) {

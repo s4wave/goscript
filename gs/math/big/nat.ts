@@ -10,6 +10,7 @@ import { MaxBase, type Word } from './mode.js'
 
 const maxSafe = BigInt(Number.MAX_SAFE_INTEGER)
 const wordMask = (1n << 64n) - 1n
+const shortLimit = 1n << 512n
 
 const errNoDigits = $.newError('number has no digits')
 const errInvalSep = $.newError("'_' must separate successive digits")
@@ -25,9 +26,15 @@ function toWord(w: bigint): Word {
 
 // wordsOf returns the little-endian words of v, which must not be negative.
 export function wordsOf(v: bigint): Word[] {
-  // Words below 2**53 are numbers; larger ones are read off the hex digits.
+  // Words below 2**53 are numbers. The words of a short value are shifted out
+  // of it, and those of a longer one are read off its hex digits.
   if (v <= maxSafe) {
     return v === 0n ? [] : [Number(v)]
+  }
+  if (v < shortLimit) {
+    const words: Word[] = []
+    for (; v > 0n; v >>= 64n) words.push(toWord(v & wordMask))
+    return words
   }
   const hex = v.toString(16)
   const words: Word[] = []
@@ -149,10 +156,17 @@ export function utoa(v: bigint, base: number): string {
   if (v === 0n) {
     return '0'
   }
-  const b = BigInt(base)
+
+  // Eight digits at a time fit in a number, which leaves few BigInt divisions.
+  const chunk = BigInt(base ** 8)
   let s = ''
-  for (; v > 0n; v /= b) {
-    s = digits62[Number(v % b)] + s
+  while (v > 0n) {
+    let digits = Number(v % chunk)
+    v /= chunk
+    for (let i = 0; i < 8 && (v > 0n || digits > 0); i++) {
+      s = digits62[digits % base] + s
+      digits = Math.floor(digits / base)
+    }
   }
   return s
 }
@@ -200,6 +214,25 @@ interface ScanResult {
   base: number
   count: number
   err: $.GoError | null
+}
+
+// digitsValue returns the value of s if it is a signed number of only digits in
+// the base 10 or 16, and null for any other text or base.
+export function digitsValue(s: string, base: number): bigint | null {
+  if (base !== 10 && base !== 16) return null
+  const sign = s.charCodeAt(0)
+  const start = sign === 43 || sign === 45 ? 1 : 0
+  if (start === s.length) return null
+  for (let i = start; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    const letter = c | 32
+    const ok =
+      (c >= 48 && c <= 57) || (base === 16 && letter >= 97 && letter <= 102)
+    if (!ok) return null
+  }
+  const digits = start === 0 ? s : s.slice(1)
+  const v = BigInt(base === 16 ? '0x' + digits : digits)
+  return sign === 45 ? -v : v
 }
 
 // scanNat scans an unsigned number, as (big.nat).scan does: the longest
@@ -493,6 +526,22 @@ export function bytesOf(v: bigint): Uint8Array {
       hexNibble(hex.charCodeAt(hi + 1))
   }
   return out
+}
+
+// putHex writes the number with the given hex digits to the end of the n
+// elements of out from index offset on, and zeros before it.
+export function putHex(
+  out: number[],
+  offset: number,
+  n: number,
+  hex: string,
+): void {
+  let h = hex.length - 1
+  for (let i = offset + n - 1; i >= offset; i--, h -= 2) {
+    const lo = h >= 0 ? hexNibble(hex.charCodeAt(h)) : 0
+    const hi = h >= 1 ? hexNibble(hex.charCodeAt(h - 1)) : 0
+    out[i] = (hi << 4) | lo
+  }
 }
 
 // valueOfBytes returns the number with the given big-endian bytes.
