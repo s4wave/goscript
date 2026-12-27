@@ -363,7 +363,10 @@ function numberText(value: number, type: $.BasicTypeInfo): string {
     // The shortest digits that give the same float32 are those of a float64.
     value = Number($.formatFloat(value, 'g', -1, 32))
   } else if (Number.isInteger(value) && integerBits(type.name!) !== null) {
-    return BigInt(value).toString()
+    // JavaScript rounds the digits of a number past the safe integers.
+    return Number.isSafeInteger(value) ?
+        String(value)
+      : BigInt(value).toString()
   }
   return Object.is(value, -0) ? '-0' : String(value)
 }

@@ -723,11 +723,14 @@ function parseInteger(text: string, name: string): number | bigint | null {
     return null
   }
   const [size, signed] = bits
-  const wide = typeof $.basicZeroValue(name) === 'bigint'
-  if (size < 64 || (!wide && text.length < 16)) {
+  const wide = size === 64 && typeof $.basicZeroValue(name) === 'bigint'
+  if (size < 64 || text.length < 16) {
     const n = Number(text)
     const max = 2 ** (signed ? size - 1 : size)
-    return n >= max || n < (signed ? -max : 0) ? null : n
+    if (n >= max || n < (signed ? -max : 0)) {
+      return null
+    }
+    return wide ? BigInt(n) : n
   }
   const n = BigInt(text)
   if ((signed ? BigInt.asIntN(size, n) : BigInt.asUintN(size, n)) !== n) {

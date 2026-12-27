@@ -59,6 +59,28 @@ class Person {
   )
 }
 
+class Numbers {
+  public I = 0n
+  public U = 0n
+  public N = 0
+  public B = 0
+  public F = 0
+
+  static __typeInfo = $.registerStructType(
+    'test.Numbers',
+    new Numbers(),
+    [],
+    Numbers,
+    [
+      ['I', 'int64'],
+      ['U', 'uint64'],
+      ['N', 'int'],
+      ['B', 'uint8'],
+      ['F', 'float64'],
+    ].map(([name, type]) => ({ name, key: name, type: $.basicType(type) })),
+  )
+}
+
 describe('encoding/json override', () => {
   it('registers the Unmarshaler interface shape', () => {
     class CustomMarshaler implements Marshaler {
@@ -284,6 +306,66 @@ describe('encoding/json override', () => {
       expect((err as InstanceType<typeof JSONSyntaxError>).Offset).toBe(
         BigInt(offset),
       )
+    }
+  })
+
+  it('keeps every digit of integers and their ranges', () => {
+    // Expected results are those of Go.
+    const roundTrips = [
+      '{"I":-9223372036854775808,"U":18446744073709551615,"N":-9007199254740991,"B":255,"F":-0}',
+      '{"I":999999999999999,"U":1000000000000000,"N":1152921504606846976,"B":0,"F":1.5}',
+      '{"I":-1,"U":0,"N":9007199254740992,"B":7,"F":1e+21}',
+    ]
+    for (const text of roundTrips) {
+      const target = new Numbers()
+      expect(Unmarshal($.stringToBytes(text), target)).toBeNull()
+      const [out, err] = Marshal(target)
+      expect([$.bytesToString(out), err]).toEqual([text, null])
+    }
+
+    // A number that does not fit leaves the field as it was.
+    for (const [field, literal] of [
+      ['I', '9223372036854775808'],
+      ['U', '18446744073709551616'],
+      ['U', '-1'],
+      ['B', '256'],
+      ['B', '-1'],
+      ['N', '1.0'],
+      ['N', '1e2'],
+    ]) {
+      const target = new Numbers()
+      const text = `{"${field}":${literal}}`
+      const err = Unmarshal($.stringToBytes(text), target)
+      expect(err?.Error()).toContain(`cannot unmarshal number ${literal} into`)
+      expect(target).toEqual(new Numbers())
+    }
+  })
+
+  it('checks the parts of a number literal', () => {
+    // Expected results are those of Go.
+    const end = 'unexpected end of JSON input'
+    const digit = (c: string) => `invalid character '${c}' in numeric literal`
+    const after = (c: string) =>
+      `invalid character '${c}' after top-level value`
+    const cases: [string, unknown][] = [
+      ['-', end],
+      ['1.', end],
+      ['1e', end],
+      ['1e+', end],
+      ['-x', digit('x')],
+      ['1.x', digit('x')],
+      ['1E-x', digit('x')],
+      ['01', after('1')],
+      ['1.5e3x', after('x')],
+      ['-0', null],
+      ['-0.0e-0', null],
+      ['1E+05', null],
+    ]
+    for (const [text, want] of cases) {
+      const target = $.varRef<unknown>(null)
+      const err = Unmarshal($.stringToBytes(text), target)
+      expect([text, err && err.Error()]).toEqual([text, want])
+      expect(Valid($.stringToBytes(text))).toBe(want === null)
     }
   })
 

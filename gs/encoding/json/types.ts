@@ -17,29 +17,38 @@ export function isInterface(type: Type): boolean {
   return type === null || $.isInterfaceTypeInfo(type)
 }
 
-const rawMessageNames = new Set(['json.RawMessage', 'jsontext.Value'])
-
 // isRawMessage reports whether type is RawMessage, which Go 1.27 declares as
 // an alias of jsontext.Value.
 export function isRawMessage(type: Type): boolean {
-  return type !== null && rawMessageNames.has(type.typeName || type.name || '')
+  const name = type?.typeName || type?.name
+  return name === 'json.RawMessage' || name === 'jsontext.Value'
 }
 
 export function isNumber(type: Type): boolean {
   return type?.typeName === 'json.Number'
 }
 
+// integerTypes holds the size of each integer type and whether it is signed.
+const integerTypes = new Map<string, readonly [number, boolean]>([
+  ['int', [64, true]],
+  ['int8', [8, true]],
+  ['int16', [16, true]],
+  ['int32', [32, true]],
+  ['int64', [64, true]],
+  ['uint', [64, false]],
+  ['uint8', [8, false]],
+  ['uint16', [16, false]],
+  ['uint32', [32, false]],
+  ['uint64', [64, false]],
+  ['uintptr', [64, false]],
+  ['byte', [8, false]],
+  ['rune', [32, true]],
+])
+
 // integerBits returns the size of an integer type and whether it is signed,
 // or null for another basic type.
-export function integerBits(kind: string): [number, boolean] | null {
-  if (kind === 'byte') {
-    return [8, false]
-  }
-  if (kind === 'rune') {
-    return [32, true]
-  }
-  const match = /^(u?)int(8|16|32|64|ptr|)$/.exec(kind)
-  return match && [Number(match[2]) || 64, match[1] === '']
+export function integerBits(kind: string): readonly [number, boolean] | null {
+  return integerTypes.get(kind) ?? null
 }
 
 // isBytes reports whether elements of type elem are the bytes of a []byte.

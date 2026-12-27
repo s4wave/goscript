@@ -88,34 +88,36 @@ export function scanString(text: string, start: number): number {
   return truncated(text.length)
 }
 
-function skipDigits(text: string, i: number): number {
-  while (i < text.length && text[i] >= '0' && text[i] <= '9') {
-    i++
+// scanDigits returns the end of the digits at i, of which the number literal
+// that starts at start needs one or more.
+function scanDigits(text: string, start: number, i: number): number {
+  let end = i
+  while (end < text.length) {
+    const c = text.charCodeAt(end)
+    if (c < 0x30 || c > 0x39) {
+      break
+    }
+    end++
   }
-  return i
+  if (end === i) {
+    if (i >= text.length) {
+      truncated(start)
+    }
+    invalidCharacter(text, i, 'in numeric literal')
+  }
+  return end
 }
 
 // scanNumber returns the end of the number literal that starts at start.
 function scanNumber(text: string, start: number): number {
-  // digits requires a digit at i.
-  const digits = (i: number): number => {
-    const end = skipDigits(text, i)
-    if (end === i) {
-      if (i >= text.length) {
-        truncated(start)
-      }
-      invalidCharacter(text, i, 'in numeric literal')
-    }
-    return end
+  let i = text.charCodeAt(start) === 0x2d ? start + 1 : start
+  i = text.charCodeAt(i) === 0x30 ? i + 1 : scanDigits(text, start, i)
+  if (text.charCodeAt(i) === 0x2e) {
+    i = scanDigits(text, start, i + 1)
   }
-  let i = text[start] === '-' ? start + 1 : start
-  i = text[i] === '0' ? i + 1 : digits(i)
-  if (text[i] === '.') {
-    i = digits(i + 1)
-  }
-  if (text[i] === 'e' || text[i] === 'E') {
-    i++
-    i = digits(text[i] === '+' || text[i] === '-' ? i + 1 : i)
+  if ((text.charCodeAt(i) | 0x20) === 0x65) {
+    const sign = text.charCodeAt(++i)
+    i = scanDigits(text, start, sign === 0x2b || sign === 0x2d ? i + 1 : i)
   }
   return i
 }
@@ -216,6 +218,9 @@ const escapes: Record<string, string> = {
 
 // unquote returns the Go string of a valid string literal.
 export function unquote(literal: string): string {
+  if (!/[\\\x80-\xff]/.test(literal)) {
+    return literal.slice(1, -1)
+  }
   const s = validUTF8(literal.slice(1, -1))
   if (!s.includes('\\')) {
     return s
