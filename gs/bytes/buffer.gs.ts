@@ -542,8 +542,11 @@ export class Buffer {
 	public ReadBytes(delim: number): [$.Bytes, $.GoError] {
 		const b = $.pointerValue<Buffer>(this)
 		let [slice, err] = b.readSlice(delim)
-		let line = $.append<number>(null, slice)
-		return [line, err]
+		// Appending no bytes to a nil slice, as Go does here, leaves it nil.
+		if ($.len(slice) === 0) {
+			return [null, err]
+		}
+		return [$.bytesToUint8Array(slice).slice(), err]
 	}
 
 	// readSlice is like ReadBytes but returns a reference to internal buffer data.

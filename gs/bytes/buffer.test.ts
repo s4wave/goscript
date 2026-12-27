@@ -1,5 +1,6 @@
 import * as $ from '@goscript/builtin/index.js'
 import { Buffer, NewBuffer, NewBufferString } from './index.js'
+import * as io from '@goscript/io/index.js'
 import { describe, expect, test } from 'vitest'
 
 describe('bytes.Buffer', () => {
@@ -66,5 +67,20 @@ describe('bytes.Buffer', () => {
     const c = b.clone()
     expect(c.String()).toBe('abc')
     expect(c.Len()).toBe(3)
+  })
+
+  test('ReadBytes returns a copy of the bytes through the delimiter', () => {
+    // Without a delimiter, the rest comes with io.EOF, and nil if there is
+    // nothing left.
+    const b = NewBufferString('one\ntwo')!
+    const [line, err] = b.ReadBytes(10)
+    expect([$.bytesToString(line), err]).toEqual(['one\n', null])
+    line![0] = 120
+    expect(b.UnreadByte()).toBe(null)
+    expect(b.String()).toBe('\ntwo')
+    expect(b.ReadBytes(10)[0]).toEqual(Uint8Array.of(10))
+    const [rest, eof] = b.ReadBytes(10)
+    expect([$.bytesToString(rest), eof]).toEqual(['two', io.EOF])
+    expect(b.ReadBytes(10)).toEqual([null, io.EOF])
   })
 })
