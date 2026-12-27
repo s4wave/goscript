@@ -28,283 +28,158 @@ export let ErrBadPattern: $.GoError = errors.New('syntax error in pattern')
 // The only possible returned error is [ErrBadPattern], when pattern
 // is malformed.
 export function Match(pattern: string, name: string): [boolean, $.GoError] {
-  {
-    // Trailing * matches rest of string unless it has a /.
+  let at = 0
+  let start = 0
+  next: while (at < pattern.length) {
+    // The next chunk of the pattern is a non-star string possibly preceded by
+    // a star.
+    const first = at
+    while (pattern.charCodeAt(at) === star) at++
+    const starred = at > first
+    const chunk = pattern.slice(at, chunkEnd(pattern, at))
+    at += chunk.length
+    const last = at === pattern.length
 
-    // Look for match at current position.
-
-    // if we're the last chunk, make sure we've exhausted the name
-    // otherwise we'll give a false result even if we could still match
-    // using the star
-
-    // Look for match skipping i+1 bytes.
-    // Cannot skip /.
-
-    // if we're the last chunk, make sure we exhausted the name
-
-    // Before returning false with no error,
-    // check that the remainder of the pattern is syntactically valid.
-    Pattern: for (; $.len(pattern) > 0; ) {
-      const [star, chunk, rest] = scanChunk(pattern)
-      pattern = rest
-
-      // Trailing * matches rest of string unless it has a /.
-      if (star && chunk == '') {
-        // Trailing * matches rest of string unless it has a /.
-        return [name.indexOf('/') < 0, null]
-      }
-      // Look for match at current position.
-      let [t, ok, err] = matchChunk(chunk, name)
-      // if we're the last chunk, make sure we've exhausted the name
-      // otherwise we'll give a false result even if we could still match
-      // using the star
-      if (ok && ($.len(t) == 0 || $.len(pattern) > 0)) {
-        name = t
-        continue
-      }
-      if (err != null) {
-        return [false, err]
-      }
-
-      // Look for match skipping i+1 bytes.
-      // Cannot skip /.
-
-      // if we're the last chunk, make sure we exhausted the name
-      if (star) {
-        // Look for match skipping i+1 bytes.
-        // Cannot skip /.
-
-        // if we're the last chunk, make sure we exhausted the name
-        for (let i = 0; i < $.len(name) && $.indexString(name, i) != 47; i++) {
-          let [t, ok, err] = matchChunk(
-            chunk,
-            $.sliceString(name, i + 1, undefined),
-          )
-
-          // if we're the last chunk, make sure we exhausted the name
-          if (ok) {
-            // if we're the last chunk, make sure we exhausted the name
-            if ($.len(pattern) == 0 && $.len(t) > 0) {
-              continue
-            }
-            name = t
-            continue Pattern
-          }
-          if (err != null) {
-            return [false, err]
-          }
-        }
-      }
-      // Before returning false with no error,
-      // check that the remainder of the pattern is syntactically valid.
-      for (; $.len(pattern) > 0; ) {
-        const [, chunk2, rest2] = scanChunk(pattern)
-        pattern = rest2
-        {
-          let [, , err] = matchChunk(chunk2, '')
-          if (err != null) {
-            return [false, err]
-          }
-        }
-      }
-      return [false, null]
+    // A trailing star matches the rest of name unless it has a slash.
+    if (starred && chunk === '') {
+      return [name.indexOf('/', start) < 0, null]
     }
-    return [$.len(name) == 0, null]
+
+    // Look for a match at the current position. The last chunk must match all
+    // of name, but if it does not, a star could still make it match.
+    const end = matchChunk(chunk, name, start)
+    if (end === badPattern) return [false, ErrBadPattern]
+    if (end >= 0 && (end === name.length || !last)) {
+      start = end
+      continue
+    }
+
+    // Look for a match after each byte that the star can skip.
+    if (starred) {
+      for (let i = start; i < name.length && !isSlash(name, i); i++) {
+        const end = matchChunk(chunk, name, i + 1)
+        if (end >= 0 && (end === name.length || !last)) {
+          start = end
+          continue next
+        }
+      }
+    }
+
+    // Check that the rest of the pattern is well formed.
+    while (at < pattern.length) {
+      while (pattern.charCodeAt(at) === star) at++
+      const chunk = pattern.slice(at, chunkEnd(pattern, at))
+      if (matchChunk(chunk, '', 0) === badPattern) return [false, ErrBadPattern]
+      at += chunk.length
+    }
+    return [false, null]
   }
+  return [start === name.length, null]
 }
 
-// scanChunk gets the next segment of pattern, which is a non-star string
-// possibly preceded by a star.
-export function scanChunk(pattern: string): [boolean, string, string] {
-  let star: boolean = false
-  {
-    for (; $.len(pattern) > 0 && $.indexString(pattern, 0) == 42; ) {
-      pattern = $.sliceString(pattern, 1, undefined)
-      star = true
-    }
-    let inrange = false
-    let i: number
+// The characters with a meaning in a pattern.
+const star = 0x2a
+const minus = 0x2d
+const slash = 0x2f
+const question = 0x3f
+const open = 0x5b
+const backslash = 0x5c
+const close = 0x5d
+const caret = 0x5e
 
-    // error check handled in matchChunk: bad pattern.
-    Scan: for (i = 0; i < $.len(pattern); i++) {
-      // error check handled in matchChunk: bad pattern.
-      switch ($.indexString(pattern, i)) {
-        case 92:
-          if (i + 1 < $.len(pattern)) {
-            i++
-          }
-          break
-        case 91:
-          inrange = true
-          break
-        case 93:
-          inrange = false
-          break
-        case 42:
-          if (!inrange) {
-            break Scan
-          }
-          break
-      }
-    }
-    return [
-      star,
-      $.sliceString(pattern, 0, i),
-      $.sliceString(pattern, i, undefined),
-    ]
-  }
+// noMatch and badPattern are the results of matchChunk without a match.
+const noMatch = -1
+const badPattern = -2
+
+// isSlash reports whether the byte of s at index i is a slash.
+function isSlash(s: string, i: number): boolean {
+  return s.charCodeAt(i) === slash
 }
 
-// matchChunk checks whether chunk matches the beginning of s.
-// If so, it returns the remainder of s (after the match).
-// Chunk is all single-character operators: literals, char classes, and ?.
-export function matchChunk(
-  chunk: string,
-  s: string,
-): [string, boolean, $.GoError] {
-  let err: $.GoError
-  {
-    // failed records whether the match has failed.
-    // After the match fails, the loop continues on processing chunk,
-    // checking that the pattern is well-formed but no longer reading s.
-    let failed = false
-
-    // character class
-
-    // possibly negated
-
-    // parse all ranges
-    for (; $.len(chunk) > 0; ) {
-      if (!failed && $.len(s) == 0) {
-        failed = true
-      }
-
-      // character class
-
-      // possibly negated
-
-      // parse all ranges
-      switch ($.indexString(chunk, 0)) {
-        case 91: {
-          let r: number = 0
-          if (!failed) {
-            const decoded = utf8.DecodeRuneInString(s)
-            r = decoded[0]
-            const n = decoded[1]
-            s = $.sliceString(s, n, undefined)
-          }
-          chunk = $.sliceString(chunk, 1, undefined)
-          let negated = false
-          if ($.len(chunk) > 0 && $.indexString(chunk, 0) == 94) {
-            negated = true
-            chunk = $.sliceString(chunk, 1, undefined)
-          }
-          let match = false
-          let nrange = 0
-          for (;;) {
-            if (
-              $.len(chunk) > 0 &&
-              $.indexString(chunk, 0) == 93 &&
-              nrange > 0
-            ) {
-              chunk = $.sliceString(chunk, 1, undefined)
-              break
-            }
-            let lo: number
-            let hi: number
-            {
-              const escResult = getEsc(chunk)
-              lo = escResult[0]
-              chunk = escResult[1]
-              err = escResult[2]
-              if (err != null) {
-                return ['', false, err]
-              }
-            }
-            hi = lo
-            if ($.indexString(chunk, 0) == 45) {
-              {
-                let escResult2 = getEsc($.sliceString(chunk, 1, undefined))
-                hi = escResult2[0]
-                chunk = escResult2[1]
-                err = escResult2[2]
-                if (err != null) {
-                  return ['', false, err]
-                }
-              }
-            }
-            if (lo <= r && r <= hi) {
-              match = true
-            }
-            nrange++
-          }
-          if (match == negated) {
-            failed = true
-          }
-          break
-        }
-        case 63: {
-          if (!failed) {
-            if ($.indexString(s, 0) == 47) {
-              failed = true
-            }
-            let [, n] = utf8.DecodeRuneInString(s)
-            s = $.sliceString(s, n, undefined)
-          }
-          chunk = $.sliceString(chunk, 1, undefined)
-          break
-        }
-        case 92: {
-          chunk = $.sliceString(chunk, 1, undefined)
-          if ($.len(chunk) == 0) {
-            return ['', false, ErrBadPattern]
-          }
-          // The escaped character is a literal: fall through to match it.
-        }
-        // falls through
-        default: {
-          if (!failed) {
-            if ($.indexString(chunk, 0) != $.indexString(s, 0)) {
-              failed = true
-            }
-            s = $.sliceString(s, 1, undefined)
-          }
-          chunk = $.sliceString(chunk, 1, undefined)
-          break
-        }
-      }
-    }
-    if (failed) {
-      return ['', false, null]
-    }
-    return [s, true, null]
+// chunkEnd returns the index in pattern of the first star from index i on that
+// is neither escaped nor in a character class, or the length of pattern.
+function chunkEnd(pattern: string, i: number): number {
+  let inClass = false
+  for (; i < pattern.length; i++) {
+    const c = pattern.charCodeAt(i)
+    if (c === backslash) i++
+    else if (c === open) inClass = true
+    else if (c === close) inClass = false
+    else if (c === star && !inClass) return i
   }
+  return pattern.length
 }
 
-export function getEsc(chunk: string): [number, string, $.GoError] {
-  if (
-    $.len(chunk) == 0 ||
-    $.indexString(chunk, 0) == 45 ||
-    $.indexString(chunk, 0) == 93
-  ) {
-    return [0, '', ErrBadPattern]
-  }
-  if ($.indexString(chunk, 0) == 92) {
-    chunk = $.sliceString(chunk, 1, undefined)
-    if ($.len(chunk) == 0) {
-      return [0, '', ErrBadPattern]
+// matchChunk returns the end of the match of chunk in s from index i on. The
+// chunk is all single-character operators: literals, character classes and ?.
+// After the match fails, the loop goes on to check that the chunk is well
+// formed, but no longer reads s.
+function matchChunk(chunk: string, s: string, i: number): number {
+  let failed = false
+  let at = 0
+  while (at < chunk.length) {
+    failed ||= i >= s.length
+    let c = chunk.charCodeAt(at++)
+    if (c === open) {
+      let r = 0
+      if (!failed) {
+        const [rune, size] = decodeRune(s, i)
+        r = rune
+        i += size
+      }
+      const negated = chunk.charCodeAt(at) === caret
+      if (negated) at++
+
+      // Read the ranges, of which there must be one.
+      let match = false
+      for (let n = 0; n === 0 || chunk.charCodeAt(at) !== close; n++) {
+        let bound = classRune(chunk, at)
+        if (bound === null) return badPattern
+        const lo = bound[0]
+        at = bound[1]
+        if (chunk.charCodeAt(at) === minus) {
+          bound = classRune(chunk, at + 1)
+          if (bound === null) return badPattern
+          at = bound[1]
+        }
+        match ||= lo <= r && r <= bound[0]
+      }
+      at++
+      failed ||= match === negated
+      continue
     }
+    if (c === question) {
+      if (!failed) {
+        failed = isSlash(s, i)
+        i += decodeRune(s, i)[1]
+      }
+      continue
+    }
+    if (c === backslash) {
+      if (at === chunk.length) return badPattern
+      c = chunk.charCodeAt(at++)
+    }
+    if (!failed) failed = c !== s.charCodeAt(i++)
   }
-  let [r, n] = utf8.DecodeRuneInString(chunk)
-  if (r == utf8.RuneError && n == 1) {
-    return [0, '', ErrBadPattern]
-  }
-  chunk = $.sliceString(chunk, n, undefined)
-  // An escape that consumes the last rune of the class leaves no terminator,
-  // so the pattern is malformed (Go reports ErrBadPattern instead of indexing
-  // past the end of the chunk).
-  if ($.len(chunk) == 0) {
-    return [r, chunk, ErrBadPattern]
-  }
-  return [r, chunk, null]
+  return failed ? noMatch : i
+}
+
+// decodeRune returns the rune of s at index i and its size in bytes.
+function decodeRune(s: string, i: number): [number, number] {
+  const c = s.charCodeAt(i)
+  return c < utf8.RuneSelf ? [c, 1] : utf8.DecodeRuneInString(s.slice(i))
+}
+
+// classRune returns the possibly escaped rune of a character class in chunk at
+// index at and the index after it, or null if there is none or it ends the
+// chunk, as a class must be closed.
+function classRune(chunk: string, at: number): [number, number] | null {
+  const c = chunk.charCodeAt(at)
+  if (c === minus || c === close) return null
+  if (c === backslash) at++
+  if (at >= chunk.length) return null
+  const [r, size] = decodeRune(chunk, at)
+  if (r === utf8.RuneError && size === 1) return null
+  at += size
+  return at < chunk.length ? [r, at] : null
 }

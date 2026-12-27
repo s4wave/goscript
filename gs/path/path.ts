@@ -2,106 +2,6 @@ import * as $ from '@goscript/builtin/index.js'
 
 type JoinElement = string | $.Slice<string>
 
-function normalizeJoinElements(elem: JoinElement[]): string[] {
-  if (elem.length === 1 && typeof elem[0] !== 'string') {
-    const slice = elem[0]
-    const parts: string[] = []
-    for (let i = 0; i < $.len(slice); i++) {
-      parts.push($.arrayIndex(slice!, i))
-    }
-    return parts
-  }
-  return elem as string[]
-}
-
-class lazybuf {
-  declare public s: string
-
-  declare public buf: Uint8Array | null
-
-  declare public w: number
-
-  constructor(init?: Partial<{ buf?: Uint8Array; s?: string; w?: number }>) {
-    this.s = init?.s ?? ''
-    this.buf = init?.buf ?? null
-    this.w = init?.w ?? 0
-  }
-
-  public clone(): lazybuf {
-    const cloned = new lazybuf()
-    cloned.s = this.s
-    cloned.buf = this.buf
-    cloned.w = this.w
-    return cloned
-  }
-
-  public index(i: number): number {
-    const b = this
-    if (b!.buf != null) {
-      return b!.buf![i]
-    }
-    return $.indexString(b!.s, i)
-  }
-
-  public append(c: number): void {
-    const b = this
-    if (b!.buf == null) {
-      if (b!.w < $.len(b!.s) && $.indexString(b!.s, b!.w) == c) {
-        b!.w++
-        return
-      }
-      b!.buf = new Uint8Array($.len(b!.s))
-      $.copy(b!.buf, $.stringToBytes($.sliceString(b!.s, undefined, b!.w)))
-    }
-    b!.buf![b!.w] = c
-    b!.w++
-  }
-
-  public _string(): string {
-    const b = this
-    if (b!.buf == null) {
-      return $.sliceString(b!.s, undefined, b!.w)
-    }
-    return $.bytesToString(b!.buf.subarray(0, b!.w))
-  }
-
-  // Register this type with the runtime type system
-  static __typeInfo = $.registerStructType(
-    'path.lazybuf',
-    new lazybuf(),
-    [
-      {
-        name: 'index',
-        args: [{ name: 'i', type: { kind: $.TypeKind.Basic, name: 'number' } }],
-        returns: [{ type: { kind: $.TypeKind.Basic, name: 'number' } }],
-      },
-      {
-        name: 'append',
-        args: [{ name: 'c', type: { kind: $.TypeKind.Basic, name: 'number' } }],
-        returns: [],
-      },
-      {
-        name: 'string',
-        args: [],
-        returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-      },
-    ],
-    lazybuf,
-    [
-      { name: 's', key: 's', type: { kind: $.TypeKind.Basic, name: 'string' } },
-      {
-        name: 'buf',
-        key: 'buf',
-        type: {
-          kind: $.TypeKind.Slice,
-          elemType: { kind: $.TypeKind.Basic, name: 'number' },
-        },
-      },
-      { name: 'w', key: 'w', type: { kind: $.TypeKind.Basic, name: 'number' } },
-    ],
-  )
-}
-
 // Clean returns the shortest path name equivalent to path
 // by purely lexical processing. It applies the following rules
 // iteratively until no further processing can be done:
@@ -122,102 +22,43 @@ class lazybuf {
 // Getting Dot-Dot Right,"
 // https://9p.io/sys/doc/lexnames.html.
 export function Clean(path: string): string {
-  if (path == '') {
-    return '.'
-  }
+  if (isClean(path)) return path
 
-  let rooted = $.indexString(path, 0) == 47
-  let n = $.len(path)
+  // out is the cleaned path so far. A .. element removes nothing before
+  // dotdot, which is the end of the leading slash or of leading .. elements.
+  let out = path.startsWith('/') ? '/' : ''
+  let dotdot = out.length
+  for (let start = 0; start < path.length; ) {
+    let end = path.indexOf('/', start)
+    if (end < 0) end = path.length
+    const elem = path.slice(start, end)
+    start = end + 1
 
-  // Invariants:
-  //	reading from path; r is index of next byte to process.
-  //	writing to buf; w is index of next byte to write.
-  //	dotdot is index in buf where .. must stop, either because
-  //		it is the leading slash or it is a leading ../../.. prefix.
-  let out = new lazybuf({ s: path })
-  let r = 0
-  let dotdot = 0
-  if (rooted) {
-    out.append(47)
-    r = 1
-    dotdot = 1
-  }
-
-  // empty path element
-
-  // . element
-
-  // .. element: remove to last /
-
-  // can backtrack
-
-  // cannot backtrack, but not rooted, so append .. element.
-
-  // real path element.
-  // add slash if needed
-
-  // copy element
-  for (; r < n; ) {
-    // empty path element
-
-    // . element
-
-    // .. element: remove to last /
-
-    // can backtrack
-
-    // cannot backtrack, but not rooted, so append .. element.
-
-    // real path element.
-    // add slash if needed
-
-    // copy element
-    switch (true) {
-      case $.indexString(path, r) == 47:
-        r++
-        break
-      case $.indexString(path, r) == 46 &&
-        (r + 1 == n || $.indexString(path, r + 1) == 47):
-        r++
-        break
-      case $.indexString(path, r) == 46 &&
-        $.indexString(path, r + 1) == 46 &&
-        (r + 2 == n || $.indexString(path, r + 2) == 47):
-        r += 2
-        switch (true) {
-          case out.w > dotdot:
-            out.w--
-            for (; out.w > dotdot && out.index(out.w) != 47; ) {
-              out.w--
-            }
-            break
-          case !rooted:
-            if (out.w > 0) {
-              out.append(47)
-            }
-            out.append(46)
-            out.append(46)
-            dotdot = out.w
-            break
-        }
-        break
-      default:
-        if ((rooted && out.w != 1) || (!rooted && out.w != 0)) {
-          out.append(47)
-        }
-        for (; r < n && $.indexString(path, r) != 47; r++) {
-          out.append($.indexString(path, r))
-        }
-        break
+    if (elem === '' || elem === '.') continue
+    if (elem !== '..') {
+      out += out === '' || out === '/' ? elem : '/' + elem
+    } else if (out.length > dotdot) {
+      out = out.slice(0, Math.max(out.lastIndexOf('/'), dotdot))
+    } else if (out !== '/') {
+      out += out === '' ? '..' : '/..'
+      dotdot = out.length
     }
   }
+  return out === '' ? '.' : out
+}
 
-  // Turn empty string into "."
-  if (out.w == 0) {
-    return '.'
+// isClean reports whether path has no element that is empty or starts with a
+// dot, and no slash at its end. Clean has nothing to change then.
+function isClean(path: string): boolean {
+  let previous = 0
+  for (let i = 0; i < path.length; i++) {
+    const c = path.charCodeAt(i)
+    if (previous === 47 && (c === 47 || c === 46)) {
+      return false
+    }
+    previous = c
   }
-
-  return out._string()
+  return previous !== 47 && previous !== 0 && path.charCodeAt(0) !== 46
 }
 
 // Split splits path immediately following the final slash,
@@ -226,11 +67,8 @@ export function Clean(path: string): string {
 // file set to path.
 // The returned values have the property that path = dir+file.
 export function Split(path: string): [string, string] {
-  let i = path.lastIndexOf('/')
-  return [
-    $.sliceString(path, undefined, i + 1),
-    $.sliceString(path, i + 1, undefined),
-  ]
+  const i = path.lastIndexOf('/') + 1
+  return [path.slice(0, i), path.slice(i)]
 }
 
 // Join joins any number of path elements into a single path,
@@ -239,30 +77,21 @@ export function Split(path: string): [string, string] {
 // empty or all its elements are empty, Join returns
 // an empty string.
 export function Join(...elem: JoinElement[]): string {
-  const parts = normalizeJoinElements(elem)
-  let size = 0
-  for (let _i = 0; _i < $.len(parts); _i++) {
-    const e = parts![_i]
-    {
-      size += $.len(e)
+  let joined = ''
+  for (const part of elem) {
+    if (typeof part === 'string') {
+      joined = joinTwo(joined, part)
+    } else {
+      for (const name of $.asArray(part)) joined = joinTwo(joined, name)
     }
   }
-  if (size == 0) {
-    return ''
-  }
-  let buf: string[] = []
-  for (let _i = 0; _i < $.len(parts); _i++) {
-    const e = parts![_i]
-    {
-      if ($.len(buf) > 0 || e != '') {
-        if ($.len(buf) > 0) {
-          buf.push('/')
-        }
-        buf.push(e)
-      }
-    }
-  }
-  return Clean(buf.join(''))
+  return joined === '' ? '' : Clean(joined)
+}
+
+// joinTwo joins two paths with a slash unless one of them is empty.
+function joinTwo(path: string, elem: string): string {
+  if (path === '') return elem
+  return elem === '' ? path : path + '/' + elem
 }
 
 // Ext returns the file name extension used by path.
@@ -270,12 +99,8 @@ export function Join(...elem: JoinElement[]): string {
 // in the final slash-separated element of path;
 // it is empty if there is no dot.
 export function Ext(path: string): string {
-  for (let i = $.len(path) - 1; i >= 0 && $.indexString(path, i) != 47; i--) {
-    if ($.indexString(path, i) == 46) {
-      return $.sliceString(path, i, undefined)
-    }
-  }
-  return ''
+  const dot = path.lastIndexOf('.')
+  return dot > path.lastIndexOf('/') ? path.slice(dot) : ''
 }
 
 // Base returns the last element of path.
@@ -283,30 +108,16 @@ export function Ext(path: string): string {
 // If the path is empty, Base returns ".".
 // If the path consists entirely of slashes, Base returns "/".
 export function Base(path: string): string {
-  if (path == '') {
-    return '.'
-  }
-  // Strip trailing slashes.
-  for (; $.len(path) > 0 && $.indexString(path, $.len(path) - 1) == 47; ) {
-    path = $.sliceString(path, 0, $.len(path) - 1)
-  }
-  // Find the last element
-  {
-    let i = path.lastIndexOf('/')
-    if (i >= 0) {
-      path = $.sliceString(path, i + 1, undefined)
-    }
-  }
-  // If empty now, it had only slashes.
-  if (path == '') {
-    return '/'
-  }
-  return path
+  if (path === '') return '.'
+  let end = path.length
+  while (end > 0 && path.charCodeAt(end - 1) === 47) end--
+  if (end === 0) return '/'
+  return path.slice(path.lastIndexOf('/', end - 1) + 1, end)
 }
 
 // IsAbs reports whether the path is absolute.
 export function IsAbs(path: string): boolean {
-  return $.len(path) > 0 && $.indexString(path, 0) == 47
+  return path.startsWith('/')
 }
 
 // Dir returns all but the last element of path, typically the path's directory.
@@ -317,6 +128,5 @@ export function IsAbs(path: string): boolean {
 // returns a single slash. In any other case, the returned path does not end in a
 // slash.
 export function Dir(path: string): string {
-  let [dir] = Split(path)
-  return Clean(dir)
+  return Clean(path.slice(0, path.lastIndexOf('/') + 1))
 }
