@@ -263,6 +263,14 @@ class nativeEndian extends littleEndian {
     return $.markAsStructValue(new nativeEndian())
   }
 
+  public override String(): string {
+    return 'NativeEndian'
+  }
+
+  public override GoString(): string {
+    return 'binary.NativeEndian'
+  }
+
   static override __typeInfo = $.registerStructType(
     'binary.nativeEndian',
     $.markAsStructValue(new nativeEndian()),
@@ -468,7 +476,7 @@ export async function Read(
   data: unknown,
 ): Promise<$.GoError> {
   const byteOrder = requireByteOrder(order)
-  const target = decodeTarget(data)
+  const target = decodeTarget(data, 'decode')
   if (target === null) {
     return unsupportedError('Read', data)
   }
@@ -491,7 +499,7 @@ export function Decode(
   data: unknown,
 ): [number, $.GoError] {
   const byteOrder = requireByteOrder(order)
-  const target = decodeTarget(data)
+  const target = decodeTarget(data, 'decode')
   if (target === null) {
     return [0, unsupportedError('Decode', data)]
   }
@@ -814,7 +822,13 @@ function encodeScalar(
   }
 }
 
-function decodeTarget(data: unknown): decodedTarget | null {
+// decodeTarget describes the value that data identifies. A decode writes into
+// a pointer or a slice, so the bare scalars that encode directly are not
+// targets there.
+function decodeTarget(
+  data: unknown,
+  mode: 'encode' | 'decode' = 'encode',
+): decodedTarget | null {
   const typeName = goTypeName(data)
   const value = goValue(data)
   if (typeName !== '') {
@@ -858,6 +872,13 @@ function decodeTarget(data: unknown): decodedTarget | null {
     const shape = shapeFromType(arrayInfo)
     return shape !== null && shape.tag === 'array' ?
         { kind: null, shape, value, settable: null }
+      : null
+  }
+
+  // A bare bool is one byte to encode, and no target to decode into.
+  if (typeof value === 'boolean') {
+    return mode === 'encode' ?
+        { kind: 'bool', value, settable: null }
       : null
   }
 

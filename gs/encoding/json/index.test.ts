@@ -623,4 +623,78 @@ describe('encoding/json override', () => {
       'json: unknown field "extra"',
     )
   })
+
+  it('encodes and decodes float map keys as Go 1.27 does', () => {
+    // Go 1.27 builds encoding/json on encoding/json/v2, which takes a float
+    // key and writes its number text.
+    const f64 = new Map<number, number>([
+      [1, 2],
+      [1.5, 3],
+      [-2.25, 4],
+    ])
+    const [encoded, err] = Marshal(
+      $.interfaceValue(
+        f64,
+        'map[float64]int',
+        $.mapType($.basicType('float64'), $.basicType('int')),
+      ),
+    )
+    expect(err).toBeNull()
+    expect($.bytesToString(encoded)).toBe('{"-2.25":4,"1":2,"1.5":3}')
+
+    const f32 = $.interfaceValue(
+      new Map<number, number>([
+        [1.5, 1],
+        [1 / 3, 2],
+      ]),
+      'map[float32]int',
+      $.mapType($.basicType('float32'), $.basicType('int')),
+    )
+    expect($.bytesToString(Marshal(f32)[0])).toBe('{"0.33333334":2,"1.5":1}')
+
+    // A float key in an interface is not a name.
+    const boxed = $.interfaceValue(
+      new Map<unknown, number>([[1.5, 1]]),
+      'map[any]int',
+      $.mapType(
+        { kind: $.TypeKind.Interface, methods: [] } as $.TypeInfo,
+        $.basicType('int'),
+      ),
+    )
+    const [, boxedErr] = Marshal(boxed)
+    expect(boxedErr?.Error()).toContain(
+      'unsupported type: map[interface {}]int',
+    )
+
+    // Decoding reads number text, and NaN and Inf by name.
+    const targetType = $.mapType($.basicType('float64'), $.basicType('int'))
+    const target = $.varRef<Map<number, number> | null>(null)
+    const boxedTarget = $.interfaceValue(
+      target,
+      '*map[float64]int',
+      $.pointerType(targetType),
+    )
+    expect(
+      Unmarshal($.stringToBytes('{"1.5":2,"-2":3,"1e2":4,"NaN":5}'), boxedTarget),
+    ).toBeNull()
+    const decoded = target.value!
+    expect(decoded.get(1.5)).toBe(2)
+    expect(decoded.get(-2)).toBe(3)
+    expect(decoded.get(100)).toBe(4)
+    expect(Number.isNaN([...decoded.keys()].find((k) => Number.isNaN(k)))).toBe(
+      true,
+    )
+
+    const badTarget = $.varRef<Map<number, number> | null>(null)
+    expect(
+      Unmarshal(
+        $.stringToBytes('{"x":2}'),
+        $.interfaceValue(
+          badTarget,
+          '*map[float64]int',
+          $.pointerType(targetType),
+        ),
+      )?.Error(),
+    ).toContain('cannot unmarshal number x')
+  })
 })

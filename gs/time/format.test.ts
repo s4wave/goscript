@@ -81,4 +81,28 @@ describe('time parse/since/until (Go semantics)', () => {
     expect(remaining <= Hour).toBe(true)
     expect(remaining > Hour - 5n * 1000000000n).toBe(true)
   })
+
+  it('Parse reads an unknown GMT offset as the wall clock in that zone', () => {
+    // Go takes the wall clock as UTC and only then sets the location, so the
+    // instant is the same as the UTC one and the zone names its offset.
+    const [west, westErr] = Parse(
+      '2006-01-02 15:04:05 MST',
+      '2024-02-29 13:45:56 GMT-8',
+    )
+    expect(westErr).toBeNull()
+    expect(west.UTC().Format('15:04:05')).toBe('13:45:56')
+    expect(west.Format('2006-01-02 15:04:05 -0700 MST')).toBe(
+      '2024-02-29 05:45:56 -0800 GMT-8',
+    )
+
+    const [east, eastErr] = Parse(
+      '2006-01-02 15:04:05 MST',
+      '2024-02-29 13:45:56 GMT+2',
+    )
+    expect(eastErr).toBeNull()
+    expect(east.UTC().Format('15:04:05')).toBe('13:45:56')
+    expect(east.Format('2006-01-02 15:04:05 -0700 MST')).toBe(
+      '2024-02-29 15:45:56 +0200 GMT+2',
+    )
+  })
 })

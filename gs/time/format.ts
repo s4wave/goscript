@@ -528,14 +528,15 @@ class Fields {
     }
 
     // Otherwise local may know the name. An unknown one has an offset of zero,
-    // unless it is GMT with the hours.
+    // unless it is GMT with the hours. Go reads the wall clock as UTC and only
+    // then sets the location of the time, which leaves the instant alone.
     const wall = Number(this.dateIn(UTC).UnixMilli())
     const offset = local.offsetOfName(name, wall)
     if (offset !== undefined) {
       return this.dateIn(FixedZone('', offset)).In(local)
     }
     const hours = Number(/^GMT(.+)/.exec(name)?.[1] ?? 0)
-    return this.dateIn(FixedZone(name, hours * 3600))
+    return this.dateIn(UTC).In(FixedZone(name, hours * 3600))
   }
 
   private dateIn(location: Location): Time {

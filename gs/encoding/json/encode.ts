@@ -278,6 +278,8 @@ class ValueEncoder {
   }
 
   private mapKey(key: unknown, type: Type, map: Type): string {
+    // An interface key formats as the value it holds.
+    const declared = type
     if (isInterface(type) && key !== null) {
       ;({ value: key, type } = dynamicValue(key))
     }
@@ -299,6 +301,15 @@ class ValueEncoder {
     }
     if (isBasic && integerBits(type?.name ?? '') !== null) {
       return String(key)
+    }
+    // Go 1.27 encodes a float key as its text. A key in an interface fails
+    // there, as an object member name that is not a string.
+    if (
+      type?.kind === $.TypeKind.Basic &&
+      (type.name === 'float32' || type.name === 'float64') &&
+      !isInterface(declared)
+    ) {
+      return numberText(key as number, type)
     }
     throw new UnsupportedTypeError({ Type: goType(map!) })
   }

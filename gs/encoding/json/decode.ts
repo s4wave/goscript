@@ -6,6 +6,8 @@ import {
   goError,
   goType,
 } from './errors.js'
+import { ParseFloat } from '@goscript/strconv/index.js'
+
 import { numberBox, numberPattern } from './number.js'
 import { checkValid, scanValue, skipSpace, unquote } from './scan.js'
 import {
@@ -417,11 +419,27 @@ class ValueDecoder {
       key.value = value
       return key
     }
+    // Go 1.27 reads a float key from number text.
+    const isFloat =
+      type?.kind === $.TypeKind.Basic &&
+      (type.name === 'float32' || type.name === 'float64')
+    if (isFloat) {
+      const parsed = parseFloatKey(name, type.name!)
+      if (parsed !== null) {
+        key.value = parsed
+        return key
+      }
+    }
 
     // The error is at the end of the key, before the colon.
     const isInteger = integerBits(type?.name ?? '') !== null
     const offset = this.text.lastIndexOf('"', this.pos - 1) + 1
-    this.typeError(isInteger ? 'number ' + name : 'string', type, null, offset)
+    this.typeError(
+      isInteger || isFloat ? 'number ' + name : 'string',
+      type,
+      null,
+      offset,
+    )
     return null
   }
 
@@ -713,6 +731,13 @@ function literalKind(literal: string): string {
       return 'null'
   }
   return 'number'
+}
+
+// parseFloatKey returns the float of the type with the given name that text
+// spells, as Go's ParseFloat reads a map key, or null if it spells none.
+function parseFloatKey(text: string, name: string): number | null {
+  const [value, err] = ParseFloat(text, name === 'float32' ? 32 : 64)
+  return err === null ? value : null
 }
 
 // parseInteger returns the integer of the type with the given name that text

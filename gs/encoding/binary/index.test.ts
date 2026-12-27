@@ -507,4 +507,39 @@ describe('encoding/binary override', () => {
     expect(decodedInstance.B).toBe(0x0506)
     expect(decodedInstance.C).toEqual([0xaa, 0xbb])
   })
+
+  it('names NativeEndian as Go does', () => {
+    // Go prints NativeEndian by its own type, and %#v in Go syntax.
+    expect(NativeEndian.String()).toBe('NativeEndian')
+    expect(NativeEndian.GoString()).toBe('binary.NativeEndian')
+  })
+
+  it('sizes and encodes a bare bool as one byte', () => {
+    // Go's fast paths take a plain bool to one byte: 1 for true, 0 for false.
+    expect(Size(true)).toBe(1)
+    expect(Size(false)).toBe(1)
+    const [one, oneErr] = Append(null, BigEndian, true)
+    expect(oneErr).toBeNull()
+    expect(Array.from($.bytesToUint8Array(one!))).toEqual([1])
+    const [zero, zeroErr] = Append(null, BigEndian, false)
+    expect(zeroErr).toBeNull()
+    expect(Array.from($.bytesToUint8Array(zero!))).toEqual([0])
+    const buf = $.makeSlice<number>(1, undefined, 'byte')
+    expect(Encode(buf, BigEndian, true)).toEqual([1, null])
+    expect(Array.from($.bytesToUint8Array(buf))).toEqual([1])
+  })
+
+  it('refuses to decode into a bare bool, as Go does', () => {
+    // Go reads bool into a pointer or a slice, so a bare bool is not a target.
+    const [n, err] = Decode($.stringToBytes('\x01'), BigEndian, true)
+    expect(n).toBe(0)
+    expect(err?.Error()).toContain('Decode')
+    const ref = $.varRef(false)
+    const target = $.namedValueInterfaceValue<unknown>(ref, '*bool', {})
+    expect(Decode($.stringToBytes('\x01'), BigEndian, target)).toEqual([
+      1,
+      null,
+    ])
+    expect(ref.value).toBe(true)
+  })
 })
