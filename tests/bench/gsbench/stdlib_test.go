@@ -36,11 +36,45 @@ var (
 		return ints
 	}()
 
+	// The numbers vary so that an engine cannot fold a conversion of one.
+	stdFloats = func() []float64 {
+		floats := make([]float64, 100)
+		for i := range floats {
+			floats[i] = float64(i*7919%1009) / 64
+		}
+		return floats
+	}()
+	stdFloatTexts = stdFloatStrings('g', -1)
+	stdExpTexts   = stdFloatStrings('e', 8)
+	stdIntTexts   = func() []string {
+		texts := make([]string, 100)
+		for i := range texts {
+			texts[i] = strconv.Itoa((i - 50) * 7919)
+		}
+		return texts
+	}()
+	stdLongTexts = func() []string {
+		texts := make([]string, 100)
+		for i := range texts {
+			texts[i] = strconv.Itoa((i - 50) * 123456789012345678)
+		}
+		return texts
+	}()
+
 	stdSinkInt    int
 	stdSinkBool   bool
 	stdSinkString string
 	stdSinkBytes  []byte
 )
+
+// stdFloatStrings formats stdFloats.
+func stdFloatStrings(format byte, prec int) []string {
+	texts := make([]string, len(stdFloats))
+	for i, f := range stdFloats {
+		texts[i] = strconv.FormatFloat(f, format, prec, 64)
+	}
+	return texts
+}
 
 func BenchmarkStdBytesIndexByte(b *testing.B) {
 	for range b.N {
@@ -119,6 +153,67 @@ func BenchmarkStdBytesBufferWriteByte(b *testing.B) {
 			buf.WriteByte(byte(i))
 		}
 		stdSinkInt = buf.Len()
+	}
+}
+
+func BenchmarkStdBytesBufferWrite(b *testing.B) {
+	var buf bytes.Buffer
+	word := []byte("hello ")
+	for range b.N {
+		buf.Reset()
+		for range 200 {
+			buf.Write(word)
+			buf.WriteString("world ")
+			buf.WriteRune('世')
+		}
+		stdSinkInt = buf.Len()
+	}
+}
+
+func BenchmarkStdBytesBufferReadString(b *testing.B) {
+	for range b.N {
+		buf := bytes.NewBuffer(stdBytes)
+		n := 0
+		for {
+			line, err := buf.ReadString('\n')
+			n += len(line)
+			if err != nil {
+				break
+			}
+		}
+		stdSinkInt = n
+	}
+}
+
+func BenchmarkStdBytesBufferReadRune(b *testing.B) {
+	text := []byte(stdUTF8)
+	for range b.N {
+		buf := bytes.NewBuffer(text)
+		n := 0
+		for {
+			c, _, err := buf.ReadRune()
+			if err != nil {
+				break
+			}
+			n += int(c)
+		}
+		stdSinkInt = n
+	}
+}
+
+func BenchmarkStdBytesBufferRead(b *testing.B) {
+	chunk := make([]byte, 16)
+	for range b.N {
+		buf := bytes.NewBuffer(stdBytes)
+		n := 0
+		for {
+			m, err := buf.Read(chunk)
+			if err != nil {
+				break
+			}
+			n += m
+		}
+		stdSinkInt = n
 	}
 }
 
@@ -202,6 +297,33 @@ func BenchmarkStdStringsMap(b *testing.B) {
 func BenchmarkStdStringsTrimSpace(b *testing.B) {
 	for range b.N {
 		stdSinkString = strings.TrimSpace("   some words   ")
+	}
+}
+
+func BenchmarkStdStringsTrim(b *testing.B) {
+	for range b.N {
+		stdSinkString = strings.Trim("\"'some words'\"", "\"'")
+	}
+}
+
+func BenchmarkStdStringsIndexAny(b *testing.B) {
+	for range b.N {
+		stdSinkInt = strings.IndexAny(stdText, "<>&")
+	}
+}
+
+func BenchmarkStdStringsReaderReadRune(b *testing.B) {
+	for range b.N {
+		r := strings.NewReader(stdUTF8)
+		n := 0
+		for {
+			c, _, err := r.ReadRune()
+			if err != nil {
+				break
+			}
+			n += int(c)
+		}
+		stdSinkInt = n
 	}
 }
 
@@ -292,6 +414,45 @@ func BenchmarkStdBufioWriter(b *testing.B) {
 			w.WriteRune('世')
 		}
 		w.Flush()
+	}
+}
+
+func BenchmarkStdIOReadAll(b *testing.B) {
+	for range b.N {
+		data, _ := io.ReadAll(strings.NewReader(stdText))
+		stdSinkInt = len(data)
+	}
+}
+
+func BenchmarkStdIOReadFull(b *testing.B) {
+	chunk := make([]byte, 64)
+	for range b.N {
+		r := bytes.NewReader(stdBytes)
+		n := 0
+		for {
+			m, err := io.ReadFull(r, chunk)
+			n += m
+			if err != nil {
+				break
+			}
+		}
+		stdSinkInt = n
+	}
+}
+
+func BenchmarkStdIOLimitedRead(b *testing.B) {
+	chunk := make([]byte, 64)
+	for range b.N {
+		r := io.LimitReader(bytes.NewReader(stdBytes), 4000)
+		n := 0
+		for {
+			m, err := r.Read(chunk)
+			n += m
+			if err != nil {
+				break
+			}
+		}
+		stdSinkInt = n
 	}
 }
 
@@ -420,6 +581,87 @@ func BenchmarkStdStrconvParseFloat(b *testing.B) {
 	for range b.N {
 		f, _ := strconv.ParseFloat("3.14159265", 64)
 		stdSinkBool = f == 0
+	}
+}
+
+func BenchmarkStdStrconvParseFloats(b *testing.B) {
+	for range b.N {
+		for _, v := range stdFloatTexts {
+			f, _ := strconv.ParseFloat(v, 64)
+			stdSinkBool = f == 0
+		}
+	}
+}
+
+func BenchmarkStdStrconvParseFloatExp(b *testing.B) {
+	for range b.N {
+		for _, v := range stdExpTexts {
+			f, _ := strconv.ParseFloat(v, 64)
+			stdSinkBool = f == 0
+		}
+	}
+}
+
+func BenchmarkStdStrconvParseInt(b *testing.B) {
+	for range b.N {
+		for _, v := range stdIntTexts {
+			n, _ := strconv.ParseInt(v, 10, 64)
+			stdSinkBool = n == 0
+		}
+	}
+}
+
+func BenchmarkStdStrconvParseIntLong(b *testing.B) {
+	for range b.N {
+		for _, v := range stdLongTexts {
+			n, _ := strconv.ParseInt(v, 10, 64)
+			stdSinkBool = n == 0
+		}
+	}
+}
+
+func BenchmarkStdStrconvParseUintHex(b *testing.B) {
+	for range b.N {
+		n, _ := strconv.ParseUint("0xdeadbeef", 0, 64)
+		stdSinkBool = n == 0
+	}
+}
+
+func BenchmarkStdStrconvFormatFloat(b *testing.B) {
+	for range b.N {
+		for _, v := range stdFloats {
+			stdSinkString = strconv.FormatFloat(v, 'g', -1, 64)
+		}
+	}
+}
+
+func BenchmarkStdStrconvFormatFloatFixed(b *testing.B) {
+	for range b.N {
+		for _, v := range stdFloats {
+			stdSinkString = strconv.FormatFloat(v, 'f', 2, 64)
+		}
+	}
+}
+
+func BenchmarkStdStrconvAppendFloat(b *testing.B) {
+	buf := make([]byte, 0, 32)
+	for range b.N {
+		for _, v := range stdFloats {
+			stdSinkBytes = strconv.AppendFloat(buf[:0], v, 'g', -1, 64)
+		}
+	}
+}
+
+func BenchmarkStdStrconvAppendQuote(b *testing.B) {
+	buf := make([]byte, 0, 64)
+	for range b.N {
+		stdSinkBytes = strconv.AppendQuote(buf[:0], "hello world and more text here")
+	}
+}
+
+func BenchmarkStdStrconvUnquote(b *testing.B) {
+	for range b.N {
+		stdSinkString, _ = strconv.Unquote(`"hello \"world\" and\nmore text here"`)
 	}
 }
 

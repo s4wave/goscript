@@ -1,7 +1,9 @@
 package gsbench
 
 import (
+	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -61,6 +63,81 @@ func BenchmarkJSONUnmarshalAny(b *testing.B) {
 		var v any
 		if err := json.Unmarshal(data, &v); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkJSONMarshalAny(b *testing.B) {
+	data, err := json.Marshal(jsonUsers)
+	if err != nil {
+		b.Fatal(err)
+	}
+	var v any
+	if err := json.Unmarshal(data, &v); err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		if _, err := json.Marshal(v); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkJSONUnmarshalInts(b *testing.B) {
+	data, err := json.Marshal(stdInts)
+	if err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		var ints []int
+		if err := json.Unmarshal(data, &ints); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkJSONMarshalInts(b *testing.B) {
+	for b.Loop() {
+		if _, err := json.Marshal(stdInts); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkJSONValid(b *testing.B) {
+	data, err := json.Marshal(jsonUsers)
+	if err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		if !json.Valid(data) {
+			b.Fatal("invalid")
+		}
+	}
+}
+
+func BenchmarkJSONIndent(b *testing.B) {
+	data, err := json.Marshal(jsonUsers)
+	if err != nil {
+		b.Fatal(err)
+	}
+	for b.Loop() {
+		var out bytes.Buffer
+		if err := json.Indent(&out, data, "", "  "); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkJSONDecoderLines(b *testing.B) {
+	text := strings.Repeat("{\"id\":7,\"name\":\"user\",\"score\":1.5}\n", 100)
+	for b.Loop() {
+		dec := json.NewDecoder(strings.NewReader(text))
+		for dec.More() {
+			var user jsonUser
+			if err := dec.Decode(&user); err != nil {
+				b.Fatal(err)
+			}
 		}
 	}
 }
