@@ -1,27 +1,14 @@
-// Command main sums squares that goroutines send over a channel.
+// Command main receives a greeting that a goroutine sends over a channel.
 package main
 
-import (
-	"fmt"
-	"sync"
-)
+import "fmt"
 
+// card:start
 func main() {
-	// card:start
-	squares := make(chan int)
-	var wg sync.WaitGroup
-	for i := 1; i <= 3; i++ {
-		wg.Go(func() { squares <- i * i })
-	}
+	ch := make(chan string)
 	go func() {
-		wg.Wait()
-		close(squares)
+		ch <- "Hello, TypeScript"
 	}()
-
-	total := 0
-	for n := range squares {
-		total += n
-	}
-	fmt.Println("sum of squares:", total)
-	// card:end
+	fmt.Println(<-ch)
 }
+// card:end
