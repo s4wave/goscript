@@ -1,0 +1,5 @@
+{
+  "compilerOptions": {
+    "paths": { "@goscript/*": ["./output/@goscript/*"] }
+  }
+}
