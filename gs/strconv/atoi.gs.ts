@@ -80,9 +80,39 @@ function digitValue(c: number): number {
 	return lower >= 97 && lower <= 122 ? lower - 97 + 10 : 99;
 }
 
+// shortDecimal returns the value of the decimal digits of s from start on if
+// there are 1 to 15, the usual case, which are an exact number, and -1 for any
+// other text.
+function shortDecimal(s: string, start: number): number {
+	const n = s.length - start;
+	if (n < 1 || n > 15) {
+		return -1;
+	}
+	let value = 0;
+	for (let i = start; i < s.length; i++) {
+		const d = s.charCodeAt(i) - 48;
+		if (d < 0 || d > 9) {
+			return -1;
+		}
+		value = value * 10 + d;
+	}
+	return value;
+}
+
+// maxUint64 and cutoffInt64 are the bounds of the usual bit size.
+const maxUint64 = (1n << 64n) - 1n;
+const cutoffInt64 = 1n << 63n;
+
 // ParseUint is like ParseInt but for unsigned numbers.
 // A sign prefix is not permitted. It returns the uint64 value as a bigint.
 export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.GoError] {
+	// A short decimal number that fits needs no bigint arithmetic.
+	if (base === 10 && (bitSize === 0 || (bitSize >= 50 && bitSize <= 64))) {
+		const value = shortDecimal(s, 0);
+		if (value >= 0) {
+			return [BigInt(value), null];
+		}
+	}
 	if (s === "") {
 		return [0n, syntaxError("ParseUint", s)];
 	}
@@ -158,9 +188,13 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 		}
 		small = next;
 	}
-	const baseBig = BigInt(base);
-	const maxVal = (1n << BigInt(bitSize)) - 1n;
 	let n = BigInt(small);
+	if (i === s.length) {
+		return [n, null];
+	}
+
+	const baseBig = BigInt(base);
+	const maxVal = bitSize === 64 ? maxUint64 : (1n << BigInt(bitSize)) - 1n;
 	for (; i < s.length; i++) {
 		const d = digitValue(s.charCodeAt(i));
 		if (d >= base) {
@@ -178,6 +212,14 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 // ParseInt interprets a string s in the given base (0, 2 to 36) and
 // bit size (0 to 64) and returns the corresponding value i as a bigint.
 export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.GoError] {
+	// A short decimal number that fits needs no bigint arithmetic.
+	if (base === 10 && (bitSize === 0 || (bitSize > 50 && bitSize <= 64))) {
+		const c0 = s.charCodeAt(0);
+		const value = shortDecimal(s, c0 === 0x2b || c0 === 0x2d ? 1 : 0);
+		if (value >= 0) {
+			return [BigInt(c0 === 0x2d ? -value : value), null];
+		}
+	}
 	if (s === "") {
 		return [0n, syntaxError("ParseInt", s)];
 	}
@@ -203,7 +245,7 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 		bitSize = 64;
 	}
 
-	const cutoff = 1n << BigInt(bitSize - 1);
+	const cutoff = bitSize === 64 ? cutoffInt64 : 1n << BigInt(bitSize - 1);
 	if (!neg && un >= cutoff) {
 		return [cutoff - 1n, rangeError("ParseInt", s0)];
 	}
@@ -216,22 +258,10 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 
 // Atoi is equivalent to ParseInt(s, 10, 0), converted to type int.
 export function Atoi(s: string): [number, $.GoError] {
-	// Up to 15 digits, the usual case, are an exact number.
 	const c0 = s.charCodeAt(0);
-	const start = c0 === 0x2b || c0 === 0x2d ? 1 : 0;
-	if (s.length > start && s.length <= 15) {
-		let n = 0;
-		let i = start;
-		for (; i < s.length; i++) {
-			const d = s.charCodeAt(i) - 48;
-			if (d < 0 || d > 9) {
-				break;
-			}
-			n = n * 10 + d;
-		}
-		if (i === s.length) {
-			return [c0 === 0x2d && n !== 0 ? -n : n, null];
-		}
+	const value = shortDecimal(s, c0 === 0x2b || c0 === 0x2d ? 1 : 0);
+	if (value >= 0) {
+		return [c0 === 0x2d && value !== 0 ? -value : value, null];
 	}
 
 	// Longer integers and errors take the general path.

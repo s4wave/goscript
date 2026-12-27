@@ -114,6 +114,15 @@ function hasNonZeroDigit(s: string): boolean {
 // ErrRange on overflow to infinity or underflow to zero. Any bitSize other than
 // 32 is treated as float64.
 export function ParseFloat(s: string, bitSize: number): [number, $.GoError] {
+	// Decimal text without underscores, the usual case, converts at once,
+	// unless an error of its range is to be told from zero or infinity.
+	if (bitSize !== 32 && decimalSyntaxOK(s)) {
+		const value = Number(s);
+		if (value !== 0 && Number.isFinite(value)) {
+			return [value, null];
+		}
+	}
+
 	const syntax = (): [number, $.GoError] => [0, new NumError({Func: "ParseFloat", Num: s, Err: ErrSyntax})];
 	const range = (v: number): [number, $.GoError] => [v, new NumError({Func: "ParseFloat", Num: s, Err: ErrRange})];
 

@@ -42,4 +42,31 @@ describe('strconv.ParseFloat (Go float syntax)', () => {
     const [nan] = ParseFloat('NaN', 64)
     expect(Number.isNaN(nan)).toBe(true)
   })
+
+  it('agrees with Go on zeros, denormals, and rounding', () => {
+    const cases: [string, number][] = [
+      ['0', 0],
+      ['-0', -0],
+      ['0.0', 0],
+      ['1.', 1],
+      ['+.5e1', 5],
+      ['5e-324', 5e-324],
+      ['2.4703282292062328e-324', 5e-324],
+      ['2.2250738585072011e-308', 2.225073858507201e-308],
+      ['1.7976931348623157e308', Number.MAX_VALUE],
+      ['9007199254740993', 9007199254740992],
+      ['1e23', 1e23],
+      ['1_0', 10],
+    ]
+    for (const [s, want] of cases) {
+      const [got, err] = ParseFloat(s, 64)
+      expect([s, got, err]).toEqual([s, want, null])
+    }
+    for (const s of ['1e', '1.2.3', '.', '1 ', '+', '1e5.5', '1__0']) {
+      const [got, err] = ParseFloat(s, 64)
+      expect([s, got, (err as NumError).Err]).toEqual([s, 0, ErrSyntax])
+    }
+    const [inf, err] = ParseFloat('-1.7976931348623159e308', 64)
+    expect([inf, (err as NumError).Err]).toEqual([-Infinity, ErrRange])
+  })
 })
