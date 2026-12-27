@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Match, Glob, ErrBadPattern } from './match.js'
@@ -258,13 +258,41 @@ describe('path/filepath - Pattern matching functions', () => {
     it('should validate bad patterns', () => {
       const [files1, err1] = Glob('[unclosed')
       expect(err1).toBe(ErrBadPattern)
-      expect(files1).toEqual([])
+      // Go returns a nil slice with the error.
+      expect(files1).toBeNull()
     })
 
-    it('should return empty results for unmatched valid patterns', () => {
+    it('should return no matches for unmatched valid patterns', () => {
       const [files1, err1] = Glob('missing-*.txt')
       expect(err1).toBeNull()
-      expect(files1).toEqual([])
+      // Go returns a nil slice when nothing matches.
+      expect(files1).toBeNull()
+    })
+
+    it('matches hierarchical patterns through directories', () => {
+      const root = mkdtempSync(join(tmpdir(), 'goscript-filepath-globtree-'))
+      const oldwd = process.cwd()
+      try {
+        mkdirSync(join(root, 'a', 'b'), { recursive: true })
+        mkdirSync(join(root, 'a-b'), { recursive: true })
+        writeFileSync(join(root, 'a', 'x.txt'), 'ok')
+        writeFileSync(join(root, 'a', 'b', 'y.txt'), 'ok')
+        writeFileSync(join(root, 'a-b', 'z.txt'), 'ok')
+        writeFileSync(join(root, '.hidden.txt'), 'ok')
+        process.chdir(root)
+
+        // Go: filepath.Glob("*/*.txt") in this tree.
+        expect(Glob('*/*.txt')).toEqual([['a/x.txt', 'a-b/z.txt'], null])
+        expect(Glob('*/*/*.txt')).toEqual([['a/b/y.txt'], null])
+        expect(Glob('a*/*.txt')).toEqual([['a/x.txt', 'a-b/z.txt'], null])
+        expect(Glob('*')).toEqual([['.hidden.txt', 'a', 'a-b'], null])
+        expect(Glob('*/')).toEqual([null, null])
+        expect(Glob('a/*.txt/')).toEqual([null, null])
+        expect(Glob('a/b/')).toEqual([['a/b/'], null])
+      } finally {
+        process.chdir(oldwd)
+        rmSync(root, { force: true, recursive: true })
+      }
     })
   })
 
@@ -296,14 +324,26 @@ describe('path/filepath - Pattern matching functions', () => {
       const [_empty, err1] = Match('[]', 'test')
       expect(err1).toBe(ErrBadPattern)
 
-      // Character class with dash
-      const [match1, err2] = Match('[a-]', 'a')
-      expect(err2).toBeNull()
-      expect(match1).toBe(true)
+      // Go: a range needs a character on each side of the dash, so a dash at
+      // either end of a class is a malformed pattern.
+      for (const pattern of [
+        '[a-]',
+        '[-a]',
+        '[--0]',
+        '[a-c-e]',
+        '[a-\\]',
+        '[^]',
+        '[]]',
+      ]) {
+        const [matched, err] = Match(pattern, 'a')
+        expect(matched, pattern).toBe(false)
+        expect(err, pattern).toBe(ErrBadPattern)
+      }
 
-      const [match2, err3] = Match('[a-]', '-')
-      expect(err3).toBeNull()
-      expect(match2).toBe(true)
+      // An escaped dash is a literal member of the class.
+      expect(Match('[\\-]', '-')).toEqual([true, null])
+      expect(Match('[a\\-c]', '-')).toEqual([true, null])
+      expect(Match('[\\]]', ']')).toEqual([true, null])
     })
   })
 })

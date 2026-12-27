@@ -2,39 +2,21 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syntax from "@goscript/regexp/syntax/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as bytes from "@goscript/bytes/index.js"
-
+import * as iter from "@goscript/iter/index.js"
+import * as slices from "@goscript/slices/index.js"
 import * as strconv from "@goscript/strconv/index.js"
-
 import * as strings2 from "@goscript/strings/index.js"
-
 import * as unicode from "@goscript/unicode/index.js"
-
 import * as utf8 from "@goscript/unicode/utf8/index.js"
-
 import * as __goscript_backtrack from "./backtrack.gs.ts"
-
 import * as __goscript_exec from "./exec.gs.ts"
-
 import * as __goscript_onepass from "./onepass.gs.ts"
-import "@goscript/regexp/syntax/index.js"
-import "@goscript/sync/index.js"
 import "@goscript/io/index.js"
-import "@goscript/bytes/index.js"
-import "@goscript/strconv/index.js"
-import "@goscript/strings/index.js"
-import "@goscript/unicode/index.js"
-import "@goscript/unicode/utf8/index.js"
-import "./backtrack.gs.ts"
-import "./exec.gs.ts"
-import "./onepass.gs.ts"
+import "@goscript/iter/index.js"
 
 export type input = {
 	canCheckPrefix(): boolean
@@ -47,577 +29,387 @@ export type input = {
 $.registerInterfaceType(
 	"regexp.input",
 	null,
-	[{ name: "canCheckPrefix", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "uint64", typeName: "regexp.lazyFlag" } }] }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int32" } }, { type: { kind: $.TypeKind.Basic, name: "int" } }] }]
+	() => [{ name: "canCheckPrefix", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("uint64", "regexp.lazyFlag") }] }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int32") }, { type: /* @__PURE__ */ $.basicType("int") }] }]
 );
 
 export class Regexp {
-	public get expr(): string {
-		return this._fields.expr.value
-	}
-	public set expr(value: string) {
-		this._fields.expr.value = value
-	}
+	public declare expr: string
 
-	public get prog(): syntax.Prog | $.VarRef<syntax.Prog> | null {
-		return this._fields.prog.value
-	}
-	public set prog(value: syntax.Prog | $.VarRef<syntax.Prog> | null) {
-		this._fields.prog.value = value
-	}
+	public declare prog: syntax.Prog | $.VarRef<syntax.Prog> | null
 
-	public get onepass(): __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null {
-		return this._fields.onepass.value
-	}
-	public set onepass(value: __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null) {
-		this._fields.onepass.value = value
-	}
+	public declare onepass: __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null
 
-	public get numSubexp(): number {
-		return this._fields.numSubexp.value
-	}
-	public set numSubexp(value: number) {
-		this._fields.numSubexp.value = value
-	}
+	public declare numSubexp: number
 
-	public get maxBitStateLen(): number {
-		return this._fields.maxBitStateLen.value
-	}
-	public set maxBitStateLen(value: number) {
-		this._fields.maxBitStateLen.value = value
-	}
+	public declare maxBitStateLen: number
 
-	public get subexpNames(): $.Slice<string> {
-		return this._fields.subexpNames.value
-	}
-	public set subexpNames(value: $.Slice<string>) {
-		this._fields.subexpNames.value = value
-	}
+	public declare subexpNames: $.Slice<string>
 
-	public get prefix(): string {
-		return this._fields.prefix.value
-	}
-	public set prefix(value: string) {
-		this._fields.prefix.value = value
-	}
+	public declare prefix: string
 
-	public get prefixBytes(): $.Slice<number> {
-		return this._fields.prefixBytes.value
-	}
-	public set prefixBytes(value: $.Slice<number>) {
-		this._fields.prefixBytes.value = value
-	}
+	public declare prefixBytes: $.Slice<number>
 
-	public get prefixRune(): number {
-		return this._fields.prefixRune.value
-	}
-	public set prefixRune(value: number) {
-		this._fields.prefixRune.value = value
-	}
+	public declare prefixRune: number
 
-	public get prefixEnd(): number {
-		return this._fields.prefixEnd.value
-	}
-	public set prefixEnd(value: number) {
-		this._fields.prefixEnd.value = value
-	}
+	public declare prefixEnd: number
 
-	public get mpool(): number {
-		return this._fields.mpool.value
-	}
-	public set mpool(value: number) {
-		this._fields.mpool.value = value
-	}
+	public declare mpool: number
 
-	public get matchcap(): number {
-		return this._fields.matchcap.value
-	}
-	public set matchcap(value: number) {
-		this._fields.matchcap.value = value
-	}
+	public declare matchcap: number
 
-	public get prefixComplete(): boolean {
-		return this._fields.prefixComplete.value
-	}
-	public set prefixComplete(value: boolean) {
-		this._fields.prefixComplete.value = value
-	}
+	public declare prefixComplete: boolean
 
-	public get cond(): syntax.EmptyOp {
-		return this._fields.cond.value
-	}
-	public set cond(value: syntax.EmptyOp) {
-		this._fields.cond.value = value
-	}
+	public declare cond: syntax.EmptyOp
 
-	public get minInputLen(): number {
-		return this._fields.minInputLen.value
-	}
-	public set minInputLen(value: number) {
-		this._fields.minInputLen.value = value
-	}
+	public declare minInputLen: number
 
 	// This field can be modified by the Longest method,
 	// but it is otherwise read-only.
-	public get longest(): boolean {
-		return this._fields.longest.value
-	}
-	public set longest(value: boolean) {
-		this._fields.longest.value = value
-	}
+	public declare longest: boolean
 
-	public _fields: {
-		expr: $.VarRef<string>
-		prog: $.VarRef<syntax.Prog | $.VarRef<syntax.Prog> | null>
-		onepass: $.VarRef<__goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null>
-		numSubexp: $.VarRef<number>
-		maxBitStateLen: $.VarRef<number>
-		subexpNames: $.VarRef<$.Slice<string>>
-		prefix: $.VarRef<string>
-		prefixBytes: $.VarRef<$.Slice<number>>
-		prefixRune: $.VarRef<number>
-		prefixEnd: $.VarRef<number>
-		mpool: $.VarRef<number>
-		matchcap: $.VarRef<number>
-		prefixComplete: $.VarRef<boolean>
-		cond: $.VarRef<syntax.EmptyOp>
-		minInputLen: $.VarRef<number>
-		longest: $.VarRef<boolean>
-	}
-
-	constructor(init?: Partial<{expr?: string, prog?: syntax.Prog | $.VarRef<syntax.Prog> | null, onepass?: __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null, numSubexp?: number, maxBitStateLen?: number, subexpNames?: $.Slice<string>, prefix?: string, prefixBytes?: $.Slice<number>, prefixRune?: number, prefixEnd?: number, mpool?: number, matchcap?: number, prefixComplete?: boolean, cond?: syntax.EmptyOp, minInputLen?: number, longest?: boolean}>) {
-		this._fields = {
-			expr: $.varRef(init?.expr ?? ("" as string)),
-			prog: $.varRef(init?.prog ?? (null! as syntax.Prog | $.VarRef<syntax.Prog> | null)),
-			onepass: $.varRef(init?.onepass ?? (null! as __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null)),
-			numSubexp: $.varRef(init?.numSubexp ?? (0 as number)),
-			maxBitStateLen: $.varRef(init?.maxBitStateLen ?? (0 as number)),
-			subexpNames: $.varRef(init?.subexpNames ?? (null! as $.Slice<string>)),
-			prefix: $.varRef(init?.prefix ?? ("" as string)),
-			prefixBytes: $.varRef(init?.prefixBytes ?? (null! as $.Slice<number>)),
-			prefixRune: $.varRef(init?.prefixRune ?? (0 as number)),
-			prefixEnd: $.varRef(init?.prefixEnd ?? (0 as number)),
-			mpool: $.varRef(init?.mpool ?? (0 as number)),
-			matchcap: $.varRef(init?.matchcap ?? (0 as number)),
-			prefixComplete: $.varRef(init?.prefixComplete ?? (false as boolean)),
-			cond: $.varRef(init?.cond ?? (0 as syntax.EmptyOp)),
-			minInputLen: $.varRef(init?.minInputLen ?? (0 as number)),
-			longest: $.varRef(init?.longest ?? (false as boolean))
-		}
+	constructor(__goscriptValue?: boolean, expr$?: string, prog$?: syntax.Prog | $.VarRef<syntax.Prog> | null, onepass$?: __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null, numSubexp$?: number, maxBitStateLen$?: number, subexpNames$?: $.Slice<string>, prefix$?: string, prefixBytes$?: $.Slice<number>, prefixRune$?: number, prefixEnd$?: number, mpool$?: number, matchcap$?: number, prefixComplete$?: boolean, cond$?: syntax.EmptyOp, minInputLen$?: number, longest$?: boolean) {
+		this.expr = expr$ ?? ""
+		this.prog = prog$ ?? (null! as syntax.Prog | $.VarRef<syntax.Prog> | null)
+		this.onepass = onepass$ ?? (null! as __goscript_onepass.onePassProg | $.VarRef<__goscript_onepass.onePassProg> | null)
+		this.numSubexp = numSubexp$ ?? 0
+		this.maxBitStateLen = maxBitStateLen$ ?? 0
+		this.subexpNames = subexpNames$ ?? (null! as $.Slice<string>)
+		this.prefix = prefix$ ?? ""
+		this.prefixBytes = prefixBytes$ ?? (null! as $.Slice<number>)
+		this.prefixRune = prefixRune$ ?? 0
+		this.prefixEnd = prefixEnd$ ?? 0
+		this.mpool = mpool$ ?? 0
+		this.matchcap = matchcap$ ?? 0
+		this.prefixComplete = prefixComplete$ ?? false
+		this.cond = cond$ ?? 0
+		this.minInputLen = minInputLen$ ?? 0
+		this.longest = longest$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Regexp {
-		const cloned = new Regexp()
-		cloned._fields = {
-			expr: $.varRef(this._fields.expr.value),
-			prog: $.varRef(this._fields.prog.value),
-			onepass: $.varRef(this._fields.onepass.value),
-			numSubexp: $.varRef(this._fields.numSubexp.value),
-			maxBitStateLen: $.varRef(this._fields.maxBitStateLen.value),
-			subexpNames: $.varRef(this._fields.subexpNames.value),
-			prefix: $.varRef(this._fields.prefix.value),
-			prefixBytes: $.varRef(this._fields.prefixBytes.value),
-			prefixRune: $.varRef(this._fields.prefixRune.value),
-			prefixEnd: $.varRef(this._fields.prefixEnd.value),
-			mpool: $.varRef(this._fields.mpool.value),
-			matchcap: $.varRef(this._fields.matchcap.value),
-			prefixComplete: $.varRef(this._fields.prefixComplete.value),
-			cond: $.varRef(this._fields.cond.value),
-			minInputLen: $.varRef(this._fields.minInputLen.value),
-			longest: $.varRef(this._fields.longest.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new Regexp(true, this.expr, this.prog, this.onepass, this.numSubexp, this.maxBitStateLen, this.subexpNames, this.prefix, this.prefixBytes, this.prefixRune, this.prefixEnd, this.mpool, this.matchcap, this.prefixComplete, this.cond, this.minInputLen, this.longest)
+	}
+
+	public __goscriptAssign(source: Regexp): this {
+		this.expr = source.expr
+		this.prog = source.prog
+		this.onepass = source.onepass
+		this.numSubexp = source.numSubexp
+		this.maxBitStateLen = source.maxBitStateLen
+		this.subexpNames = source.subexpNames
+		this.prefix = source.prefix
+		this.prefixBytes = source.prefixBytes
+		this.prefixRune = source.prefixRune
+		this.prefixEnd = source.prefixEnd
+		this.mpool = source.mpool
+		this.matchcap = source.matchcap
+		this.prefixComplete = source.prefixComplete
+		this.cond = source.cond
+		this.minInputLen = source.minInputLen
+		this.longest = source.longest
+		return this
 	}
 
 	public AppendText(b: $.Slice<number>): [$.Slice<number>, $.GoError] {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return [$.appendSlice(b, $.stringToBytes(Regexp.prototype.String.call(re)), $.byteSliceHint), null]
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return [$.appendSlice(b, $.stringToBytes((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).String() : Regexp.prototype.String.call(re))), $.byteSliceHint), null]
 	}
 
 	public Copy(): Regexp | $.VarRef<Regexp> | null {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let re2 = $.varRef($.markAsStructValue($.cloneStructValue($.pointerValue<Regexp>(re))))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let re2 = $.varRef(($.pointerValue<Regexp>(re)).clone())
 		return re2
 	}
 
 	public Expand(dst: $.Slice<number>, template: $.Slice<number>, src: $.Slice<number>, match: $.Slice<number>): $.Slice<number> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.expand.call(re, dst, $.bytesToString(template), src, "", match)
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).expand(dst, $.bytesToString(template), src, "", match) : Regexp.prototype.expand.call(re, dst, $.bytesToString(template), src, "", match))
 	}
 
 	public ExpandString(dst: $.Slice<number>, template: string, src: string, match: $.Slice<number>): $.Slice<number> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.expand.call(re, dst, template, null, src, match)
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).expand(dst, template, null, src, match) : Regexp.prototype.expand.call(re, dst, template, null, src, match))
 	}
 
 	public async Find(b: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let dstCap: number[] = Array.from({ length: 2 }, () => 0)
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, b, "", 0, 2, $.goSlice(dstCap, undefined, 0))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let dstCap: number[] = $.arrayValue(new globalThis.Array<number>(2).fill(0))
+		let a = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, b, "", 0, 2, $.goSlice(dstCap, undefined, 0)) : Regexp.prototype.find.call(re, null, b, "", 0, 2, $.goSlice(dstCap, undefined, 0)))
 		if (a == null) {
 			return null
 		}
-		return $.goSlice(b, $.arrayIndex(a!, 0), $.arrayIndex(a!, 1), $.arrayIndex(a!, 1))
+		return $.goSlice(b, $.plainSliceIndex(a!, 0), $.plainSliceIndex(a!, 1), $.plainSliceIndex(a!, 1))
 	}
 
 	public async FindAll(b: $.Slice<number>, n: number): globalThis.Promise<$.Slice<$.Slice<number>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(b) + 1
-		}
-		let result: $.Slice<$.Slice<number>> = null! as $.Slice<$.Slice<number>>
-		await Regexp.prototype.allMatches.call(re, "", b, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<number>>(0, 10)
-			}
-			result = $.append(result, $.goSlice(b, $.arrayIndex(match!, 0), $.arrayIndex(match!, 1), $.arrayIndex(match!, 1)), $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).all(b, n) : Regexp.prototype.all.call(re, b, n))) as $.Slice<$.Slice<number>>)
 	}
 
 	public async FindAllIndex(b: $.Slice<number>, n: number): globalThis.Promise<$.Slice<$.Slice<number>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(b) + 1
-		}
-		let result: $.Slice<$.Slice<number>> = null! as $.Slice<$.Slice<number>>
-		await Regexp.prototype.allMatches.call(re, "", b, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<number>>(0, 10)
-			}
-			result = $.append(result, $.goSlice(match, 0, 2), $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allIndex(b, n) : Regexp.prototype.allIndex.call(re, b, n))) as $.Slice<$.Slice<number>>)
 	}
 
 	public async FindAllString(s: string, n: number): globalThis.Promise<$.Slice<string>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(s) + 1
-		}
-		let result: $.Slice<string> = null! as $.Slice<string>
-		await Regexp.prototype.allMatches.call(re, s, null, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<string>(0, 10, "string")
-			}
-			result = $.append(result, $.sliceStringOrBytes(s, $.arrayIndex(match!, 0), $.arrayIndex(match!, 1)))
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allString(s, n) : Regexp.prototype.allString.call(re, s, n))) as $.Slice<string>)
 	}
 
 	public async FindAllStringIndex(s: string, n: number): globalThis.Promise<$.Slice<$.Slice<number>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(s) + 1
-		}
-		let result: $.Slice<$.Slice<number>> = null! as $.Slice<$.Slice<number>>
-		await Regexp.prototype.allMatches.call(re, s, null, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<number>>(0, 10)
-			}
-			result = $.append(result, $.goSlice(match, 0, 2), $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allStringIndex(s, n) : Regexp.prototype.allStringIndex.call(re, s, n))) as $.Slice<$.Slice<number>>)
 	}
 
 	public async FindAllStringSubmatch(s: string, n: number): globalThis.Promise<$.Slice<$.Slice<string>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(s) + 1
-		}
-		let result: $.Slice<$.Slice<string>> = null! as $.Slice<$.Slice<string>>
-		await Regexp.prototype.allMatches.call(re, s, null, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<string>>(0, 10)
-			}
-			let slice: $.Slice<string> = $.makeSlice<string>(Math.trunc($.len(match) / 2), undefined, "string")
-			for (let __goscriptRangeTarget0 = slice, j = 0; j < $.len(__goscriptRangeTarget0); j++) {
-				if ($.arrayIndex(match!, 2 * j) >= 0) {
-					slice![j] = $.sliceStringOrBytes(s, $.arrayIndex(match!, 2 * j), $.arrayIndex(match!, (2 * j) + 1))
-				}
-			}
-			result = $.append(result, slice, $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allStringSubmatch(s, n) : Regexp.prototype.allStringSubmatch.call(re, s, n))) as $.Slice<$.Slice<string>>)
 	}
 
 	public async FindAllStringSubmatchIndex(s: string, n: number): globalThis.Promise<$.Slice<$.Slice<number>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(s) + 1
-		}
-		let result: $.Slice<$.Slice<number>> = null! as $.Slice<$.Slice<number>>
-		await Regexp.prototype.allMatches.call(re, s, null, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<number>>(0, 10)
-			}
-			result = $.append(result, match, $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allStringSubmatchIndex(s, n) : Regexp.prototype.allStringSubmatchIndex.call(re, s, n))) as $.Slice<$.Slice<number>>)
 	}
 
 	public async FindAllSubmatch(b: $.Slice<number>, n: number): globalThis.Promise<$.Slice<$.Slice<$.Slice<number>>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(b) + 1
-		}
-		let result: $.Slice<$.Slice<$.Slice<number>>> = null! as $.Slice<$.Slice<$.Slice<number>>>
-		await Regexp.prototype.allMatches.call(re, "", b, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<$.Slice<number>>>(0, 10)
-			}
-			let slice: $.Slice<$.Slice<number>> = $.makeSlice<$.Slice<number>>(Math.trunc($.len(match) / 2))
-			for (let __goscriptRangeTarget1 = slice, j = 0; j < $.len(__goscriptRangeTarget1); j++) {
-				if ($.arrayIndex(match!, 2 * j) >= 0) {
-					slice![j] = $.goSlice(b, $.arrayIndex(match!, 2 * j), $.arrayIndex(match!, (2 * j) + 1), $.arrayIndex(match!, (2 * j) + 1))
-				}
-			}
-			result = $.append(result, slice, $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allSubmatch(b, n) : Regexp.prototype.allSubmatch.call(re, b, n))) as $.Slice<$.Slice<$.Slice<number>>>)
 	}
 
 	public async FindAllSubmatchIndex(b: $.Slice<number>, n: number): globalThis.Promise<$.Slice<$.Slice<number>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (n < 0) {
-			n = $.len(b) + 1
-		}
-		let result: $.Slice<$.Slice<number>> = null! as $.Slice<$.Slice<number>>
-		await Regexp.prototype.allMatches.call(re, "", b, n, $.functionValue((match: $.Slice<number>): void => {
-			if (result == null) {
-				result = $.makeSlice<$.Slice<number>>(0, 10)
-			}
-			result = $.append(result, match, $.appendZeros.nil)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [] } as $.FunctionTypeInfo)))
-		return result
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (await slices.Collect((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allSubmatchIndex(b, n) : Regexp.prototype.allSubmatchIndex.call(re, b, n))) as $.Slice<$.Slice<number>>)
 	}
 
 	public async FindIndex(b: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let loc: $.Slice<number> = null! as $.Slice<number>
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, b, "", 0, 2, null)
-		if (a == null) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let m: $.Slice<number> = null! as $.Slice<number>
+		m = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, b, "", 0, 2, null) : Regexp.prototype.find.call(re, null, b, "", 0, 2, null))
+		if (m == null) {
 			return null
 		}
-		return $.goSlice(a, 0, 2)
+		return $.goSlice(m, 0, 2)
 	}
 
 	public async FindReaderIndex(r: io.RuneReader | null): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let loc: $.Slice<number> = null! as $.Slice<number>
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, r, null, "", 0, 2, null)
-		if (a == null) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let m: $.Slice<number> = null! as $.Slice<number>
+		m = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(r, null, "", 0, 2, null) : Regexp.prototype.find.call(re, r, null, "", 0, 2, null))
+		if (m == null) {
 			return null
 		}
-		return $.goSlice(a, 0, 2)
+		return $.goSlice(m, 0, 2)
 	}
 
 	public async FindReaderSubmatchIndex(r: io.RuneReader | null): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.pad.call(re, await Regexp.prototype.doExecute.call(re, r, null, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return Regexp.prototype.pad.call(re, await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(r, null, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null) : Regexp.prototype.find.call(re, r, null, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null)))
 	}
 
 	public async FindString(s: string): globalThis.Promise<string> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let dstCap: number[] = Array.from({ length: 2 }, () => 0)
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, null, s, 0, 2, $.goSlice(dstCap, undefined, 0))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let dstCap: number[] = $.arrayValue(new globalThis.Array<number>(2).fill(0))
+		let a = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, null, s, 0, 2, $.goSlice(dstCap, undefined, 0)) : Regexp.prototype.find.call(re, null, null, s, 0, 2, $.goSlice(dstCap, undefined, 0)))
 		if (a == null) {
 			return ""
 		}
-		return $.sliceStringOrBytes(s, $.arrayIndex(a!, 0), $.arrayIndex(a!, 1))
+		return $.sliceStringOrBytes(s, $.plainSliceIndex(a!, 0), $.plainSliceIndex(a!, 1))
 	}
 
 	public async FindStringIndex(s: string): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let loc: $.Slice<number> = null! as $.Slice<number>
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, null, s, 0, 2, null)
-		if (a == null) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let m: $.Slice<number> = null! as $.Slice<number>
+		m = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, null, s, 0, 2, null) : Regexp.prototype.find.call(re, null, null, s, 0, 2, null))
+		if (m == null) {
 			return null
 		}
-		return $.goSlice(a, 0, 2)
+		return $.goSlice(m, 0, 2)
 	}
 
 	public async FindStringSubmatch(s: string): globalThis.Promise<$.Slice<string>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let dstCap: number[] = Array.from({ length: 4 }, () => 0)
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, null, s, 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, $.goSlice(dstCap, undefined, 0))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		let dstCap: number[] = $.arrayValue(new globalThis.Array<number>(4).fill(0))
+		let a = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, null, s, 0, $.pointerValue<syntax.Prog>((re$ as Regexp).prog).NumCap, $.goSlice(dstCap, undefined, 0)) : Regexp.prototype.find.call(re, null, null, s, 0, $.pointerValue<syntax.Prog>((re$ as Regexp).prog).NumCap, $.goSlice(dstCap, undefined, 0)))
 		if (a == null) {
 			return null
 		}
-		let ret: $.Slice<string> = $.makeSlice<string>(1 + $.pointerValue<Regexp>(re).numSubexp, undefined, "string")
-		for (let __goscriptRangeTarget2 = ret, i = 0; i < $.len(__goscriptRangeTarget2); i++) {
-			if (((2 * i) < $.len(a)) && ($.arrayIndex(a!, 2 * i) >= 0)) {
-				ret![i] = $.sliceStringOrBytes(s, $.arrayIndex(a!, 2 * i), $.arrayIndex(a!, (2 * i) + 1))
+		let ret = $.makeSlice<string>(1 + (re$ as Regexp).numSubexp, undefined, "string")
+		for (let __goscriptRangeTarget0 = ret, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __goscriptSliceWindow0 = $.sliceRange(a), i = 0; i < __goscriptRangeWindow0.length; i++) {
+			if (((2 * i) < __goscriptSliceWindow0.length) && (((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, 2 * i)] as number) >= 0)) {
+				;(__goscriptRangeWindow0.backing as any[])[__goscriptRangeWindow0.offset + i] = $.sliceStringOrBytes(s, ((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, 2 * i)] as number), ((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, (2 * i) + 1)] as number))
 			}
 		}
 		return ret
 	}
 
 	public async FindStringSubmatchIndex(s: string): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.pad.call(re, await Regexp.prototype.doExecute.call(re, null, null, s, 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return Regexp.prototype.pad.call(re, await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, null, s, 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null) : Regexp.prototype.find.call(re, null, null, s, 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null)))
 	}
 
 	public async FindSubmatch(b: $.Slice<number>): globalThis.Promise<$.Slice<$.Slice<number>>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let dstCap: number[] = Array.from({ length: 4 }, () => 0)
-		let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, b, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, $.goSlice(dstCap, undefined, 0))
-		if (a == null) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		let dstCap: number[] = $.arrayValue(new globalThis.Array<number>(4).fill(0))
+		let m = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, b, "", 0, $.pointerValue<syntax.Prog>((re$ as Regexp).prog).NumCap, $.goSlice(dstCap, undefined, 0)) : Regexp.prototype.find.call(re, null, b, "", 0, $.pointerValue<syntax.Prog>((re$ as Regexp).prog).NumCap, $.goSlice(dstCap, undefined, 0)))
+		if (m == null) {
 			return null
 		}
-		let ret: $.Slice<$.Slice<number>> = $.makeSlice<$.Slice<number>>(1 + $.pointerValue<Regexp>(re).numSubexp)
-		for (let __goscriptRangeTarget3 = ret, i = 0; i < $.len(__goscriptRangeTarget3); i++) {
-			if (((2 * i) < $.len(a)) && ($.arrayIndex(a!, 2 * i) >= 0)) {
-				ret![i] = $.goSlice(b, $.arrayIndex(a!, 2 * i), $.arrayIndex(a!, (2 * i) + 1), $.arrayIndex(a!, (2 * i) + 1))
+		let sub = $.makeSlice<$.Slice<number>>(1 + (re$ as Regexp).numSubexp)
+		for (let __goscriptRangeTarget1 = sub, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __goscriptSliceWindow1 = $.sliceRange(m), i = 0; i < __goscriptRangeWindow1.length; i++) {
+			if (((2 * i) < __goscriptSliceWindow1.length) && (((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, 2 * i)] as number) >= 0)) {
+				;(__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i] = $.goSlice(b, ((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, 2 * i)] as number), ((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, (2 * i) + 1)] as number), ((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, (2 * i) + 1)] as number))
 			}
 		}
-		return ret
+		return sub
 	}
 
 	public async FindSubmatchIndex(b: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.pad.call(re, await Regexp.prototype.doExecute.call(re, null, b, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return Regexp.prototype.pad.call(re, await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, b, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null) : Regexp.prototype.find.call(re, null, b, "", 0, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null)))
 	}
 
 	public LiteralPrefix(): [string, boolean] {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let prefix: string = ""
-		let complete: boolean = false
-		return [$.pointerValue<Regexp>(re).prefix, $.pointerValue<Regexp>(re).prefixComplete]
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let prefix = ""
+		let complete = false
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		return [(re$ as Regexp).prefix, (re$ as Regexp).prefixComplete]
 	}
 
 	public Longest(): void {
-		let re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		$.pointerValue<Regexp>(re).longest = true
 	}
 
 	public MarshalText(): [$.Slice<number>, $.GoError] {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.AppendText.call(re, null)
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).AppendText(null) : Regexp.prototype.AppendText.call(re, null))
 	}
 
 	public async Match(b: $.Slice<number>): globalThis.Promise<boolean> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.doMatch.call(re, null, b, "")
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).doMatch(null, b, "") : Regexp.prototype.doMatch.call(re, null, b, ""))
 	}
 
 	public async MatchReader(r: io.RuneReader | null): globalThis.Promise<boolean> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.doMatch.call(re, r, null, "")
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).doMatch(r, null, "") : Regexp.prototype.doMatch.call(re, r, null, ""))
 	}
 
 	public async MatchString(s: string): globalThis.Promise<boolean> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return Regexp.prototype.doMatch.call(re, null, null, s)
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).doMatch(null, null, s) : Regexp.prototype.doMatch.call(re, null, null, s))
 	}
 
 	public NumSubexp(): number {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		return $.pointerValue<Regexp>(re).numSubexp
 	}
 
 	public async ReplaceAll(src: $.Slice<number>, repl: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		let n = 2
-		if (bytes.IndexByte(repl, $.uint(36, 8)) >= 0) {
+		if (bytes.IndexByte(repl, 36) >= 0) {
 			n = 2 * ($.pointerValue<Regexp>(re).numSubexp + 1)
 		}
 		let srepl = ""
-		let b: $.Slice<number> = await Regexp.prototype.replaceAll.call(re, src, "", n, $.functionValue((dst: $.Slice<number>, match: $.Slice<number>): $.Slice<number> => {
-			if ($.len(srepl) != $.len(repl)) {
+		let b = await Regexp.prototype.replaceAll.call(re, src, "", n, $.functionValue((dst: $.Slice<number>, match: $.Slice<number>): $.Slice<number> => {
+			if ($.stringLen(srepl) != $.sliceLen(repl)) {
 				srepl = $.bytesToString(repl)
 			}
-			return Regexp.prototype.expand.call(re, dst, srepl, src, "", match)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }] } as $.FunctionTypeInfo)))
+			return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).expand(dst, srepl, src, "", match) : Regexp.prototype.expand.call(re, dst, srepl, src, "", match))
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))] } as $.FunctionTypeInfo)))
 		return b
 	}
 
 	public async ReplaceAllFunc(src: $.Slice<number>, repl: ((_p0: $.Slice<number>) => $.Slice<number> | globalThis.Promise<$.Slice<number>>) | null): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		return Regexp.prototype.replaceAll.call(re, src, "", 2, $.functionValue(async (dst: $.Slice<number>, match: $.Slice<number>): globalThis.Promise<$.Slice<number>> => {
-			return $.appendSlice(dst, await repl!($.goSlice(src, $.arrayIndex(match!, 0), $.arrayIndex(match!, 1))), $.byteSliceHint)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }] } as $.FunctionTypeInfo)))
+			return $.appendSlice(dst, ((__goscriptAwait = repl!($.goSlice(src, $.plainSliceIndex(match!, 0), $.plainSliceIndex(match!, 1))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<number>), $.byteSliceHint)
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))] } as $.FunctionTypeInfo)))
 	}
 
 	public async ReplaceAllLiteral(src: $.Slice<number>, repl: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		return Regexp.prototype.replaceAll.call(re, src, "", 2, $.functionValue((dst: $.Slice<number>, match: $.Slice<number>): $.Slice<number> => {
 			return $.appendSlice(dst, repl, $.byteSliceHint)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }] } as $.FunctionTypeInfo)))
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))] } as $.FunctionTypeInfo)))
 	}
 
 	public async ReplaceAllLiteralString(src: string, repl: string): globalThis.Promise<string> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		return $.bytesToString(await Regexp.prototype.replaceAll.call(re, null, src, 2, $.functionValue((dst: $.Slice<number>, match: $.Slice<number>): $.Slice<number> => {
 			return $.appendSlice(dst, $.stringToBytes(repl), $.byteSliceHint)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }] } as $.FunctionTypeInfo))))
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))] } as $.FunctionTypeInfo))))
 	}
 
 	public async ReplaceAllString(src: string, repl: string): globalThis.Promise<string> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		let n = 2
 		if (strings2.Contains(repl, "$")) {
 			n = 2 * ($.pointerValue<Regexp>(re).numSubexp + 1)
 		}
-		let b: $.Slice<number> = await Regexp.prototype.replaceAll.call(re, null, src, n, $.functionValue((dst: $.Slice<number>, match: $.Slice<number>): $.Slice<number> => {
-			return Regexp.prototype.expand.call(re, dst, repl, null, src, match)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }] } as $.FunctionTypeInfo)))
+		let b = await Regexp.prototype.replaceAll.call(re, null, src, n, $.functionValue((dst: $.Slice<number>, match: $.Slice<number>): $.Slice<number> => {
+			return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).expand(dst, repl, null, src, match) : Regexp.prototype.expand.call(re, dst, repl, null, src, match))
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))] } as $.FunctionTypeInfo)))
 		return $.bytesToString(b)
 	}
 
 	public async ReplaceAllStringFunc(src: string, repl: ((_p0: string) => string | globalThis.Promise<string>) | null): globalThis.Promise<string> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let b: $.Slice<number> = await Regexp.prototype.replaceAll.call(re, null, src, 2, $.functionValue(async (dst: $.Slice<number>, match: $.Slice<number>): globalThis.Promise<$.Slice<number>> => {
-			return $.appendSlice(dst, $.stringToBytes(await repl!($.sliceStringOrBytes(src, $.arrayIndex(match!, 0), $.arrayIndex(match!, 1)))), $.byteSliceHint)
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } }], results: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }] } as $.FunctionTypeInfo)))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let b = await Regexp.prototype.replaceAll.call(re, null, src, 2, $.functionValue(async (dst: $.Slice<number>, match: $.Slice<number>): globalThis.Promise<$.Slice<number>> => {
+			return $.appendSlice(dst, $.stringToBytes((__goscriptAwait = repl!($.sliceStringOrBytes(src, $.plainSliceIndex(match!, 0), $.plainSliceIndex(match!, 1))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)), $.byteSliceHint)
+		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))] } as $.FunctionTypeInfo)))
 		return $.bytesToString(b)
 	}
 
 	public async Split(s: string, n: number): globalThis.Promise<$.Slice<string>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		if (n == 0) {
 			return null
 		}
-
-		if (($.len($.pointerValue<Regexp>(re).expr) > 0) && ($.len(s) == 0)) {
+		if (($.stringLen($.pointerValue<Regexp>(re).expr) > 0) && ($.stringLen(s) == 0)) {
 			return $.arrayToSlice<string>([""])
 		}
 
-		let matches: $.Slice<$.Slice<number>> = await Regexp.prototype.FindAllStringIndex.call(re, s, n)
-		let __goscriptShadow0: $.Slice<string> = $.makeSlice<string>(0, $.len(matches), "string")
+		let matches = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).FindAllStringIndex(s, n) : Regexp.prototype.FindAllStringIndex.call(re, s, n))
+		let __goscriptShadow0: $.Slice<string> = $.makeSlice<string>(0, $.sliceLen(matches), "string")
 
 		let beg = 0
 		let end = 0
-		for (let __goscriptRangeTarget4 = matches, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget4); __rangeIndex++) {
-			let match = __goscriptRangeTarget4![__rangeIndex]
-			if ((n > 0) && ($.len(__goscriptShadow0) >= (n - 1))) {
+		for (let __goscriptRangeTarget2 = matches, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+			let match = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as $.Slice<number>)
+			if ((n > 0) && ($.sliceLen(__goscriptShadow0) >= (n - 1))) {
 				break
 			}
 
-			end = $.arrayIndex(match!, 0)
-			if ($.arrayIndex(match!, 1) != 0) {
-				__goscriptShadow0 = $.append(__goscriptShadow0, $.sliceStringOrBytes(s, beg, end))
+			end = $.plainSliceIndex(match!, 0)
+			if ($.plainSliceIndex(match!, 1) != 0) {
+				__goscriptShadow0 = $.appendOne(__goscriptShadow0, $.sliceStringOrBytes(s, beg, end))
 			}
-			beg = $.arrayIndex(match!, 1)
+			beg = $.plainSliceIndex(match!, 1)
 		}
 
-		if (end != $.len(s)) {
-			__goscriptShadow0 = $.append(__goscriptShadow0, $.sliceStringOrBytes(s, beg, undefined))
+		if (end != $.stringLen(s)) {
+			__goscriptShadow0 = $.appendOne(__goscriptShadow0, $.sliceStringOrBytes(s, beg, undefined))
 		}
 
 		return __goscriptShadow0
 	}
 
 	public String(): string {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		return $.pointerValue<Regexp>(re).expr
 	}
 
 	public SubexpIndex(name: string): number {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		if (!$.stringEqual(name, "")) {
-			for (let __goscriptRangeTarget5 = $.pointerValue<Regexp>(re).subexpNames, i = 0; i < $.len(__goscriptRangeTarget5); i++) {
-				let s = __goscriptRangeTarget5![i]
+			for (let __goscriptRangeTarget3 = $.pointerValue<Regexp>(re).subexpNames, __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow3.length; i++) {
+				let s = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + i] as string)
 				if ($.stringEqual(name, s)) {
 					return i
 				}
@@ -627,120 +419,275 @@ export class Regexp {
 	}
 
 	public SubexpNames(): $.Slice<string> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		return $.pointerValue<Regexp>(re).subexpNames
 	}
 
 	public async UnmarshalText(text: $.Slice<number>): globalThis.Promise<$.GoError> {
-		let re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		let __goscriptTuple0: any = await Compile($.bytesToString(text))
 		let newRE: Regexp | $.VarRef<Regexp> | null = __goscriptTuple0[0]
-		let err = __goscriptTuple0[1]
+		let err: $.GoError = __goscriptTuple0[1]
 		if (err != null) {
 			return err
 		}
-		$.assignStruct($.pointerValue<Regexp>(re), $.markAsStructValue($.cloneStructValue($.pointerValue<Regexp>(newRE))))
+		$.pointerValue<Regexp>(re).__goscriptAssign($.pointerValue<Regexp>(newRE))
 		return null
 	}
 
-	public async allMatches(s: string, b: $.Slice<number>, n: number, deliver: ((_p0: $.Slice<number>) => void) | null): globalThis.Promise<void> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let end: number = 0
-		if (b == null) {
-			end = $.len(s)
-		} else {
-			end = $.len(b)
-		}
+	public _All(b: $.Slice<number>): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).all(b, -1) : Regexp.prototype.all.call(re, b, -1))
+	}
 
-		for (let pos = 0, i = 0, prevMatchEnd = -1; (i < n) && (pos <= end); ) {
-			let matches: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, b, s, pos, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap, null)
-			if ($.len(matches) == 0) {
-				break
-			}
+	public _AllIndex(b: $.Slice<number>): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allIndex(b, -1) : Regexp.prototype.allIndex.call(re, b, -1))
+	}
 
-			let accept = true
-			if ($.arrayIndex(matches!, 1) == pos) {
-				// We've found an empty match.
-				if ($.arrayIndex(matches!, 0) == prevMatchEnd) {
-					// We don't allow an empty match right
-					// after a previous match, so ignore it.
-					accept = false
-				}
-				let width: number = 0
-				if (b == null) {
-					let _is = $.varRef($.markAsStructValue(new inputString({str: s})))
-					let __goscriptTuple1: any = _is.value.step(pos)
-					width = __goscriptTuple1[1]
-				} else {
-					let ib = $.varRef($.markAsStructValue(new inputBytes({str: b})))
-					let __goscriptTuple2: any = ib.value.step(pos)
-					width = __goscriptTuple2[1]
-				}
-				if (width > 0) {
-					pos = pos + (width)
-				} else {
-					pos = end + 1
-				}
-			} else {
-				pos = $.arrayIndex(matches!, 1)
-			}
-			prevMatchEnd = $.arrayIndex(matches!, 1)
+	public _AllString(s: string): iter.Seq<string> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allString(s, -1) : Regexp.prototype.allString.call(re, s, -1))
+	}
 
-			if (accept) {
-				await deliver!(Regexp.prototype.pad.call(re, matches))
-				i++
+	public _AllStringIndex(s: string): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allStringIndex(s, -1) : Regexp.prototype.allStringIndex.call(re, s, -1))
+	}
+
+	public _AllStringSubmatch(s: string): iter.Seq<$.Slice<string>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allStringSubmatch(s, -1) : Regexp.prototype.allStringSubmatch.call(re, s, -1))
+	}
+
+	public _AllStringSubmatchIndex(s: string): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allStringSubmatchIndex(s, -1) : Regexp.prototype.allStringSubmatchIndex.call(re, s, -1))
+	}
+
+	public _AllSubmatch(b: $.Slice<number>): iter.Seq<$.Slice<$.Slice<number>>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allSubmatch(b, -1) : Regexp.prototype.allSubmatch.call(re, b, -1))
+	}
+
+	public _AllSubmatchIndex(b: $.Slice<number>): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).allSubmatchIndex(b, -1) : Regexp.prototype.allSubmatchIndex.call(re, b, -1))
+	}
+
+	public all(b: $.Slice<number>, n: number): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<number>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn0 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches("", b, n, 2) : Regexp.prototype.matches.call(re, "", b, n, 2))!(async (m) => {
+					if (!(__goscriptAwait = _yield!($.goSlice(b, $.plainSliceIndex(m!, 0), $.plainSliceIndex(m!, 1), $.plainSliceIndex(m!, 1))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn0) {
+				return
 			}
-		}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allIndex(b: $.Slice<number>, n: number): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<number>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn1 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches("", b, n, 2) : Regexp.prototype.matches.call(re, "", b, n, 2))!(async (m) => {
+					if (!(__goscriptAwait = _yield!($.arrayToSlice<number>([$.plainSliceIndex(m!, 0), $.plainSliceIndex(m!, 1)])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn1) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allString(s: string, n: number): iter.Seq<string> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: string) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn2 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches(s, null, n, 2) : Regexp.prototype.matches.call(re, s, null, n, 2))!(async (m) => {
+					if (!(__goscriptAwait = _yield!($.sliceStringOrBytes(s, $.plainSliceIndex(m!, 0), $.plainSliceIndex(m!, 1))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn2) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allStringIndex(s: string, n: number): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<number>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn3 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches(s, null, n, 2) : Regexp.prototype.matches.call(re, s, null, n, 2))!(async (m) => {
+					if (!(__goscriptAwait = _yield!($.arrayToSlice<number>([$.plainSliceIndex(m!, 0), $.plainSliceIndex(m!, 1)])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn3) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allStringSubmatch(s: string, n: number): iter.Seq<$.Slice<string>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<string>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn4 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches(s, null, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap) : Regexp.prototype.matches.call(re, s, null, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap))!(async (m) => {
+					let sub = $.makeSlice<string>(globalThis.Math.trunc($.sliceLen(m) / 2), undefined, "string")
+					for (let __goscriptRangeTarget4 = sub, __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget4), __goscriptSliceWindow2 = $.sliceRange(m), i = 0; i < __goscriptRangeWindow4.length; i++) {
+						if (((__goscriptSliceWindow2.backing as any[])[$.windowSlot(__goscriptSliceWindow2, 2 * i)] as number) >= 0) {
+							$.sliceElems(sub!)[$.sliceSlot(sub!, i)] = $.sliceStringOrBytes(s, ((__goscriptSliceWindow2.backing as any[])[$.windowSlot(__goscriptSliceWindow2, 2 * i)] as number), ((__goscriptSliceWindow2.backing as any[])[$.windowSlot(__goscriptSliceWindow2, (2 * i) + 1)] as number))
+						}
+					}
+					if (!(__goscriptAwait = _yield!(sub), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn4) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allStringSubmatchIndex(s: string, n: number): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<number>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn5 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches(s, null, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap) : Regexp.prototype.matches.call(re, s, null, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap))!(async (m) => {
+					if (!(__goscriptAwait = _yield!(slices.Clone(m)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn5) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allSubmatch(b: $.Slice<number>, n: number): iter.Seq<$.Slice<$.Slice<number>>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<$.Slice<number>>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn6 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches("", b, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap) : Regexp.prototype.matches.call(re, "", b, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap))!(async (m) => {
+					let sub = $.makeSlice<$.Slice<number>>(globalThis.Math.trunc($.sliceLen(m) / 2))
+					for (let __goscriptRangeTarget5 = sub, __goscriptRangeWindow5 = $.sliceRange(__goscriptRangeTarget5), __goscriptSliceWindow3 = $.sliceRange(m), i = 0; i < __goscriptRangeWindow5.length; i++) {
+						if (((__goscriptSliceWindow3.backing as any[])[$.windowSlot(__goscriptSliceWindow3, 2 * i)] as number) >= 0) {
+							$.sliceElems(sub!)[$.sliceSlot(sub!, i)] = $.goSlice(b, ((__goscriptSliceWindow3.backing as any[])[$.windowSlot(__goscriptSliceWindow3, 2 * i)] as number), ((__goscriptSliceWindow3.backing as any[])[$.windowSlot(__goscriptSliceWindow3, (2 * i) + 1)] as number), ((__goscriptSliceWindow3.backing as any[])[$.windowSlot(__goscriptSliceWindow3, (2 * i) + 1)] as number))
+						}
+					}
+					if (!(__goscriptAwait = _yield!(sub), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn6) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
+	public allSubmatchIndex(b: $.Slice<number>, n: number): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<number>) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptRangeReturn7 = false
+			;await (async () => {
+				await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).matches("", b, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap) : Regexp.prototype.matches.call(re, "", b, n, $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap))!(async (m) => {
+					if (!(__goscriptAwait = _yield!(slices.Clone(m)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return false
+					}
+					return true
+				})
+			})()
+			if (__goscriptRangeReturn7) {
+				return
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 	}
 
 	public async backtrack(ib: $.Slice<number>, _is: string, pos: number, ncap: number, dstCap: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let startCond = $.uint($.pointerValue<Regexp>(re).cond, 8)
-		if ($.uint(startCond, 8) == $.uint($.uint(~0, 8), 8)) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		let startCond = (re$ as Regexp).cond
+		if (startCond == 255) {
 			return null
 		}
-		if (($.uint((startCond & syntax.EmptyBeginText), 8) != $.uint(0, 8)) && (pos != 0)) {
-
+		if (($.uint((startCond & syntax.EmptyBeginText), 8) != 0) && (pos != 0)) {
+			// Anchored match, past beginning of text.
 			return null
 		}
 
-		let b: __goscript_backtrack.bitState | $.VarRef<__goscript_backtrack.bitState> | null = await __goscript_backtrack.newBitState()
+		let b = await __goscript_backtrack.newBitState()
 		let [i, end] = $.pointerValue<__goscript_backtrack.bitState>(b).inputs.init(null, ib, _is)
-		__goscript_backtrack.bitState.prototype.reset.call(b, $.pointerValue<Regexp>(re).prog, end, ncap)
+		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as __goscript_backtrack.bitState).reset((re$ as Regexp).prog, end, ncap) : __goscript_backtrack.bitState.prototype.reset.call(b, (re$ as Regexp).prog, end, ncap))
 
+		// Anchored search must start at the beginning of the input
 		Match: {
 
-			if ($.uint((startCond & syntax.EmptyBeginText), 8) != $.uint(0, 8)) {
-				if ($.len($.pointerValue<__goscript_backtrack.bitState>(b).cap) > 0) {
-					$.pointerValue<__goscript_backtrack.bitState>(b).cap![0] = pos
+			// Anchored search must start at the beginning of the input
+			if ($.uint((startCond & syntax.EmptyBeginText), 8) != 0) {
+				if ($.sliceLen($.pointerValue<__goscript_backtrack.bitState>(b).cap) > 0) {
+					$.sliceElems($.pointerValue<__goscript_backtrack.bitState>(b).cap!)[$.sliceSlot($.pointerValue<__goscript_backtrack.bitState>(b).cap!, 0)] = pos
 				}
-				if (!await Regexp.prototype.tryBacktrack.call(re, b, i, $.uint($.uint($.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).Start, 32), 32), pos)) {
+				if (!await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).tryBacktrack(b, i, $.uint($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Start, 32), pos) : Regexp.prototype.tryBacktrack.call(re, b, i, $.uint($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Start, 32), pos))) {
 					__goscript_backtrack.freeBitState(b)
 					return null
 				}
 			} else {
 
+				// Unanchored search, starting from each possible text position.
+				// Notice that we have to try the empty string at the end of
+				// the text, so the loop condition is pos <= end, not pos < end.
+				// This looks like it's quadratic in the size of the text,
+				// but we are not clearing visited between calls to TrySearch,
+				// so no work is duplicated and it ends up still being linear.
 				let width = -1
-				for (; (pos <= end) && (width != 0); pos = pos + (width)) {
-					if ($.len($.pointerValue<Regexp>(re).prefix) > 0) {
-
-						let advance = await $.pointerValue<Exclude<input, null>>(i).index(re, pos)
+				for (; (pos <= end) && (width != 0); pos += width) {
+					if ($.stringLen((re$ as Regexp).prefix) > 0) {
+						// Match requires literal prefix; fast search for it.
+						let advance = (__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).index(re, pos), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 						if (advance < 0) {
 							__goscript_backtrack.freeBitState(b)
 							return null
 						}
-						pos = pos + (advance)
+						pos += advance
 					}
 
-					if ($.len($.pointerValue<__goscript_backtrack.bitState>(b).cap) > 0) {
-						$.pointerValue<__goscript_backtrack.bitState>(b).cap![0] = pos
+					if ($.sliceLen($.pointerValue<__goscript_backtrack.bitState>(b).cap) > 0) {
+						$.sliceElems($.pointerValue<__goscript_backtrack.bitState>(b).cap!)[$.sliceSlot($.pointerValue<__goscript_backtrack.bitState>(b).cap!, 0)] = pos
 					}
-					if (await Regexp.prototype.tryBacktrack.call(re, b, i, $.uint($.uint($.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).Start, 32), 32), pos)) {
-
+					if (await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).tryBacktrack(b, i, $.uint($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Start, 32), pos) : Regexp.prototype.tryBacktrack.call(re, b, i, $.uint($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Start, 32), pos))) {
+						// Match must be leftmost; done.
 						break Match
 					}
-					let __goscriptTuple3: any = await $.pointerValue<Exclude<input, null>>(i).step(pos)
-					width = __goscriptTuple3[1]
+					let __goscriptTuple1: any = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(pos), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+					width = __goscriptTuple1[1]
 				}
 				__goscript_backtrack.freeBitState(b)
 				return null
@@ -751,51 +698,20 @@ export class Regexp {
 		return dstCap
 	}
 
-	public async doExecute(r: io.RuneReader | null, b: $.Slice<number>, s: string, pos: number, ncap: number, dstCap: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		if (dstCap == null) {
-
-			dstCap = $.goSlice(__goscript_exec.arrayNoInts, undefined, 0, 0)
-		}
-
-		if ((r == null) && (($.len(b) + $.len(s)) < $.pointerValue<Regexp>(re).minInputLen)) {
-			return null
-		}
-
-		if ($.pointerValue<Regexp>(re).onepass != null) {
-			return Regexp.prototype.doOnePass.call(re, r, b, s, pos, ncap, dstCap)
-		}
-		if ((r == null) && (($.len(b) + $.len(s)) < $.pointerValue<Regexp>(re).maxBitStateLen)) {
-			return Regexp.prototype.backtrack.call(re, b, s, pos, ncap, dstCap)
-		}
-
-		let m: __goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null = await Regexp.prototype.get.call(re)
-		let [i, ] = $.pointerValue<__goscript_exec.machine>(m).inputs.init(r, b, s)
-
-		__goscript_exec.machine.prototype.init.call(m, ncap)
-		if (!await __goscript_exec.machine.prototype.match.call(m, i, pos)) {
-			Regexp.prototype.put.call(re, m)
-			return null
-		}
-
-		dstCap = $.appendSlice(dstCap, $.pointerValue<__goscript_exec.machine>(m).matchcap)
-		Regexp.prototype.put.call(re, m)
-		return dstCap
-	}
-
 	public async doMatch(r: io.RuneReader | null, b: $.Slice<number>, s: string): globalThis.Promise<boolean> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		return await Regexp.prototype.doExecute.call(re, r, b, s, 0, 0, null) != null
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(r, b, s, 0, 0, null) : Regexp.prototype.find.call(re, r, b, s, 0, 0, null)) != null
 	}
 
 	public async doOnePass(ir: io.RuneReader | null, ib: $.Slice<number>, _is: string, pos: number, ncap: number, dstCap: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let startCond = $.uint($.pointerValue<Regexp>(re).cond, 8)
-		if ($.uint(startCond, 8) == $.uint($.uint(~0, 8), 8)) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		let startCond = (re$ as Regexp).cond
+		if (startCond == 255) {
 			return null
 		}
 
-		let m: __goscript_exec.onePassMachine | $.VarRef<__goscript_exec.onePassMachine> | null = await __goscript_exec.newOnePassMachine()
+		let m = await __goscript_exec.newOnePassMachine()
 		if ($.cap($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap) < ncap) {
 			$.pointerValue<__goscript_exec.onePassMachine>(m).matchcap = $.makeSlice<number>(ncap, undefined, "number")
 		} else {
@@ -803,53 +719,53 @@ export class Regexp {
 		}
 
 		let matched = false
-		for (let __goscriptRangeTarget6 = $.pointerValue<__goscript_exec.onePassMachine>(m).matchcap, i = 0; i < $.len(__goscriptRangeTarget6); i++) {
-			$.pointerValue<__goscript_exec.onePassMachine>(m).matchcap![i] = -1
+		for (let __goscriptRangeTarget6 = $.pointerValue<__goscript_exec.onePassMachine>(m).matchcap, __goscriptRangeWindow6 = $.sliceRange(__goscriptRangeTarget6), i = 0; i < __goscriptRangeWindow6.length; i++) {
+			$.sliceElems($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!)[$.sliceSlot($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!, i)] = -1
 		}
 
 		let [i, ] = $.pointerValue<__goscript_exec.onePassMachine>(m).inputs.init(ir, ib, _is)
 
-		let r = $.int(-1, 32)
-		let r1 = $.int(-1, 32)
+		let r = -1
+		let r1 = -1
 		let width = 0
 		let width1 = 0
-		let __goscriptTuple4: any = await $.pointerValue<Exclude<input, null>>(i).step(pos)
-		r = $.int(__goscriptTuple4[0], 32)
-		width = __goscriptTuple4[1]
-		if ($.int(r, 32) != $.int(-1, 32)) {
-			let __goscriptTuple5: any = await $.pointerValue<Exclude<input, null>>(i).step(pos + width)
-			r1 = $.int(__goscriptTuple5[0], 32)
-			width1 = __goscriptTuple5[1]
+		let __goscriptTuple2: any = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(pos), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+		r = __goscriptTuple2[0]
+		width = __goscriptTuple2[1]
+		if (r != -1) {
+			let __goscriptTuple3: any = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(pos + width), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+			r1 = __goscriptTuple3[0]
+			width1 = __goscriptTuple3[1]
 		}
 		let flag: __goscript_exec.lazyFlag = 0n
 		if (pos == 0) {
-			flag = __goscript_exec.newLazyFlag($.int(-1, 32), $.int(r, 32))
+			flag = __goscript_exec.newLazyFlag(-1, r)
 		} else {
-			flag = await $.pointerValue<Exclude<input, null>>(i).context(pos)
+			flag = (__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).context(pos), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		}
-		let pc = $.pointerValue<__goscript_onepass.onePassProg>($.pointerValue<Regexp>(re).onepass).Start
-		let inst: __goscript_onepass.onePassInst | $.VarRef<__goscript_onepass.onePassInst> | null = $.indexRef($.pointerValue<__goscript_onepass.onePassProg>($.pointerValue<Regexp>(re).onepass).Inst!, pc)
-
+		let pc = $.pointerValue<__goscript_onepass.onePassProg>((re$ as Regexp).onepass).Start
+		let inst: __goscript_onepass.onePassInst | $.VarRef<__goscript_onepass.onePassInst> | null = $.indexRef($.pointerValue<__goscript_onepass.onePassProg>((re$ as Regexp).onepass).Inst!, pc)
+		// If there is a simple literal prefix, skip over it.
 		Return: {
-
-			if ((((pos == 0) && __goscript_exec.lazyFlag_match(flag, $.uint($.uint($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg, 8), 8))) && ($.len($.pointerValue<Regexp>(re).prefix) > 0)) && await $.pointerValue<Exclude<input, null>>(i).canCheckPrefix()) {
-
-				if (!await $.pointerValue<Exclude<input, null>>(i).hasPrefix(re)) {
+			// If there is a simple literal prefix, skip over it.
+			if ((((pos == 0) && __goscript_exec.lazyFlag_match(flag, $.uint($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg, 8))) && ($.stringLen((re$ as Regexp).prefix) > 0)) && (__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).canCheckPrefix(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+				// Match requires literal prefix; fast search for it.
+				if (!(__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).hasPrefix(re), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 					break Return
 				}
-				pos = pos + ($.len($.pointerValue<Regexp>(re).prefix))
-				let __goscriptTuple6: any = await $.pointerValue<Exclude<input, null>>(i).step(pos)
-				r = $.int(__goscriptTuple6[0], 32)
-				width = __goscriptTuple6[1]
-				let __goscriptTuple7: any = await $.pointerValue<Exclude<input, null>>(i).step(pos + width)
-				r1 = $.int(__goscriptTuple7[0], 32)
-				width1 = __goscriptTuple7[1]
-				flag = await $.pointerValue<Exclude<input, null>>(i).context(pos)
-				pc = $.int($.pointerValue<Regexp>(re).prefixEnd)
+				pos += $.stringLen((re$ as Regexp).prefix)
+				let __goscriptTuple4: any = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(pos), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+				r = __goscriptTuple4[0]
+				width = __goscriptTuple4[1]
+				let __goscriptTuple5: any = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(pos + width), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+				r1 = __goscriptTuple5[0]
+				width1 = __goscriptTuple5[1]
+				flag = (__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).context(pos), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+				pc = (re$ as Regexp).prefixEnd
 			}
 			while (true) {
-				inst = $.indexRef($.pointerValue<__goscript_onepass.onePassProg>($.pointerValue<Regexp>(re).onepass).Inst!, pc)
-				pc = $.int($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Out)
+				inst = $.indexRef($.pointerValue<__goscript_onepass.onePassProg>((re$ as Regexp).onepass).Inst!, pc)
+				pc = $.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Out
 				switch ($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Op) {
 					default:
 					{
@@ -859,23 +775,23 @@ export class Regexp {
 					case syntax.InstMatch:
 					{
 						matched = true
-						if ($.len($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap) > 0) {
-							$.pointerValue<__goscript_exec.onePassMachine>(m).matchcap![0] = 0
-							$.pointerValue<__goscript_exec.onePassMachine>(m).matchcap![1] = pos
+						if ($.sliceLen($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap) > 0) {
+							$.sliceElems($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!)[$.sliceSlot($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!, 0)] = 0
+							$.sliceElems($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!)[$.sliceSlot($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!, 1)] = pos
 						}
 						break Return
 						break
 					}
 					case syntax.InstRune:
 					{
-						if (!$.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.MatchRune($.int(r, 32))) {
+						if (!$.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.MatchRune(r)) {
 							break Return
 						}
 						break
 					}
 					case syntax.InstRune1:
 					{
-						if ($.int(r, 32) != $.int($.arrayIndex($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Rune!, 0), 32)) {
+						if (r != $.typedSliceIndex($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Rune!, 0)) {
 							break Return
 						}
 						break
@@ -886,7 +802,7 @@ export class Regexp {
 					}
 					case syntax.InstRuneAnyNotNL:
 					{
-						if ($.int(r, 32) == $.int(10, 32)) {
+						if (r == 10) {
 							break Return
 						}
 						break
@@ -894,7 +810,7 @@ export class Regexp {
 					case syntax.InstAlt:
 					case syntax.InstAltMatch:
 					{
-						pc = $.int(__goscript_onepass.onePassNext(inst, $.int(r, 32)))
+						pc = __goscript_onepass.onePassNext(inst, r)
 						continue
 						break
 					}
@@ -910,7 +826,7 @@ export class Regexp {
 					}
 					case syntax.InstEmptyWidth:
 					{
-						if (!__goscript_exec.lazyFlag_match(flag, $.uint($.uint($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg, 8), 8))) {
+						if (!__goscript_exec.lazyFlag_match(flag, $.uint($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg, 8))) {
 							break Return
 						}
 						continue
@@ -918,8 +834,8 @@ export class Regexp {
 					}
 					case syntax.InstCapture:
 					{
-						if ($.int($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg) < $.len($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap)) {
-							$.pointerValue<__goscript_exec.onePassMachine>(m).matchcap![$.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg] = pos
+						if ($.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg < $.sliceLen($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap)) {
+							$.sliceElems($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!)[$.sliceSlot($.pointerValue<__goscript_exec.onePassMachine>(m).matchcap!, $.pointerValue<__goscript_onepass.onePassInst>(inst).Inst.Arg)] = pos
 						}
 						continue
 						break
@@ -928,16 +844,16 @@ export class Regexp {
 				if (width == 0) {
 					break
 				}
-				flag = __goscript_exec.newLazyFlag($.int(r, 32), $.int(r1, 32))
-				pos = pos + (width)
-				let __goscriptAssign0_0: number = $.int(r1, 32)
+				flag = __goscript_exec.newLazyFlag(r, r1)
+				pos += width
+				let __goscriptAssign0_0: number = r1
 				let __goscriptAssign0_1: number = width1
 				r = __goscriptAssign0_0
 				width = __goscriptAssign0_1
-				if ($.int(r, 32) != $.int(-1, 32)) {
-					let __goscriptTuple8: any = await $.pointerValue<Exclude<input, null>>(i).step(pos + width)
-					r1 = $.int(__goscriptTuple8[0], 32)
-					width1 = __goscriptTuple8[1]
+				if (r != -1) {
+					let __goscriptTuple6: any = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(pos + width), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+					r1 = __goscriptTuple6[0]
+					width1 = __goscriptTuple6[1]
 				}
 			}
 		}
@@ -952,47 +868,47 @@ export class Regexp {
 	}
 
 	public expand(dst: $.Slice<number>, template: string, bsrc: $.Slice<number>, src: string, match: $.Slice<number>): $.Slice<number> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		while ($.len(template) > 0) {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		for (let __goscriptSliceWindow4 = $.sliceRange(match); $.stringLen(template) > 0; ) {
 			let [before, after, ok] = strings2.Cut(template, "$")
 			if (!ok) {
 				break
 			}
 			dst = $.appendSlice(dst, $.stringToBytes(before), $.byteSliceHint)
 			template = after
-			if ((!$.stringEqual(template, "")) && ($.uint($.indexStringOrBytes(template, 0), 8) == $.uint(36, 8))) {
+			if ((!$.stringEqual(template, "")) && ($.indexString(template, 0) == 36)) {
 				// Treat $$ as $.
-				dst = $.append(dst, $.uint(36, 8), $.byteSliceHint)
+				dst = $.append(dst, 36, $.byteSliceHint)
 				template = $.sliceStringOrBytes(template, 1, undefined)
 				continue
 			}
-			let __goscriptTuple9: any = extract(template)
-			let name = __goscriptTuple9[0]
-			let num = __goscriptTuple9[1]
-			let rest = __goscriptTuple9[2]
-			ok = __goscriptTuple9[3]
+			let __goscriptTuple7: any = extract(template)
+			let name: string = __goscriptTuple7[0]
+			let num: number = __goscriptTuple7[1]
+			let rest: string = __goscriptTuple7[2]
+			ok = __goscriptTuple7[3]
 			if (!ok) {
 				// Malformed; treat $ as raw text.
-				dst = $.append(dst, $.uint(36, 8), $.byteSliceHint)
+				dst = $.append(dst, 36, $.byteSliceHint)
 				continue
 			}
 			template = rest
 			if (num >= 0) {
-				if ((((2 * num) + 1) < $.len(match)) && ($.arrayIndex(match!, 2 * num) >= 0)) {
+				if ((((2 * num) + 1) < __goscriptSliceWindow4.length) && (((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, 2 * num)] as number) >= 0)) {
 					if (bsrc != null) {
-						dst = $.appendSlice(dst, $.goSlice(bsrc, $.arrayIndex(match!, 2 * num), $.arrayIndex(match!, (2 * num) + 1)), $.byteSliceHint)
+						dst = $.appendSlice(dst, $.goSlice(bsrc, ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, 2 * num)] as number), ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, (2 * num) + 1)] as number)), $.byteSliceHint)
 					} else {
-						dst = $.appendSlice(dst, $.stringToBytes($.sliceStringOrBytes(src, $.arrayIndex(match!, 2 * num), $.arrayIndex(match!, (2 * num) + 1))), $.byteSliceHint)
+						dst = $.appendSlice(dst, $.stringToBytes($.sliceStringOrBytes(src, ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, 2 * num)] as number), ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, (2 * num) + 1)] as number))), $.byteSliceHint)
 					}
 				}
 			} else {
-				for (let __goscriptRangeTarget7 = $.pointerValue<Regexp>(re).subexpNames, i = 0; i < $.len(__goscriptRangeTarget7); i++) {
-					let namei = __goscriptRangeTarget7![i]
-					if ((($.stringEqual(name, namei)) && (((2 * i) + 1) < $.len(match))) && ($.arrayIndex(match!, 2 * i) >= 0)) {
+				for (let __goscriptRangeTarget7 = $.pointerValue<Regexp>(re).subexpNames, __goscriptRangeWindow7 = $.sliceRange(__goscriptRangeTarget7), i = 0; i < __goscriptRangeWindow7.length; i++) {
+					let namei = (__goscriptRangeWindow7.backing[__goscriptRangeWindow7.offset + i] as string)
+					if ((($.stringEqual(name, namei)) && (((2 * i) + 1) < __goscriptSliceWindow4.length)) && (((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, 2 * i)] as number) >= 0)) {
 						if (bsrc != null) {
-							dst = $.appendSlice(dst, $.goSlice(bsrc, $.arrayIndex(match!, 2 * i), $.arrayIndex(match!, (2 * i) + 1)), $.byteSliceHint)
+							dst = $.appendSlice(dst, $.goSlice(bsrc, ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, 2 * i)] as number), ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, (2 * i) + 1)] as number)), $.byteSliceHint)
 						} else {
-							dst = $.appendSlice(dst, $.stringToBytes($.sliceStringOrBytes(src, $.arrayIndex(match!, 2 * i), $.arrayIndex(match!, (2 * i) + 1))), $.byteSliceHint)
+							dst = $.appendSlice(dst, $.stringToBytes($.sliceStringOrBytes(src, ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, 2 * i)] as number), ((__goscriptSliceWindow4.backing as any[])[$.windowSlot(__goscriptSliceWindow4, (2 * i) + 1)] as number))), $.byteSliceHint)
 						}
 						break
 					}
@@ -1003,114 +919,215 @@ export class Regexp {
 		return dst
 	}
 
+	public async find(r: io.RuneReader | null, b: $.Slice<number>, s: string, pos: number, ncap: number, dstCap: $.Slice<number>): globalThis.Promise<$.Slice<number>> {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		if (dstCap == null) {
+			// Make sure 'return dstCap' is non-nil.
+			dstCap = $.goSlice(__goscript_exec.arrayNoInts, undefined, 0, 0)
+		}
+
+		if ((r == null) && (($.sliceLen(b) + $.stringLen(s)) < (re$ as Regexp).minInputLen)) {
+			return null
+		}
+
+		if ((re$ as Regexp).onepass != null) {
+			return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).doOnePass(r, b, s, pos, ncap, dstCap) : Regexp.prototype.doOnePass.call(re, r, b, s, pos, ncap, dstCap))
+		}
+		if ((r == null) && (($.sliceLen(b) + $.stringLen(s)) < (re$ as Regexp).maxBitStateLen)) {
+			return (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).backtrack(b, s, pos, ncap, dstCap) : Regexp.prototype.backtrack.call(re, b, s, pos, ncap, dstCap))
+		}
+
+		let m = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp)["get"]() : Regexp.prototype.get.call(re))
+		let m$: __goscript_exec.machine = m == null ? $.pointerTarget<__goscript_exec.machine>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<__goscript_exec.machine>(m)
+		let [i, ] = (m$ as __goscript_exec.machine).inputs.init(r, b, s)
+
+		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as __goscript_exec.machine).init(ncap) : __goscript_exec.machine.prototype.init.call(m, ncap))
+		if (!await (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as __goscript_exec.machine).match(i, pos) : __goscript_exec.machine.prototype.match.call(m, i, pos))) {
+			void (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).put(m) : Regexp.prototype.put.call(re, m))
+			return null
+		}
+
+		dstCap = $.appendSlice(dstCap, (m$ as __goscript_exec.machine).matchcap)
+		void (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).put(m) : Regexp.prototype.put.call(re, m))
+		return dstCap
+	}
+
 	public async ["get"](): globalThis.Promise<__goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let __goscriptTuple10: any = $.typeAssertTuple<__goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null>(await $.arrayIndex(matchPool, $.pointerValue<Regexp>(re).mpool).Get(), { kind: $.TypeKind.Pointer, elemType: "regexp.machine" })
-		let m: __goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null = __goscriptTuple10[0]
-		let ok = __goscriptTuple10[1]
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		let __goscriptTuple8: any = $.typeAssertTuple<__goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null>(await matchPool[$.checkArrayIndex((re$ as Regexp).mpool, 5)].Get(), /* @__PURE__ */ $.pointerType("regexp.machine"))
+		let m: __goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null = __goscriptTuple8[0]
+		let ok: boolean = __goscriptTuple8[1]
 		if (!ok) {
 			m = new __goscript_exec.machine()
 		}
 		$.pointerValue<__goscript_exec.machine>(m).re = re
-		$.pointerValue<__goscript_exec.machine>(m).p = $.pointerValue<Regexp>(re).prog
-		if ($.cap($.pointerValue<__goscript_exec.machine>(m).matchcap) < $.pointerValue<Regexp>(re).matchcap) {
-			$.pointerValue<__goscript_exec.machine>(m).matchcap = $.makeSlice<number>($.pointerValue<Regexp>(re).matchcap, undefined, "number")
-			for (let __goscriptRangeTarget8 = $.pointerValue<__goscript_exec.machine>(m).pool, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget8); __rangeIndex++) {
-				let t = __goscriptRangeTarget8![__rangeIndex]
-				$.pointerValue<__goscript_exec.thread>(t).cap = $.makeSlice<number>($.pointerValue<Regexp>(re).matchcap, undefined, "number")
+		$.pointerValue<__goscript_exec.machine>(m).p = (re$ as Regexp).prog
+		if ($.cap($.pointerValue<__goscript_exec.machine>(m).matchcap) < (re$ as Regexp).matchcap) {
+			$.pointerValue<__goscript_exec.machine>(m).matchcap = $.makeSlice<number>((re$ as Regexp).matchcap, undefined, "number")
+			for (let __goscriptRangeTarget8 = $.pointerValue<__goscript_exec.machine>(m).pool, __goscriptRangeWindow8 = $.sliceRange(__goscriptRangeTarget8), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow8.length; __rangeIndex++) {
+				let t = (__goscriptRangeWindow8.backing[__goscriptRangeWindow8.offset + __rangeIndex] as __goscript_exec.thread | $.VarRef<__goscript_exec.thread> | null)
+				$.pointerValue<__goscript_exec.thread>(t).cap = $.makeSlice<number>((re$ as Regexp).matchcap, undefined, "number")
 			}
 		}
 
 		// Allocate queues if needed.
 		// Or reallocate, for "large" match pool.
-		let n = $.arrayIndex(matchSize, $.pointerValue<Regexp>(re).mpool)
+		let n = matchSize[$.checkArrayIndex((re$ as Regexp).mpool, 5)]
 		if (n == 0) {
-			n = $.len($.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).Inst)
+			n = $.sliceLen($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Inst)
 		}
-		if ($.len($.pointerValue<__goscript_exec.machine>(m).q0.sparse) < n) {
-			$.pointerValue<__goscript_exec.machine>(m).q0 = $.markAsStructValue(new __goscript_exec.queue({sparse: $.makeSlice<number>(n, undefined, "number"), dense: $.makeSlice<__goscript_exec.entry>(0, n, undefined, () => $.markAsStructValue(new __goscript_exec.entry()))}))
-			$.pointerValue<__goscript_exec.machine>(m).q1 = $.markAsStructValue(new __goscript_exec.queue({sparse: $.makeSlice<number>(n, undefined, "number"), dense: $.makeSlice<__goscript_exec.entry>(0, n, undefined, () => $.markAsStructValue(new __goscript_exec.entry()))}))
+		if ($.sliceLen($.pointerValue<__goscript_exec.machine>(m).q0.sparse) < n) {
+			$.pointerValue<__goscript_exec.machine>(m).q0.__goscriptAssign(new __goscript_exec.queue(true, $.makeSlice<number>(n, undefined, "uint32"), $.makeSlice<__goscript_exec.entry>(0, n, undefined, () => new __goscript_exec.entry(true))))
+			$.pointerValue<__goscript_exec.machine>(m).q1.__goscriptAssign(new __goscript_exec.queue(true, $.makeSlice<number>(n, undefined, "uint32"), $.makeSlice<__goscript_exec.entry>(0, n, undefined, () => new __goscript_exec.entry(true))))
 		}
 		return m
 	}
 
+	public matches(s: string, b: $.Slice<number>, max: number, ncap: number): iter.Seq<$.Slice<number>> | null {
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		return $.functionValue(async (_yield: ((_p0: $.Slice<number>) => boolean | globalThis.Promise<boolean>) | null) => {
+			if (max == 0) {
+				return
+			}
+			let end = 0
+			if (b == null) {
+				end = $.stringLen(s)
+			} else {
+				end = $.sliceLen(b)
+			}
+			let matches: $.Slice<number> = null! as $.Slice<number>
+			for (let pos = 0, prevMatchEnd = -1; pos <= end; ) {
+				matches = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, b, s, pos, ncap, $.goSlice(matches, undefined, 0)) : Regexp.prototype.find.call(re, null, b, s, pos, ncap, $.goSlice(matches, undefined, 0)))
+				if ($.sliceLen(matches) == 0) {
+					break
+				}
+
+				let accept = true
+				if ($.plainSliceIndex(matches!, 1) == pos) {
+					// We've found an empty match.
+					if ($.plainSliceIndex(matches!, 0) == prevMatchEnd) {
+						// We don't allow an empty match right
+						// after a previous match, so ignore it.
+						accept = false
+					}
+					let width = 0
+					if (b == null) {
+						let _is = $.varRef(new inputString(true, s))
+						let __goscriptTuple9: any = _is.value.step(pos)
+						width = __goscriptTuple9[1]
+					} else {
+						let ib = $.varRef(new inputBytes(true, b))
+						let __goscriptTuple10: any = ib.value.step(pos)
+						width = __goscriptTuple10[1]
+					}
+					if (width > 0) {
+						pos += width
+					} else {
+						pos = end + 1
+					}
+				} else {
+					pos = $.plainSliceIndex(matches!, 1)
+				}
+				prevMatchEnd = $.plainSliceIndex(matches!, 1)
+
+				if (accept) {
+					if (!(__goscriptAwait = _yield!((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).pad(matches) : Regexp.prototype.pad.call(re, matches))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
+						return
+					}
+					if (max > 0) {
+						{
+							max--
+							if (max == 0) {
+								return
+							}
+						}
+					}
+				}
+			}
+		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}
+
 	public pad(a: $.Slice<number>): $.Slice<number> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
 		if (a == null) {
 			// No match.
 			return null
 		}
 		let n = (1 + $.pointerValue<Regexp>(re).numSubexp) * 2
-		while ($.len(a) < n) {
-			a = $.append(a, -1)
+		while ($.sliceLen(a) < n) {
+			a = $.appendOne(a, -1)
 		}
 		return a
 	}
 
 	public put(m: __goscript_exec.machine | $.VarRef<__goscript_exec.machine> | null): void {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		$.pointerValue<__goscript_exec.machine>(m).re = null
-		$.pointerValue<__goscript_exec.machine>(m).p = null
-		$.pointerValue<__goscript_exec.machine>(m).inputs.clear()
-		$.arrayIndex(matchPool, $.pointerValue<Regexp>(re).mpool).Put($.interfaceValue(m, "*regexp.machine", { kind: $.TypeKind.Pointer, elemType: "regexp.machine" }))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const m$: __goscript_exec.machine = m == null ? $.pointerTarget<__goscript_exec.machine>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<__goscript_exec.machine>(m);
+		;(m$ as __goscript_exec.machine).re = null;
+		;(m$ as __goscript_exec.machine).p = null
+		void (m$ as __goscript_exec.machine).inputs.clear()
+		matchPool[$.checkArrayIndex($.pointerValue<Regexp>(re).mpool, 5)].Put($.interfaceValue(m, "*regexp.machine", /* @__PURE__ */ $.pointerType("regexp.machine")))
 	}
 
 	public async replaceAll(bsrc: $.Slice<number>, src: string, nmatch: number, repl: ((dst: $.Slice<number>, m: $.Slice<number>) => $.Slice<number> | globalThis.Promise<$.Slice<number>>) | null): globalThis.Promise<$.Slice<number>> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
 		let lastMatchEnd = 0
 		let searchPos = 0
 		let buf: $.Slice<number> = null! as $.Slice<number>
-		let endPos: number = 0
+		let endPos = 0
 		if (bsrc != null) {
-			endPos = $.len(bsrc)
+			endPos = $.sliceLen(bsrc)
 		} else {
-			endPos = $.len(src)
+			endPos = $.stringLen(src)
 		}
-		if (nmatch > $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap) {
-			nmatch = $.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).NumCap
+		if (nmatch > $.pointerValue<syntax.Prog>((re$ as Regexp).prog).NumCap) {
+			nmatch = $.pointerValue<syntax.Prog>((re$ as Regexp).prog).NumCap
 		}
 
-		let dstCap: number[] = Array.from({ length: 2 }, () => 0)
+		let dstCap: number[] = $.arrayValue(new globalThis.Array<number>(2).fill(0))
 		while (searchPos <= endPos) {
-			let a: $.Slice<number> = await Regexp.prototype.doExecute.call(re, null, bsrc, src, searchPos, nmatch, $.goSlice(dstCap, undefined, 0))
-			if ($.len(a) == 0) {
+			let a: $.Slice<number> = await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).find(null, bsrc, src, searchPos, nmatch, $.goSlice(dstCap, undefined, 0)) : Regexp.prototype.find.call(re, null, bsrc, src, searchPos, nmatch, $.goSlice(dstCap, undefined, 0)))
+			if ($.sliceLen(a) == 0) {
 				break
 			}
 
 			// Copy the unmatched characters before this match.
 			if (bsrc != null) {
-				buf = $.appendSlice(buf, $.goSlice(bsrc, lastMatchEnd, $.arrayIndex(a!, 0)), $.byteSliceHint)
+				buf = $.appendSlice(buf, $.goSlice(bsrc, lastMatchEnd, $.plainSliceIndex(a!, 0)), $.byteSliceHint)
 			} else {
-				buf = $.appendSlice(buf, $.stringToBytes($.sliceStringOrBytes(src, lastMatchEnd, $.arrayIndex(a!, 0))), $.byteSliceHint)
+				buf = $.appendSlice(buf, $.stringToBytes($.sliceStringOrBytes(src, lastMatchEnd, $.plainSliceIndex(a!, 0))), $.byteSliceHint)
 			}
 
 			// Now insert a copy of the replacement string, but not for a
 			// match of the empty string immediately after another match.
 			// (Otherwise, we get double replacement for patterns that
 			// match both empty and nonempty strings.)
-			if (($.arrayIndex(a!, 1) > lastMatchEnd) || ($.arrayIndex(a!, 0) == 0)) {
-				buf = await repl!(buf, a)
+			if (($.plainSliceIndex(a!, 1) > lastMatchEnd) || ($.plainSliceIndex(a!, 0) == 0)) {
+				buf = ((__goscriptAwait = repl!(buf, a), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<number>)
 			}
-			lastMatchEnd = $.arrayIndex(a!, 1)
+			lastMatchEnd = $.plainSliceIndex(a!, 1)
 
 			// Advance past this match; always advance at least one character.
-			let width: number = 0
+			let width = 0
 			if (bsrc != null) {
-				let __goscriptTuple11: any = utf8.DecodeRune($.goSlice(bsrc, searchPos, undefined))
+				let __goscriptTuple11: any = utf8.DecodeRune(bsrc, searchPos)
 				width = __goscriptTuple11[1]
 			} else {
-				let __goscriptTuple12: any = utf8.DecodeRuneInString($.sliceStringOrBytes(src, searchPos, undefined))
+				let __goscriptTuple12: any = utf8.DecodeRuneInString(src, searchPos)
 				width = __goscriptTuple12[1]
 			}
-			if ((searchPos + width) > $.arrayIndex(a!, 1)) {
-				searchPos = searchPos + (width)
+			if ((searchPos + width) > $.plainSliceIndex(a!, 1)) {
+				searchPos += width
 			} else {
-				if ((searchPos + 1) > $.arrayIndex(a!, 1)) {
+				if ((searchPos + 1) > $.plainSliceIndex(a!, 1)) {
 					// This clause is only needed at the end of the input
 					// string. In that case, DecodeRuneInString returns width=0.
 					searchPos++
 				} else {
-					searchPos = $.arrayIndex(a!, 1)
+					searchPos = $.plainSliceIndex(a!, 1)
 				}
 			}
 		}
@@ -1126,214 +1143,193 @@ export class Regexp {
 	}
 
 	public async tryBacktrack(b: __goscript_backtrack.bitState | $.VarRef<__goscript_backtrack.bitState> | null, i: input | null, pc: number, pos: number): globalThis.Promise<boolean> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let longest = $.pointerValue<Regexp>(re).longest
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		const b$: __goscript_backtrack.bitState = b == null ? $.pointerTarget<__goscript_backtrack.bitState>(b) : (b as any).__isVarRef === true ? (b as any).value : (b as any).__goValue === undefined ? (b as any) : $.pointerTarget<__goscript_backtrack.bitState>(b)
+		let longest = (re$ as Regexp).longest
 
-		__goscript_backtrack.bitState.prototype.push.call(b, re, $.uint(pc, 32), pos, false)
-		__goscriptLoop0: while ($.len($.pointerValue<__goscript_backtrack.bitState>(b).jobs) > 0) {
-			let l = $.len($.pointerValue<__goscript_backtrack.bitState>(b).jobs) - 1
+		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as __goscript_backtrack.bitState).push(re, pc, pos, false) : __goscript_backtrack.bitState.prototype.push.call(b, re, pc, pos, false))
+		__goscriptLoop0: while ($.sliceLen((b$ as __goscript_backtrack.bitState).jobs) > 0) {
+			let l = $.sliceLen((b$ as __goscript_backtrack.bitState).jobs) - 1
+			// Pop job off the stack.
+			let __goscriptShadow1 = $.plainSliceIndex((b$ as __goscript_backtrack.bitState).jobs!, l).pc
+			let __goscriptShadow2 = $.plainSliceIndex((b$ as __goscript_backtrack.bitState).jobs!, l).pos
+			let arg = $.plainSliceIndex((b$ as __goscript_backtrack.bitState).jobs!, l).arg;
+			;(b$ as __goscript_backtrack.bitState).jobs = $.goSlice((b$ as __goscript_backtrack.bitState).jobs, undefined, l)
 
-			let __goscriptShadow1 = $.uint($.arrayIndex($.pointerValue<__goscript_backtrack.bitState>(b).jobs!, l).pc, 32)
-			let __goscriptShadow2 = $.arrayIndex($.pointerValue<__goscript_backtrack.bitState>(b).jobs!, l).pos
-			let arg = $.arrayIndex($.pointerValue<__goscript_backtrack.bitState>(b).jobs!, l).arg
-			$.pointerValue<__goscript_backtrack.bitState>(b).jobs = $.goSlice($.pointerValue<__goscript_backtrack.bitState>(b).jobs, undefined, l)
+			// Optimization: rather than push and pop,
+			// code that is going to Push and continue
+			// the loop simply updates ip, p, and arg
+			// and jumps to CheckAndLoop. We have to
+			// do the ShouldVisit check that Push
+			// would have, but we avoid the stack
+			// manipulation.
+			let __goscriptSkip0 = true
+			CheckAndLoop: while (true) {
+				if (!__goscriptSkip0) {
+					if (!(b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as __goscript_backtrack.bitState).shouldVisit(__goscriptShadow1, __goscriptShadow2) : __goscript_backtrack.bitState.prototype.shouldVisit.call(b, __goscriptShadow1, __goscriptShadow2))) {
+						continue __goscriptLoop0
+					}
+				}
+				__goscriptSkip0 = false
 
-			let __goscriptGotoState0 = "__entry"
-			__goscriptGotoLoop0: while (true) {
-				switch (__goscriptGotoState0) {
-					case "__entry":
+				Skip:;
+				var inst: syntax.Inst | $.VarRef<syntax.Inst> | null = $.indexRef($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Inst!, __goscriptShadow1)
+
+				switch ($.pointerValue<syntax.Inst>(inst).Op) {
+					default:
 					{
-						__goscriptGotoState0 = "Skip"
-						continue __goscriptGotoLoop0
-						__goscriptGotoState0 = "CheckAndLoop"
-						continue __goscriptGotoLoop0
+						$.panic("bad inst")
 						break
 					}
-					case "CheckAndLoop":
+					case syntax.InstFail:
 					{
-						if (!__goscript_backtrack.bitState.prototype.shouldVisit.call(b, $.uint(__goscriptShadow1, 32), __goscriptShadow2)) {
-							continue __goscriptLoop0
+						$.panic("unexpected InstFail")
+						break
+					}
+					case syntax.InstAlt:
+					{
+						if (arg) {
+							// Finished inst.Out; try inst.Arg.
+							arg = false
+							__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Arg
+							continue CheckAndLoop
+						} else {
+							void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as __goscript_backtrack.bitState).push(re, __goscriptShadow1, __goscriptShadow2, true) : __goscript_backtrack.bitState.prototype.push.call(b, re, __goscriptShadow1, __goscriptShadow2, true))
+							__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+							continue CheckAndLoop
 						}
-						__goscriptGotoState0 = "Skip"
-						continue __goscriptGotoLoop0
 						break
 					}
-					case "Skip":
+					case syntax.InstAltMatch:
 					{
-
-						var inst: syntax.Inst | $.VarRef<syntax.Inst> | null = $.indexRef($.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).Inst!, __goscriptShadow1)
-
-						switch ($.pointerValue<syntax.Inst>(inst).Op) {
-							default:
-							{
-								$.panic("bad inst")
-								break
-							}
-							case syntax.InstFail:
-							{
-								$.panic("unexpected InstFail")
-								break
-							}
-							case syntax.InstAlt:
-							{
-								if (arg) {
-
-									arg = false
-									__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Arg, 32)
-									__goscriptGotoState0 = "CheckAndLoop"
-									continue __goscriptGotoLoop0
-								} else {
-									__goscript_backtrack.bitState.prototype.push.call(b, re, $.uint(__goscriptShadow1, 32), __goscriptShadow2, true)
-									__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-									__goscriptGotoState0 = "CheckAndLoop"
-									continue __goscriptGotoLoop0
-								}
-								break
-							}
-							case syntax.InstAltMatch:
-							{
-								switch ($.arrayIndex($.pointerValue<syntax.Prog>($.pointerValue<Regexp>(re).prog).Inst!, $.pointerValue<syntax.Inst>(inst).Out).Op) {
-									case syntax.InstRune:
-									case syntax.InstRune1:
-									case syntax.InstRuneAny:
-									case syntax.InstRuneAnyNotNL:
-									{
-										__goscript_backtrack.bitState.prototype.push.call(b, re, $.uint($.pointerValue<syntax.Inst>(inst).Arg, 32), __goscriptShadow2, false)
-										__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Arg, 32)
-										__goscriptShadow2 = $.pointerValue<__goscript_backtrack.bitState>(b).end
-										__goscriptGotoState0 = "CheckAndLoop"
-										continue __goscriptGotoLoop0
-										break
-									}
-								}
-
-								__goscript_backtrack.bitState.prototype.push.call(b, re, $.uint($.pointerValue<syntax.Inst>(inst).Out, 32), $.pointerValue<__goscript_backtrack.bitState>(b).end, false)
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
+						switch ($.plainSliceIndex($.pointerValue<syntax.Prog>((re$ as Regexp).prog).Inst!, $.pointerValue<syntax.Inst>(inst).Out).Op) {
 							case syntax.InstRune:
-							{
-								let __goscriptTuple13: any = await $.pointerValue<Exclude<input, null>>(i).step(__goscriptShadow2)
-								let r = $.int(__goscriptTuple13[0], 32)
-								let width = __goscriptTuple13[1]
-								if (!syntax.Inst.prototype.MatchRune.call(inst, $.int(r, 32))) {
-									continue __goscriptLoop0
-								}
-								__goscriptShadow2 = __goscriptShadow2 + (width)
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
 							case syntax.InstRune1:
-							{
-								let __goscriptTuple14: any = await $.pointerValue<Exclude<input, null>>(i).step(__goscriptShadow2)
-								let r = $.int(__goscriptTuple14[0], 32)
-								let width = __goscriptTuple14[1]
-								if ($.int(r, 32) != $.int($.arrayIndex($.pointerValue<syntax.Inst>(inst).Rune!, 0), 32)) {
-									continue __goscriptLoop0
-								}
-								__goscriptShadow2 = __goscriptShadow2 + (width)
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
+							case syntax.InstRuneAny:
 							case syntax.InstRuneAnyNotNL:
 							{
-								let __goscriptTuple15: any = await $.pointerValue<Exclude<input, null>>(i).step(__goscriptShadow2)
-								let r = $.int(__goscriptTuple15[0], 32)
-								let width = __goscriptTuple15[1]
-								if (($.int(r, 32) == $.int(10, 32)) || ($.int(r, 32) == $.int(-1, 32))) {
-									continue __goscriptLoop0
-								}
-								__goscriptShadow2 = __goscriptShadow2 + (width)
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
-							case syntax.InstRuneAny:
-							{
-								let __goscriptTuple16: any = await $.pointerValue<Exclude<input, null>>(i).step(__goscriptShadow2)
-								let r = $.int(__goscriptTuple16[0], 32)
-								let width = __goscriptTuple16[1]
-								if ($.int(r, 32) == $.int(-1, 32)) {
-									continue __goscriptLoop0
-								}
-								__goscriptShadow2 = __goscriptShadow2 + (width)
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
-							case syntax.InstCapture:
-							{
-								if (arg) {
-
-									$.pointerValue<__goscript_backtrack.bitState>(b).cap![$.pointerValue<syntax.Inst>(inst).Arg] = __goscriptShadow2
-									continue __goscriptLoop0
-								} else {
-									if ($.uint($.pointerValue<syntax.Inst>(inst).Arg, 32) < $.uint($.uint($.len($.pointerValue<__goscript_backtrack.bitState>(b).cap), 32), 32)) {
-										// large pool
-										__goscript_backtrack.bitState.prototype.push.call(b, re, $.uint(__goscriptShadow1, 32), $.arrayIndex($.pointerValue<__goscript_backtrack.bitState>(b).cap!, $.pointerValue<syntax.Inst>(inst).Arg), true)
-										$.pointerValue<__goscript_backtrack.bitState>(b).cap![$.pointerValue<syntax.Inst>(inst).Arg] = __goscriptShadow2
-									}
-									__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-									__goscriptGotoState0 = "CheckAndLoop"
-									continue __goscriptGotoLoop0
-								}
-								break
-							}
-							case syntax.InstEmptyWidth:
-							{
-								let flag = await $.pointerValue<Exclude<input, null>>(i).context(__goscriptShadow2)
-								if (!__goscript_exec.lazyFlag_match(flag, $.uint($.uint($.pointerValue<syntax.Inst>(inst).Arg, 8), 8))) {
-									continue __goscriptLoop0
-								}
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
-							case syntax.InstNop:
-							{
-								__goscriptShadow1 = $.uint($.pointerValue<syntax.Inst>(inst).Out, 32)
-								__goscriptGotoState0 = "CheckAndLoop"
-								continue __goscriptGotoLoop0
-								break
-							}
-							case syntax.InstMatch:
-							{
-								if ($.len($.pointerValue<__goscript_backtrack.bitState>(b).cap) == 0) {
-									return true
-								}
-
-								if ($.len($.pointerValue<__goscript_backtrack.bitState>(b).cap) > 1) {
-									$.pointerValue<__goscript_backtrack.bitState>(b).cap![1] = __goscriptShadow2
-								}
-								{
-									let old = $.arrayIndex($.pointerValue<__goscript_backtrack.bitState>(b).matchcap!, 1)
-									if ((old == -1) || ((longest && (__goscriptShadow2 > 0)) && (__goscriptShadow2 > old))) {
-										$.copy($.pointerValue<__goscript_backtrack.bitState>(b).matchcap, $.pointerValue<__goscript_backtrack.bitState>(b).cap)
-									}
-								}
-
-								if (!longest) {
-									return true
-								}
-
-								if (__goscriptShadow2 == $.pointerValue<__goscript_backtrack.bitState>(b).end) {
-									return true
-								}
-
-								continue __goscriptLoop0
+								void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as __goscript_backtrack.bitState).push(re, $.pointerValue<syntax.Inst>(inst).Arg, __goscriptShadow2, false) : __goscript_backtrack.bitState.prototype.push.call(b, re, $.pointerValue<syntax.Inst>(inst).Arg, __goscriptShadow2, false))
+								__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Arg
+								__goscriptShadow2 = (b$ as __goscript_backtrack.bitState).end
+								continue CheckAndLoop
 								break
 							}
 						}
-						break __goscriptGotoLoop0
+						// inst.Out is the match - non-greedy
+						void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as __goscript_backtrack.bitState).push(re, $.pointerValue<syntax.Inst>(inst).Out, (b$ as __goscript_backtrack.bitState).end, false) : __goscript_backtrack.bitState.prototype.push.call(b, re, $.pointerValue<syntax.Inst>(inst).Out, (b$ as __goscript_backtrack.bitState).end, false))
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstRune:
+					{
+						let [r, width] = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(__goscriptShadow2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+						if (!(inst !== null && (inst as any).__isVarRef !== true && (inst as any).__goValue === undefined ? ((inst as any) as syntax.Inst).MatchRune(r) : syntax.Inst.prototype.MatchRune.call(inst, r))) {
+							continue __goscriptLoop0
+						}
+						__goscriptShadow2 += width
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstRune1:
+					{
+						let [r, width] = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(__goscriptShadow2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+						if (r != $.typedSliceIndex($.pointerValue<syntax.Inst>(inst).Rune!, 0)) {
+							continue __goscriptLoop0
+						}
+						__goscriptShadow2 += width
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstRuneAnyNotNL:
+					{
+						let [r, width] = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(__goscriptShadow2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+						if ((r == 10) || (r == -1)) {
+							continue __goscriptLoop0
+						}
+						__goscriptShadow2 += width
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstRuneAny:
+					{
+						let [r, width] = ((__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).step(__goscriptShadow2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
+						if (r == -1) {
+							continue __goscriptLoop0
+						}
+						__goscriptShadow2 += width
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstCapture:
+					{
+						if (arg) {
+							// Finished inst.Out; restore the old value.
+							$.sliceElems((b$ as __goscript_backtrack.bitState).cap!)[$.sliceSlot((b$ as __goscript_backtrack.bitState).cap!, $.pointerValue<syntax.Inst>(inst).Arg)] = __goscriptShadow2
+							continue __goscriptLoop0
+						} else {
+							if ($.pointerValue<syntax.Inst>(inst).Arg < $.uint($.sliceLen((b$ as __goscript_backtrack.bitState).cap), 32)) {
+								// Capture pos to register, but save old value.
+								__goscript_backtrack.bitState.prototype.push.call(b, re, __goscriptShadow1, $.plainSliceIndex((b$ as __goscript_backtrack.bitState).cap!, $.pointerValue<syntax.Inst>(inst).Arg), true)
+								$.sliceElems((b$ as __goscript_backtrack.bitState).cap!)[$.sliceSlot((b$ as __goscript_backtrack.bitState).cap!, $.pointerValue<syntax.Inst>(inst).Arg)] = __goscriptShadow2
+							}
+							__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+							continue CheckAndLoop
+						}
+						break
+					}
+					case syntax.InstEmptyWidth:
+					{
+						let flag = (__goscriptAwait = (i !== null && (i as any).__isVarRef !== true && ((i as any).__goValue === undefined || (i as any).__goType?.charCodeAt(0) !== 42) ? (i as Exclude<input, null>) : $.pointerValue<Exclude<input, null>>(i)).context(__goscriptShadow2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+						if (!__goscript_exec.lazyFlag_match(flag, $.uint($.pointerValue<syntax.Inst>(inst).Arg, 8))) {
+							continue __goscriptLoop0
+						}
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstNop:
+					{
+						__goscriptShadow1 = $.pointerValue<syntax.Inst>(inst).Out
+						continue CheckAndLoop
+						break
+					}
+					case syntax.InstMatch:
+					{
+						if ($.sliceLen((b$ as __goscript_backtrack.bitState).cap) == 0) {
+							return true
+						}
+
+						// Record best match so far.
+						// Only need to check end point, because this entire
+						// call is only considering one start position.
+						if ($.sliceLen((b$ as __goscript_backtrack.bitState).cap) > 1) {
+							$.sliceElems((b$ as __goscript_backtrack.bitState).cap!)[$.sliceSlot((b$ as __goscript_backtrack.bitState).cap!, 1)] = __goscriptShadow2
+						}
+						{
+							let old = $.plainSliceIndex((b$ as __goscript_backtrack.bitState).matchcap!, 1)
+							if ((old == -1) || ((longest && (__goscriptShadow2 > 0)) && (__goscriptShadow2 > old))) {
+								$.copy((b$ as __goscript_backtrack.bitState).matchcap, (b$ as __goscript_backtrack.bitState).cap)
+							}
+						}
+
+						// If going for first match, we're done.
+						if (!longest) {
+							return true
+						}
+
+						// If we used the entire text, no longer match is possible.
+						if (__goscriptShadow2 == (b$ as __goscript_backtrack.bitState).end) {
+							return true
+						}
+
+						// Otherwise, continue on in hope of a longer match.
+						continue __goscriptLoop0
 						break
 					}
 				}
@@ -1341,339 +1337,304 @@ export class Regexp {
 			}
 		}
 
-		return (longest && ($.len($.pointerValue<__goscript_backtrack.bitState>(b).matchcap) > 1)) && ($.arrayIndex($.pointerValue<__goscript_backtrack.bitState>(b).matchcap!, 1) >= 0)
+		return (longest && ($.sliceLen((b$ as __goscript_backtrack.bitState).matchcap) > 1)) && ($.plainSliceIndex((b$ as __goscript_backtrack.bitState).matchcap!, 1) >= 0)
 	}
 
 	static __typeInfo = $.registerStructType(
 		"regexp.Regexp",
 		() => new Regexp(),
-		[{ name: "AppendText", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { type: "error" }] }, { name: "Copy", args: [], returns: [{ type: { kind: $.TypeKind.Pointer, elemType: "regexp.Regexp" } }] }, { name: "Expand", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "ExpandString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "Find", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "FindAll", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } } }] }, { name: "FindAllIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } } }] }, { name: "FindAllString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }] }, { name: "FindAllStringIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } } }] }, { name: "FindAllStringSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } } }] }, { name: "FindAllStringSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } } }] }, { name: "FindAllSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } } } }] }, { name: "FindAllSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } } }] }, { name: "FindIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "FindReaderIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "FindReaderSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "FindString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "FindStringIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "FindStringSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }] }, { name: "FindStringSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "FindSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } } }] }, { name: "FindSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "LiteralPrefix", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }, { type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "Longest", args: [], returns: [] }, { name: "MarshalText", args: [], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { type: "error" }] }, { name: "Match", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "MatchReader", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "MatchString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "NumSubexp", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "ReplaceAll", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "ReplaceAllFunc", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "ReplaceAllLiteral", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "ReplaceAllLiteralString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "ReplaceAllString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "ReplaceAllStringFunc", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "Split", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }] }, { name: "String", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "SubexpIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "SubexpNames", args: [], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }] }, { name: "UnmarshalText", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "allMatches", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "backtrack", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "doExecute", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "doMatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "doOnePass", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "expand", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "get", args: [], returns: [{ type: { kind: $.TypeKind.Pointer, elemType: "regexp.machine" } }] }, { name: "pad", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }] }, { name: "put", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "replaceAll", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "tryBacktrack", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }],
+		() => [{ name: "AppendText", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { type: "error" }], pointerReceiver: true }, { name: "Copy", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("regexp.Regexp") }], pointerReceiver: true }, { name: "Expand", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "ExpandString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "Find", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "FindAll", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))) }], pointerReceiver: true }, { name: "FindAllIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))) }], pointerReceiver: true }, { name: "FindAllString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }], pointerReceiver: true }, { name: "FindAllStringIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))) }], pointerReceiver: true }, { name: "FindAllStringSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))) }], pointerReceiver: true }, { name: "FindAllStringSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))) }], pointerReceiver: true }, { name: "FindAllSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))) }], pointerReceiver: true }, { name: "FindAllSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))) }], pointerReceiver: true }, { name: "FindIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "FindReaderIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "FindReaderSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "FindString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "FindStringIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "FindStringSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }], pointerReceiver: true }, { name: "FindStringSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "FindSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))) }], pointerReceiver: true }, { name: "FindSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "LiteralPrefix", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }, { type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Longest", args: [], returns: [], pointerReceiver: true }, { name: "MarshalText", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { type: "error" }], pointerReceiver: true }, { name: "Match", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "MatchReader", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "MatchString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "NumSubexp", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "ReplaceAll", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "ReplaceAllFunc", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "ReplaceAllLiteral", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "ReplaceAllLiteralString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "ReplaceAllString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "ReplaceAllStringFunc", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "Split", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }], pointerReceiver: true }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "SubexpIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "SubexpNames", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }], pointerReceiver: true }, { name: "UnmarshalText", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "_All", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllStringIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllStringSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllStringSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "_AllSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "all", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allString", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allStringIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allStringSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allStringSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allSubmatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "allSubmatchIndex", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "backtrack", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "doMatch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "doOnePass", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "expand", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "find", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "get", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("regexp.machine") }], pointerReceiver: true }, { name: "matches", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: ({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "pad", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }], pointerReceiver: true }, { name: "put", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "replaceAll", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "tryBacktrack", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }],
 		Regexp,
-		[{ name: "expr", key: "expr", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "prog", key: "prog", type: { kind: $.TypeKind.Pointer, elemType: "syntax.Prog" } }, { name: "onepass", key: "onepass", type: { kind: $.TypeKind.Pointer, elemType: "regexp.onePassProg" } }, { name: "numSubexp", key: "numSubexp", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "maxBitStateLen", key: "maxBitStateLen", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "subexpNames", key: "subexpNames", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }, { name: "prefix", key: "prefix", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "prefixBytes", key: "prefixBytes", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "prefixRune", key: "prefixRune", type: { kind: $.TypeKind.Basic, name: "int32" } }, { name: "prefixEnd", key: "prefixEnd", type: { kind: $.TypeKind.Basic, name: "uint32" } }, { name: "mpool", key: "mpool", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "matchcap", key: "matchcap", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "prefixComplete", key: "prefixComplete", type: { kind: $.TypeKind.Basic, name: "bool" } }, { name: "cond", key: "cond", type: { kind: $.TypeKind.Basic, name: "uint8", typeName: "syntax.EmptyOp" } }, { name: "minInputLen", key: "minInputLen", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "longest", key: "longest", type: { kind: $.TypeKind.Basic, name: "bool" } }]
+		() => [{ name: "expr", key: "expr", type: /* @__PURE__ */ $.basicType("string") }, { name: "prog", key: "prog", type: /* @__PURE__ */ $.pointerType("syntax.Prog") }, { name: "onepass", key: "onepass", type: /* @__PURE__ */ $.pointerType("regexp.onePassProg") }, { name: "numSubexp", key: "numSubexp", type: /* @__PURE__ */ $.basicType("int") }, { name: "maxBitStateLen", key: "maxBitStateLen", type: /* @__PURE__ */ $.basicType("int") }, { name: "subexpNames", key: "subexpNames", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "prefix", key: "prefix", type: /* @__PURE__ */ $.basicType("string") }, { name: "prefixBytes", key: "prefixBytes", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { name: "prefixRune", key: "prefixRune", type: /* @__PURE__ */ $.basicType("int32") }, { name: "prefixEnd", key: "prefixEnd", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "mpool", key: "mpool", type: /* @__PURE__ */ $.basicType("int") }, { name: "matchcap", key: "matchcap", type: /* @__PURE__ */ $.basicType("int") }, { name: "prefixComplete", key: "prefixComplete", type: /* @__PURE__ */ $.basicType("bool") }, { name: "cond", key: "cond", type: /* @__PURE__ */ $.basicType("uint8", "syntax.EmptyOp") }, { name: "minInputLen", key: "minInputLen", type: /* @__PURE__ */ $.basicType("int") }, { name: "longest", key: "longest", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
 }
 
 export class inputString {
-	public get str(): string {
-		return this._fields.str.value
-	}
-	public set str(value: string) {
-		this._fields.str.value = value
-	}
+	public declare str: string
 
-	public _fields: {
-		str: $.VarRef<string>
-	}
-
-	constructor(init?: Partial<{str?: string}>) {
-		this._fields = {
-			str: $.varRef(init?.str ?? ("" as string))
-		}
+	constructor(__goscriptValue?: boolean, str$?: string) {
+		this.str = str$ ?? ""
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): inputString {
-		const cloned = new inputString()
-		cloned._fields = {
-			str: $.varRef(this._fields.str.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new inputString(true, this.str)
+	}
+
+	public __goscriptAssign(source: inputString): this {
+		this.str = source.str
+		return this
 	}
 
 	public canCheckPrefix(): boolean {
-		const i: inputString | $.VarRef<inputString> | null = this
+		const i: inputString | $.VarRef<inputString> | null = this;
 		return true
 	}
 
 	public context(pos: number): __goscript_exec.lazyFlag {
-		const i: inputString | $.VarRef<inputString> | null = this
-		let r1 = $.int(-1, 32)
-		let r2 = $.int(-1, 32)
+		const i: inputString | $.VarRef<inputString> | null = this;
+		const i$: inputString = i == null ? $.pointerTarget<inputString>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<inputString>(i)
+		let r1 = -1
+		let r2 = -1
 		// 0 < pos && pos <= len(i.str)
-		if ($.uint(pos - 1, 64) < $.uint($.len($.pointerValue<inputString>(i).str), 64)) {
-			let __goscriptTuple24: any = utf8.DecodeLastRuneInString($.sliceStringOrBytes($.pointerValue<inputString>(i).str, undefined, pos))
-			r1 = $.int(__goscriptTuple24[0], 32)
+		if ($.uint(pos - 1, 64) < $.uint($.stringLen((i$ as inputString).str), 64)) {
+			let __goscriptTuple20: any = utf8.DecodeLastRuneInString((i$ as inputString).str, undefined, pos)
+			r1 = __goscriptTuple20[0]
 		}
 		// 0 <= pos && pos < len(i.str)
-		if ($.uint(pos, 64) < $.uint($.len($.pointerValue<inputString>(i).str), 64)) {
-			let __goscriptTuple25: any = utf8.DecodeRuneInString($.sliceStringOrBytes($.pointerValue<inputString>(i).str, pos, undefined))
-			r2 = $.int(__goscriptTuple25[0], 32)
+		if ($.uint(pos, 64) < $.uint($.stringLen((i$ as inputString).str), 64)) {
+			let __goscriptTuple21: any = utf8.DecodeRuneInString((i$ as inputString).str, pos)
+			r2 = __goscriptTuple21[0]
 		}
-		return __goscript_exec.newLazyFlag($.int(r1, 32), $.int(r2, 32))
+		return __goscript_exec.newLazyFlag(r1, r2)
 	}
 
 	public hasPrefix(re: Regexp | $.VarRef<Regexp> | null): boolean {
-		const i: inputString | $.VarRef<inputString> | null = this
+		const i: inputString | $.VarRef<inputString> | null = this;
 		return strings2.HasPrefix($.pointerValue<inputString>(i).str, $.pointerValue<Regexp>(re).prefix)
 	}
 
 	public index(re: Regexp | $.VarRef<Regexp> | null, pos: number): number {
-		const i: inputString | $.VarRef<inputString> | null = this
-		return strings2.Index($.sliceStringOrBytes($.pointerValue<inputString>(i).str, pos, undefined), $.pointerValue<Regexp>(re).prefix)
+		const i: inputString | $.VarRef<inputString> | null = this;
+		return strings2.Index($.pointerValue<inputString>(i).str, $.pointerValue<Regexp>(re).prefix, pos)
 	}
 
 	public step(pos: number): [number, number] {
-		const i: inputString | $.VarRef<inputString> | null = this
-		if (pos < $.len($.pointerValue<inputString>(i).str)) {
-			const __goscriptReturn3 = utf8.DecodeRuneInString($.sliceStringOrBytes($.pointerValue<inputString>(i).str, pos, undefined))
-			return [$.int(__goscriptReturn3[0], 32), __goscriptReturn3[1]]
+		const i: inputString | $.VarRef<inputString> | null = this;
+		const i$: inputString = i == null ? $.pointerTarget<inputString>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<inputString>(i)
+		if (pos < $.stringLen((i$ as inputString).str)) {
+			return utf8.DecodeRuneInString((i$ as inputString).str, pos)
 		}
-		return [$.int(-1, 32), 0]
+		return [-1, 0]
 	}
 
 	static __typeInfo = $.registerStructType(
 		"regexp.inputString",
 		() => new inputString(),
-		[{ name: "canCheckPrefix", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "uint64", typeName: "regexp.lazyFlag" } }] }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int32" } }, { type: { kind: $.TypeKind.Basic, name: "int" } }] }],
+		() => [{ name: "canCheckPrefix", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("uint64", "regexp.lazyFlag") }], pointerReceiver: true }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int32") }, { type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }],
 		inputString,
-		[{ name: "str", key: "str", type: { kind: $.TypeKind.Basic, name: "string" } }]
+		() => [{ name: "str", key: "str", type: /* @__PURE__ */ $.basicType("string") }]
 	)
 }
 
 export class inputBytes {
-	public get str(): $.Slice<number> {
-		return this._fields.str.value
-	}
-	public set str(value: $.Slice<number>) {
-		this._fields.str.value = value
-	}
+	public declare str: $.Slice<number>
 
-	public _fields: {
-		str: $.VarRef<$.Slice<number>>
-	}
-
-	constructor(init?: Partial<{str?: $.Slice<number>}>) {
-		this._fields = {
-			str: $.varRef(init?.str ?? (null! as $.Slice<number>))
-		}
+	constructor(__goscriptValue?: boolean, str$?: $.Slice<number>) {
+		this.str = str$ ?? (null! as $.Slice<number>)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): inputBytes {
-		const cloned = new inputBytes()
-		cloned._fields = {
-			str: $.varRef(this._fields.str.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new inputBytes(true, this.str)
+	}
+
+	public __goscriptAssign(source: inputBytes): this {
+		this.str = source.str
+		return this
 	}
 
 	public canCheckPrefix(): boolean {
-		const i: inputBytes | $.VarRef<inputBytes> | null = this
+		const i: inputBytes | $.VarRef<inputBytes> | null = this;
 		return true
 	}
 
 	public context(pos: number): __goscript_exec.lazyFlag {
-		const i: inputBytes | $.VarRef<inputBytes> | null = this
-		let r1 = $.int(-1, 32)
-		let r2 = $.int(-1, 32)
+		const i: inputBytes | $.VarRef<inputBytes> | null = this;
+		const i$: inputBytes = i == null ? $.pointerTarget<inputBytes>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<inputBytes>(i)
+		let r1 = -1
+		let r2 = -1
 		// 0 < pos && pos <= len(i.str)
-		if ($.uint(pos - 1, 64) < $.uint($.len($.pointerValue<inputBytes>(i).str), 64)) {
-			let __goscriptTuple26: any = utf8.DecodeLastRune($.goSlice($.pointerValue<inputBytes>(i).str, undefined, pos))
-			r1 = $.int(__goscriptTuple26[0], 32)
+		if ($.uint(pos - 1, 64) < $.uint($.sliceLen((i$ as inputBytes).str), 64)) {
+			let __goscriptTuple22: any = utf8.DecodeLastRune((i$ as inputBytes).str, undefined, pos)
+			r1 = __goscriptTuple22[0]
 		}
 		// 0 <= pos && pos < len(i.str)
-		if ($.uint(pos, 64) < $.uint($.len($.pointerValue<inputBytes>(i).str), 64)) {
-			let __goscriptTuple27: any = utf8.DecodeRune($.goSlice($.pointerValue<inputBytes>(i).str, pos, undefined))
-			r2 = $.int(__goscriptTuple27[0], 32)
+		if ($.uint(pos, 64) < $.uint($.sliceLen((i$ as inputBytes).str), 64)) {
+			let __goscriptTuple23: any = utf8.DecodeRune((i$ as inputBytes).str, pos)
+			r2 = __goscriptTuple23[0]
 		}
-		return __goscript_exec.newLazyFlag($.int(r1, 32), $.int(r2, 32))
+		return __goscript_exec.newLazyFlag(r1, r2)
 	}
 
 	public hasPrefix(re: Regexp | $.VarRef<Regexp> | null): boolean {
-		const i: inputBytes | $.VarRef<inputBytes> | null = this
+		const i: inputBytes | $.VarRef<inputBytes> | null = this;
 		return bytes.HasPrefix($.pointerValue<inputBytes>(i).str, $.pointerValue<Regexp>(re).prefixBytes)
 	}
 
 	public index(re: Regexp | $.VarRef<Regexp> | null, pos: number): number {
-		const i: inputBytes | $.VarRef<inputBytes> | null = this
+		const i: inputBytes | $.VarRef<inputBytes> | null = this;
 		return bytes.Index($.goSlice($.pointerValue<inputBytes>(i).str, pos, undefined), $.pointerValue<Regexp>(re).prefixBytes)
 	}
 
 	public step(pos: number): [number, number] {
-		const i: inputBytes | $.VarRef<inputBytes> | null = this
-		if (pos < $.len($.pointerValue<inputBytes>(i).str)) {
-			const __goscriptReturn4 = utf8.DecodeRune($.goSlice($.pointerValue<inputBytes>(i).str, pos, undefined))
-			return [$.int(__goscriptReturn4[0], 32), __goscriptReturn4[1]]
+		const i: inputBytes | $.VarRef<inputBytes> | null = this;
+		const i$: inputBytes = i == null ? $.pointerTarget<inputBytes>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<inputBytes>(i)
+		if (pos < $.sliceLen((i$ as inputBytes).str)) {
+			return utf8.DecodeRune((i$ as inputBytes).str, pos)
 		}
-		return [$.int(-1, 32), 0]
+		return [-1, 0]
 	}
 
 	static __typeInfo = $.registerStructType(
 		"regexp.inputBytes",
 		() => new inputBytes(),
-		[{ name: "canCheckPrefix", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "uint64", typeName: "regexp.lazyFlag" } }] }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int32" } }, { type: { kind: $.TypeKind.Basic, name: "int" } }] }],
+		() => [{ name: "canCheckPrefix", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("uint64", "regexp.lazyFlag") }], pointerReceiver: true }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int32") }, { type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }],
 		inputBytes,
-		[{ name: "str", key: "str", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }]
+		() => [{ name: "str", key: "str", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }]
 	)
 }
 
 export class inputReader {
-	public get r(): io.RuneReader | null {
-		return this._fields.r.value
-	}
-	public set r(value: io.RuneReader | null) {
-		this._fields.r.value = value
-	}
+	public declare r: io.RuneReader | null
 
-	public get atEOT(): boolean {
-		return this._fields.atEOT.value
-	}
-	public set atEOT(value: boolean) {
-		this._fields.atEOT.value = value
-	}
+	public declare atEOT: boolean
 
-	public get pos(): number {
-		return this._fields.pos.value
-	}
-	public set pos(value: number) {
-		this._fields.pos.value = value
-	}
+	public declare pos: number
 
-	public _fields: {
-		r: $.VarRef<io.RuneReader | null>
-		atEOT: $.VarRef<boolean>
-		pos: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{r?: io.RuneReader | null, atEOT?: boolean, pos?: number}>) {
-		this._fields = {
-			r: $.varRef(init?.r ?? (null! as io.RuneReader | null)),
-			atEOT: $.varRef(init?.atEOT ?? (false as boolean)),
-			pos: $.varRef(init?.pos ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, r$?: io.RuneReader | null, atEOT$?: boolean, pos$?: number) {
+		this.r = r$ ?? (null! as io.RuneReader | null)
+		this.atEOT = atEOT$ ?? false
+		this.pos = pos$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): inputReader {
-		const cloned = new inputReader()
-		cloned._fields = {
-			r: $.varRef(this._fields.r.value),
-			atEOT: $.varRef(this._fields.atEOT.value),
-			pos: $.varRef(this._fields.pos.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new inputReader(true, this.r, this.atEOT, this.pos)
+	}
+
+	public __goscriptAssign(source: inputReader): this {
+		this.r = $.assignFieldValue(this.r, source.r)
+		this.atEOT = source.atEOT
+		this.pos = source.pos
+		return this
 	}
 
 	public canCheckPrefix(): boolean {
-		const i: inputReader | $.VarRef<inputReader> | null = this
+		const i: inputReader | $.VarRef<inputReader> | null = this;
 		return false
 	}
 
 	public context(pos: number): __goscript_exec.lazyFlag {
-		const i: inputReader | $.VarRef<inputReader> | null = this
+		const i: inputReader | $.VarRef<inputReader> | null = this;
 		return 0n
 	}
 
 	public hasPrefix(re: Regexp | $.VarRef<Regexp> | null): boolean {
-		const i: inputReader | $.VarRef<inputReader> | null = this
+		const i: inputReader | $.VarRef<inputReader> | null = this;
 		return false
 	}
 
 	public index(re: Regexp | $.VarRef<Regexp> | null, pos: number): number {
-		const i: inputReader | $.VarRef<inputReader> | null = this
+		const i: inputReader | $.VarRef<inputReader> | null = this;
 		return -1
 	}
 
 	public async step(pos: number): globalThis.Promise<[number, number]> {
-		let i: inputReader | $.VarRef<inputReader> | null = this
-		if (!$.pointerValue<inputReader>(i).atEOT && (pos != $.pointerValue<inputReader>(i).pos)) {
-			return [$.int(-1, 32), 0]
+		const i: inputReader | $.VarRef<inputReader> | null = this;
+		const i$: inputReader = i == null ? $.pointerTarget<inputReader>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<inputReader>(i)
+		if (!(i$ as inputReader).atEOT && (pos != (i$ as inputReader).pos)) {
+			return [-1, 0]
 		}
-		let __goscriptTuple28: any = await $.pointerValue<Exclude<io.RuneReader, null>>($.pointerValue<inputReader>(i).r).ReadRune()
-		let r = $.int(__goscriptTuple28[0], 32)
-		let w = __goscriptTuple28[1]
-		let err = __goscriptTuple28[2]
+		let __goscriptTuple24: any = ((__goscriptAwait = $.pointerValue<Exclude<io.RuneReader, null>>((i$ as inputReader).r).ReadRune(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number, $.GoError])
+		let r: number = __goscriptTuple24[0]
+		let w: number = __goscriptTuple24[1]
+		let err: $.GoError = __goscriptTuple24[2]
 		if (err != null) {
-			$.pointerValue<inputReader>(i).atEOT = true
-			return [$.int(-1, 32), 0]
+			;(i$ as inputReader).atEOT = true
+			return [-1, 0]
 		}
-		$.pointerValue<inputReader>(i).pos = $.pointerValue<inputReader>(i).pos + (w)
-		return [$.int(r, 32), w]
+		;(i$ as inputReader).pos += w
+		return [r, w]
 	}
 
 	static __typeInfo = $.registerStructType(
 		"regexp.inputReader",
 		() => new inputReader(),
-		[{ name: "canCheckPrefix", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "uint64", typeName: "regexp.lazyFlag" } }] }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int32" } }, { type: { kind: $.TypeKind.Basic, name: "int" } }] }],
+		() => [{ name: "canCheckPrefix", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "context", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("uint64", "regexp.lazyFlag") }], pointerReceiver: true }, { name: "hasPrefix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "index", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "step", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int32") }, { type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }],
 		inputReader,
-		[{ name: "r", key: "r", type: "io.RuneReader" }, { name: "atEOT", key: "atEOT", type: { kind: $.TypeKind.Basic, name: "bool" } }, { name: "pos", key: "pos", type: { kind: $.TypeKind.Basic, name: "int" } }]
+		() => [{ name: "r", key: "r", type: "io.RuneReader" }, { name: "atEOT", key: "atEOT", type: /* @__PURE__ */ $.basicType("bool") }, { name: "pos", key: "pos", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
 export const endOfText: number = -1
 
-export const startSize: number = 10
-
 export async function Compile(expr: string): globalThis.Promise<[Regexp | $.VarRef<Regexp> | null, $.GoError]> {
-	return compile(expr, $.uint(syntax.Perl, 16), false)
+	return compile(expr, 212, false)
 }
 
 export async function CompilePOSIX(expr: string): globalThis.Promise<[Regexp | $.VarRef<Regexp> | null, $.GoError]> {
-	return compile(expr, $.uint(syntax.POSIX, 16), true)
+	return compile(expr, 0, true)
 }
 
 export async function compile(expr: string, mode: syntax.Flags, longest: boolean): globalThis.Promise<[Regexp | $.VarRef<Regexp> | null, $.GoError]> {
-	let __goscriptTuple17: any = await syntax.Parse(expr, $.uint(mode, 16))
-	let re: syntax.Regexp | $.VarRef<syntax.Regexp> | null = __goscriptTuple17[0]
-	let err = __goscriptTuple17[1]
+	let __goscriptTuple13: any = syntax.Parse(expr, mode)
+	let re: syntax.Regexp | $.VarRef<syntax.Regexp> | null = __goscriptTuple13[0]
+	let err: $.GoError = __goscriptTuple13[1]
 	if (err != null) {
 		return [null, err]
 	}
-	let maxCap = syntax.Regexp.prototype.MaxCap.call(re)
-	let capNames: $.Slice<string> = syntax.Regexp.prototype.CapNames.call(re)
+	let maxCap = (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as syntax.Regexp).MaxCap() : syntax.Regexp.prototype.MaxCap.call(re))
+	let capNames = (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as syntax.Regexp).CapNames() : syntax.Regexp.prototype.CapNames.call(re))
 
-	re = syntax.Regexp.prototype.Simplify.call(re)
-	let __goscriptTuple18: any = syntax.Compile(re)
-	let prog: syntax.Prog | $.VarRef<syntax.Prog> | null = __goscriptTuple18[0]
-	err = __goscriptTuple18[1]
+	re = (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as syntax.Regexp).Simplify() : syntax.Regexp.prototype.Simplify.call(re))
+	let __goscriptTuple14: any = syntax.Compile(re)
+	let prog: syntax.Prog | $.VarRef<syntax.Prog> | null = __goscriptTuple14[0]
+	err = __goscriptTuple14[1]
+	let prog$: syntax.Prog = prog == null ? $.pointerTarget<syntax.Prog>(prog) : (prog as any).__isVarRef === true ? (prog as any).value : (prog as any).__goValue === undefined ? (prog as any) : $.pointerTarget<syntax.Prog>(prog)
 	if (err != null) {
 		return [null, err]
 	}
-	let matchcap = $.pointerValue<syntax.Prog>(prog).NumCap
+	let matchcap = (prog$ as syntax.Prog).NumCap
 	if (matchcap < 2) {
 		matchcap = 2
 	}
-	let regexp: Regexp | $.VarRef<Regexp> | null = (await (async () => { const __goscriptLiteralField0 = await __goscript_onepass.compileOnePass(prog); const __goscriptLiteralField1 = $.uint(syntax.Prog.prototype.StartCond.call(prog), 8); const __goscriptLiteralField2 = minInputLen(re); return new Regexp({expr: expr, prog: prog, onepass: __goscriptLiteralField0, numSubexp: maxCap, subexpNames: capNames, cond: __goscriptLiteralField1, longest: longest, matchcap: matchcap, minInputLen: __goscriptLiteralField2}) })())
-	if ($.pointerValue<Regexp>(regexp).onepass == null) {
-		let __goscriptTuple19: any = syntax.Prog.prototype.Prefix.call(prog)
-		$.pointerValue<Regexp>(regexp).prefix = __goscriptTuple19[0]
-		$.pointerValue<Regexp>(regexp).prefixComplete = __goscriptTuple19[1]
-		$.pointerValue<Regexp>(regexp).maxBitStateLen = __goscript_backtrack.maxBitStateLen(prog)
+	let regexp = (await (async () => { const __goscriptLiteralField0 = await __goscript_onepass.compileOnePass(prog); const __goscriptLiteralField1 = (prog !== null && (prog as any).__isVarRef !== true && (prog as any).__goValue === undefined ? ((prog as any) as syntax.Prog).StartCond() : syntax.Prog.prototype.StartCond.call(prog)); const __goscriptLiteralField2 = minInputLen(re); return new Regexp(false, expr, prog, __goscriptLiteralField0, maxCap, undefined, capNames, undefined, undefined, undefined, undefined, undefined, matchcap, undefined, __goscriptLiteralField1, __goscriptLiteralField2, longest) })())
+	let regexp$: Regexp = regexp == null ? $.pointerTarget<Regexp>(regexp) : (regexp as any).__isVarRef === true ? (regexp as any).value : (regexp as any).__goValue === undefined ? (regexp as any) : $.pointerTarget<Regexp>(regexp)
+	if ((regexp$ as Regexp).onepass == null) {
+		let __goscriptTuple15: any = (prog !== null && (prog as any).__isVarRef !== true && (prog as any).__goValue === undefined ? ((prog as any) as syntax.Prog).Prefix() : syntax.Prog.prototype.Prefix.call(prog));
+		;(regexp$ as Regexp).prefix = __goscriptTuple15[0];
+		;(regexp$ as Regexp).prefixComplete = __goscriptTuple15[1];
+		;(regexp$ as Regexp).maxBitStateLen = __goscript_backtrack.maxBitStateLen(prog)
 	} else {
-		let __goscriptTuple20: any = __goscript_onepass.onePassPrefix(prog)
-		$.pointerValue<Regexp>(regexp).prefix = __goscriptTuple20[0]
-		$.pointerValue<Regexp>(regexp).prefixComplete = __goscriptTuple20[1]
-		$.pointerValue<Regexp>(regexp).prefixEnd = $.uint(__goscriptTuple20[2], 32)
+		let __goscriptTuple16: any = __goscript_onepass.onePassPrefix(prog);
+		;(regexp$ as Regexp).prefix = __goscriptTuple16[0];
+		;(regexp$ as Regexp).prefixComplete = __goscriptTuple16[1];
+		;(regexp$ as Regexp).prefixEnd = __goscriptTuple16[2]
 	}
-	if (!$.stringEqual($.pointerValue<Regexp>(regexp).prefix, "")) {
+	if (!$.stringEqual((regexp$ as Regexp).prefix, "")) {
 		// TODO(rsc): Remove this allocation by adding
 		// IndexString to package bytes.
-		$.pointerValue<Regexp>(regexp).prefixBytes = $.stringToBytes($.pointerValue<Regexp>(regexp).prefix)
-		let __goscriptTuple21: any = utf8.DecodeRuneInString($.pointerValue<Regexp>(regexp).prefix)
-		$.pointerValue<Regexp>(regexp).prefixRune = $.int(__goscriptTuple21[0], 32)
+		;(regexp$ as Regexp).prefixBytes = $.stringToBytes((regexp$ as Regexp).prefix)
+		let __goscriptTuple17: any = utf8.DecodeRuneInString((regexp$ as Regexp).prefix);
+		;(regexp$ as Regexp).prefixRune = __goscriptTuple17[0]
 	}
 
-	let n = $.len($.pointerValue<syntax.Prog>(prog).Inst)
+	let n = $.sliceLen((prog$ as syntax.Prog).Inst)
 	let i = 0
-	while (($.arrayIndex(matchSize, i) != 0) && ($.arrayIndex(matchSize, i) < n)) {
+	while ((matchSize[$.checkArrayIndex(i, 5)] != 0) && (matchSize[$.checkArrayIndex(i, 5)] < n)) {
 		i++
 	}
-	$.pointerValue<Regexp>(regexp).mpool = i
+	;(regexp$ as Regexp).mpool = i
 
 	return [regexp, null]
 }
 
-export let matchSize: number[] = [128, 512, 2048, 16384, 0]
+export let matchSize: number[] = $.arrayValue([128, 512, 2048, 16384, 0])
 
 export function __goscript_set_matchSize(__goscriptValue: number[]): void {
-	matchSize = __goscriptValue
+	matchSize = $.assignFieldValue(matchSize, __goscriptValue, __goscriptStatic0())
 }
 
-export let matchPool: sync.Pool[] = Array.from({ length: 5 }, () => $.markAsStructValue(new sync.Pool()))
+export let matchPool: sync.Pool[] = $.arrayValue(globalThis.Array.from({ length: 5 }, () => $.markAsStructValue(new sync.Pool())), /* @__PURE__ */ $.arrayType("sync.Pool", 5))
 
 export function __goscript_set_matchPool(__goscriptValue: sync.Pool[]): void {
-	matchPool = __goscriptValue
+	matchPool = $.assignFieldValue(matchPool, __goscriptValue, __goscriptStatic1())
 }
 
 export function minInputLen(re: syntax.Regexp | $.VarRef<syntax.Regexp> | null): number {
-	switch ($.pointerValue<syntax.Regexp>(re).Op) {
+	const re$: syntax.Regexp = re == null ? $.pointerTarget<syntax.Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<syntax.Regexp>(re)
+	switch ((re$ as syntax.Regexp).Op) {
 		default:
 		{
 			return 0
@@ -1689,12 +1650,12 @@ export function minInputLen(re: syntax.Regexp | $.VarRef<syntax.Regexp> | null):
 		case syntax.OpLiteral:
 		{
 			let l = 0
-			for (let __goscriptRangeTarget9 = $.pointerValue<syntax.Regexp>(re).Rune, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget9); __rangeIndex++) {
-				let r = __goscriptRangeTarget9![__rangeIndex]
-				if ($.int(r, 32) == $.int(utf8.RuneError, 32)) {
+			for (let __goscriptRangeTarget9 = (re$ as syntax.Regexp).Rune, __goscriptRangeWindow9 = $.sliceRange(__goscriptRangeTarget9), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow9.length; __rangeIndex++) {
+				let r = $.int((__goscriptRangeWindow9.backing[__goscriptRangeWindow9.offset + __rangeIndex] as number), 32)
+				if (r == 65533) {
 					l++
 				} else {
-					l = l + (utf8.RuneLen($.int(r, 32)))
+					l += utf8.RuneLen(r)
 				}
 			}
 			return l
@@ -1703,30 +1664,30 @@ export function minInputLen(re: syntax.Regexp | $.VarRef<syntax.Regexp> | null):
 		case syntax.OpCapture:
 		case syntax.OpPlus:
 		{
-			return minInputLen($.arrayIndex($.pointerValue<syntax.Regexp>(re).Sub!, 0))
+			return minInputLen($.plainSliceIndex((re$ as syntax.Regexp).Sub!, 0))
 			break
 		}
 		case syntax.OpRepeat:
 		{
-			return $.pointerValue<syntax.Regexp>(re).Min * minInputLen($.arrayIndex($.pointerValue<syntax.Regexp>(re).Sub!, 0))
+			return (re$ as syntax.Regexp).Min * minInputLen($.plainSliceIndex((re$ as syntax.Regexp).Sub!, 0))
 			break
 		}
 		case syntax.OpConcat:
 		{
 			let l = 0
-			for (let __goscriptRangeTarget10 = $.pointerValue<syntax.Regexp>(re).Sub, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget10); __rangeIndex++) {
-				let sub = __goscriptRangeTarget10![__rangeIndex]
-				l = l + (minInputLen(sub))
+			for (let __goscriptRangeTarget10 = (re$ as syntax.Regexp).Sub, __goscriptRangeWindow10 = $.sliceRange(__goscriptRangeTarget10), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow10.length; __rangeIndex++) {
+				let sub = (__goscriptRangeWindow10.backing[__goscriptRangeWindow10.offset + __rangeIndex] as syntax.Regexp | $.VarRef<syntax.Regexp> | null)
+				l += minInputLen(sub)
 			}
 			return l
 			break
 		}
 		case syntax.OpAlternate:
 		{
-			let l = minInputLen($.arrayIndex($.pointerValue<syntax.Regexp>(re).Sub!, 0))
-			let lnext: number = 0
-			for (let __goscriptRangeTarget11 = $.goSlice($.pointerValue<syntax.Regexp>(re).Sub, 1, undefined), __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget11); __rangeIndex++) {
-				let sub = __goscriptRangeTarget11![__rangeIndex]
+			let l = minInputLen($.plainSliceIndex((re$ as syntax.Regexp).Sub!, 0))
+			let lnext = 0
+			for (let __goscriptRangeTarget11 = $.goSlice((re$ as syntax.Regexp).Sub, 1, undefined), __goscriptRangeWindow11 = $.sliceRange(__goscriptRangeTarget11), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow11.length; __rangeIndex++) {
+				let sub = (__goscriptRangeWindow11.backing[__goscriptRangeWindow11.offset + __rangeIndex] as syntax.Regexp | $.VarRef<syntax.Regexp> | null)
 				lnext = minInputLen(sub)
 				if (lnext < l) {
 					l = lnext
@@ -1740,134 +1701,132 @@ export function minInputLen(re: syntax.Regexp | $.VarRef<syntax.Regexp> | null):
 }
 
 export async function MustCompile(str: string): globalThis.Promise<Regexp | $.VarRef<Regexp> | null> {
-	let __goscriptTuple22: any = await Compile(str)
-	let regexp: Regexp | $.VarRef<Regexp> | null = __goscriptTuple22[0]
-	let err = __goscriptTuple22[1]
+	let __goscriptTuple18: any = await Compile(str)
+	let regexp: Regexp | $.VarRef<Regexp> | null = __goscriptTuple18[0]
+	let err: $.GoError = __goscriptTuple18[1]
 	if (err != null) {
-		$.panic((("regexp: Compile(" + quote(str)) + "): ") + $.pointerValue<Exclude<$.GoError, null>>(err).Error())
+		$.panic("regexp: Compile(" + quote(str) + "): " + (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	}
 	return regexp
 }
 
 export async function MustCompilePOSIX(str: string): globalThis.Promise<Regexp | $.VarRef<Regexp> | null> {
-	let __goscriptTuple23: any = await CompilePOSIX(str)
-	let regexp: Regexp | $.VarRef<Regexp> | null = __goscriptTuple23[0]
-	let err = __goscriptTuple23[1]
+	let __goscriptTuple19: any = await CompilePOSIX(str)
+	let regexp: Regexp | $.VarRef<Regexp> | null = __goscriptTuple19[0]
+	let err: $.GoError = __goscriptTuple19[1]
 	if (err != null) {
-		$.panic((("regexp: CompilePOSIX(" + quote(str)) + "): ") + $.pointerValue<Exclude<$.GoError, null>>(err).Error())
+		$.panic("regexp: CompilePOSIX(" + quote(str) + "): " + (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	}
 	return regexp
 }
 
 export function quote(s: string): string {
 	if (strconv.CanBackquote(s)) {
-		return ("`" + s) + "`"
+		return "`" + s + "`"
 	}
 	return strconv.Quote(s)
 }
 
 export async function MatchReader(pattern: string, r: io.RuneReader | null): globalThis.Promise<[boolean, $.GoError]> {
-	let matched: boolean = false
+	let matched = false
 	let err: $.GoError = null! as $.GoError
-	let __goscriptTuple29: any = await Compile(pattern)
-	let re: Regexp | $.VarRef<Regexp> | null = __goscriptTuple29[0]
-	err = __goscriptTuple29[1]
+	let __goscriptTuple25: any = await Compile(pattern)
+	let re: Regexp | $.VarRef<Regexp> | null = __goscriptTuple25[0]
+	err = __goscriptTuple25[1]
 	if (err != null) {
 		return [false, err]
 	}
-	return [await Regexp.prototype.MatchReader.call(re, r), null]
+	return [await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).MatchReader(r) : Regexp.prototype.MatchReader.call(re, r)), null]
 }
 
 export async function MatchString(pattern: string, s: string): globalThis.Promise<[boolean, $.GoError]> {
-	let matched: boolean = false
+	let matched = false
 	let err: $.GoError = null! as $.GoError
-	let __goscriptTuple30: any = await Compile(pattern)
-	let re: Regexp | $.VarRef<Regexp> | null = __goscriptTuple30[0]
-	err = __goscriptTuple30[1]
+	let __goscriptTuple26: any = await Compile(pattern)
+	let re: Regexp | $.VarRef<Regexp> | null = __goscriptTuple26[0]
+	err = __goscriptTuple26[1]
 	if (err != null) {
 		return [false, err]
 	}
-	return [await Regexp.prototype.MatchString.call(re, s), null]
+	return [await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).MatchString(s) : Regexp.prototype.MatchString.call(re, s)), null]
 }
 
 export async function Match(pattern: string, b: $.Slice<number>): globalThis.Promise<[boolean, $.GoError]> {
-	let matched: boolean = false
+	let matched = false
 	let err: $.GoError = null! as $.GoError
-	let __goscriptTuple31: any = await Compile(pattern)
-	let re: Regexp | $.VarRef<Regexp> | null = __goscriptTuple31[0]
-	err = __goscriptTuple31[1]
+	let __goscriptTuple27: any = await Compile(pattern)
+	let re: Regexp | $.VarRef<Regexp> | null = __goscriptTuple27[0]
+	err = __goscriptTuple27[1]
 	if (err != null) {
 		return [false, err]
 	}
-	return [await Regexp.prototype.Match.call(re, b), null]
+	return [await (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).Match(b) : Regexp.prototype.Match.call(re, b)), null]
 }
 
-export let specialBytes: Uint8Array = new Uint8Array(16)
+export let specialBytes: Uint8Array = $.arrayValue(new Uint8Array(16))
 
 export function __goscript_set_specialBytes(__goscriptValue: Uint8Array): void {
-	specialBytes = __goscriptValue
+	specialBytes = $.assignFieldValue(specialBytes, __goscriptValue, __goscriptStatic2())
 }
 
 export function special(b: number): boolean {
-	return ($.uint(b, 8) < $.uint(utf8.RuneSelf, 8)) && ($.uint(($.arrayIndex(specialBytes, b % 16) & (1 << (Math.trunc(b / 16)))), 8) != $.uint(0, 8))
+	return (b < 128) && ($.uint((specialBytes[b % 16] & (((globalThis.Math.trunc(b / 16)) < 32 ? ((1 << (globalThis.Math.trunc(b / 16))) & 0xff) : 0))), 8) != 0)
 }
 
 function __goscriptInit0(): void {
-	for (let __goscriptRangeTarget12 = new Uint8Array([92, 46, 43, 42, 63, 40, 41, 124, 91, 93, 123, 125, 94, 36]), __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget12); __rangeIndex++) {
-		let b = __goscriptRangeTarget12![__rangeIndex]
-		specialBytes[b % 16] = specialBytes[b % 16] | ($.uint(1 << (Math.trunc(b / 16)), 8))
+	for (let __goscriptRangeTarget12 = new Uint8Array([92, 46, 43, 42, 63, 40, 41, 124, 91, 93, 123, 125, 94, 36]), __goscriptRangeWindow12 = $.sliceRange(__goscriptRangeTarget12), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow12.length; __rangeIndex++) {
+		let b = $.uint((__goscriptRangeWindow12.backing[__goscriptRangeWindow12.offset + __rangeIndex] as number), 8)
+		specialBytes[b % 16] |= $.uint(((globalThis.Math.trunc(b / 16)) < 32 ? ((1 << (globalThis.Math.trunc(b / 16))) & 0xff) : 0), 8)
 	}
 }
 
 export function QuoteMeta(s: string): string {
 	// A byte loop is correct because all metacharacters are ASCII.
-	let i: number = 0
-	for (i = 0; i < $.len(s); i++) {
-		if (special($.uint($.indexStringOrBytes(s, i), 8))) {
+	let i = 0
+	for (i = 0; i < $.stringLen(s); i++) {
+		if (special($.indexString(s, i))) {
 			break
 		}
 	}
 	// No meta characters found, so return original string.
-	if (i >= $.len(s)) {
+	if (i >= $.stringLen(s)) {
 		return s
 	}
 
-	let b: $.Slice<number> = $.makeSlice<number>((2 * $.len(s)) - i, undefined, "byte")
+	let b = $.makeSlice<number>((2 * $.stringLen(s)) - i, undefined, "byte")
 	$.copy(b, $.sliceStringOrBytes(s, undefined, i))
 	let j = i
-	for (; i < $.len(s); i++) {
-		if (special($.uint($.indexStringOrBytes(s, i), 8))) {
-			b![j] = $.uint(92, 8)
+	for (let __goscriptSliceWindow5 = $.sliceRange(b); i < $.stringLen(s); i++) {
+		if (special($.indexString(s, i))) {
+			;(__goscriptSliceWindow5.backing as any[])[$.windowSlot(__goscriptSliceWindow5, j)] = 92
 			j++
 		}
-		b![j] = $.uint($.indexStringOrBytes(s, i), 8)
+		;(__goscriptSliceWindow5.backing as any[])[$.windowSlot(__goscriptSliceWindow5, j)] = $.indexString(s, i)
 		j++
 	}
 	return $.bytesToString($.goSlice(b, undefined, j))
 }
 
 export function extract(str: string): [string, number, string, boolean] {
-	let name: string = ""
-	let num: number = 0
-	let rest: string = ""
-	let ok: boolean = false
+	let name = ""
+	let num = 0
+	let rest = ""
+	let ok = false
 	if ($.stringEqual(str, "")) {
 		return [name, num, rest, ok]
 	}
 	let brace = false
-	if ($.uint($.indexStringOrBytes(str, 0), 8) == $.uint(123, 8)) {
+	if ($.indexString(str, 0) == 123) {
 		brace = true
 		str = $.sliceStringOrBytes(str, 1, undefined)
 	}
 	let i = 0
-	while (i < $.len(str)) {
-		let __goscriptTuple32: any = utf8.DecodeRuneInString($.sliceStringOrBytes(str, i, undefined))
-		let rune = $.int(__goscriptTuple32[0], 32)
-		let size = __goscriptTuple32[1]
-		if ((!unicode.IsLetter($.int(rune, 32)) && !unicode.IsDigit($.int(rune, 32))) && ($.int(rune, 32) != $.int(95, 32))) {
+	while (i < $.stringLen(str)) {
+		let [rune, size] = utf8.DecodeRuneInString(str, i)
+		if ((!unicode.IsLetter(rune) && !unicode.IsDigit(rune)) && (rune != 95)) {
 			break
 		}
-		i = i + (size)
+		i += size
 	}
 	if (i == 0) {
 		// empty name is not okay
@@ -1875,7 +1834,7 @@ export function extract(str: string): [string, number, string, boolean] {
 	}
 	name = $.sliceStringOrBytes(str, undefined, i)
 	if (brace) {
-		if ((i >= $.len(str)) || ($.uint($.indexStringOrBytes(str, i), 8) != $.uint(125, 8))) {
+		if ((i >= $.stringLen(str)) || ($.indexString(str, i) != 125)) {
 			// missing closing brace
 			return [name, num, rest, ok]
 		}
@@ -1884,15 +1843,15 @@ export function extract(str: string): [string, number, string, boolean] {
 
 	// Parse number.
 	num = 0
-	for (let __goscriptShadow3 = 0; __goscriptShadow3 < $.len(name); __goscriptShadow3++) {
-		if ((($.uint($.indexStringOrBytes(name, __goscriptShadow3), 8) < $.uint(48, 8)) || ($.uint(57, 8) < $.uint($.indexStringOrBytes(name, __goscriptShadow3), 8))) || (num >= 1e8)) {
+	for (let __goscriptShadow3 = 0; __goscriptShadow3 < $.stringLen(name); __goscriptShadow3++) {
+		if ((($.indexString(name, __goscriptShadow3) < 48) || (57 < $.indexString(name, __goscriptShadow3))) || (num >= 100000000)) {
 			num = -1
 			break
 		}
-		num = ((num * 10) + $.int($.indexStringOrBytes(name, __goscriptShadow3))) - 48
+		num = ((num * 10) + $.indexString(name, __goscriptShadow3)) - 48
 	}
 	// Disallow leading zeros.
-	if (($.uint($.indexStringOrBytes(name, 0), 8) == $.uint(48, 8)) && ($.len(name) > 1)) {
+	if (($.indexString(name, 0) == 48) && ($.stringLen(name) > 1)) {
 		num = -1
 	}
 
@@ -1901,4 +1860,21 @@ export function extract(str: string): [string, number, string, boolean] {
 	return [name, num, rest, ok]
 }
 
-__goscriptInit0()
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 5))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.arrayType("sync.Pool", 5))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 16))
+}
+
+var __goscriptAwait: any
+
+export { __goscriptInit0 }

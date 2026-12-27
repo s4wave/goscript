@@ -58,42 +58,22 @@ export function Base(path: string): string {
 // slashes are removed. If the path is empty, Dir returns ".".
 // If the path consists entirely of separators, Dir returns a single separator.
 export function Dir(path: string): string {
-  if (path === '') {
-    return '.'
-  }
-
-  // Strip trailing slashes
-  path = path.replace(/\/+$/, '')
-
-  if (path === '') {
-    return '/'
-  }
-
-  // Find the last slash
+  // Drop the last element, keeping the separator that precedes it, then clean,
+  // as Go's filepath.Dir does.
   const i = path.lastIndexOf('/')
-  if (i >= 0) {
-    const dir = path.substring(0, i)
-    return Clean(dir === '' ? '/' : dir)
-  }
-
-  return '.'
+  return Clean(i < 0 ? '.' : path.slice(0, i + 1))
 }
 
 // Ext returns the file name extension used by path.
 // The extension is the suffix beginning at the final dot
 // in the final element of path; it is empty if there is no dot.
 export function Ext(path: string): string {
-  const base = Base(path)
-
-  // Handle special case: if the base starts with a dot and has no other dots,
-  // it's a hidden file with no extension
-  if (base.startsWith('.') && base.indexOf('.', 1) === -1) {
-    return ''
-  }
-
-  const i = base.lastIndexOf('.')
-  if (i >= 0) {
-    return base.substring(i)
+  // Scan the final element from its end for a dot, as Go does, so that a
+  // leading dot is the whole extension, as in ".hidden".
+  for (let i = path.length - 1; i >= 0 && path[i] !== '/'; i--) {
+    if (path[i] === '.') {
+      return path.slice(i)
+    }
   }
   return ''
 }
@@ -239,27 +219,12 @@ export function SplitList(path: string): string[] {
   return path.split(String.fromCharCode(ListSeparator))
 }
 
-// HasPrefix tests whether the path p begins with prefix.
+// HasPrefix exists for historical compatibility and should not be used.
+//
+// Deprecated: HasPrefix does not respect path boundaries and does not ignore
+// case when required.
 export function HasPrefix(p: string, prefix: string): boolean {
-  if (prefix === '') {
-    return true
-  }
-
-  // Normalize both paths
-  const normalP = Clean(p)
-  const normalPrefix = Clean(prefix)
-
-  if (normalP === normalPrefix) {
-    return true
-  }
-
-  // Check if p starts with prefix followed by a separator
-  if (normalP.startsWith(normalPrefix)) {
-    const remaining = normalP.substring(normalPrefix.length)
-    return remaining.startsWith('/')
-  }
-
-  return false
+  return p.startsWith(prefix)
 }
 
 // Abs returns an absolute representation of path. If the path is not absolute
@@ -439,11 +404,6 @@ export async function EvalSymlinks(path: string): Promise<[string, $.GoError]> {
     start = 0
   }
   return [Clean(dest), null]
-}
-
-export function Glob(_pattern: string): [string[], $.GoError] {
-  // No filesystem support, return empty array
-  return [[], null]
 }
 
 // WalkFunc is the type of the function called for each file or directory

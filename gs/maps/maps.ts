@@ -13,7 +13,7 @@ export function Equal<
   }
   for (const [k, v1] of m1?.entries() ?? []) {
     let [v2, ok] = $.mapGet(m2, k, null as any)
-    if (!ok || v1 != v2) {
+    if (!ok || !$.comparableEqual(v1, v2)) {
       return false
     }
   }

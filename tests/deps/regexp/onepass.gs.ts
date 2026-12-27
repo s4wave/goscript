@@ -2,66 +2,41 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syntax from "@goscript/regexp/syntax/index.js"
-
 import * as slices from "@goscript/slices/index.js"
-
 import * as strings from "@goscript/strings/index.js"
-
 import * as unicode from "@goscript/unicode/index.js"
-
 import * as utf8 from "@goscript/unicode/utf8/index.js"
-import "@goscript/regexp/syntax/index.js"
-import "@goscript/slices/index.js"
-import "@goscript/strings/index.js"
-import "@goscript/unicode/index.js"
+import "@goscript/sync/index.js"
+import "@goscript/io/index.js"
+import "@goscript/bytes/index.js"
+import "@goscript/iter/index.js"
+import "@goscript/strconv/index.js"
 import "@goscript/unicode/utf8/index.js"
 
 export class onePassProg {
-	public get Inst(): $.Slice<onePassInst> {
-		return this._fields.Inst.value
-	}
-	public set Inst(value: $.Slice<onePassInst>) {
-		this._fields.Inst.value = value
-	}
+	public declare Inst: $.Slice<onePassInst>
 
-	public get Start(): number {
-		return this._fields.Start.value
-	}
-	public set Start(value: number) {
-		this._fields.Start.value = value
-	}
+	public declare Start: number
 
-	public get NumCap(): number {
-		return this._fields.NumCap.value
-	}
-	public set NumCap(value: number) {
-		this._fields.NumCap.value = value
-	}
+	public declare NumCap: number
 
-	public _fields: {
-		Inst: $.VarRef<$.Slice<onePassInst>>
-		Start: $.VarRef<number>
-		NumCap: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{Inst?: $.Slice<onePassInst>, Start?: number, NumCap?: number}>) {
-		this._fields = {
-			Inst: $.varRef(init?.Inst ?? (null! as $.Slice<onePassInst>)),
-			Start: $.varRef(init?.Start ?? (0 as number)),
-			NumCap: $.varRef(init?.NumCap ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, Inst$?: $.Slice<onePassInst>, Start$?: number, NumCap$?: number) {
+		this.Inst = Inst$ ?? (null! as $.Slice<onePassInst>)
+		this.Start = Start$ ?? 0
+		this.NumCap = NumCap$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): onePassProg {
-		const cloned = new onePassProg()
-		cloned._fields = {
-			Inst: $.varRef(this._fields.Inst.value),
-			Start: $.varRef(this._fields.Start.value),
-			NumCap: $.varRef(this._fields.NumCap.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new onePassProg(true, this.Inst, this.Start, this.NumCap)
+	}
+
+	public __goscriptAssign(source: onePassProg): this {
+		this.Inst = source.Inst
+		this.Start = source.Start
+		this.NumCap = source.NumCap
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -69,44 +44,29 @@ export class onePassProg {
 		() => new onePassProg(),
 		[],
 		onePassProg,
-		[{ name: "Inst", key: "Inst", type: { kind: $.TypeKind.Slice, elemType: "regexp.onePassInst" } }, { name: "Start", key: "Start", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "NumCap", key: "NumCap", type: { kind: $.TypeKind.Basic, name: "int" } }]
+		() => [{ name: "Inst", key: "Inst", type: /* @__PURE__ */ $.sliceType("regexp.onePassInst") }, { name: "Start", key: "Start", type: /* @__PURE__ */ $.basicType("int") }, { name: "NumCap", key: "NumCap", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
 export class onePassInst {
-	public get Inst(): syntax.Inst {
-		return this._fields.Inst.value
-	}
-	public set Inst(value: syntax.Inst) {
-		this._fields.Inst.value = value
-	}
+	public declare Inst: syntax.Inst
 
-	public get Next(): $.Slice<number> {
-		return this._fields.Next.value
-	}
-	public set Next(value: $.Slice<number>) {
-		this._fields.Next.value = value
-	}
+	public declare Next: $.Slice<number>
 
-	public _fields: {
-		Inst: $.VarRef<syntax.Inst>
-		Next: $.VarRef<$.Slice<number>>
-	}
-
-	constructor(init?: Partial<{Inst?: syntax.Inst, Next?: $.Slice<number>}>) {
-		this._fields = {
-			Inst: $.varRef(init?.Inst ? $.markAsStructValue($.cloneStructValue(init.Inst)) : $.markAsStructValue(new syntax.Inst())),
-			Next: $.varRef(init?.Next ?? (null! as $.Slice<number>))
-		}
+	constructor(__goscriptValue?: boolean, Inst$?: syntax.Inst, Next$?: $.Slice<number>) {
+		this.Inst = Inst$ ?? new syntax.Inst(true)
+		this.Next = Next$ ?? (null! as $.Slice<number>)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): onePassInst {
-		const cloned = new onePassInst()
-		cloned._fields = {
-			Inst: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.Inst.value))),
-			Next: $.varRef(this._fields.Next.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new onePassInst(true, this.Inst.clone(), this.Next)
+	}
+
+	public __goscriptAssign(source: onePassInst): this {
+		this.Inst.__goscriptAssign(source.Inst)
+		this.Next = source.Next
+		return this
 	}
 
 	public MatchEmptyWidth(before: any, after: any): any {
@@ -125,197 +85,181 @@ export class onePassInst {
 		return $.pointerValue<syntax.Inst>(this.Inst).String()
 	}
 
+	public op(): any {
+		return $.pointerValue<syntax.Inst>(this.Inst).op()
+	}
+
 	static __typeInfo = $.registerStructType(
 		"regexp.onePassInst",
 		() => new onePassInst(),
-		[{ name: "MatchEmptyWidth", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "MatchRune", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "MatchRunePos", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "String", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }],
+		() => [{ name: "MatchEmptyWidth", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "MatchRune", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "MatchRunePos", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "op", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("uint8", "syntax.InstOp") }], pointerReceiver: true }],
 		onePassInst,
-		[{ name: "Inst", key: "Inst", type: "syntax.Inst", anonymous: true }, { name: "Next", key: "Next", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint32" } } }]
+		() => [{ name: "Inst", key: "Inst", type: "syntax.Inst", anonymous: true }, { name: "Next", key: "Next", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")) }]
 	)
 }
 
 export class queueOnePass {
-	public get sparse(): $.Slice<number> {
-		return this._fields.sparse.value
-	}
-	public set sparse(value: $.Slice<number>) {
-		this._fields.sparse.value = value
-	}
+	public declare sparse: $.Slice<number>
 
-	public get dense(): $.Slice<number> {
-		return this._fields.dense.value
-	}
-	public set dense(value: $.Slice<number>) {
-		this._fields.dense.value = value
-	}
+	public declare dense: $.Slice<number>
 
-	public get size(): number {
-		return this._fields.size.value
-	}
-	public set size(value: number) {
-		this._fields.size.value = value
-	}
+	public declare size: number
 
-	public get nextIndex(): number {
-		return this._fields.nextIndex.value
-	}
-	public set nextIndex(value: number) {
-		this._fields.nextIndex.value = value
-	}
+	public declare nextIndex: number
 
-	public _fields: {
-		sparse: $.VarRef<$.Slice<number>>
-		dense: $.VarRef<$.Slice<number>>
-		size: $.VarRef<number>
-		nextIndex: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{sparse?: $.Slice<number>, dense?: $.Slice<number>, size?: number, nextIndex?: number}>) {
-		this._fields = {
-			sparse: $.varRef(init?.sparse ?? (null! as $.Slice<number>)),
-			dense: $.varRef(init?.dense ?? (null! as $.Slice<number>)),
-			size: $.varRef(init?.size ?? (0 as number)),
-			nextIndex: $.varRef(init?.nextIndex ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, sparse$?: $.Slice<number>, dense$?: $.Slice<number>, size$?: number, nextIndex$?: number) {
+		this.sparse = sparse$ ?? (null! as $.Slice<number>)
+		this.dense = dense$ ?? (null! as $.Slice<number>)
+		this.size = size$ ?? 0
+		this.nextIndex = nextIndex$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): queueOnePass {
-		const cloned = new queueOnePass()
-		cloned._fields = {
-			sparse: $.varRef(this._fields.sparse.value),
-			dense: $.varRef(this._fields.dense.value),
-			size: $.varRef(this._fields.size.value),
-			nextIndex: $.varRef(this._fields.nextIndex.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new queueOnePass(true, this.sparse, this.dense, this.size, this.nextIndex)
+	}
+
+	public __goscriptAssign(source: queueOnePass): this {
+		this.sparse = source.sparse
+		this.dense = source.dense
+		this.size = source.size
+		this.nextIndex = source.nextIndex
+		return this
 	}
 
 	public clear(): void {
-		let q: queueOnePass | $.VarRef<queueOnePass> | null = this
-		$.pointerValue<queueOnePass>(q).size = $.uint(0, 32)
-		$.pointerValue<queueOnePass>(q).nextIndex = $.uint(0, 32)
+		const q: queueOnePass | $.VarRef<queueOnePass> | null = this;
+		const q$: queueOnePass = q == null ? $.pointerTarget<queueOnePass>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queueOnePass>(q);
+		;(q$ as queueOnePass).size = 0;
+		;(q$ as queueOnePass).nextIndex = 0
 	}
 
 	public contains(u: number): boolean {
-		const q: queueOnePass | $.VarRef<queueOnePass> | null = this
-		if ($.uint(u, 32) >= $.uint($.uint($.len($.pointerValue<queueOnePass>(q).sparse), 32), 32)) {
+		const q: queueOnePass | $.VarRef<queueOnePass> | null = this;
+		const q$: queueOnePass = q == null ? $.pointerTarget<queueOnePass>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queueOnePass>(q)
+		if (u >= $.uint($.sliceLen((q$ as queueOnePass).sparse), 32)) {
 			return false
 		}
-		return ($.uint($.arrayIndex($.pointerValue<queueOnePass>(q).sparse!, u), 32) < $.uint($.pointerValue<queueOnePass>(q).size, 32)) && ($.uint($.arrayIndex($.pointerValue<queueOnePass>(q).dense!, $.arrayIndex($.pointerValue<queueOnePass>(q).sparse!, u)), 32) == $.uint(u, 32))
+		return ($.typedSliceIndex((q$ as queueOnePass).sparse!, u) < (q$ as queueOnePass).size) && ($.typedSliceIndex((q$ as queueOnePass).dense!, $.typedSliceIndex((q$ as queueOnePass).sparse!, u)) == u)
 	}
 
 	public empty(): boolean {
-		const q: queueOnePass | $.VarRef<queueOnePass> | null = this
-		return $.uint($.pointerValue<queueOnePass>(q).nextIndex, 32) >= $.uint($.pointerValue<queueOnePass>(q).size, 32)
+		const q: queueOnePass | $.VarRef<queueOnePass> | null = this;
+		const q$: queueOnePass = q == null ? $.pointerTarget<queueOnePass>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queueOnePass>(q)
+		return (q$ as queueOnePass).nextIndex >= (q$ as queueOnePass).size
 	}
 
 	public insert(u: number): void {
-		const q: queueOnePass | $.VarRef<queueOnePass> | null = this
-		if (!queueOnePass.prototype.contains.call(q, $.uint(u, 32))) {
-			queueOnePass.prototype.insertNew.call(q, $.uint(u, 32))
+		const q: queueOnePass | $.VarRef<queueOnePass> | null = this;
+		if (!(q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as queueOnePass).contains(u) : queueOnePass.prototype.contains.call(q, u))) {
+			void (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as queueOnePass).insertNew(u) : queueOnePass.prototype.insertNew.call(q, u))
 		}
 	}
 
 	public insertNew(u: number): void {
-		let q: queueOnePass | $.VarRef<queueOnePass> | null = this
-		if ($.uint(u, 32) >= $.uint($.uint($.len($.pointerValue<queueOnePass>(q).sparse), 32), 32)) {
+		const q: queueOnePass | $.VarRef<queueOnePass> | null = this;
+		const q$: queueOnePass = q == null ? $.pointerTarget<queueOnePass>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queueOnePass>(q)
+		if (u >= $.uint($.sliceLen((q$ as queueOnePass).sparse), 32)) {
 			return
 		}
-		$.pointerValue<queueOnePass>(q).sparse![u] = $.uint($.pointerValue<queueOnePass>(q).size, 32)
-		$.pointerValue<queueOnePass>(q).dense![$.pointerValue<queueOnePass>(q).size] = $.uint(u, 32)
-		$.pointerValue<queueOnePass>(q).size++
+		$.sliceElems((q$ as queueOnePass).sparse!)[$.sliceSlot((q$ as queueOnePass).sparse!, u)] = (q$ as queueOnePass).size
+		$.sliceElems((q$ as queueOnePass).dense!)[$.sliceSlot((q$ as queueOnePass).dense!, (q$ as queueOnePass).size)] = u;
+		;(q$ as queueOnePass).size = (((q$ as queueOnePass).size + 1) >>> 0)
 	}
 
 	public next(): number {
-		let q: queueOnePass | $.VarRef<queueOnePass> | null = this
-		let n: number = 0
-		n = $.uint($.arrayIndex($.pointerValue<queueOnePass>(q).dense!, $.pointerValue<queueOnePass>(q).nextIndex), 32)
-		$.pointerValue<queueOnePass>(q).nextIndex++
+		const q: queueOnePass | $.VarRef<queueOnePass> | null = this;
+		let n = 0
+		const q$: queueOnePass = q == null ? $.pointerTarget<queueOnePass>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queueOnePass>(q)
+		n = $.typedSliceIndex((q$ as queueOnePass).dense!, (q$ as queueOnePass).nextIndex);
+		;(q$ as queueOnePass).nextIndex = (((q$ as queueOnePass).nextIndex + 1) >>> 0)
 		return n
 	}
 
 	static __typeInfo = $.registerStructType(
 		"regexp.queueOnePass",
 		() => new queueOnePass(),
-		[{ name: "clear", args: [], returns: [] }, { name: "contains", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "empty", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "insert", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "insertNew", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "next", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "uint32" } }] }],
+		() => [{ name: "clear", args: [], returns: [], pointerReceiver: true }, { name: "contains", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "empty", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "insert", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "insertNew", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "next", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("uint32") }], pointerReceiver: true }],
 		queueOnePass,
-		[{ name: "sparse", key: "sparse", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint32" } } }, { name: "dense", key: "dense", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint32" } } }, { name: "size", key: "size", type: { kind: $.TypeKind.Basic, name: "uint32" } }, { name: "nextIndex", key: "nextIndex", type: { kind: $.TypeKind.Basic, name: "uint32" } }]
+		() => [{ name: "sparse", key: "sparse", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")) }, { name: "dense", key: "dense", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")) }, { name: "size", key: "size", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "nextIndex", key: "nextIndex", type: /* @__PURE__ */ $.basicType("uint32") }]
 	)
 }
 
 export const mergeFailed: number = 4294967295
 
 export function onePassPrefix(p: syntax.Prog | $.VarRef<syntax.Prog> | null): [string, boolean, number] {
-	let prefix: string = ""
-	let complete: boolean = false
-	let pc: number = 0
-	let i: syntax.Inst | $.VarRef<syntax.Inst> | null = $.indexRef($.pointerValue<syntax.Prog>(p).Inst!, $.pointerValue<syntax.Prog>(p).Start)
-	if (($.uint($.pointerValue<syntax.Inst>(i).Op, 8) != $.uint(syntax.InstEmptyWidth, 8)) || ($.uint((($.uint($.pointerValue<syntax.Inst>(i).Arg, 8)) & syntax.EmptyBeginText), 8) == $.uint(0, 8))) {
-		return ["", $.uint($.pointerValue<syntax.Inst>(i).Op, 8) == $.uint(syntax.InstMatch, 8), $.uint($.uint($.pointerValue<syntax.Prog>(p).Start, 32), 32)]
+	let prefix = ""
+	let complete = false
+	let pc = 0
+	const p$: syntax.Prog = p == null ? $.pointerTarget<syntax.Prog>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<syntax.Prog>(p)
+	let i: syntax.Inst | $.VarRef<syntax.Inst> | null = $.indexRef((p$ as syntax.Prog).Inst!, (p$ as syntax.Prog).Start)
+	if (($.pointerValue<syntax.Inst>(i).Op != 3) || ($.uint((($.uint($.pointerValue<syntax.Inst>(i).Arg, 8)) & syntax.EmptyBeginText), 8) == 0)) {
+		return ["", $.pointerValue<syntax.Inst>(i).Op == 4, $.uint((p$ as syntax.Prog).Start, 32)]
 	}
-	pc = $.uint($.pointerValue<syntax.Inst>(i).Out, 32)
-	i = $.indexRef($.pointerValue<syntax.Prog>(p).Inst!, pc)
-	while ($.uint($.pointerValue<syntax.Inst>(i).Op, 8) == $.uint(syntax.InstNop, 8)) {
-		pc = $.uint($.pointerValue<syntax.Inst>(i).Out, 32)
-		i = $.indexRef($.pointerValue<syntax.Prog>(p).Inst!, pc)
+	pc = $.pointerValue<syntax.Inst>(i).Out
+	i = $.indexRef((p$ as syntax.Prog).Inst!, pc)
+	while ($.pointerValue<syntax.Inst>(i).Op == 6) {
+		pc = $.pointerValue<syntax.Inst>(i).Out
+		i = $.indexRef((p$ as syntax.Prog).Inst!, pc)
 	}
 	// Avoid allocation of buffer if prefix is empty.
-	if (($.uint(iop(i), 8) != $.uint(syntax.InstRune, 8)) || ($.len($.pointerValue<syntax.Inst>(i).Rune) != 1)) {
-		return ["", $.uint($.pointerValue<syntax.Inst>(i).Op, 8) == $.uint(syntax.InstMatch, 8), $.uint($.uint($.pointerValue<syntax.Prog>(p).Start, 32), 32)]
+	if ((iop(i) != 7) || ($.sliceLen($.pointerValue<syntax.Inst>(i).Rune) != 1)) {
+		return ["", $.pointerValue<syntax.Inst>(i).Op == 4, $.uint((p$ as syntax.Prog).Start, 32)]
 	}
 
 	// Have prefix; gather characters.
-	let buf: $.VarRef<strings.Builder> = $.varRef($.markAsStructValue(new strings.Builder()))
-	while (((($.uint(iop(i), 8) == $.uint(syntax.InstRune, 8)) && ($.len($.pointerValue<syntax.Inst>(i).Rune) == 1)) && ($.uint(($.uint($.pointerValue<syntax.Inst>(i).Arg, 16) & syntax.FoldCase), 16) == $.uint(0, 16))) && ($.int($.arrayIndex($.pointerValue<syntax.Inst>(i).Rune!, 0), 32) != $.int(utf8.RuneError, 32))) {
-		buf.value.WriteRune($.int($.arrayIndex($.pointerValue<syntax.Inst>(i).Rune!, 0), 32))
-		let __goscriptAssign0_0: number = $.uint($.pointerValue<syntax.Inst>(i).Out, 32)
-		let __goscriptAssign0_1: syntax.Inst | $.VarRef<syntax.Inst> | null = $.indexRef($.pointerValue<syntax.Prog>(p).Inst!, $.pointerValue<syntax.Inst>(i).Out)
+	let buf = $.varRef($.markAsStructValue(new strings.Builder()))
+	while ((((iop(i) == 7) && ($.sliceLen($.pointerValue<syntax.Inst>(i).Rune) == 1)) && ($.uint(($.uint($.pointerValue<syntax.Inst>(i).Arg, 16) & syntax.FoldCase), 16) == 0)) && ($.typedSliceIndex($.pointerValue<syntax.Inst>(i).Rune!, 0) != 65533)) {
+		buf.value.WriteRune($.typedSliceIndex($.pointerValue<syntax.Inst>(i).Rune!, 0))
+		let __goscriptAssign0_0: number = $.pointerValue<syntax.Inst>(i).Out
+		let __goscriptAssign0_1: syntax.Inst | $.VarRef<syntax.Inst> | null = $.indexRef((p$ as syntax.Prog).Inst!, $.pointerValue<syntax.Inst>(i).Out)
 		pc = __goscriptAssign0_0
 		i = __goscriptAssign0_1
 	}
-	if ((($.uint($.pointerValue<syntax.Inst>(i).Op, 8) == $.uint(syntax.InstEmptyWidth, 8)) && ($.uint(($.uint($.pointerValue<syntax.Inst>(i).Arg, 8) & syntax.EmptyEndText), 8) != $.uint(0, 8))) && ($.uint($.arrayIndex($.pointerValue<syntax.Prog>(p).Inst!, $.pointerValue<syntax.Inst>(i).Out).Op, 8) == $.uint(syntax.InstMatch, 8))) {
+	if ((($.pointerValue<syntax.Inst>(i).Op == 3) && ($.uint(($.uint($.pointerValue<syntax.Inst>(i).Arg, 8) & syntax.EmptyEndText), 8) != 0)) && ($.plainSliceIndex((p$ as syntax.Prog).Inst!, $.pointerValue<syntax.Inst>(i).Out).Op == 4)) {
 		complete = true
 	}
-	return [buf.value.String(), complete, $.uint(pc, 32)]
+	return [buf.value.String(), complete, pc]
 }
 
 export function onePassNext(i: onePassInst | $.VarRef<onePassInst> | null, r: number): number {
-	let next = $.pointerValue<onePassInst>(i).Inst.MatchRunePos($.int(r, 32))
+	const i$: onePassInst = i == null ? $.pointerTarget<onePassInst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<onePassInst>(i)
+	let next = (i$ as onePassInst).Inst.MatchRunePos(r)
 	if (next >= 0) {
-		return $.uint($.arrayIndex($.pointerValue<onePassInst>(i).Next!, next), 32)
+		return $.typedSliceIndex((i$ as onePassInst).Next!, next)
 	}
-	if ($.uint($.pointerValue<onePassInst>(i).Inst.Op, 8) == $.uint(syntax.InstAltMatch, 8)) {
-		return $.uint($.pointerValue<onePassInst>(i).Inst.Out, 32)
+	if ((i$ as onePassInst).Inst.Op == 1) {
+		return (i$ as onePassInst).Inst.Out
 	}
-	return $.uint(0, 32)
+	return 0
 }
 
 export function iop(i: syntax.Inst | $.VarRef<syntax.Inst> | null): syntax.InstOp {
-	let op = $.uint($.pointerValue<syntax.Inst>(i).Op, 8)
+	let op = $.pointerValue<syntax.Inst>(i).Op
 	switch (op) {
 		case syntax.InstRune1:
 		case syntax.InstRuneAny:
 		case syntax.InstRuneAnyNotNL:
 		{
-			op = $.uint(syntax.InstRune, 8)
+			op = 7
 			break
 		}
 	}
-	return $.uint(op, 8)
+	return op
 }
 
 export function newQueue(size: number): queueOnePass | $.VarRef<queueOnePass> | null {
 	let q: queueOnePass | $.VarRef<queueOnePass> | null = null! as queueOnePass | $.VarRef<queueOnePass> | null
-	return new queueOnePass({sparse: $.makeSlice<number>(size, undefined, "number"), dense: $.makeSlice<number>(size, undefined, "number")})
+	return new queueOnePass(false, $.makeSlice<number>(size, undefined, "uint32"), $.makeSlice<number>(size, undefined, "uint32"))
 }
 
-export let noRune: $.Slice<number> = $.arrayToSlice<number>([])
+export let noRune: $.Slice<number> = ($.typedSliceOf(Int32Array, []) as $.Slice<number>)
 
 export function __goscript_set_noRune(__goscriptValue: $.Slice<number>): void {
 	noRune = __goscriptValue
 }
 
-export let noNext: $.Slice<number> = $.arrayToSlice<number>([$.uint(4294967295, 32)])
+export let noNext: $.Slice<number> = ($.typedSliceOf(Uint32Array, [4294967295]) as $.Slice<number>)
 
 export function __goscript_set_noNext(__goscriptValue: $.Slice<number>): void {
 	noNext = __goscriptValue
@@ -323,17 +267,17 @@ export function __goscript_set_noNext(__goscriptValue: $.Slice<number>): void {
 
 export async function mergeRuneSets(leftRunes: $.VarRef<$.Slice<number>> | null, rightRunes: $.VarRef<$.Slice<number>> | null, leftPC: number, rightPC: number): globalThis.Promise<[$.Slice<number>, $.Slice<number>]> {
 	using __defer = new $.DisposableStack()
-	let leftLen = $.len($.pointerValue<$.Slice<number>>(leftRunes))
-	let rightLen = $.len($.pointerValue<$.Slice<number>>(rightRunes))
+	let leftLen = $.sliceLen($.pointerValue<$.Slice<number>>(leftRunes))
+	let rightLen = $.sliceLen($.pointerValue<$.Slice<number>>(rightRunes))
 	if (((leftLen & 0x1) != 0) || ((rightLen & 0x1) != 0)) {
 		$.panic("mergeRuneSets odd length []rune")
 	}
-	let lx: $.VarRef<number> = $.varRef(0)
-	let rx: $.VarRef<number> = $.varRef(0)
-	let merged: $.Slice<number> = $.makeSlice<number>(0, undefined, "number")
-	let next: $.Slice<number> = $.makeSlice<number>(0, undefined, "number")
+	let lx = $.varRef(0)
+	let rx = $.varRef(0)
+	let merged: $.Slice<number> = $.makeSlice<number>(0, undefined, "int32")
+	let next: $.Slice<number> = $.makeSlice<number>(0, undefined, "uint32")
 	let ok = true
-	__defer.defer(() => { ((): void => {
+	__defer.defer(() => { (() => {
 		if (!ok) {
 			merged = null
 			next = null
@@ -341,37 +285,37 @@ export async function mergeRuneSets(leftRunes: $.VarRef<$.Slice<number>> | null,
 	})() })
 
 	let ix = -1
-	let extend: ((newLow: $.VarRef<number> | null, newArray: $.VarRef<$.Slice<number>> | null, pc: number) => boolean | globalThis.Promise<boolean>) | null = $.functionValue((newLow: $.VarRef<number> | null, newArray: $.VarRef<$.Slice<number>> | null, pc: number): boolean => {
-		if ((ix > 0) && ($.int($.arrayIndex(($.pointerValue<$.Slice<number>>(newArray))!, $.pointerValue<number>(newLow)), 32) <= $.int($.arrayIndex(merged!, ix), 32))) {
+	let extend = $.functionValue((newLow: $.VarRef<number> | null, newArray: $.VarRef<$.Slice<number>> | null, pc: number): boolean => {
+		if ((ix > 0) && ($.typedSliceIndex(($.pointerValue<$.Slice<number>>(newArray))!, $.pointerValue<number>(newLow)) <= $.typedSliceIndex(merged!, ix))) {
 			return false
 		}
-		merged = $.append(merged, $.int($.arrayIndex(($.pointerValue<$.Slice<number>>(newArray))!, $.pointerValue<number>(newLow)), 32), $.int($.arrayIndex(($.pointerValue<$.Slice<number>>(newArray))!, $.pointerValue<number>(newLow) + 1), 32))
-		newLow!.value = newLow!.value + (2)
-		ix = ix + (2)
-		next = $.append(next, $.uint(pc, 32))
+		merged = $.appendValues(merged, $.typedSliceHints.int32, $.typedSliceIndex(($.pointerValue<$.Slice<number>>(newArray))!, $.pointerValue<number>(newLow)), $.typedSliceIndex(($.pointerValue<$.Slice<number>>(newArray))!, $.pointerValue<number>(newLow) + 1))
+		newLow!.value += 2
+		ix += 2
+		next = $.appendOne(next, pc, $.typedSliceHints.uint32)
 		return true
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Pointer, elemType: { kind: $.TypeKind.Basic, name: "int" } }, { kind: $.TypeKind.Pointer, elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int32" } } }, { kind: $.TypeKind.Basic, name: "uint32" }], results: [{ kind: $.TypeKind.Basic, name: "bool" }] } as $.FunctionTypeInfo))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32"))), /* @__PURE__ */ $.basicType("uint32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 
 	while ((lx.value < leftLen) || (rx.value < rightLen)) {
-		switch (true) {
+		switch ((true as boolean)) {
 			case rx.value >= rightLen:
 			{
-				ok = await extend!(lx, leftRunes, $.uint(leftPC, 32))
+				ok = extend(lx, leftRunes, leftPC)
 				break
 			}
 			case lx.value >= leftLen:
 			{
-				ok = await extend!(rx, rightRunes, $.uint(rightPC, 32))
+				ok = extend(rx, rightRunes, rightPC)
 				break
 			}
-			case $.int($.arrayIndex(($.pointerValue<$.Slice<number>>(rightRunes))!, rx.value), 32) < $.int($.arrayIndex(($.pointerValue<$.Slice<number>>(leftRunes))!, lx.value), 32):
+			case $.typedSliceIndex(($.pointerValue<$.Slice<number>>(rightRunes))!, rx.value) < $.typedSliceIndex(($.pointerValue<$.Slice<number>>(leftRunes))!, lx.value):
 			{
-				ok = await extend!(rx, rightRunes, $.uint(rightPC, 32))
+				ok = extend(rx, rightRunes, rightPC)
 				break
 			}
 			default:
 			{
-				ok = await extend!(lx, leftRunes, $.uint(leftPC, 32))
+				ok = extend(lx, leftRunes, leftPC)
 				break
 			}
 		}
@@ -383,8 +327,9 @@ export async function mergeRuneSets(leftRunes: $.VarRef<$.Slice<number>> | null,
 }
 
 export function cleanupOnePass(prog: onePassProg | $.VarRef<onePassProg> | null, original: syntax.Prog | $.VarRef<syntax.Prog> | null): void {
-	for (let __goscriptRangeTarget0 = $.pointerValue<syntax.Prog>(original).Inst, ix = 0; ix < $.len(__goscriptRangeTarget0); ix++) {
-		let instOriginal = __goscriptRangeTarget0![ix]
+	const prog$: onePassProg = prog == null ? $.pointerTarget<onePassProg>(prog) : (prog as any).__isVarRef === true ? (prog as any).value : (prog as any).__goValue === undefined ? (prog as any) : $.pointerTarget<onePassProg>(prog)
+	for (let __goscriptRangeTarget0 = $.pointerValue<syntax.Prog>(original).Inst, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), ix = 0; ix < __goscriptRangeWindow0.length; ix++) {
+		let instOriginal = ((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + ix] as syntax.Inst)).clone()
 		switch (instOriginal.Op) {
 			case syntax.InstAlt:
 			case syntax.InstAltMatch:
@@ -398,15 +343,15 @@ export function cleanupOnePass(prog: onePassProg | $.VarRef<onePassProg> | null,
 			case syntax.InstMatch:
 			case syntax.InstFail:
 			{
-				$.arrayIndex($.pointerValue<onePassProg>(prog).Inst!, ix).Next = null
+				$.plainSliceIndex((prog$ as onePassProg).Inst!, ix).Next = null
 				break
 			}
 			case syntax.InstRune1:
 			case syntax.InstRuneAny:
 			case syntax.InstRuneAnyNotNL:
 			{
-				$.arrayIndex($.pointerValue<onePassProg>(prog).Inst!, ix).Next = null
-				$.pointerValue<onePassProg>(prog).Inst![ix] = $.markAsStructValue(new onePassInst({Inst: $.markAsStructValue($.cloneStructValue(instOriginal))}))
+				$.plainSliceIndex((prog$ as onePassProg).Inst!, ix).Next = null
+				$.sliceElems((prog$ as onePassProg).Inst!)[$.sliceSlot((prog$ as onePassProg).Inst!, ix)].__goscriptAssign(new onePassInst(true, (instOriginal).clone()))
 				break
 			}
 		}
@@ -414,10 +359,12 @@ export function cleanupOnePass(prog: onePassProg | $.VarRef<onePassProg> | null,
 }
 
 export function onePassCopy(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): onePassProg | $.VarRef<onePassProg> | null {
-	let p: onePassProg | $.VarRef<onePassProg> | null = new onePassProg({Start: $.pointerValue<syntax.Prog>(prog).Start, NumCap: $.pointerValue<syntax.Prog>(prog).NumCap, Inst: $.makeSlice<onePassInst>($.len($.pointerValue<syntax.Prog>(prog).Inst), undefined, undefined, () => $.markAsStructValue(new onePassInst()))})
-	for (let __goscriptRangeTarget1 = $.pointerValue<syntax.Prog>(prog).Inst, i = 0; i < $.len(__goscriptRangeTarget1); i++) {
-		let inst = __goscriptRangeTarget1![i]
-		$.pointerValue<onePassProg>(p).Inst![i] = $.markAsStructValue(new onePassInst({Inst: $.markAsStructValue($.cloneStructValue(inst))}))
+	const prog$: syntax.Prog = prog == null ? $.pointerTarget<syntax.Prog>(prog) : (prog as any).__isVarRef === true ? (prog as any).value : (prog as any).__goValue === undefined ? (prog as any) : $.pointerTarget<syntax.Prog>(prog)
+	let p = new onePassProg(false, $.makeSlice<onePassInst>($.sliceLen((prog$ as syntax.Prog).Inst), undefined, undefined, () => new onePassInst(true)), (prog$ as syntax.Prog).Start, (prog$ as syntax.Prog).NumCap)
+	let p$: onePassProg = p == null ? $.pointerTarget<onePassProg>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<onePassProg>(p)
+	for (let __goscriptRangeTarget1 = (prog$ as syntax.Prog).Inst, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+		let inst = ((__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as syntax.Inst)).clone()
+		$.sliceElems((p$ as onePassProg).Inst!)[$.sliceSlot((p$ as onePassProg).Inst!, i)].__goscriptAssign(new onePassInst(true, (inst).clone()))
 	}
 
 	// rewrites one or more common Prog constructs that enable some otherwise
@@ -425,8 +372,8 @@ export function onePassCopy(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): o
 	// ip A, that points to ips B & C.
 	// A:BC + B:DA => A:BC + B:CD
 	// A:BC + B:DC => A:DC + B:DC
-	for (let __goscriptRangeTarget2 = $.pointerValue<onePassProg>(p).Inst, pc = 0; pc < $.len(__goscriptRangeTarget2); pc++) {
-		switch ($.arrayIndex($.pointerValue<onePassProg>(p).Inst!, pc).Inst.Op) {
+	for (let __goscriptRangeTarget2 = (p$ as onePassProg).Inst, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), pc = 0; pc < __goscriptRangeWindow2.length; pc++) {
+		switch ($.plainSliceIndex((p$ as onePassProg).Inst!, pc).Inst.Op) {
 			default:
 			{
 				continue
@@ -435,35 +382,35 @@ export function onePassCopy(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): o
 			case syntax.InstAlt:
 			case syntax.InstAltMatch:
 			{
-				let p_A_Other = $.arrayIndex($.pointerValue<onePassProg>(p).Inst!, pc).Inst._fields.Out
-				let p_A_Alt = $.arrayIndex($.pointerValue<onePassProg>(p).Inst!, pc).Inst._fields.Arg
+				let p_A_Other = $.fieldRef($.plainSliceIndex((p$ as onePassProg).Inst!, pc).Inst, "Out")
+				let p_A_Alt = $.fieldRef($.plainSliceIndex((p$ as onePassProg).Inst!, pc).Inst, "Arg")
 				// make sure a target is another Alt
-				let instAlt = $.markAsStructValue($.cloneStructValue($.arrayIndex($.pointerValue<onePassProg>(p).Inst!, $.pointerValue<number>(p_A_Alt))))
-				if (!(($.uint(instAlt.Inst.Op, 8) == $.uint(syntax.InstAlt, 8)) || ($.uint(instAlt.Inst.Op, 8) == $.uint(syntax.InstAltMatch, 8)))) {
+				let instAlt = ($.plainSliceIndex((p$ as onePassProg).Inst!, $.pointerValue<number>(p_A_Alt))).clone()
+				if (!((instAlt.Inst.Op == 0) || (instAlt.Inst.Op == 1))) {
 					let __goscriptAssign1_0: $.VarRef<number> | null = p_A_Other
 					let __goscriptAssign1_1: $.VarRef<number> | null = p_A_Alt
 					p_A_Alt = __goscriptAssign1_0
 					p_A_Other = __goscriptAssign1_1
-					instAlt = $.markAsStructValue($.cloneStructValue($.arrayIndex($.pointerValue<onePassProg>(p).Inst!, $.pointerValue<number>(p_A_Alt))))
-					if (!(($.uint(instAlt.Inst.Op, 8) == $.uint(syntax.InstAlt, 8)) || ($.uint(instAlt.Inst.Op, 8) == $.uint(syntax.InstAltMatch, 8)))) {
+					instAlt = instAlt.__goscriptAssign($.plainSliceIndex((p$ as onePassProg).Inst!, $.pointerValue<number>(p_A_Alt)))
+					if (!((instAlt.Inst.Op == 0) || (instAlt.Inst.Op == 1))) {
 						continue
 					}
 				}
-				let instOther = $.markAsStructValue($.cloneStructValue($.arrayIndex($.pointerValue<onePassProg>(p).Inst!, $.pointerValue<number>(p_A_Other))))
+				let instOther = ($.plainSliceIndex((p$ as onePassProg).Inst!, $.pointerValue<number>(p_A_Other))).clone()
 				// Analyzing both legs pointing to Alts is for another day
-				if (($.uint(instOther.Inst.Op, 8) == $.uint(syntax.InstAlt, 8)) || ($.uint(instOther.Inst.Op, 8) == $.uint(syntax.InstAltMatch, 8))) {
+				if ((instOther.Inst.Op == 0) || (instOther.Inst.Op == 1)) {
 					// too complicated
 					continue
 				}
 				// simple empty transition loop
 				// A:BC + B:DA => A:BC + B:DC
-				let p_B_Alt = $.arrayIndex($.pointerValue<onePassProg>(p).Inst!, $.pointerValue<number>(p_A_Alt)).Inst._fields.Out
-				let p_B_Other = $.arrayIndex($.pointerValue<onePassProg>(p).Inst!, $.pointerValue<number>(p_A_Alt)).Inst._fields.Arg
+				let p_B_Alt = $.fieldRef($.plainSliceIndex((p$ as onePassProg).Inst!, $.pointerValue<number>(p_A_Alt)).Inst, "Out")
+				let p_B_Other = $.fieldRef($.plainSliceIndex((p$ as onePassProg).Inst!, $.pointerValue<number>(p_A_Alt)).Inst, "Arg")
 				let patch = false
-				if ($.uint(instAlt.Inst.Out, 32) == $.uint($.uint(pc, 32), 32)) {
+				if (instAlt.Inst.Out == $.uint(pc, 32)) {
 					patch = true
 				} else {
-					if ($.uint(instAlt.Inst.Arg, 32) == $.uint($.uint(pc, 32), 32)) {
+					if (instAlt.Inst.Arg == $.uint(pc, 32)) {
 						patch = true
 						let __goscriptAssign2_0: $.VarRef<number> | null = p_B_Other
 						let __goscriptAssign2_1: $.VarRef<number> | null = p_B_Alt
@@ -472,13 +419,13 @@ export function onePassCopy(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): o
 					}
 				}
 				if (patch) {
-					p_B_Alt!.value = $.uint($.pointerValue<number>(p_A_Other), 32)
+					p_B_Alt!.value = $.pointerValue<number>(p_A_Other)
 				}
 
 				// empty transition to common target
 				// A:BC + B:DC => A:DC + B:DC
-				if ($.uint($.pointerValue<number>(p_A_Other), 32) == $.uint($.pointerValue<number>(p_B_Alt), 32)) {
-					p_A_Alt!.value = $.uint($.pointerValue<number>(p_B_Other), 32)
+				if ($.pointerValue<number>(p_A_Other) == $.pointerValue<number>(p_B_Alt)) {
+					p_A_Alt!.value = $.pointerValue<number>(p_B_Other)
 				}
 				break
 			}
@@ -487,13 +434,13 @@ export function onePassCopy(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): o
 	return p
 }
 
-export let anyRuneNotNL: $.Slice<number> = $.arrayToSlice<number>([$.int(0, 32), $.int(10 - 1, 32), $.int(10 + 1, 32), $.int(unicode.MaxRune, 32)])
+export let anyRuneNotNL: $.Slice<number> = ($.typedSliceOf(Int32Array, [0, 9, 11, 1114111]) as $.Slice<number>)
 
 export function __goscript_set_anyRuneNotNL(__goscriptValue: $.Slice<number>): void {
 	anyRuneNotNL = __goscriptValue
 }
 
-export let anyRune: $.Slice<number> = $.arrayToSlice<number>([$.int(0, 32), $.int(unicode.MaxRune, 32)])
+export let anyRune: $.Slice<number> = ($.typedSliceOf(Int32Array, [0, 1114111]) as $.Slice<number>)
 
 export function __goscript_set_anyRune(__goscriptValue: $.Slice<number>): void {
 	anyRune = __goscriptValue
@@ -501,58 +448,59 @@ export function __goscript_set_anyRune(__goscriptValue: $.Slice<number>): void {
 
 export async function makeOnePass(p: onePassProg | $.VarRef<onePassProg> | null): globalThis.Promise<onePassProg | $.VarRef<onePassProg> | null> {
 	// If the machine is very long, it's not worth the time to check if we can use one pass.
-	if ($.len($.pointerValue<onePassProg>(p).Inst) >= 1000) {
+	if ($.sliceLen($.pointerValue<onePassProg>(p).Inst) >= 1000) {
 		return null
 	}
 
-	let instQueue: queueOnePass | $.VarRef<queueOnePass> | null = newQueue($.len($.pointerValue<onePassProg>(p).Inst))
-	let visitQueue: queueOnePass | $.VarRef<queueOnePass> | null = newQueue($.len($.pointerValue<onePassProg>(p).Inst))
+	let instQueue: queueOnePass | $.VarRef<queueOnePass> | null = newQueue($.sliceLen($.pointerValue<onePassProg>(p).Inst))
+	let visitQueue: queueOnePass | $.VarRef<queueOnePass> | null = newQueue($.sliceLen($.pointerValue<onePassProg>(p).Inst))
 	let check: ((_p0: number, _p1: $.Slice<boolean>) => boolean | globalThis.Promise<boolean>) | null = null! as ((_p0: number, _p1: $.Slice<boolean>) => boolean | globalThis.Promise<boolean>) | null
-	let onePassRunes: $.Slice<$.Slice<number>> = $.makeSlice<$.Slice<number>>($.len($.pointerValue<onePassProg>(p).Inst))
+	let onePassRunes: $.Slice<$.Slice<number>> = $.makeSlice<$.Slice<number>>($.sliceLen($.pointerValue<onePassProg>(p).Inst))
 
 	// check that paths from Alt instructions are unambiguous, and rebuild the new
 	// program as a onepass program
 	check = $.functionValue(async (pc: number, m: $.Slice<boolean>): globalThis.Promise<boolean> => {
-		let ok: boolean = false
+		let ok = false
 		ok = true
-		let inst: onePassInst | $.VarRef<onePassInst> | null = $.indexRef($.pointerValue<onePassProg>(p).Inst!, pc)
-		if (queueOnePass.prototype.contains.call(visitQueue, $.uint(pc, 32))) {
+		let inst = $.indexRef($.pointerValue<onePassProg>(p).Inst!, pc)
+		let inst$: onePassInst = inst == null ? $.pointerTarget<onePassInst>(inst) : (inst as any).__isVarRef === true ? (inst as any).value : (inst as any).__goValue === undefined ? (inst as any) : $.pointerTarget<onePassInst>(inst)
+		if ((visitQueue !== null && (visitQueue as any).__isVarRef !== true && (visitQueue as any).__goValue === undefined ? ((visitQueue as any) as queueOnePass).contains(pc) : queueOnePass.prototype.contains.call(visitQueue, pc))) {
 			return ok
 		}
-		queueOnePass.prototype.insert.call(visitQueue, $.uint(pc, 32))
-		switch ($.pointerValue<onePassInst>(inst).Inst.Op) {
+		void (visitQueue !== null && (visitQueue as any).__isVarRef !== true && (visitQueue as any).__goValue === undefined ? ((visitQueue as any) as queueOnePass).insert(pc) : queueOnePass.prototype.insert.call(visitQueue, pc))
+		switch ((inst$ as onePassInst).Inst.Op) {
 			case syntax.InstAlt:
 			case syntax.InstAltMatch:
 			{
-				ok = await check!($.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32), m) && await check!($.uint($.pointerValue<onePassInst>(inst).Inst.Arg, 32), m)
+				ok = (__goscriptAwait = check!((inst$ as onePassInst).Inst.Out, m), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) && (__goscriptAwait = check!((inst$ as onePassInst).Inst.Arg, m), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 				// check no-input paths to InstMatch
-				let matchOut = $.arrayIndex(m!, $.pointerValue<onePassInst>(inst).Inst.Out)
-				let matchArg = $.arrayIndex(m!, $.pointerValue<onePassInst>(inst).Inst.Arg)
+				let matchOut = $.plainSliceIndex(m!, (inst$ as onePassInst).Inst.Out)
+				let matchArg = $.plainSliceIndex(m!, (inst$ as onePassInst).Inst.Arg)
 				if (matchOut && matchArg) {
 					ok = false
 					break
 				}
 				// Match on empty goes in inst.Out
 				if (matchArg) {
-					let __goscriptAssign3_0: number = $.uint($.pointerValue<onePassInst>(inst).Inst.Arg, 32)
-					let __goscriptAssign3_1: number = $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)
-					$.pointerValue<onePassInst>(inst).Inst.Out = __goscriptAssign3_0
-					$.pointerValue<onePassInst>(inst).Inst.Arg = __goscriptAssign3_1
+					let __goscriptAssign3_0: number = (inst$ as onePassInst).Inst.Arg
+					let __goscriptAssign3_1: number = (inst$ as onePassInst).Inst.Out;
+					;(inst$ as onePassInst).Inst.Out = __goscriptAssign3_0;
+					;(inst$ as onePassInst).Inst.Arg = __goscriptAssign3_1
 					let __goscriptAssign4_0: boolean = matchArg
 					let __goscriptAssign4_1: boolean = matchOut
 					matchOut = __goscriptAssign4_0
 					matchArg = __goscriptAssign4_1
 				}
 				if (matchOut) {
-					m![pc] = true
-					$.pointerValue<onePassInst>(inst).Inst.Op = $.uint(syntax.InstAltMatch, 8)
+					$.sliceElems(m!)[$.sliceSlot(m!, pc)] = true;
+					;(inst$ as onePassInst).Inst.Op = 1
 				}
 
 				// build a dispatch operator from the two legs of the alt.
-				let __goscriptTuple0: any = await mergeRuneSets($.indexRef(onePassRunes!, $.pointerValue<onePassInst>(inst).Inst.Out), $.indexRef(onePassRunes!, $.pointerValue<onePassInst>(inst).Inst.Arg), $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32), $.uint($.pointerValue<onePassInst>(inst).Inst.Arg, 32))
-				onePassRunes![pc] = __goscriptTuple0[0]
-				$.pointerValue<onePassInst>(inst).Next = __goscriptTuple0[1]
-				if (($.len($.pointerValue<onePassInst>(inst).Next) > 0) && ($.uint($.arrayIndex($.pointerValue<onePassInst>(inst).Next!, 0), 32) == $.uint(4294967295, 32))) {
+				let __goscriptTuple0: any = await mergeRuneSets($.indexRef(onePassRunes!, (inst$ as onePassInst).Inst.Out), $.indexRef(onePassRunes!, (inst$ as onePassInst).Inst.Arg), (inst$ as onePassInst).Inst.Out, (inst$ as onePassInst).Inst.Arg)
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = __goscriptTuple0[0];
+				;(inst$ as onePassInst).Next = __goscriptTuple0[1]
+				if (($.sliceLen((inst$ as onePassInst).Next) > 0) && ($.typedSliceIndex((inst$ as onePassInst).Next!, 0) == 4294967295)) {
 					ok = false
 					break
 				}
@@ -561,134 +509,134 @@ export async function makeOnePass(p: onePassProg | $.VarRef<onePassProg> | null)
 			case syntax.InstCapture:
 			case syntax.InstNop:
 			{
-				ok = await check!($.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32), m)
-				m![pc] = $.arrayIndex(m!, $.pointerValue<onePassInst>(inst).Inst.Out)
+				ok = (__goscriptAwait = check!((inst$ as onePassInst).Inst.Out, m), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = $.plainSliceIndex(m!, (inst$ as onePassInst).Inst.Out)
 				// pass matching runes back through these no-ops.
-				onePassRunes![pc] = $.appendSlice($.arrayToSlice<number>([]), $.arrayIndex(onePassRunes!, $.pointerValue<onePassInst>(inst).Inst.Out))
-				$.pointerValue<onePassInst>(inst).Next = $.makeSlice<number>((Math.trunc($.len($.arrayIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "number")
-				for (let __goscriptRangeTarget3 = $.pointerValue<onePassInst>(inst).Next, i = 0; i < $.len(__goscriptRangeTarget3); i++) {
-					$.pointerValue<onePassInst>(inst).Next![i] = $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = $.appendSlice(($.typedSliceOf(Int32Array, []) as $.Slice<number>), $.plainSliceIndex(onePassRunes!, (inst$ as onePassInst).Inst.Out), $.typedSliceHints.int32);
+				;(inst$ as onePassInst).Next = $.makeSlice<number>((globalThis.Math.trunc($.sliceLen($.plainSliceIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "uint32")
+				for (let __goscriptRangeTarget3 = (inst$ as onePassInst).Next, __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow3.length; i++) {
+					$.sliceElems((inst$ as onePassInst).Next!)[$.sliceSlot((inst$ as onePassInst).Next!, i)] = (inst$ as onePassInst).Inst.Out
 				}
 				break
 			}
 			case syntax.InstEmptyWidth:
 			{
-				ok = await check!($.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32), m)
-				m![pc] = $.arrayIndex(m!, $.pointerValue<onePassInst>(inst).Inst.Out)
-				onePassRunes![pc] = $.appendSlice($.arrayToSlice<number>([]), $.arrayIndex(onePassRunes!, $.pointerValue<onePassInst>(inst).Inst.Out))
-				$.pointerValue<onePassInst>(inst).Next = $.makeSlice<number>((Math.trunc($.len($.arrayIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "number")
-				for (let __goscriptRangeTarget4 = $.pointerValue<onePassInst>(inst).Next, i = 0; i < $.len(__goscriptRangeTarget4); i++) {
-					$.pointerValue<onePassInst>(inst).Next![i] = $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)
+				ok = (__goscriptAwait = check!((inst$ as onePassInst).Inst.Out, m), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = $.plainSliceIndex(m!, (inst$ as onePassInst).Inst.Out)
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = $.appendSlice(($.typedSliceOf(Int32Array, []) as $.Slice<number>), $.plainSliceIndex(onePassRunes!, (inst$ as onePassInst).Inst.Out), $.typedSliceHints.int32);
+				;(inst$ as onePassInst).Next = $.makeSlice<number>((globalThis.Math.trunc($.sliceLen($.plainSliceIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "uint32")
+				for (let __goscriptRangeTarget4 = (inst$ as onePassInst).Next, __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget4), i = 0; i < __goscriptRangeWindow4.length; i++) {
+					$.sliceElems((inst$ as onePassInst).Next!)[$.sliceSlot((inst$ as onePassInst).Next!, i)] = (inst$ as onePassInst).Inst.Out
 				}
 				break
 			}
 			case syntax.InstMatch:
 			case syntax.InstFail:
 			{
-				m![pc] = $.uint($.pointerValue<onePassInst>(inst).Inst.Op, 8) == $.uint(syntax.InstMatch, 8)
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = (inst$ as onePassInst).Inst.Op == 4
 				break
 			}
 			case syntax.InstRune:
 			{
-				m![pc] = false
-				if ($.len($.pointerValue<onePassInst>(inst).Next) > 0) {
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = false
+				if ($.sliceLen((inst$ as onePassInst).Next) > 0) {
 					break
 				}
-				queueOnePass.prototype.insert.call(instQueue, $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32))
-				if ($.len($.pointerValue<onePassInst>(inst).Inst.Rune) == 0) {
-					onePassRunes![pc] = $.arrayToSlice<number>([])
-					$.pointerValue<onePassInst>(inst).Next = $.arrayToSlice<number>([$.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)])
+				void (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).insert((inst$ as onePassInst).Inst.Out) : queueOnePass.prototype.insert.call(instQueue, (inst$ as onePassInst).Inst.Out))
+				if ($.sliceLen((inst$ as onePassInst).Inst.Rune) == 0) {
+					$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = ($.typedSliceOf(Int32Array, []) as $.Slice<number>);
+					;(inst$ as onePassInst).Next = ($.typedSliceOf(Uint32Array, [(inst$ as onePassInst).Inst.Out]) as $.Slice<number>)
 					break
 				}
-				let runes: $.Slice<number> = $.makeSlice<number>(0, undefined, "number")
-				if (($.len($.pointerValue<onePassInst>(inst).Inst.Rune) == 1) && ($.uint(($.uint($.pointerValue<onePassInst>(inst).Inst.Arg, 16) & syntax.FoldCase), 16) != $.uint(0, 16))) {
-					let r0 = $.int($.arrayIndex($.pointerValue<onePassInst>(inst).Inst.Rune!, 0), 32)
-					runes = $.append(runes, $.int(r0, 32), $.int(r0, 32))
-					for (let r1 = $.int(unicode.SimpleFold($.int(r0, 32)), 32); $.int(r1, 32) != $.int(r0, 32); r1 = $.int(unicode.SimpleFold($.int(r1, 32)), 32)) {
-						runes = $.append(runes, $.int(r1, 32), $.int(r1, 32))
+				let runes: $.Slice<number> = $.makeSlice<number>(0, undefined, "int32")
+				if (($.sliceLen((inst$ as onePassInst).Inst.Rune) == 1) && ($.uint(($.uint((inst$ as onePassInst).Inst.Arg, 16) & syntax.FoldCase), 16) != 0)) {
+					let r0 = $.typedSliceIndex((inst$ as onePassInst).Inst.Rune!, 0)
+					runes = $.appendValues(runes, $.typedSliceHints.int32, r0, r0)
+					for (let r1 = unicode.SimpleFold(r0); r1 != r0; r1 = unicode.SimpleFold(r1)) {
+						runes = $.appendValues(runes, $.typedSliceHints.int32, r1, r1)
 					}
 					slices.Sort(runes)
 				} else {
-					runes = $.appendSlice(runes, $.pointerValue<onePassInst>(inst).Inst.Rune)
+					runes = $.appendSlice(runes, (inst$ as onePassInst).Inst.Rune, $.typedSliceHints.int32)
 				}
-				onePassRunes![pc] = runes
-				$.pointerValue<onePassInst>(inst).Next = $.makeSlice<number>((Math.trunc($.len($.arrayIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "number")
-				for (let __goscriptRangeTarget5 = $.pointerValue<onePassInst>(inst).Next, i = 0; i < $.len(__goscriptRangeTarget5); i++) {
-					$.pointerValue<onePassInst>(inst).Next![i] = $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = runes;
+				;(inst$ as onePassInst).Next = $.makeSlice<number>((globalThis.Math.trunc($.sliceLen($.plainSliceIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "uint32")
+				for (let __goscriptRangeTarget5 = (inst$ as onePassInst).Next, __goscriptRangeWindow5 = $.sliceRange(__goscriptRangeTarget5), i = 0; i < __goscriptRangeWindow5.length; i++) {
+					$.sliceElems((inst$ as onePassInst).Next!)[$.sliceSlot((inst$ as onePassInst).Next!, i)] = (inst$ as onePassInst).Inst.Out
 				}
-				$.pointerValue<onePassInst>(inst).Inst.Op = $.uint(syntax.InstRune, 8)
+				;(inst$ as onePassInst).Inst.Op = 7
 				break
 			}
 			case syntax.InstRune1:
 			{
-				m![pc] = false
-				if ($.len($.pointerValue<onePassInst>(inst).Next) > 0) {
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = false
+				if ($.sliceLen((inst$ as onePassInst).Next) > 0) {
 					break
 				}
-				queueOnePass.prototype.insert.call(instQueue, $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32))
-				let runes: $.Slice<number> = $.arrayToSlice<number>([])
+				void (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).insert((inst$ as onePassInst).Inst.Out) : queueOnePass.prototype.insert.call(instQueue, (inst$ as onePassInst).Inst.Out))
+				let runes: $.Slice<number> = ($.typedSliceOf(Int32Array, []) as $.Slice<number>)
 				// expand case-folded runes
-				if ($.uint(($.uint($.pointerValue<onePassInst>(inst).Inst.Arg, 16) & syntax.FoldCase), 16) != $.uint(0, 16)) {
-					let r0 = $.int($.arrayIndex($.pointerValue<onePassInst>(inst).Inst.Rune!, 0), 32)
-					runes = $.append(runes, $.int(r0, 32), $.int(r0, 32))
-					for (let r1 = $.int(unicode.SimpleFold($.int(r0, 32)), 32); $.int(r1, 32) != $.int(r0, 32); r1 = $.int(unicode.SimpleFold($.int(r1, 32)), 32)) {
-						runes = $.append(runes, $.int(r1, 32), $.int(r1, 32))
+				if ($.uint(($.uint((inst$ as onePassInst).Inst.Arg, 16) & syntax.FoldCase), 16) != 0) {
+					let r0 = $.typedSliceIndex((inst$ as onePassInst).Inst.Rune!, 0)
+					runes = $.appendValues(runes, $.typedSliceHints.int32, r0, r0)
+					for (let r1 = unicode.SimpleFold(r0); r1 != r0; r1 = unicode.SimpleFold(r1)) {
+						runes = $.appendValues(runes, $.typedSliceHints.int32, r1, r1)
 					}
 					slices.Sort(runes)
 				} else {
-					runes = $.append(runes, $.int($.arrayIndex($.pointerValue<onePassInst>(inst).Inst.Rune!, 0), 32), $.int($.arrayIndex($.pointerValue<onePassInst>(inst).Inst.Rune!, 0), 32))
+					runes = $.appendValues(runes, $.typedSliceHints.int32, $.typedSliceIndex((inst$ as onePassInst).Inst.Rune!, 0), $.typedSliceIndex((inst$ as onePassInst).Inst.Rune!, 0))
 				}
-				onePassRunes![pc] = runes
-				$.pointerValue<onePassInst>(inst).Next = $.makeSlice<number>((Math.trunc($.len($.arrayIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "number")
-				for (let __goscriptRangeTarget6 = $.pointerValue<onePassInst>(inst).Next, i = 0; i < $.len(__goscriptRangeTarget6); i++) {
-					$.pointerValue<onePassInst>(inst).Next![i] = $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = runes;
+				;(inst$ as onePassInst).Next = $.makeSlice<number>((globalThis.Math.trunc($.sliceLen($.plainSliceIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "uint32")
+				for (let __goscriptRangeTarget6 = (inst$ as onePassInst).Next, __goscriptRangeWindow6 = $.sliceRange(__goscriptRangeTarget6), i = 0; i < __goscriptRangeWindow6.length; i++) {
+					$.sliceElems((inst$ as onePassInst).Next!)[$.sliceSlot((inst$ as onePassInst).Next!, i)] = (inst$ as onePassInst).Inst.Out
 				}
-				$.pointerValue<onePassInst>(inst).Inst.Op = $.uint(syntax.InstRune, 8)
+				;(inst$ as onePassInst).Inst.Op = 7
 				break
 			}
 			case syntax.InstRuneAny:
 			{
-				m![pc] = false
-				if ($.len($.pointerValue<onePassInst>(inst).Next) > 0) {
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = false
+				if ($.sliceLen((inst$ as onePassInst).Next) > 0) {
 					break
 				}
-				queueOnePass.prototype.insert.call(instQueue, $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32))
-				onePassRunes![pc] = $.appendSlice($.arrayToSlice<number>([]), anyRune)
-				$.pointerValue<onePassInst>(inst).Next = $.arrayToSlice<number>([$.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)])
+				void (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).insert((inst$ as onePassInst).Inst.Out) : queueOnePass.prototype.insert.call(instQueue, (inst$ as onePassInst).Inst.Out))
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = $.appendSlice(($.typedSliceOf(Int32Array, []) as $.Slice<number>), anyRune, $.typedSliceHints.int32);
+				;(inst$ as onePassInst).Next = ($.typedSliceOf(Uint32Array, [(inst$ as onePassInst).Inst.Out]) as $.Slice<number>)
 				break
 			}
 			case syntax.InstRuneAnyNotNL:
 			{
-				m![pc] = false
-				if ($.len($.pointerValue<onePassInst>(inst).Next) > 0) {
+				$.sliceElems(m!)[$.sliceSlot(m!, pc)] = false
+				if ($.sliceLen((inst$ as onePassInst).Next) > 0) {
 					break
 				}
-				queueOnePass.prototype.insert.call(instQueue, $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32))
-				onePassRunes![pc] = $.appendSlice($.arrayToSlice<number>([]), anyRuneNotNL)
-				$.pointerValue<onePassInst>(inst).Next = $.makeSlice<number>((Math.trunc($.len($.arrayIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "number")
-				for (let __goscriptRangeTarget7 = $.pointerValue<onePassInst>(inst).Next, i = 0; i < $.len(__goscriptRangeTarget7); i++) {
-					$.pointerValue<onePassInst>(inst).Next![i] = $.uint($.pointerValue<onePassInst>(inst).Inst.Out, 32)
+				void (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).insert((inst$ as onePassInst).Inst.Out) : queueOnePass.prototype.insert.call(instQueue, (inst$ as onePassInst).Inst.Out))
+				$.sliceElems(onePassRunes!)[$.sliceSlot(onePassRunes!, pc)] = $.appendSlice(($.typedSliceOf(Int32Array, []) as $.Slice<number>), anyRuneNotNL, $.typedSliceHints.int32);
+				;(inst$ as onePassInst).Next = $.makeSlice<number>((globalThis.Math.trunc($.sliceLen($.plainSliceIndex(onePassRunes!, pc)) / 2)) + 1, undefined, "uint32")
+				for (let __goscriptRangeTarget7 = (inst$ as onePassInst).Next, __goscriptRangeWindow7 = $.sliceRange(__goscriptRangeTarget7), i = 0; i < __goscriptRangeWindow7.length; i++) {
+					$.sliceElems((inst$ as onePassInst).Next!)[$.sliceSlot((inst$ as onePassInst).Next!, i)] = (inst$ as onePassInst).Inst.Out
 				}
 				break
 			}
 		}
 		return ok
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "uint32" }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "bool" } }], results: [{ kind: $.TypeKind.Basic, name: "bool" }] } as $.FunctionTypeInfo))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("uint32"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("bool"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 
-	queueOnePass.prototype.clear.call(instQueue)
-	queueOnePass.prototype.insert.call(instQueue, $.uint($.uint($.pointerValue<onePassProg>(p).Start, 32), 32))
-	let m: $.Slice<boolean> = $.makeSlice<boolean>($.len($.pointerValue<onePassProg>(p).Inst), undefined, "boolean")
-	while (!queueOnePass.prototype.empty.call(instQueue)) {
-		queueOnePass.prototype.clear.call(visitQueue)
-		let pc = $.uint(queueOnePass.prototype.next.call(instQueue), 32)
-		if (!await check!($.uint(pc, 32), m)) {
+	void (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).clear() : queueOnePass.prototype.clear.call(instQueue))
+	void (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).insert($.uint($.pointerValue<onePassProg>(p).Start, 32)) : queueOnePass.prototype.insert.call(instQueue, $.uint($.pointerValue<onePassProg>(p).Start, 32)))
+	let m = $.makeSlice<boolean>($.sliceLen($.pointerValue<onePassProg>(p).Inst), undefined, "boolean")
+	while (!(instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).empty() : queueOnePass.prototype.empty.call(instQueue))) {
+		void (visitQueue !== null && (visitQueue as any).__isVarRef !== true && (visitQueue as any).__goValue === undefined ? ((visitQueue as any) as queueOnePass).clear() : queueOnePass.prototype.clear.call(visitQueue))
+		let pc = (instQueue !== null && (instQueue as any).__isVarRef !== true && (instQueue as any).__goValue === undefined ? ((instQueue as any) as queueOnePass).next() : queueOnePass.prototype.next.call(instQueue))
+		if (!(__goscriptAwait = check!(pc, m), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 			p = null
 			break
 		}
 	}
 	if (p != null) {
-		for (let __goscriptRangeTarget8 = $.pointerValue<onePassProg>(p).Inst, i = 0; i < $.len(__goscriptRangeTarget8); i++) {
-			$.arrayIndex($.pointerValue<onePassProg>(p).Inst!, i).Inst.Rune = $.arrayIndex(onePassRunes!, i)
+		for (let __goscriptRangeTarget8 = $.pointerValue<onePassProg>(p).Inst, __goscriptRangeWindow8 = $.sliceRange(__goscriptRangeTarget8), __goscriptSliceWindow0 = $.sliceRange(onePassRunes), i = 0; i < __goscriptRangeWindow8.length; i++) {
+			$.plainSliceIndex($.pointerValue<onePassProg>(p).Inst!, i).Inst.Rune = ((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, i)] as $.Slice<number>)
 		}
 	}
 	return p
@@ -696,30 +644,31 @@ export async function makeOnePass(p: onePassProg | $.VarRef<onePassProg> | null)
 
 export async function compileOnePass(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): globalThis.Promise<onePassProg | $.VarRef<onePassProg> | null> {
 	let p: onePassProg | $.VarRef<onePassProg> | null = null! as onePassProg | $.VarRef<onePassProg> | null
-	if ($.pointerValue<syntax.Prog>(prog).Start == 0) {
+	const prog$: syntax.Prog = prog == null ? $.pointerTarget<syntax.Prog>(prog) : (prog as any).__isVarRef === true ? (prog as any).value : (prog as any).__goValue === undefined ? (prog as any) : $.pointerTarget<syntax.Prog>(prog)
+	if ((prog$ as syntax.Prog).Start == 0) {
 		return null
 	}
 	// onepass regexp is anchored
-	if (($.uint($.arrayIndex($.pointerValue<syntax.Prog>(prog).Inst!, $.pointerValue<syntax.Prog>(prog).Start).Op, 8) != $.uint(syntax.InstEmptyWidth, 8)) || ($.uint(($.uint($.arrayIndex($.pointerValue<syntax.Prog>(prog).Inst!, $.pointerValue<syntax.Prog>(prog).Start).Arg, 8) & syntax.EmptyBeginText), 8) != $.uint(syntax.EmptyBeginText, 8))) {
+	if (($.plainSliceIndex((prog$ as syntax.Prog).Inst!, (prog$ as syntax.Prog).Start).Op != 3) || ($.uint(($.uint($.plainSliceIndex((prog$ as syntax.Prog).Inst!, (prog$ as syntax.Prog).Start).Arg, 8) & syntax.EmptyBeginText), 8) != 4)) {
 		return null
 	}
 	let hasAlt = false
-	for (let __goscriptRangeTarget9 = $.pointerValue<syntax.Prog>(prog).Inst, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget9); __rangeIndex++) {
-		let inst = __goscriptRangeTarget9![__rangeIndex]
-		if (($.uint(inst.Op, 8) == $.uint(syntax.InstAlt, 8)) || ($.uint(inst.Op, 8) == $.uint(syntax.InstAltMatch, 8))) {
+	for (let __goscriptRangeTarget9 = (prog$ as syntax.Prog).Inst, __goscriptRangeWindow9 = $.sliceRange(__goscriptRangeTarget9), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow9.length; __rangeIndex++) {
+		let inst = (__goscriptRangeWindow9.backing[__goscriptRangeWindow9.offset + __rangeIndex] as syntax.Inst)
+		if ((inst.Op == 0) || (inst.Op == 1)) {
 			hasAlt = true
 			break
 		}
 	}
 	// If we have alternates, every instruction leading to InstMatch must be EmptyEndText.
 	// Also, any match on empty text must be $.
-	for (let __goscriptRangeTarget10 = $.pointerValue<syntax.Prog>(prog).Inst, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget10); __rangeIndex++) {
-		let inst = __goscriptRangeTarget10![__rangeIndex]
-		let opOut = $.uint($.arrayIndex($.pointerValue<syntax.Prog>(prog).Inst!, inst.Out).Op, 8)
+	for (let __goscriptRangeTarget10 = (prog$ as syntax.Prog).Inst, __goscriptRangeWindow10 = $.sliceRange(__goscriptRangeTarget10), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow10.length; __rangeIndex++) {
+		let inst = (__goscriptRangeWindow10.backing[__goscriptRangeWindow10.offset + __rangeIndex] as syntax.Inst)
+		let opOut = $.plainSliceIndex((prog$ as syntax.Prog).Inst!, inst.Out).Op
 		switch (inst.Op) {
 			default:
 			{
-				if (($.uint(opOut, 8) == $.uint(syntax.InstMatch, 8)) && hasAlt) {
+				if ((opOut == 4) && hasAlt) {
 					return null
 				}
 				break
@@ -727,15 +676,15 @@ export async function compileOnePass(prog: syntax.Prog | $.VarRef<syntax.Prog> |
 			case syntax.InstAlt:
 			case syntax.InstAltMatch:
 			{
-				if (($.uint(opOut, 8) == $.uint(syntax.InstMatch, 8)) || ($.uint($.arrayIndex($.pointerValue<syntax.Prog>(prog).Inst!, inst.Arg).Op, 8) == $.uint(syntax.InstMatch, 8))) {
+				if ((opOut == 4) || ($.plainSliceIndex((prog$ as syntax.Prog).Inst!, inst.Arg).Op == 4)) {
 					return null
 				}
 				break
 			}
 			case syntax.InstEmptyWidth:
 			{
-				if ($.uint(opOut, 8) == $.uint(syntax.InstMatch, 8)) {
-					if ($.uint(($.uint(inst.Arg, 8) & syntax.EmptyEndText), 8) == $.uint(syntax.EmptyEndText, 8)) {
+				if (opOut == 4) {
+					if ($.uint(($.uint(inst.Arg, 8) & syntax.EmptyEndText), 8) == 8) {
 						continue
 					}
 					return null
@@ -756,3 +705,5 @@ export async function compileOnePass(prog: syntax.Prog | $.VarRef<syntax.Prog> |
 	}
 	return p
 }
+
+var __goscriptAwait: any

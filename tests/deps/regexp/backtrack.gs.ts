@@ -2,69 +2,39 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syntax from "@goscript/regexp/syntax/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import * as io from "@goscript/io/index.js"
-
+import type * as iter from "@goscript/iter/index.js"
 import * as __goscript_exec from "./exec.gs.ts"
-
-import * as __goscript_onepass from "./onepass.gs.ts"
-
-import * as __goscript_regexp from "./regexp.gs.ts"
+import type * as __goscript_onepass from "./onepass.gs.ts"
+import type * as __goscript_regexp from "./regexp.gs.ts"
 import "@goscript/regexp/syntax/index.js"
-import "@goscript/sync/index.js"
 import "@goscript/io/index.js"
-import "./exec.gs.ts"
-import "./onepass.gs.ts"
-import "./regexp.gs.ts"
 
 export class job {
-	public get pc(): number {
-		return this._fields.pc.value
-	}
-	public set pc(value: number) {
-		this._fields.pc.value = value
-	}
+	public declare pc: number
 
-	public get arg(): boolean {
-		return this._fields.arg.value
-	}
-	public set arg(value: boolean) {
-		this._fields.arg.value = value
-	}
+	public declare arg: boolean
 
-	public get pos(): number {
-		return this._fields.pos.value
-	}
-	public set pos(value: number) {
-		this._fields.pos.value = value
-	}
+	public declare pos: number
 
-	public _fields: {
-		pc: $.VarRef<number>
-		arg: $.VarRef<boolean>
-		pos: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{pc?: number, arg?: boolean, pos?: number}>) {
-		this._fields = {
-			pc: $.varRef(init?.pc ?? (0 as number)),
-			arg: $.varRef(init?.arg ?? (false as boolean)),
-			pos: $.varRef(init?.pos ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, pc$?: number, arg$?: boolean, pos$?: number) {
+		this.pc = pc$ ?? 0
+		this.arg = arg$ ?? false
+		this.pos = pos$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): job {
-		const cloned = new job()
-		cloned._fields = {
-			pc: $.varRef(this._fields.pc.value),
-			arg: $.varRef(this._fields.arg.value),
-			pos: $.varRef(this._fields.pos.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new job(true, this.pc, this.arg, this.pos)
+	}
+
+	public __goscriptAssign(source: job): this {
+		this.pc = source.pc
+		this.arg = source.arg
+		this.pos = source.pos
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -72,148 +42,112 @@ export class job {
 		() => new job(),
 		[],
 		job,
-		[{ name: "pc", key: "pc", type: { kind: $.TypeKind.Basic, name: "uint32" } }, { name: "arg", key: "arg", type: { kind: $.TypeKind.Basic, name: "bool" } }, { name: "pos", key: "pos", type: { kind: $.TypeKind.Basic, name: "int" } }]
+		() => [{ name: "pc", key: "pc", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "arg", key: "arg", type: /* @__PURE__ */ $.basicType("bool") }, { name: "pos", key: "pos", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
 export class bitState {
-	public get end(): number {
-		return this._fields.end.value
-	}
-	public set end(value: number) {
-		this._fields.end.value = value
-	}
+	public declare end: number
 
-	public get cap(): $.Slice<number> {
-		return this._fields.cap.value
-	}
-	public set cap(value: $.Slice<number>) {
-		this._fields.cap.value = value
-	}
+	public declare cap: $.Slice<number>
 
-	public get matchcap(): $.Slice<number> {
-		return this._fields.matchcap.value
-	}
-	public set matchcap(value: $.Slice<number>) {
-		this._fields.matchcap.value = value
-	}
+	public declare matchcap: $.Slice<number>
 
-	public get jobs(): $.Slice<job> {
-		return this._fields.jobs.value
-	}
-	public set jobs(value: $.Slice<job>) {
-		this._fields.jobs.value = value
-	}
+	public declare jobs: $.Slice<job>
 
-	public get visited(): $.Slice<number> {
-		return this._fields.visited.value
-	}
-	public set visited(value: $.Slice<number>) {
-		this._fields.visited.value = value
-	}
+	public declare visited: $.Slice<number>
 
-	public get inputs(): __goscript_exec.inputs {
-		return this._fields.inputs.value
-	}
-	public set inputs(value: __goscript_exec.inputs) {
-		this._fields.inputs.value = value
-	}
+	public declare inputs: __goscript_exec.inputs
 
-	public _fields: {
-		end: $.VarRef<number>
-		cap: $.VarRef<$.Slice<number>>
-		matchcap: $.VarRef<$.Slice<number>>
-		jobs: $.VarRef<$.Slice<job>>
-		visited: $.VarRef<$.Slice<number>>
-		inputs: $.VarRef<__goscript_exec.inputs>
-	}
-
-	constructor(init?: Partial<{end?: number, cap?: $.Slice<number>, matchcap?: $.Slice<number>, jobs?: $.Slice<job>, visited?: $.Slice<number>, inputs?: __goscript_exec.inputs}>) {
-		this._fields = {
-			end: $.varRef(init?.end ?? (0 as number)),
-			cap: $.varRef(init?.cap ?? (null! as $.Slice<number>)),
-			matchcap: $.varRef(init?.matchcap ?? (null! as $.Slice<number>)),
-			jobs: $.varRef(init?.jobs ?? (null! as $.Slice<job>)),
-			visited: $.varRef(init?.visited ?? (null! as $.Slice<number>)),
-			inputs: $.varRef(init?.inputs ? $.markAsStructValue($.cloneStructValue(init.inputs)) : $.markAsStructValue(new __goscript_exec.inputs()))
-		}
+	constructor(__goscriptValue?: boolean, end$?: number, cap$?: $.Slice<number>, matchcap$?: $.Slice<number>, jobs$?: $.Slice<job>, visited$?: $.Slice<number>, inputs$?: __goscript_exec.inputs) {
+		this.end = end$ ?? 0
+		this.cap = cap$ ?? (null! as $.Slice<number>)
+		this.matchcap = matchcap$ ?? (null! as $.Slice<number>)
+		this.jobs = jobs$ ?? (null! as $.Slice<job>)
+		this.visited = visited$ ?? (null! as $.Slice<number>)
+		this.inputs = inputs$ ?? new __goscript_exec.inputs(true)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): bitState {
-		const cloned = new bitState()
-		cloned._fields = {
-			end: $.varRef(this._fields.end.value),
-			cap: $.varRef(this._fields.cap.value),
-			matchcap: $.varRef(this._fields.matchcap.value),
-			jobs: $.varRef(this._fields.jobs.value),
-			visited: $.varRef(this._fields.visited.value),
-			inputs: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.inputs.value)))
-		}
-		return $.markAsStructValue(cloned)
+		return new bitState(true, this.end, this.cap, this.matchcap, this.jobs, this.visited, this.inputs.clone())
+	}
+
+	public __goscriptAssign(source: bitState): this {
+		this.end = source.end
+		this.cap = source.cap
+		this.matchcap = source.matchcap
+		this.jobs = source.jobs
+		this.visited = source.visited
+		this.inputs.__goscriptAssign(source.inputs)
+		return this
 	}
 
 	public push(re: __goscript_regexp.Regexp | $.VarRef<__goscript_regexp.Regexp> | null, pc: number, pos: number, arg: boolean): void {
-		let b: bitState | $.VarRef<bitState> | null = this
+		const b: bitState | $.VarRef<bitState> | null = this;
+		const b$: bitState = b == null ? $.pointerTarget<bitState>(b) : (b as any).__isVarRef === true ? (b as any).value : (b as any).__goValue === undefined ? (b as any) : $.pointerTarget<bitState>(b)
 		// Only check shouldVisit when arg is false.
 		// When arg is true, we are continuing a previous visit.
-		if (($.uint($.arrayIndex($.pointerValue<syntax.Prog>($.pointerValue<__goscript_regexp.Regexp>(re).prog).Inst!, pc).Op, 8) != $.uint(syntax.InstFail, 8)) && (arg || bitState.prototype.shouldVisit.call(b, $.uint(pc, 32), pos))) {
-			$.pointerValue<bitState>(b).jobs = $.append($.pointerValue<bitState>(b).jobs, $.markAsStructValue(new job({pc: $.uint(pc, 32), arg: arg, pos: pos})))
+		if (($.plainSliceIndex($.pointerValue<syntax.Prog>($.pointerValue<__goscript_regexp.Regexp>(re).prog).Inst!, pc).Op != 5) && (arg || (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as bitState).shouldVisit(pc, pos) : bitState.prototype.shouldVisit.call(b, pc, pos)))) {
+			;(b$ as bitState).jobs = $.appendOne((b$ as bitState).jobs, new job(true, pc, arg, pos))
 		}
 	}
 
 	public reset(prog: syntax.Prog | $.VarRef<syntax.Prog> | null, end: number, ncap: number): void {
-		let b: bitState | $.VarRef<bitState> | null = this
-		$.pointerValue<bitState>(b).end = end
+		const b: bitState | $.VarRef<bitState> | null = this;
+		const b$: bitState = b == null ? $.pointerTarget<bitState>(b) : (b as any).__isVarRef === true ? (b as any).value : (b as any).__goValue === undefined ? (b as any) : $.pointerTarget<bitState>(b);
+		;(b$ as bitState).end = end
 
-		if ($.cap($.pointerValue<bitState>(b).jobs) == 0) {
-			$.pointerValue<bitState>(b).jobs = $.makeSlice<job>(0, 256, undefined, () => $.markAsStructValue(new job()))
+		if ($.cap((b$ as bitState).jobs) == 0) {
+			;(b$ as bitState).jobs = $.makeSlice<job>(0, 256, undefined, () => new job(true))
 		} else {
-			$.pointerValue<bitState>(b).jobs = $.goSlice($.pointerValue<bitState>(b).jobs, undefined, 0)
-		}
-
-		let visitedSize = Math.trunc(((($.len($.pointerValue<syntax.Prog>(prog).Inst) * (end + 1)) + 32) - 1) / 32)
-		if ($.cap($.pointerValue<bitState>(b).visited) < visitedSize) {
-			$.pointerValue<bitState>(b).visited = $.makeSlice<number>(visitedSize, Math.trunc(262144 / 32), "number")
-		} else {
-			$.pointerValue<bitState>(b).visited = $.goSlice($.pointerValue<bitState>(b).visited, undefined, visitedSize)
-			$.clear($.pointerValue<bitState>(b).visited)
+			;(b$ as bitState).jobs = $.goSlice((b$ as bitState).jobs, undefined, 0)
 		}
 
-		if ($.cap($.pointerValue<bitState>(b).cap) < ncap) {
-			$.pointerValue<bitState>(b).cap = $.makeSlice<number>(ncap, undefined, "number")
+		let visitedSize = globalThis.Math.trunc(((($.sliceLen($.pointerValue<syntax.Prog>(prog).Inst) * (end + 1)) + 32) - 1) / 32)
+		if ($.cap((b$ as bitState).visited) < visitedSize) {
+			;(b$ as bitState).visited = $.makeSlice<number>(visitedSize, globalThis.Math.trunc(262144 / 32), "uint32")
 		} else {
-			$.pointerValue<bitState>(b).cap = $.goSlice($.pointerValue<bitState>(b).cap, undefined, ncap)
-		}
-		for (let __goscriptRangeTarget0 = $.pointerValue<bitState>(b).cap, i = 0; i < $.len(__goscriptRangeTarget0); i++) {
-			$.pointerValue<bitState>(b).cap![i] = -1
+			;(b$ as bitState).visited = $.goSlice((b$ as bitState).visited, undefined, visitedSize)
+			$.clear((b$ as bitState).visited, () => 0)
 		}
 
-		if ($.cap($.pointerValue<bitState>(b).matchcap) < ncap) {
-			$.pointerValue<bitState>(b).matchcap = $.makeSlice<number>(ncap, undefined, "number")
+		if ($.cap((b$ as bitState).cap) < ncap) {
+			;(b$ as bitState).cap = $.makeSlice<number>(ncap, undefined, "number")
 		} else {
-			$.pointerValue<bitState>(b).matchcap = $.goSlice($.pointerValue<bitState>(b).matchcap, undefined, ncap)
+			;(b$ as bitState).cap = $.goSlice((b$ as bitState).cap, undefined, ncap)
 		}
-		for (let __goscriptRangeTarget1 = $.pointerValue<bitState>(b).matchcap, i = 0; i < $.len(__goscriptRangeTarget1); i++) {
-			$.pointerValue<bitState>(b).matchcap![i] = -1
+		for (let __goscriptRangeTarget0 = (b$ as bitState).cap, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
+			$.sliceElems((b$ as bitState).cap!)[$.sliceSlot((b$ as bitState).cap!, i)] = -1
+		}
+
+		if ($.cap((b$ as bitState).matchcap) < ncap) {
+			;(b$ as bitState).matchcap = $.makeSlice<number>(ncap, undefined, "number")
+		} else {
+			;(b$ as bitState).matchcap = $.goSlice((b$ as bitState).matchcap, undefined, ncap)
+		}
+		for (let __goscriptRangeTarget1 = (b$ as bitState).matchcap, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+			$.sliceElems((b$ as bitState).matchcap!)[$.sliceSlot((b$ as bitState).matchcap!, i)] = -1
 		}
 	}
 
 	public shouldVisit(pc: number, pos: number): boolean {
-		let b: bitState | $.VarRef<bitState> | null = this
-		let n = $.uint(($.int(pc) * ($.pointerValue<bitState>(b).end + 1)) + pos, 64)
-		if ($.uint(($.arrayIndex($.pointerValue<bitState>(b).visited!, $.uint($.uint64Div(n, 32n), 64)) & (1 << ($.uint($.uint64And(n, 31n), 64)))), 32) != $.uint(0, 32)) {
+		const b: bitState | $.VarRef<bitState> | null = this;
+		const b$: bitState = b == null ? $.pointerTarget<bitState>(b) : (b as any).__isVarRef === true ? (b as any).value : (b as any).__goValue === undefined ? (b as any) : $.pointerTarget<bitState>(b)
+		let n = $.uint((pc * ((b$ as bitState).end + 1)) + pos, 64)
+		if ($.uint(((($.typedSliceIndex((b$ as bitState).visited!, $.wideUintDiv(n, 32)) & (((1 << ($.wideUintAnd(n, 31))) >>> 0))) >>> 0)), 32) != 0) {
 			return false
 		}
-		$.pointerValue<bitState>(b).visited![$.uint($.uint64Div(n, 32n), 64)] = $.pointerValue<bitState>(b).visited![$.uint($.uint64Div(n, 32n), 64)] | ($.uint(1 << ($.uint($.uint64And(n, 31n), 64)), 32))
+		$.sliceElems((b$ as bitState).visited!)[$.sliceSlot((b$ as bitState).visited!, $.wideUintDiv(n, 32))] = ($.sliceElems((b$ as bitState).visited!)[$.sliceSlot((b$ as bitState).visited!, $.wideUintDiv(n, 32))] | ($.uint(((1 << ($.wideUintAnd(n, 31))) >>> 0), 32))) >>> 0
 		return true
 	}
 
 	static __typeInfo = $.registerStructType(
 		"regexp.bitState",
 		() => new bitState(),
-		[{ name: "push", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "reset", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "shouldVisit", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }],
+		() => [{ name: "push", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "reset", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "shouldVisit", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }],
 		bitState,
-		[{ name: "end", key: "end", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "cap", key: "cap", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }, { name: "matchcap", key: "matchcap", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int" } } }, { name: "jobs", key: "jobs", type: { kind: $.TypeKind.Slice, elemType: "regexp.job" } }, { name: "visited", key: "visited", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint32" } } }, { name: "inputs", key: "inputs", type: "regexp.inputs" }]
+		() => [{ name: "end", key: "end", type: /* @__PURE__ */ $.basicType("int") }, { name: "cap", key: "cap", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }, { name: "matchcap", key: "matchcap", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }, { name: "jobs", key: "jobs", type: /* @__PURE__ */ $.sliceType("regexp.job") }, { name: "visited", key: "visited", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")) }, { name: "inputs", key: "inputs", type: "regexp.inputs" }]
 	)
 }
 
@@ -223,16 +157,16 @@ export const maxBacktrackProg: number = 500
 
 export const maxBacktrackVector: number = 262144
 
-export let bitStatePool: $.VarRef<sync.Pool> = $.varRef($.markAsStructValue(new sync.Pool()))
+export let bitStatePool = $.varRef($.markAsStructValue(new sync.Pool()))
 
 export function __goscript_set_bitStatePool(__goscriptValue: sync.Pool): void {
-	bitStatePool.value = __goscriptValue
+	$.assignStruct(bitStatePool.value, __goscriptValue)
 }
 
 export async function newBitState(): globalThis.Promise<bitState | $.VarRef<bitState> | null> {
-	let __goscriptTuple0: any = $.typeAssertTuple<bitState | $.VarRef<bitState> | null>(await bitStatePool.value.Get(), { kind: $.TypeKind.Pointer, elemType: "regexp.bitState" })
+	let __goscriptTuple0: any = $.typeAssertTuple<bitState | $.VarRef<bitState> | null>(await bitStatePool.value.Get(), /* @__PURE__ */ $.pointerType("regexp.bitState"))
 	let b: bitState | $.VarRef<bitState> | null = __goscriptTuple0[0]
-	let ok = __goscriptTuple0[1]
+	let ok: boolean = __goscriptTuple0[1]
 	if (!ok) {
 		b = new bitState()
 	}
@@ -241,16 +175,16 @@ export async function newBitState(): globalThis.Promise<bitState | $.VarRef<bitS
 
 export function freeBitState(b: bitState | $.VarRef<bitState> | null): void {
 	$.pointerValue<bitState>(b).inputs.clear()
-	bitStatePool.value.Put($.interfaceValue(b, "*regexp.bitState", { kind: $.TypeKind.Pointer, elemType: "regexp.bitState" }))
+	bitStatePool.value.Put($.interfaceValue(b, "*regexp.bitState", /* @__PURE__ */ $.pointerType("regexp.bitState")))
 }
 
 export function maxBitStateLen(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): number {
 	if (!shouldBacktrack(prog)) {
 		return 0
 	}
-	return Math.trunc(262144 / $.len($.pointerValue<syntax.Prog>(prog).Inst))
+	return $.intQuo(262144, $.sliceLen($.pointerValue<syntax.Prog>(prog).Inst))
 }
 
 export function shouldBacktrack(prog: syntax.Prog | $.VarRef<syntax.Prog> | null): boolean {
-	return $.len($.pointerValue<syntax.Prog>(prog).Inst) <= 500
+	return $.sliceLen($.pointerValue<syntax.Prog>(prog).Inst) <= 500
 }

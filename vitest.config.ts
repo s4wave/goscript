@@ -37,6 +37,20 @@ export default defineConfig({
           'tests/deps/net/url/index.ts',
         ),
       },
+      {
+        find: '@goscript/regexp/index.js',
+        replacement: resolve(
+          fileURLToPath(new URL('.', import.meta.url)),
+          'tests/deps/regexp/index.ts',
+        ),
+      },
+      {
+        find: '@goscript/regexp/syntax/index.js',
+        replacement: resolve(
+          fileURLToPath(new URL('.', import.meta.url)),
+          'tests/deps/regexp/syntax/index.ts',
+        ),
+      },
       // Map @goscript/*.js to gs/*.ts for existing handwritten sources
       {
         find: /^@goscript\/(.*)\.js$/,

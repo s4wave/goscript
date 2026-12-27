@@ -591,6 +591,32 @@ describe('slices.Max', () => {
   })
 })
 
+// Expected values are go 1.27.5 slices.Min and slices.Max results.
+describe('slices.Min and slices.Max float edges', () => {
+  const show = (v: number) =>
+    Number.isNaN(v) ? 'NaN'
+    : Object.is(v, -0) ? '-0'
+    : String(v)
+
+  it('propagates NaN as Go min and max builtins do', () => {
+    expect(show(Min($.arrayToSlice([Number.NaN, 1])))).toBe('NaN')
+    expect(show(Min($.arrayToSlice([1, Number.NaN])))).toBe('NaN')
+    expect(show(Max($.arrayToSlice([Number.NaN, 1])))).toBe('NaN')
+    expect(show(Max($.arrayToSlice([1, Number.NaN])))).toBe('NaN')
+  })
+
+  it('orders negative zero below zero', () => {
+    expect(show(Min($.arrayToSlice([0, -0])))).toBe('-0')
+    expect(show(Min($.arrayToSlice([-0, 0])))).toBe('-0')
+    expect(show(Max($.arrayToSlice([0, -0])))).toBe('0')
+    expect(show(Max($.arrayToSlice([-0, 0])))).toBe('0')
+    expect(show(Min($.arrayToSlice([-0, 1])))).toBe('-0')
+    expect(show(Max($.arrayToSlice([1, -0])))).toBe('1')
+    expect(show(Min($.arrayToSlice([2, 1, 3])))).toBe('1')
+    expect(show(Max($.arrayToSlice([2, 1, 3])))).toBe('3')
+  })
+})
+
 describe('slices collectors of async sequences', () => {
   // countAsync yields 0 through n-1 and waits for each yield, as a sequence
   // that iter.Pull also pulls does.

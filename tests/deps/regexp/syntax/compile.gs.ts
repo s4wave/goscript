@@ -2,90 +2,73 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as unicode from "@goscript/unicode/index.js"
-
-import * as __goscript_op_string from "./op_string.gs.ts"
-
-import * as __goscript_parse from "./parse.gs.ts"
-
+import type * as __goscript_op_string from "./op_string.gs.ts"
+import type * as __goscript_parse from "./parse.gs.ts"
 import * as __goscript_prog from "./prog.gs.ts"
+import type * as __goscript_regexp from "./regexp.gs.ts"
+import type * as __goscript_simplify from "./simplify.gs.ts"
+import "@goscript/strconv/index.js"
+import "@goscript/sort/index.js"
+import "@goscript/strings/index.js"
+import "@goscript/sync/index.js"
+import "@goscript/unicode/utf8/index.js"
+import "@goscript/slices/index.js"
 
-import * as __goscript_regexp from "./regexp.gs.ts"
-
-import * as __goscript_simplify from "./simplify.gs.ts"
-import "@goscript/unicode/index.js"
-import "./op_string.gs.ts"
-import "./parse.gs.ts"
-import "./prog.gs.ts"
-import "./regexp.gs.ts"
-import "./simplify.gs.ts"
+$.registerTypePackagePath("regexp/syntax", ["syntax.patchList", "syntax.frag", "syntax.compiler"])
 
 export class patchList {
-	public get head(): number {
-		return this._fields.head.value
-	}
-	public set head(value: number) {
-		this._fields.head.value = value
-	}
+	public declare head: number
 
-	public get tail(): number {
-		return this._fields.tail.value
-	}
-	public set tail(value: number) {
-		this._fields.tail.value = value
-	}
+	public declare tail: number
 
-	public _fields: {
-		head: $.VarRef<number>
-		tail: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{head?: number, tail?: number}>) {
-		this._fields = {
-			head: $.varRef(init?.head ?? (0 as number)),
-			tail: $.varRef(init?.tail ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, head$?: number, tail$?: number) {
+		this.head = head$ ?? 0
+		this.tail = tail$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): patchList {
-		const cloned = new patchList()
-		cloned._fields = {
-			head: $.varRef(this._fields.head.value),
-			tail: $.varRef(this._fields.tail.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new patchList(true, this.head, this.tail)
 	}
 
-	public append(p: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null, l2: patchList): patchList {
-		const l1 = this
-		if ($.uint(l1.head, 32) == $.uint(0, 32)) {
-			return $.markAsStructValue($.cloneStructValue(l2))
+	public __goscriptAssign(source: patchList): this {
+		this.head = source.head
+		this.tail = source.tail
+		return this
+	}
+
+	public append(p: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null, l2: patchList, __goscriptBorrow?: boolean): patchList {
+		const l1 = this;
+		if (l1.head == 0) {
+			return (__goscriptBorrow === true ? l2 : (l2).clone())
 		}
-		if ($.uint(l2.head, 32) == $.uint(0, 32)) {
-			return $.markAsStructValue($.cloneStructValue(l1))
+		if (l2.head == 0) {
+			return (l1).clone()
 		}
 
-		let i: __goscript_prog.Inst | $.VarRef<__goscript_prog.Inst> | null = $.indexRef($.pointerValue<__goscript_prog.Prog>(p).Inst!, $.uintShr(l1.tail, 1, 32))
-		if ($.uint((l1.tail & 1), 32) == $.uint(0, 32)) {
-			$.pointerValue<__goscript_prog.Inst>(i).Out = $.uint(l2.head, 32)
+		let i = $.indexRef($.pointerValue<__goscript_prog.Prog>(p).Inst!, $.uintShr(l1.tail, 1, 32))
+		let i$: __goscript_prog.Inst = i == null ? $.pointerTarget<__goscript_prog.Inst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<__goscript_prog.Inst>(i)
+		if ($.uint((((l1.tail & 1) >>> 0)), 32) == 0) {
+			;(i$ as __goscript_prog.Inst).Out = l2.head
 		} else {
-			$.pointerValue<__goscript_prog.Inst>(i).Arg = $.uint(l2.head, 32)
+			;(i$ as __goscript_prog.Inst).Arg = l2.head
 		}
-		return $.markAsStructValue(new patchList({head: $.uint(l1.head, 32), tail: $.uint(l2.tail, 32)}))
+		return new patchList(true, l1.head, l2.tail)
 	}
 
 	public patch(p: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null, val: number): void {
-		const l = this
-		let head = $.uint(l.head, 32)
-		while ($.uint(head, 32) != $.uint(0, 32)) {
+		const l = this;
+		let head = l.head
+		while (head != 0) {
 			let i: __goscript_prog.Inst | $.VarRef<__goscript_prog.Inst> | null = $.indexRef($.pointerValue<__goscript_prog.Prog>(p).Inst!, $.uintShr(head, 1, 32))
-			if ($.uint((head & 1), 32) == $.uint(0, 32)) {
-				head = $.uint($.pointerValue<__goscript_prog.Inst>(i).Out, 32)
-				$.pointerValue<__goscript_prog.Inst>(i).Out = $.uint(val, 32)
+			let i$: __goscript_prog.Inst = i == null ? $.pointerTarget<__goscript_prog.Inst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<__goscript_prog.Inst>(i)
+			if ($.uint((((head & 1) >>> 0)), 32) == 0) {
+				head = (i$ as __goscript_prog.Inst).Out;
+				;(i$ as __goscript_prog.Inst).Out = val
 			} else {
-				head = $.uint($.pointerValue<__goscript_prog.Inst>(i).Arg, 32)
-				$.pointerValue<__goscript_prog.Inst>(i).Arg = $.uint(val, 32)
+				head = (i$ as __goscript_prog.Inst).Arg;
+				;(i$ as __goscript_prog.Inst).Arg = val
 			}
 		}
 	}
@@ -93,56 +76,35 @@ export class patchList {
 	static __typeInfo = $.registerStructType(
 		"syntax.patchList",
 		() => new patchList(),
-		[{ name: "append", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.patchList" }] }, { name: "patch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }],
+		() => [{ name: "append", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.patchList" }] }, { name: "patch", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }],
 		patchList,
-		[{ name: "head", key: "head", type: { kind: $.TypeKind.Basic, name: "uint32" } }, { name: "tail", key: "tail", type: { kind: $.TypeKind.Basic, name: "uint32" } }]
+		() => [{ name: "head", key: "head", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "tail", key: "tail", type: /* @__PURE__ */ $.basicType("uint32") }]
 	)
 }
 
 export class frag {
-	public get i(): number {
-		return this._fields.i.value
-	}
-	public set i(value: number) {
-		this._fields.i.value = value
-	}
+	public declare i: number
 
-	public get out(): patchList {
-		return this._fields.out.value
-	}
-	public set out(value: patchList) {
-		this._fields.out.value = value
-	}
+	public declare out: patchList
 
-	public get nullable(): boolean {
-		return this._fields.nullable.value
-	}
-	public set nullable(value: boolean) {
-		this._fields.nullable.value = value
-	}
+	public declare nullable: boolean
 
-	public _fields: {
-		i: $.VarRef<number>
-		out: $.VarRef<patchList>
-		nullable: $.VarRef<boolean>
-	}
-
-	constructor(init?: Partial<{i?: number, out?: patchList, nullable?: boolean}>) {
-		this._fields = {
-			i: $.varRef(init?.i ?? (0 as number)),
-			out: $.varRef(init?.out ? $.markAsStructValue($.cloneStructValue(init.out)) : $.markAsStructValue(new patchList())),
-			nullable: $.varRef(init?.nullable ?? (false as boolean))
-		}
+	constructor(__goscriptValue?: boolean, i$?: number, out$?: patchList, nullable$?: boolean) {
+		this.i = i$ ?? 0
+		this.out = out$ ?? new patchList(true)
+		this.nullable = nullable$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): frag {
-		const cloned = new frag()
-		cloned._fields = {
-			i: $.varRef(this._fields.i.value),
-			out: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.out.value))),
-			nullable: $.varRef(this._fields.nullable.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new frag(true, this.i, this.out.clone(), this.nullable)
+	}
+
+	public __goscriptAssign(source: frag): this {
+		this.i = source.i
+		this.out.__goscriptAssign(source.out)
+		this.nullable = source.nullable
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -150,203 +112,198 @@ export class frag {
 		() => new frag(),
 		[],
 		frag,
-		[{ name: "i", key: "i", type: { kind: $.TypeKind.Basic, name: "uint32" } }, { name: "out", key: "out", type: "syntax.patchList" }, { name: "nullable", key: "nullable", type: { kind: $.TypeKind.Basic, name: "bool" } }]
+		() => [{ name: "i", key: "i", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "out", key: "out", type: "syntax.patchList" }, { name: "nullable", key: "nullable", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
 }
 
 export class compiler {
-	public get p(): __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null {
-		return this._fields.p.value
-	}
-	public set p(value: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null) {
-		this._fields.p.value = value
-	}
+	public declare p: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null
 
-	public _fields: {
-		p: $.VarRef<__goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null>
-	}
-
-	constructor(init?: Partial<{p?: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null}>) {
-		this._fields = {
-			p: $.varRef(init?.p ?? (null! as __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null))
-		}
+	constructor(__goscriptValue?: boolean, p$?: __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null) {
+		this.p = p$ ?? (null! as __goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): compiler {
-		const cloned = new compiler()
-		cloned._fields = {
-			p: $.varRef(this._fields.p.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new compiler(true, this.p)
 	}
 
-	public alt(f1: frag, f2: frag): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
+	public __goscriptAssign(source: compiler): this {
+		this.p = source.p
+		return this
+	}
+
+	public alt(f1: frag, f2: frag, __goscriptBorrow?: boolean): frag {
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const c$: compiler = c == null ? $.pointerTarget<compiler>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<compiler>(c)
 		// alt of failure is other
-		if ($.uint(f1.i, 32) == $.uint(0, 32)) {
-			return $.markAsStructValue($.cloneStructValue(f2))
+		if (f1.i == 0) {
+			return (__goscriptBorrow === true ? f2 : (f2).clone())
 		}
-		if ($.uint(f2.i, 32) == $.uint(0, 32)) {
-			return $.markAsStructValue($.cloneStructValue(f1))
+		if (f2.i == 0) {
+			return (f1).clone()
 		}
 
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(0, 8))))
-		let i: __goscript_prog.Inst | $.VarRef<__goscript_prog.Inst> | null = $.indexRef($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i)
-		$.pointerValue<__goscript_prog.Inst>(i).Out = $.uint(f1.i, 32)
-		$.pointerValue<__goscript_prog.Inst>(i).Arg = $.uint(f2.i, 32)
-		f.out = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(f1.out)).append($.pointerValue<compiler>(c).p, $.markAsStructValue($.cloneStructValue(f2.out)))))
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(0) : compiler.prototype.inst.call(c, 0))
+		let i = $.indexRef($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst!, f.i)
+		let i$: __goscript_prog.Inst = i == null ? $.pointerTarget<__goscript_prog.Inst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<__goscript_prog.Inst>(i);
+		;(i$ as __goscript_prog.Inst).Out = f1.i;
+		;(i$ as __goscript_prog.Inst).Arg = f2.i
+		f.out.__goscriptAssign(f1.out.append((c$ as compiler).p, f2.out))
 		f.nullable = f1.nullable || f2.nullable
-		return $.markAsStructValue($.cloneStructValue(f))
+		return f
 	}
 
 	public cap(arg: number): frag {
-		let c: compiler | $.VarRef<compiler> | null = this
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(2, 8))))
-		f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint(f.i << 1, 32))))
-		$.arrayIndex($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i).Arg = $.uint(arg, 32)
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const c$: compiler = c == null ? $.pointerTarget<compiler>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<compiler>(c)
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(2) : compiler.prototype.inst.call(c, 2))
+		f.out.__goscriptAssign(makePatchList($.uint(((f.i << 1) >>> 0), 32)))
+		$.plainSliceIndex($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst!, f.i).Arg = arg
 
-		if ($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).NumCap < ($.int(arg) + 1)) {
-			$.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).NumCap = $.int(arg) + 1
+		if ($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).NumCap < (arg + 1)) {
+			$.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).NumCap = arg + 1
 		}
-		return $.markAsStructValue($.cloneStructValue(f))
+		return f
 	}
 
 	public cat(f1: frag, f2: frag): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
+		const c: compiler | $.VarRef<compiler> | null = this;
 		// concat of failure is failure
-		if (($.uint(f1.i, 32) == $.uint(0, 32)) || ($.uint(f2.i, 32) == $.uint(0, 32))) {
-			return $.markAsStructValue(new frag())
+		if ((f1.i == 0) || (f2.i == 0)) {
+			return new frag(true)
 		}
 
 		// TODO: elide nop
 
-		$.markAsStructValue($.cloneStructValue(f1.out)).patch($.pointerValue<compiler>(c).p, $.uint(f2.i, 32))
-		return $.markAsStructValue(new frag({i: $.uint(f1.i, 32), out: $.markAsStructValue($.cloneStructValue(f2.out)), nullable: f1.nullable && f2.nullable}))
+		f1.out.patch($.pointerValue<compiler>(c).p, f2.i)
+		return new frag(true, f1.i, (f2.out).clone(), f1.nullable && f2.nullable)
 	}
 
 	public compile(re: __goscript_regexp.Regexp | $.VarRef<__goscript_regexp.Regexp> | null): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		switch ($.pointerValue<__goscript_regexp.Regexp>(re).Op) {
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const re$: __goscript_regexp.Regexp = re == null ? $.pointerTarget<__goscript_regexp.Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<__goscript_regexp.Regexp>(re)
+		switch ((re$ as __goscript_regexp.Regexp).Op) {
 			case 1:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.fail.call(c)))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).fail() : compiler.prototype.fail.call(c))
 				break
 			}
 			case 2:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.nop.call(c)))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).nop() : compiler.prototype.nop.call(c))
 				break
 			}
 			case 3:
 			{
-				if ($.len($.pointerValue<__goscript_regexp.Regexp>(re).Rune) == 0) {
-					return $.markAsStructValue($.cloneStructValue(compiler.prototype.nop.call(c)))
+				if ($.sliceLen((re$ as __goscript_regexp.Regexp).Rune) == 0) {
+					return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).nop() : compiler.prototype.nop.call(c))
 				}
-				let f: frag = $.markAsStructValue(new frag())
-				for (let __goscriptRangeTarget0 = $.pointerValue<__goscript_regexp.Regexp>(re).Rune, j = 0; j < $.len(__goscriptRangeTarget0); j++) {
-					let f1 = $.markAsStructValue($.cloneStructValue(compiler.prototype.rune.call(c, $.goSlice($.pointerValue<__goscript_regexp.Regexp>(re).Rune, j, j + 1), $.uint($.pointerValue<__goscript_regexp.Regexp>(re).Flags, 16))))
+				let f: frag = new frag(true)
+				for (let __goscriptRangeTarget0 = (re$ as __goscript_regexp.Regexp).Rune, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), j = 0; j < __goscriptRangeWindow0.length; j++) {
+					let f1 = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).rune($.goSlice((re$ as __goscript_regexp.Regexp).Rune, j, j + 1), (re$ as __goscript_regexp.Regexp).Flags) : compiler.prototype.rune.call(c, $.goSlice((re$ as __goscript_regexp.Regexp).Rune, j, j + 1), (re$ as __goscript_regexp.Regexp).Flags))
 					if (j == 0) {
-						f = $.markAsStructValue($.cloneStructValue(f1))
+						f = f.__goscriptAssign(f1)
 					} else {
-						f = $.markAsStructValue($.cloneStructValue(compiler.prototype.cat.call(c, $.markAsStructValue($.cloneStructValue(f)), $.markAsStructValue($.cloneStructValue(f1)))))
+						f = f.__goscriptAssign((c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).cat(f, f1) : compiler.prototype.cat.call(c, f, f1)))
 					}
 				}
-				return $.markAsStructValue($.cloneStructValue(f))
+				return f
 				break
 			}
 			case 4:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.rune.call(c, $.pointerValue<__goscript_regexp.Regexp>(re).Rune, $.uint($.pointerValue<__goscript_regexp.Regexp>(re).Flags, 16))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).rune((re$ as __goscript_regexp.Regexp).Rune, (re$ as __goscript_regexp.Regexp).Flags) : compiler.prototype.rune.call(c, (re$ as __goscript_regexp.Regexp).Rune, (re$ as __goscript_regexp.Regexp).Flags))
 				break
 			}
 			case 5:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.rune.call(c, anyRuneNotNL, $.uint(0, 16))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).rune(anyRuneNotNL, 0) : compiler.prototype.rune.call(c, anyRuneNotNL, 0))
 				break
 			}
 			case 6:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.rune.call(c, anyRune, $.uint(0, 16))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).rune(anyRune, 0) : compiler.prototype.rune.call(c, anyRune, 0))
 				break
 			}
 			case 7:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.empty.call(c, $.uint(1, 8))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).empty(1) : compiler.prototype.empty.call(c, 1))
 				break
 			}
 			case 8:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.empty.call(c, $.uint(2, 8))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).empty(2) : compiler.prototype.empty.call(c, 2))
 				break
 			}
 			case 9:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.empty.call(c, $.uint(4, 8))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).empty(4) : compiler.prototype.empty.call(c, 4))
 				break
 			}
 			case 10:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.empty.call(c, $.uint(8, 8))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).empty(8) : compiler.prototype.empty.call(c, 8))
 				break
 			}
 			case 11:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.empty.call(c, $.uint(16, 8))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).empty(16) : compiler.prototype.empty.call(c, 16))
 				break
 			}
 			case 12:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.empty.call(c, $.uint(32, 8))))
+				return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).empty(32) : compiler.prototype.empty.call(c, 32))
 				break
 			}
 			case 13:
 			{
-				let bra = $.markAsStructValue($.cloneStructValue(compiler.prototype.cap.call(c, $.uint($.uint($.pointerValue<__goscript_regexp.Regexp>(re).Cap << 1, 32), 32))))
-				let sub = $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, $.arrayIndex($.pointerValue<__goscript_regexp.Regexp>(re).Sub!, 0))))
-				let ket = $.markAsStructValue($.cloneStructValue(compiler.prototype.cap.call(c, $.uint($.uint(($.pointerValue<__goscript_regexp.Regexp>(re).Cap << 1) | 1, 32), 32))))
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.cat.call(c, $.markAsStructValue($.cloneStructValue(compiler.prototype.cat.call(c, $.markAsStructValue($.cloneStructValue(bra)), $.markAsStructValue($.cloneStructValue(sub))))), $.markAsStructValue($.cloneStructValue(ket)))))
+				let bra = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).cap($.uint($.intShl((re$ as __goscript_regexp.Regexp).Cap, 1), 32)) : compiler.prototype.cap.call(c, $.uint($.intShl((re$ as __goscript_regexp.Regexp).Cap, 1), 32)))
+				let sub = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile($.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0)) : compiler.prototype.compile.call(c, $.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0)))
+				let ket = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).cap($.uint($.intOr(($.intShl((re$ as __goscript_regexp.Regexp).Cap, 1)), 1), 32)) : compiler.prototype.cap.call(c, $.uint($.intOr(($.intShl((re$ as __goscript_regexp.Regexp).Cap, 1)), 1), 32)))
+				return compiler.prototype.cat.call(c, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).cat(bra, sub) : compiler.prototype.cat.call(c, bra, sub)), ket)
 				break
 			}
 			case 14:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.star.call(c, $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, $.arrayIndex($.pointerValue<__goscript_regexp.Regexp>(re).Sub!, 0)))), $.uint(($.pointerValue<__goscript_regexp.Regexp>(re).Flags & 32), 16) != $.uint(0, 16))))
+				return compiler.prototype.star.call(c, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile($.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0)) : compiler.prototype.compile.call(c, $.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0))), $.uint(((re$ as __goscript_regexp.Regexp).Flags & 32), 16) != 0)
 				break
 			}
 			case 15:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.plus.call(c, $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, $.arrayIndex($.pointerValue<__goscript_regexp.Regexp>(re).Sub!, 0)))), $.uint(($.pointerValue<__goscript_regexp.Regexp>(re).Flags & 32), 16) != $.uint(0, 16))))
+				return compiler.prototype.plus.call(c, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile($.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0)) : compiler.prototype.compile.call(c, $.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0))), $.uint(((re$ as __goscript_regexp.Regexp).Flags & 32), 16) != 0)
 				break
 			}
 			case 16:
 			{
-				return $.markAsStructValue($.cloneStructValue(compiler.prototype.quest.call(c, $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, $.arrayIndex($.pointerValue<__goscript_regexp.Regexp>(re).Sub!, 0)))), $.uint(($.pointerValue<__goscript_regexp.Regexp>(re).Flags & 32), 16) != $.uint(0, 16))))
+				return compiler.prototype.quest.call(c, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile($.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0)) : compiler.prototype.compile.call(c, $.plainSliceIndex((re$ as __goscript_regexp.Regexp).Sub!, 0))), $.uint(((re$ as __goscript_regexp.Regexp).Flags & 32), 16) != 0)
 				break
 			}
 			case 18:
 			{
-				if ($.len($.pointerValue<__goscript_regexp.Regexp>(re).Sub) == 0) {
-					return $.markAsStructValue($.cloneStructValue(compiler.prototype.nop.call(c)))
+				if ($.sliceLen((re$ as __goscript_regexp.Regexp).Sub) == 0) {
+					return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).nop() : compiler.prototype.nop.call(c))
 				}
-				let f: frag = $.markAsStructValue(new frag())
-				for (let __goscriptRangeTarget1 = $.pointerValue<__goscript_regexp.Regexp>(re).Sub, i = 0; i < $.len(__goscriptRangeTarget1); i++) {
-					let sub = __goscriptRangeTarget1![i]
+				let f: frag = new frag(true)
+				for (let __goscriptRangeTarget1 = (re$ as __goscript_regexp.Regexp).Sub, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+					let sub = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as __goscript_regexp.Regexp | $.VarRef<__goscript_regexp.Regexp> | null)
 					if (i == 0) {
-						f = $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, sub)))
+						f = f.__goscriptAssign((c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile(sub) : compiler.prototype.compile.call(c, sub)))
 					} else {
-						f = $.markAsStructValue($.cloneStructValue(compiler.prototype.cat.call(c, $.markAsStructValue($.cloneStructValue(f)), $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, sub))))))
+						f = f.__goscriptAssign(compiler.prototype.cat.call(c, f, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile(sub) : compiler.prototype.compile.call(c, sub))))
 					}
 				}
-				return $.markAsStructValue($.cloneStructValue(f))
+				return f
 				break
 			}
 			case 19:
 			{
-				let f: frag = $.markAsStructValue(new frag())
-				for (let __goscriptRangeTarget2 = $.pointerValue<__goscript_regexp.Regexp>(re).Sub, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget2); __rangeIndex++) {
-					let sub = __goscriptRangeTarget2![__rangeIndex]
-					f = $.markAsStructValue($.cloneStructValue(compiler.prototype.alt.call(c, $.markAsStructValue($.cloneStructValue(f)), $.markAsStructValue($.cloneStructValue(compiler.prototype.compile.call(c, sub))))))
+				let f: frag = new frag(true)
+				for (let __goscriptRangeTarget2 = (re$ as __goscript_regexp.Regexp).Sub, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+					let sub = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as __goscript_regexp.Regexp | $.VarRef<__goscript_regexp.Regexp> | null)
+					f = f.__goscriptAssign(compiler.prototype.alt.call(c, f, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).compile(sub) : compiler.prototype.compile.call(c, sub))))
 				}
-				return $.markAsStructValue($.cloneStructValue(f))
+				return f
 				break
 			}
 		}
@@ -355,150 +312,157 @@ export class compiler {
 	}
 
 	public empty(op: __goscript_prog.EmptyOp): frag {
-		let c: compiler | $.VarRef<compiler> | null = this
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(3, 8))))
-		$.arrayIndex($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i).Arg = $.uint($.uint(op, 32), 32)
-		f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint(f.i << 1, 32))))
-		return $.markAsStructValue($.cloneStructValue(f))
+		const c: compiler | $.VarRef<compiler> | null = this;
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(3) : compiler.prototype.inst.call(c, 3))
+		$.plainSliceIndex($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i).Arg = op
+		f.out.__goscriptAssign(makePatchList($.uint(((f.i << 1) >>> 0), 32)))
+		return f
 	}
 
 	public fail(): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		return $.markAsStructValue(new frag())
+		const c: compiler | $.VarRef<compiler> | null = this;
+		return new frag(true)
 	}
 
 	public init(): void {
-		let c: compiler | $.VarRef<compiler> | null = this
-		$.pointerValue<compiler>(c).p = new __goscript_prog.Prog()
-		$.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).NumCap = 2
-		compiler.prototype.inst.call(c, $.uint(5, 8))
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const c$: compiler = c == null ? $.pointerTarget<compiler>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<compiler>(c);
+		;(c$ as compiler).p = new __goscript_prog.Prog()
+		$.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).NumCap = 2
+		void (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(5) : compiler.prototype.inst.call(c, 5))
 	}
 
 	public inst(op: __goscript_prog.InstOp): frag {
-		let c: compiler | $.VarRef<compiler> | null = this
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const c$: compiler = c == null ? $.pointerTarget<compiler>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<compiler>(c)
 		// TODO: impose length limit
-		let f = $.markAsStructValue(new frag({i: $.uint($.uint($.len($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst), 32), 32), nullable: true}))
-		$.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst = $.append($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst, $.markAsStructValue(new __goscript_prog.Inst({Op: $.uint(op, 8)})))
-		return $.markAsStructValue($.cloneStructValue(f))
+		let f = new frag(true, $.uint($.sliceLen($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst), 32), undefined, true)
+		$.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst = $.appendOne($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst, new __goscript_prog.Inst(true, op))
+		return f
 	}
 
 	public loop(f1: frag, nongreedy: boolean): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(0, 8))))
-		let i: __goscript_prog.Inst | $.VarRef<__goscript_prog.Inst> | null = $.indexRef($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i)
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const c$: compiler = c == null ? $.pointerTarget<compiler>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<compiler>(c)
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(0) : compiler.prototype.inst.call(c, 0))
+		let i = $.indexRef($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst!, f.i)
+		let i$: __goscript_prog.Inst = i == null ? $.pointerTarget<__goscript_prog.Inst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<__goscript_prog.Inst>(i)
 		if (nongreedy) {
-			$.pointerValue<__goscript_prog.Inst>(i).Arg = $.uint(f1.i, 32)
-			f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint(f.i << 1, 32))))
+			;(i$ as __goscript_prog.Inst).Arg = f1.i
+			f.out.__goscriptAssign(makePatchList($.uint(((f.i << 1) >>> 0), 32)))
 		} else {
-			$.pointerValue<__goscript_prog.Inst>(i).Out = $.uint(f1.i, 32)
-			f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint((f.i << 1) | 1, 32))))
+			;(i$ as __goscript_prog.Inst).Out = f1.i
+			f.out.__goscriptAssign(makePatchList($.uint((((((f.i << 1) >>> 0)) | 1) >>> 0), 32)))
 		}
-		$.markAsStructValue($.cloneStructValue(f1.out)).patch($.pointerValue<compiler>(c).p, $.uint(f.i, 32))
-		return $.markAsStructValue($.cloneStructValue(f))
+		f1.out.patch((c$ as compiler).p, f.i)
+		return f
 	}
 
 	public nop(): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(6, 8))))
-		f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint(f.i << 1, 32))))
-		return $.markAsStructValue($.cloneStructValue(f))
+		const c: compiler | $.VarRef<compiler> | null = this;
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(6) : compiler.prototype.inst.call(c, 6))
+		f.out.__goscriptAssign(makePatchList($.uint(((f.i << 1) >>> 0), 32)))
+		return f
 	}
 
 	public plus(f1: frag, nongreedy: boolean): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		return $.markAsStructValue(new frag({i: $.uint(f1.i, 32), out: $.markAsStructValue($.cloneStructValue(compiler.prototype.loop.call(c, $.markAsStructValue($.cloneStructValue(f1)), nongreedy).out)), nullable: f1.nullable}))
+		const c: compiler | $.VarRef<compiler> | null = this;
+		return new frag(true, f1.i, ((c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).loop(f1, nongreedy) : compiler.prototype.loop.call(c, f1, nongreedy)).out).clone(), f1.nullable)
 	}
 
 	public quest(f1: frag, nongreedy: boolean): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(0, 8))))
-		let i: __goscript_prog.Inst | $.VarRef<__goscript_prog.Inst> | null = $.indexRef($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i)
+		const c: compiler | $.VarRef<compiler> | null = this;
+		const c$: compiler = c == null ? $.pointerTarget<compiler>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<compiler>(c)
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(0) : compiler.prototype.inst.call(c, 0))
+		let i = $.indexRef($.pointerValue<__goscript_prog.Prog>((c$ as compiler).p).Inst!, f.i)
+		let i$: __goscript_prog.Inst = i == null ? $.pointerTarget<__goscript_prog.Inst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<__goscript_prog.Inst>(i)
 		if (nongreedy) {
-			$.pointerValue<__goscript_prog.Inst>(i).Arg = $.uint(f1.i, 32)
-			f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint(f.i << 1, 32))))
+			;(i$ as __goscript_prog.Inst).Arg = f1.i
+			f.out.__goscriptAssign(makePatchList($.uint(((f.i << 1) >>> 0), 32)))
 		} else {
-			$.pointerValue<__goscript_prog.Inst>(i).Out = $.uint(f1.i, 32)
-			f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint((f.i << 1) | 1, 32))))
+			;(i$ as __goscript_prog.Inst).Out = f1.i
+			f.out.__goscriptAssign(makePatchList($.uint((((((f.i << 1) >>> 0)) | 1) >>> 0), 32)))
 		}
-		f.out = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(f.out)).append($.pointerValue<compiler>(c).p, $.markAsStructValue($.cloneStructValue(f1.out)))))
-		return $.markAsStructValue($.cloneStructValue(f))
+		f.out.__goscriptAssign(f.out.append((c$ as compiler).p, f1.out))
+		return f
 	}
 
 	public rune(r: $.Slice<number>, flags: __goscript_parse.Flags): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
-		let f = $.markAsStructValue($.cloneStructValue(compiler.prototype.inst.call(c, $.uint(7, 8))))
+		const c: compiler | $.VarRef<compiler> | null = this;
+		let f = (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).inst(7) : compiler.prototype.inst.call(c, 7))
 		f.nullable = false
-		let i: __goscript_prog.Inst | $.VarRef<__goscript_prog.Inst> | null = $.indexRef($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i)
-		$.pointerValue<__goscript_prog.Inst>(i).Rune = r
-		flags = flags & ($.uint(1, 16))
-		if (($.len(r) != 1) || ($.int(unicode.SimpleFold($.int($.arrayIndex(r!, 0), 32)), 32) == $.int($.arrayIndex(r!, 0), 32))) {
+		let i = $.indexRef($.pointerValue<__goscript_prog.Prog>($.pointerValue<compiler>(c).p).Inst!, f.i)
+		let i$: __goscript_prog.Inst = i == null ? $.pointerTarget<__goscript_prog.Inst>(i) : (i as any).__isVarRef === true ? (i as any).value : (i as any).__goValue === undefined ? (i as any) : $.pointerTarget<__goscript_prog.Inst>(i);
+		;(i$ as __goscript_prog.Inst).Rune = r
+		flags &= 1
+		if (($.sliceLen(r) != 1) || (unicode.SimpleFold($.typedSliceIndex(r!, 0)) == $.typedSliceIndex(r!, 0))) {
 			// and sometimes not even that
-			flags = flags & ~(($.uint(1, 16)))
+			flags = flags & ~(1)
 		}
-		$.pointerValue<__goscript_prog.Inst>(i).Arg = $.uint($.uint(flags, 32), 32)
-		f.out = $.markAsStructValue($.cloneStructValue(makePatchList($.uint(f.i << 1, 32))))
+		;(i$ as __goscript_prog.Inst).Arg = flags
+		f.out.__goscriptAssign(makePatchList($.uint(((f.i << 1) >>> 0), 32)))
 
 		// Special cases for exec machine.
-		switch (true) {
-			case ($.uint((flags & 1), 16) == $.uint(0, 16)) && (($.len(r) == 1) || (($.len(r) == 2) && ($.int($.arrayIndex(r!, 0), 32) == $.int($.arrayIndex(r!, 1), 32)))):
+		switch ((true as boolean)) {
+			case ($.uint((flags & 1), 16) == 0) && (($.sliceLen(r) == 1) || (($.sliceLen(r) == 2) && ($.typedSliceIndex(r!, 0) == $.typedSliceIndex(r!, 1)))):
 			{
-				$.pointerValue<__goscript_prog.Inst>(i).Op = $.uint(8, 8)
+				;(i$ as __goscript_prog.Inst).Op = 8
 				break
 			}
-			case (($.len(r) == 2) && ($.int($.arrayIndex(r!, 0), 32) == $.int(0, 32))) && ($.int($.arrayIndex(r!, 1), 32) == $.int(unicode.MaxRune, 32)):
+			case (($.sliceLen(r) == 2) && ($.typedSliceIndex(r!, 0) == 0)) && ($.typedSliceIndex(r!, 1) == 1114111):
 			{
-				$.pointerValue<__goscript_prog.Inst>(i).Op = $.uint(9, 8)
+				;(i$ as __goscript_prog.Inst).Op = 9
 				break
 			}
-			case (((($.len(r) == 4) && ($.int($.arrayIndex(r!, 0), 32) == $.int(0, 32))) && ($.int($.arrayIndex(r!, 1), 32) == $.int((10 - 1), 32))) && ($.int($.arrayIndex(r!, 2), 32) == $.int((10 + 1), 32))) && ($.int($.arrayIndex(r!, 3), 32) == $.int(unicode.MaxRune, 32)):
+			case (((($.sliceLen(r) == 4) && ($.typedSliceIndex(r!, 0) == 0)) && ($.typedSliceIndex(r!, 1) == 9)) && ($.typedSliceIndex(r!, 2) == 11)) && ($.typedSliceIndex(r!, 3) == 1114111):
 			{
-				$.pointerValue<__goscript_prog.Inst>(i).Op = $.uint(10, 8)
+				;(i$ as __goscript_prog.Inst).Op = 10
 				break
 			}
 		}
 
-		return $.markAsStructValue($.cloneStructValue(f))
+		return f
 	}
 
 	public star(f1: frag, nongreedy: boolean): frag {
-		const c: compiler | $.VarRef<compiler> | null = this
+		const c: compiler | $.VarRef<compiler> | null = this;
 		if (f1.nullable) {
 			// Use (f1+)? to get priority match order correct.
 			// See golang.org/issue/46123.
-			return $.markAsStructValue($.cloneStructValue(compiler.prototype.quest.call(c, $.markAsStructValue($.cloneStructValue(compiler.prototype.plus.call(c, $.markAsStructValue($.cloneStructValue(f1)), nongreedy))), nongreedy)))
+			return compiler.prototype.quest.call(c, (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).plus(f1, nongreedy) : compiler.prototype.plus.call(c, f1, nongreedy)), nongreedy)
 		}
-		return $.markAsStructValue($.cloneStructValue(compiler.prototype.loop.call(c, $.markAsStructValue($.cloneStructValue(f1)), nongreedy)))
+		return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as compiler).loop(f1, nongreedy) : compiler.prototype.loop.call(c, f1, nongreedy))
 	}
 
 	static __typeInfo = $.registerStructType(
 		"syntax.compiler",
 		() => new compiler(),
-		[{ name: "alt", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "cap", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "cat", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "compile", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "empty", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "fail", args: [], returns: [{ type: "syntax.frag" }] }, { name: "init", args: [], returns: [] }, { name: "inst", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "loop", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "nop", args: [], returns: [{ type: "syntax.frag" }] }, { name: "plus", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "quest", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "rune", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }, { name: "star", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }] }],
+		() => [{ name: "alt", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "cap", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "cat", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "compile", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "empty", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "fail", args: [], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "init", args: [], returns: [], pointerReceiver: true }, { name: "inst", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "loop", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "nop", args: [], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "plus", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "quest", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "rune", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }, { name: "star", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "syntax.frag" }], pointerReceiver: true }],
 		compiler,
-		[{ name: "p", key: "p", type: { kind: $.TypeKind.Pointer, elemType: "syntax.Prog" } }]
+		() => [{ name: "p", key: "p", type: /* @__PURE__ */ $.pointerType("syntax.Prog") }]
 	)
 }
 
 export function makePatchList(n: number): patchList {
-	return $.markAsStructValue(new patchList({head: $.uint(n, 32), tail: $.uint(n, 32)}))
+	return new patchList(true, n, n)
 }
 
 export function Compile(re: __goscript_regexp.Regexp | $.VarRef<__goscript_regexp.Regexp> | null): [__goscript_prog.Prog | $.VarRef<__goscript_prog.Prog> | null, $.GoError] {
-	let c: $.VarRef<compiler> = $.varRef($.markAsStructValue(new compiler()))
+	let c: $.VarRef<compiler> = $.varRef(new compiler(true))
 	c.value.init()
-	let f = $.markAsStructValue($.cloneStructValue(c.value.compile(re)))
-	$.markAsStructValue($.cloneStructValue(f.out)).patch(c.value.p, $.uint(c.value.inst($.uint(4, 8)).i, 32))
-	$.pointerValue<__goscript_prog.Prog>(c.value.p).Start = $.int(f.i)
+	let f = c.value.compile(re)
+	f.out.patch(c.value.p, c.value.inst(4).i)
+	$.pointerValue<__goscript_prog.Prog>(c.value.p).Start = f.i
 	return [c.value.p, null]
 }
 
-export let anyRuneNotNL: $.Slice<number> = $.arrayToSlice<number>([$.int(0, 32), $.int(10 - 1, 32), $.int(10 + 1, 32), $.int(unicode.MaxRune, 32)])
+export let anyRuneNotNL: $.Slice<number> = ($.typedSliceOf(Int32Array, [0, 9, 11, 1114111]) as $.Slice<number>)
 
 export function __goscript_set_anyRuneNotNL(__goscriptValue: $.Slice<number>): void {
 	anyRuneNotNL = __goscriptValue
 }
 
-export let anyRune: $.Slice<number> = $.arrayToSlice<number>([$.int(0, 32), $.int(unicode.MaxRune, 32)])
+export let anyRune: $.Slice<number> = ($.typedSliceOf(Int32Array, [0, 1114111]) as $.Slice<number>)
 
 export function __goscript_set_anyRune(__goscriptValue: $.Slice<number>): void {
 	anyRune = __goscriptValue

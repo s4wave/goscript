@@ -49,6 +49,7 @@ describe('path/filepath - Path manipulation functions', () => {
     })
   })
 
+  // Expected values are go 1.27.5 filepath.Dir results.
   describe('Dir', () => {
     it('should return directory portion of path', () => {
       expect(Dir('dir/subdir/file.txt')).toBe('dir/subdir')
@@ -57,18 +58,44 @@ describe('path/filepath - Path manipulation functions', () => {
       expect(Dir('/')).toBe('/')
       expect(Dir('')).toBe('.')
       expect(Dir('/file')).toBe('/')
-      expect(Dir('dir/')).toBe('.')
+      expect(Dir('dir/')).toBe('dir')
+    })
+
+    it('cleans the directory after dropping the last element', () => {
+      expect(Dir('a//')).toBe('a')
+      expect(Dir('a/b/')).toBe('a/b')
+      expect(Dir('/a/')).toBe('/a')
+      expect(Dir('/a/b/')).toBe('/a/b')
+      expect(Dir('x/../')).toBe('.')
+      expect(Dir('x//')).toBe('x')
+      expect(Dir('../')).toBe('..')
+      expect(Dir('../../')).toBe('../..')
+      expect(Dir('/a/../')).toBe('/')
     })
   })
 
+  // Expected values are go 1.27.5 filepath.Ext results: the suffix from the
+  // final dot of the final element, so a leading dot is the whole extension.
   describe('Ext', () => {
     it('should return file extension', () => {
       expect(Ext('file.txt')).toBe('.txt')
       expect(Ext('file.tar.gz')).toBe('.gz')
       expect(Ext('file')).toBe('')
-      expect(Ext('.hidden')).toBe('')
+      expect(Ext('.hidden')).toBe('.hidden')
       expect(Ext('dir/file.txt')).toBe('.txt')
       expect(Ext('')).toBe('')
+    })
+
+    it('reads only the final element and keeps a trailing dot', () => {
+      expect(Ext('.')).toBe('.')
+      expect(Ext('..')).toBe('.')
+      expect(Ext('a/.')).toBe('.')
+      expect(Ext('a/.b')).toBe('.b')
+      expect(Ext('a..')).toBe('.')
+      expect(Ext('a.dir/b')).toBe('')
+      expect(Ext('a.dir/')).toBe('')
+      expect(Ext('a/')).toBe('')
+      expect(Ext('/')).toBe('')
     })
   })
 
@@ -169,6 +196,8 @@ describe('path/filepath - Path manipulation functions', () => {
     })
   })
 
+  // Deprecated in Go, whose filepath.HasPrefix is strings.HasPrefix: it compares
+  // text only and ignores path boundaries.
   describe('HasPrefix', () => {
     it('should check if path has prefix', () => {
       expect(HasPrefix('/usr/local/bin', '/usr/local')).toBe(true)
@@ -177,6 +206,11 @@ describe('path/filepath - Path manipulation functions', () => {
       expect(HasPrefix('relative/path', 'relative')).toBe(true)
       expect(HasPrefix('file.txt', '')).toBe(true)
       expect(HasPrefix('', 'prefix')).toBe(false)
+    })
+
+    it('does not respect path boundaries', () => {
+      expect(HasPrefix('/usr/local/bin', '/usr/lo')).toBe(true)
+      expect(HasPrefix('a/../b', 'b')).toBe(false)
     })
   })
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import * as $ from '@goscript/builtin/index.js'
+
 import {
   Clone,
   Collect,
@@ -36,6 +38,46 @@ describe('maps overrides', () => {
       true,
     )
     expect(Equal<string, number>(null, new Map([['a', 1]]))).toBe(false)
+  })
+})
+
+// Expected values are go 1.27.5 maps.Equal results: values compare with ==.
+describe('maps.Equal value comparison', () => {
+  const of = (...entries: Array<[string, unknown]>) => {
+    const m = $.makeMap<string, unknown>()
+    for (const [k, v] of entries) $.mapSet(m, k, v)
+    return m
+  }
+
+  it('compares array and struct values by value', () => {
+    expect(
+      Equal(
+        of(['k', $.arrayToSlice([1, 2])]),
+        of(['k', $.arrayToSlice([1, 2])]),
+      ),
+    ).toBe(true)
+    expect(
+      Equal(
+        of(['k', $.arrayToSlice([1, 2])]),
+        of(['k', $.arrayToSlice([1, 3])]),
+      ),
+    ).toBe(false)
+
+    class point {
+      constructor(public x: number) {}
+    }
+    const p1 = new point(1)
+    const p2 = new point(1)
+    $.markAsStructValue(p1)
+    $.markAsStructValue(p2)
+    expect(Equal(of(['k', p1]), of(['k', p2]))).toBe(true)
+    const p3 = new point(2)
+    $.markAsStructValue(p3)
+    expect(Equal(of(['k', p1]), of(['k', p3]))).toBe(false)
+  })
+
+  it('treats a NaN value as unequal to itself', () => {
+    expect(Equal(of(['k', Number.NaN]), of(['k', Number.NaN]))).toBe(false)
   })
 })
 

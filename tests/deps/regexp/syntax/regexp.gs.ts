@@ -2,167 +2,107 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as strconv from "@goscript/strconv/index.js"
-
 import * as slices from "@goscript/slices/index.js"
-
 import * as strings from "@goscript/strings/index.js"
-
 import * as unicode from "@goscript/unicode/index.js"
-
 import * as __goscript_op_string from "./op_string.gs.ts"
-
 import * as __goscript_parse from "./parse.gs.ts"
-
 import * as __goscript_simplify from "./simplify.gs.ts"
-import "@goscript/strconv/index.js"
-import "@goscript/slices/index.js"
-import "@goscript/strings/index.js"
-import "@goscript/unicode/index.js"
 import "./op_string.gs.ts"
-import "./parse.gs.ts"
-import "./simplify.gs.ts"
+
+$.registerTypePackagePath("regexp/syntax", ["syntax.Regexp", "syntax.Op", "syntax.printFlags"])
 
 export type Op = number
+
+$.registerNamedValueType(
+	"syntax.Op",
+	{String: (receiver: any) => (__goscript_op_string.Op_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
+	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+);
+
+$.registerNamedValueType(
+	"*syntax.Op",
+	{String: (receiver: any) => (__goscript_op_string.Op_String as any)($.pointerValue(receiver))},
+	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+);
 
 export type printFlags = number
 
 export class Regexp {
-	public get Op(): Op {
-		return this._fields.Op.value
-	}
-	public set Op(value: Op) {
-		this._fields.Op.value = value
-	}
+	public declare Op: Op
 
-	public get Flags(): __goscript_parse.Flags {
-		return this._fields.Flags.value
-	}
-	public set Flags(value: __goscript_parse.Flags) {
-		this._fields.Flags.value = value
-	}
+	public declare Flags: __goscript_parse.Flags
 
-	public get Sub(): $.Slice<Regexp | $.VarRef<Regexp> | null> {
-		return this._fields.Sub.value
-	}
-	public set Sub(value: $.Slice<Regexp | $.VarRef<Regexp> | null>) {
-		this._fields.Sub.value = value
-	}
+	public declare Sub: $.Slice<Regexp | $.VarRef<Regexp> | null>
 
-	public get Sub0(): (Regexp | $.VarRef<Regexp> | null)[] {
-		return this._fields.Sub0.value
-	}
-	public set Sub0(value: (Regexp | $.VarRef<Regexp> | null)[]) {
-		this._fields.Sub0.value = value
-	}
+	public declare Sub0: (Regexp | $.VarRef<Regexp> | null)[]
 
-	public get Rune(): $.Slice<number> {
-		return this._fields.Rune.value
-	}
-	public set Rune(value: $.Slice<number>) {
-		this._fields.Rune.value = value
-	}
+	public declare Rune: $.Slice<number>
 
-	public get Rune0(): number[] {
-		return this._fields.Rune0.value
-	}
-	public set Rune0(value: number[]) {
-		this._fields.Rune0.value = value
-	}
+	public declare Rune0: number[]
 
-	public get Min(): number {
-		return this._fields.Min.value
-	}
-	public set Min(value: number) {
-		this._fields.Min.value = value
-	}
+	public declare Min: number
 
-	public get Max(): number {
-		return this._fields.Max.value
-	}
-	public set Max(value: number) {
-		this._fields.Max.value = value
-	}
+	public declare Max: number
 
-	public get Cap(): number {
-		return this._fields.Cap.value
-	}
-	public set Cap(value: number) {
-		this._fields.Cap.value = value
-	}
+	public declare Cap: number
 
-	public get Name(): string {
-		return this._fields.Name.value
-	}
-	public set Name(value: string) {
-		this._fields.Name.value = value
-	}
+	public declare Name: string
 
-	public _fields: {
-		Op: $.VarRef<Op>
-		Flags: $.VarRef<__goscript_parse.Flags>
-		Sub: $.VarRef<$.Slice<Regexp | $.VarRef<Regexp> | null>>
-		Sub0: $.VarRef<(Regexp | $.VarRef<Regexp> | null)[]>
-		Rune: $.VarRef<$.Slice<number>>
-		Rune0: $.VarRef<number[]>
-		Min: $.VarRef<number>
-		Max: $.VarRef<number>
-		Cap: $.VarRef<number>
-		Name: $.VarRef<string>
-	}
-
-	constructor(init?: Partial<{Op?: Op, Flags?: __goscript_parse.Flags, Sub?: $.Slice<Regexp | $.VarRef<Regexp> | null>, Sub0?: (Regexp | $.VarRef<Regexp> | null)[], Rune?: $.Slice<number>, Rune0?: number[], Min?: number, Max?: number, Cap?: number, Name?: string}>) {
-		this._fields = {
-			Op: $.varRef(init?.Op ?? (0 as Op)),
-			Flags: $.varRef(init?.Flags ?? (0 as __goscript_parse.Flags)),
-			Sub: $.varRef(init?.Sub ?? (null! as $.Slice<Regexp | $.VarRef<Regexp> | null>)),
-			Sub0: $.varRef(init?.Sub0 !== undefined ? $.cloneArrayValue(init.Sub0) : Array.from({ length: 1 }, () => null)),
-			Rune: $.varRef(init?.Rune ?? (null! as $.Slice<number>)),
-			Rune0: $.varRef(init?.Rune0 !== undefined ? $.cloneArrayValue(init.Rune0) : Array.from({ length: 2 }, () => 0)),
-			Min: $.varRef(init?.Min ?? (0 as number)),
-			Max: $.varRef(init?.Max ?? (0 as number)),
-			Cap: $.varRef(init?.Cap ?? (0 as number)),
-			Name: $.varRef(init?.Name ?? ("" as string))
-		}
+	constructor(__goscriptValue?: boolean, Op$?: Op, Flags$?: __goscript_parse.Flags, Sub$?: $.Slice<Regexp | $.VarRef<Regexp> | null>, Sub0$?: (Regexp | $.VarRef<Regexp> | null)[], Rune$?: $.Slice<number>, Rune0$?: number[], Min$?: number, Max$?: number, Cap$?: number, Name$?: string) {
+		this.Op = Op$ ?? 0
+		this.Flags = Flags$ ?? 0
+		this.Sub = Sub$ ?? (null! as $.Slice<Regexp | $.VarRef<Regexp> | null>)
+		this.Sub0 = Sub0$ ?? $.arrayValue(new globalThis.Array<Regexp | $.VarRef<Regexp> | null>(1).fill(null))
+		this.Rune = Rune$ ?? (null! as $.Slice<number>)
+		this.Rune0 = Rune0$ ?? $.arrayValue(new globalThis.Array<number>(2).fill(0))
+		this.Min = Min$ ?? 0
+		this.Max = Max$ ?? 0
+		this.Cap = Cap$ ?? 0
+		this.Name = Name$ ?? ""
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Regexp {
-		const cloned = new Regexp()
-		cloned._fields = {
-			Op: $.varRef(this._fields.Op.value),
-			Flags: $.varRef(this._fields.Flags.value),
-			Sub: $.varRef(this._fields.Sub.value),
-			Sub0: $.varRef($.cloneArrayValue(this._fields.Sub0.value)),
-			Rune: $.varRef(this._fields.Rune.value),
-			Rune0: $.varRef($.cloneArrayValue(this._fields.Rune0.value)),
-			Min: $.varRef(this._fields.Min.value),
-			Max: $.varRef(this._fields.Max.value),
-			Cap: $.varRef(this._fields.Cap.value),
-			Name: $.varRef(this._fields.Name.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new Regexp(true, this.Op, this.Flags, this.Sub, $.cloneArrayValue(this.Sub0, __goscriptStatic0()), this.Rune, $.cloneArrayValue(this.Rune0, __goscriptStatic1()), this.Min, this.Max, this.Cap, this.Name)
+	}
+
+	public __goscriptAssign(source: Regexp): this {
+		this.Op = source.Op
+		this.Flags = source.Flags
+		this.Sub = source.Sub
+		this.Sub0 = $.assignFieldValue(this.Sub0, source.Sub0, __goscriptStatic0())
+		this.Rune = source.Rune
+		this.Rune0 = $.assignFieldValue(this.Rune0, source.Rune0, __goscriptStatic1())
+		this.Min = source.Min
+		this.Max = source.Max
+		this.Cap = source.Cap
+		this.Name = source.Name
+		return this
 	}
 
 	public CapNames(): $.Slice<string> {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let names: $.Slice<string> = $.makeSlice<string>(Regexp.prototype.MaxCap.call(re) + 1, undefined, "string")
-		Regexp.prototype.capNames.call(re, names)
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let names = $.makeSlice<string>((re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).MaxCap() : Regexp.prototype.MaxCap.call(re)) + 1, undefined, "string")
+		void (re !== null && (re as any).__isVarRef !== true && (re as any).__goValue === undefined ? ((re as any) as Regexp).capNames(names) : Regexp.prototype.capNames.call(re, names))
 		return names
 	}
 
 	public Equal(y: Regexp | $.VarRef<Regexp> | null): boolean {
-		const x: Regexp | $.VarRef<Regexp> | null = this
+		const x: Regexp | $.VarRef<Regexp> | null = this;
+		const x$: Regexp = x == null ? $.pointerTarget<Regexp>(x) : (x as any).__isVarRef === true ? (x as any).value : (x as any).__goValue === undefined ? (x as any) : $.pointerTarget<Regexp>(x)
+		const y$: Regexp = y == null ? $.pointerTarget<Regexp>(y) : (y as any).__isVarRef === true ? (y as any).value : (y as any).__goValue === undefined ? (y as any) : $.pointerTarget<Regexp>(y)
 		if ((x == null) || (y == null)) {
-			return $.pointerEqual(x, y)
+			return (x === y || ($.pointerAliasesMade || (x as any)?.__goElementBacking !== undefined) && $.pointerEqual(x, y))
 		}
-		if ($.uint($.pointerValue<Regexp>(x).Op, 8) != $.uint($.pointerValue<Regexp>(y).Op, 8)) {
+		if ((x$ as Regexp).Op != (y$ as Regexp).Op) {
 			return false
 		}
-		switch ($.pointerValue<Regexp>(x).Op) {
+		switch ((x$ as Regexp).Op) {
 			case 10:
 			{
-				if ($.uint(($.pointerValue<Regexp>(x).Flags & 256), 16) != $.uint(($.pointerValue<Regexp>(y).Flags & 256), 16)) {
+				if ($.uint(((x$ as Regexp).Flags & 256), 16) != $.uint(((y$ as Regexp).Flags & 256), 16)) {
 					return false
 				}
 				break
@@ -170,34 +110,34 @@ export class Regexp {
 			case 3:
 			case 4:
 			{
-				return ($.uint(($.pointerValue<Regexp>(x).Flags & 1), 16) == $.uint(($.pointerValue<Regexp>(y).Flags & 1), 16)) && slices.Equal($.pointerValue<Regexp>(x).Rune, $.pointerValue<Regexp>(y).Rune)
+				return ($.uint(((x$ as Regexp).Flags & 1), 16) == $.uint(((y$ as Regexp).Flags & 1), 16)) && slices.Equal((x$ as Regexp).Rune, (y$ as Regexp).Rune)
 				break
 			}
 			case 19:
 			case 18:
 			{
-				return slices.EqualFunc($.pointerValue<Regexp>(x).Sub, $.pointerValue<Regexp>(y).Sub, $.functionValue((x: Regexp | $.VarRef<Regexp> | null, y: Regexp | $.VarRef<Regexp> | null): boolean => $.pointerValue<Regexp>(x).Equal(y), ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Pointer, elemType: "syntax.Regexp" }, { kind: $.TypeKind.Pointer, elemType: "syntax.Regexp" }], results: [{ kind: $.TypeKind.Basic, name: "bool" }] } as $.FunctionTypeInfo)))
+				return slices.EqualFunc((x$ as Regexp).Sub, (y$ as Regexp).Sub, $.functionValue((x: Regexp | $.VarRef<Regexp> | null, y: Regexp | $.VarRef<Regexp> | null): boolean => (x !== null && (x as any).__isVarRef !== true && (x as any).__goValue === undefined ? ((x as any) as Regexp).Equal(y) : Regexp.prototype.Equal.call(x, y)), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("syntax.Regexp"), /* @__PURE__ */ $.pointerType("syntax.Regexp")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
 				break
 			}
 			case 14:
 			case 15:
 			case 16:
 			{
-				if (($.uint(($.pointerValue<Regexp>(x).Flags & 32), 16) != $.uint(($.pointerValue<Regexp>(y).Flags & 32), 16)) || !Regexp.prototype.Equal.call($.arrayIndex($.pointerValue<Regexp>(x).Sub!, 0), $.arrayIndex($.pointerValue<Regexp>(y).Sub!, 0))) {
+				if (($.uint(((x$ as Regexp).Flags & 32), 16) != $.uint(((y$ as Regexp).Flags & 32), 16)) || !Regexp.prototype.Equal.call($.plainSliceIndex((x$ as Regexp).Sub!, 0), $.plainSliceIndex((y$ as Regexp).Sub!, 0))) {
 					return false
 				}
 				break
 			}
 			case 17:
 			{
-				if (((($.uint(($.pointerValue<Regexp>(x).Flags & 32), 16) != $.uint(($.pointerValue<Regexp>(y).Flags & 32), 16)) || ($.pointerValue<Regexp>(x).Min != $.pointerValue<Regexp>(y).Min)) || ($.pointerValue<Regexp>(x).Max != $.pointerValue<Regexp>(y).Max)) || !Regexp.prototype.Equal.call($.arrayIndex($.pointerValue<Regexp>(x).Sub!, 0), $.arrayIndex($.pointerValue<Regexp>(y).Sub!, 0))) {
+				if (((($.uint(((x$ as Regexp).Flags & 32), 16) != $.uint(((y$ as Regexp).Flags & 32), 16)) || ((x$ as Regexp).Min != (y$ as Regexp).Min)) || ((x$ as Regexp).Max != (y$ as Regexp).Max)) || !Regexp.prototype.Equal.call($.plainSliceIndex((x$ as Regexp).Sub!, 0), $.plainSliceIndex((y$ as Regexp).Sub!, 0))) {
 					return false
 				}
 				break
 			}
 			case 13:
 			{
-				if ((($.pointerValue<Regexp>(x).Cap != $.pointerValue<Regexp>(y).Cap) || (!$.stringEqual($.pointerValue<Regexp>(x).Name, $.pointerValue<Regexp>(y).Name))) || !Regexp.prototype.Equal.call($.arrayIndex($.pointerValue<Regexp>(x).Sub!, 0), $.arrayIndex($.pointerValue<Regexp>(y).Sub!, 0))) {
+				if ((((x$ as Regexp).Cap != (y$ as Regexp).Cap) || (!$.stringEqual((x$ as Regexp).Name, (y$ as Regexp).Name))) || !Regexp.prototype.Equal.call($.plainSliceIndex((x$ as Regexp).Sub!, 0), $.plainSliceIndex((y$ as Regexp).Sub!, 0))) {
 					return false
 				}
 				break
@@ -207,15 +147,16 @@ export class Regexp {
 	}
 
 	public MaxCap(): number {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
 		let m = 0
-		if ($.uint($.pointerValue<Regexp>(re).Op, 8) == $.uint(13, 8)) {
-			m = $.pointerValue<Regexp>(re).Cap
+		if ((re$ as Regexp).Op == 13) {
+			m = (re$ as Regexp).Cap
 		}
-		for (let __goscriptRangeTarget0 = $.pointerValue<Regexp>(re).Sub, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-			let sub = __goscriptRangeTarget0![__rangeIndex]
+		for (let __goscriptRangeTarget0 = (re$ as Regexp).Sub, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+			let sub = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as Regexp | $.VarRef<Regexp> | null)
 			{
-				let n = Regexp.prototype.MaxCap.call(sub)
+				let n = (sub !== null && (sub as any).__isVarRef !== true && (sub as any).__goValue === undefined ? ((sub as any) as Regexp).MaxCap() : Regexp.prototype.MaxCap.call(sub))
 				if (m < n) {
 					m = n
 				}
@@ -225,28 +166,29 @@ export class Regexp {
 	}
 
 	public Simplify(): Regexp | $.VarRef<Regexp> | null {
-		const re: Regexp | $.VarRef<Regexp> | null = this
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
 		if (re == null) {
 			return null
 		}
-		switch ($.pointerValue<Regexp>(re).Op) {
+		switch ((re$ as Regexp).Op) {
 			case 13:
 			case 18:
 			case 19:
 			{
 				let nre: Regexp | $.VarRef<Regexp> | null = re
-				for (let __goscriptRangeTarget1 = $.pointerValue<Regexp>(re).Sub, i = 0; i < $.len(__goscriptRangeTarget1); i++) {
-					let sub = __goscriptRangeTarget1![i]
-					let nsub: Regexp | $.VarRef<Regexp> | null = Regexp.prototype.Simplify.call(sub)
-					if (($.pointerEqual(nre, re)) && (!$.pointerEqual(nsub, sub))) {
-						// min, max for OpRepeat
+				for (let __goscriptRangeTarget1 = (re$ as Regexp).Sub, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+					let sub = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as Regexp | $.VarRef<Regexp> | null)
+					let nsub = (sub !== null && (sub as any).__isVarRef !== true && (sub as any).__goValue === undefined ? ((sub as any) as Regexp).Simplify() : Regexp.prototype.Simplify.call(sub))
+					if (((nre === re || ($.pointerAliasesMade || (nre as any)?.__goElementBacking !== undefined) && $.pointerEqual(nre, re))) && ((nsub !== sub && !(($.pointerAliasesMade || (nsub as any)?.__goElementBacking !== undefined) && $.pointerEqual(nsub, sub))))) {
+						// Start a copy.
 						nre = new Regexp()
-						$.assignStruct($.pointerValue<Regexp>(nre), $.markAsStructValue($.cloneStructValue($.pointerValue<Regexp>(re))))
+						$.pointerValue<Regexp>(nre).__goscriptAssign((re$ as Regexp))
 						$.pointerValue<Regexp>(nre).Rune = null
-						$.pointerValue<Regexp>(nre).Sub = $.appendSlice($.goSlice($.pointerValue<Regexp>(nre).Sub0, undefined, 0), $.goSlice($.pointerValue<Regexp>(re).Sub, undefined, i), $.appendZeros.nil)
+						$.pointerValue<Regexp>(nre).Sub = $.appendSlice($.goSlice($.pointerValue<Regexp>(nre).Sub0, undefined, 0), $.goSlice((re$ as Regexp).Sub, undefined, i), $.appendZeros.nil)
 					}
-					if (!$.pointerEqual(nre, re)) {
-						$.pointerValue<Regexp>(nre).Sub = $.append($.pointerValue<Regexp>(nre).Sub, nsub, $.appendZeros.nil)
+					if ((nre !== re && !(($.pointerAliasesMade || (nre as any)?.__goElementBacking !== undefined) && $.pointerEqual(nre, re)))) {
+						$.pointerValue<Regexp>(nre).Sub = $.appendOne($.pointerValue<Regexp>(nre).Sub, nsub, $.appendZeros.nil)
 					}
 				}
 				return nre
@@ -256,75 +198,84 @@ export class Regexp {
 			case 15:
 			case 16:
 			{
-				let sub: Regexp | $.VarRef<Regexp> | null = Regexp.prototype.Simplify.call($.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0))
-				return __goscript_simplify.simplify1($.uint($.pointerValue<Regexp>(re).Op, 8), $.uint($.pointerValue<Regexp>(re).Flags, 16), sub, re)
+				let sub = Regexp.prototype.Simplify.call($.plainSliceIndex((re$ as Regexp).Sub!, 0))
+				return __goscript_simplify.simplify1((re$ as Regexp).Op, (re$ as Regexp).Flags, sub, re)
 				break
 			}
 			case 17:
 			{
-				if (($.pointerValue<Regexp>(re).Min == 0) && ($.pointerValue<Regexp>(re).Max == 0)) {
-					return new Regexp({Op: $.uint(2, 8)})
+				if (((re$ as Regexp).Min == 0) && ((re$ as Regexp).Max == 0)) {
+					return new Regexp(false, 2)
 				}
-				// matches empty string at end of line
-				// matches empty string at beginning of text
-				let sub: Regexp | $.VarRef<Regexp> | null = Regexp.prototype.Simplify.call($.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0))
-				// matches word boundary `\b`
-				// matches word non-boundary `\B`
-				if ($.pointerValue<Regexp>(re).Max == -1) {
-					// matches Sub[0] zero or more times
-					if ($.pointerValue<Regexp>(re).Min == 0) {
-						return __goscript_simplify.simplify1($.uint(14, 8), $.uint($.pointerValue<Regexp>(re).Flags, 16), sub, null)
-					}
-					// matches concatenation of Subs
-					// matches alternation of Subs
-					if ($.pointerValue<Regexp>(re).Min == 1) {
-						return __goscript_simplify.simplify1($.uint(15, 8), $.uint($.pointerValue<Regexp>(re).Flags, 16), sub, null)
+
+				// The fun begins.
+				let sub = Regexp.prototype.Simplify.call($.plainSliceIndex((re$ as Regexp).Sub!, 0))
+
+				// x{n,} means at least n matches of x.
+				if ((re$ as Regexp).Max == -1) {
+					// Special case: x{0,} is x*.
+					if ((re$ as Regexp).Min == 0) {
+						return __goscript_simplify.simplify1(14, (re$ as Regexp).Flags, sub, null)
 					}
 
-					// Equal reports whether x and y have identical structure.
-					let nre: Regexp | $.VarRef<Regexp> | null = new Regexp({Op: $.uint(18, 8)})
-					$.pointerValue<Regexp>(nre).Sub = $.goSlice($.pointerValue<Regexp>(nre).Sub0, undefined, 0)
-					for (let i = 0; i < ($.pointerValue<Regexp>(re).Min - 1); i++) {
-						$.pointerValue<Regexp>(nre).Sub = $.append($.pointerValue<Regexp>(nre).Sub, sub, $.appendZeros.nil)
+					// Special case: x{1,} is x+.
+					if ((re$ as Regexp).Min == 1) {
+						return __goscript_simplify.simplify1(15, (re$ as Regexp).Flags, sub, null)
 					}
-					$.pointerValue<Regexp>(nre).Sub = $.append($.pointerValue<Regexp>(nre).Sub, __goscript_simplify.simplify1($.uint(15, 8), $.uint($.pointerValue<Regexp>(re).Flags, 16), sub, null), $.appendZeros.nil)
+
+					// General case: x{4,} is xxxx+.
+					let nre = new Regexp(false, 18)
+					let nre$: Regexp = nre == null ? $.pointerTarget<Regexp>(nre) : (nre as any).__isVarRef === true ? (nre as any).value : (nre as any).__goValue === undefined ? (nre as any) : $.pointerTarget<Regexp>(nre);
+					;(nre$ as Regexp).Sub = $.goSlice((nre$ as Regexp).Sub0, undefined, 0)
+					for (let i = 0; i < ((re$ as Regexp).Min - 1); i++) {
+						;(nre$ as Regexp).Sub = $.appendOne((nre$ as Regexp).Sub, sub, $.appendZeros.nil)
+					}
+					;(nre$ as Regexp).Sub = $.appendOne((nre$ as Regexp).Sub, __goscript_simplify.simplify1(15, (re$ as Regexp).Flags, sub, null), $.appendZeros.nil)
 					return nre
 				}
 
-				// The parse flags remember whether this is \z or \Z.
+				// Special case x{0} handled above.
 
-				if (($.pointerValue<Regexp>(re).Min == 1) && ($.pointerValue<Regexp>(re).Max == 1)) {
+				// Special case: x{1} is just x.
+				if (((re$ as Regexp).Min == 1) && ((re$ as Regexp).Max == 1)) {
 					return sub
 				}
 
+				// General case: x{n,m} means n copies of x and m copies of x?
+				// The machine will do less work if we nest the final m copies,
+				// so that x{2,5} = xx(x(x(x)?)?)?
+
+				// Build leading prefix: xx.
 				let prefix: Regexp | $.VarRef<Regexp> | null = null! as Regexp | $.VarRef<Regexp> | null
-				if ($.pointerValue<Regexp>(re).Min > 0) {
-					prefix = new Regexp({Op: $.uint(18, 8)})
+				if ((re$ as Regexp).Min > 0) {
+					prefix = new Regexp(false, 18)
 					$.pointerValue<Regexp>(prefix).Sub = $.goSlice($.pointerValue<Regexp>(prefix).Sub0, undefined, 0)
-					for (let i = 0; i < $.pointerValue<Regexp>(re).Min; i++) {
-						$.pointerValue<Regexp>(prefix).Sub = $.append($.pointerValue<Regexp>(prefix).Sub, sub, $.appendZeros.nil)
+					for (let i = 0; i < (re$ as Regexp).Min; i++) {
+						$.pointerValue<Regexp>(prefix).Sub = $.appendOne($.pointerValue<Regexp>(prefix).Sub, sub, $.appendZeros.nil)
 					}
 				}
 
-				if ($.pointerValue<Regexp>(re).Max > $.pointerValue<Regexp>(re).Min) {
-					let suffix: Regexp | $.VarRef<Regexp> | null = __goscript_simplify.simplify1($.uint(16, 8), $.uint($.pointerValue<Regexp>(re).Flags, 16), sub, null)
-					for (let i = $.pointerValue<Regexp>(re).Min + 1; i < $.pointerValue<Regexp>(re).Max; i++) {
-						let nre2: Regexp | $.VarRef<Regexp> | null = new Regexp({Op: $.uint(18, 8)})
-						$.pointerValue<Regexp>(nre2).Sub = $.append($.goSlice($.pointerValue<Regexp>(nre2).Sub0, undefined, 0), sub, suffix, $.appendZeros.nil)
-						suffix = __goscript_simplify.simplify1($.uint(16, 8), $.uint($.pointerValue<Regexp>(re).Flags, 16), nre2, null)
+				// Build and attach suffix: (x(x(x)?)?)?
+				if ((re$ as Regexp).Max > (re$ as Regexp).Min) {
+					let suffix: Regexp | $.VarRef<Regexp> | null = __goscript_simplify.simplify1(16, (re$ as Regexp).Flags, sub, null)
+					for (let i = (re$ as Regexp).Min + 1; i < (re$ as Regexp).Max; i++) {
+						let nre2 = new Regexp(false, 18)
+						let nre2$: Regexp = nre2 == null ? $.pointerTarget<Regexp>(nre2) : (nre2 as any).__isVarRef === true ? (nre2 as any).value : (nre2 as any).__goValue === undefined ? (nre2 as any) : $.pointerTarget<Regexp>(nre2);
+						;(nre2$ as Regexp).Sub = $.appendValues($.goSlice((nre2$ as Regexp).Sub0, undefined, 0), $.appendZeros.nil, sub, suffix)
+						suffix = __goscript_simplify.simplify1(16, (re$ as Regexp).Flags, nre2, null)
 					}
 					if (prefix == null) {
 						return suffix
 					}
-					$.pointerValue<Regexp>(prefix).Sub = $.append($.pointerValue<Regexp>(prefix).Sub, suffix, $.appendZeros.nil)
+					$.pointerValue<Regexp>(prefix).Sub = $.appendOne($.pointerValue<Regexp>(prefix).Sub, suffix, $.appendZeros.nil)
 				}
 				if (prefix != null) {
 					return prefix
 				}
-				// (?: )
-				// flagI<<negShift is (?-i:
 
-				return new Regexp({Op: $.uint(1, 8)})
+				// Some degenerate case like min > max or min < max < 0.
+				// Handle as impossible match.
+				return new Regexp(false, 1)
 				break
 			}
 		}
@@ -333,37 +284,36 @@ export class Regexp {
 	}
 
 	public String(): string {
-		const re: Regexp | $.VarRef<Regexp> | null = this
-		let b: $.VarRef<strings.Builder> = $.varRef($.markAsStructValue(new strings.Builder()))
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		let b = $.varRef($.markAsStructValue(new strings.Builder()))
 		let flags: $.VarRef<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null> = $.varRef(null! as globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null)
-		let __goscriptTuple0: any = calcFlags(re, flags)
-		let must = $.uint(__goscriptTuple0[0], 8)
-		let cant = $.uint(__goscriptTuple0[1], 8)
-		must = must | ($.uint((cant & ~(1)) << 5, 8))
-		if ($.uint(must, 8) != $.uint(0, 8)) {
-			must = must | ($.uint(8, 8))
+		let [must, cant] = calcFlags(re, flags)
+		must |= $.uint((((cant & ~(1)) << 5) & 0xff), 8)
+		if (must != 0) {
+			must |= 8
 		}
-		writeRegexp(b, re, $.uint(must, 8), flags.value)
+		writeRegexp(b, re, must, flags.value)
 		return b.value.String()
 	}
 
 	public capNames(names: $.Slice<string>): void {
-		let re: Regexp | $.VarRef<Regexp> | null = this
-		if ($.uint($.pointerValue<Regexp>(re).Op, 8) == $.uint(13, 8)) {
-			names![$.pointerValue<Regexp>(re).Cap] = $.pointerValue<Regexp>(re).Name
+		const re: Regexp | $.VarRef<Regexp> | null = this;
+		const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+		if ((re$ as Regexp).Op == 13) {
+			$.sliceElems(names!)[$.sliceSlot(names!, (re$ as Regexp).Cap)] = (re$ as Regexp).Name
 		}
-		for (let __goscriptRangeTarget2 = $.pointerValue<Regexp>(re).Sub, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget2); __rangeIndex++) {
-			let sub = __goscriptRangeTarget2![__rangeIndex]
-			Regexp.prototype.capNames.call(sub, names)
+		for (let __goscriptRangeTarget2 = (re$ as Regexp).Sub, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+			let sub = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as Regexp | $.VarRef<Regexp> | null)
+			void (sub !== null && (sub as any).__isVarRef !== true && (sub as any).__goValue === undefined ? ((sub as any) as Regexp).capNames(names) : Regexp.prototype.capNames.call(sub, names))
 		}
 	}
 
 	static __typeInfo = $.registerStructType(
 		"syntax.Regexp",
 		() => new Regexp(),
-		[{ name: "CapNames", args: [], returns: [{ type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }] }, { name: "Equal", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "MaxCap", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "int" } }] }, { name: "Simplify", args: [], returns: [{ type: { kind: $.TypeKind.Pointer, elemType: "syntax.Regexp" } }] }, { name: "String", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "capNames", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }],
+		() => [{ name: "CapNames", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }], pointerReceiver: true }, { name: "Equal", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "MaxCap", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "Simplify", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("syntax.Regexp") }], pointerReceiver: true }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "capNames", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		Regexp,
-		[{ name: "Op", key: "Op", type: { kind: $.TypeKind.Basic, name: "uint8", typeName: "syntax.Op" } }, { name: "Flags", key: "Flags", type: { kind: $.TypeKind.Basic, name: "uint16", typeName: "syntax.Flags" } }, { name: "Sub", key: "Sub", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Pointer, elemType: "syntax.Regexp" } } }, { name: "Sub0", key: "Sub0", type: { kind: $.TypeKind.Array, elemType: { kind: $.TypeKind.Pointer, elemType: "syntax.Regexp" }, length: 1 } }, { name: "Rune", key: "Rune", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "int32" } } }, { name: "Rune0", key: "Rune0", type: { kind: $.TypeKind.Array, elemType: { kind: $.TypeKind.Basic, name: "int32" }, length: 2 } }, { name: "Min", key: "Min", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "Max", key: "Max", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "Cap", key: "Cap", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "Name", key: "Name", type: { kind: $.TypeKind.Basic, name: "string" } }]
+		() => [{ name: "Op", key: "Op", type: /* @__PURE__ */ $.basicType("uint8", "syntax.Op") }, { name: "Flags", key: "Flags", type: /* @__PURE__ */ $.basicType("uint16", "syntax.Flags") }, { name: "Sub", key: "Sub", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("syntax.Regexp")) }, { name: "Sub0", key: "Sub0", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.pointerType("syntax.Regexp"), 1) }, { name: "Rune", key: "Rune", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32")) }, { name: "Rune0", key: "Rune0", type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int32"), 2) }, { name: "Min", key: "Min", type: /* @__PURE__ */ $.basicType("int") }, { name: "Max", key: "Max", type: /* @__PURE__ */ $.basicType("int") }, { name: "Cap", key: "Cap", type: /* @__PURE__ */ $.basicType("int") }, { name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
 	)
 }
 
@@ -423,76 +373,77 @@ export const meta: string = "\\.+*?()|[]{}^$"
 
 export function addSpan(start: Regexp | $.VarRef<Regexp> | null, last: Regexp | $.VarRef<Regexp> | null, f: printFlags, flags: $.VarRef<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null> | null): void {
 	if ($.pointerValue<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null>(flags) == null) {
-		flags!.value = $.makeMap<Regexp | $.VarRef<Regexp> | null, printFlags>()
+		flags!.value = $.makeMap<Regexp | $.VarRef<Regexp> | null, printFlags>(undefined, /* @__PURE__ */ $.pointerType("syntax.Regexp"))
 	}
-	$.mapSet(($.pointerValue<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null>(flags)), start, $.uint(f, 8))
+	$.mapSet(($.pointerValue<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null>(flags)), start, f)
 	const __goscriptMap0 = ($.pointerValue<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null>(flags))
 	const __goscriptMapKey0 = last
-	$.mapSet(__goscriptMap0, __goscriptMapKey0, $.mapGet<Regexp | $.VarRef<Regexp> | null, printFlags, printFlags>(__goscriptMap0, __goscriptMapKey0, 0)[0] | ($.uint(8, 8)))
+	$.mapSet(__goscriptMap0, __goscriptMapKey0, $.mapGet<Regexp | $.VarRef<Regexp> | null, printFlags, printFlags>(__goscriptMap0, __goscriptMapKey0, 0)[0] | 8)
 }
 
 export function calcFlags(re: Regexp | $.VarRef<Regexp> | null, flags: $.VarRef<globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null> | null): [printFlags, printFlags] {
 	let must: printFlags = 0
 	let cant: printFlags = 0
-	switch ($.pointerValue<Regexp>(re).Op) {
+	const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+	switch ((re$ as Regexp).Op) {
 		default:
 		{
-			return [$.uint(0, 8), $.uint(0, 8)]
+			return [0, 0]
 			break
 		}
 		case 3:
 		{
-			for (let __goscriptRangeTarget3 = $.pointerValue<Regexp>(re).Rune, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget3); __rangeIndex++) {
-				let r = __goscriptRangeTarget3![__rangeIndex]
-				if ((($.int(65, 32) <= $.int(r, 32)) && ($.int(r, 32) <= $.int(125251, 32))) && ($.int(unicode.SimpleFold($.int(r, 32)), 32) != $.int(r, 32))) {
-					if ($.uint(($.pointerValue<Regexp>(re).Flags & 1), 16) != $.uint(0, 16)) {
-						return [$.uint(1, 8), $.uint(0, 8)]
+			for (let __goscriptRangeTarget3 = (re$ as Regexp).Rune, __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
+				let r = $.int((__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as number), 32)
+				if (((65 <= r) && (r <= 125251)) && (unicode.SimpleFold(r) != r)) {
+					if ($.uint(((re$ as Regexp).Flags & 1), 16) != 0) {
+						return [1, 0]
 					} else {
-						return [$.uint(0, 8), $.uint(1, 8)]
+						return [0, 1]
 					}
 				}
 			}
-			return [$.uint(0, 8), $.uint(0, 8)]
+			return [0, 0]
 			break
 		}
 		case 4:
 		{
-			for (let i = 0; i < $.len($.pointerValue<Regexp>(re).Rune); i = i + (2)) {
-				let lo = $.int($.max($.int(65, 32), $.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, i), 32)), 32)
-				let hi = $.int($.min($.int(125251, 32), $.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, i + 1), 32)), 32)
-				for (let r = $.int(lo, 32); $.int(r, 32) <= $.int(hi, 32); r++) {
-					for (let f = $.int(unicode.SimpleFold($.int(r, 32)), 32); $.int(f, 32) != $.int(r, 32); f = $.int(unicode.SimpleFold($.int(f, 32)), 32)) {
-						if (!(($.int(lo, 32) <= $.int(f, 32)) && ($.int(f, 32) <= $.int(hi, 32))) && !__goscript_parse.inCharClass($.int(f, 32), $.pointerValue<Regexp>(re).Rune)) {
-							return [$.uint(0, 8), $.uint(1, 8)]
+			for (let i = 0; i < $.sliceLen((re$ as Regexp).Rune); i += 2) {
+				let lo = $.max(65, $.typedSliceIndex((re$ as Regexp).Rune!, i))
+				let hi = $.min(125251, $.typedSliceIndex((re$ as Regexp).Rune!, i + 1))
+				for (let r = lo; r <= hi; r = ((r + 1) | 0)) {
+					for (let f = unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f)) {
+						if (!((lo <= f) && (f <= hi)) && !__goscript_parse.inCharClass(f, (re$ as Regexp).Rune)) {
+							return [0, 1]
 						}
 					}
 				}
 			}
-			return [$.uint(0, 8), $.uint(0, 8)]
+			return [0, 0]
 			break
 		}
 		case 5:
 		{
-			return [$.uint(0, 8), $.uint(4, 8)]
+			return [0, 4]
 			break
 		}
 		case 6:
 		{
-			return [$.uint(4, 8), $.uint(0, 8)]
+			return [4, 0]
 			break
 		}
 		case 7:
 		case 8:
 		{
-			return [$.uint(2, 8), $.uint(0, 8)]
+			return [2, 0]
 			break
 		}
 		case 10:
 		{
-			if ($.uint(($.pointerValue<Regexp>(re).Flags & 256), 16) != $.uint(0, 16)) {
-				return [$.uint(0, 8), $.uint(2, 8)]
+			if ($.uint(((re$ as Regexp).Flags & 256), 16) != 0) {
+				return [0, 2]
 			}
-			return [$.uint(0, 8), $.uint(0, 8)]
+			return [0, 0]
 			break
 		}
 		case 13:
@@ -501,8 +452,7 @@ export function calcFlags(re: Regexp | $.VarRef<Regexp> | null, flags: $.VarRef<
 		case 16:
 		case 17:
 		{
-			const __goscriptReturn0 = calcFlags($.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0), flags)
-			return [$.uint(__goscriptReturn0[0], 8), $.uint(__goscriptReturn0[1], 8)]
+			return calcFlags($.plainSliceIndex((re$ as Regexp).Sub!, 0), flags)
 			break
 		}
 		case 18:
@@ -514,39 +464,37 @@ export function calcFlags(re: Regexp | $.VarRef<Regexp> | null, flags: $.VarRef<
 			let start = 0
 			let last = 0
 			let did = false
-			for (let __goscriptRangeTarget4 = $.pointerValue<Regexp>(re).Sub, i = 0; i < $.len(__goscriptRangeTarget4); i++) {
-				let sub = __goscriptRangeTarget4![i]
-				let __goscriptTuple1: any = calcFlags(sub, flags)
-				let subMust = $.uint(__goscriptTuple1[0], 8)
-				let subCant = $.uint(__goscriptTuple1[1], 8)
-				if (($.uint((__goscriptShadow0 & subCant), 8) != $.uint(0, 8)) || ($.uint((subMust & __goscriptShadow1), 8) != $.uint(0, 8))) {
-					if ($.uint(__goscriptShadow0, 8) != $.uint(0, 8)) {
-						addSpan($.arrayIndex($.pointerValue<Regexp>(re).Sub!, start), $.arrayIndex($.pointerValue<Regexp>(re).Sub!, last), $.uint(__goscriptShadow0, 8), flags)
+			for (let __goscriptRangeTarget4 = (re$ as Regexp).Sub, __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget4), i = 0; i < __goscriptRangeWindow4.length; i++) {
+				let sub = (__goscriptRangeWindow4.backing[__goscriptRangeWindow4.offset + i] as Regexp | $.VarRef<Regexp> | null)
+				let [subMust, subCant] = calcFlags(sub, flags)
+				if (($.uint((__goscriptShadow0 & subCant), 8) != 0) || ($.uint((subMust & __goscriptShadow1), 8) != 0)) {
+					if (__goscriptShadow0 != 0) {
+						addSpan($.plainSliceIndex((re$ as Regexp).Sub!, start), $.plainSliceIndex((re$ as Regexp).Sub!, last), __goscriptShadow0, flags)
 					}
-					__goscriptShadow0 = $.uint(0, 8)
-					__goscriptShadow1 = $.uint(0, 8)
+					__goscriptShadow0 = 0
+					__goscriptShadow1 = 0
 					start = i
 					did = true
 				}
-				__goscriptShadow0 = __goscriptShadow0 | ($.uint(subMust, 8))
-				__goscriptShadow1 = __goscriptShadow1 | ($.uint(subCant, 8))
-				allCant = allCant | ($.uint(subCant, 8))
-				if ($.uint(subMust, 8) != $.uint(0, 8)) {
+				__goscriptShadow0 |= subMust
+				__goscriptShadow1 |= subCant
+				allCant |= subCant
+				if (subMust != 0) {
 					last = i
 				}
-				if (($.uint(__goscriptShadow0, 8) == $.uint(0, 8)) && (start == i)) {
+				if ((__goscriptShadow0 == 0) && (start == i)) {
 					start++
 				}
 			}
 			if (!did) {
 				// No conflicts: pass the accumulated must and cant upward.
-				return [$.uint(__goscriptShadow0, 8), $.uint(__goscriptShadow1, 8)]
+				return [__goscriptShadow0, __goscriptShadow1]
 			}
-			if ($.uint(__goscriptShadow0, 8) != $.uint(0, 8)) {
+			if (__goscriptShadow0 != 0) {
 				// Conflicts found; need to finish final span.
-				addSpan($.arrayIndex($.pointerValue<Regexp>(re).Sub!, start), $.arrayIndex($.pointerValue<Regexp>(re).Sub!, last), $.uint(__goscriptShadow0, 8), flags)
+				addSpan($.plainSliceIndex((re$ as Regexp).Sub!, start), $.plainSliceIndex((re$ as Regexp).Sub!, last), __goscriptShadow0, flags)
 			}
-			return [$.uint(0, 8), $.uint(allCant, 8)]
+			return [0, allCant]
 			break
 		}
 	}
@@ -555,160 +503,163 @@ export function calcFlags(re: Regexp | $.VarRef<Regexp> | null, flags: $.VarRef<
 
 export function writeRegexp(b: strings.Builder | $.VarRef<strings.Builder> | null, re: Regexp | $.VarRef<Regexp> | null, f: printFlags, flags: globalThis.Map<Regexp | $.VarRef<Regexp> | null, printFlags> | null): void {
 	using __defer = new $.DisposableStack()
-	f = f | ($.uint($.mapGet<Regexp | $.VarRef<Regexp> | null, printFlags, printFlags>(flags, re, 0)[0], 8))
-	if ((($.uint((f & 16), 8) != $.uint(0, 8)) && ($.uint((f & ~((8 | 16))), 8) != $.uint(0, 8))) && ($.uint((f & 8), 8) != $.uint(0, 8))) {
+	const re$: Regexp = re == null ? $.pointerTarget<Regexp>(re) : (re as any).__isVarRef === true ? (re as any).value : (re as any).__goValue === undefined ? (re as any) : $.pointerTarget<Regexp>(re)
+	f |= $.mapGet<Regexp | $.VarRef<Regexp> | null, printFlags, printFlags>(flags, re, 0)[0]
+	if ((($.uint((f & 16), 8) != 0) && ($.uint((f & ~((8 | 16))), 8) != 0)) && ($.uint((f & 8), 8) != 0)) {
 		// flagPrec is redundant with other flags being added and terminated
-		f = f & ~(($.uint(16, 8)))
+		f = f & ~(16)
 	}
-	if ($.uint((f & ~((8 | 16))), 8) != $.uint(0, 8)) {
-		strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?")
-		if ($.uint((f & 1), 8) != $.uint(0, 8)) {
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "i")
+	if ($.uint((f & ~((8 | 16))), 8) != 0) {
+		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("(?") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?"))
+		if ($.uint((f & 1), 8) != 0) {
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("i") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "i"))
 		}
-		if ($.uint((f & 2), 8) != $.uint(0, 8)) {
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "m")
+		if ($.uint((f & 2), 8) != 0) {
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("m") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "m"))
 		}
-		if ($.uint((f & 4), 8) != $.uint(0, 8)) {
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "s")
+		if ($.uint((f & 4), 8) != 0) {
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("s") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "s"))
 		}
-		if ($.uint((f & (192)), 8) != $.uint(0, 8)) {
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "-")
-			if ($.uint((f & (64)), 8) != $.uint(0, 8)) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "m")
+		if ($.uint((f & (192)), 8) != 0) {
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("-") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "-"))
+			if ($.uint((f & (64)), 8) != 0) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("m") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "m"))
 			}
-			if ($.uint((f & (128)), 8) != $.uint(0, 8)) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "s")
+			if ($.uint((f & (128)), 8) != 0) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("s") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "s"))
 			}
 		}
-		strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), ":")
+		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString(":") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), ":"))
 	}
-	if ($.uint((f & 8), 8) != $.uint(0, 8)) {
-		__defer.defer(() => { strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), ")") })
+	if ($.uint((f & 8), 8) != 0) {
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => (s: string) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as strings.Builder).WriteString(s) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(__receiver), s)))(b), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int"), "error"] } as $.FunctionTypeInfo), "strings.(*Builder).WriteString-fm")
+		__defer.defer(() => { __goscriptDeferCallee0(")") })
 	}
-	if ($.uint((f & 16), 8) != $.uint(0, 8)) {
-		strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?:")
-		__defer.defer(() => { strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), ")") })
+	if ($.uint((f & 16), 8) != 0) {
+		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("(?:") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?:"))
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => (s: string) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as strings.Builder).WriteString(s) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(__receiver), s)))(b), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int"), "error"] } as $.FunctionTypeInfo), "strings.(*Builder).WriteString-fm")
+		__defer.defer(() => { __goscriptDeferCallee1(")") })
 	}
 
-	switch ($.pointerValue<Regexp>(re).Op) {
+	switch ((re$ as Regexp).Op) {
 		default:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), ("<invalid op" + strconv.Itoa($.int($.pointerValue<Regexp>(re).Op))) + ">")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("<invalid op" + strconv.Itoa((re$ as Regexp).Op) + ">") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "<invalid op" + strconv.Itoa((re$ as Regexp).Op) + ">"))
 			break
 		}
 		case 1:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "[^\\x00-\\x{10FFFF}]")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("[^\\x00-\\x{10FFFF}]") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "[^\\x00-\\x{10FFFF}]"))
 			break
 		}
 		case 2:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?:)")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("(?:)") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?:)"))
 			break
 		}
 		case 3:
 		{
-			for (let __goscriptRangeTarget5 = $.pointerValue<Regexp>(re).Rune, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget5); __rangeIndex++) {
-				let r = __goscriptRangeTarget5![__rangeIndex]
-				escape(b, $.int(r, 32), false)
+			for (let __goscriptRangeTarget5 = (re$ as Regexp).Rune, __goscriptRangeWindow5 = $.sliceRange(__goscriptRangeTarget5), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow5.length; __rangeIndex++) {
+				let r = $.int((__goscriptRangeWindow5.backing[__goscriptRangeWindow5.offset + __rangeIndex] as number), 32)
+				escape(b, r, false)
 			}
 			break
 		}
 		case 4:
 		{
-			if (($.len($.pointerValue<Regexp>(re).Rune) % 2) != 0) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "[invalid char class]")
+			if (($.sliceLen((re$ as Regexp).Rune) % 2) != 0) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("[invalid char class]") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "[invalid char class]"))
 				break
 			}
-			strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(91, 32))
-			if ($.len($.pointerValue<Regexp>(re).Rune) == 0) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "^\\x00-\\x{10FFFF}")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(91) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 91))
+			if ($.sliceLen((re$ as Regexp).Rune) == 0) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("^\\x00-\\x{10FFFF}") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "^\\x00-\\x{10FFFF}"))
 			} else {
-				if ((($.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, 0), 32) == $.int(0, 32)) && ($.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, $.len($.pointerValue<Regexp>(re).Rune) - 1), 32) == $.int(unicode.MaxRune, 32))) && ($.len($.pointerValue<Regexp>(re).Rune) > 2)) {
+				if ((($.typedSliceIndex((re$ as Regexp).Rune!, 0) == 0) && ($.typedSliceIndex((re$ as Regexp).Rune!, $.sliceLen((re$ as Regexp).Rune) - 1) == 1114111)) && ($.sliceLen((re$ as Regexp).Rune) > 2)) {
 					// Contains 0 and MaxRune. Probably a negated class.
 					// Print the gaps.
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(94, 32))
-					for (let i = 1; i < ($.len($.pointerValue<Regexp>(re).Rune) - 1); i = i + (2)) {
-						let lo = $.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, i) + 1, 32)
-						let hi = $.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, i + 1) - 1, 32)
-						escape(b, $.int(lo, 32), $.int(lo, 32) == $.int(45, 32))
-						if ($.int(lo, 32) != $.int(hi, 32)) {
-							if ($.int(hi, 32) != $.int((lo + 1), 32)) {
-								strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(45, 32))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(94) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 94))
+					for (let i = 1; i < ($.sliceLen((re$ as Regexp).Rune) - 1); i += 2) {
+						let lo = $.int((($.typedSliceIndex((re$ as Regexp).Rune!, i) + 1) | 0), 32)
+						let hi = $.int((($.typedSliceIndex((re$ as Regexp).Rune!, i + 1) - 1) | 0), 32)
+						escape(b, lo, lo == 45)
+						if (lo != hi) {
+							if (hi != $.int((((lo + 1) | 0)), 32)) {
+								void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(45) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 45))
 							}
-							escape(b, $.int(hi, 32), $.int(hi, 32) == $.int(45, 32))
+							escape(b, hi, hi == 45)
 						}
 					}
 				} else {
-					for (let i = 0; i < $.len($.pointerValue<Regexp>(re).Rune); i = i + (2)) {
-						let lo = $.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, i), 32)
-						let hi = $.int($.arrayIndex($.pointerValue<Regexp>(re).Rune!, i + 1), 32)
-						escape(b, $.int(lo, 32), $.int(lo, 32) == $.int(45, 32))
-						if ($.int(lo, 32) != $.int(hi, 32)) {
-							if ($.int(hi, 32) != $.int((lo + 1), 32)) {
-								strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(45, 32))
+					for (let i = 0; i < $.sliceLen((re$ as Regexp).Rune); i += 2) {
+						let lo = $.typedSliceIndex((re$ as Regexp).Rune!, i)
+						let hi = $.typedSliceIndex((re$ as Regexp).Rune!, i + 1)
+						escape(b, lo, lo == 45)
+						if (lo != hi) {
+							if (hi != $.int((((lo + 1) | 0)), 32)) {
+								void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(45) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 45))
 							}
-							escape(b, $.int(hi, 32), $.int(hi, 32) == $.int(45, 32))
+							escape(b, hi, hi == 45)
 						}
 					}
 				}
 			}
-			strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(93, 32))
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(93) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 93))
 			break
 		}
 		case 5:
 		case 6:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), ".")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString(".") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "."))
 			break
 		}
 		case 7:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "^")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("^") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "^"))
 			break
 		}
 		case 8:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "$")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("$") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "$"))
 			break
 		}
 		case 9:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\A")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\A") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\A"))
 			break
 		}
 		case 10:
 		{
-			if ($.uint(($.pointerValue<Regexp>(re).Flags & 256), 16) != $.uint(0, 16)) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "$")
+			if ($.uint(((re$ as Regexp).Flags & 256), 16) != 0) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("$") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "$"))
 			} else {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\z")
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\z") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\z"))
 			}
 			break
 		}
 		case 11:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\b")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\b") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\b"))
 			break
 		}
 		case 12:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\B")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\B") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\B"))
 			break
 		}
 		case 13:
 		{
-			if (!$.stringEqual($.pointerValue<Regexp>(re).Name, "")) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?P<")
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), $.pointerValue<Regexp>(re).Name)
-				strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(62, 32))
+			if (!$.stringEqual((re$ as Regexp).Name, "")) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("(?P<") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "(?P<"))
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString((re$ as Regexp).Name) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), (re$ as Regexp).Name))
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(62) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 62))
 			} else {
-				strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(40, 32))
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(40) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 40))
 			}
-			if ($.uint($.pointerValue<Regexp>($.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0)).Op, 8) != $.uint(2, 8)) {
-				writeRegexp(b, $.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0), $.uint($.mapGet<Regexp | $.VarRef<Regexp> | null, printFlags, printFlags>(flags, $.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0), 0)[0], 8), flags)
+			if ($.pointerValue<Regexp>($.plainSliceIndex((re$ as Regexp).Sub!, 0)).Op != 2) {
+				writeRegexp(b, $.plainSliceIndex((re$ as Regexp).Sub!, 0), $.mapGet<Regexp | $.VarRef<Regexp> | null, printFlags, printFlags>(flags, $.plainSliceIndex((re$ as Regexp).Sub!, 0), 0)[0], flags)
 			}
-			strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(41, 32))
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(41) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 41))
 			break
 		}
 		case 14:
@@ -716,68 +667,69 @@ export function writeRegexp(b: strings.Builder | $.VarRef<strings.Builder> | nul
 		case 16:
 		case 17:
 		{
-			let p = $.uint(0, 8)
-			let sub: Regexp | $.VarRef<Regexp> | null = $.arrayIndex($.pointerValue<Regexp>(re).Sub!, 0)
-			if (($.uint($.pointerValue<Regexp>(sub).Op, 8) > $.uint(13, 8)) || (($.uint($.pointerValue<Regexp>(sub).Op, 8) == $.uint(3, 8)) && ($.len($.pointerValue<Regexp>(sub).Rune) > 1))) {
-				p = $.uint(16, 8)
+			let p = 0
+			let sub = $.plainSliceIndex((re$ as Regexp).Sub!, 0)
+			let sub$: Regexp = sub == null ? $.pointerTarget<Regexp>(sub) : (sub as any).__isVarRef === true ? (sub as any).value : (sub as any).__goValue === undefined ? (sub as any) : $.pointerTarget<Regexp>(sub)
+			if (((sub$ as Regexp).Op > 13) || (((sub$ as Regexp).Op == 3) && ($.sliceLen((sub$ as Regexp).Rune) > 1))) {
+				p = 16
 			}
-			writeRegexp(b, sub, $.uint(p, 8), flags)
+			writeRegexp(b, sub, p, flags)
 
-			switch ($.pointerValue<Regexp>(re).Op) {
+			switch ((re$ as Regexp).Op) {
 				case 14:
 				{
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(42, 32))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(42) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 42))
 					break
 				}
 				case 15:
 				{
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(43, 32))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(43) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 43))
 					break
 				}
 				case 16:
 				{
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(63, 32))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(63) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 63))
 					break
 				}
 				case 17:
 				{
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(123, 32))
-					strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), strconv.Itoa($.pointerValue<Regexp>(re).Min))
-					if ($.pointerValue<Regexp>(re).Max != $.pointerValue<Regexp>(re).Min) {
-						strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(44, 32))
-						if ($.pointerValue<Regexp>(re).Max >= 0) {
-							strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), strconv.Itoa($.pointerValue<Regexp>(re).Max))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(123) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 123))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString(strconv.Itoa((re$ as Regexp).Min)) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), strconv.Itoa((re$ as Regexp).Min)))
+					if ((re$ as Regexp).Max != (re$ as Regexp).Min) {
+						void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(44) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 44))
+						if ((re$ as Regexp).Max >= 0) {
+							void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString(strconv.Itoa((re$ as Regexp).Max)) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), strconv.Itoa((re$ as Regexp).Max)))
 						}
 					}
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(125, 32))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(125) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 125))
 					break
 				}
 			}
-			if ($.uint(($.pointerValue<Regexp>(re).Flags & 32), 16) != $.uint(0, 16)) {
-				strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(63, 32))
+			if ($.uint(((re$ as Regexp).Flags & 32), 16) != 0) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(63) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 63))
 			}
 			break
 		}
 		case 18:
 		{
-			for (let __goscriptRangeTarget6 = $.pointerValue<Regexp>(re).Sub, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget6); __rangeIndex++) {
-				let sub = __goscriptRangeTarget6![__rangeIndex]
-				let p = $.uint(0, 8)
-				if ($.uint($.pointerValue<Regexp>(sub).Op, 8) == $.uint(19, 8)) {
-					p = $.uint(16, 8)
+			for (let __goscriptRangeTarget6 = (re$ as Regexp).Sub, __goscriptRangeWindow6 = $.sliceRange(__goscriptRangeTarget6), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow6.length; __rangeIndex++) {
+				let sub = (__goscriptRangeWindow6.backing[__goscriptRangeWindow6.offset + __rangeIndex] as Regexp | $.VarRef<Regexp> | null)
+				let p = 0
+				if ($.pointerValue<Regexp>(sub).Op == 19) {
+					p = 16
 				}
-				writeRegexp(b, sub, $.uint(p, 8), flags)
+				writeRegexp(b, sub, p, flags)
 			}
 			break
 		}
 		case 19:
 		{
-			for (let __goscriptRangeTarget7 = $.pointerValue<Regexp>(re).Sub, i = 0; i < $.len(__goscriptRangeTarget7); i++) {
-				let sub = __goscriptRangeTarget7![i]
+			for (let __goscriptRangeTarget7 = (re$ as Regexp).Sub, __goscriptRangeWindow7 = $.sliceRange(__goscriptRangeTarget7), i = 0; i < __goscriptRangeWindow7.length; i++) {
+				let sub = (__goscriptRangeWindow7.backing[__goscriptRangeWindow7.offset + i] as Regexp | $.VarRef<Regexp> | null)
 				if (i > 0) {
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(124, 32))
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(124) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 124))
 				}
-				writeRegexp(b, sub, $.uint(0, 8), flags)
+				writeRegexp(b, sub, 0, flags)
 			}
 			break
 		}
@@ -785,60 +737,70 @@ export function writeRegexp(b: strings.Builder | $.VarRef<strings.Builder> | nul
 }
 
 export function escape(b: strings.Builder | $.VarRef<strings.Builder> | null, r: number, force: boolean): void {
-	if (unicode.IsPrint($.int(r, 32))) {
-		if (strings.ContainsRune("\\.+*?()|[]{}^$", $.int(r, 32)) || force) {
-			strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(92, 32))
+	if (unicode.IsPrint(r)) {
+		if (strings.ContainsRune("\\.+*?()|[]{}^$", r) || force) {
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(92) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 92))
 		}
-		strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(r, 32))
+		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(r) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), r))
 		return
 	}
 
 	switch (r) {
 		case 7:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\a")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\a") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\a"))
 			break
 		}
 		case 12:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\f")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\f") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\f"))
 			break
 		}
 		case 10:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\n")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\n") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\n"))
 			break
 		}
 		case 13:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\r")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\r") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\r"))
 			break
 		}
 		case 9:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\t")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\t") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\t"))
 			break
 		}
 		case 11:
 		{
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\v")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\v") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\v"))
 			break
 		}
 		default:
 		{
-			if ($.int(r, 32) < $.int(0x100, 32)) {
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\x")
+			if (r < 0x100) {
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\x") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\x"))
 				let s = strconv.FormatInt($.int64(r), 16)
-				if ($.len(s) == 1) {
-					strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), $.int(48, 32))
+				if ($.stringLen(s) == 1) {
+					void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteRune(48) : strings.Builder.prototype.WriteRune.call($.pointerValue<strings.Builder>(b), 48))
 				}
-				strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), s)
+				void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString(s) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), s))
 				break
 			}
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\x{")
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), strconv.FormatInt($.int64(r), 16))
-			strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "}")
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("\\x{") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "\\x{"))
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString(strconv.FormatInt($.int64(r), 16)) : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), strconv.FormatInt($.int64(r), 16)))
+			void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as strings.Builder).WriteString("}") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(b), "}"))
 			break
 		}
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.pointerType("syntax.Regexp"), 1))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int32"), 2))
 }

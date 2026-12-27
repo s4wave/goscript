@@ -1,5 +1,7 @@
 import * as $ from '@goscript/builtin/index.js'
-import { getHostRuntime, type NodeFSModule } from '@goscript/builtin/hostio.js'
+import { getHostRuntime } from '@goscript/builtin/hostio.js'
+import * as utf8 from '@goscript/unicode/utf8/index.js'
+import { Join, Split } from './path.js'
 
 export const ErrBadPattern = $.newError('syntax error in pattern')
 
@@ -25,299 +27,205 @@ export const ErrBadPattern = $.newError('syntax error in pattern')
 // The only possible returned error is ErrBadPattern, when pattern
 // is malformed.
 export function Match(pattern: string, name: string): [boolean, $.GoError] {
-  try {
-    // Validate pattern first
-    validatePattern(pattern)
-    return [matchPattern(pattern, name), null]
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (err) {
-    return [false, ErrBadPattern]
-  }
-}
+  let at = 0
+  let start = 0
+  next: while (at < pattern.length) {
+    // The next chunk of the pattern is a non-star string possibly preceded by
+    // a star.
+    const first = at
+    while (pattern.charCodeAt(at) === star) at++
+    const starred = at > first
+    const chunk = pattern.slice(at, chunkEnd(pattern, at))
+    at += chunk.length
+    const last = at === pattern.length
 
-function validatePattern(pattern: string): void {
-  let i = 0
-
-  while (i < pattern.length) {
-    const char = pattern[i]
-
-    switch (char) {
-      case '\\':
-        // Must be followed by another character
-        i++
-        if (i >= pattern.length) {
-          throw new Error('bad pattern')
-        }
-        i++
-        break
-
-      case '[': {
-        // Must have a properly closed character class
-        i++
-        let foundContent = false
-        let foundClose = false
-
-        // Skip negation
-        if (i < pattern.length && pattern[i] === '^') {
-          i++
-        }
-
-        while (i < pattern.length) {
-          if (pattern[i] === ']') {
-            foundClose = true
-            i++
-            break
-          }
-
-          foundContent = true
-
-          if (pattern[i] === '\\') {
-            i++ // Skip escape character
-            if (i >= pattern.length) {
-              throw new Error('bad pattern')
-            }
-          }
-          i++
-        }
-
-        if (!foundClose || !foundContent) {
-          throw new Error('bad pattern')
-        }
-        break
-      }
-
-      default:
-        i++
-        break
-    }
-  }
-}
-
-function matchPattern(pattern: string, name: string): boolean {
-  let patternIndex = 0
-  let nameIndex = 0
-
-  while (patternIndex < pattern.length && nameIndex < name.length) {
-    const p = pattern[patternIndex]
-
-    switch (p) {
-      case '*':
-        // Handle star - match any sequence of non-Separator characters.
-        patternIndex++
-        if (patternIndex >= pattern.length) {
-          // Trailing * matches the rest of name unless it crosses a separator.
-          return name.substring(nameIndex).indexOf('/') < 0
-        }
-
-        // Try to match the rest of the pattern with remaining name, but the
-        // star cannot consume a separator (Go matches non-Separator runs only).
-        for (let i = nameIndex; i <= name.length; i++) {
-          if (
-            matchPattern(pattern.substring(patternIndex), name.substring(i))
-          ) {
-            return true
-          }
-          if (i < name.length && name[i] === '/') {
-            break
-          }
-        }
-        return false
-
-      case '?':
-        // Match any single character except separator
-        if (name[nameIndex] === '/') {
-          return false
-        }
-        patternIndex++
-        nameIndex++
-        break
-
-      case '[': {
-        // Character class
-        const [matched, newPatternIndex] = matchCharClass(
-          pattern,
-          patternIndex,
-          name[nameIndex],
-        )
-        if (!matched) {
-          return false
-        }
-        patternIndex = newPatternIndex
-        nameIndex++
-        break
-      }
-
-      case '\\':
-        // Escaped character (pattern already validated)
-        patternIndex++
-        if (pattern[patternIndex] !== name[nameIndex]) {
-          return false
-        }
-        patternIndex++
-        nameIndex++
-        break
-
-      default:
-        // Literal character
-        if (p !== name[nameIndex]) {
-          return false
-        }
-        patternIndex++
-        nameIndex++
-        break
-    }
-  }
-
-  // Handle any remaining stars in pattern
-  while (patternIndex < pattern.length && pattern[patternIndex] === '*') {
-    patternIndex++
-  }
-
-  // Both pattern and name should be fully consumed
-  return patternIndex >= pattern.length && nameIndex >= name.length
-}
-
-function matchCharClass(
-  pattern: string,
-  start: number,
-  char: string,
-): [boolean, number] {
-  let index = start + 1
-  let negated = false
-
-  // Check for negation
-  if (index < pattern.length && pattern[index] === '^') {
-    negated = true
-    index++
-  }
-
-  let matched = false
-
-  while (index < pattern.length) {
-    if (pattern[index] === ']') {
-      index++
-      break
+    // A trailing star matches the rest of name unless it has a slash.
+    if (starred && chunk === '') {
+      return [name.indexOf('/', start) < 0, null]
     }
 
-    if (pattern[index] === '\\') {
-      // Escaped character
-      index++
-      if (pattern[index] === char) {
-        matched = true
-      }
-      index++
-    } else if (
-      index + 2 < pattern.length &&
-      pattern[index + 1] === '-' &&
-      pattern[index + 2] !== ']'
-    ) {
-      // Character range
-      const lo = pattern[index]
-      const hi = pattern[index + 2]
-      if (char >= lo && char <= hi) {
-        matched = true
-      }
-      index += 3
-    } else {
-      // Single character
-      if (pattern[index] === char) {
-        matched = true
-      }
-      index++
+    // Look for a match at the current position. The last chunk must match all
+    // of name, but if it does not, a star could still make it match.
+    const end = matchChunk(chunk, name, start)
+    if (end === badPattern) return [false, ErrBadPattern]
+    if (end >= 0 && (end === name.length || !last)) {
+      start = end
+      continue
     }
-  }
 
-  if (negated) {
-    matched = !matched
+    // Look for a match after each byte that the star can skip.
+    if (starred) {
+      for (let i = start; i < name.length && !isSlash(name, i); i++) {
+        const end = matchChunk(chunk, name, i + 1)
+        if (end >= 0 && (end === name.length || !last)) {
+          start = end
+          continue next
+        }
+      }
+    }
+    return [false, null]
   }
-
-  return [matched, index]
+  return [start === name.length, null]
 }
 
-// Glob returns the names of all files matching pattern or null
-// if there is no matching file. The syntax of patterns is the same
-// as in Match. The pattern may describe hierarchical names such as
-// /usr/*/bin/ed (assuming the Separator is '/').
-//
-// Glob ignores file system errors such as I/O errors reading directories.
-// The only possible returned error is ErrBadPattern, when pattern is malformed.
-export function Glob(pattern: string): [string[], $.GoError] {
-  try {
-    validatePattern(pattern)
-    return [globHost(pattern), null]
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (err) {
-    return [[], ErrBadPattern]
-  }
+// The characters with a meaning in a pattern.
+const star = 0x2a
+const minus = 0x2d
+const slash = 0x2f
+const question = 0x3f
+const open = 0x5b
+const backslash = 0x5c
+const close = 0x5d
+const caret = 0x5e
+
+// noMatch and badPattern are the results of matchChunk without a match.
+const noMatch = -1
+const badPattern = -2
+
+// isSlash reports whether the byte of s at index i is a slash.
+function isSlash(s: string, i: number): boolean {
+  return s.charCodeAt(i) === slash
 }
 
+// chunkEnd returns the index in pattern of the first star from index i on that
+// is neither escaped nor in a character class, or the length of pattern.
+function chunkEnd(pattern: string, i: number): number {
+  let inClass = false
+  for (; i < pattern.length; i++) {
+    const c = pattern.charCodeAt(i)
+    if (c === backslash) i++
+    else if (c === open) inClass = true
+    else if (c === close) inClass = false
+    else if (c === star && !inClass) return i
+  }
+  return pattern.length
+}
+
+// matchChunk returns the end of the match of chunk in s from index i on. The
+// chunk is all single-character operators: literals, character classes and ?.
+// After the match fails, the loop goes on to check that the chunk is well
+// formed, but no longer reads s.
+function matchChunk(chunk: string, s: string, i: number): number {
+  let failed = false
+  let at = 0
+  while (at < chunk.length) {
+    failed ||= i >= s.length
+    let c = chunk.charCodeAt(at++)
+    if (c === open) {
+      let r = 0
+      if (!failed) {
+        const [rune, size] = decodeRune(s, i)
+        r = rune
+        i += size
+      }
+      const negated = chunk.charCodeAt(at) === caret
+      if (negated) at++
+
+      // Read the ranges, of which there must be one.
+      let match = false
+      for (let n = 0; n === 0 || chunk.charCodeAt(at) !== close; n++) {
+        let bound = classRune(chunk, at)
+        if (bound === null) return badPattern
+        const lo = bound[0]
+        at = bound[1]
+        if (chunk.charCodeAt(at) === minus) {
+          bound = classRune(chunk, at + 1)
+          if (bound === null) return badPattern
+          at = bound[1]
+        }
+        match ||= lo <= r && r <= bound[0]
+      }
+      at++
+      failed ||= match === negated
+      continue
+    }
+    if (c === question) {
+      if (!failed) {
+        failed = isSlash(s, i)
+        i += decodeRune(s, i)[1]
+      }
+      continue
+    }
+    if (c === backslash) {
+      if (at === chunk.length) return badPattern
+      c = chunk.charCodeAt(at++)
+    }
+    if (!failed) failed = c !== s.charCodeAt(i++)
+  }
+  return failed ? noMatch : i
+}
+
+// decodeRune returns the rune of s at index i and its size in bytes.
+function decodeRune(s: string, i: number): [number, number] {
+  const c = s.charCodeAt(i)
+  return c < utf8.RuneSelf ? [c, 1] : utf8.DecodeRuneInString(s.slice(i))
+}
+
+// classRune returns the possibly escaped rune of a character class in chunk at
+// index at and the index after it, or null if there is none or it ends the
+// chunk, as a class must be closed.
+function classRune(chunk: string, at: number): [number, number] | null {
+  const c = chunk.charCodeAt(at)
+  if (c === minus || c === close) return null
+  if (c === backslash) at++
+  if (at >= chunk.length) return null
+  const [r, size] = decodeRune(chunk, at)
+  if (r === utf8.RuneError && size === 1) return null
+  at += size
+  return at < chunk.length ? [r, at] : null
+}
+
+// hasMeta reports whether path contains any of the magic characters
+// recognized by Match.
 function hasMeta(path: string): boolean {
-  return /[*?[\\]/.test(path)
-}
-
-function splitPattern(pattern: string): {
-  absolute: boolean
-  segments: string[]
-} {
-  const absolute = pattern.startsWith('/')
-  const segments = pattern.split('/').filter((segment, index) => {
-    if (index === 0 && segment === '') {
-      return false
+  for (let i = 0; i < path.length; i++) {
+    const c = path.charCodeAt(i)
+    if (c === star || c === question || c === open || c === backslash) {
+      return true
     }
-    return segment !== '' && segment !== '.'
-  })
-  return { absolute, segments }
+  }
+  return false
 }
 
-function cleanMatch(path: string): string {
-  const absolute = path.startsWith('/')
-  const parts: string[] = []
-  for (const part of path.split('/')) {
-    if (part === '' || part === '.') {
-      continue
-    }
-    if (part === '..') {
-      if (parts.length > 0 && parts[parts.length - 1] !== '..') {
-        parts.pop()
-      } else if (!absolute) {
-        parts.push(part)
-      }
-      continue
-    }
-    parts.push(part)
+// globEntry is the name and type of one directory entry that Glob reads.
+type globEntry = { name: string; isDir: boolean }
+
+// readDirNames returns the names of the entries of dir in lexical order, or
+// null when the host cannot read the directory. Glob ignores read errors.
+function readDirNames(dir: string): string[] | null {
+  const entries = readDirEntries(dir)
+  if (entries === null) {
+    return null
   }
-  const out = parts.join('/')
-  if (absolute) {
-    return '/' + out
-  }
-  return out === '' ? '.' : out
+  const names = entries.map((entry) => entry.name)
+  names.sort(compareBytes)
+  return names
 }
 
-function joinPath(dir: string, name: string): string {
-  if (dir === '' || dir === '.') {
-    return name
-  }
-  if (dir === '/') {
-    return '/' + name
-  }
-  return dir.replace(/\/+$/, '') + '/' + name
+// compareBytes orders two Go strings by their bytes, one code unit each, as
+// Go's string comparison does.
+function compareBytes(a: string, b: string): number {
+  return (
+    a < b ? -1
+    : a > b ? 1
+    : 0
+  )
 }
 
-type HostDirEntry = { name: string; isDir: boolean }
-
-function readDir(path: string): HostDirEntry[] | null {
+// readDirEntries returns the entries of dir, sorted by name, or null when the
+// host cannot read the directory.
+function readDirEntries(dir: string): globEntry[] | null {
   const runtime = getHostRuntime()
-  const denoObj = runtime.deno
-  if (denoObj?.readDirSync) {
+  const deno = runtime.deno
+  if (deno?.readDirSync) {
     try {
-      const entries: HostDirEntry[] = []
-      for (const entry of denoObj.readDirSync($.jsString(path))) {
+      const entries: globEntry[] = []
+      for (const entry of deno.readDirSync($.jsString(dir))) {
         entries.push({
           name: $.goString(entry.name),
           isDir: !!entry.isDirectory,
         })
       }
-      entries.sort((a, b) => $.stringCompare(a.name, b.name))
       return entries
     } catch {
       return null
@@ -328,7 +236,7 @@ function readDir(path: string): HostDirEntry[] | null {
   if (nodeFS?.readdirSync) {
     try {
       const entries = nodeFS
-        .readdirSync($.jsString(path), { withFileTypes: true })
+        .readdirSync($.jsString(dir), { withFileTypes: true })
         .map((entry: any) => ({
           name: $.goString(String(entry.name)),
           isDir:
@@ -336,99 +244,162 @@ function readDir(path: string): HostDirEntry[] | null {
               entry.isDirectory()
             : false,
         }))
-      entries.sort((a, b) => $.stringCompare(a.name, b.name))
       return entries
     } catch {
       return null
     }
   }
-
   return null
 }
 
-function exists(path: string): boolean {
+// statFollow follows symbolic links, as os.Stat does, and reports whether
+// path exists and whether it is a directory.
+function statFollow(path: string): [boolean, boolean] {
   const runtime = getHostRuntime()
   if (runtime.deno?.statSync) {
     try {
-      runtime.deno.statSync($.jsString(path))
-      return true
+      const info = runtime.deno.statSync($.jsString(path))
+      return [true, !!info.isDirectory]
     } catch {
-      return false
+      return [false, false]
     }
   }
-
   const nodeFS = runtime.nodeFS
   if (nodeFS?.statSync) {
     try {
-      nodeFS.statSync($.jsString(path))
+      const info = nodeFS.statSync($.jsString(path))
+      return [
+        true,
+        typeof info.isDirectory === 'function' ? info.isDirectory() : false,
+      ]
+    } catch {
+      return [false, false]
+    }
+  }
+  return [false, false]
+}
+
+// lstatExists reports whether path exists without following symbolic links,
+// as os.Lstat does.
+function lstatExists(path: string): boolean {
+  const runtime = getHostRuntime()
+  if (runtime.deno?.lstatSync) {
+    try {
+      runtime.deno.lstatSync($.jsString(path))
       return true
     } catch {
       return false
     }
   }
-
-  return false
-}
-
-function isDir(path: string, nodeFS?: NodeFSModule | null): boolean {
-  const runtime = getHostRuntime()
-  if (runtime.deno?.statSync) {
+  const nodeFS = runtime.nodeFS
+  if (nodeFS?.lstatSync) {
     try {
-      return !!runtime.deno.statSync($.jsString(path)).isDirectory
+      nodeFS.lstatSync($.jsString(path))
+      return true
     } catch {
       return false
     }
   }
-
-  const fs = nodeFS ?? runtime.nodeFS
-  if (fs?.statSync) {
-    try {
-      const stat = fs.statSync($.jsString(path))
-      return typeof stat.isDirectory === 'function' ? stat.isDirectory() : false
-    } catch {
-      return false
-    }
-  }
-
-  return false
+  return statFollow(path)[0]
 }
 
-function globHost(pattern: string): string[] {
-  const { absolute, segments } = splitPattern(pattern)
+// cleanGlobPath prepares the directory part of a pattern for glob matching.
+function cleanGlobPath(path: string): string {
+  if (path === '') {
+    return '.'
+  }
+  if (path === '/') {
+    return path
+  }
+  return path.slice(0, path.length - 1)
+}
+
+// Glob returns the names of all files matching pattern or null
+// if there is no matching file. The syntax of patterns is the same
+// as in Match. The pattern may describe hierarchical names such as
+// /usr/*/bin/ed (assuming the Separator is '/').
+//
+// Glob ignores file system errors such as I/O errors reading directories.
+// The only possible returned error is ErrBadPattern, when pattern is malformed.
+export function Glob(pattern: string): [string[] | null, $.GoError] {
+  return globWithLimit(pattern, 0)
+}
+
+// globWithLimit is Glob with the recursion depth of the pattern so far.
+function globWithLimit(
+  pattern: string,
+  depth: number,
+): [string[] | null, $.GoError] {
+  // This limit prevents stack exhaustion; see CVE-2022-30632.
+  const pathSeparatorsLimit = 10000
+  if (depth === pathSeparatorsLimit) {
+    return [null, ErrBadPattern]
+  }
+
+  // Check that the pattern is well formed.
+  const [, matchErr] = Match(pattern, '')
+  if (matchErr !== null) {
+    return [null, matchErr]
+  }
   if (!hasMeta(pattern)) {
-    return exists(pattern) ? [cleanMatch(pattern)] : []
-  }
-
-  let prefixes = [absolute ? '/' : '.']
-  for (const [index, segment] of segments.entries()) {
-    const next: string[] = []
-    const last = index === segments.length - 1
-    const segmentHasMeta = hasMeta(segment)
-    for (const prefix of prefixes) {
-      if (!segmentHasMeta) {
-        const candidate = joinPath(prefix, segment)
-        if (last || isDir(candidate)) {
-          next.push(candidate)
-        }
-        continue
-      }
-
-      const entries = readDir(prefix)
-      if (entries === null) {
-        continue
-      }
-      for (const entry of entries) {
-        const [matched, err] = Match(segment, entry.name)
-        if (err !== null || !matched) {
-          continue
-        }
-        if (last || entry.isDir) {
-          next.push(joinPath(prefix, entry.name))
-        }
-      }
+    if (!lstatExists(pattern)) {
+      return [null, null]
     }
-    prefixes = next
+    return [[pattern], null]
   }
 
-  return prefixes.map(cleanMatch).sort()
+  const [dirPart, file] = Split(pattern)
+  const dir = cleanGlobPath(dirPart)
+
+  if (!hasMeta(dir)) {
+    return glob(dir, file, null)
+  }
+
+  // Prevent infinite recursion; see issue 15879.
+  if (dir === pattern) {
+    return [null, ErrBadPattern]
+  }
+
+  const [matches, err] = globWithLimit(dir, depth + 1)
+  if (err !== null) {
+    return [null, err]
+  }
+  let out: string[] | null = null
+  for (const d of matches ?? []) {
+    const [found, globErr] = glob(d, file, out)
+    if (globErr !== null) {
+      return [null, globErr]
+    }
+    out = found
+  }
+  return [out, null]
+}
+
+// glob searches for files matching pattern in the directory dir and appends
+// them to matches. If the directory cannot be opened, it returns the existing
+// matches. Matches are added in lexical order.
+function glob(
+  dir: string,
+  pattern: string,
+  matches: string[] | null,
+): [string[] | null, $.GoError] {
+  let out = matches
+  const [exists, isDir] = statFollow(dir)
+  if (!exists || !isDir) {
+    return [out, null]
+  }
+  const names = readDirNames(dir)
+  if (names === null) {
+    return [out, null]
+  }
+  for (const name of names) {
+    const [matched, err] = Match(pattern, name)
+    if (err !== null) {
+      return [out, err]
+    }
+    if (matched) {
+      out = (out ?? []).concat([Join(dir, name)])
+    }
+  }
+  return [out, null]
 }

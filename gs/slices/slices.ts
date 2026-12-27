@@ -306,6 +306,32 @@ export function IsSorted<T extends cmp.Ordered>(x: $.Slice<T>): boolean {
   return true
 }
 
+// orderedMin and orderedMax are Go's builtin min and max for ordered values:
+// any NaN operand makes the result NaN, and negative zero is less than zero.
+function orderedMin<T extends cmp.Ordered>(a: T, b: T): T {
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (Number.isNaN(a) || Number.isNaN(b)) {
+      return NaN as T
+    }
+    if (a === 0 && b === 0) {
+      return (Object.is(a, -0) || Object.is(b, -0) ? -0 : 0) as T
+    }
+  }
+  return cmp.Compare(a, b) <= 0 ? a : b
+}
+
+function orderedMax<T extends cmp.Ordered>(a: T, b: T): T {
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (Number.isNaN(a) || Number.isNaN(b)) {
+      return NaN as T
+    }
+    if (a === 0 && b === 0) {
+      return (Object.is(a, -0) && Object.is(b, -0) ? -0 : 0) as T
+    }
+  }
+  return cmp.Compare(a, b) >= 0 ? a : b
+}
+
 export function Max<T extends cmp.Ordered>(x: $.Slice<T>): T {
   const { backing, offset, length } = $.sliceRange(x)
   if (length === 0) {
@@ -313,10 +339,7 @@ export function Max<T extends cmp.Ordered>(x: $.Slice<T>): T {
   }
   let max = backing[offset] as T
   for (let i = 1; i < length; i++) {
-    const value = backing[offset + i] as T
-    if (max !== value && cmp.Compare(max, value) < 0) {
-      max = value
-    }
+    max = orderedMax(max, backing[offset + i] as T)
   }
   return max
 }
@@ -328,10 +351,7 @@ export function Min<T extends cmp.Ordered>(x: $.Slice<T>): T {
   }
   let min = backing[offset] as T
   for (let i = 1; i < length; i++) {
-    const value = backing[offset + i] as T
-    if (value !== min && cmp.Compare(value, min) < 0) {
-      min = value
-    }
+    min = orderedMin(min, backing[offset + i] as T)
   }
   return min
 }
@@ -568,10 +588,7 @@ export function Replace<T>(
   return out
 }
 
-export function Compact<T>(
-  s: $.Slice<T>,
-  zeroFactory?: () => T,
-): $.Slice<T> {
+export function Compact<T>(s: $.Slice<T>, zeroFactory?: () => T): $.Slice<T> {
   if (s === null || s === undefined || $.len(s) < 2) {
     return s
   }
