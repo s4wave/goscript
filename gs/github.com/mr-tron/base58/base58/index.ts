@@ -87,19 +87,34 @@ export function FastBase58EncodingAlphabet(
     zcount++
   }
 
-  const size = Math.trunc(((binsz - zcount) * 138) / 100) + 1
-  let value = 0n
-  for (let i = zcount; i < binsz; i++) {
-    value = (value << 8n) + BigInt(bytes[i])
+  // Hold the value as big endian uint32 words.
+  const words = new Uint32Array(Math.ceil((binsz - zcount) / 4))
+  for (let i = binsz - 1, shift = 0; i >= zcount; i--, shift += 8) {
+    words[words.length - 1 - (shift >>> 5)] |= bytes[i] << (shift & 31)
   }
 
+  // Each pass divides the words by 58^3, whose remainder holds three digits. A
+  // remainder and a word fit a float64 exactly.
+  const size = Math.trunc(((binsz - zcount) * 138) / 100) + 1
   const out = new Uint8Array(size + zcount)
   let offset = out.length
-  while (value > 0n) {
-    const digit = Number(value % 58n)
-    value /= 58n
-    offset--
-    out[offset] = alpha.encode[digit]
+  let start = 0
+  while (start < words.length) {
+    let rem = 0
+    for (let i = start; i < words.length; i++) {
+      const part = rem * 0x100000000 + words[i]
+      words[i] = Math.floor(part / 195112)
+      rem = part % 195112
+    }
+    while (start < words.length && words[start] === 0) {
+      start++
+    }
+
+    // The last pass writes no leading zero digits.
+    for (let n = 0; n < 3 && (start < words.length || rem > 0); n++) {
+      out[--offset] = alpha.encode[rem % 58]
+      rem = Math.floor(rem / 58)
+    }
   }
   for (let i = 0; i < zcount; i++) {
     offset--
