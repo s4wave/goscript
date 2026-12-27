@@ -464,6 +464,16 @@ describe('strings', () => {
       expect(Trim('hello', 'x')).toBe('hello')
       expect(Trim('', 'x')).toBe('')
     })
+
+    it('should trim any runes of the cutset, matching invalid bytes', () => {
+      // Expected results are those of Go.
+      expect(Trim("\"'a'b'\"", '"\'')).toBe("a'b")
+      expect(Trim('xyx', 'yx')).toBe('')
+      expect(Trim(' a ', '')).toBe(' a ')
+      expect(Trim('\xc3\xa9a\xc3\xa9', '\xc3\xa9')).toBe('a')
+      expect(Trim('a\xc3\xa9a', 'a')).toBe('\xc3\xa9')
+      expect(Trim('\xffa\xff', '\xff')).toBe('a')
+    })
   })
 
   describe('TrimFunc', () => {

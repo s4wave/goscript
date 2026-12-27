@@ -607,7 +607,7 @@ function isASCIISpace(c: number): boolean {
 
 // Trim returns a slice of the string s with all leading and trailing Unicode code points contained in cutset removed.
 export function Trim(s: string, cutset: string): string {
-  return TrimFunc(s, (r: number) => runeSetContains(cutset, r))
+  return TrimRight(TrimLeft(s, cutset), cutset)
 }
 
 // TrimLeft returns a slice of the string s with all leading Unicode code points contained in cutset removed.

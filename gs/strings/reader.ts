@@ -116,7 +116,7 @@ export class Reader {
       }
     }
     let ch: number, size: number
-    ;[ch, size] = utf8.DecodeRuneInString($.sliceString(r!.s, r!.i, undefined))
+    ;[ch, size] = utf8.DecodeRuneInString(r!.s, r!.i)
     r!.i += size as number
     return [ch, size, null]
   }

@@ -100,6 +100,25 @@ describe('strings/Reader', () => {
       expect(err).toBeNull()
     })
 
+    it('should read each rune in turn, and an invalid byte alone', () => {
+      const r = new Reader({ s: 'a\xc3\xa9\xff\xe4\xb8\x96\xe4\xb8' })
+
+      const runes: number[][] = []
+      for (;;) {
+        const [rune, size, err] = r.ReadRune()
+        if (err !== null) break
+        runes.push([rune, size, r.Len()])
+      }
+      expect(runes).toEqual([
+        [0x61, 1, 8],
+        [0xe9, 2, 6],
+        [0xfffd, 1, 5],
+        [0x4e16, 3, 2],
+        [0xfffd, 1, 1],
+        [0xfffd, 1, 0],
+      ])
+    })
+
     it('should unread rune', () => {
       const r = new Reader({ s: 'hello' })
       r.ReadRune()
