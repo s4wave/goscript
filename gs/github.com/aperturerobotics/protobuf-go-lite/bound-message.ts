@@ -126,6 +126,30 @@ function isAsciiLower(c: string): boolean {
   return c >= 'a' && c <= 'z'
 }
 
+// NamedField is a field of a codec with the names of its Go struct fields.
+interface NamedField {
+  readonly field: BoundField
+  readonly goName: string
+  // goOneof is the name of the field's oneof, or empty when it is in none.
+  readonly goOneof: string
+}
+
+const namedFieldsOf = new WeakMap<BoundCodec, NamedField[]>()
+
+// namedFields returns the fields of codec, naming them once per codec.
+function namedFields(codec: BoundCodec): NamedField[] {
+  let named = namedFieldsOf.get(codec)
+  if (named === undefined) {
+    named = codec.fields().list.map((field) => ({
+      field,
+      goName: goFieldName(field.local),
+      goOneof: field.shape === shapeOneof ? goOneofFieldName(field.oneof) : '',
+    }))
+    namedFieldsOf.set(codec, named)
+  }
+  return named
+}
+
 // toTypeScriptMessage converts the Go message value to the protobuf-es-lite
 // message of codec, leaving unset fields out.
 function toTypeScriptMessage(value: any, codec: BoundCodec): any {
@@ -135,11 +159,11 @@ function toTypeScriptMessage(value: any, codec: BoundCodec): any {
     return undefined
   }
   const out: Record<string, unknown> = {}
-  for (const field of codec.fields().list) {
+  for (const { field, goName, goOneof } of namedFields(codec)) {
     // A oneof holds its set member as a struct with that member's field.
     if (field.shape === shapeOneof) {
-      const group = $.pointerValueOrNil(value[goOneofFieldName(field.oneof)])
-      const raw = group?.[goFieldName(field.local)]
+      const group = $.pointerValueOrNil(value[goOneof])
+      const raw = group?.[goName]
       if (raw == null || out[field.oneof] !== undefined) {
         continue
       }
@@ -149,7 +173,7 @@ function toTypeScriptMessage(value: any, codec: BoundCodec): any {
       }
       continue
     }
-    const raw = value[goFieldName(field.local)]
+    const raw = value[goName]
     if (raw == null) {
       continue
     }
@@ -217,7 +241,7 @@ function fromTypeScriptMessage(
   const out = new ctor()
   const fieldCtors = ctor.__protobufTypeScriptFields ?? {}
   const oneofCtors = ctor.__protobufTypeScriptOneofFields ?? {}
-  for (const field of codec.fields().list) {
+  for (const { field, goName, goOneof } of namedFields(codec)) {
     // A oneof holds { case, value }; Go holds the set member as a struct.
     if (field.shape === shapeOneof) {
       const raw = value[field.oneof]
@@ -225,26 +249,21 @@ function fromTypeScriptMessage(
         continue
       }
       const member = {
-        [goFieldName(field.local)]: fromTypeScriptValue(
+        [goName]: fromTypeScriptValue(
           field,
           raw.value,
           fieldCtors[field.local],
         ),
       }
       const memberCtor = oneofCtors[field.oneof]?.[field.local]
-      out[goOneofFieldName(field.oneof)] =
-        memberCtor == null ? member : new memberCtor(member)
+      out[goOneof] = memberCtor == null ? member : new memberCtor(member)
       continue
     }
     const raw = value[field.local]
     if (raw == null) {
       continue
     }
-    out[goFieldName(field.local)] = fromTypeScriptFieldValue(
-      field,
-      raw,
-      fieldCtors[field.local],
-    )
+    out[goName] = fromTypeScriptFieldValue(field, raw, fieldCtors[field.local])
   }
   return out
 }
