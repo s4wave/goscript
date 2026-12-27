@@ -1,6 +1,7 @@
 import * as $ from '@goscript/builtin/index.js'
 
 import { lessFloat64 } from './order.js'
+import { bitLen, insertionSort, type LessSwap, pdqsort } from './pdqsort.js'
 import { SearchFloat64s, SearchInts, SearchStrings } from './search.gs.js'
 
 // Interface defines the methods required for sorting.
@@ -120,20 +121,35 @@ export function StringSlice_Sort(x: StringSlice): void {
   Strings(x)
 }
 
-// Sort sorts data in ascending order as determined by the Less method, and is
-// stable, as Stable is. It returns a promise only when a method of data does,
-// so an async sort.Interface implementer sorts correctly; the data is fully
-// ordered before that promise resolves.
+// Sort sorts data in ascending order as determined by the Less method. It is
+// not stable, but leaves equal elements in the same order as in Go. It returns
+// a promise only when a method of data does, so an async sort.Interface
+// implementer sorts correctly; the data is fully ordered before that promise
+// resolves.
 export function Sort(data: Interface | null): void | Promise<void> {
-  return Stable(data)
+  return sortInterface(data, (sortData, n) =>
+    pdqsort(sortData, 0, n, bitLen(n)),
+  )
 }
 
 // Stable sorts data in ascending order as determined by the Less method,
 // keeping the original order of equal elements. For n elements it makes
 // O(n*log(n)) calls of Less and O(n*log(n)*log(n)) calls of Swap.
 export function Stable(data: Interface | null): void | Promise<void> {
+  return sortInterface(data, stable)
+}
+
+// sortInterface sorts data with run, which gets the length of data.
+function sortInterface(
+  data: Interface | null,
+  run: (data: LessSwap, n: number) => $.CallbackRun<void>,
+): void | Promise<void> {
+  const sortData: Interface = $.pointerValue(data)
   return $.runCallbacks<void | Promise<void>, void>(
-    stable($.pointerValue(data)),
+    (function* () {
+      const len = sortData.Len()
+      yield* run(sortData, len instanceof Promise ? yield len : len)
+    })(),
   )
 }
 
@@ -144,21 +160,10 @@ const stableBlock = 20
 // merges pairs of them in place. Here and below, a method result is yielded
 // only if it is a promise (see CallbackRun), as a yield costs more than most
 // methods.
-function* stable(data: Interface): $.CallbackRun<void> {
-  const len = data.Len()
-  const n: number = len instanceof Promise ? yield len : len
-
+function* stable(data: LessSwap, n: number): $.CallbackRun<void> {
   // Sort each block by insertion.
   for (let start = 0; start < n; start += stableBlock) {
-    const end = Math.min(start + stableBlock, n)
-    for (let i = start + 1; i < end; i++) {
-      for (let j = i; j > start; j--) {
-        const less = data.Less(j, j - 1)
-        if (!(less instanceof Promise ? yield less : less)) break
-        const swapped = data.Swap(j, j - 1)
-        if (swapped instanceof Promise) yield swapped
-      }
-    }
+    yield* insertionSort(data, start, Math.min(start + stableBlock, n))
   }
 
   // Merge pairs of blocks of twice the length each time. Two blocks that are
@@ -177,7 +182,7 @@ function* stable(data: Interface): $.CallbackRun<void> {
 // with the SymMerge algorithm of Kim and Kutzner, "Stable Minimum Storage
 // Merging by Symmetric Comparisons", as Go does.
 function* symMerge(
-  data: Interface,
+  data: LessSwap,
   a: number,
   m: number,
   b: number,
@@ -238,7 +243,7 @@ function* symMerge(
 
 // rotate exchanges the blocks data[a:m] and data[m:b] by swapping elements.
 function* rotate(
-  data: Interface,
+  data: LessSwap,
   a: number,
   m: number,
   b: number,

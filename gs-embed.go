@@ -365,6 +365,7 @@ import "embed"
 //go:embed gs/sort/index.ts
 //go:embed gs/sort/meta.json
 //go:embed gs/sort/order.ts
+//go:embed gs/sort/pdqsort.ts
 //go:embed gs/sort/search.gs.ts
 //go:embed gs/sort/slice.gs.ts
 //go:embed gs/sort/sort.gs.ts

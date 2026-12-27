@@ -1,5 +1,7 @@
 import * as $ from "@goscript/builtin/index.js";
 
+import { bitLen, pdqsort } from './pdqsort.js'
+
 // Helper type for slice metadata
 interface SliceMetadata<T> {
   backing: T[]
@@ -74,8 +76,8 @@ function sliceOf(x: unknown): $.Slice<unknown> {
   return ($.isNamedValueBox(x) ? x.__goValue : x) as $.Slice<unknown>
 }
 
-// Slice sorts the slice x given the provided less function. The sort is
-// stable, so SliceStable shares it.
+// Slice sorts the slice x given the provided less function. The sort is not
+// stable, but leaves equal elements in the same order as in Go.
 export function Slice<R extends $.MaybePromise<boolean>>(
   x: unknown,
   less: LessFunc<R>,
@@ -85,12 +87,17 @@ export function Slice<R extends $.MaybePromise<boolean>>(
       const s = sliceOf(x)
       if (!s) return
 
-      const indices = Array.from({ length: $.len(s) }, (_, i) => i)
-      yield* sortIndexRange(indices, 0, indices.length, less)
-      const sorted = indices.map((index) => $.index(s, index))
-      for (let i = 0; i < sorted.length; i++) {
-        setInSlice(s, i, sorted[i])
+      const { backing, offset, length } = $.sliceRange(s)
+      const elems = backing as unknown[]
+      const data = {
+        Less: less,
+        Swap: (i: number, j: number) => {
+          const elem = elems[offset + i]
+          elems[offset + i] = elems[offset + j]
+          elems[offset + j] = elem
+        },
       }
+      yield* pdqsort(data, 0, length, bitLen(length))
     })(),
   )
 }
@@ -121,5 +128,17 @@ export function SliceStable<R extends $.MaybePromise<boolean>>(
   x: unknown,
   less: LessFunc<R>,
 ): $.CallbackResult<R, void> {
-  return Slice(x, less)
+  return $.runCallbacks(
+    (function* () {
+      const s = sliceOf(x)
+      if (!s) return
+
+      const indices = Array.from({ length: $.len(s) }, (_, i) => i)
+      yield* sortIndexRange(indices, 0, indices.length, less)
+      const sorted = indices.map((index) => $.index(s, index))
+      for (let i = 0; i < sorted.length; i++) {
+        setInSlice(s, i, sorted[i])
+      }
+    })(),
+  )
 }
