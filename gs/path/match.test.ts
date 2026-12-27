@@ -29,4 +29,15 @@ describe('path.Match', () => {
     expect(Match('[a-c]', 'b')).toEqual([true, null])
     expect(Match('[^a-c]', 'b')).toEqual([false, null])
   })
+
+  test('escaped operators match only themselves', () => {
+    // Go: path.Match("a\\?b", "axb") => (false, nil), and a pattern of two
+    // backslashes matches one.
+    expect(Match('a\\?b', 'a?b')).toEqual([true, null])
+    expect(Match('a\\?b', 'axb')).toEqual([false, null])
+    expect(Match('\\[a]', '[a]')).toEqual([true, null])
+    expect(Match('\\[a]', 'a')).toEqual([false, null])
+    expect(Match('\\\\', '\\')).toEqual([true, null])
+    expect(Match('a\\', 'a')).toEqual([false, ErrBadPattern])
+  })
 })

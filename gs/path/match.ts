@@ -259,9 +259,9 @@ export function matchChunk(
           if ($.len(chunk) == 0) {
             return ['', false, ErrBadPattern]
           }
-          // unhandled branch statement token: fallthrough
-          break
+          // The escaped character is a literal: fall through to match it.
         }
+        // falls through
         default: {
           if (!failed) {
             if ($.indexString(chunk, 0) != $.indexString(s, 0)) {
