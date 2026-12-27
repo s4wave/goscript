@@ -11,6 +11,31 @@ import * as utf8 from "@goscript/unicode/utf8/index.js"
 
 let smallBufferSize: number = 64
 
+// copyLoopMax is the most bytes that copyBytes copies one by one, for which a
+// typed array view and a call of set would take longer.
+const copyLoopMax = 64
+
+// copyBytes copies n bytes of src from i on to dst from at on, overlapping or
+// not, as Go's copy does.
+function copyBytes(dst: Uint8Array, at: number, src: Uint8Array, i: number, n: number): void {
+	if (n > copyLoopMax) {
+		dst.set(src.subarray(i, i + n), at)
+		return
+	}
+
+	// Bytes that move up within one buffer are copied from the last one, so
+	// that none is overwritten before it is read.
+	if (dst.byteOffset + at > src.byteOffset + i) {
+		while (n-- > 0) {
+			dst[at + n] = src[i + n]
+		}
+		return
+	}
+	for (let k = 0; k < n; k++) {
+		dst[at + k] = src[i + k]
+	}
+}
+
 export class Buffer {
 	// raw is the whole capacity of a Uint8Array buf, and n its length, so that
 	// writes within the capacity store bytes without making a new view of buf
@@ -268,6 +293,12 @@ export class Buffer {
 		if (!ok) {
 			m = b.grow($.len(p))
 		}
+
+		// Bytes are stored in place, without a view of their window.
+		if (b._raw !== null && p instanceof Uint8Array) {
+			copyBytes(b._raw, m, p, 0, p.length)
+			return [p.length, null]
+		}
 		const targetSlice = $.goSlice(b.buf, m, m + $.len(p))
 		$.copy(targetSlice, p)
 		return [$.len(p), null]
@@ -282,6 +313,15 @@ export class Buffer {
 		let [m, ok] = b.tryGrowByReslice($.len(s))
 		if (!ok) {
 			m = b.grow($.len(s))
+		}
+
+		// The bytes of a string, its characters, are stored in place.
+		const raw = b._raw
+		if (raw !== null) {
+			for (let i = 0; i < s.length; i++) {
+				raw[m + i] = s.charCodeAt(i)
+			}
+			return [s.length, null]
 		}
 		const targetSlice = $.goSlice(b.buf, m, m + $.len(s))
 		$.copy(targetSlice, s)
@@ -392,6 +432,13 @@ export class Buffer {
 		if (!ok) {
 			m = b.grow(utf8.UTFMax)
 		}
+
+		// The room that the buffer has for any rune is cut to that of r.
+		if (b._raw !== null) {
+			const n = utf8.EncodeRune(b._raw, r, m)
+			b.setBufLen(m + n)
+			return [n, null]
+		}
 		b.buf = utf8.AppendRune($.bytesToUint8Array($.goSlice(b.buf, undefined, m)), r)
 		return [b.bufLen() - m, null]
 	}
@@ -411,7 +458,13 @@ export class Buffer {
 			}
 			return [0, io.EOF]
 		}
-		const n = $.copy(p, $.goSlice(b.buf, b.off, undefined))
+		let n: number
+		if (b._raw !== null && p instanceof Uint8Array) {
+			n = Math.min(p.length, b._n - b.off)
+			copyBytes(p, 0, b._raw, b.off, n)
+		} else {
+			n = $.copy(p, $.goSlice(b.buf, b.off, undefined))
+		}
 		b.off += n
 		if (n > 0) {
 			b.lastRead = -1
@@ -494,7 +547,7 @@ export class Buffer {
 		}
 		let r: number
 		let n: number
-		[r, n] = utf8.DecodeRune($.goSlice(b.buf, b.off, undefined))
+		[r, n] = utf8.DecodeRune(b.buf, b.off)
 		b.off += n
 		b.lastRead = (n as readOp)
 		return [r, n, null]
@@ -552,7 +605,7 @@ export class Buffer {
 	// readSlice is like ReadBytes but returns a reference to internal buffer data.
 	public readSlice(delim: number): [$.Bytes, $.GoError] {
 		const b = $.pointerValue<Buffer>(this)
-		let i = IndexByte($.goSlice(b.buf, b.off, undefined), delim)
+		let i = IndexByte(b.buf, delim, b.off)
 		let end = b.off + i + 1
 		let err: $.GoError = null
 		let line: $.Bytes

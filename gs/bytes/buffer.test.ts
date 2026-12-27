@@ -83,4 +83,101 @@ describe('bytes.Buffer', () => {
     expect([$.bytesToString(rest), eof]).toEqual(['two', io.EOF])
     expect(b.ReadBytes(10)).toEqual([null, io.EOF])
   })
+
+  test('WriteRune writes any rune and keeps the capacity', () => {
+    // An invalid rune is written as U+FFFD, and the bytes stay in the slice
+    // that the buffer was given while they fit.
+    const backing = $.stringToBytes('0123456789abcdef')
+    const b = NewBuffer($.goSlice(backing, 0, 0))!
+    expect(b.WriteRune(0x4e16)).toEqual([3, null])
+    b.WriteString('xy')
+    b.Write($.stringToBytes('z'))
+    expect($.bytesToString(backing)).toBe('\xe4\xb8\x96xyz6789abcdef')
+    expect(b.Cap()).toBe(16)
+    expect(b.Available()).toBe(10)
+
+    const runes = new Buffer()
+    const sizes = [0x61, 0xe9, 0x4e16, 0x1f600, 0xd800, 0x110000].map(
+      (r) => runes.WriteRune(r)[0],
+    )
+    expect(sizes).toEqual([1, 2, 3, 4, 3, 3])
+    expect(runes.String()).toBe(
+      'a\xc3\xa9\xe4\xb8\x96\xf0\x9f\x98\x80\xef\xbf\xbd\xef\xbf\xbd',
+    )
+  })
+
+  test('Write copies bytes that overlap the buffer as Go does', () => {
+    // The source is a slice of the buffer itself, which can reach past its
+    // contents, so its bytes must be read before they are overwritten.
+    for (const [low, high] of [
+      [98, 101],
+      [60, 110],
+      [31, 131],
+      [100, 103],
+      [102, 120],
+      [102, 190],
+    ]) {
+      const backing = Uint8Array.from({ length: 400 }, (_, i) => i)
+      const b = NewBuffer($.goSlice(backing, 0, 100))!
+      const p = $.goSlice(backing, low, high)
+      const want = backing.slice(0, 100 + high - low)
+      want.set(backing.slice(low, high), 100)
+      expect(b.Write(p)).toEqual([high - low, null])
+      expect(Array.from($.bytesToUint8Array(b.Bytes()))).toEqual(
+        Array.from(want),
+      )
+    }
+  })
+
+  test('Read copies up to the length of any kind of slice', () => {
+    // The last read is short, and only a read of an empty buffer reports EOF.
+    for (const size of [3, 100]) {
+      const text = 'abcdefgh'.repeat(20)
+      const b = NewBufferString(text)!
+      const p = $.makeSlice<number>(size, size, 'byte')
+      let got = ''
+      for (let left = text.length; left > 0; left -= size) {
+        const [n, err] = b.Read(p)
+        expect([n, err]).toEqual([Math.min(size, left), null])
+        got += $.bytesToString($.goSlice(p, 0, n))
+      }
+      expect(got).toBe(text)
+      expect(b.Read(null)).toEqual([0, null])
+      expect(b.Read(p)).toEqual([0, io.EOF])
+    }
+
+    // An untyped slice of numbers is read into and written from as well.
+    const list = $.arrayToSlice([1, 2, 3])
+    const b = NewBufferString('xy')!
+    expect(b.Read(list)).toEqual([2, null])
+    expect(list).toEqual([120, 121, 3])
+    expect(b.UnreadByte()).toBe(null)
+    b.Write(list)
+    expect(b.String()).toBe('yxy\x03')
+  })
+
+  test('ReadRune decodes in place and UnreadRune goes back', () => {
+    // A byte that is not valid UTF-8 is U+FFFD of size 1, also at the end.
+    const b = NewBufferString('a\xc3\xa9\xff\xe4\xb8\x96\xe4\xb8')!
+    const got: number[][] = []
+    for (;;) {
+      const [r, size, err] = b.ReadRune()
+      if (err !== null) {
+        expect([r, size, err]).toEqual([0, 0, io.EOF])
+        break
+      }
+      expect(b.UnreadRune()).toBe(null)
+      expect(b.UnreadRune()).not.toBe(null)
+      expect(b.ReadRune()).toEqual([r, size, null])
+      got.push([r, size])
+    }
+    expect(got).toEqual([
+      [0x61, 1],
+      [0xe9, 2],
+      [0xfffd, 1],
+      [0x4e16, 3],
+      [0xfffd, 1],
+      [0xfffd, 1],
+    ])
+  })
 })
