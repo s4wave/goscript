@@ -131,4 +131,27 @@ describe('strconv.Atoi', () => {
       )
     }
   })
+  it('agrees with Go on Atoi signs and rejects prefixes and grouping', () => {
+    // Go: Atoi takes a decimal sign, and a leading zero is not octal.
+    expect(Atoi('-0')).toEqual([0, null])
+    expect(Atoi('+0')).toEqual([0, null])
+    expect(Atoi('007')).toEqual([7, null])
+    expect(Atoi('-007')).toEqual([-7, null])
+    for (const s of ['0x10', '0b1', ' 1', '1 ', '1_0', '+', '-']) {
+      const [v, err] = Atoi(s)
+      expect([s, v, (err as NumError).Err]).toEqual([s, 0, ErrSyntax])
+      expect(err!.Error(), s).toBe(
+        'strconv.Atoi: parsing ' + JSON.stringify(s) + ': invalid syntax',
+      )
+    }
+    // Go: Atoi clamps to MaxInt64 and reports ErrRange past it, and names
+    // itself in the error.
+    const [clamped, rangeErr] = Atoi('9223372036854775808')
+    expect(clamped).toBe(9223372036854776000) // the float64 of MaxInt64
+    expect((rangeErr as NumError).Err).toBe(ErrRange)
+    expect((rangeErr as NumError).Func).toBe('Atoi')
+    const [low, lowErr] = Atoi('-9223372036854775809')
+    expect(low).toBe(-9223372036854776000)
+    expect((lowErr as NumError).Err).toBe(ErrRange)
+  })
 })

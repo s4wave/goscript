@@ -541,4 +541,154 @@ describe('strings', () => {
       expect(TrimSuffix('', '')).toBe('')
     })
   })
+  describe('Go edge cases', () => {
+    it('splits with an empty separator around runes, including invalid bytes', () => {
+      // Go: SplitN("abc", "", 1) = ["abc"], SplitN("abc", "", 2) = ["a", "bc"],
+      // SplitN("abc", "", 0) = nil, SplitN("", "", 1) = [] and Split("", "") = [].
+      expect($.asArray(SplitN('abc', '', 1))).toEqual(['abc'])
+      expect($.asArray(SplitN('abc', '', 2))).toEqual(['a', 'bc'])
+      expect(SplitN('abc', '', 0)).toBeNull()
+      expect($.asArray(SplitN('', '', 1))).toEqual([])
+      expect($.asArray(SplitN('', '', -1))).toEqual([])
+      expect($.asArray(SplitAfterN('', '', -1))).toEqual([])
+      // Go: an invalid byte is one rune, so it splits alone.
+      expect($.asArray(SplitN('a\xffb', '', -1))).toEqual(['a', '\xff', 'b'])
+      expect($.asArray(Split('a\xffb', ''))).toEqual(['a', '\xff', 'b'])
+    })
+
+    it('returns nil for a zero limit and keeps the separators Go keeps', () => {
+      // Go: SplitN and SplitAfterN return nil for n == 0.
+      expect(SplitN('a,b,c', ',', 0)).toBeNull()
+      expect(SplitAfterN('a,b,c', ',', 0)).toBeNull()
+      expect($.asArray(SplitAfterN('a,b,c', ',', 1))).toEqual(['a,b,c'])
+      expect($.asArray(SplitAfterN('a,b,c', ',', 4))).toEqual(['a,', 'b,', 'c'])
+      expect($.asArray(SplitN(',a,', ',', -1))).toEqual(['', 'a', ''])
+      expect($.asArray(SplitAfterN(',a,', ',', -1))).toEqual([',', 'a,', ''])
+      // Go: a one-byte separator splits bytes, invalid ones included.
+      expect($.asArray(SplitN('a\xffb', '\xff', -1))).toEqual(['a', 'b'])
+    })
+
+    it('splits fields on unicode white space and keeps invalid bytes', () => {
+      // Go: Fields splits on runes of unicode.IsSpace, so NBSP, NEL and the em
+      // space separate fields, and an invalid byte stays in its field.
+      expect($.asArray(Fields($.goString('a\u00a0b')))).toEqual(['a', 'b'])
+      expect($.asArray(Fields($.goString('\u2003a\u2003b\t')))).toEqual([
+        'a',
+        'b',
+      ])
+      expect($.asArray(Fields($.goString('\u0085x')))).toEqual(['x'])
+      expect($.asArray(Fields('a\xffb'))).toEqual(['a\xffb'])
+      expect($.asArray(Fields('  a\tb\nc  '))).toEqual(['a', 'b', 'c'])
+      // Go: FieldsFunc sees RuneError for an invalid byte, as range does.
+      expect($.asArray(FieldsFunc('a\xffb', (r) => r === 0xfffd))).toEqual([
+        'a',
+        'b',
+      ])
+    })
+
+    it('folds the special case runes as unicode.SimpleFold does', () => {
+      // Go: EqualFold compares simple-fold orbits, so K KELVIN SIGN and long s
+      // fold to k and s, sharp s folds to its capital, and dotted I does not
+      // fold to i.
+      const kelvin = $.goString('\u212a')
+      const longS = $.goString('\u017f')
+      expect(EqualFold('k', kelvin)).toBe(true)
+      expect(EqualFold('s', longS)).toBe(true)
+      expect(EqualFold('K', kelvin)).toBe(true)
+      expect(EqualFold($.goString('\u00df'), $.goString('\u1e9e'))).toBe(true)
+      expect(EqualFold('i', $.goString('\u0130'))).toBe(false)
+      expect(EqualFold('ss', $.goString('\u00df'))).toBe(false)
+      expect(EqualFold($.goString('\u00e9'), $.goString('\u00c9'))).toBe(true)
+      // Go folds simple case only, so two invalid bytes match each other.
+      expect(EqualFold('\xff', '\xfe')).toBe(true)
+    })
+
+    it('maps case one rune at a time, as Map does', () => {
+      // Go: sharp s has no single-rune upper case, so ToUpper leaves it alone,
+      // and lower casing dotted I yields plain i.
+      expect(ToUpper($.goString('Stra\u00dfe'))).toBe($.goString('STRA\u00dfE'))
+      expect(ToLower($.goString('\u0130stanbul'))).toBe('istanbul')
+      // Go: the digraph letters map to their upper and title forms.
+      expect(ToUpper($.goString('\u01c6'))).toBe($.goString('\u01c4'))
+      expect(ToLower($.goString('\u0130'))).toBe('i')
+      expect(ToTitle($.goString('\u01c6ungla'))).toBe($.goString('\u01c5UNGLA'))
+      // Go: Title title-cases only the letters that begin words.
+      expect(Title('hello-world foo_bar')).toBe('Hello-World Foo_bar')
+    })
+
+    it('trims unicode white space and cutsets one rune at a time', () => {
+      expect(TrimSpace($.goString('\u00a0abc\u2003'))).toBe('abc')
+      expect(TrimSpace($.goString('\u3000a\u3000'))).toBe('a')
+      // Go: TrimSpace keeps an invalid byte, which is not white space.
+      expect(TrimSpace('a\xff')).toBe('a\xff')
+      expect(Trim('a\xffb\xff', '\xff')).toBe('a\xffb')
+      expect(TrimRight('a\xffb\xff', '\xff')).toBe('a\xffb')
+      expect(TrimLeft('a\xffb\xff', '\xff')).toBe('a\xffb\xff')
+      expect(Trim($.goString('a\u00a0'), $.goString(' \u00a0'))).toBe('a')
+      expect(Trim(' a ', '')).toBe(' a ')
+    })
+
+    it('replaces around runes when old is empty', () => {
+      // Go: Replace with an empty old inserts before each rune and at the end,
+      // up to n times, and copies the rest of s unchanged.
+      expect(Replace('abc', '', '-', 1)).toBe('-abc')
+      expect(Replace('abc', '', '-', 3)).toBe('-a-b-c')
+      expect(Replace('abc', '', '-', 4)).toBe('-a-b-c-')
+      expect(Replace('abc', '', '-', 5)).toBe('-a-b-c-')
+      expect(Replace('', '', '-', -1)).toBe('-')
+      expect(Replace('', '', '-', 2)).toBe('-')
+      // Go: an invalid byte is one rune to Replace.
+      expect(Replace('a\xffb', '', '-', -1)).toBe('-a-\xff-b-')
+      expect(Replace('aaa', 'a', 'b', 0)).toBe('aaa')
+      expect(Replace('aaa', 'a', 'b', 1)).toBe('baa')
+    })
+
+    it('indexes runes and bytes with invalid UTF-8 present', () => {
+      const s = 'a\xffb' + $.goString('\u00e9')
+      // Go: IndexRune(U+FFFD) finds the first invalid byte, an invalid or
+      // surrogate rune is absent, and the rune after it has its byte index.
+      expect(IndexRune(s, 0xfffd)).toBe(1)
+      expect(IndexRune(s, 0xe9)).toBe(3)
+      expect(IndexRune(s, -1)).toBe(-1)
+      expect(IndexRune(s, 0xd800)).toBe(-1)
+      expect(IndexAny(s, $.goString('\u00e9'))).toBe(3)
+      expect(LastIndexAny(s, $.goString('\u00e9'))).toBe(3)
+      expect(LastIndexAny(s, '\xffb')).toBe(2)
+      expect(IndexByte(s, 0xff)).toBe(1)
+      expect(LastIndexByte(s, 0xff)).toBe(1)
+      expect(Index(s, $.goString('\u00e9'))).toBe(3)
+      // Go: an invalid byte counts as one rune.
+      expect(Count('a\xffb', '')).toBe(4)
+      expect(Count('hello', '')).toBe(6)
+      expect(Count('aaa', 'aa')).toBe(1)
+    })
+
+    it('replaces each run of invalid UTF-8 once and keeps a valid RuneError', () => {
+      // Go: a valid U+FFFD is kept; each run of invalid bytes becomes one copy
+      // of the replacement.
+      expect(ToValidUTF8($.goString('a\ufffdb'), '?')).toBe(
+        $.goString('a\ufffdb'),
+      )
+      expect(ToValidUTF8('a\xffb\xfec', '?')).toBe('a?b?c')
+      expect(ToValidUTF8('\xe4\xb8', '')).toBe('')
+      // Go: Map drops a rune mapped to a negative value and maps an invalid
+      // byte as RuneError.
+      expect(Map((r) => (r === 0x62 ? -1 : r), 'abc')).toBe('ac')
+      expect(Map((r) => (r === 0xfffd ? 0x3f : r), 'a\xffb')).toBe('a?b')
+    })
+
+    it('cuts at the first and last separator, including an empty one', () => {
+      // Go: Cut(s, "") splits before the first rune and CutLast after the last.
+      expect(Cut('abc', '')).toEqual(['', 'abc', true])
+      expect(CutLast('abc', '')).toEqual(['abc', '', true])
+      expect(Cut('a\xffb', '\xff')).toEqual(['a', 'b', true])
+      expect(CutLast('a\xffb', '\xff')).toEqual(['a', 'b', true])
+      expect(CutPrefix('abc', '')).toEqual(['abc', true])
+      expect(CutSuffix('abc', '')).toEqual(['abc', true])
+      expect(TrimPrefix('abc', '')).toBe('abc')
+      expect(TrimPrefix('abc', 'abc')).toBe('')
+      expect(TrimSuffix('abc', '')).toBe('abc')
+      expect(TrimSuffix('abc', 'abc')).toBe('')
+    })
+  })
 })

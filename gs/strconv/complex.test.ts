@@ -76,4 +76,21 @@ describe('strconv complex helpers', () => {
       'strconv.ParseComplex: parsing "0x1p1025": value out of range',
     )
   })
+  it('formats complex values in every verb Go supports', () => {
+    const c = $.complex(1.5, -2)
+    // Go: FormatComplex passes the verb to FormatFloat for each part, and an
+    // unknown verb comes back unchanged.
+    expect(FormatComplex(c, 'f'.charCodeAt(0), 2, 128)).toBe('(1.50-2.00i)')
+    expect(FormatComplex(c, 'e'.charCodeAt(0), 2, 128)).toBe(
+      '(1.50e+00-2.00e+00i)',
+    )
+    expect(FormatComplex(c, 'x'.charCodeAt(0), -1, 128)).toBe(
+      '(0x1.8p+00-0x1p+01i)',
+    )
+    expect(FormatComplex(c, 'b'.charCodeAt(0), -1, 128)).toBe(
+      '(6755399441055744p-52-4503599627370496p-51i)',
+    )
+    // Go: the F verb is not a strconv format, so it passes through as %F.
+    expect(FormatComplex(c, 'F'.charCodeAt(0), 2, 128)).toBe('(%F+%Fi)')
+  })
 })

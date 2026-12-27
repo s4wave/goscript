@@ -53,21 +53,27 @@ function formatHexFloat(f: number, prec: number, upper: boolean): string {
 	} else if (prec >= 13) {
 		fracHex = frac.toString(16).padStart(13, "0").padEnd(prec, "0");
 	} else {
+		// Round the whole 53-bit significand, leading one included, half to
+		// even to prec hex digits, as Go's fmtX does.
 		const keepBits = BigInt(prec * 4);
 		const droppedBits = 52n - keepBits;
-		let kept = frac >> droppedBits;
-		const remainder = frac & ((1n << droppedBits) - 1n);
+		const full = (1n << 52n) | frac;
+		let kept = full >> droppedBits;
+		const remainder = full & ((1n << droppedBits) - 1n);
 		const half = 1n << (droppedBits - 1n);
 		if (remainder > half || (remainder === half && (kept & 1n) === 1n)) {
 			kept += 1n;
 		}
-		if (kept >= 1n << keepBits) {
-			// Carry past the kept digits renormalizes: the integer digit would
-			// become 2, so bump the exponent and zero the fraction.
+		if (kept >= 1n << (keepBits + 1n)) {
+			// A carry out of the significand renormalizes to 1.0 at the next
+			// exponent.
 			exp += 1;
-			kept = 0n;
+			kept = 1n << keepBits;
 		}
-		fracHex = prec === 0 ? "" : kept.toString(16).padStart(prec, "0");
+		fracHex =
+			prec === 0 ?
+				""
+			:	(kept & ((1n << keepBits) - 1n)).toString(16).padStart(prec, "0");
 	}
 
 	return assemble("1", fracHex, exp);
@@ -80,6 +86,14 @@ function formatHexFloat(f: number, prec: number, upper: boolean): string {
 export function FormatFloat(f: number, fmt: number, prec: number, bitSize: number): string {
 	const fmtChar = String.fromCharCode(fmt);
 
+	// Round to the requested bit size first: a float64 beyond the range of
+	// float32 becomes infinite, as Go converts it before formatting.
+	if (bitSize === 32) {
+		f = Math.fround(f);
+	} else if (bitSize !== 64) {
+		$.panic("strconv: illegal FormatFloat bitSize");
+	}
+
 	// Handle special cases
 	if (isNaN(f)) {
 		return "NaN";
@@ -89,11 +103,6 @@ export function FormatFloat(f: number, fmt: number, prec: number, bitSize: numbe
 	}
 	if (f === -Infinity) {
 		return "-Inf";
-	}
-
-	// Convert to appropriate precision for float32
-	if (bitSize === 32) {
-		f = Math.fround(f);
 	}
 
 	if (fmtChar === 'x' || fmtChar === 'X') {
@@ -106,10 +115,9 @@ export function FormatFloat(f: number, fmt: number, prec: number, bitSize: numbe
 		case 'e':
 		case 'E':
 		case 'f':
-		case 'F':
 		case 'g':
 		case 'G':
-			return $.formatFloat(f, fmtChar === 'F' ? 'f' : fmtChar, prec, bitSize);
+			return $.formatFloat(f, fmtChar, prec, bitSize);
 
 		case 'b':
 			return formatBinaryFloat(f, bitSize);

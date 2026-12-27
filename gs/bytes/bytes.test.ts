@@ -4,9 +4,15 @@ import {
   Equal,
   IndexAny,
   IndexFunc,
+  IndexRune,
   Replace,
   Runes,
+  SplitAfterN,
+  SplitN,
   Trim,
+  TrimLeft,
+  TrimRight,
+  TrimSpace,
 } from './index.js'
 import { describe, expect, test } from 'vitest'
 
@@ -90,5 +96,86 @@ describe('bytes', () => {
     expect(() =>
       IndexFunc($.stringToBytes('abc'), async (r) => r === 0x62),
     ).toThrow('bytes: asynchronous callback result is not supported')
+  })
+  // Go: an empty separator splits after each rune, and an invalid byte is one
+  // rune; n == 0 yields nil, and an empty input at n == 1 yields one empty part.
+  test('SplitN and SplitAfterN match Go for zero and one counts', () => {
+    const sep = $.stringToBytes(',')
+    expect(SplitN(null, sep, 0)).toBeNull()
+    expect(SplitAfterN(null, sep, 0)).toBeNull()
+    const one = SplitN(null, sep, 1)
+    expect(one).not.toBeNull()
+    expect($.len(one)).toBe(1)
+    expect($.len($.asArray(one)[0])).toBe(0)
+    expect($.len(SplitN($.stringToBytes('a,b'), sep, 1))).toBe(1)
+    // Go: SplitN(nil, nil, 1) is an empty, non-nil slice.
+    const emptyRunes = SplitN(null, null, 1)
+    expect(emptyRunes).not.toBeNull()
+    expect($.len(emptyRunes)).toBe(0)
+    const runes = $.asArray(
+      SplitN($.stringToBytes('a\xffb'), $.stringToBytes(''), -1),
+    )
+    expect(runes.map((p) => $.bytesToString(p))).toEqual(['a', '\xff', 'b'])
+  })
+
+  // Go: Replace returns nil for an empty s that nothing replaced, while an
+  // empty old on an empty s inserts the replacement once.
+  test('Replace returns nil for an empty input with no match', () => {
+    expect(
+      Replace(null, $.stringToBytes('a'), $.stringToBytes('-'), -1),
+    ).toBeNull()
+    expect(
+      Replace(
+        $.stringToBytes(''),
+        $.stringToBytes('a'),
+        $.stringToBytes('-'),
+        -1,
+      ),
+    ).toBeNull()
+    expect(
+      Replace(
+        $.stringToBytes(''),
+        $.stringToBytes('a'),
+        $.stringToBytes('-'),
+        0,
+      ),
+    ).toBeNull()
+    expect(
+      $.bytesToString(
+        Replace($.stringToBytes(''), null, $.stringToBytes('-'), -1),
+      ),
+    ).toBe('-')
+    expect(
+      $.bytesToString(
+        Replace(
+          $.stringToBytes('a'),
+          $.stringToBytes('z'),
+          $.stringToBytes('-'),
+          -1,
+        ),
+      ),
+    ).toBe('a')
+  })
+
+  // Go: trimming everything yields nil, except TrimRight of an empty slice.
+  test('trimming whole inputs yields nil where Go does', () => {
+    expect(TrimSpace($.stringToBytes('   '))).toBeNull()
+    expect(Trim($.stringToBytes('aaa'), 'a')).toBeNull()
+    expect(TrimLeft($.stringToBytes('aaa'), 'a')).toBeNull()
+    expect(TrimLeft($.stringToBytes(''), 'a')).toBeNull()
+    // Go: TrimRight keeps an empty subslice of s rather than nil.
+    const rightTrimmed = TrimRight($.stringToBytes('aaa'), 'a')
+    expect(rightTrimmed).not.toBeNull()
+    expect($.len(rightTrimmed)).toBe(0)
+    const right = TrimRight($.stringToBytes(''), 'a')
+    expect(right).not.toBeNull()
+    expect($.len(right)).toBe(0)
+    // Go: Runes decodes an invalid byte as RuneError and keeps its place.
+    expect(Array.from(Runes($.stringToBytes('a\xffb')) as number[])).toEqual([
+      0x61, 0xfffd, 0x62,
+    ])
+    // Go: IndexRune of an invalid rune is -1 and of RuneError finds the byte.
+    expect(IndexRune($.stringToBytes('a\xffb'), 0xfffd)).toBe(1)
+    expect(IndexRune($.stringToBytes('a\xffb'), 0xff)).toBe(-1)
   })
 })

@@ -1,0 +1,45 @@
+Size: 4096
+Buffered: 0
+Peek: alpha true
+Buffered after Peek: 23
+Peek too large: true
+ReadRune: a 1 true
+UnreadRune: true true
+ReadRune again: a 1 true
+ReadByte: l true
+UnreadByte: true
+ReadByte twice: l true true
+UnreadByte twice: l true false
+ReadSlice: lpha beta
+ true
+ReadSlice full: xxxxxxxxe false
+ReadBytes: gamma delta
+ true
+ReadString missing: 0 true
+Discard: 4 true
+Discard negative: 0 true
+Discard past end: 6 true
+Writer Size/Available/Buffered: 8 8 0
+WriteString: 2 true 2 6
+WriteByte: true 3
+WriteRune: 2 true 5
+Write: 7 true abcédef 4
+Flush: true abcédefghij 0
+WriteRune width: 3 true
+WriteRune invalid: 3 true true 世�
+ReadFrom: 13 true streamed text
+ReadFrom flush: true
+Write to failing writer: 6 false false
+ReadAll short: abcdefghij true
+ScanWords: 3 true
+ScanLines: 2
+ScanRunes: 2
+ScanBytes: 3
+Scan too long: false true
+MaxScanTokenSize: 65536
+Scan error: false true
+ReadWriter read: i true
+ReadWriter write: true true out
+ReadByte at EOF: true
+ReadBytes at EOF: true
+test finished

@@ -69,4 +69,53 @@ describe('strconv.ParseFloat (Go float syntax)', () => {
     const [inf, err] = ParseFloat('-1.7976931348623159e308', 64)
     expect([inf, (err as NumError).Err]).toEqual([-Infinity, ErrRange])
   })
+  it('agrees with Go on underflow, float32 overflow and hex grouping', () => {
+    // Go: underflow to zero is not an error, and a negative one keeps its sign.
+    expect(ParseFloat('1e-400', 64)).toEqual([0, null])
+    expect(ParseFloat('1e-324', 64)).toEqual([0, null])
+    expect(ParseFloat('1e-46', 32)).toEqual([0, null])
+    const [negZero, negErr] = ParseFloat('-1e-400', 64)
+    expect(negErr).toBeNull()
+    expect(Object.is(negZero, -0)).toBe(true)
+
+    // Go: the largest float32 parses; anything above it is infinite and
+    // reports ErrRange at both bit sizes.
+    expect(ParseFloat('3.4028235e38', 32)).toEqual([
+      3.4028234663852886e38,
+      null,
+    ])
+    expect(ParseFloat('3.40282356e38', 32)).toEqual([
+      3.4028234663852886e38,
+      null,
+    ])
+    const overflows: [string, number, number][] = [
+      ['3.4028236e38', 32, Infinity],
+      ['1e400', 32, Infinity],
+      ['-1e400', 32, -Infinity],
+      ['0x1p1024', 32, Infinity],
+      ['1e400', 64, Infinity],
+    ]
+    for (const [s, bits, want] of overflows) {
+      const [v, err] = ParseFloat(s, bits)
+      expect([s, v]).toEqual([s, want])
+      expect((err as NumError).Err, s).toBe(ErrRange)
+      expect((err as NumError).Func, s).toBe('ParseFloat')
+    }
+
+    // Go allows underscores between hex digits, including just after 0x.
+    expect(ParseFloat('0x_1p1', 64)).toEqual([2, null])
+    expect(ParseFloat('0x1_0p0', 64)).toEqual([16, null])
+    expect(ParseFloat('0x1_0.5p0', 64)).toEqual([16.3125, null])
+    for (const s of [
+      '0x1p_1',
+      '0x1._8p0',
+      '0x1_.8p0',
+      '0x1p+_1',
+      '0x1p1_',
+      '0x1p__1',
+    ]) {
+      const [v, err] = ParseFloat(s, 64)
+      expect([s, v, (err as NumError).Err]).toEqual([s, 0, ErrSyntax])
+    }
+  })
 })

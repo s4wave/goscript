@@ -5,6 +5,7 @@ import * as $ from '@goscript/builtin/index.js'
 
 import {
   CanBackquote,
+  QuotedPrefix,
   Quote,
   QuoteRune,
   QuoteRuneToASCII,
@@ -153,5 +154,132 @@ describe('strconv.UnquoteChar (tail + multibyte)', () => {
       'z',
       null,
     ])
+  })
+})
+
+describe('strconv.QuotedPrefix (Go prefix scanning)', () => {
+  it('returns the leading literal including its quotes', () => {
+    const cases: [string, string][] = [
+      ['"abc" tail', '"abc"'],
+      ['"a\\"b" rest', '"a\\"b"'],
+      ["'a' rest", "'a'"],
+      ["'' rest", "''"],
+      ["'\\n' x", "'\\n'"],
+      ["'\\'' x", "'\\''"],
+      ["'\\x41' y", "'\\x41'"],
+      ["'\\u4e16' z", "'\\u4e16'"],
+      ["'\\U0001F600' q", "'\\U0001F600'"],
+      ['`raw` tail', '`raw`'],
+      ['`a\rb` x', '`a\rb`'],
+      ['"" x', '""'],
+    ]
+    for (const [s, want] of cases) {
+      const [got, err] = QuotedPrefix(s)
+      expect([s, got, err]).toEqual([s, want, null])
+    }
+  })
+
+  it('rejects a prefix that is not one complete literal', () => {
+    // Go: a single-quoted literal holds exactly one rune, and an escape must
+    // be complete.
+    for (const s of [
+      '',
+      'nope',
+      'x"a"',
+      '"unterminated',
+      "'ab' rest",
+      '"a\\qb" t',
+      '"a\nb" c',
+      '"\\x" y',
+      '"a',
+      "'\\ud800' u",
+    ]) {
+      const [got, err] = QuotedPrefix(s)
+      expect([s, got], s).toEqual([s, ''])
+      expect(err!.Error(), s).toBe('invalid syntax')
+    }
+  })
+
+  it('returns the literal with its quotes even when it holds invalid UTF-8', () => {
+    // Go: QuotedPrefix scans for the closing quote and hands the bytes back
+    // unchanged, so an invalid byte between the quotes is kept.
+    const raw = ['\xff', '\xc3', '\x80', '\xf0\x9f\x98']
+    for (const bytes of raw) {
+      for (const q of ['"', '`']) {
+        const literal = q + bytes + q
+        const [got, err] = QuotedPrefix(literal + 'tail')
+        expect([q, got, err]).toEqual([q, literal, null])
+      }
+    }
+    // Go: a single-quoted literal must hold exactly one rune, so a lone
+    // invalid byte is accepted but a truncated multi-byte sequence is not.
+    for (const bytes of ['\xff', '\xc3', '\x80']) {
+      const literal = "'" + bytes + "'"
+      const [got, err] = QuotedPrefix(literal + 'tail')
+      expect([bytes, got, err]).toEqual([bytes, literal, null])
+    }
+    const [truncated, truncatedErr] = QuotedPrefix("'\xf0\x9f\x98'tail")
+    expect(truncated).toBe('')
+    expect(truncatedErr!.Error()).toBe('invalid syntax')
+  })
+})
+
+describe('strconv.Unquote on invalid UTF-8 (Go replacement rules)', () => {
+  it('replaces each invalid byte of a quoted literal with U+FFFD', () => {
+    // Go: unquoting decodes runes, so each invalid byte becomes the three
+    // bytes of RuneError, while a valid U+FFFD and a valid rune stay as they
+    // are and a backquoted literal keeps its bytes unchanged.
+    const replacement = '\xef\xbf\xbd'
+    const cases: [string, string][] = [
+      ['"\xff"', replacement],
+      ['"\xc3"', replacement],
+      ['"\xed\xa0\x80"', replacement + replacement + replacement],
+      ['"\x80"', replacement],
+      ['"a\xffb"', 'a' + replacement + 'b'],
+      ['"\xc3\xa9"', '\xc3\xa9'],
+      ['"\xef\xbf\xbd"', '\xef\xbf\xbd'],
+      ['`\xff`', '\xff'],
+    ]
+    for (const [s, want] of cases) {
+      const [got, err] = Unquote(s)
+      expect([s, got, err]).toEqual([s, want, null])
+    }
+  })
+})
+
+describe('strconv.UnquoteChar (Go byte and rune rules)', () => {
+  it('decodes one character and leaves the tail', () => {
+    const cases: [string, number, number, boolean, string][] = [
+      ['a', 0x22, 0x61, false, ''],
+      ['\\n', 0x22, 0x0a, false, ''],
+      ['\\x41rest', 0x22, 0x41, false, 'rest'],
+      ['\\u00e9z', 0x22, 0xe9, true, 'z'],
+      ['\\377', 0x22, 0xff, false, ''],
+      ["\\'", 0x27, 0x27, false, ''],
+      // Go: a quote byte that is not the delimiter is an ordinary character.
+      ["'", 0x22, 0x27, false, ''],
+      ['"', 0x27, 0x22, false, ''],
+    ]
+    for (const [s, q, value, multibyte, tail] of cases) {
+      const [v, mb, t, err] = UnquoteChar(s, q)
+      expect([s, v, mb, t, err]).toEqual([s, value, multibyte, tail, null])
+    }
+  })
+
+  it('rejects malformed escapes and a matching delimiter', () => {
+    for (const [s, q] of [
+      ['', 0x22],
+      ['\\', 0x22],
+      ['\\400', 0x22],
+      ['\\U00110000', 0x22],
+      ['\\q', 0x22],
+      // Go: the delimiter itself is a syntax error only when it matches.
+      ["'", 0x27],
+      ['"', 0x22],
+    ] as [string, number][]) {
+      const [v, mb, t, err] = UnquoteChar(s, q)
+      expect([s, v, mb, t]).toEqual([s, 0, false, ''])
+      expect(err!.Error(), s).toBe('invalid syntax')
+    }
   })
 })

@@ -9,10 +9,14 @@ export function FormatComplex(
   prec: number,
   bitSize: number,
 ): string {
+  // Go formats each part at half the bit size and reads the sign of the
+  // imaginary part from its text, so a format that adds no sign gets a plus.
+  if (bitSize !== 64 && bitSize !== 128) {
+    $.panic('invalid bitSize')
+  }
   const real = FormatFloat($.real(c), fmt, prec, bitSize / 2)
-  const imag = $.imag(c)
-  const imagText = FormatFloat(Math.abs(imag), fmt, prec, bitSize / 2)
-  const sign = imag < 0 || Object.is(imag, -0) ? '-' : '+'
+  const imagText = FormatFloat($.imag(c), fmt, prec, bitSize / 2)
+  const sign = imagText[0] === '+' || imagText[0] === '-' ? '' : '+'
   return `(${real}${sign}${imagText}i)`
 }
 

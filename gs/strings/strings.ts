@@ -308,10 +308,7 @@ export function Split(s: string, sep: string): $.Slice<string> {
 // SplitN slices s into substrings separated by sep and returns a slice of the substrings between those separators.
 export function SplitN(s: string, sep: string, n: number): $.Slice<string> {
   if (n === 0) {
-    return $.arrayToSlice([])
-  }
-  if (n === 1) {
-    return $.arrayToSlice([s])
+    return null
   }
   if (sep === '') {
     return $.arrayToSlice(explode(s, n))
@@ -339,7 +336,7 @@ export function SplitAfterN(
   n: number,
 ): $.Slice<string> {
   if (n === 0) {
-    return $.arrayToSlice([])
+    return null
   }
   if (sep === '') {
     return $.arrayToSlice(explode(s, n))

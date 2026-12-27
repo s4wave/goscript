@@ -799,8 +799,10 @@ export function Replace(
   n: number,
 ): $.Bytes {
   const bytes = $.readBytes(s)
-  if (n === 0) {
-    return bytes.slice()
+  if (n === 0 || (bytes.length === 0 && $.len(old) !== 0)) {
+    // Go returns a copy of s, which is nil for an empty s that nothing
+    // replaced.
+    return bytes.length === 0 ? null : bytes.slice()
   }
 
   // The replacements go between the parts of s that old separates.

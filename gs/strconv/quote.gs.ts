@@ -179,7 +179,7 @@ export function QuoteRuneToGraphic(r: number): string {
 function canBackquoteBytes(bytes: Uint8Array): boolean {
 	let i = 0;
 	while (i < bytes.length) {
-		const [r, wid] = decodeRune(bytes, i);
+		const [r, wid] = $.decodeRune(bytes, i);
 		i += wid;
 		if (wid > 1) {
 			if (r === 0xfeff) {
@@ -241,41 +241,6 @@ function unhex(b: number): [number, boolean] {
 	return [0, false];
 }
 
-// decodeRune decodes the UTF-8 rune at bytes[pos], returning the rune and the
-// number of bytes consumed. Invalid sequences decode to U+FFFD with width 1,
-// matching utf8.DecodeRune.
-function decodeRune(bytes: Uint8Array, pos: number): [number, number] {
-	const b0 = bytes[pos];
-	if (b0 < 0x80) {
-		return [b0, 1];
-	}
-	let size: number;
-	let r: number;
-	if ((b0 & 0xe0) === 0xc0) {
-		size = 2;
-		r = b0 & 0x1f;
-	} else if ((b0 & 0xf0) === 0xe0) {
-		size = 3;
-		r = b0 & 0x0f;
-	} else if ((b0 & 0xf8) === 0xf0) {
-		size = 4;
-		r = b0 & 0x07;
-	} else {
-		return [0xfffd, 1];
-	}
-	if (pos + size > bytes.length) {
-		return [0xfffd, 1];
-	}
-	for (let j = 1; j < size; j++) {
-		const cb = bytes[pos + j];
-		if ((cb & 0xc0) !== 0x80) {
-			return [0xfffd, 1];
-		}
-		r = (r << 6) | (cb & 0x3f);
-	}
-	return [r, size];
-}
-
 // unquoteCharBytes decodes the first character or byte in the escaped byte
 // sequence starting at pos, returning [value, multibyte, newPos, err]. It is the
 // byte-oriented core shared by the exported UnquoteChar and Unquote so that
@@ -293,7 +258,7 @@ function unquoteCharBytes(
 		return [0, false, pos, ErrSyntax];
 	}
 	if (c >= 0x80) {
-		const [r, size] = decodeRune(bytes, pos);
+		const [r, size] = $.decodeRune(bytes, pos);
 		return [r, true, pos + size, null];
 	}
 	if (c !== 0x5c /* backslash */) {
@@ -393,19 +358,140 @@ export function UnquoteChar(s: string, quote: number): [number, boolean, string,
 	return [value, multibyte, $.bytesToString(bytes.subarray(newPos)), null];
 }
 
+// unquoteBytes decodes the quoted literal at the start of bytes, as Go's
+// unquote does. It returns the value, the bytes after the literal, and an
+// error. When unescape is false the value keeps its quotes and escapes, which
+// is what QuotedPrefix returns; when it is true the value is the bytes the
+// literal denotes, which is what Unquote returns. A quoted string without
+// escapes holds one rune, and a run of bytes that is not UTF-8 is replaced by
+// U+FFFD, as Go's decoder does.
+function unquoteBytes(
+	bytes: Uint8Array,
+	unescape: boolean,
+): [Uint8Array, Uint8Array, $.GoError] {
+	const n = bytes.length;
+	const none = new Uint8Array(0);
+	if (n < 2) {
+		return [none, bytes, ErrSyntax];
+	}
+	const quote = bytes[0];
+
+	// The literal ends at the first matching quote.
+	let end = -1;
+	for (let i = 1; i < n; i++) {
+		if (bytes[i] === quote) {
+			end = i + 1;
+			break;
+		}
+	}
+	if (end < 0) {
+		return [none, bytes, ErrSyntax];
+	}
+	const rest = bytes.subarray(end);
+
+	// A backquoted literal is copied as it is, without its carriage returns.
+	if (quote === 0x60) {
+		if (!unescape) {
+			return [bytes.subarray(0, end), rest, null];
+		}
+		const inner = bytes.subarray(1, end - 1);
+		if (!inner.includes(0x0d)) {
+			return [inner, rest, null];
+		}
+		const out: number[] = [];
+		for (let i = 0; i < inner.length; i++) {
+			if (inner[i] !== 0x0d) {
+				out.push(inner[i]);
+			}
+		}
+		return [Uint8Array.from(out), rest, null];
+	}
+	if (quote !== 0x22 && quote !== 0x27) {
+		return [none, bytes, ErrSyntax];
+	}
+
+	// A literal without escapes or a newline needs no decoding when its text is
+	// valid UTF-8, or when it holds a single rune between single quotes.
+	const head = bytes.subarray(0, end);
+	let escapes = false;
+	let newline = false;
+	for (let i = 0; i < end; i++) {
+		if (head[i] === 0x5c) {
+			escapes = true;
+		} else if (head[i] === 0x0a) {
+			newline = true;
+		}
+	}
+	if (!escapes && !newline) {
+		const inner = bytes.subarray(1, end - 1);
+		let valid: boolean;
+		if (quote === 0x22) {
+			valid = validUTF8(inner);
+		} else {
+			const [r, size] = $.decodeRune(inner, 0);
+			valid = size === inner.length && (r !== 0xfffd || size !== 1);
+		}
+		if (valid) {
+			return [unescape ? inner : head, rest, null];
+		}
+	}
+
+	// Escapes are decoded one character at a time, stopping at the closing
+	// quote. A newline inside the literal, and a single-quoted literal that
+	// holds more than one character, are both syntax errors.
+	let pos = 1;
+	const buf: number[] | null = unescape ? [] : null;
+	while (pos < n && bytes[pos] !== quote) {
+		if (bytes[pos] === 0x0a) {
+			return [none, bytes, ErrSyntax];
+		}
+		const [c, multibyte, newPos, err] = unquoteCharBytes(bytes, pos, quote);
+		if (err !== null) {
+			return [none, bytes, ErrSyntax];
+		}
+		pos = newPos;
+		if (buf !== null) {
+			if (c < 0x80 || !multibyte) {
+				buf.push(c & 0xff);
+			} else {
+				const encoded = $.runeToString(c);
+				for (let k = 0; k < encoded.length; k++) {
+					buf.push(encoded.charCodeAt(k));
+				}
+			}
+		}
+		if (quote === 0x27) {
+			break;
+		}
+	}
+	if (!(pos < n && bytes[pos] === quote)) {
+		return [none, bytes, ErrSyntax];
+	}
+	pos++;
+	if (buf === null) {
+		return [bytes.subarray(0, pos), bytes.subarray(pos), null];
+	}
+	return [Uint8Array.from(buf), bytes.subarray(pos), null];
+}
+
+// validUTF8 reports whether bytes holds no invalid UTF-8 sequence.
+function validUTF8(bytes: Uint8Array): boolean {
+	for (let i = 0; i < bytes.length; ) {
+		const [r, size] = $.decodeRune(bytes, i);
+		if (size === 0 || (r === 0xfffd && size === 1)) {
+			return false;
+		}
+		i += size;
+	}
+	return true;
+}
+
 // Unquote interprets s as a single-quoted, double-quoted, or backquoted Go
 // string literal, returning the string value that s quotes.
 export function Unquote(s: string): [string, $.GoError] {
+	// Fast path for a plain ASCII double-quoted literal.
 	const slen = s.length;
-	if (slen < 2) {
-		return ["", ErrSyntax];
-	}
-	const q0 = s.charCodeAt(0);
-	if (q0 !== s.charCodeAt(slen - 1)) {
-		return ["", ErrSyntax];
-	}
-	// Fast path for plain ASCII double-quoted and backquoted literals.
-	if (q0 === 0x22) {
+	if (slen >= 2 && s.charCodeAt(0) === 0x22 && s.charCodeAt(slen - 1) === 0x22) {
 		let simple = true;
 		for (let i = 1; i < slen - 1; i++) {
 			const c = s.charCodeAt(i);
@@ -417,130 +503,22 @@ export function Unquote(s: string): [string, $.GoError] {
 		if (simple) {
 			return [s.slice(1, slen - 1), null];
 		}
-	} else if (q0 === 0x60) {
-		let simple = true;
-		for (let i = 1; i < slen - 1; i++) {
-			const c = s.charCodeAt(i);
-			if (c >= 0x80 || c === 0x60 || c === 0x0d) {
-				simple = false;
-				break;
-			}
-		}
-		if (simple) {
-			return [s.slice(1, slen - 1), null];
-		}
-	} else if (q0 !== 0x27) {
+	}
+
+	const [out, rem, err] = unquoteBytes($.stringToBytes(s), true);
+	if (rem.length > 0) {
 		return ["", ErrSyntax];
 	}
-
-	const bytes = $.stringToBytes(s);
-	const n = bytes.length;
-	if (n < 2) {
-		return ["", ErrSyntax];
-	}
-	const quote = bytes[0];
-	if (quote !== bytes[n - 1]) {
-		return ["", ErrSyntax];
-	}
-	const inner = bytes.subarray(1, n - 1);
-
-	if (quote === 0x60 /* ` */) {
-		for (let i = 0; i < inner.length; i++) {
-			if (inner[i] === 0x60) {
-				return ["", ErrSyntax];
-			}
-		}
-		if (inner.includes(0x0d)) {
-			const out: number[] = [];
-			for (let i = 0; i < inner.length; i++) {
-				if (inner[i] !== 0x0d) {
-					out.push(inner[i]);
-				}
-			}
-			return [$.bytesToString(Uint8Array.from(out)), null];
-		}
-		return [$.bytesToString(inner), null];
-	}
-
-	if (quote !== 0x22 && quote !== 0x27) {
-		return ["", ErrSyntax];
-	}
-	if (inner.includes(0x0a)) {
-		return ["", ErrSyntax]; // newline not allowed in " or ' literal
-	}
-
-	// Fast path: no escape and no embedded quote byte.
-	if (!inner.includes(0x5c) && !inner.includes(quote)) {
-		if (quote === 0x22) {
-			return [$.bytesToString(inner), null];
-		}
-		// single-quoted: must hold exactly one rune
-		const [r, size] = decodeRune(inner, 0);
-		if (size === inner.length && (r !== 0xfffd || size !== 1)) {
-			return [$.bytesToString(inner), null];
-		}
-	}
-
-	let out = "";
-	let pos = 0;
-	while (pos < inner.length) {
-		// ASCII text between the escapes of a string is copied as it is.
-		if (quote === 0x22) {
-			const start = pos;
-			while (pos < inner.length && inner[pos] < 0x80 && inner[pos] !== 0x5c && inner[pos] !== quote) {
-				pos++;
-			}
-			if (pos > start) {
-				out += s.slice(start + 1, pos + 1);
-				continue;
-			}
-		}
-		const [c, multibyte, newPos, err] = unquoteCharBytes(inner, pos, quote);
-		if (err !== null) {
-			return ["", err];
-		}
-		pos = newPos;
-		out += c < 0x80 || !multibyte ? String.fromCharCode(c & 0xff) : $.runeToString(c);
-		if (quote === 0x27 && pos < inner.length) {
-			return ["", ErrSyntax]; // single-quoted must be one character
-		}
-	}
-	return [out, null];
+	return [$.bytesToString(out), err];
 }
 
 // QuotedPrefix returns the quoted string (as understood by Unquote) at the prefix of s.
 export function QuotedPrefix(s: string): [string, $.GoError] {
-	if (s.length === 0) {
-		return ["", ErrSyntax];
+	const [out, _rem, err] = unquoteBytes($.stringToBytes(s), false);
+	if (err !== null) {
+		return ["", err];
 	}
-	
-	const quote = s[0];
-	if (quote !== '"' && quote !== "'" && quote !== '`') {
-		return ["", ErrSyntax];
-	}
-	
-	// Find matching quote
-	for (let i = 1; i < s.length; i++) {
-		if (s[i] === quote) {
-			if (quote === '`') {
-				return [s.slice(0, i+1), null];
-			}
-			// For " and ', need to handle escapes
-			let escaped = false;
-			for (let j = 1; j < i; j++) {
-				if (s[j] === '\\' && !escaped) {
-					escaped = true;
-				} else {
-					escaped = false;
-				}
-			}
-			if (!escaped || s[i-1] !== '\\') {
-				return [s.slice(0, i+1), null];
-			}
-		}
-	}
-	
-	return ["", ErrSyntax];
+	return [$.bytesToString(out), null];
 }
 
 // AppendQuote appends a double-quoted Go string literal representing s to dst and returns the extended buffer.
