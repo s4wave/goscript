@@ -28,6 +28,9 @@ its bit flag enums.
   GoScript replaces with hand-written TypeScript or compiles from Go (bytes,
   strings, bufio, the encodings, regexp, strconv, sort, slices, maps, sync and
   utf8) on inputs of a few kilobytes.
+- `stdlib2_test.go`: more Std benchmarks of single packages: short and long
+  inputs of hex and base64, path, the search and sort functions, the readers
+  and writers of io, bufio, and the types of `math/big`.
 - `bench_test.go`: single operations on structs, pointers, interfaces (calls,
   boxing, type switches and assertions), strings, slices, maps (string,
   struct and pointer keys), closures, `strings.Builder`, `fmt.Sprintf` and
