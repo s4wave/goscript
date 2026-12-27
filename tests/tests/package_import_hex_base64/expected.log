@@ -1,0 +1,19 @@
+48656c6c6f2c2000fffe20676f706865723f3e
+SGVsbG8sIAD//iBnb3BoZXI/Pg== true <nil> 12 6
+SGVsbG8sIAD__iBnb3BoZXI_Pg== true <nil> 12 6
+SGVsbG8sIAD//iBnb3BoZXI/Pg true <nil> 10 8
+SGVsbG8sIAD__iBnb3BoZXI_Pg true <nil> 10 8
+SGVsbG8sIAD//iBnb3BoZXI/Pg** true <nil> 12 6
+x4865
+00000000  48 65 6c 6c 6f 2c 20 00  ff fe 20 67 6f 70 68 65  |Hello, ... gophe|
+00000010  72 3f 3e                                          |r?>|
+encoding/hex: invalid byte: U+0067 'g' true 103
+encoding/hex: odd length hex string true
+hi illegal base64 data at input byte 4 true 4
+illegal base64 data at input byte 3
+"Hello, \x00\xff\xfe gopher?>" <nil>
+48656c6c6f2c2000fffe20676f706865723f3e 19 <nil>
+gophe unexpected EOF
+*hex.encoder *hex.decoder
+true false
+-_8

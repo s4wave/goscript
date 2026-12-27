@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "strict": true,
+  "symbols": {
+    "CorruptInputError": { "status": "real" },
+    "Encoding": { "status": "real" },
+    "NewDecoder": { "status": "real" },
+    "NewEncoder": { "status": "real" },
+    "NewEncoding": { "status": "real" },
+    "NoPadding": { "status": "real" },
+    "RawStdEncoding": { "status": "real" },
+    "RawURLEncoding": { "status": "real" },
+    "StdEncoding": { "status": "real" },
+    "StdPadding": { "status": "real" },
+    "URLEncoding": { "status": "real" }
+  }
+}

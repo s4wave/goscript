@@ -84,6 +84,9 @@ import "embed"
 //go:embed gs/database/sql/internal/parity.json
 //go:embed gs/embed/index.ts
 //go:embed gs/embed/meta.json
+//go:embed gs/encoding/base64/index.ts
+//go:embed gs/encoding/base64/meta.json
+//go:embed gs/encoding/base64/parity.json
 //go:embed gs/encoding/binary/index.ts
 //go:embed gs/encoding/binary/meta.json
 //go:embed gs/encoding/binary/parity.json
