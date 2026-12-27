@@ -30,6 +30,11 @@ export function formatFloat(
   const a = Math.abs(f)
   const shortest = prec < 0
   const lower = fmt.toLowerCase()
+
+  // The shortest %g of a float64 of ordinary size is JavaScript's own text.
+  if (shortest && lower === 'g' && bitSize !== 32 && a >= 1e-4 && a < 1e6) {
+    return sign + String(a)
+  }
   if (lower === 'f' && fixedRoundsAsGo(a, prec)) {
     return sign + a.toFixed(prec)
   }
