@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "strict": true,
+  "symbols": {
+    "AppendDecode": { "status": "real" },
+    "AppendEncode": { "status": "real" },
+    "Decode": { "status": "real" },
+    "DecodeString": { "status": "real" },
+    "DecodedLen": { "status": "real" },
+    "Dump": { "status": "real" },
+    "Dumper": { "status": "real" },
+    "Encode": { "status": "real" },
+    "EncodeToString": { "status": "real" },
+    "EncodedLen": { "status": "real" },
+    "ErrLength": { "status": "real" },
+    "InvalidByteError": { "status": "real" },
+    "NewDecoder": { "status": "real" },
+    "NewEncoder": { "status": "real" }
+  }
+}

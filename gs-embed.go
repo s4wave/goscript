@@ -88,6 +88,9 @@ import "embed"
 //go:embed gs/encoding/binary/meta.json
 //go:embed gs/encoding/binary/parity.json
 //go:embed gs/encoding/binary/structs.ts
+//go:embed gs/encoding/hex/index.ts
+//go:embed gs/encoding/hex/meta.json
+//go:embed gs/encoding/hex/parity.json
 //go:embed gs/encoding/json/decode.ts
 //go:embed gs/encoding/json/encode.ts
 //go:embed gs/encoding/json/errors.ts
