@@ -1,3 +1,3 @@
-module example.com/hello
+module hello
 
 go 1.27
