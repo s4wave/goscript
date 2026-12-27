@@ -365,11 +365,34 @@ for (const [name, methods] of [
 }
 
 // DiscardWriter accepts every byte without retaining it.
-class DiscardWriter implements Writer {
+class DiscardWriter implements Writer, StringWriter, ReaderFrom {
   Write(p: $.Bytes): [number, $.GoError] {
     return [$.len(p), null]
   }
+
+  WriteString(s: string): [number, $.GoError] {
+    return [s.length, null]
+  }
+
+  // ReadFrom reads r to its end into a buffer that it shares with later calls,
+  // so Copy does not allocate one of its own.
+  async ReadFrom(r: Reader): Promise<[bigint, $.GoError]> {
+    const buf = discardBuffer ?? new Uint8Array(8192)
+    discardBuffer = null
+    let total = 0
+    while (true) {
+      const [n, err] = await r.Read(buf)
+      total += n
+      if (err !== null) {
+        discardBuffer = buf
+        return [BigInt(total), err === EOF ? null : err]
+      }
+    }
+  }
 }
+
+// discardBuffer is the buffer of Discard while no ReadFrom call uses it.
+let discardBuffer: Uint8Array | null = null
 
 // Discard accepts every byte without retaining it.
 export const Discard: Writer | null = new DiscardWriter()
