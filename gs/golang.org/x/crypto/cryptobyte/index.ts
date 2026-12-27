@@ -84,11 +84,6 @@ function readUintFrom(raw: Uint8Array, n: number): number {
   return out
 }
 
-function readUint(bytes: $.Bytes): number {
-  const raw = $.readBytes(bytes)
-  return readUintFrom(raw, raw.length)
-}
-
 function readUint64From(raw: Uint8Array): bigint {
   const hi =
     ((raw[0] << 24) | (raw[1] << 16) | (raw[2] << 8) | raw[3]) >>> 0
