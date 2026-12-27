@@ -41,7 +41,8 @@ export function Trunc(x: number): number {
 export function Round(x: number): number {
 	// JavaScript's round takes a negative half toward zero.
 	const t = Math.trunc(x)
-	return Math.abs(x - t) >= 0.5 ? t + Math.sign(x) : t
+	const d = x - t
+	return d >= 0.5 ? t + 1 : d <= -0.5 ? t - 1 : t
 }
 
 // RoundToEven returns the nearest integer, rounding ties to even.
