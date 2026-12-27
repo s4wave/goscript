@@ -284,28 +284,28 @@ class withMessage {
   )
 }
 
+type causer = null | {
+  Cause(): $.GoError
+}
+
+$.registerInterfaceType(
+  'causer',
+  null, // Zero value for interface is null
+  [
+    {
+      name: 'Cause',
+      args: [],
+      returns: [
+        {
+          type: $.errorInterfaceType,
+        },
+      ],
+    },
+  ],
+)
+
 // Cause follows Cause methods to the underlying error, or returns nil for nil.
 export function Cause(err: $.GoError): $.GoError {
-  type causer = null | {
-    Cause(): $.GoError
-  }
-
-  $.registerInterfaceType(
-    'causer',
-    null, // Zero value for interface is null
-    [
-      {
-        name: 'Cause',
-        args: [],
-        returns: [
-          {
-            type: $.errorInterfaceType,
-          },
-        ],
-      },
-    ],
-  )
-
   for (; err != null; ) {
     const { value: cause, ok } = $.typeAssert<causer>(err, 'causer')
     if (!ok) {
