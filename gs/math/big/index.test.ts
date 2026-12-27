@@ -254,13 +254,13 @@ const ops: Record<string, Op> = {
   'float.cmp': ([x, y]) => String(float(x).Cmp(float(y))),
   'float.parse': ([s, base, prec]) => {
     const [f, b, err] = ParseFloat(
-      s,
+      $.goString(s),
       fromBase(base),
       fromBase(prec),
       ToNearestEven,
     )
     if (err !== null) {
-      return 'err|' + err.Error()
+      return 'err|' + $.jsString(err.Error())
     }
     return b + '|' + state(f!) + '|' + f!.Prec()
   },

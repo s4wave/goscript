@@ -165,21 +165,12 @@ export interface ByteReader {
   unread(): void
 }
 
-// StringReader reads the bytes of a string, as Go's strings.Reader does: a
-// string with non-ASCII text reads as its UTF-8 bytes.
+// StringReader reads the bytes of a string, as Go's strings.Reader does.
 export class StringReader implements ByteReader {
   public err: $.GoError | null = null
   private pos = 0
-  private readonly s: string
 
-  constructor(s: string) {
-    this.s =
-      /[^\0-\x7f]/.test(s) ?
-        Array.from(new TextEncoder().encode(s), (b) =>
-          String.fromCharCode(b),
-        ).join('')
-      : s
-  }
+  constructor(private readonly s: string) {}
 
   public read(): number {
     if (this.pos >= this.s.length) {

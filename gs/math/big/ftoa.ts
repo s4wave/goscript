@@ -1,3 +1,5 @@
+import * as $ from '@goscript/builtin/index.js'
+
 import { bitLen, trailingZeroBits } from './nat.js'
 import type { Float } from './float.js'
 
@@ -30,10 +32,10 @@ export function quoteByte(ch: number): string {
   if (ch < 32 || ch === 127) {
     return "'\\x" + ch.toString(16).padStart(2, '0') + "'"
   }
-  if (ch >= 128 && ch <= 160) {
+  if ((ch >= 128 && ch <= 160) || ch === 173) {
     return "'\\u" + ch.toString(16).padStart(4, '0') + "'"
   }
-  return "'" + String.fromCharCode(ch) + "'"
+  return "'" + $.runeToString(ch) + "'"
 }
 
 // A decimal represents an unsigned floating-point number in decimal
