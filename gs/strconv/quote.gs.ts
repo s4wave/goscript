@@ -481,27 +481,31 @@ export function Unquote(s: string): [string, $.GoError] {
 		}
 	}
 
-	const out: number[] = [];
+	let out = "";
 	let pos = 0;
 	while (pos < inner.length) {
+		// ASCII text between the escapes of a string is copied as it is.
+		if (quote === 0x22) {
+			const start = pos;
+			while (pos < inner.length && inner[pos] < 0x80 && inner[pos] !== 0x5c && inner[pos] !== quote) {
+				pos++;
+			}
+			if (pos > start) {
+				out += s.slice(start + 1, pos + 1);
+				continue;
+			}
+		}
 		const [c, multibyte, newPos, err] = unquoteCharBytes(inner, pos, quote);
 		if (err !== null) {
 			return ["", err];
 		}
 		pos = newPos;
-		if (c < 0x80 || !multibyte) {
-			out.push(c & 0xff);
-		} else {
-			const enc = $.stringToBytes($.runeToString(c));
-			for (let j = 0; j < enc.length; j++) {
-				out.push(enc[j]);
-			}
-		}
+		out += c < 0x80 || !multibyte ? String.fromCharCode(c & 0xff) : $.runeToString(c);
 		if (quote === 0x27 && pos < inner.length) {
 			return ["", ErrSyntax]; // single-quoted must be one character
 		}
 	}
-	return [$.bytesToString(Uint8Array.from(out)), null];
+	return [out, null];
 }
 
 // QuotedPrefix returns the quoted string (as understood by Unquote) at the prefix of s.

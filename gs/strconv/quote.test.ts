@@ -12,6 +12,7 @@ import {
   Unquote,
   UnquoteChar,
 } from './quote.gs.js'
+import { ErrSyntax } from './atoi.gs.js'
 
 // Expected outputs are the literal strings Go's strconv produces (go1.26.4).
 describe('strconv.Quote (Go escape semantics)', () => {
@@ -86,6 +87,34 @@ describe('strconv.Unquote (Go escape decoding)', () => {
   it('handles backquoted strings without processing escapes', () => {
     expect(Unquote('`raw\\tno-escape`')).toEqual(['raw\\tno-escape', null])
     expect(Unquote('`with`back`')[1]).not.toBeNull() // embedded backtick fails
+  })
+
+  it('joins escapes, plain text, and raw bytes in order', () => {
+    // Expected results are those of go1.27.5, as bytes. A raw byte that is
+    // not valid UTF-8 becomes U+FFFD beside an escape.
+    const cases: [string, string][] = [
+      ['"a\\tb\\"c\\"\\\\"', 'a\tb"c"\\'],
+      [
+        '"\\xff\\377\xc3\xa9\\u4e16\\U0001F600"',
+        '\xff\xff\xc3\xa9\xe4\xb8\x96\xf0\x9f\x98\x80',
+      ],
+      ['"\xff\\n"', '\xef\xbf\xbd\n'],
+      ["'\\''", "'"],
+      ["'\\u00e9'", '\xc3\xa9'],
+      ["'\\xff'", '\xff'],
+    ]
+    for (const [s, want] of cases) {
+      expect(Unquote(s)).toEqual([want, null])
+    }
+    for (const s of [
+      '"a"b\\n"',
+      '"a\\\'b"',
+      '"\\ud800"',
+      '"\\x4"',
+      "'ab\\n'",
+    ]) {
+      expect(Unquote(s)).toEqual(['', ErrSyntax])
+    }
   })
 
   it('requires single-quoted literals to hold exactly one rune', () => {
