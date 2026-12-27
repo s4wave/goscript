@@ -6,7 +6,7 @@ import * as reflect from "@goscript/reflect/index.js"
 
 export function kind(v: any): string {
 	{
-		const __goscriptTypeSwitchValue = v
+		const __goscriptTypeSwitchValue: any = v
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

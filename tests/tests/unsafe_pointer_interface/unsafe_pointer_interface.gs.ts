@@ -60,7 +60,7 @@ export async function desc(name: string, v: any): globalThis.Promise<void> {
 
 export function sw(v: any): string {
 	{
-		const __goscriptTypeSwitchValue = v
+		const __goscriptTypeSwitchValue: any = v
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

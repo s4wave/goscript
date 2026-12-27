@@ -473,7 +473,7 @@ export async function assertSignatures(): globalThis.Promise<void> {
 	let made = newBox(__goscriptStatic4(), new MyStringer(true))
 	await $.println("made in generic code:", inlineGetter(__goscriptStatic4(), made), inlineGetter(__goscriptStatic45(), made))
 	{
-		const __goscriptTypeSwitchValue = c
+		const __goscriptTypeSwitchValue: any = c
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic50())) {
 			case 0:
 				{

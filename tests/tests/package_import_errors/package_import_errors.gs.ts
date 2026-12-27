@@ -99,7 +99,7 @@ export function scalarErr_Error(recv: scalarErr): string {
 
 export async function unwrapKind(err: $.GoError): globalThis.Promise<string> {
 	{
-		const __goscriptTypeSwitchValue = err
+		const __goscriptTypeSwitchValue: any = err
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic2())) {
 			case 0:
 				{

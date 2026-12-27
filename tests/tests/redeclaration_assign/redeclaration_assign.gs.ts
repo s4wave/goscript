@@ -31,7 +31,7 @@ export async function selectResultRedeclare(): globalThis.Promise<void> {
 
 export async function typeSwitchCaseRedeclare(value: any): globalThis.Promise<void> {
 	{
-		const __goscriptTypeSwitchValue = value
+		const __goscriptTypeSwitchValue: any = value
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

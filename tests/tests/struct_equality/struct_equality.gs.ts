@@ -107,7 +107,7 @@ export class Outer {
 
 export function take(x: any): void {
 	{
-		const __goscriptTypeSwitchValue = x
+		const __goscriptTypeSwitchValue: any = x
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic1())) {
 			case 0:
 				{

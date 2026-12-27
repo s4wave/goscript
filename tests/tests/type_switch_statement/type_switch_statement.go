@@ -126,6 +126,45 @@ func main() {
 			println("other")
 		}
 	}
+
+	// The operand comes from a stack that a case appends to, so its type must
+	// not be inferred from the case variable.
+	println(leafName(&Branch{Child: &Branch{Child: &Leaf{Name: "leaf"}}}))
+}
+
+type Node interface {
+	Children() []Node
+}
+
+type Branch struct {
+	Child Node
+}
+
+func (b *Branch) Children() []Node { return nil }
+
+type Leaf struct {
+	Name string
+}
+
+func (l *Leaf) Children() []Node { return nil }
+
+func leafName(root Node) string {
+	stack := []Node{root}
+	for len(stack) > 0 {
+		node := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		switch n := node.(type) {
+		case *Branch:
+			if n.Child != nil {
+				stack = append(stack, n.Child)
+				continue
+			}
+		case *Leaf:
+			return n.Name
+		}
+		stack = append(stack, node.Children()...)
+	}
+	return ""
 }
 
 func getInterface() any {

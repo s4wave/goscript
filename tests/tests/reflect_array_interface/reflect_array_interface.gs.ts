@@ -76,7 +76,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// Type assertions and switches see the array type.
 	{
-		const __goscriptTypeSwitchValue = x
+		const __goscriptTypeSwitchValue: any = x
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic3())) {
 			case 0:
 				{

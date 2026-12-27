@@ -1153,7 +1153,7 @@ func TestCompilePackagesMarksFunctionLiteralAsyncForInterfaceMethodTypeSwitch(t 
 	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "funclittypeswitchawait", "main.gs.ts")
 	for _, want := range []string{
 		"$.functionValue(async (di: Directive | null): globalThis.Promise<[boolean, $.GoError]> => {",
-		"const __goscriptTypeSwitchValue = (__goscriptAwait = (di !== null && (di as any).__isVarRef !== true && ((di as any).__goValue === undefined || (di as any).__goType?.charCodeAt(0) !== 42) ? (di as Exclude<Directive, null>) : $.pointerValue<Exclude<Directive, null>>(di)).GetDirective(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)",
+		"const __goscriptTypeSwitchValue: any = (__goscriptAwait = (di !== null && (di as any).__isVarRef !== true && ((di as any).__goValue === undefined || (di as any).__goType?.charCodeAt(0) !== 42) ? (di as Exclude<Directive, null>) : $.pointerValue<Exclude<Directive, null>>(di)).GetDirective(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, text)

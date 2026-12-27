@@ -104,7 +104,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = shapes, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let shape = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as Shape | null)
 		{
-			const __goscriptTypeSwitchValue = shape
+			const __goscriptTypeSwitchValue: any = shape
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic6())) {
 				case 0:
 					{

@@ -183,7 +183,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([$.structInterfaceValue(new Vec(true, 1, 1), "main.Vec", "main.Vec"), $.structInterfaceValue(new Celsius(true, 2, 2), "main.Celsius", "main.Celsius"), $.interfaceValue(new Vec(false, 3, 3), "*main.Vec", /* @__PURE__ */ $.pointerType("main.Vec")), $.structInterfaceValue(new Outer(true), "main.Outer", "main.Outer")]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let x = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
 		{
-			const __goscriptTypeSwitchValue = x
+			const __goscriptTypeSwitchValue: any = x
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 				case 0:
 					{

@@ -478,7 +478,7 @@ export function shadowTypeSwitch(value: any): any {
 		n = $.basicInterfaceValue($.mustTypeAssert<number>(n, /* @__PURE__ */ $.basicType("int")) + 1, "int")
 	})() })
 	{
-		const __goscriptTypeSwitchValue = value
+		const __goscriptTypeSwitchValue: any = value
 		switch (true) {
 			case $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("int")) || $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("string")):
 				{

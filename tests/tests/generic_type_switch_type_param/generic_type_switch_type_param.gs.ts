@@ -64,7 +64,7 @@ export class Sides {
 		const s: Sides | $.VarRef<Sides> | null = this;
 		const s$: Sides = s == null ? $.pointerTarget<Sides>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Sides>(s)
 		{
-			const __goscriptTypeSwitchValue = a
+			const __goscriptTypeSwitchValue: any = a
 			switch (true) {
 				case $.typeAssert<Sides>(__goscriptTypeSwitchValue, $.genericStructType("main.Sides", $.genericTypeName("main.Sides", [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }]), () => [/* @__PURE__ */ $.structField("Top", __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true), /* @__PURE__ */ $.structField("Right", __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, [1], 0, true)])).ok:
 					{

@@ -436,7 +436,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget2 = programs, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 		let p = ((__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as Program)).clone()
 		{
-			const __goscriptTypeSwitchValue = $.mapGet<string, Report | null, Report | null>(reports, p.Name, null)[0]
+			const __goscriptTypeSwitchValue: any = $.mapGet<string, Report | null, Report | null>(reports, p.Name, null)[0]
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic2())) {
 				case 0:
 					{

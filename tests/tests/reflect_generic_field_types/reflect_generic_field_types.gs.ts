@@ -219,7 +219,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("set:", d.value.Opt.Valid, $.sliceLen(d.value.Opt.Value))
 	let x: any = reflect.ValueOf($.structInterfaceValue((d.value.Pair).clone(), "main.Pair", /* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[int,main.Item]", () => [/* @__PURE__ */ $.structField("First", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Second", /* @__PURE__ */ $.pointerType("main.Item"), [1], 8, true), /* @__PURE__ */ $.structField("Both", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [2], 16, true)]))).Interface()
 	{
-		const __goscriptTypeSwitchValue = x
+		const __goscriptTypeSwitchValue: any = x
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

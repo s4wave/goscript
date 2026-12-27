@@ -1551,12 +1551,14 @@ func renderNamedStructConversion(expr *loweredNamedStructConversionExpr) string 
 	return "(() => { " + body + " })()"
 }
 
-// renderTypeSwitch evaluates its operand once before testing runtime types.
+// renderTypeSwitch evaluates its operand once before testing runtime types. The
+// operand is declared any, because TypeScript cannot infer the type of one that
+// a case body feeds back into, such as the top of a stack the body appends to.
 func renderTypeSwitch(b *strings.Builder, stmt *loweredTypeSwitch, indent int) {
 	writeIndent(b, indent)
 	b.WriteString("{\n")
 	writeIndent(b, indent+1)
-	b.WriteString("const " + typeSwitchValueName + " = ")
+	b.WriteString("const " + typeSwitchValueName + ": any = ")
 	b.WriteString(stmt.value)
 	b.WriteString("\n")
 	writeIndent(b, indent+1)

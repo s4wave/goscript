@@ -111,7 +111,7 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("verify error", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		await $.println("verify error type", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf((err as any))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		{
-			const __goscriptTypeSwitchValue = err
+			const __goscriptTypeSwitchValue: any = err
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic6())) {
 				case 0:
 					{

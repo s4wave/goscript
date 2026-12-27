@@ -51,7 +51,7 @@ export function accept(b: branch | $.VarRef<branch> | null): number {
 export async function main(): globalThis.Promise<void> {
 	let v: node | null = $.interfaceValue<node | null>(new branch(false, 3), "*main.branch", /* @__PURE__ */ $.pointerType("main.branch"))
 	{
-		const __goscriptTypeSwitchValue = v
+		const __goscriptTypeSwitchValue: any = v
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

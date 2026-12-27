@@ -123,7 +123,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// Type switches see the dynamic type of a boxed constant.
 	{
-		const __goscriptTypeSwitchValue = z
+		const __goscriptTypeSwitchValue: any = z
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic6())) {
 			case 0:
 				{

@@ -108,7 +108,7 @@ export async function printTokens(dec: json.Decoder | $.VarRef<json.Decoder> | n
 			return
 		}
 		{
-			const __goscriptTypeSwitchValue = tok
+			const __goscriptTypeSwitchValue: any = tok
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 				case 0:
 					{

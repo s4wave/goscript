@@ -9,7 +9,7 @@ import * as bast from "@goscript/github.com/s4wave/goscript/tests/tests/package_
 
 export function kind(n: aast.Node | null): string {
 	{
-		const __goscriptTypeSwitchValue = n
+		const __goscriptTypeSwitchValue: any = n
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

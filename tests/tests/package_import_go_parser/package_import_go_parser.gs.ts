@@ -28,7 +28,7 @@ export async function main(): globalThis.Promise<void> {
 
 		// Extract type information from the parsed expression
 		{
-			const __goscriptTypeSwitchValue = node
+			const __goscriptTypeSwitchValue: any = node
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 				case 0:
 					{

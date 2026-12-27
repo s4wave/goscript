@@ -44,7 +44,7 @@ export function kindOf(__typeArgs: $.GenericTypeArgs | undefined, v: any): strin
 
 export function typeSwitch(__typeArgs: $.GenericTypeArgs | undefined, v: any): string {
 	{
-		const __goscriptTypeSwitchValue = $.typeParamInterfaceValue<any>(v, __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null })
+		const __goscriptTypeSwitchValue: any = $.typeParamInterfaceValue<any>(v, __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null })
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{

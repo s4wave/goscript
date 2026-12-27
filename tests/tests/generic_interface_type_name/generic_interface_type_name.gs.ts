@@ -121,7 +121,7 @@ export async function main(): globalThis.Promise<void> {
 		fmt.Printf("%T\n", v)
 	}
 	{
-		const __goscriptTypeSwitchValue = $.plainSliceIndex(nodes!, 1)
+		const __goscriptTypeSwitchValue: any = $.plainSliceIndex(nodes!, 1)
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic5())) {
 			case 0:
 				{

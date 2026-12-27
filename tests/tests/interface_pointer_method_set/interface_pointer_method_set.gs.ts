@@ -174,7 +174,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([x, px]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
 		{
-			const __goscriptTypeSwitchValue = v
+			const __goscriptTypeSwitchValue: any = v
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic7())) {
 				case 0:
 					{

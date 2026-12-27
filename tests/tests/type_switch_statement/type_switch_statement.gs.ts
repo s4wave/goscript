@@ -3,6 +3,16 @@
 
 import * as $ from "@goscript/builtin/index.js"
 
+export type Node = {
+	Children(): $.Slice<Node | null>
+}
+
+$.registerInterfaceType(
+	"main.Node",
+	null,
+	() => [{ name: "Children", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType("main.Node") }] }]
+);
+
 export type ObjectIdentifier = $.Slice<number>
 
 $.registerNamedType("main.ObjectIdentifier", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")));
@@ -12,6 +22,68 @@ export type Ref = number
 export type Dict = globalThis.Map<string, any> | null
 
 $.registerNamedType("main.Dict", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }));
+
+export class Branch {
+	public declare Child: Node | null
+
+	constructor(__goscriptValue?: boolean, Child$?: Node | null) {
+		this.Child = Child$ ?? (null! as Node | null)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): Branch {
+		return new Branch(true, this.Child)
+	}
+
+	public __goscriptAssign(source: Branch): this {
+		this.Child = $.assignFieldValue(this.Child, source.Child)
+		return this
+	}
+
+	public Children(): $.Slice<Node | null> {
+		const b: Branch | $.VarRef<Branch> | null = this;
+		return null
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.Branch",
+		() => new Branch(),
+		() => [{ name: "Children", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType("main.Node") }], pointerReceiver: true }],
+		Branch,
+		() => [{ name: "Child", key: "Child", type: "main.Node" }]
+	)
+}
+
+export class Leaf {
+	public declare Name: string
+
+	constructor(__goscriptValue?: boolean, Name$?: string) {
+		this.Name = Name$ ?? ""
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): Leaf {
+		return new Leaf(true, this.Name)
+	}
+
+	public __goscriptAssign(source: Leaf): this {
+		this.Name = source.Name
+		return this
+	}
+
+	public Children(): $.Slice<Node | null> {
+		const l: Leaf | $.VarRef<Leaf> | null = this;
+		return null
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.Leaf",
+		() => new Leaf(),
+		() => [{ name: "Children", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType("main.Node") }], pointerReceiver: true }],
+		Leaf,
+		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }]
+	)
+}
 
 export class RawValue {
 	public declare Tag: number
@@ -43,7 +115,7 @@ export async function main(): globalThis.Promise<void> {
 	// Basic type switch with variable and default case
 	let i: any = "hello"
 	{
-		const __goscriptTypeSwitchValue = i
+		const __goscriptTypeSwitchValue: any = i
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{
@@ -69,7 +141,7 @@ export async function main(): globalThis.Promise<void> {
 	// Type switch without variable
 	let x: any = $.basicInterfaceValue(123, "int")
 	{
-		const __goscriptTypeSwitchValue = x
+		const __goscriptTypeSwitchValue: any = x
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic1())) {
 			case 0:
 				{
@@ -87,7 +159,7 @@ export async function main(): globalThis.Promise<void> {
 	// Type switch with multiple types in a case
 	let y: any = true
 	{
-		const __goscriptTypeSwitchValue = y
+		const __goscriptTypeSwitchValue: any = y
 		switch (true) {
 			case $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("int")) || $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("float64")):
 				{
@@ -107,7 +179,7 @@ export async function main(): globalThis.Promise<void> {
 	// Type switch with initialization statement
 	let z = getInterface()
 	{
-		const __goscriptTypeSwitchValue = z
+		const __goscriptTypeSwitchValue: any = z
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic2())) {
 			case 0:
 				{
@@ -121,7 +193,7 @@ export async function main(): globalThis.Promise<void> {
 	// Default-only type switch
 	let w: any = "test"
 	{
-		const __goscriptTypeSwitchValue = w
+		const __goscriptTypeSwitchValue: any = w
 		switch (true) {
 			default:
 				{
@@ -131,7 +203,7 @@ export async function main(): globalThis.Promise<void> {
 		}
 	}
 	{
-		const __goscriptTypeSwitchValue = w
+		const __goscriptTypeSwitchValue: any = w
 		switch (true) {
 			default:
 				{
@@ -144,7 +216,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([$.basicInterfaceValue(7, "int32")]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
 		{
-			const __goscriptTypeSwitchValue = v
+			const __goscriptTypeSwitchValue: any = v
 			switch (true) {
 				default:
 					{
@@ -160,7 +232,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget1 = $.arrayToSlice<any>([$.basicInterfaceValue(1, "int"), "skip", $.basicInterfaceValue(2, "int")]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as any)
 		{
-			const __goscriptTypeSwitchValue = v
+			const __goscriptTypeSwitchValue: any = v
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic3())) {
 				case 0:
 					{
@@ -185,7 +257,7 @@ export async function main(): globalThis.Promise<void> {
 	let ok = false
 	let oidValue: any = $.interfaceValue(oid, "*main.ObjectIdentifier", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.ObjectIdentifier")))
 	{
-		const __goscriptTypeSwitchValue = oidValue
+		const __goscriptTypeSwitchValue: any = oidValue
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic4())) {
 			case 0:
 				{
@@ -202,7 +274,7 @@ export async function main(): globalThis.Promise<void> {
 	let raw: $.VarRef<RawValue> = $.varRef(new RawValue(true))
 	let rawValue: any = $.interfaceValue(raw, "*main.RawValue", /* @__PURE__ */ $.pointerType("main.RawValue"))
 	{
-		const __goscriptTypeSwitchValue = rawValue
+		const __goscriptTypeSwitchValue: any = rawValue
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic5())) {
 			case 0:
 				{
@@ -219,7 +291,7 @@ export async function main(): globalThis.Promise<void> {
 	// A case variable holds a copy of a struct or array dynamic value.
 	let boxed: any = $.structInterfaceValue(new RawValue(true, 1), "main.RawValue", "main.RawValue")
 	{
-		const __goscriptTypeSwitchValue = boxed
+		const __goscriptTypeSwitchValue: any = boxed
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic6())) {
 			case 0:
 				{
@@ -233,7 +305,7 @@ export async function main(): globalThis.Promise<void> {
 
 	let boxedArray: any = $.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
 	{
-		const __goscriptTypeSwitchValue = boxedArray
+		const __goscriptTypeSwitchValue: any = boxedArray
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic7())) {
 			case 0:
 				{
@@ -250,7 +322,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget2 = $.arrayToSlice<any>([null, $.interfaceValue(nilPtr, "*main.RawValue", /* @__PURE__ */ $.pointerType("main.RawValue")), $.basicInterfaceValue(5, "int")]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as any)
 		{
-			const __goscriptTypeSwitchValue = v
+			const __goscriptTypeSwitchValue: any = v
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic8())) {
 				case 0:
 					{
@@ -270,7 +342,7 @@ export async function main(): globalThis.Promise<void> {
 			}
 		}
 		{
-			const __goscriptTypeSwitchValue = v
+			const __goscriptTypeSwitchValue: any = v
 			switch (true) {
 				case __goscriptTypeSwitchValue == null || $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("int")):
 					{
@@ -287,7 +359,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget3 = $.arrayToSlice<any>([$.basicInterfaceValue(1, "int"), $.basicInterfaceValue(1.5, "float64"), $.namedValueInterfaceValue<any>(2, "main.Ref", {}, /* @__PURE__ */ $.basicType("int", "main.Ref")), "s", true, $.interfaceValue($.makeMap<string, any>([["a", $.basicInterfaceValue(1, "int")]]), "main.Dict", "main.Dict"), $.interfaceValue($.makeMap<string, any>([]), "main.Dict", "main.Dict")]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as any)
 		{
-			const __goscriptTypeSwitchValue = v
+			const __goscriptTypeSwitchValue: any = v
 			switch (true) {
 				case $.is(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("string")) || $.is(__goscriptTypeSwitchValue, "main.Dict"):
 					{
@@ -302,6 +374,40 @@ export async function main(): globalThis.Promise<void> {
 			}
 		}
 	}
+
+	// The operand comes from a stack that a case appends to, so its type must
+	// not be inferred from the case variable.
+	await $.println(leafName($.interfaceValue<Node | null>(new Branch(false, $.interfaceValue<Node | null>(new Branch(false, $.interfaceValue<Node | null>(new Leaf(false, "leaf"), "*main.Leaf", /* @__PURE__ */ $.pointerType("main.Leaf"))), "*main.Branch", /* @__PURE__ */ $.pointerType("main.Branch"))), "*main.Branch", /* @__PURE__ */ $.pointerType("main.Branch"))))
+}
+
+export function leafName(root: Node | null): string {
+	let stack: $.Slice<Node | null> = $.arrayToSlice<Node | null>([root])
+	while ($.sliceLen(stack) > 0) {
+		let node: Node | null = $.plainSliceIndex(stack!, $.sliceLen(stack) - 1)
+		stack = $.goSlice(stack, undefined, $.sliceLen(stack) - 1)
+		{
+			const __goscriptTypeSwitchValue: any = node
+			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic9())) {
+				case 0:
+					{
+						let n: Branch | $.VarRef<Branch> | null = $.typeAssert<Branch | $.VarRef<Branch> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("main.Branch")).value
+						if ($.pointerValue<Branch>(n).Child != null) {
+							stack = $.appendOne(stack, $.pointerValue<Branch>(n).Child, $.appendZeros.nil)
+							continue
+						}
+					}
+					break
+				case 1:
+					{
+						let n: Leaf | $.VarRef<Leaf> | null = $.typeAssert<Leaf | $.VarRef<Leaf> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("main.Leaf")).value
+						return $.pointerValue<Leaf>(n).Name
+					}
+					break
+			}
+		}
+		stack = $.appendSlice(stack, (node !== null && (node as any).__isVarRef !== true && ((node as any).__goValue === undefined || (node as any).__goType?.charCodeAt(0) !== 42) ? (node as Exclude<Node, null>) : $.pointerValue<Exclude<Node, null>>(node)).Children(), $.appendZeros.nil)
+	}
+	return ""
 }
 
 export function getInterface(): any {
@@ -359,6 +465,11 @@ function __goscriptStatic7(): any {
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
 	return __goscriptStatic8$value ??= ($.typeSwitchSite([null, /* @__PURE__ */ $.pointerType("main.RawValue")]))
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.pointerType("main.Branch"), /* @__PURE__ */ $.pointerType("main.Leaf")]))
 }
 
 if ($.isMainScript(import.meta)) {

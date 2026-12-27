@@ -43,6 +43,11 @@ const divisionByZero = 'division by zero'
 // as a variable reference.
 export type IntRef = Int | $.VarRef<Int> | null
 
+// Uint32Source is the part of a rand.Rand that Rand uses.
+interface Uint32Source {
+  Uint32(): number
+}
+
 // intOf returns the Int a pointer argument points to, and panics on nil.
 export function intOf(x: IntRef): Int {
   return $.pointerValue<Int>(x)
@@ -153,12 +158,7 @@ export class Int {
   private _dirty: boolean = false
 
   // __typeInfo registers Int with the runtime type system (see below).
-  static __typeInfo = $.registerStructType(
-    'big.Int',
-    () => new Int(),
-    [],
-    Int,
-  )
+  static __typeInfo = $.registerStructType('big.Int', () => new Int(), [], Int)
 
   constructor(_init?: Partial<{}>, _isArrayElement?: boolean) {}
 
@@ -702,8 +702,11 @@ export class Int {
   }
 
   // Rand sets z to a pseudo-random number in [0, n) and returns z. rnd is a
-  // *rand.Rand, of which Rand uses Uint32.
-  public Rand(rnd: { Uint32(): number }, n: IntRef): Int {
+  // *rand.Rand, of which Rand uses Uint32. A nil rnd panics if Rand draws.
+  public Rand(
+    rnd: Uint32Source | $.VarRef<Uint32Source> | null,
+    n: IntRef,
+  ): Int {
     // A limit of zero or less gives zero.
     const limit = intOf(n)._v
     if (limit <= 0n) {
@@ -715,11 +718,12 @@ export class Int {
     // bits of the top word are masked off.
     const bits = bitLen(limit)
     const mask = (1n << BigInt(bits)) - 1n
+    const src = $.pointerValue<Uint32Source>(rnd)
     for (;;) {
       let v = 0n
       for (let i = 0; i < Math.ceil(bits / 64); i++) {
-        const lo = BigInt(rnd.Uint32())
-        const hi = BigInt(rnd.Uint32())
+        const lo = BigInt(src.Uint32())
+        const hi = BigInt(src.Uint32())
         v |= (lo | (hi << 32n)) << BigInt(64 * i)
       }
       v &= mask

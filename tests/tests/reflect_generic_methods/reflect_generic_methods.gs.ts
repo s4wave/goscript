@@ -193,7 +193,7 @@ export async function describe(n: kinder | null): globalThis.Promise<string> {
 
 export function typeName(v: any): string {
 	{
-		const __goscriptTypeSwitchValue = v
+		const __goscriptTypeSwitchValue: any = v
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic1())) {
 			case 0:
 				{

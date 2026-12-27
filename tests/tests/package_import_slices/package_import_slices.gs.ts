@@ -320,7 +320,7 @@ export async function main(): globalThis.Promise<void> {
 	// Interface slices can hold a struct after nil or a pointer.
 	let mutateSecond = $.functionValue((values: $.Slice<any>) => {
 		{
-			const __goscriptTypeSwitchValue = $.plainSliceIndex(values!, 1)
+			const __goscriptTypeSwitchValue: any = $.plainSliceIndex(values!, 1)
 			switch (true) {
 				case $.typeAssert<cell>(__goscriptTypeSwitchValue, "main.cell").ok:
 					{

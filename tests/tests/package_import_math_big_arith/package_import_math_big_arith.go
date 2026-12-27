@@ -4,6 +4,7 @@ import (
 	"go/constant"
 	"go/token"
 	"math/big"
+	"math/rand"
 )
 
 func main() {
@@ -25,4 +26,11 @@ func main() {
 	println("rat", big.NewRat(3, 2).FloatString(5))
 	c := constant.MakeFromLiteral("3.25e2", token.FLOAT, 0)
 	println("const", c.String(), constant.BinaryOp(c, token.MUL, constant.MakeInt64(3)).String())
+	rnd := rand.New(rand.NewSource(1))
+	println("rand", draw(rnd, b).String(), draw(rnd, big.NewInt(1000)).String())
+}
+
+// draw passes on a *rand.Rand parameter, which may be any form of pointer.
+func draw(rnd *rand.Rand, n *big.Int) *big.Int {
+	return new(big.Int).Rand(rnd, n)
 }

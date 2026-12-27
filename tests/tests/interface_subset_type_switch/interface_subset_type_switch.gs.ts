@@ -66,7 +66,7 @@ export class MyStruct {
 
 export async function processInterface(i: any): globalThis.Promise<void> {
 	{
-		const __goscriptTypeSwitchValue = i
+		const __goscriptTypeSwitchValue: any = i
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{
@@ -107,7 +107,7 @@ export async function main(): globalThis.Promise<void> {
 	// Type switch with subset casting
 	let i3: any = (i1 as any)
 	{
-		const __goscriptTypeSwitchValue = i3
+		const __goscriptTypeSwitchValue: any = i3
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic1())) {
 			case 0:
 				{

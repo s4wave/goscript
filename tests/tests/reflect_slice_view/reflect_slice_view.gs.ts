@@ -145,7 +145,7 @@ export function message(f: (() => void) | null): string {
 	try {
 		__defer.defer(() => { (() => {
 			{
-				const __goscriptTypeSwitchValue = $.recover()
+				const __goscriptTypeSwitchValue: any = $.recover()
 				switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic1())) {
 					case 0:
 						{

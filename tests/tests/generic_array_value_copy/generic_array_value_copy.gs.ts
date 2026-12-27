@@ -221,7 +221,7 @@ export async function main(): globalThis.Promise<void> {
 		p!.value = $.structInterfaceValue(new S(true, 9), "main.S", "main.S")
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] })], results: [] } as $.FunctionTypeInfo)), $.functionValue((a: any): number => {
 		{
-			const __goscriptTypeSwitchValue = a
+			const __goscriptTypeSwitchValue: any = a
 			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic5())) {
 				case 0:
 					{

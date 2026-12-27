@@ -83,7 +83,7 @@ export function typeSwitchInit(v: any): number {
 	let __goscriptShadow11: number = __goscriptTuple3[0]
 	let ok: boolean = __goscriptTuple3[1]
 	{
-		const __goscriptTypeSwitchValue = ok
+		const __goscriptTypeSwitchValue: any = ok
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
 			case 0:
 				{
