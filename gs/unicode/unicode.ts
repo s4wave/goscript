@@ -187,27 +187,18 @@ export class SpecialCase {
   }
 
   public ToUpper(r: number): number {
-    let [r1, hadMapping] = to(UpperCase, r, this.ranges)
-    if (r1 === r && !hadMapping) {
-      r1 = ToUpper(r)
-    }
-    return r1
+    const mapped = to(UpperCase, r, this.ranges)
+    return mapped === noCaseMapping ? ToUpper(r) : mapped
   }
 
   public ToTitle(r: number): number {
-    let [r1, hadMapping] = to(TitleCase, r, this.ranges)
-    if (r1 === r && !hadMapping) {
-      r1 = ToTitle(r)
-    }
-    return r1
+    const mapped = to(TitleCase, r, this.ranges)
+    return mapped === noCaseMapping ? ToTitle(r) : mapped
   }
 
   public ToLower(r: number): number {
-    let [r1, hadMapping] = to(LowerCase, r, this.ranges)
-    if (r1 === r && !hadMapping) {
-      r1 = ToLower(r)
-    }
-    return r1
+    const mapped = to(LowerCase, r, this.ranges)
+    return mapped === noCaseMapping ? ToLower(r) : mapped
   }
 }
 
@@ -400,15 +391,15 @@ export function IsOneOf(ranges: Slice<RangeTablePointer>, r: number): boolean {
   return false
 }
 
+// noCaseMapping is what to returns for a rune in no case range. No rune maps to
+// a negative value.
+const noCaseMapping = -1
+
 // to maps the rune using the specified case and case-range table, returning the
-// mapped rune and whether a mapping was found.
-function to(
-  _case: number,
-  r: number,
-  caseRange: CaseRange[],
-): [number, boolean] {
+// mapped rune, or noCaseMapping when no range holds it.
+function to(_case: number, r: number, caseRange: CaseRange[]): number {
   if (_case < 0 || _case >= MaxCase) {
-    return [ReplacementChar, false]
+    return ReplacementChar
   }
   let lo = 0
   let hi = caseRange.length
@@ -421,9 +412,9 @@ function to(
         // In an upper/lower alternating sequence the even offsets from the start
         // are upper case and the odd offsets lower; clearing or setting the low
         // bit of the offset selects the right case.
-        return [cr.Lo + (((r - cr.Lo) & ~1) | (_case & 1)), true]
+        return cr.Lo + (((r - cr.Lo) & ~1) | (_case & 1))
       }
-      return [r + delta, true]
+      return r + delta
     }
     if (r < cr.Lo) {
       hi = m
@@ -431,12 +422,13 @@ function to(
       lo = m + 1
     }
   }
-  return [r, false]
+  return noCaseMapping
 }
 
 // To maps the rune to the specified case: UpperCase, LowerCase, or TitleCase.
 export function To(_case: number, r: number): number {
-  return to(_case, r, CaseRanges)[0]
+  const mapped = to(_case, r, CaseRanges)
+  return mapped === noCaseMapping ? r : mapped
 }
 
 // ToUpper maps the rune to upper case.
