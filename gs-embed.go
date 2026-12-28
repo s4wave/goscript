@@ -43,7 +43,6 @@ import "embed"
 //go:embed gs/bytes/iter.gs.ts
 //go:embed gs/bytes/meta.json
 //go:embed gs/bytes/reader.gs.ts
-//go:embed gs/bytes/stubs.gs.ts
 //go:embed gs/cmp/index.ts
 //go:embed gs/compress/gzip/index.ts
 //go:embed gs/compress/gzip/meta.json

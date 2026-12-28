@@ -169,7 +169,7 @@ export class Reader {
 				return [0n, null]
 			}
 			const b = $.goSlice(r.s, r.i, undefined)
-			const [m, err] = await (w!.Write($.bytesToUint8Array(b)) as Promise<[number, $.GoError]> | [number, $.GoError])
+			const [m, err] = await ($.pointerValueOrNil(w)!.Write($.bytesToUint8Array(b)) as Promise<[number, $.GoError]> | [number, $.GoError])
 			if (m > $.len(b)) {
 				$.panic("bytes.Reader.WriteTo: invalid Write count")
 			}

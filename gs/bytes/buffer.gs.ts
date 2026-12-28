@@ -336,11 +336,12 @@ export class Buffer {
 		return (async (): Promise<[bigint, $.GoError]> => {
 			const b = $.pointerValue<Buffer>(this)
 			b.lastRead = 0
+			const reader = $.pointerValueOrNil(r)!
 			let n = 0n
 			for (; ; ) {
 				let i = b.grow(512)
 				b.setBufLen(i)
-				let [m, e] = await (r!.Read($.bytesToUint8Array($.goSlice(b.buf, i, $.cap(b.buf)))) as any)
+				let [m, e] = await (reader.Read($.bytesToUint8Array($.goSlice(b.buf, i, $.cap(b.buf)))) as any)
 				if (m < 0) {
 					$.panic(errNegativeRead)
 				}
@@ -371,7 +372,7 @@ export class Buffer {
 			{
 				let nBytes = b.Len()
 				if (nBytes > 0) {
-					let [m, e] = await (w!.Write($.bytesToUint8Array($.goSlice(b.buf, b.off, undefined))) as any)
+					let [m, e] = await ($.pointerValueOrNil(w)!.Write($.bytesToUint8Array($.goSlice(b.buf, b.off, undefined))) as any)
 					if (m > nBytes) {
 						$.panic("bytes.Buffer.WriteTo: invalid Write count")
 					}
@@ -423,7 +424,7 @@ export class Buffer {
 	// if it becomes too large, WriteRune will panic with [ErrTooLarge].
 	public WriteRune(r: number): [number, $.GoError] {
 		const b = $.pointerValue<Buffer>(this)
-		if ((r as number) < utf8.RuneSelf) {
+		if (r >= 0 && r < utf8.RuneSelf) {
 			b.WriteByte($.byte(r))
 			return [1, null]
 		}
@@ -495,19 +496,8 @@ export class Buffer {
 	// If fewer than n bytes are available, it returns the unread bytes and io.EOF.
 	public Peek(n: number): [$.Bytes, $.GoError] {
 		const b = $.pointerValue<Buffer>(this)
-		if (n < 0) {
-			return [null, errors.New("bytes.Buffer.Peek: negative count")]
-		}
-		if (b.empty()) {
-			b.Reset()
-			if (n == 0) {
-				return [new Uint8Array(0), null]
-			}
-			return [new Uint8Array(0), io.EOF]
-		}
-		let unread = $.goSlice(b.buf, b.off, undefined)
-		if (n > $.len(unread)) {
-			return [unread, io.EOF]
+		if (b.Len() < n) {
+			return [$.goSlice(b.buf, b.off, undefined), io.EOF]
 		}
 		return [$.goSlice(b.buf, b.off, b.off + n), null]
 	}

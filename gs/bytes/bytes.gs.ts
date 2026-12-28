@@ -388,6 +388,12 @@ export function FieldsFunc(
 // Join concatenates the elements of s to create a new byte slice. The separator
 // sep is placed between elements in the resulting slice.
 export function Join(s: $.Slice<$.Bytes>, sep: $.Bytes): $.Bytes {
+  // A single element is copied as append does, which keeps a nil one.
+  if ($.len(s) === 1) {
+    const elem = $.arrayIndex(s!, 0)
+    return $.len(elem) === 0 ? null : Clone(elem)
+  }
+
   // The length of the result is known.
   const elems = $.asArray(s).map((elem) => $.readBytes(elem as $.Bytes))
   const sepBytes = $.readBytes(sep)
@@ -468,8 +474,11 @@ export function Repeat(b: $.Bytes, count: number): $.Bytes {
   }
   const bytes = $.readBytes(b)
   const length = bytes.length * count
-  if (length > Number.MAX_SAFE_INTEGER) {
+  if (length > 2 ** 63) {
     $.panic('bytes: Repeat output length overflow')
+  }
+  if (length > 2 ** 48) {
+    $.runtimePanic('runtime error: makeslice: len out of range')
   }
 
   // Each pass doubles the copies.
@@ -558,7 +567,7 @@ export function ToValidUTF8(s: $.Bytes, replacement: $.Bytes): $.Bytes {
     start = ++i
   }
   parts.push(bytes.subarray(start))
-  return Join($.arrayToSlice(parts), null)
+  return Join($.arrayToSlice(parts), null) ?? new Uint8Array(0)
 }
 
 // isSeparator reports whether the rune could mark a word boundary.
@@ -886,6 +895,20 @@ export function EqualFold(s: $.Bytes, t: $.Bytes): boolean {
 // Cut returns slices of the original slice s, not copies.
 export function Cut(s: $.Bytes, sep: $.Bytes): [$.Bytes, $.Bytes, boolean] {
   const i = Index(s, sep)
+  if (i >= 0) {
+    return [$.goSlice(s, undefined, i), $.goSlice(s, i + $.len(sep)), true]
+  }
+  return [s, null, false]
+}
+
+// CutLast slices s around the last instance of sep,
+// returning the text before and after sep.
+// The found result reports whether sep appears in s.
+// If sep does not appear in s, CutLast returns s, nil, false.
+//
+// CutLast returns slices of the original slice s, not copies.
+export function CutLast(s: $.Bytes, sep: $.Bytes): [$.Bytes, $.Bytes, boolean] {
+  const i = LastIndex(s, sep)
   if (i >= 0) {
     return [$.goSlice(s, undefined, i), $.goSlice(s, i + $.len(sep)), true]
   }
