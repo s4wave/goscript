@@ -1,7 +1,7 @@
 import * as $ from '@goscript/builtin/index.js'
 import { Stat } from './stat.js'
 import { ReadDir } from './readdir.js'
-import { FS } from './fs.js'
+import { FS, DirEntry } from './fs.js'
 
 import * as path from '@goscript/path/index.js'
 
@@ -164,7 +164,7 @@ export async function glob(
     for (let _i = 0; _i < $.len(infos); _i++) {
       const info = $.arrayIndex(infos!, _i)
       {
-        let n = info!.Name()
+        let n = $.pointerValue<Exclude<DirEntry, null>>(info).Name()
         let [matched, err] = path.Match(pattern, n)
         if (err != null) {
           return [m, err]

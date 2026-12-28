@@ -118,12 +118,14 @@ class dirInfo {
 
   public IsDir(): boolean {
     const di = this
-    return di.fileInfo!.IsDir()
+    return $.pointerValue<Exclude<FileInfo, null>>(di.fileInfo).IsDir()
   }
 
   public Type(): FileMode {
     const di = this
-    return fileModeType(di.fileInfo!.Mode())
+    return fileModeType(
+      $.pointerValue<Exclude<FileInfo, null>>(di.fileInfo).Mode(),
+    )
   }
 
   public Info(): [FileInfo, $.GoError] {
@@ -133,7 +135,7 @@ class dirInfo {
 
   public Name(): string {
     const di = this
-    return di.fileInfo!.Name()
+    return $.pointerValue<Exclude<FileInfo, null>>(di.fileInfo).Name()
   }
 
   public String(): string {

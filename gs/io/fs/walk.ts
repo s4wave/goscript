@@ -29,9 +29,12 @@ export async function walkDir(
   // Successfully skipped directory.
   {
     let err = await walkDirFn!(name, d, null)
-    if (err != null || !d!.IsDir()) {
+    if (err != null || !$.pointerValue<Exclude<DirEntry, null>>(d).IsDir()) {
       // Successfully skipped directory.
-      if (err == SkipDir && d!.IsDir()) {
+      if (
+        err == SkipDir &&
+        $.pointerValue<Exclude<DirEntry, null>>(d).IsDir()
+      ) {
         // Successfully skipped directory.
         err = null
       }
@@ -46,7 +49,10 @@ export async function walkDir(
     // Second call, to report ReadDir error.
     err = await walkDirFn!(name, d, err)
     if (err != null) {
-      if (err == SkipDir && d!.IsDir()) {
+      if (
+        err == SkipDir &&
+        $.pointerValue<Exclude<DirEntry, null>>(d).IsDir()
+      ) {
         err = null
       }
       return err
@@ -56,7 +62,10 @@ export async function walkDir(
   for (let _i = 0; _i < $.len(dirs); _i++) {
     const d1 = $.arrayIndex(dirs!, _i)
     {
-      let name1 = path.Join(name, d1!.Name())
+      let name1 = path.Join(
+        name,
+        $.pointerValue<Exclude<DirEntry, null>>(d1).Name(),
+      )
       {
         let err = await walkDir(fsys, name1, d1, walkDirFn)
         if (err != null) {
