@@ -28,7 +28,7 @@ export function MyError_Error(e: MyError): string {
 
 export function mayFail(n: number): $.GoError {
 	if (n < 0) {
-		return $.namedValueInterfaceValue<$.GoError>(n, "main.MyError", {"Error": MyError_Error}, /* @__PURE__ */ $.basicType("int", "main.MyError"))
+		return $.namedValueInterfaceValue<$.GoError>(n, "main.MyError", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 	}
 	return null
 }
@@ -51,7 +51,7 @@ export async function main(): globalThis.Promise<void> {
 	{
 		let __goscriptSwitch0 = err
 		switch ((true as boolean)) {
-			case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(-1, "main.MyError", {"Error": MyError_Error}, /* @__PURE__ */ $.basicType("int", "main.MyError"))):
+			case $.comparableEqual(__goscriptSwitch0, __goscriptStatic3()):
 			{
 				await $.println("switch: matched primitive error")
 				break
@@ -63,6 +63,26 @@ export async function main(): globalThis.Promise<void> {
 			}
 		}
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({Error: (receiver: any) => (MyError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.basicType("int", "main.MyError"))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ($.namedValueInterfaceValue<$.GoError>(-1, "main.MyError", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
 }
 
 var __goscriptAwait: any

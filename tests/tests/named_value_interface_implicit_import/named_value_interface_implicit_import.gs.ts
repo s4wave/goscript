@@ -12,7 +12,7 @@ import "@goscript/github.com/s4wave/goscript/tests/tests/named_value_interface_i
 import "@goscript/github.com/s4wave/goscript/tests/tests/named_value_interface_implicit_import/errno/index.js"
 
 export function notDir(): $.GoError {
-	return $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", {"Error": errno.Errno_Error}, /* @__PURE__ */ $.basicType("uintptr", "errno.Errno"))
+	return $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -20,20 +20,20 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("error:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	let assigned: $.GoError = null! as $.GoError
-	assigned = $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", {"Error": errno.Errno_Error}, /* @__PURE__ */ $.basicType("uintptr", "errno.Errno"))
+	assigned = $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 	await $.println("assigned:", (__goscriptAwait = (assigned !== null && (assigned as any).__isVarRef !== true && ((assigned as any).__goValue === undefined || (assigned as any).__goType?.charCodeAt(0) !== 42) ? (assigned as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(assigned)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
-	let declared: $.GoError = $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", {"Error": errno.Errno_Error}, /* @__PURE__ */ $.basicType("uintptr", "errno.Errno"))
+	let declared: $.GoError = $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 	await $.println("declared:", (__goscriptAwait = (declared !== null && (declared as any).__isVarRef !== true && ((declared as any).__goValue === undefined || (declared as any).__goType?.charCodeAt(0) !== 42) ? (declared as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(declared)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	let ch = $.makeChannel<$.GoError>(1, null! as $.GoError, "both")
-	await $.chanSend(ch, $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", {"Error": errno.Errno_Error}, /* @__PURE__ */ $.basicType("uintptr", "errno.Errno")))
+	await $.chanSend(ch, $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
 	await $.println("sent:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>((await $.chanRecv(ch))).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
-	await $.println("converted:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>($.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", {"Error": errno.Errno_Error}, /* @__PURE__ */ $.basicType("uintptr", "errno.Errno"))).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println("converted:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>($.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	let lit = $.functionValue((): $.GoError => {
-		return $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", {"Error": errno.Errno_Error}, /* @__PURE__ */ $.basicType("uintptr", "errno.Errno"))
+		return $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 	}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
 	await $.println("func literal:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(lit()).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
@@ -49,6 +49,21 @@ export async function main(): globalThis.Promise<void> {
 	let local: $.GoError = __goscriptTuple1[0]
 	ok = __goscriptTuple1[1]
 	await $.println("local multi-value return:", (__goscriptAwait = (local !== null && (local as any).__isVarRef !== true && ((local as any).__goValue === undefined || (local as any).__goType?.charCodeAt(0) !== 42) ? (local as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(local)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), ok)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({Error: (receiver: any) => (errno.Errno_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.basicType("uintptr", "errno.Errno"))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
 }
 
 var __goscriptAwait: any

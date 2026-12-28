@@ -151,7 +151,7 @@ export async function main(): globalThis.Promise<void> {
 	// Type extraction also preserves a named scalar error's value.
 	let scalarTarget: $.VarRef<scalarErr> = $.varRef(0)
 	await $.println("As scalar missing:", errors.As($.pointerValueOrNil(err1)!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), scalarTarget.value)
-	await $.println("As scalar matched:", errors.As($.namedValueInterfaceValue<$.GoError>(42, "main.scalarErr", {"Error": scalarErr_Error}, /* @__PURE__ */ $.basicType("uint8", "main.scalarErr"))!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), scalarTarget.value)
+	await $.println("As scalar matched:", errors.As(__goscriptStatic9()!, $.namedValueInterfaceValue<any>(scalarTarget, "*main.scalarErr", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), scalarTarget.value)
 
 	// A syscall wrapper preserves the operation and its underlying error.
 	let sysErr = os.NewSyscallError("connect", $.pointerValueOrNil($.interfaceValue<$.GoError>(typedErr, "*main.customErr", /* @__PURE__ */ $.pointerType("main.customErr")))!)
@@ -205,6 +205,21 @@ function __goscriptStatic5(): any {
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
 	return __goscriptStatic6$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= ({Error: (receiver: any) => (scalarErr_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.basicType("uint8", "main.scalarErr"))
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ($.namedValueInterfaceValue<$.GoError>(42, "main.scalarErr", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic6()))
 }
 
 var __goscriptAwait: any

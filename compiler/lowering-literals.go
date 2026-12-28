@@ -646,11 +646,6 @@ func (o *LoweringOwner) lowerValueForTargetTypes(
 	if isFunctionType(targetType) && isUntypedNilType(sourceType) {
 		return "(" + value + " as " + o.tsTypeFor(ctx, targetType) + ")"
 	}
-	if isBuiltinErrorType(targetType) {
-		if wrapper := o.lowerPrimitiveErrorWrapper(ctx, sourceType, value); wrapper != "" {
-			return wrapper
-		}
-	}
 	if wrapper := o.lowerNumericInterfaceWrapper(targetType, sourceType, value); wrapper != "" {
 		return wrapper
 	}
@@ -1107,29 +1102,6 @@ func (o *LoweringOwner) lowerTypedInterfaceBox(
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperNamedValueInterfaceValue) +
 		"<" + o.tsTypeFor(ctx, targetType) + ">(" + value + ", " +
 		strconv.Quote(goRuntimeTypeString(sourceType)) + ", {}, " +
-		o.runtimeTypeInfoExpr(sourceType) + ")"
-}
-
-func (o *LoweringOwner) lowerPrimitiveErrorWrapper(ctx lowerFileContext, sourceType types.Type, value string) string {
-	named, _ := types.Unalias(sourceType).(*types.Named)
-	if named == nil || named.Obj() == nil {
-		return ""
-	}
-	if _, ok := types.Unalias(named.Underlying()).(*types.Basic); !ok {
-		return ""
-	}
-	errorType, _ := types.Universe.Lookup("error").Type().Underlying().(*types.Interface)
-	if errorType == nil || !types.Implements(named, errorType) {
-		return ""
-	}
-	method, _, _ := types.LookupFieldOrMethod(named, true, named.Obj().Pkg(), "Error")
-	fn, _ := method.(*types.Func)
-	if fn == nil {
-		return ""
-	}
-	return o.runtimeOwner.QualifiedHelper(RuntimeHelperNamedValueInterfaceValue) +
-		"<$.GoError>(" + value + ", " + strconv.Quote(goRuntimeTypeString(sourceType)) +
-		", {\"Error\": " + o.methodFunctionExpr(ctx, named, fn, "Error") + "}, " +
 		o.runtimeTypeInfoExpr(sourceType) + ")"
 }
 
