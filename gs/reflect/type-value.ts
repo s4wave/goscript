@@ -52,6 +52,7 @@ import {
 import {
   StructType,
   methodSignatureByName,
+  typeMethods,
   methodTypeFromSignature,
   runtimeTypeString,
   structFieldStorageKey,
@@ -83,6 +84,27 @@ function storedLayout(t: Type): ReturnType<typeof $.typeStoredLayout> {
     if (layout !== undefined) storedLayouts.set(t, layout)
   }
   return layout
+}
+
+// methodName returns the name of a method of Value as Go's panics give it.
+function methodName(method?: string): string {
+  return method === undefined ? 'unknown method' : `reflect.Value.${method}`
+}
+
+// copyStored returns a copy of value, of type t, to store in a new place: a
+// struct or array does not share its storage with the source.
+export function copyStored<T>(value: T, t: Type): T {
+  if (typeof value !== 'object' || value === null) return value
+  if (t.Kind() === Struct) {
+    return $.markAsStructValue($.cloneStructValue(value))
+  }
+  if (t.Kind() === Array) {
+    return $.cloneArrayValue(
+      value,
+      reflectInternalHooks.typeInfoFromReflectType!(t),
+    )
+  }
+  return value
 }
 
 // Value is the reflection interface to a Go value.
@@ -215,25 +237,58 @@ export class Value {
     }
   }
 
-  // mustBeExported panics if v is the zero Value or was obtained through an
-  // unexported field, for the given method.
-  private mustBeExported(method: string): void {
+  // assignTo returns the value of v to store in a variable of type target, for
+  // the function or operation context, which panics if v is not assignable to
+  // it: boxed with its type when target is an interface.
+  public assignTo(context: string, target: Type): ReflectValue {
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: `reflect.Value.${method}` })
+      throw new Error(
+        `${context}: value of type nil is not assignable to type ${target.String()}`,
+      )
+    }
+    if (!this.isAssignableTo(target)) {
+      throw new Error(
+        `${context}: value of type ${this._type.String()} is not assignable to type ${target.String()}`,
+      )
+    }
+    return interfaceStoreValue(this, target)
+  }
+
+  // isAssignableTo reports whether v is assignable to the type target. A value
+  // of a type whose methods are not described, such as that of an error of a
+  // hand-written package, is assignable to an interface whose methods it has.
+  public isAssignableTo(target: Type): boolean {
+    if (this._type === target || this._type.AssignableTo(target)) return true
+    if (target.Kind() !== Interface || typeMethods(this._type).length !== 0) {
+      return false
+    }
+    const current = this.currentValue()
+    if (typeof current !== 'object' || current === null) return false
+    return typeMethods(target).every(
+      ({ name }) => typeof Reflect.get(current, name) === 'function',
+    )
+  }
+
+  // mustBeExported panics if v is the zero Value or was obtained through an
+  // unexported field, for the given method, or for a function of the package,
+  // which Go does not name.
+  public mustBeExported(method?: string): void {
+    if (!this.IsValid()) {
+      throw new ValueError({ Kind: Invalid, Method: methodName(method) })
     }
     if (this._readOnly) {
       throw new Error(
-        `reflect: reflect.Value.${method} using value obtained using unexported field`,
+        `reflect: ${methodName(method)} using value obtained using unexported field`,
       )
     }
   }
 
   // mustBeAssignable panics unless v can be set, for the given method.
-  private mustBeAssignable(method: string): void {
+  public mustBeAssignable(method?: string): void {
     this.mustBeExported(method)
     if (!this._addressable) {
       throw new Error(
-        `reflect: reflect.Value.${method} using unaddressable value`,
+        `reflect: ${methodName(method)} using unaddressable value`,
       )
     }
   }
@@ -259,12 +314,14 @@ export class Value {
       value = Math.fround(value)
     }
 
-    // An array is copied, so it does not share storage with its source.
+    // An array is copied into its existing storage, which slices of it share.
     if (this.Kind() === Array) {
-      value = $.cloneArrayValue(
+      const target = this.currentValue()
+      value = $.assignFieldValue(
+        target,
         value,
         reflectInternalHooks.typeInfoFromReflectType!(this._type),
-      ) as ReflectValue
+      )
     }
 
     // A struct is copied into its existing storage.
@@ -289,47 +346,37 @@ export class Value {
     }
   }
 
-  // integerValue reads the underlying value as a bigint regardless of whether it
-  // is stored as a number (int8..int32/uint8..uint32) or a bigint (int64/uint64).
-  private integerValue(): bigint | null {
-    // Return a stored bigint.
+  // integerValue returns the integer that v holds as a bigint, however it is
+  // stored: as a number (up to 32 bits and int) or a bigint (int64, uint64).
+  private integerValue(): bigint {
     const current = this.currentValue()
-    if (typeof current === 'bigint') {
-      return current
-    }
-
-    // Convert an integral number.
-    const value = this.numericValue()
-    if (value !== null && Number.isInteger(value)) {
-      return BigInt(value)
-    }
-    return null
+    if (typeof current === 'bigint') return current
+    if (typeof current === 'number') return BigInt(current)
+    return BigInt((current ?? 0).valueOf() as number)
   }
 
   // Int returns v's underlying value as an int64, matching reflect.Value.Int.
   public Int(): bigint {
-    const value = this.integerValue()
-    if (value !== null) {
-      return value
+    if (!this.CanInt()) {
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Int' })
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Int' })
+    return this.integerValue()
   }
 
   // Uint returns v's underlying value as a uint64, matching reflect.Value.Uint.
   public Uint(): bigint {
-    const value = this.integerValue()
-    if (value !== null && value >= 0n) {
-      return value
+    if (!this.CanUint()) {
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Uint' })
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Uint' })
+    return this.integerValue()
   }
 
+  // Float returns v's underlying value as a float64.
   public Float(): number {
-    const value = this.numericValue()
-    if (value !== null) {
-      return value
+    if (!this.CanFloat()) {
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Float' })
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Float' })
+    return Number(this.currentValue() ?? 0)
   }
 
   public Bool(): boolean {
@@ -340,86 +387,42 @@ export class Value {
     throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Bool' })
   }
 
-  private numericValue(): number | null {
-    const current = this.currentValue()
-    if (typeof current === 'number') {
-      return current
-    }
-    if (
-      current !== null &&
-      typeof current === 'object' &&
-      typeof (current as { valueOf?: unknown }).valueOf === 'function'
-    ) {
-      const value = (current as { valueOf(): unknown }).valueOf()
-      if (typeof value === 'number') {
-        return value
-      }
-    }
-    return null
-  }
-
+  // String returns the string that v holds, or for any other kind the type of
+  // v, as in <int Value>. It does not panic, as fmt calls it.
   public String(): string {
+    if (this.Kind() === Invalid) return '<invalid Value>'
     const current = this.currentValue()
-    if (typeof current === 'string') {
-      return current
-    }
-    // Special case for bool values - display as <bool Value>
-    if (this._type.Kind() === Bool) {
-      return '<bool Value>'
-    }
-    return this._type.String()
+    if (typeof current === 'string') return current
+    if (this.Kind() === String) return ''
+    return `<${this._type.String()} Value>`
   }
 
+  // Len returns v's length, also of the array that v points to.
   public Len(): number {
-    // Measure the collections whose kind is known.
     const value = this.currentValue()
-    if (this.Kind() === Slice || this.Kind() === Array) {
-      return $.len(value as any)
+    switch (this.Kind()) {
+      case Slice:
+      case Array:
+      case String:
+      case Map:
+      case Chan:
+        return $.len(value as $.Slice<unknown>)
+      case Ptr:
+        return this.arrayPointerType('Len').Len()
     }
-    if (this.Kind() === Map) {
-      if (value instanceof globalThis.Map) {
-        return value.size
-      }
-      if (value !== null && value !== undefined) {
-        throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Len' })
-      }
-      return 0
-    }
-
-    // Check for slice objects created by $.arrayToSlice
-    if (value && typeof value === 'object' && '__meta__' in value) {
-      const meta = (value as { __meta__?: { length?: number } }).__meta__
-      if (meta && typeof meta.length === 'number') {
-        return meta.length
-      }
-    }
-
-    // Check for typed arrays
-    if (
-      value instanceof Uint8Array ||
-      value instanceof Int8Array ||
-      value instanceof Uint16Array ||
-      value instanceof Int16Array ||
-      value instanceof Uint32Array ||
-      value instanceof Int32Array ||
-      value instanceof Float32Array ||
-      value instanceof Float64Array
-    ) {
-      return value.length
-    }
-
-    // Check for regular arrays
-    if (globalThis.Array.isArray(value)) {
-      return value.length
-    }
-
-    // Check for strings, measured in bytes
-    if (typeof value === 'string') {
-      return $.len(value)
-    }
-
-    // Any other kind has no length.
     throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Len' })
+  }
+
+  // arrayPointerType returns the array type that the pointer v points to, for
+  // the given method, which panics for a pointer to anything else.
+  private arrayPointerType(method: string): Type {
+    const elem = this._type.Elem()
+    if (elem.Kind() !== Array) {
+      throw new Error(
+        `reflect: call of reflect.Value.${method} on ptr to non-array Value`,
+      )
+    }
+    return elem
   }
 
   public Kind(): Kind {
@@ -440,7 +443,23 @@ export class Value {
     return this._type !== invalidTypeInstance
   }
 
+  // IsNil reports whether v, of a kind that can be nil, is nil.
   public IsNil(): boolean {
+    switch (this.Kind()) {
+      case Chan:
+      case Func:
+      case Interface:
+      case Map:
+      case Ptr:
+      case Slice:
+      case UnsafePointer:
+        return this.holdsNil()
+    }
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.IsNil' })
+  }
+
+  // holdsNil is IsNil for a value that may be of any kind.
+  private holdsNil(): boolean {
     const value = this.currentValue()
     if (value === null || value === undefined) {
       return true
@@ -451,6 +470,11 @@ export class Value {
 
   public Index(i: number): Value {
     if (this.Kind() === Slice || this.Kind() === Array) {
+      if (i < 0 || i >= $.len(this.currentValue() as $.Slice<unknown>)) {
+        throw new Error(
+          `reflect: ${this.Kind() === Slice ? 'slice' : 'array'} index out of range`,
+        )
+      }
       const ref = $.indexRef(
         this.currentValue() as any,
         i,
@@ -551,22 +575,22 @@ export class Value {
     return reflectHooks.valueSeq2!(this)
   }
 
+  // Bytes returns v's underlying value, a slice of bytes or an addressable
+  // array of bytes, which the result shares.
   public Bytes(): $.Slice<number> {
-    const value = this.currentValue()
-    if (
-      this.Kind() === Slice &&
-      this._type.Elem()?.Kind() === Uint8 &&
-      (value === null ||
-        value instanceof Uint8Array ||
-        globalThis.Array.isArray(value) ||
-        (typeof value === 'object' && '__meta__' in value))
-    ) {
-      return value as $.Slice<number>
+    this.mustBe('Bytes', Slice, Array)
+    const isArray = this.Kind() === Array
+    if (this._type.Elem().Kind() !== Uint8) {
+      throw new Error(
+        `reflect.Value.Bytes of non-byte ${isArray ? 'array' : 'slice'}`,
+      )
     }
-    if (this.Kind() === String && typeof value === 'string') {
-      return $.stringToBytes(value)
+    const value = this.currentValue() as $.Slice<number>
+    if (!isArray) return value
+    if (!this._addressable) {
+      throw new Error('reflect.Value.Bytes of unaddressable byte array')
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Bytes' })
+    return $.goSlice(value, 0, $.len(value))
   }
 
   public Elem(): Value {
@@ -611,7 +635,7 @@ export class Value {
         .withAccess(true, this._readOnly, this._embedded)
         .within(this)
     }
-    return new Value(value, this._type, this._parentVarRef)
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Elem' })
   }
 
   public NumField(): number {
@@ -746,7 +770,7 @@ export class Value {
         })
     }
     const value = this.currentValue()
-    if (this.IsNil()) return null
+    if (this.holdsNil()) return null
 
     // The data of a string is its bytes, and that of a slice its elements, also
     // those beyond its length.
@@ -845,23 +869,11 @@ export class Value {
     return this._addressable
   }
 
-  // canTakeAddress reports whether Addr can produce a pointer to v. It is more
-  // permissive than CanAddr: any value with storage can be
-  // referenced in GoScript, even one Go would not consider addressable.
-  private canTakeAddress(): boolean {
-    return (
-      this._addressable ||
-      (this.Kind() !== Ptr &&
-        (this._parentVarRef !== undefined ||
-          (this._parentStruct !== undefined && this._fieldName !== undefined) ||
-          this._value !== null))
-    )
-  }
-
+  // Addr returns a pointer value for the address of v, which panics if v is not
+  // addressable.
   public Addr(): Value {
-    // Only a value with storage has an address.
-    if (!this.canTakeAddress()) {
-      throw new Error('reflect: call of reflect.Value.Addr on invalid Value')
+    if (!this._addressable) {
+      throw new Error('reflect.Value.Addr of unaddressable value')
     }
 
     // Point at the field or variable that holds the value, the struct object
@@ -894,15 +906,7 @@ export class Value {
   public Set(x: Value): void {
     this.mustBeAssignable('Set')
     x.mustBeExported('Set')
-    const thisType = this.Type()
-    const xType = x.Type()
-    if (!xType.AssignableTo(thisType)) {
-      throw new Error('reflect: assign to wrong type')
-    }
-
-    // An interface variable holds the value boxed with its type, as the
-    // compiler boxes a value assigned to an interface.
-    this.storeValue(interfaceStoreValue(x, thisType))
+    this.storeValue(x.assignTo('reflect.Set', this._type))
   }
 
   // Interface returns v's current value as an interface value, boxed with its
@@ -1014,13 +1018,7 @@ export class Value {
     // keeps its type: a raw number in an interface is taken for an int by
     // reflect and %T, a float64 with an integer value too, and for a float32
     // by type assertions and switches.
-    if (
-      kind >= Int &&
-      kind <= Float64 &&
-      kind !== Int64 &&
-      kind !== Uint64 &&
-      kind !== Uintptr
-    ) {
+    if (kind >= Int && kind <= Float64) {
       return $.basicInterfaceValue<ReflectValue>(current, typeString)
     }
 
@@ -1100,11 +1098,12 @@ export class Value {
   public async Call(inArgs: $.Slice<Value>): Promise<$.Slice<Value>> {
     // A settable func Value, such as an element of a slice, holds its
     // function in the variable or field it refers to.
-    const fn = this.currentValue()
-    if (this.Kind() !== Func || typeof fn !== 'function') {
-      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Call' })
-    }
+    this.mustBe('Call', Func)
     this.mustBeExported('Call')
+    const fn = this.currentValue()
+    if (typeof fn !== 'function') {
+      throw new Error('reflect.Value.Call: call of nil function')
+    }
     return await callReflectFunction(
       fn as (...args: unknown[]) => unknown,
       this._type,
@@ -1116,14 +1115,12 @@ export class Value {
   public async CallSlice(inArgs: $.Slice<Value>): Promise<$.Slice<Value>> {
     // A settable func Value, such as an element of a slice, holds its
     // function in the variable or field it refers to.
-    const fn = this.currentValue()
-    if (this.Kind() !== Func || typeof fn !== 'function') {
-      throw new ValueError({
-        Kind: this.Kind(),
-        Method: 'reflect.Value.CallSlice',
-      })
-    }
+    this.mustBe('CallSlice', Func)
     this.mustBeExported('CallSlice')
+    const fn = this.currentValue()
+    if (typeof fn !== 'function') {
+      throw new Error('reflect.Value.Call: call of nil function')
+    }
     return await callReflectFunction(
       fn as (...args: unknown[]) => unknown,
       this._type,
@@ -1269,7 +1266,7 @@ export class Value {
         Method: 'reflect.Value.Complex',
       })
     }
-    const value = this._parentVarRef ? this._parentVarRef.value : this._value
+    const value = this.currentValue()
     if (value === null || value === undefined) {
       return $.complex(0, 0)
     }
@@ -1282,7 +1279,7 @@ export class Value {
   // Close closes the channel v. It panics if v is not a channel that can
   // send.
   public Close(): void {
-    const ch = this.sendChan()
+    const ch = this.sendChan('Close')
     if (ch === null) {
       throw new Error('close of nil channel')
     }
@@ -1291,15 +1288,16 @@ export class Value {
 
   // Send sends x on the channel v. It blocks until the value is sent.
   public async Send(x: Value): Promise<void> {
-    await $.chanSend(this.sendChan(), x.currentValue())
+    const ch = this.sendChan()
+    x.mustBeExported('Send')
+    await $.chanSend(ch, x.assignTo('reflect.Value.Send', this._type.Elem()))
   }
 
   // recvChan returns the channel v holds for a receive, or null for a nil
   // channel. It panics if v is not a channel that can receive.
-  public recvChan(): $.Channel<ReflectValue> | null {
-    if (this.Kind() !== Chan) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Recv' })
-    }
+  public recvChan(method = 'Recv'): $.Channel<ReflectValue> | null {
+    this.mustBe(method, Chan)
+    this.mustBeExported(method)
     if (this._type.ChanDir() === SendDir) {
       throw new Error('reflect: recv on send-only channel')
     }
@@ -1308,10 +1306,9 @@ export class Value {
 
   // sendChan returns the channel v holds for a send, or null for a nil
   // channel. It panics if v is not a channel that can send.
-  public sendChan(): $.Channel<ReflectValue> | null {
-    if (this.Kind() !== Chan) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Send' })
-    }
+  public sendChan(method = 'Send'): $.Channel<ReflectValue> | null {
+    this.mustBe(method, Chan)
+    this.mustBeExported(method)
     if (this._type.ChanDir() === RecvDir) {
       throw new Error('reflect: send on recv-only channel')
     }
@@ -1377,7 +1374,8 @@ export class Value {
   // storage with, as in Go.
   public SetBytes(x: $.Slice<number>): void {
     this.mustBeAssignable('SetBytes')
-    if (this.Kind() !== Slice || this._type.Elem().Kind() !== Uint8) {
+    this.mustBe('SetBytes', Slice)
+    if (this._type.Elem().Kind() !== Uint8) {
       throw new Error('reflect.Value.SetBytes of non-byte slice')
     }
 
@@ -1385,7 +1383,6 @@ export class Value {
     this.storeValue(x)
   }
 
-  // SetZero sets v to be the zero value of v's type
   // SetIterKey assigns to v the key of iter's current map entry, as
   // v.Set(iter.Key()) does.
   public SetIterKey(iter: MapIter | null): void {
@@ -1427,7 +1424,8 @@ export class Value {
       throw new ValueError({ Kind: k, Method: 'reflect.Value.Clear' })
     }
     for (let i = 0; i < this.Len(); i++) {
-      this.Index(i).SetZero()
+      const elem = this.Index(i)
+      elem.storeValue(reflectHooks.zero!(elem._type).value)
     }
   }
 
@@ -1534,7 +1532,7 @@ export class Value {
   // TryRecv receives a value from the channel v if it can without blocking,
   // reporting whether it did; ok is false for a closed channel.
   public async TryRecv(): Promise<[Value, boolean]> {
-    const ch = this.recvChan()
+    const ch = this.recvChan('TryRecv')
     if (ch === null || !ch.canReceiveNonBlocking()) {
       return [new Value(null, invalidTypeInstance), false]
     }
@@ -1544,7 +1542,7 @@ export class Value {
   // TrySend sends x on the channel v if it can without blocking, reporting
   // whether it did.
   public async TrySend(x: Value): Promise<boolean> {
-    const ch = this.sendChan()
+    const ch = this.sendChan('TrySend')
     if (ch === null || !ch.canSendNonBlocking()) {
       return false
     }
@@ -1565,6 +1563,7 @@ export class Value {
     this.storeValue(x as ReflectValue)
   }
 
+  // SetZero sets v to be the zero value of v's type.
   public SetZero(): void {
     this.mustBeAssignable('SetZero')
     const zeroVal = reflectHooks.zero!(this.Type())
@@ -1620,13 +1619,11 @@ export class Value {
   // Grow increases the slice's capacity, if necessary, to guarantee space
   // for another n elements, so that SetLen can extend the length after it.
   public Grow(n: number): void {
-    if (this.Kind() !== Slice) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Grow' })
-    }
+    this.mustBeAssignable('Grow')
+    this.mustBe('Grow', Slice)
     if (n < 0) {
       throw new Error('reflect.Value.Grow: negative len')
     }
-    this.mustBeAssignable('Grow')
     const value = this.currentValue() as $.Slice<ReflectValue>
     const len = $.len(value)
     const cap = $.cap(value)
@@ -1649,19 +1646,20 @@ export class Value {
   // Cap returns v's capacity
   public Cap(): number {
     const k = this.Kind()
-    if (k === Slice || k === Array) {
-      return $.cap(this._value as any)
+    if (k === Slice || k === Array || k === Chan) {
+      return $.cap(this.currentValue() as $.Slice<unknown>)
     }
-    if (k === Chan) {
-      return 0 // Simplified
-    }
+    if (k === Ptr) return this.arrayPointerType('Cap').Len()
     throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Cap' })
   }
 
   // NumMethod returns the number of methods in the value's method set
   public NumMethod(): number {
     if (!this.IsValid()) {
-      return 0
+      throw new ValueError({
+        Kind: Invalid,
+        Method: 'reflect.Value.NumMethod',
+      })
     }
     return this.Type().NumMethod()
   }
@@ -1738,7 +1736,13 @@ export class Value {
 
   // CanInterface reports whether Interface can be used without panicking
   public CanInterface(): boolean {
-    return this.IsValid() && !this._readOnly
+    if (!this.IsValid()) {
+      throw new ValueError({
+        Kind: Invalid,
+        Method: 'reflect.Value.CanInterface',
+      })
+    }
+    return !this._readOnly
   }
 
   // OverflowInt reports whether the int64 x cannot be represented by v's type

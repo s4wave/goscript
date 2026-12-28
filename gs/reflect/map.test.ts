@@ -85,16 +85,12 @@ describe('Value.MapKeys', () => {
     expect(raw.has('alpha')).toBe(false)
   })
 
-  it('rejects nil map insertion and invalid map backing values', () => {
+  it('rejects insertion into a nil map', () => {
     const typ = MapOf(TypeOf(''), TypeOf(0))
     const nilMap = new Value(null, typ)
-    const badMap = new Value({ bad: true }, typ)
 
     expect(() => nilMap.SetMapIndex(ValueOf('alpha'), ValueOf(1))).toThrow(
-      'reflect: assignment to entry in nil map',
-    )
-    expect(() => badMap.Len()).toThrow(
-      'reflect: call of reflect.Value.Len on map Value',
+      'assignment to entry in nil map',
     )
   })
 

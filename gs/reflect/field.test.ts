@@ -185,8 +185,12 @@ describe('reflect struct field access', () => {
       'Ada',
     )
 
-    const nameField = ValueOf(person).FieldByName('FullName')
-    expect(() => nameField.UnsafeAddr()).toThrow('unaddressable value')
+    const nameValue = ValueOf(person).FieldByName('FullName')
+    expect(() => nameValue.UnsafeAddr()).toThrow('unaddressable value')
+    expect(() => nameValue.Addr()).toThrow('unaddressable value')
+    const nameField = NewAt(ValueOf(person).Type(), person)
+      .Elem()
+      .FieldByName('FullName')
     const namePtr = NewAt(nameField.Type(), nameField.Addr().UnsafePointer())
     namePtr.Elem().SetString('Grace')
     expect(person.Name).toBe('Grace')

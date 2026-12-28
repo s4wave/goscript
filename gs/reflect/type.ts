@@ -547,6 +547,10 @@ export function ValueOf(i: ReflectValue): Value {
       i,
     )
   }
+  if ($.isTypedNilValue(i)) {
+    // The typed nil stands for the nil that an interface holds.
+    return new Value(null, typ, undefined, undefined, undefined, i)
+  }
   return new Value(i, typ)
 }
 
@@ -562,6 +566,9 @@ export function TypeAssert(
 }
 
 export function ArrayOf(length: number, elem: Type): Type {
+  if (length < 0) {
+    throw new Error('reflect: negative length passed to ArrayOf')
+  }
   return internType(new ArrayType(elem, length))
 }
 
@@ -595,6 +602,9 @@ export function PtrTo(t: Type | null): Type | null {
 }
 
 export function MapOf(key: Type, elem: Type): Type {
+  if (!key.Comparable()) {
+    throw new Error('reflect.MapOf: invalid key type ' + key.String())
+  }
   return internType(new MapType(key, elem))
 }
 

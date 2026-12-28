@@ -3,6 +3,9 @@ import * as unsafe from '@goscript/unsafe/index.js'
 import {
   Array,
   Bool,
+  BothDir,
+  Complex128,
+  Complex64,
   Float32,
   Float64,
   Int,
@@ -29,7 +32,6 @@ import {
   reflectHooks,
   structFieldStorageKey,
   sliceAppendHint,
-  interfaceStoreValue,
   sliceTypeHint,
   TypeOf,
   typeIdentityKey,
@@ -43,13 +45,13 @@ import {
   SelectDefault,
   SelectRecv,
   SelectSend,
+  ValueError,
 } from './types.js'
+import { copyStored } from './type-value.js'
 
 // Zero returns a Value representing the zero value for the specified type.
 export function Zero(typ: Type | null): Value {
-  if (typ === null) {
-    return new Value() // Return invalid value for null type
-  }
+  if (typ === null) throw new Error('reflect: Zero(nil)')
   return new Value(zeroReflectValue(typ), typ)
 }
 
@@ -65,13 +67,16 @@ function zeroReflectValue(typ: Type): ReflectValue {
     case Uint8:
     case Uint16:
     case Uint32:
+    case Uintptr:
     case Float32:
     case Float64:
       return 0
     case Int64:
     case Uint64:
-    case Uintptr:
       return 0n
+    case Complex64:
+    case Complex128:
+      return $.complex(0, 0)
     case String:
       return ''
     case Array:
@@ -165,6 +170,22 @@ function initStructFields(typ: Type, value: StructValueInstance): void {
 // the copy builtin, it copies within the slices' lengths, and src may be a
 // string when dst is a byte slice.
 export function Copy(dst: Value, src: Value): number {
+  // The destination is a slice, or an array that can be set.
+  const kind = dst.Kind()
+  if (kind !== Array && kind !== Slice) {
+    throw new ValueError({ Kind: kind, Method: 'reflect.Copy' })
+  }
+  if (kind === Array) dst.mustBeAssignable()
+  dst.mustBeExported()
+
+  // The source has the same element type, or is a string for bytes.
+  const from = src.Kind()
+  const text = from === String && dst.Type().Elem().Kind() === Uint8
+  if (from !== Array && from !== Slice && !text) {
+    throw new ValueError({ Kind: from, Method: 'reflect.Copy' })
+  }
+  src.mustBeExported()
+  if (!text) mustHaveSameElem('reflect.Copy', dst, src)
   return $.copy(dst.value as $.Slice<unknown>, src.value as $.Slice<unknown>)
 }
 
@@ -182,7 +203,7 @@ export function Indirect(v: Value): Value {
 // New returns a Value representing a pointer to a new zero value for the specified type.
 export function New(typ: Type | null): Value {
   if (typ === null) {
-    return new Value() // Return invalid value for null type
+    throw new Error('reflect: New(nil)')
   }
   const ptrType = PointerTo(typ)
   // A pointer to a struct is the struct object itself, as &T{} is.
@@ -359,6 +380,9 @@ export function MakeSlice(typ: Type | null, len: number, cap: number): Value {
   if (len < 0) {
     throw new Error('reflect.MakeSlice: negative len')
   }
+  if (cap < 0) {
+    throw new Error('reflect.MakeSlice: negative cap')
+  }
   if (cap < len) {
     throw new Error('reflect.MakeSlice: len > cap')
   }
@@ -389,33 +413,66 @@ export function MakeMapWithSize(typ: Type | null, _n: number): Value {
   return MakeMap(typ)
 }
 
-// Append appends the values x to a slice and returns the resulting slice.
-export function Append(s: Value, x: Value): Value {
-  if (s.Kind() !== Slice) {
-    throw new Error('reflect.Append of non-slice')
-  }
-  // The hint keeps a slice of typed array elements in its typed array, and
-  // an element of an interface type is boxed with its type.
-  const hint = sliceAppendHint(s.Type().Elem())
-  const elem = interfaceStoreValue(x, s.Type().Elem())
-  const elements = hint === undefined ? [elem] : [elem, hint]
-  return new Value(
-    $.append(s.value as $.Slice<unknown>, ...elements) as ReflectValue,
-    s.Type(),
+// Append appends the values x to a slice s and returns the resulting slice.
+// As in Go, each x value must be assignable to the slice's element type.
+export function Append(s: Value, ...x: Value[]): Value {
+  mustBeSlice(s)
+  s.mustBeExported()
+  const elemType = s.Type().Elem()
+  return appendElements(
+    s,
+    x.map((v) => {
+      v.mustBeExported('Set')
+      return v.assignTo('reflect.Set', elemType)
+    }),
   )
 }
 
+// AppendSlice appends a slice t to a slice s and returns the resulting slice.
+// The slices s and t must have the same element type.
 export function AppendSlice(s: Value, t: Value): Value {
-  if (s.Kind() !== Slice || t.Kind() !== Slice) {
-    throw new Error('reflect.AppendSlice of non-slice')
+  mustBeSlice(s)
+  mustBeSlice(t)
+  s.mustBeExported()
+  t.mustBeExported()
+  mustHaveSameElem('reflect.AppendSlice', s, t)
+  return appendElements(s, [...$.asArray(t.value as $.Slice<unknown>)])
+}
+
+// mustBeSlice panics unless v is a slice, as Go's functions of the package do.
+function mustBeSlice(v: Value): void {
+  if (v.Kind() !== Slice) {
+    throw new ValueError({ Kind: v.Kind(), Method: 'unknown method' })
   }
-  // The hint keeps a slice of typed array elements in its typed array.
-  const right = $.asArray(t.value as $.Slice<unknown>)
-  const hint = sliceAppendHint(s.Type().Elem())
-  const elements = hint === undefined ? right : [...right, hint]
-  return new Value(
-    $.append(s.value as $.Slice<unknown>, ...elements) as ReflectValue,
-    s.Type(),
+}
+
+// mustHaveSameElem panics unless a and b have the same element type, for the
+// given function.
+function mustHaveSameElem(context: string, a: Value, b: Value): void {
+  const x = a.Type().Elem()
+  const y = b.Type().Elem()
+  if (x !== y && typeIdentityKey(x) !== typeIdentityKey(y)) {
+    throw new Error(`${context}: ${x.String()} != ${y.String()}`)
+  }
+}
+
+// appendElements returns the slice s with elements of its element type appended.
+// It takes over the array of elements.
+function appendElements(s: Value, elements: unknown[]): Value {
+  // Structs and arrays are copied, and the hint keeps a slice of typed array
+  // elements in its typed array.
+  const elemType = s.Type().Elem()
+  const kind = elemType.Kind()
+  if (kind === Struct || kind === Array) {
+    elements = elements.map((elem) => copyStored(elem, elemType))
+  }
+  const hint = sliceAppendHint(elemType)
+  if (hint !== undefined) elements.push(hint)
+  return s.derive(
+    new Value(
+      $.append(s.value as $.Slice<unknown>, ...elements) as ReflectValue,
+      s.Type(),
+    ),
   )
 }
 
@@ -425,10 +482,11 @@ export function MakeChan(typ: Type, buffer: number): Value {
   if (typ.Kind() !== Chan) {
     throw new Error('reflect.MakeChan of non-chan type')
   }
-  const elemType = typ.Elem()
-  if (!elemType) {
-    throw new Error('channel type missing element type')
+  if (buffer < 0) throw new Error('reflect.MakeChan: negative buffer size')
+  if (typ.ChanDir() !== BothDir) {
+    throw new Error('reflect.MakeChan: unidirectional channel type')
   }
+  const elemType = typ.Elem()
 
   // A receive from a closed channel yields the element's zero value.
   const channel = $.makeChannel(buffer, Zero(elemType).value)
@@ -457,9 +515,13 @@ export async function Select(
         }
         return [null]
       case SelectSend:
-        return [c.Chan!.sendChan(), c.Send!.currentValue()]
+        if (!c.Chan?.IsValid()) return [null, null]
+        return [
+          c.Chan.sendChan(),
+          c.Send!.assignTo('reflect.Select', c.Chan.Type().Elem()),
+        ]
       case SelectRecv:
-        return [c.Chan!.recvChan()]
+        return [c.Chan?.IsValid() ? c.Chan.recvChan() : null]
       default:
         throw new Error('reflect.Select: invalid Dir')
     }

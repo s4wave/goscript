@@ -71,7 +71,7 @@ describe('reflect pointers to storage', () => {
     $.sliceElems(bytes!)[$.sliceSlot(bytes!, 1)] = 9
     expect(values).toEqual([1, 9, 3])
     expect(new Value(null, byteSliceType).Bytes()).toBeNull()
-    expect(Array.from(ValueOf('go').Bytes() ?? [])).toEqual([103, 111])
+    expect(() => ValueOf('go').Bytes()).toThrow('on string Value')
   })
 
   it('copies through a reflected slice alias after Set', () => {

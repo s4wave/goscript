@@ -349,7 +349,7 @@ describe('Function Type Detection', () => {
     expect(scalarResult).toHaveLength(1)
     expect(scalarResult[0].String()).toBe('7')
     await expect(ValueOf(scalarFunc).Call(arrayToSlice([]))).rejects.toThrow(
-      /reflect: Call with 0 input arguments for function with 1 inputs/,
+      /reflect: Call with too few input arguments/,
     )
 
     const tupleFunc = functionValue(() => [1, 'ok'], {

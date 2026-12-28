@@ -273,7 +273,7 @@ describe('StructOf', () => {
     expect(pkgA.AssignableTo(pkgB)).toBe(false)
     expect(pkgB.AssignableTo(pkgA)).toBe(false)
     expect(() => New(pkgA).Elem().Set(New(pkgB).Elem())).toThrow(
-      /reflect: assign to wrong type/,
+      /reflect.Set: value of type .* is not assignable to type/,
     )
 
     expect(

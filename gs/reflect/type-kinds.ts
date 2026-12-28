@@ -1144,7 +1144,7 @@ export function reflectCallRawArgs(
     if (!value.IsValid()) {
       throw new Error(`reflect: ${op} using zero Value argument`)
     }
-    if (!value.Type().AssignableTo(variadicElemType)) {
+    if (!value.isAssignableTo(variadicElemType)) {
       throw new Error(
         `reflect: cannot use ${value.Type().String()} as type ${variadicElemType.String()} in ${op}`,
       )
@@ -1183,20 +1183,28 @@ export function reflectCallValueInterface(
   if (!value.IsValid()) {
     throw new Error(`reflect: ${op} using zero Value argument`)
   }
-  if (!value.Type().AssignableTo(target)) {
+  if (!value.isAssignableTo(target)) {
     throw new Error(
       `reflect: ${op} using ${value.Type().String()} as type ${target.String()}`,
     )
   }
-  return valueForTarget(value, target)
+  const arg = valueForTarget(value, target)
+
+  // A hand-written function takes a struct for a pointer to it, not a reference
+  // to a variable with one, as an argument whose methods it calls.
+  if ($.isVarRef(arg) && target.Kind() === Interface && target.NumMethod() > 0) {
+    return $.isStructObject(arg.value) ? arg.value : arg
+  }
+  return arg
 }
 
 export function validateReflectCallInputCount(fnType: Type, actual: number): void {
   const expected = fnType.NumIn()
-  if (actual !== expected) {
-    throw new Error(
-      `reflect: Call with ${actual} input arguments for function with ${expected} inputs`,
-    )
+  if (actual < expected) {
+    throw new Error('reflect: Call with too few input arguments')
+  }
+  if (actual > expected) {
+    throw new Error('reflect: Call with too many input arguments')
   }
 }
 
@@ -1296,7 +1304,7 @@ export function validateMakeFuncResults(typ: Type, resultValues: Value[]): void 
       throw new Error(`reflect.MakeFunc: returned zero Value for result ${i}`)
     }
     const target = typ.Out(i)
-    if (!result.Type().AssignableTo(target)) {
+    if (!result.isAssignableTo(target)) {
       throw new Error(
         `reflect.MakeFunc: cannot use ${result.Type().String()} as type ${target.String()} in result ${i}`,
       )
