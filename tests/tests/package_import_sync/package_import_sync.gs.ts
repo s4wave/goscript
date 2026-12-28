@@ -337,7 +337,7 @@ export async function mapKeys(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType1 ??= $.registerStructType(
 			"main.point",
 			() => new point(),
 			[],
@@ -427,6 +427,8 @@ var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("sync.Mutex"), "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
+
+var __goscriptType1: any
 
 var __goscriptAwait: any
 

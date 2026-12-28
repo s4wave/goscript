@@ -206,7 +206,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType2 ??= $.registerStructType(
 			"main.pair",
 			() => new pair(),
 			[],
@@ -232,7 +232,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("int slice", $.pointerEqual($.plainSliceIndex(ips!, 0), $.indexRef(ints!, 0)))
 
 	// Pointers to array elements.
-	let arr = $.arrayValue([new T(true, 1, 1), new T(true, 2, 2), new T(true, 3, 3)], __goscriptStatic2())
+	let arr = $.arrayValue([new T(true, 1, 1), new T(true, 2, 2), new T(true, 3, 3)], __goscriptStatic3())
 	let ap = $.indexRef(arr, 1)
 	let aps = $.arrayToSlice<T | $.VarRef<T> | null>([$.indexRef(arr, 1)])
 	await $.println("array struct", $.pointerEqual(ap, $.indexRef(arr, 1)), ($.plainSliceIndex(aps!, 0) === ap || ($.pointerAliasesMade || ($.plainSliceIndex(aps!, 0) as any)?.__goElementBacking !== undefined) && $.pointerEqual($.plainSliceIndex(aps!, 0), ap)), $.pointerEqual($.indexRef(arr, 0), ap))
@@ -254,7 +254,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("field local", $.pointerEqual(ovp, $.fieldRef(ov, "N")), $.pointerEqual($.fieldRef(ov, "In"), $.fieldRef(ov, "In")), $.indexAddress(ov.Ts, 0) != $.indexAddress(ov.Ts, 1))
 
 	// Pointers through unsafe.Pointer and reflect.
-	await $.println("unsafe", $.unsafePointerEqual((p as any), ($.indexRef(_in!, 0) as any)), $.unsafePointerEqual($.unsafePointer(ip, __goscriptStatic3()), $.unsafePointer($.indexRef(ints!, 1), __goscriptStatic3())))
+	await $.println("unsafe", $.unsafePointerEqual((p as any), ($.indexRef(_in!, 0) as any)), $.unsafePointerEqual($.unsafePointer(ip, __goscriptStatic4()), $.unsafePointer($.indexRef(ints!, 1), __goscriptStatic4())))
 	await $.println("reflect", reflect.ValueOf($.interfaceValue(p, "*main.T", /* @__PURE__ */ $.pointerType("main.T"))).Pointer() == reflect.ValueOf($.interfaceValue($.indexRef(_in!, 0), "*main.T", /* @__PURE__ */ $.pointerType("main.T"))).Pointer(), reflect.ValueOf($.interfaceValue(ip, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Pointer() == reflect.ValueOf($.interfaceValue($.indexRef(ints!, 0), "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Pointer())
 
 	// Pointers compared by the standard library.
@@ -282,19 +282,21 @@ function __goscriptStatic1(): any {
 	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, P: { type: /* @__PURE__ */ $.pointerType("main.T"), zero: () => null }})
 }
 
-var __goscriptStatic2$value: any
-function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.arrayType("main.T", 3))
-}
+var __goscriptType2: any
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.arrayType("main.T", 3))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.T", zero: () => new T(true) }})
+	return __goscriptStatic4$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.T", zero: () => new T(true) }})
 }
 
 if ($.isMainScript(import.meta)) {

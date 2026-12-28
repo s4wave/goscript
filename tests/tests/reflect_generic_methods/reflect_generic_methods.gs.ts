@@ -245,7 +245,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType3 ??= $.registerStructType(
 			"main.holder",
 			() => new holder(),
 			[],
@@ -257,11 +257,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println((__goscriptAwait = $.pointerValue<Exclude<kinder, null>>($.mustTypeAssert<kinder | null>(reflect.ValueOf($.structInterfaceValue(h, "main.holder", "main.holder")).Field(0).Interface(), "main.kinder")).Kind(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	// A generic value type keeps its methods when copied.
-	let p = $.genericInstance(new Pair(true, 1, 2), __goscriptStatic3)
+	let p = $.genericInstance(new Pair(true, 1, 2), __goscriptStatic4)
 	let q = $.varRef(p)
-	let pv = reflect.ValueOf($.namedValueInterfaceValue<any>((q.value).clone(), "main.Pair", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()))
+	let pv = reflect.ValueOf($.namedValueInterfaceValue<any>((q.value).clone(), "main.Pair", __goscriptStatic5(), __goscriptStatic6(), __goscriptStatic7()))
 	await $.println($.plainSliceIndex((await pv.MethodByName("Kind").Call(null))!, 0).String(), (__goscriptAwait = $.pointerValue<Exclude<kinder, null>>($.mustTypeAssert<kinder | null>(pv.Interface(), "main.kinder")).Kind(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	await $.println((__goscriptAwait = $.pointerValue<Exclude<kinder, null>>($.mustTypeAssert<kinder | null>(reflect.ValueOf($.namedValueInterfaceValue<any>(q, "*main.Pair", __goscriptStatic4(), __goscriptStatic7(), __goscriptStatic6())).Elem().Interface(), "main.kinder")).Kind(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<kinder, null>>($.mustTypeAssert<kinder | null>(reflect.ValueOf($.namedValueInterfaceValue<any>(q, "*main.Pair", __goscriptStatic5(), __goscriptStatic8(), __goscriptStatic7())).Elem().Interface(), "main.kinder")).Kind(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 }
 
 var __goscriptStatic0$value: any
@@ -279,29 +279,31 @@ function __goscriptStatic2(): any {
 	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
-var __goscriptStatic3$value: any
-function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic0())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("string")], false, false)]])
-}
+var __goscriptType3: any
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic0())})
+	return __goscriptStatic4$value ??= ([{Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic0())}, [$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("string")], false, false)]])
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= (/* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[float32]", () => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("float32"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("float32"), [1], 4, true)]))
+	return __goscriptStatic5$value ??= ({Kind: (receiver: any) => $.pointerValue(receiver).Kind(__goscriptStatic0())})
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[float32]", () => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("float32"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("float32"), [1], 4, true)]))
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[float32]", () => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("float32"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("float32"), [1], 4, true)])))
+	return __goscriptStatic7$value ??= ([$.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[float32]", () => [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("float32"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("float32"), [1], 4, true)])))
 }
 
 var __goscriptAwait: any

@@ -935,8 +935,12 @@ func renderStructBody(b *strings.Builder, structType *loweredStruct, runtimeOwne
 		b.WriteString("\n\t}\n")
 	}
 
-	// The type info registers the struct with the runtime.
+	// The type info registers the struct with the runtime, once for a type
+	// declared in a function.
 	b.WriteString("\n\tstatic __typeInfo = ")
+	if structType.registration != "" {
+		b.WriteString(structType.registration + " ??= ")
+	}
 	b.WriteString(registerStructType)
 	b.WriteString("(\n")
 	b.WriteString("\t\t")

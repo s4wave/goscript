@@ -73,7 +73,7 @@ export class DeviceAuthResponse {
 				return this
 			}
 
-			static __typeInfo = $.registerStructType(
+			static __typeInfo = __goscriptType0 ??= $.registerStructType(
 				"main.Alias",
 				() => new Alias(),
 				[],
@@ -334,6 +334,8 @@ export async function main(): globalThis.Promise<void> {
 
 	await clashes()
 }
+
+var __goscriptType0: any
 
 var __goscriptAwait: any
 

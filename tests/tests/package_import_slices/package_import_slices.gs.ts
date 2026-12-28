@@ -96,7 +96,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.item",
 			() => new item(),
 			[],
@@ -199,7 +199,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType1 ??= $.registerStructType(
 			"main.cell",
 			() => new cell(),
 			[],
@@ -371,6 +371,10 @@ export async function main(): globalThis.Promise<void> {
 	// Report that every comparison reached the end.
 	await $.println("test finished")
 }
+
+var __goscriptType0: any
+
+var __goscriptType1: any
 
 var __goscriptAwait: any
 

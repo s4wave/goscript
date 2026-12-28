@@ -21,7 +21,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.result",
 			() => new result(),
 			[],
@@ -35,6 +35,8 @@ export async function main(): globalThis.Promise<void> {
 	let got: result = await $.chanRecv(ch)
 	await $.println(got.value)
 }
+
+var __goscriptType0: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

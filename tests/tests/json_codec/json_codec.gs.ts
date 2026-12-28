@@ -547,7 +547,7 @@ export class Mix {
 	}
 
 	public clone(): Mix {
-		return new Mix(true, this.A, this.B, this.C, this.D, this.E, this.F.clone(), this.G, $.cloneArrayValue(this.H, __goscriptStatic25()), this.I, this.J.clone(), this.K, this.L, this.M, this.N, this.O, this.P, this.Q, this.R, this.S, this.T, this.U, $.markAsStructValue($.cloneStructValue(this.V)), this.W, this.X)
+		return new Mix(true, this.A, this.B, this.C, this.D, this.E, this.F.clone(), this.G, $.cloneArrayValue(this.H, __goscriptStatic26()), this.I, this.J.clone(), this.K, this.L, this.M, this.N, this.O, this.P, this.Q, this.R, this.S, this.T, this.U, $.markAsStructValue($.cloneStructValue(this.V)), this.W, this.X)
 	}
 
 	public __goscriptAssign(source: Mix): this {
@@ -558,7 +558,7 @@ export class Mix {
 		this.E = source.E
 		this.F.__goscriptAssign(source.F)
 		this.G = source.G
-		this.H = $.assignFieldValue(this.H, source.H, __goscriptStatic25())
+		this.H = $.assignFieldValue(this.H, source.H, __goscriptStatic26())
 		this.I = source.I
 		this.J.__goscriptAssign(source.J)
 		this.K = source.K
@@ -680,7 +680,7 @@ export function testEncode(): void {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType21 ??= $.registerStructType(
 			"main.R",
 			() => new R(),
 			[],
@@ -697,7 +697,7 @@ export function testEncode(): void {
 	fmt.Println((err as any))
 	let me: $.VarRef<json.MarshalerError | $.VarRef<json.MarshalerError> | null> = $.varRef(null! as json.MarshalerError | $.VarRef<json.MarshalerError> | null)
 	fmt.Println(errors.As($.pointerValueOrNil(err)!, $.interfaceValue(me, "**json.MarshalerError", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.pointerType("json.MarshalerError")))), (errors.Unwrap($.pointerValueOrNil(err)!) as any))
-	let __goscriptTuple4: any = (json.Marshal($.interfaceValue($.makeMap<string, any>([["q", __goscriptStatic23()]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as [$.Slice<number>, $.GoError])
+	let __goscriptTuple4: any = (json.Marshal($.interfaceValue($.makeMap<string, any>([["q", __goscriptStatic24()]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as [$.Slice<number>, $.GoError])
 	err = __goscriptTuple4[1]
 	fmt.Println((err as any))
 }
@@ -724,7 +724,7 @@ export async function dec(__typeArgs: $.GenericTypeArgs | undefined, s: string):
 export async function testSyntax(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = $.arrayToSlice<string>(["", " ", "{", "}", "[", "]", "[1", "[1,", "[1,]", "[1 2]", "{\"a\"", "{\"a\":", "{\"a\":1", "{\"a\":1,", "{\"a\":1,}", "{a:1}", "{\"a\" 1}", "{\"a\":1 \"b\":2}", "nul", "nulx", "tru", "trux", "falsy", "fals", "-", "-x", "01", "1.", "1.x", "1e", "1e+", "1ex", "1 x", "1,", "\"", "\"a", "\"\\", "\"\\q\"", "\"\\u12\"", "\"\\u12x4\"", "\"\n\"", "\"\\ud800\"", "\"\xff\"", "+1", ".5", "x", "'a'", "[1}", "{\"a\":[}", "\"\xc3\xa9", "\xc2\xa0", "nullnull", "[[[", "{\"a\":{\"b\":1}", "/**/1", "1/", "[true", "[tru]"]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let s = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as string)
-		await dec(__goscriptStatic24(), s)
+		await dec(__goscriptStatic25(), s)
 	}
 }
 
@@ -741,22 +741,22 @@ export async function testMismatch(): globalThis.Promise<void> {
 		}
 		fmt.Println()
 	}
-	await dec(__goscriptStatic26(), "[1,\"a\",2]")
-	await dec(__goscriptStatic27(), "[1,2,3]")
-	await dec(__goscriptStatic28(), "{\"a\":[1,\"b\"]}")
-	await dec(__goscriptStatic29(), "{\"abc\":1}")
-	await dec(__goscriptStatic30(), "{\"-1\":1}")
-	await dec(__goscriptStatic31(), "1.5")
-	await dec(__goscriptStatic32(), "5")
-	await dec(__goscriptStatic33(), "\"\\u00e9\\ud83d\\ude00\\n\\/\"")
-	await dec(__goscriptStatic34(), "1e400")
-	await dec(__goscriptStatic24(), "1e400")
-	await dec(__goscriptStatic24(), "[1e2,-0,12345678901234567890]")
-	await dec(__goscriptStatic24(), "{\"a\":1,\"a\":2}")
-	await dec(__goscriptStatic35(), " true ")
-	await dec(__goscriptStatic36(), "5")
-	await dec(__goscriptStatic37(), "[\"a\",\"bad\",\"c\"]")
-	await dec(__goscriptStatic38(), "{\"A\":1,\"b\":2}")
+	await dec(__goscriptStatic27(), "[1,\"a\",2]")
+	await dec(__goscriptStatic28(), "[1,2,3]")
+	await dec(__goscriptStatic29(), "{\"a\":[1,\"b\"]}")
+	await dec(__goscriptStatic30(), "{\"abc\":1}")
+	await dec(__goscriptStatic31(), "{\"-1\":1}")
+	await dec(__goscriptStatic32(), "1.5")
+	await dec(__goscriptStatic33(), "5")
+	await dec(__goscriptStatic34(), "\"\\u00e9\\ud83d\\ude00\\n\\/\"")
+	await dec(__goscriptStatic35(), "1e400")
+	await dec(__goscriptStatic25(), "1e400")
+	await dec(__goscriptStatic25(), "[1e2,-0,12345678901234567890]")
+	await dec(__goscriptStatic25(), "{\"a\":1,\"a\":2}")
+	await dec(__goscriptStatic36(), " true ")
+	await dec(__goscriptStatic37(), "5")
+	await dec(__goscriptStatic38(), "[\"a\",\"bad\",\"c\"]")
+	await dec(__goscriptStatic39(), "{\"A\":1,\"b\":2}")
 }
 
 export function testTargets(): void {
@@ -818,7 +818,7 @@ export function testTargets(): void {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType40 ??= $.registerStructType(
 			"main.T·m6sidh",
 			() => new T(),
 			[],
@@ -831,7 +831,7 @@ export function testTargets(): void {
 }
 
 export async function testStream(): globalThis.Promise<void> {
-	let d: json.Decoder | $.VarRef<json.Decoder> | null = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"a\":1} [2,3] \"x\" 4 tru"), "*strings.Reader", __goscriptStatic39()))!)
+	let d: json.Decoder | $.VarRef<json.Decoder> | null = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"a\":1} [2,3] \"x\" 4 tru"), "*strings.Reader", __goscriptStatic41()))!)
 	while (true) {
 		let v: $.VarRef<any> = $.varRef(null! as any)
 		let err = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Decode($.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))) : json.Decoder.prototype.Decode.call($.pointerValue<json.Decoder>(d), $.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))))
@@ -841,11 +841,11 @@ export async function testStream(): globalThis.Promise<void> {
 		}
 		fmt.Printf("%v %d\n", v.value, $.basicInterfaceValue((d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).InputOffset() : json.Decoder.prototype.InputOffset.call($.pointerValue<json.Decoder>(d))), "int64"))
 	}
-	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"a\": 1"), "*strings.Reader", __goscriptStatic39()))!)
+	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"a\": 1"), "*strings.Reader", __goscriptStatic41()))!)
 	let v: $.VarRef<any> = $.varRef(null! as any)
 	let err: $.GoError = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Decode($.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))) : json.Decoder.prototype.Decode.call($.pointerValue<json.Decoder>(d), $.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))))
 	fmt.Println((err as any), $.comparableEqual(err, io.ErrUnexpectedEOF))
-	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("[{\"a\":1,\"b\":[true,null]}, 2.5, \"s\"]"), "*strings.Reader", __goscriptStatic39()))!)
+	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("[{\"a\":1,\"b\":[true,null]}, 2.5, \"s\"]"), "*strings.Reader", __goscriptStatic41()))!)
 	while (true) {
 		let [tok, __goscriptShadow0] = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Token() : json.Decoder.prototype.Token.call($.pointerValue<json.Decoder>(d)))
 		if (__goscriptShadow0 != null) {
@@ -856,7 +856,7 @@ export async function testStream(): globalThis.Promise<void> {
 	}
 	for (let __goscriptRangeTarget2 = $.arrayToSlice<string>(["[1 2]", "{\"a\",1}", "}", "[}", ",1"]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 		let s = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as string)
-		d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader(s), "*strings.Reader", __goscriptStatic39()))!)
+		d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader(s), "*strings.Reader", __goscriptStatic41()))!)
 		while (true) {
 			let [tok, __goscriptShadow1] = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Token() : json.Decoder.prototype.Token.call($.pointerValue<json.Decoder>(d)))
 			if (__goscriptShadow1 != null) {
@@ -866,7 +866,7 @@ export async function testStream(): globalThis.Promise<void> {
 			tok
 		}
 	}
-	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"x\":[1,{\"y\":2.50}],\"M\":{\"zz\":1}}"), "*strings.Reader", __goscriptStatic39()))!)
+	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"x\":[1,{\"y\":2.50}],\"M\":{\"zz\":1}}"), "*strings.Reader", __goscriptStatic41()))!)
 	void (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).UseNumber() : json.Decoder.prototype.UseNumber.call($.pointerValue<json.Decoder>(d)))
 	fmt.Println((await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Decode($.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))) : json.Decoder.prototype.Decode.call($.pointerValue<json.Decoder>(d), $.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] })))) as any), v.value)
 	let n = $.mustTypeAssert<json.Number>($.plainSliceIndex($.mustTypeAssert<$.Slice<any>>($.mapGet<string, any, any>($.mustTypeAssert<globalThis.Map<string, any> | null>(v.value, /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), "x", null)[0], /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))!, 0), /* @__PURE__ */ $.basicType("string", "json.Number"))
@@ -874,17 +874,17 @@ export async function testStream(): globalThis.Promise<void> {
 	let i: bigint = __goscriptTuple5[0]
 	err = __goscriptTuple5[1]
 	fmt.Println($.basicInterfaceValue(i, "int64"), (err as any))
-	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"M\":{\"zz\":1}}"), "*strings.Reader", __goscriptStatic39()))!)
+	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("{\"M\":{\"zz\":1}}"), "*strings.Reader", __goscriptStatic41()))!)
 	void (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).DisallowUnknownFields() : json.Decoder.prototype.DisallowUnknownFields.call($.pointerValue<json.Decoder>(d)))
 	let dd: $.VarRef<Deep> = $.varRef(new Deep(true))
 	fmt.Println((await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Decode($.interfaceValue(dd, "*main.Deep", /* @__PURE__ */ $.pointerType("main.Deep"))) : json.Decoder.prototype.Decode.call($.pointerValue<json.Decoder>(d), $.interfaceValue(dd, "*main.Deep", /* @__PURE__ */ $.pointerType("main.Deep")))) as any))
-	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("[1,\"a\",3] 7"), "*strings.Reader", __goscriptStatic39()))!)
+	d = json.NewDecoder($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("[1,\"a\",3] 7"), "*strings.Reader", __goscriptStatic41()))!)
 	let _is: $.VarRef<$.Slice<number>> = $.varRef(null! as $.Slice<number>)
 	fmt.Println((await json.Decoder.prototype.Decode.call($.pointerValue<json.Decoder>(d), $.interfaceValue(_is, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))) as any), $.interfaceValue(_is.value, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
 	let x = $.varRef(0)
 	fmt.Println((await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as json.Decoder).Decode($.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))) : json.Decoder.prototype.Decode.call($.pointerValue<json.Decoder>(d), $.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))))) as any), $.basicInterfaceValue(x.value, "int"))
 	let sb = $.varRef($.markAsStructValue(new strings.Builder()))
-	let e = json.NewEncoder($.pointerValueOrNil($.interfaceValue<io.Writer | null>(sb, "*strings.Builder", __goscriptStatic40()))!)
+	let e = json.NewEncoder($.pointerValueOrNil($.interfaceValue<io.Writer | null>(sb, "*strings.Builder", __goscriptStatic42()))!)
 	void (e !== null && (e as any).__isVarRef !== true && (e as any).__goValue === undefined ? ((e as any) as json.Encoder).SetEscapeHTML(false) : json.Encoder.prototype.SetEscapeHTML.call($.pointerValue<json.Encoder>(e), false))
 	void (e !== null && (e as any).__isVarRef !== true && (e as any).__goValue === undefined ? ((e as any) as json.Encoder).SetIndent(">", "\t") : json.Encoder.prototype.SetIndent.call($.pointerValue<json.Encoder>(e), ">", "\t"))
 	fmt.Println((await json.Encoder.prototype.Encode.call($.pointerValue<json.Encoder>(e), $.interfaceValue($.makeMap<string, any>([["a", $.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))], ["b", "<&>"], ["c", {}], ["d", $.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))], ["e", $.namedValueInterfaceValue<any>(new Uint8Array([123, 34, 120, 34, 58, 32, 34, 60, 34, 125]), "jsontext.Value", __goscriptStatic15(), __goscriptStatic16(), __goscriptStatic17())]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as any))
@@ -1007,104 +1007,108 @@ function __goscriptStatic20(): any {
 	return __goscriptStatic20$value ??= ([$.methodSignature("Abs", [], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Hours", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Microseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Milliseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Minutes", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Nanoseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Round", [["m", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Seconds", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Truncate", [["m", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("format", [["buf", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32))]], [/* @__PURE__ */ $.basicType("int")])])
 }
 
-var __goscriptStatic21$value: any
-function __goscriptStatic21(): any {
-	return __goscriptStatic21$value ??= ({MarshalText: (receiver: any) => (Bad2_MarshalText as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
-}
+var __goscriptType21: any
 
 var __goscriptStatic22$value: any
 function __goscriptStatic22(): any {
-	return __goscriptStatic22$value ??= (/* @__PURE__ */ $.basicType("string", "main.Bad2"))
+	return __goscriptStatic22$value ??= ({MarshalText: (receiver: any) => (Bad2_MarshalText as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic23$value: any
 function __goscriptStatic23(): any {
-	return __goscriptStatic23$value ??= ($.namedValueInterfaceValue<any>("", "main.Bad2", __goscriptStatic21(), __goscriptStatic22(), __goscriptStatic13()))
+	return __goscriptStatic23$value ??= (/* @__PURE__ */ $.basicType("string", "main.Bad2"))
 }
 
 var __goscriptStatic24$value: any
 function __goscriptStatic24(): any {
-	return __goscriptStatic24$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+	return __goscriptStatic24$value ??= ($.namedValueInterfaceValue<any>("", "main.Bad2", __goscriptStatic22(), __goscriptStatic23(), __goscriptStatic13()))
 }
 
 var __goscriptStatic25$value: any
 function __goscriptStatic25(): any {
-	return __goscriptStatic25$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("string"), 2))
+	return __goscriptStatic25$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
 }
 
 var __goscriptStatic26$value: any
 function __goscriptStatic26(): any {
-	return __goscriptStatic26$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }})
+	return __goscriptStatic26$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("string"), 2))
 }
 
 var __goscriptStatic27$value: any
 function __goscriptStatic27(): any {
-	return __goscriptStatic27$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), zero: () => $.arrayValue(new globalThis.Array<number>(2).fill(0)) }})
+	return __goscriptStatic27$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }})
 }
 
 var __goscriptStatic28$value: any
 function __goscriptStatic28(): any {
-	return __goscriptStatic28$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), zero: () => null }})
+	return __goscriptStatic28$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), zero: () => $.arrayValue(new globalThis.Array<number>(2).fill(0)) }})
 }
 
 var __goscriptStatic29$value: any
 function __goscriptStatic29(): any {
-	return __goscriptStatic29$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int", "main.Enum"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
+	return __goscriptStatic29$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), zero: () => null }})
 }
 
 var __goscriptStatic30$value: any
 function __goscriptStatic30(): any {
-	return __goscriptStatic30$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("uint8"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
+	return __goscriptStatic30$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int", "main.Enum"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
 }
 
 var __goscriptStatic31$value: any
 function __goscriptStatic31(): any {
-	return __goscriptStatic31$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic31$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("uint8"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
 }
 
 var __goscriptStatic32$value: any
 function __goscriptStatic32(): any {
-	return __goscriptStatic32$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int", "main.Enum"), zero: () => 0, methods: {MarshalText: (receiver: any) => (Enum_MarshalText as any)(($.isVarRef(receiver) ? receiver.value : receiver))}, methodSignatures: [$.methodSignature("MarshalText", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"])] }})
+	return __goscriptStatic32$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic33$value: any
 function __goscriptStatic33(): any {
-	return __goscriptStatic33$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic33$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int", "main.Enum"), zero: () => 0, methods: {MarshalText: (receiver: any) => (Enum_MarshalText as any)(($.isVarRef(receiver) ? receiver.value : receiver))}, methodSignatures: [$.methodSignature("MarshalText", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"])] }})
 }
 
 var __goscriptStatic34$value: any
 function __goscriptStatic34(): any {
-	return __goscriptStatic34$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64"), zero: () => 0 }})
+	return __goscriptStatic34$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptStatic35$value: any
 function __goscriptStatic35(): any {
-	return __goscriptStatic35$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("bool"), zero: () => false }})
+	return __goscriptStatic35$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64"), zero: () => 0 }})
 }
 
 var __goscriptStatic36$value: any
 function __goscriptStatic36(): any {
-	return __goscriptStatic36$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64", "time.Duration"), zero: () => 0n, methods: {Abs: (receiver: any) => (time.Duration_Abs as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Hours: (receiver: any) => (time.Duration_Hours as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Microseconds: (receiver: any) => (time.Duration_Microseconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Milliseconds: (receiver: any) => (time.Duration_Milliseconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Minutes: (receiver: any) => (time.Duration_Minutes as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Nanoseconds: (receiver: any) => (time.Duration_Nanoseconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Round: (receiver: any, ...args: any[]) => (time.Duration_Round as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Seconds: (receiver: any) => (time.Duration_Seconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), String: (receiver: any) => (time.Duration_String as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Truncate: (receiver: any, ...args: any[]) => (time.Duration_Truncate as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), format: (receiver: any, ...args: any[]) => (time.Duration_format as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))}, methodSignatures: [$.methodSignature("Abs", [], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Hours", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Microseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Milliseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Minutes", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Nanoseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Round", [["m", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Seconds", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Truncate", [["m", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("format", [["buf", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32))]], [/* @__PURE__ */ $.basicType("int")])] }})
+	return __goscriptStatic36$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("bool"), zero: () => false }})
 }
 
 var __goscriptStatic37$value: any
 function __goscriptStatic37(): any {
-	return __goscriptStatic37$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType("main.Text"), zero: () => null }})
+	return __goscriptStatic37$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64", "time.Duration"), zero: () => 0n, methods: {Abs: (receiver: any) => (time.Duration_Abs as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Hours: (receiver: any) => (time.Duration_Hours as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Microseconds: (receiver: any) => (time.Duration_Microseconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Milliseconds: (receiver: any) => (time.Duration_Milliseconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Minutes: (receiver: any) => (time.Duration_Minutes as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Nanoseconds: (receiver: any) => (time.Duration_Nanoseconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Round: (receiver: any, ...args: any[]) => (time.Duration_Round as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Seconds: (receiver: any) => (time.Duration_Seconds as any)(($.isVarRef(receiver) ? receiver.value : receiver)), String: (receiver: any) => (time.Duration_String as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Truncate: (receiver: any, ...args: any[]) => (time.Duration_Truncate as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), format: (receiver: any, ...args: any[]) => (time.Duration_format as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))}, methodSignatures: [$.methodSignature("Abs", [], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Hours", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Microseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Milliseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Minutes", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Nanoseconds", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Round", [["m", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Seconds", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Truncate", [["m", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("format", [["buf", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32))]], [/* @__PURE__ */ $.basicType("int")])] }})
 }
 
 var __goscriptStatic38$value: any
 function __goscriptStatic38(): any {
-	return __goscriptStatic38$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/json_codec" })] }, zero: () => $.anonymousStructValue({"A": 0, "b": 0}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/json_codec" })] }) }})
+	return __goscriptStatic38$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType("main.Text"), zero: () => null }})
 }
 
 var __goscriptStatic39$value: any
 function __goscriptStatic39(): any {
-	return __goscriptStatic39$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+	return __goscriptStatic39$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/json_codec" })] }, zero: () => $.anonymousStructValue({"A": 0, "b": 0}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/json_codec" })] }) }})
 }
 
-var __goscriptStatic40$value: any
-function __goscriptStatic40(): any {
-	return __goscriptStatic40$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Builder"), "strings.Builder", () => [$.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+var __goscriptType40: any
+
+var __goscriptStatic41$value: any
+function __goscriptStatic41(): any {
+	return __goscriptStatic41$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+}
+
+var __goscriptStatic42$value: any
+function __goscriptStatic42(): any {
+	return __goscriptStatic42$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Builder"), "strings.Builder", () => [$.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
 }
 
 if ($.isMainScript(import.meta)) {

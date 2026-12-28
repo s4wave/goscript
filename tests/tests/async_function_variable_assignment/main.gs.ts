@@ -21,7 +21,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.result",
 			() => new result(),
 			[],
@@ -39,6 +39,8 @@ export async function main(): globalThis.Promise<void> {
 	let got = $.markAsStructValue($.cloneStructValue(((__goscriptAwait = fn!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as result)))
 	await $.println(got.value)
 }
+
+var __goscriptType0: any
 
 var __goscriptAwait: any
 

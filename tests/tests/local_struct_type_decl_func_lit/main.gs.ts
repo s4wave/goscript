@@ -26,7 +26,7 @@ export async function main(): globalThis.Promise<void> {
 				return this
 			}
 
-			static __typeInfo = $.registerStructType(
+			static __typeInfo = __goscriptType0 ??= $.registerStructType(
 				"main.item",
 				() => new item(),
 				[],
@@ -44,6 +44,8 @@ export async function main(): globalThis.Promise<void> {
 
 	await run()
 }
+
+var __goscriptType0: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)
