@@ -10,7 +10,7 @@ export async function main(): globalThis.Promise<void> {
 	let s = slog.StringValue("hello")
 	await $.println(slog.Kind_String(s.Kind()), await s.String())
 	await $.println($.markAsStructValue($.cloneStructValue(slog.IntValue(42))).Int64(), await $.markAsStructValue($.cloneStructValue(slog.Int64Value(-7n))).String())
-	await $.println($.markAsStructValue($.cloneStructValue(slog.BoolValue(true))).Bool(), $.markAsStructValue($.cloneStructValue(slog.Float64Value(1.5))).Float64())
+	await $.println($.markAsStructValue($.cloneStructValue(slog.BoolValue(true))).Bool(), $.printNumber($.markAsStructValue($.cloneStructValue(slog.Float64Value(1.5))).Float64(), "float64"))
 
 	let a = slog.String("name", "gopher")
 	await $.println(a.Key, await a.Value.String(), await a.String())

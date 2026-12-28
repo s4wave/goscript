@@ -64,12 +64,12 @@ export async function main(): globalThis.Promise<void> {
 	a.value.M[0] = 100
 	a.value.A[0] = 200
 	a.value.Inner.B[0] = 300
-	await $.println("b:", b.value.M[0], b.value.A[0], b.value.Inner.B[0])
-	await $.println("c:", c.value.M[0], c.value.A[0], c.value.Inner.B[0])
-	await $.println("d:", d.value.M[0], d.value.A[0], d.value.Inner.B[0])
+	await $.println("b:", $.printNumber(b.value.M[0], "float32"), b.value.A[0], b.value.Inner.B[0])
+	await $.println("c:", $.printNumber(c.value.M[0], "float32"), c.value.A[0], c.value.Inner.B[0])
+	await $.println("d:", $.printNumber(d.value.M[0], "float32"), d.value.A[0], d.value.Inner.B[0])
 
 	b.value.M[1] = 9
-	await $.println("c after b:", c.value.M[1], d.value.M[1], a.value.M[1])
+	await $.println("c after b:", $.printNumber(c.value.M[1], "float32"), $.printNumber(d.value.M[1], "float32"), $.printNumber(a.value.M[1], "float32"))
 
 	// Index of an array element set from an array.
 	let arrs = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), 2)))

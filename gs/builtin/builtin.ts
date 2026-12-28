@@ -72,7 +72,7 @@ import {
 } from './type.js'
 import { writeHostStdoutText } from './hostio.js'
 import { notImplemented, runtimePanic } from './panic.js'
-import { formatPrintedArgs } from './runtime/print.js'
+import { formatPrintedArgs, printNumber } from './runtime/print.js'
 import {
   goSlice,
   isSliceProxy,
@@ -81,6 +81,8 @@ import {
   zeroLike,
 } from './slice.js'
 import { isVarRef, type VarRef } from './varRef.js'
+
+export { printNumber, printNumbers } from './runtime/print.js'
 
 /**
  * print writes formatted operands, awaiting asynchronous string methods.
@@ -2123,6 +2125,17 @@ function genericBasicTypeName(
 ): string | undefined {
   const info = resolveTypeInfo(typeArgs?.[name]?.type)
   return info?.kind === TypeKind.Basic ? info.name : undefined
+}
+
+// printGeneric returns the operand of print or println for a value of the type
+// parameter name: the text of a float or complex type argument, and the value
+// itself for others.
+export function printGeneric(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  value: unknown,
+): unknown {
+  return printNumber(value, genericBasicTypeName(typeArgs, name))
 }
 
 // genericIntegerValue converts a value to the representation of the Go

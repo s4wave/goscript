@@ -25,7 +25,7 @@ export async function main(): globalThis.Promise<void> {
 	// Writes through either side are seen by the other.
 	$.sliceElems(b!)[$.sliceSlot(b!, 3)] = 0x40
 	$.sliceElems(f!)[$.sliceSlot(f!, 2)] = 2
-	await $.println("shared:", $.typedSliceIndex(f!, 0), $.typedSliceIndex(b!, 11))
+	await $.println("shared:", $.printNumber($.typedSliceIndex(f!, 0), "float32"), $.typedSliceIndex(b!, 11))
 
 	// A window views only its own elements.
 	let u = ($.typedSliceOf(Uint32Array, [0x01020304, 0x05060708, 0x090a0b0c]) as $.Slice<number>)

@@ -1,3 +1,5 @@
+import { formatFloat } from './float.js'
+import type { Complex } from './numeric.js'
 import { asArray, isSliceProxy, type Slice } from '../slice.js'
 import { isStructObject, ownKeys } from '../type.js'
 import { isVarRef } from '../varRef.js'
@@ -36,6 +38,47 @@ function surroundMaybeText(
     return Promise.resolve(joined).then((text) => `${open}${text}${close}`)
   }
   return `${open}${joined}${close}`
+}
+
+/**
+ * printNumber returns the text that Go's print and println write for a float
+ * or complex value of the basic type kind, as strconv formats it with 'g' and
+ * the fewest digits that hold the value. A value of another kind is returned
+ * as it is.
+ */
+export function printNumber(value: unknown, kind: string | undefined): unknown {
+  switch (kind) {
+    case 'float32':
+      return formatFloat(value as number, 'g', -1, 32)
+    case 'float64':
+      return formatFloat(value as number, 'g', -1, 64)
+    case 'complex64':
+      return formatComplex(value as Complex, 32)
+    case 'complex128':
+      return formatComplex(value as Complex, 64)
+    default:
+      return value
+  }
+}
+
+/**
+ * printNumbers applies printNumber to the results of a call that print or
+ * println takes as its arguments, whose types kinds names.
+ */
+export function printNumbers(
+  values: readonly unknown[],
+  kinds: readonly string[],
+): unknown[] {
+  return values.map((value, idx) => printNumber(value, kinds[idx]))
+}
+
+// formatComplex formats a complex number whose parts are floats of bitSize
+// bits as (a+bi), where a part that has no sign takes a plus.
+function formatComplex(value: Complex, bitSize: number): string {
+  const real = formatFloat(value.real, 'g', -1, bitSize)
+  const imag = formatFloat(value.imag, 'g', -1, bitSize)
+  const sign = imag[0] === '+' || imag[0] === '-' ? '' : '+'
+  return `(${real}${sign}${imag}i)`
 }
 
 /**

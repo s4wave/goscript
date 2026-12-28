@@ -242,7 +242,7 @@ export async function main(): globalThis.Promise<void> {
 	calls = 0
 	const __goscriptOperand13 = ptr()
 	$.pointerValue<point>(__goscriptOperand13).F32 = globalThis.Math.fround($.pointerValue<point>(__goscriptOperand13).F32 * 3)
-	await $.println("float32 field *=", $.pointerValue<point>(pt).F32, calls)
+	await $.println("float32 field *=", $.printNumber($.pointerValue<point>(pt).F32, "float32"), calls)
 
 	// Integer division.
 	let q = $.arrayToSlice<number>([7, -9, 11])

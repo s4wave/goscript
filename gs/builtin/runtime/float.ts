@@ -196,11 +196,28 @@ function shortestDigits(a: number, bitSize: number): Digits {
   }
   for (let p = 0; p < 8; p++) {
     const s = a.toExponential(p)
-    if (Math.fround(Number(s)) === a) {
-      return parseExponential(s)
+    if (Math.fround(Number(s)) !== a) {
+      continue
     }
+
+    // JavaScript rounds a value halfway between two decimals up, and Go
+    // rounds it to the even digit, if that converts back to a too. Such a
+    // value is exact with one more digit, a 5.
+    const exact = a.toExponential(p + 1)
+    if (exact[exact.indexOf('e') - 1] === '5' && Number(exact) === a) {
+      const even = roundDigits(exactDigits(a), p + 1)
+      if (Math.fround(digitsValue(even)) === a) {
+        return even
+      }
+    }
+    return parseExponential(s)
   }
   return parseExponential(a.toExponential(8))
+}
+
+// digitsValue returns the float64 nearest to digits.
+function digitsValue(digs: Digits): number {
+  return Number(`0.${digs.d}e${digs.dp}`)
 }
 
 // parseExponential returns the digits of a d.ddde±x string.

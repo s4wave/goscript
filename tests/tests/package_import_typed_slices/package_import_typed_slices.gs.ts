@@ -46,12 +46,12 @@ export async function main(): globalThis.Promise<void> {
 	// reflect reads and writes elements and grows typed slices.
 	let f = ($.typedSliceOf(Float32Array, [1.5, 2.5, 3.5]) as $.Slice<number>)
 	let v = reflect.ValueOf($.interfaceValue(f, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))))
-	await $.println("reflect len:", v.Len(), v.Index(1).Float(), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(v.Type()).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println("reflect len:", v.Len(), $.printNumber(v.Index(1).Float(), "float64"), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(v.Type()).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	v.Index(0).SetFloat(0.1)
 	await $.println("reflect set:", $.typedSliceIndex(f!, 0) == 0.10000000149011612)
 	let sv = v.Slice(1, 3)
 	sv.Index(0).SetFloat(9)
-	await $.println("reflect slice:", $.typedSliceIndex(f!, 1), sv.Len())
+	await $.println("reflect slice:", $.printNumber($.typedSliceIndex(f!, 1), "float32"), sv.Len())
 	let made = reflect.MakeSlice($.pointerValueOrNil(reflect.TypeOf($.interfaceValue(null, "[]int32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32")))))!, 2, 4)
 	made.Index(1).SetInt(2147483648n)
 	made = reflect.Append(made, reflect.ValueOf($.basicInterfaceValue(-7, "int32")))
@@ -94,7 +94,7 @@ export async function main(): globalThis.Promise<void> {
 			await $.println("read error:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 		}
 	}
-	await $.println("binary read:", $.typedSliceIndex(back!, 0), $.typedSliceIndex(back!, 1), math.IsInf($.typedSliceIndex(back!, 2), 1), $.typedSliceIndex(backU!, 0), $.typedSliceIndex(backU!, 1))
+	await $.println("binary read:", $.printNumber($.typedSliceIndex(back!, 0), "float32"), $.printNumber($.typedSliceIndex(back!, 1), "float32"), math.IsInf($.typedSliceIndex(back!, 2), 1), $.typedSliceIndex(backU!, 0), $.typedSliceIndex(backU!, 1))
 	let window = $.makeSlice<number>(4, undefined, "int32")
 	let __goscriptTuple0: any = binary.Append(null, $.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic1())!, $.interfaceValue(($.typedSliceOf(Int32Array, [-1, 2]) as $.Slice<number>), "[]int32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32"))))
 	let enc: $.Slice<number> = __goscriptTuple0[0]
@@ -104,7 +104,7 @@ export async function main(): globalThis.Promise<void> {
 	// sort and slices sort typed slices in place, also through windows.
 	let fs = ($.typedSliceOf(Float64Array, [3, math.NaN(), -1, 2]) as $.Slice<number>)
 	sort.Float64s(fs)
-	await $.println("sort float64s:", math.IsNaN($.typedSliceIndex(fs!, 0)), $.typedSliceIndex(fs!, 1), $.typedSliceIndex(fs!, 2), $.typedSliceIndex(fs!, 3))
+	await $.println("sort float64s:", math.IsNaN($.typedSliceIndex(fs!, 0)), $.printNumber($.typedSliceIndex(fs!, 1), "float64"), $.printNumber($.typedSliceIndex(fs!, 2), "float64"), $.printNumber($.typedSliceIndex(fs!, 3), "float64"))
 	let us = ($.typedSliceOf(Uint32Array, [5, 1, 4, 2, 3]) as $.Slice<number>)
 	slices.Sort($.goSlice(us, 1, 4))
 	await $.println("slices sort window:", $.typedSliceIndex(us!, 0), $.typedSliceIndex(us!, 1), $.typedSliceIndex(us!, 2), $.typedSliceIndex(us!, 3), $.typedSliceIndex(us!, 4))
@@ -134,12 +134,12 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("json:", $.bytesToString(data), err == null)
 	let m2: $.VarRef<mesh> = $.varRef(new mesh(true))
 	err = (json.Unmarshal(data, $.interfaceValue(m2, "*main.mesh", /* @__PURE__ */ $.pointerType("main.mesh"))) as $.GoError)
-	await $.println("json back:", err == null, $.sliceLen(m2.value.Pos), $.typedSliceIndex(m2.value.Pos!, 0), $.typedSliceIndex(m2.value.Index!, 2))
+	await $.println("json back:", err == null, $.sliceLen(m2.value.Pos), $.printNumber($.typedSliceIndex(m2.value.Pos!, 0), "float32"), $.typedSliceIndex(m2.value.Index!, 2))
 	let fs32: $.VarRef<$.Slice<number>> = $.varRef(null! as $.Slice<number>)
 	err = (json.Unmarshal(new Uint8Array([91, 48, 46, 49, 44, 32, 51, 93]), $.interfaceValue(fs32, "*[]float32", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))))) as $.GoError)
-	await $.println("json float32:", err == null, $.typedSliceIndex(fs32.value!, 0) == 0.10000000149011612, $.typedSliceIndex(fs32.value!, 1))
+	await $.println("json float32:", err == null, $.typedSliceIndex(fs32.value!, 0) == 0.10000000149011612, $.printNumber($.typedSliceIndex(fs32.value!, 1), "float32"))
 	m2.value.Pos = $.appendOne(m2.value.Pos, 4, $.typedSliceHints.float32)
-	await $.println("json append:", $.sliceLen(m2.value.Pos), $.typedSliceIndex(m2.value.Pos!, 3), reflect.DeepEqual($.interfaceValue(m.Index, "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32"))), $.interfaceValue(m2.value.Index, "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")))))
+	await $.println("json append:", $.sliceLen(m2.value.Pos), $.printNumber($.typedSliceIndex(m2.value.Pos!, 3), "float32"), reflect.DeepEqual($.interfaceValue(m.Index, "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32"))), $.interfaceValue(m2.value.Index, "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")))))
 
 	// A slice grown by appends has spare capacity, which leaves it a window
 	// on its backing array, and is used as any other.
@@ -152,12 +152,12 @@ export async function main(): globalThis.Promise<void> {
 	let gbuf = $.varRef($.markAsStructValue(new bytes.Buffer()))
 	await binary.Write($.pointerValueOrNil($.interfaceValue<io.Writer | null>(gbuf, "*bytes.Buffer", __goscriptStatic0()))!, $.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic1())!, $.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))))
 	await $.println("grown:", $.sliceLen(grown), $.cap(grown) > $.sliceLen(grown), (fmt.Sprint($.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))) as string), $.bytesToString(gdata), gbuf.value.Len())
-	await $.println("grown reflect:", reflect.DeepEqual($.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))), $.interfaceValue(($.typedSliceOf(Float32Array, [0.5, 1.5, 2.5, 3.5, 4.5]) as $.Slice<number>), "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))), reflect.ValueOf($.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))).Index(4).Float())
+	await $.println("grown reflect:", reflect.DeepEqual($.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))), $.interfaceValue(($.typedSliceOf(Float32Array, [0.5, 1.5, 2.5, 3.5, 4.5]) as $.Slice<number>), "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))), $.printNumber(reflect.ValueOf($.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))).Index(4).Float(), "float64"))
 	sort.Slice($.interfaceValue(grown, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))), $.functionValue((i: number, j: number): boolean => {
 		return $.typedSliceIndex(grown!, i) > $.typedSliceIndex(grown!, j)
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
 	let gc = (slices.Clone(grown) as $.Slice<number>)
-	await $.println("grown sort:", $.typedSliceIndex(grown!, 0), $.typedSliceIndex(grown!, 4), $.typedSliceIndex(gc!, 0), $.sliceLen(gc))
+	await $.println("grown sort:", $.printNumber($.typedSliceIndex(grown!, 0), "float32"), $.printNumber($.typedSliceIndex(grown!, 4), "float32"), $.printNumber($.typedSliceIndex(gc!, 0), "float32"), $.sliceLen(gc))
 	let anyGrown: any = $.interfaceValue($.goSlice(grown, 1, undefined), "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))
 	let [, isF] = $.typeAssertTuple<$.Slice<number>>(anyGrown, /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))
 	let [, isU] = $.typeAssertTuple<$.Slice<number>>(anyGrown, /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")))

@@ -47,7 +47,7 @@ export async function testMixedReturns(ctx: context.Context | null): globalThis.
 		case 4:
 		{
 			let val = __goscriptSelect0.value
-			await $.println("Received from ch4:", val)
+			await $.println("Received from ch4:", $.printNumber(val, "float64"))
 			await $.println("Processing ch4 value...")
 			break
 		}
@@ -110,7 +110,7 @@ export async function testReturnCase(ctx: context.Context | null): globalThis.Pr
 		case 3:
 		{
 			let val = __goscriptSelect1.value
-			await $.println("Received from ch4:", val)
+			await $.println("Received from ch4:", $.printNumber(val, "float64"))
 			await $.println("Processing ch4 value...")
 			break
 		}

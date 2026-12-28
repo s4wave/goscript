@@ -224,7 +224,7 @@ export async function main(): globalThis.Promise<void> {
 		await $.println(vals.Len(), typeName($.plainSliceIndex((await r.MethodByName("First").Call(null))!, 0).Interface()))
 		let fill = $.plainSliceIndex($.arrayToSlice<any>([$.basicInterfaceValue(1.5, "float32"), $.basicInterfaceValue(3, "int")])!, i)
 		await r.MethodByName("Fill").Call($.arrayToSlice<reflect.Value>([reflect.ValueOf(fill)]))
-		await $.println($.plainSliceIndex((await r.MethodByName("Sum").Call(null))!, 0).Float())
+		await $.println($.printNumber($.plainSliceIndex((await r.MethodByName("Sum").Call(null))!, 0).Float(), "float64"))
 	}
 
 	// The same for a value made in generic code and taken from a field.

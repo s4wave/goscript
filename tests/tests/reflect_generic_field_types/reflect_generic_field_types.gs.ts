@@ -210,11 +210,11 @@ export async function main(): globalThis.Promise<void> {
 	let np = reflect.New($.pointerValueOrNil((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(((__goscriptAwait = (t !== null && (t as any).__isVarRef !== true && ((t as any).__goValue === undefined || (t as any).__goType?.charCodeAt(0) !== 42) ? (t as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(t)).Field(3), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as reflect.StructField).Type).Elem(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))!)
 	np.Elem().Field(0).SetFloat(1.5)
 	reflect.ValueOf($.interfaceValue(d, "*main.Data", /* @__PURE__ */ $.pointerType("main.Data"))).Elem().Field(3).Set(np)
-	await $.println("new:", $.pointerValue<Option>(d.value.OptP).Value)
+	await $.println("new:", $.printNumber($.pointerValue<Option>(d.value.OptP).Value, "float64"))
 	let __goscriptTuple0: any = $.typeAssertTuple<Option | $.VarRef<Option> | null>(np.Interface(), /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.Option", "main.Option[float64]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("float64"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 8, true)])))
 	let op: Option | $.VarRef<Option> | null = __goscriptTuple0[0]
 	let ok: boolean = __goscriptTuple0[1]
-	await $.println("assert:", ok, $.pointerValue<Option>(op).Value)
+	await $.println("assert:", ok, $.printNumber($.pointerValue<Option>(op).Value, "float64"))
 	reflect.ValueOf($.interfaceValue(d, "*main.Data", /* @__PURE__ */ $.pointerType("main.Data"))).Elem().Field(0).Set(reflect.ValueOf($.structInterfaceValue(new Option(true, null! as $.Slice<Item>, true), "main.Option", /* @__PURE__ */ $.genericStructType("main.Option", "main.Option[[]main.Item]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.sliceType("main.Item"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 24, true)]))))
 	await $.println("set:", d.value.Opt.Valid, $.sliceLen(d.value.Opt.Value))
 	let x: any = reflect.ValueOf($.structInterfaceValue((d.value.Pair).clone(), "main.Pair", /* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[int,main.Item]", () => [/* @__PURE__ */ $.structField("First", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Second", /* @__PURE__ */ $.pointerType("main.Item"), [1], 8, true), /* @__PURE__ */ $.structField("Both", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), [2], 16, true)]))).Interface()
@@ -240,11 +240,11 @@ export async function main(): globalThis.Promise<void> {
 	let g = (wrap(__goscriptStatic1(), 2.5) as Option)
 	await $.println("generic:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.structInterfaceValue((g).clone(), "main.Option", /* @__PURE__ */ $.genericStructType("main.Option", "main.Option[float64]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("float64"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 8, true)])))).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf($.structInterfaceValue((g).clone(), "main.Option", /* @__PURE__ */ $.genericStructType("main.Option", "main.Option[float64]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("float64"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 8, true)])))).Field(0), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as reflect.StructField).Type).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	reflect.ValueOf($.interfaceValue(d, "*main.Data", /* @__PURE__ */ $.pointerType("main.Data"))).Elem().Field(3).Elem().Set(reflect.ValueOf($.structInterfaceValue(g, "main.Option", /* @__PURE__ */ $.genericStructType("main.Option", "main.Option[float64]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("float64"), [0], 0, true), /* @__PURE__ */ $.structField("Valid", /* @__PURE__ */ $.basicType("bool"), [1], 8, true)]))))
-	await $.println("generic set:", $.pointerValue<Option>(d.value.OptP).Value)
+	await $.println("generic set:", $.printNumber($.pointerValue<Option>(d.value.OptP).Value, "float64"))
 	let b = boxed(__goscriptStatic1(), 3.5)
 	await $.println("boxed:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf(b)).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	reflect.ValueOf($.interfaceValue(d, "*main.Data", /* @__PURE__ */ $.pointerType("main.Data"))).Elem().Field(3).Elem().Set(reflect.ValueOf(b))
-	await $.println("boxed set:", $.pointerValue<Option>(d.value.OptP).Value)
+	await $.println("boxed set:", $.printNumber($.pointerValue<Option>(d.value.OptP).Value, "float64"))
 }
 
 export function boxed(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {

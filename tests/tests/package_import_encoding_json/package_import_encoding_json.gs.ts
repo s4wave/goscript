@@ -206,7 +206,7 @@ export async function main(): globalThis.Promise<void> {
 	let mp: $.VarRef<globalThis.Map<string, number> | null> = $.varRef($.makeMap<string, number>([["a", 1], ["b", 2]]))
 	let to: any = $.interfaceValue(mp, "*map[string]float32", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("float32"))))
 	err = (json.Unmarshal(new Uint8Array([123, 34, 98, 34, 58, 53, 44, 34, 99, 34, 58, 51, 125]), to) as $.GoError)
-	await $.println("merge any:", err == null, $.len(mp.value), $.mapGet<string, number, number>(mp.value, "a", 0)[0], $.mapGet<string, number, number>(mp.value, "b", 0)[0], $.mapGet<string, number, number>(mp.value, "c", 0)[0])
+	await $.println("merge any:", err == null, $.len(mp.value), $.printNumber($.mapGet<string, number, number>(mp.value, "a", 0)[0], "float32"), $.printNumber($.mapGet<string, number, number>(mp.value, "b", 0)[0], "float32"), $.printNumber($.mapGet<string, number, number>(mp.value, "c", 0)[0], "float32"))
 	let m2: $.VarRef<globalThis.Map<string, number> | null> = $.varRef($.makeMap<string, number>([["x", 1]]))
 	json.Unmarshal(new Uint8Array([123, 34, 121, 34, 58, 50, 125]), $.interfaceValue(m2, "*map[string]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))))
 	await $.println("merge typed:", $.len(m2.value), $.mapGet<string, number, number>(m2.value, "x", 0)[0], $.mapGet<string, number, number>(m2.value, "y", 0)[0])

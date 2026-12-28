@@ -160,7 +160,7 @@ export async function main(): globalThis.Promise<void> {
 	let b = (a.value).clone()
 	b.sides.Top.V = 5
 	b.sides.Left.U = "em"
-	await $.println("copy:", a.value.sides.Top.V, a.value.sides.Left.U, b.sides.Top.V, b.sides.Left.U)
+	await $.println("copy:", $.printNumber(a.value.sides.Top.V, "float32"), a.value.sides.Left.U, $.printNumber(b.sides.Top.V, "float32"), b.sides.Left.U)
 
 	// Instances are copied when assigned, passed and returned.
 	let s = $.genericInstance(new sides(true, new unit(true, 2, "dp"), new unit(true), new unit(true), new unit(true)), __goscriptStatic1)
@@ -168,7 +168,7 @@ export async function main(): globalThis.Promise<void> {
 	t.Top.V = 9
 	let u = (s).clone()
 	u.Right.__goscriptAssign(new unit(true, 3, "x"))
-	await $.println("instance:", s.Top.V, t.Top.V, $.stringEqual(s.Right.U, ""), u.Right.U)
+	await $.println("instance:", $.printNumber(s.Top.V, "float32"), $.printNumber(t.Top.V, "float32"), $.stringEqual(s.Right.U, ""), u.Right.U)
 
 	// Instances with type arguments of other kinds.
 	let p = new pair(true, "k", $.genericInstance(new sides(true, 1, 2, 3, 4), __goscriptStatic3))

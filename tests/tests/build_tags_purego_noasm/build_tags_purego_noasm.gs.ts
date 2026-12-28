@@ -8,7 +8,7 @@ import * as __goscript_purego from "./purego.gs.ts"
 export async function main(): globalThis.Promise<void> {
 	await $.println("haveArchSqrt:", false)
 	await $.println("purego:", __goscript_purego.puregoImpl())
-	await $.println("sqrt(16):", sqrt(16))
+	await $.println("sqrt(16):", $.printNumber(sqrt(16), "float64"))
 }
 
 export function sqrt(x: number): number {

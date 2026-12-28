@@ -83,7 +83,7 @@ export async function constants(): globalThis.Promise<void> {
 	await $.println(calls)
 	let boxed: any = $.basicInterfaceValue(3, "int")
 	let [n, ok] = $.typeAssertTuple<number>(boxed, /* @__PURE__ */ $.basicType("int"))
-	await $.println(n, ok, 3298534883328n, -1n, 1.5)
+	await $.println(n, ok, 3298534883328n, -1n, $.printNumber(1.5, "float64"))
 	const text: string = "h\xc3\xa9llo"
 	const size: number = 9
 	await $.println(9, 6, 2, -2)

@@ -89,15 +89,15 @@ export async function main(): globalThis.Promise<void> {
 	let fs: $.Slice<number> = $.makeSlice<number>(0, 4, "float32")
 	let fview = $.goSlice(fs, undefined, 4)
 	fs = $.appendValues(fs, $.typedSliceHints.float32, 0.10000000149011612, 0.5, 2)
-	await $.println($.sliceLen(fs), $.cap(fs), $.typedSliceIndex(fview!, 0) == $.typedSliceIndex(fs!, 0), $.typedSliceIndex(fview!, 2))
+	await $.println($.sliceLen(fs), $.cap(fs), $.typedSliceIndex(fview!, 0) == $.typedSliceIndex(fs!, 0), $.printNumber($.typedSliceIndex(fview!, 2), "float32"))
 	fs = $.appendValues(fs, $.typedSliceHints.float32, 3, 4, 5)
 	$.sliceElems(fview!)[$.sliceSlot(fview!, 1)] = 9
-	await $.println($.sliceLen(fs), $.typedSliceIndex(fs!, 1), $.typedSliceIndex(fs!, 5), $.typedSliceIndex(fs!, 0) == 0.10000000149011612)
+	await $.println($.sliceLen(fs), $.printNumber($.typedSliceIndex(fs!, 1), "float32"), $.printNumber($.typedSliceIndex(fs!, 5), "float32"), $.typedSliceIndex(fs!, 0) == 0.10000000149011612)
 	let cs: $.Slice<$.Complex> = null! as $.Slice<$.Complex>
 	cs = $.appendValues(cs, $.appendZeros.complex, $.complex(1, 2), $.complex(3, 0))
 	let nps: $.Slice<pos | $.VarRef<pos> | null> = null! as $.Slice<pos | $.VarRef<pos> | null>
 	nps = $.appendValues(nps, $.appendZeros.nil, null, new pos(false, 8))
-	await $.println($.sliceLen(cs), $.real($.plainSliceIndex(cs!, 0)), $.imag($.plainSliceIndex(cs!, 1)), $.sliceLen(nps), $.plainSliceIndex(nps!, 0) == null, $.pointerValue<pos>($.plainSliceIndex(nps!, 1)).Line)
+	await $.println($.sliceLen(cs), $.printNumber($.real($.plainSliceIndex(cs!, 0)), "float64"), $.printNumber($.imag($.plainSliceIndex(cs!, 1)), "float64"), $.sliceLen(nps), $.plainSliceIndex(nps!, 0) == null, $.pointerValue<pos>($.plainSliceIndex(nps!, 1)).Line)
 }
 
 if ($.isMainScript(import.meta)) {

@@ -9,25 +9,25 @@ export async function main(): globalThis.Promise<void> {
 	let c = 0
 
 	c = a + b
-	await $.println("a + b =", c)
+	await $.println("a + b =", $.printNumber(c, "float64"))
 
 	c = a - b
-	await $.println("a - b =", c)
+	await $.println("a - b =", $.printNumber(c, "float64"))
 
 	c = a * b
-	await $.println("a * b =", c)
+	await $.println("a * b =", $.printNumber(c, "float64"))
 
 	c = a / b
-	await $.println("a / b =", c)
+	await $.println("a / b =", $.printNumber(c, "float64"))
 
 	// Assignment
 	let d = 7.89
 	c = d
-	await $.println("c =", c)
+	await $.println("c =", $.printNumber(c, "float64"))
 
 	// More complex expression
 	let e = ((a + b) * (c - d)) / a
-	await $.println("(a + b) * (c - d) / a =", e)
+	await $.println("(a + b) * (c - d) / a =", $.printNumber(e, "float64"))
 }
 
 if ($.isMainScript(import.meta)) {

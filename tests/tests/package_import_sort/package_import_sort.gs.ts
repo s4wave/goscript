@@ -144,9 +144,9 @@ export async function main(): globalThis.Promise<void> {
 
 	// Test float64 sorting
 	let floats = ($.typedSliceOf(Float64Array, [3.14, 2.71, 1.41]) as $.Slice<number>)
-	await $.println("Original floats:", $.typedSliceIndex(floats!, 0), $.typedSliceIndex(floats!, 1), $.typedSliceIndex(floats!, 2))
+	await $.println("Original floats:", $.printNumber($.typedSliceIndex(floats!, 0), "float64"), $.printNumber($.typedSliceIndex(floats!, 1), "float64"), $.printNumber($.typedSliceIndex(floats!, 2), "float64"))
 	sort2.Float64s(floats)
-	await $.println("Sorted floats:", $.typedSliceIndex(floats!, 0), $.typedSliceIndex(floats!, 1), $.typedSliceIndex(floats!, 2))
+	await $.println("Sorted floats:", $.printNumber($.typedSliceIndex(floats!, 0), "float64"), $.printNumber($.typedSliceIndex(floats!, 1), "float64"), $.printNumber($.typedSliceIndex(floats!, 2), "float64"))
 
 	// Test if floats are sorted
 	let floatSorted = sort2.Float64sAreSorted(floats)

@@ -33,9 +33,14 @@ const (
 	// RuntimeHelperLoadDeferredPackage shares a deferred package's import result.
 	RuntimeHelperLoadDeferredPackage RuntimeHelper = "builtin.loadDeferredPackage"
 
-	RuntimeHelperGo             RuntimeHelper = "builtin.go"
-	RuntimeHelperPrintln        RuntimeHelper = "builtin.println"
-	RuntimeHelperPrint          RuntimeHelper = "builtin.print"
+	RuntimeHelperGo      RuntimeHelper = "builtin.go"
+	RuntimeHelperPrintln RuntimeHelper = "builtin.println"
+	RuntimeHelperPrint   RuntimeHelper = "builtin.print"
+	// The print operand helpers return the text of the float and complex
+	// operands of print and println, whose Go type their values do not hold.
+	RuntimeHelperPrintNumber    RuntimeHelper = "builtin.printNumber"
+	RuntimeHelperPrintNumbers   RuntimeHelper = "builtin.printNumbers"
+	RuntimeHelperPrintGeneric   RuntimeHelper = "builtin.printGeneric"
 	RuntimeHelperInt            RuntimeHelper = "builtin.int"
 	RuntimeHelperUint           RuntimeHelper = "builtin.uint"
 	RuntimeHelperIntFromWide    RuntimeHelper = "builtin.intFromWide"
@@ -408,6 +413,9 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperGo, "go", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperPrintln, "println", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperPrint, "print", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperPrintNumber, "printNumber", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperPrintNumbers, "printNumbers", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperPrintGeneric, "printGeneric", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperInt, "int", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperUint, "uint", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperIntFromWide, "intFromWide", RuntimeHelperCategoryBuiltin),

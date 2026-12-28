@@ -149,14 +149,14 @@ export async function main(): globalThis.Promise<void> {
 	v.X = 10
 	let b = ($.mustTypeAssert<Vec>(a, "main.Vec")).clone()
 	b.Y = 20
-	await $.println($.mustTypeAssert<Vec>(a, "main.Vec").X, $.mustTypeAssert<Vec>(a, "main.Vec").Y, v.X, b.Y)
+	await $.println($.printNumber($.mustTypeAssert<Vec>(a, "main.Vec").X, "float32"), $.printNumber($.mustTypeAssert<Vec>(a, "main.Vec").Y, "float32"), $.printNumber(v.X, "float32"), $.printNumber(b.Y, "float32"))
 
 	// The box has the dynamic type of the value and its methods.
 	let s: Summer | null = $.structInterfaceValue<Summer | null>(new Vec(true, 3, 4), "main.Vec", "main.Vec")
 	let [, isVec] = $.typeAssertTuple<Vec>(s, "main.Vec")
 	let [, isPtr] = $.typeAssertTuple<Vec | $.VarRef<Vec> | null>(s, /* @__PURE__ */ $.pointerType("main.Vec"))
 	let [, isCelsius] = $.typeAssertTuple<Celsius>($.structInterfaceValue(new Vec(true), "main.Vec", "main.Vec"), "main.Celsius")
-	await $.println((__goscriptAwait = (s !== null && (s as any).__isVarRef !== true && ((s as any).__goValue === undefined || (s as any).__goType?.charCodeAt(0) !== 42) ? (s as Exclude<Summer, null>) : $.pointerValue<Exclude<Summer, null>>(s)).Sum(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), isVec, isPtr, isCelsius)
+	await $.println($.printNumber((__goscriptAwait = (s !== null && (s as any).__isVarRef !== true && ((s as any).__goValue === undefined || (s as any).__goType?.charCodeAt(0) !== 42) ? (s as Exclude<Summer, null>) : $.pointerValue<Exclude<Summer, null>>(s)).Sum(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), "float32"), isVec, isPtr, isCelsius)
 
 	// Boxes compare by type and value, also as map keys.
 	await $.println($.comparableEqual($.structInterfaceValue(new Vec(true, 1, 2), "main.Vec", "main.Vec"), $.structInterfaceValue(new Vec(true, 1, 2), "main.Vec", "main.Vec")), $.comparableEqual($.structInterfaceValue(new Vec(true, 1, 2), "main.Vec", "main.Vec"), $.structInterfaceValue(new Vec(true, 2, 1), "main.Vec", "main.Vec")), $.comparableEqual($.structInterfaceValue(new Vec(true), "main.Vec", "main.Vec"), $.structInterfaceValue(new Celsius(true), "main.Celsius", "main.Celsius")))
@@ -177,7 +177,7 @@ export async function main(): globalThis.Promise<void> {
 	let o = new Outer(true, new Vec(true, 5, 6), 7)
 	let oa: any = $.structInterfaceValue((o).clone(), "main.Outer", "main.Outer")
 	o.In.X = 50
-	await $.println($.mustTypeAssert<Outer>(oa, "main.Outer").In.X, $.mustTypeAssert<Outer>(oa, "main.Outer").N)
+	await $.println($.printNumber($.mustTypeAssert<Outer>(oa, "main.Outer").In.X, "float32"), $.mustTypeAssert<Outer>(oa, "main.Outer").N)
 
 	// A type switch and a value method on a boxed value.
 	for (let __goscriptRangeTarget0 = $.arrayToSlice<any>([$.structInterfaceValue(new Vec(true, 1, 1), "main.Vec", "main.Vec"), $.structInterfaceValue(new Celsius(true, 2, 2), "main.Celsius", "main.Celsius"), $.interfaceValue(new Vec(false, 3, 3), "*main.Vec", /* @__PURE__ */ $.pointerType("main.Vec")), $.structInterfaceValue(new Outer(true), "main.Outer", "main.Outer")]), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
@@ -188,19 +188,19 @@ export async function main(): globalThis.Promise<void> {
 				case 0:
 					{
 						let t: Vec = $.markAsStructValue($.cloneStructValue($.typeAssert<Vec>(__goscriptTypeSwitchValue, "main.Vec").value))
-						await $.println("Vec", t.Sum())
+						await $.println("Vec", $.printNumber(t.Sum(), "float32"))
 					}
 					break
 				case 1:
 					{
 						let t: Celsius = $.markAsStructValue($.cloneStructValue($.typeAssert<Celsius>(__goscriptTypeSwitchValue, "main.Celsius").value))
-						await $.println("Celsius", t.X)
+						await $.println("Celsius", $.printNumber(t.X, "float32"))
 					}
 					break
 				case 2:
 					{
 						let t: Vec | $.VarRef<Vec> | null = $.typeAssert<Vec | $.VarRef<Vec> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("main.Vec")).value
-						await $.println("*Vec", $.pointerValue<Vec>(t).Sum())
+						await $.println("*Vec", $.printNumber($.pointerValue<Vec>(t).Sum(), "float32"))
 					}
 					break
 				default:

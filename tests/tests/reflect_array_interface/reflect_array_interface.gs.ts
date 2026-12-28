@@ -55,7 +55,7 @@ export async function main(): globalThis.Promise<void> {
 	v.Field(1).Set(reflect.ValueOf($.interfaceValue($.cloneArrayValue(f), "[3]float32", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 3))))
 	let b: any = $.interfaceValue($.arrayValue([true, false]), "[2]bool", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("bool"), 2))
 	v.Field(2).Set(reflect.ValueOf(b))
-	await $.println("fields:", g.value.N[0], g.value.N[1], g.value.F[2], g.value.B[0], g.value.B[1])
+	await $.println("fields:", g.value.N[0], g.value.N[1], $.printNumber(g.value.F[2], "float32"), g.value.B[0], g.value.B[1])
 
 	// Set a whole array through a pointer.
 	let arr: $.VarRef<number[]> = $.varRef($.arrayValue(new globalThis.Array<number>(2).fill(0)))

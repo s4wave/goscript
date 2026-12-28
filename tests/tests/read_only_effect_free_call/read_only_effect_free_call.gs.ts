@@ -94,16 +94,16 @@ export async function main(): globalThis.Promise<void> {
 	let a = new vec(true, 1, 2)
 	let b = a.add(new vec(true, 3, 4))
 	a.x = 10
-	await $.println("add", b.x, b.y, a.x)
+	await $.println("add", $.printNumber(b.x, "float32"), $.printNumber(b.y, "float32"), $.printNumber(a.x, "float32"))
 
 	let h = new holder(false, new vec(true, 5, 6))
 	let h$: holder = h == null ? $.pointerTarget<holder>(h) : (h as any).__isVarRef === true ? (h as any).value : (h as any).__goValue === undefined ? (h as any) : $.pointerTarget<holder>(h)
 	let c = (h$ as holder).pos.scale(2);
 	;(h$ as holder).pos.y = 0
-	await $.println("scale", c.x, c.y, (h$ as holder).pos.y)
+	await $.println("scale", $.printNumber(c.x, "float32"), $.printNumber(c.y, "float32"), $.printNumber((h$ as holder).pos.y, "float32"))
 
 	let d = $.markAsStructValue($.cloneStructValue((h$ as holder).pos)).addBump(a)
-	await $.println("bump", d.x, d.y, counter)
+	await $.println("bump", $.printNumber(d.x, "float32"), $.printNumber(d.y, "float32"), counter)
 }
 
 if ($.isMainScript(import.meta)) {

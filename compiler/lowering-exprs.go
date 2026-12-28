@@ -713,6 +713,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 				if ctx.deferState != nil {
 					ctx.deferState.async = true
 				}
+				args = o.lowerPrintArgs(ctx, expr, args)
 				return "await " + o.runtimeOwner.QualifiedHelper(helper) + "(" + strings.Join(args, ", ") + ")", diagnostics
 			case "append":
 				// Appended values copy at the argument boundary, before callers

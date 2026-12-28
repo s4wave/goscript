@@ -42,7 +42,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("shift:", ($.uint((((((s << 15) & 0xffff)) + (((s << 15) & 0xffff))) & 0xffff), 16)), $.uint(~s, 16))
 
 	let i8 = 127
-	await $.println("int8:", ($.int(((i8 + 1) << 24 >> 24), 8)), ($.int(((i8 * 2) << 24 >> 24), 8)))
+	await $.println("int8:", ($.int(((i8 + 1) << 24 >> 24), 8)), $.printNumber(($.int(((i8 * 2) << 24 >> 24), 8)), "float64"))
 
 	// A 64-bit integer converts to the nearest float64, and int of a uint64
 	// keeps the signed value of its 64 bits.

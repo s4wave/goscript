@@ -28,7 +28,7 @@ export function __goscript_set_Nothing(__goscriptValue: any): void {
 }
 
 export async function main(): globalThis.Promise<void> {
-	await $.println(3.14)
+	await $.println($.printNumber(3.14, "float64"))
 	await $.println(false)
 	// println(Big) // Commented out until large integer handling is implemented
 	// println(Small) // Commented out as it depends on Big

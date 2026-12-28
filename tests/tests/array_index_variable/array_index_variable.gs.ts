@@ -118,7 +118,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("sum", sum)
 	let local = $.arrayValue([0.5, 1.5, 2.5, 3.5], __goscriptStatic4())
 	let j = 2
-	await $.println("local", local[$.checkArrayIndex(j, 4)], local[$.checkArrayIndex(j + 1, 4)])
+	await $.println("local", $.printNumber(local[$.checkArrayIndex(j, 4)], "float64"), $.printNumber(local[$.checkArrayIndex(j + 1, 4)], "float64"))
 	await $.println("grid", (grid[1])[$.checkArrayIndex(j, 3)], (grid[$.checkArrayIndex(j - 1, 2)])[0])
 	let h = new holder(true, $.arrayValue([new point(true, 1, 2), new point(true, 3, 4)], __goscriptStatic2()), $.arrayValue(["a", "b", "c"]))
 	let k = 1
@@ -137,7 +137,7 @@ export async function main(): globalThis.Promise<void> {
 		await $.println(lookup(j + 6))
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await recoverMsg("negative:", $.functionValue(async () => {
-		await $.println(local[$.checkArrayIndex(j - 3, 4)])
+		await $.println($.printNumber(local[$.checkArrayIndex(j - 3, 4)], "float64"))
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
 	await $.println("done")
 }

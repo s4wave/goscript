@@ -80,12 +80,12 @@ export async function receiverCopies(): globalThis.Promise<void> {
 	let m = $.varRef($.arrayValue([1, 2, 3, 4], __goscriptStatic0()))
 	let original = $.cloneArrayValue(m.value)
 	let r = Matrix_Scaled(m.value, 2)
-	await $.println("m:", m.value[0], m.value[1], m.value[2], m.value[3])
-	await $.println("r:", r[0], r[1], r[2], r[3])
+	await $.println("m:", $.printNumber(m.value[0], "float32"), $.printNumber(m.value[1], "float32"), $.printNumber(m.value[2], "float32"), $.printNumber(m.value[3], "float32"))
+	await $.println("r:", $.printNumber(r[0], "float32"), $.printNumber(r[1], "float32"), $.printNumber(r[2], "float32"), $.printNumber(r[3], "float32"))
 	await $.println("original equal:", $.arrayEqual(original, m.value))
-	await $.println("sum:", Matrix_Sum(m.value), m.value[0])
+	await $.println("sum:", $.printNumber(Matrix_Sum(m.value), "float32"), $.printNumber(m.value[0], "float32"))
 	let p = m
-	await $.println("ptr sum:", Matrix_Sum($.pointerValue<Matrix>(p)), $.arrayIndex($.pointerValue<number[]>(p), 0))
+	await $.println("ptr sum:", $.printNumber(Matrix_Sum($.pointerValue<Matrix>(p)), "float32"), $.printNumber($.arrayIndex($.pointerValue<number[]>(p), 0), "float32"))
 }
 
 var __goscriptStatic0$value: any

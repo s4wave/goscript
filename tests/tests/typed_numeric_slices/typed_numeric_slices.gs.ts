@@ -106,7 +106,7 @@ export async function localLiterals(): globalThis.Promise<void> {
 	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("uint32")], results: [] } as $.FunctionTypeInfo))
 	add(0x80000000)
 	add(0x80000001)
-	await $.println("local loop:", t, $.typedSliceIndex(acc!, 0), $.typedSliceIndex(acc!, 1))
+	await $.println("local loop:", $.printNumber(t, "float32"), $.typedSliceIndex(acc!, 0), $.typedSliceIndex(acc!, 1))
 	let __goscriptShadow0 = 0.0
 	for (let __goscriptRangeTarget1 = ($.typedSliceOf(Float64Array, [0.5, 0.25]) as $.Slice<number>), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		let e = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as number)
@@ -115,7 +115,7 @@ export async function localLiterals(): globalThis.Promise<void> {
 	let w: $.Slice<number> = $.arrayToSlice<number>([1, 2])
 	w = ($.typedSliceOf(Int16Array, [32767]) as $.Slice<number>)
 	$.sliceElems(w!)[$.sliceSlot(w!, 0)] = (($.sliceElems(w!)[$.sliceSlot(w!, 0)] + 1) << 16 >> 16)
-	await $.println("local range:", __goscriptShadow0, $.typedSliceIndex(w!, 0), $.sliceLen(w))
+	await $.println("local range:", $.printNumber(__goscriptShadow0, "float64"), $.typedSliceIndex(w!, 0), $.sliceLen(w))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -147,15 +147,15 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("float32:", $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.typedSliceIndex(f32!, 0) == 0.1, $.typedSliceIndex(f32!, 1) == 0.30000001192092896, $.typedSliceIndex(f32!, 1) == 0.3, $.typedSliceIndex(f32!, 2) == 1.6777216e+07)
 	let f64 = ($.typedSliceOf(Float64Array, [0.1]) as $.Slice<number>)
 	$.sliceElems(f64!)[$.sliceSlot(f64!, 0)] *= 3
-	await $.println("float64:", $.typedSliceIndex(f64!, 0) == 0.3, $.typedSliceIndex(f64!, 0))
-	await $.println("variadic:", sum(($.typedSliceOf(Float32Array, [1.5, 2.25, 0.125]) as $.Slice<number>)), sum($.goSlice(f32, undefined, 2)) == (globalThis.Math.fround($.typedSliceIndex(f32!, 0) + $.typedSliceIndex(f32!, 1))))
+	await $.println("float64:", $.typedSliceIndex(f64!, 0) == 0.3, $.printNumber($.typedSliceIndex(f64!, 0), "float64"))
+	await $.println("variadic:", $.printNumber(sum(($.typedSliceOf(Float32Array, [1.5, 2.25, 0.125]) as $.Slice<number>)), "float32"), sum($.goSlice(f32, undefined, 2)) == (globalThis.Math.fround($.typedSliceIndex(f32!, 0) + $.typedSliceIndex(f32!, 1))))
 
 	// Nil and empty slices differ, and nil appends as empty.
 	let nilF: $.Slice<number> = null! as $.Slice<number>
 	let empty = ($.typedSliceOf(Float32Array, []) as $.Slice<number>)
 	await $.println("nil:", nilF == null, empty == null, $.sliceLen(nilF), $.sliceLen(empty), $.cap(empty))
 	nilF = $.appendValues(nilF, $.typedSliceHints.float32, 1, 2)
-	await $.println("append nil:", $.sliceLen(nilF), $.typedSliceIndex(nilF!, 0), $.typedSliceIndex(nilF!, 1))
+	await $.println("append nil:", $.sliceLen(nilF), $.printNumber($.typedSliceIndex(nilF!, 0), "float32"), $.printNumber($.typedSliceIndex(nilF!, 1), "float32"))
 	let nilU: $.Slice<number> = null! as $.Slice<number>
 	nilU = $.appendSlice(nilU, ($.typedSliceOf(Uint16Array, []) as $.Slice<number>), $.typedSliceHints.uint16)
 	await $.println("append none to nil:", nilU == null)
@@ -165,10 +165,10 @@ export async function main(): globalThis.Promise<void> {
 	let base = $.makeSlice<number>(2, 4, "float32")
 	let a = $.appendOne(base, 3, $.typedSliceHints.float32)
 	let b = $.appendOne(base, 4, $.typedSliceHints.float32)
-	await $.println("shared:", $.typedSliceIndex(a!, 2), $.typedSliceIndex(b!, 2), $.sliceLen(a), $.cap(a))
+	await $.println("shared:", $.printNumber($.typedSliceIndex(a!, 2), "float32"), $.printNumber($.typedSliceIndex(b!, 2), "float32"), $.sliceLen(a), $.cap(a))
 	let c = $.appendValues(a, $.typedSliceHints.float32, 5, 6)
 	$.sliceElems(c!)[$.sliceSlot(c!, 0)] = 9
-	await $.println("grown:", $.sliceLen(c), $.cap(c) >= 5, $.typedSliceIndex(a!, 0), $.typedSliceIndex(c!, 0), $.typedSliceIndex(c!, 4))
+	await $.println("grown:", $.sliceLen(c), $.cap(c) >= 5, $.printNumber($.typedSliceIndex(a!, 0), "float32"), $.printNumber($.typedSliceIndex(c!, 0), "float32"), $.printNumber($.typedSliceIndex(c!, 4), "float32"))
 	let grow: $.Slice<number> = null! as $.Slice<number>
 	for (let i = 0; i < 1000; i++) {
 		grow = $.appendOne(grow, $.int(globalThis.Math.imul($.int(i, 32), 3000000), 32), $.typedSliceHints.int32)
@@ -196,30 +196,30 @@ export async function main(): globalThis.Promise<void> {
 	// between typed and generic slices.
 	let src = ($.typedSliceOf(Float64Array, [1, 2, 3, 4, 5]) as $.Slice<number>)
 	let n = $.copy($.goSlice(src, 1, undefined), src)
-	await $.println("overlap copy:", n, $.typedSliceIndex(src!, 0), $.typedSliceIndex(src!, 1), $.typedSliceIndex(src!, 4))
+	await $.println("overlap copy:", n, $.printNumber($.typedSliceIndex(src!, 0), "float64"), $.printNumber($.typedSliceIndex(src!, 1), "float64"), $.printNumber($.typedSliceIndex(src!, 4), "float64"))
 	let gen: $.Slice<number> = (makeOf(__goscriptStatic1(), 3) as $.Slice<number>)
 	$.sliceElems(gen!)[$.sliceSlot(gen!, 0)] = 0.10000000149011612
 	n = $.copy(f32, gen)
-	await $.println("copy from generic:", n, $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.typedSliceIndex(f32!, 2))
+	await $.println("copy from generic:", n, $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.printNumber($.typedSliceIndex(f32!, 2), "float32"))
 	n = $.copy(gen, ($.typedSliceOf(Float32Array, [7, 8]) as $.Slice<number>))
-	await $.println("copy to generic:", n, $.typedSliceIndex(gen!, 0), $.typedSliceIndex(gen!, 1))
+	await $.println("copy to generic:", n, $.printNumber($.typedSliceIndex(gen!, 0), "float32"), $.printNumber($.typedSliceIndex(gen!, 1), "float32"))
 	gen = $.appendOne(gen, 1.5, $.typedSliceHints.float32)
-	await $.println("append generic:", $.sliceLen(gen), $.typedSliceIndex(gen!, 3))
+	await $.println("append generic:", $.sliceLen(gen), $.printNumber($.typedSliceIndex(gen!, 3), "float32"))
 	let plain: $.Slice<number> = (appendOf(__goscriptStatic1(), null, ($.typedSliceOf(Float32Array, [0.10000000149011612, 2]) as $.Slice<number>)) as $.Slice<number>)
 	n = $.copy(f32, plain)
-	await $.println("copy from plain:", n, $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.typedSliceIndex(f32!, 1))
+	await $.println("copy from plain:", n, $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.printNumber($.typedSliceIndex(f32!, 1), "float32"))
 	n = $.copy(plain, ($.typedSliceOf(Float32Array, [7]) as $.Slice<number>))
 	plain = $.appendOne(plain, 3, $.typedSliceHints.float32)
 	$.sliceElems(plain!)[$.sliceSlot(plain!, 1)] = globalThis.Math.fround($.sliceElems(plain!)[$.sliceSlot(plain!, 1)] + 0.10000000149011612)
-	await $.println("copy to plain:", n, $.typedSliceIndex(plain!, 0), $.sliceLen(plain), $.typedSliceIndex(plain!, 1) == 2.0999999046325684)
+	await $.println("copy to plain:", n, $.printNumber($.typedSliceIndex(plain!, 0), "float32"), $.sliceLen(plain), $.typedSliceIndex(plain!, 1) == 2.0999999046325684)
 
 	// Arrays stay arrays, and a slice of an array shares its elements.
 	let arr = $.arrayValue([1, 2, 3, 4], __goscriptStatic2())
 	let _as: $.Slice<number> = $.goSlice(arr, 1, 3)
 	$.sliceElems(_as!)[$.sliceSlot(_as!, 0)] = 20
-	await $.println("array slice:", arr[1], $.sliceLen(_as), $.cap(_as))
+	await $.println("array slice:", $.printNumber(arr[1], "float32"), $.sliceLen(_as), $.cap(_as))
 	_as = $.appendOne(_as, 30, $.typedSliceHints.float32)
-	await $.println("array append:", arr[3])
+	await $.println("array append:", $.printNumber(arr[3], "float32"))
 	let arr2 = $.cloneArrayValue($.sliceToArray<number>($.goSlice(w, undefined, 3), 3))
 	arr2[0] = 100
 	await $.println("slice to array:", arr2[0], $.typedSliceIndex(w!, 0), 3)
@@ -237,12 +237,12 @@ export async function main(): globalThis.Promise<void> {
 	p!.value = 2.5
 	let q = $.indexRef(w!, 2)
 	q!.value = ((q!.value + 1) >>> 0)
-	await $.println("pointer:", $.typedSliceIndex(f64!, 0), $.typedSliceIndex(w!, 2), $.indexAddress(w!, 2) == $.indexAddress(mid!, 0))
+	await $.println("pointer:", $.printNumber($.typedSliceIndex(f64!, 0), "float64"), $.typedSliceIndex(w!, 2), $.indexAddress(w!, 2) == $.indexAddress(mid!, 0))
 
 	// Named element types and type switches tell typed slices apart.
 	let temps: $.Slice<celsius> = ($.typedSliceOf(Float32Array, [36.599998474121094, 37.20000076293945]) as $.Slice<celsius>)
 	temps = $.appendOne(temps, 38, $.typedSliceHints.float32)
-	await $.println("named:", $.sliceLen(temps), $.typedSliceIndex(temps!, 2), kind($.interfaceValue(temps, "[]main.celsius", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32", "main.celsius")))))
+	await $.println("named:", $.sliceLen(temps), $.printNumber($.typedSliceIndex(temps!, 2), "float32"), kind($.interfaceValue(temps, "[]main.celsius", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32", "main.celsius")))))
 	await $.println("kinds:", kind($.interfaceValue(f32, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32")))), kind($.interfaceValue(f64, "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64")))), kind($.interfaceValue(i32, "[]int32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32")))), kind($.interfaceValue(u32, "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")))), kind($.interfaceValue(i16, "[]int16", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int16")))), kind($.interfaceValue(u16, "[]uint16", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint16")))), kind($.interfaceValue(i8, "[]int8", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int8")))), kind($.interfaceValue(new Uint8Array([1]) as $.Slice<number>, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))))
 	let anyRunes: any = $.interfaceValue($.stringToRunes("h\xc3\xa9"), "[]rune", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32")))
 	let [, isRunes] = $.typeAssertTuple<$.Slice<number>>(anyRunes, /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32")))

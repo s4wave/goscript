@@ -166,51 +166,51 @@ export async function main(): globalThis.Promise<void> {
 	let s: $.VarRef<Sides> = $.varRef($.genericInstance(new Sides(true, new Value(true), new Value(true), new Value(true), new Value(true)), __goscriptStatic1))
 	s.value.SetHorizontal(__goscriptStatic0(), new Value(true, 24))
 	s.value.Left.Set(16)
-	await $.println("horizontal:", s.value.Left.V, s.value.Right.V)
+	await $.println("horizontal:", $.printNumber(s.value.Left.V, "float32"), $.printNumber(s.value.Right.V, "float32"))
 
 	s.value.SetAll(__goscriptStatic0(), new Value(true, 10))
 	s.value.Top.Set(1)
 	s.value.Left.Set(2)
-	await $.println("all:", s.value.Top.V, s.value.Right.V, s.value.Bottom.V, s.value.Left.V)
+	await $.println("all:", $.printNumber(s.value.Top.V, "float32"), $.printNumber(s.value.Right.V, "float32"), $.printNumber(s.value.Bottom.V, "float32"), $.printNumber(s.value.Left.V, "float32"))
 
 	let v = new Value(true, 1)
 	let c = $.varRef(((copyOf(__goscriptStatic0(), (v).clone())).clone() as Value))
 	c.value.Set(2)
-	await $.println("copyOf:", v.V, c.value.V)
+	await $.println("copyOf:", $.printNumber(v.V, "float32"), $.printNumber(c.value.V, "float32"))
 
 	let __goscriptTuple0: any = twoCopies(__goscriptStatic0(), new Value(true, 15))
 	let a1: $.VarRef<Value> = $.varRef((__goscriptTuple0[0] as Value))
 	let b1: Value = (__goscriptTuple0[1] as Value)
 	a1.value.Set(16)
-	await $.println("twoCopies:", a1.value.V, b1.V)
+	await $.println("twoCopies:", $.printNumber(a1.value.V, "float32"), $.printNumber(b1.V, "float32"))
 
 	let d: $.VarRef<Value> = $.varRef(new Value(true))
 	store(__goscriptStatic0(), d, (v).clone())
 	d.value.Set(3)
-	await $.println("store:", v.V, d.value.V)
+	await $.println("store:", $.printNumber(v.V, "float32"), $.printNumber(d.value.V, "float32"))
 
 	let xs = (fill(__goscriptStatic0(), 2, new Value(true, 5)) as $.Slice<Value>)
 	$.plainSliceIndex(xs!, 0).Set(6)
-	await $.println("fill:", $.plainSliceIndex(xs!, 0).V, $.plainSliceIndex(xs!, 1).V)
+	await $.println("fill:", $.printNumber($.plainSliceIndex(xs!, 0).V, "float32"), $.printNumber($.plainSliceIndex(xs!, 1).V, "float32"))
 
 	let ys = (appendTwice(__goscriptStatic0(), null, new Value(true, 7)) as $.Slice<Value>)
 	$.plainSliceIndex(ys!, 0).Set(8)
-	await $.println("append:", $.plainSliceIndex(ys!, 0).V, $.plainSliceIndex(ys!, 1).V)
+	await $.println("append:", $.printNumber($.plainSliceIndex(ys!, 0).V, "float32"), $.printNumber($.plainSliceIndex(ys!, 1).V, "float32"))
 
 	let m = $.makeMap<string, Value>([])
 	setTwo(__goscriptStatic0(), m, new Value(true, 9))
 	let a = $.varRef(($.mapGet<string, Value, Value>(m, "a", new Value(true))[0]).clone())
 	a.value.Set(10)
 	$.mapSet(m, "a", (a.value).clone())
-	await $.println("map:", $.mapGet<string, Value, Value>(m, "a", new Value(true))[0].V, $.mapGet<string, Value, Value>(m, "b", new Value(true))[0].V)
+	await $.println("map:", $.printNumber($.mapGet<string, Value, Value>(m, "a", new Value(true))[0].V, "float32"), $.printNumber($.mapGet<string, Value, Value>(m, "b", new Value(true))[0].V, "float32"))
 
 	let p = (pair(__goscriptStatic0(), new Value(true, 11)) as Value[])
 	p[0].Set(12)
-	await $.println("pair:", p[0].V, p[1].V)
+	await $.println("pair:", $.printNumber(p[0].V, "float32"), $.printNumber(p[1].V, "float32"))
 
 	let b = (makeBox(__goscriptStatic0(), new Value(true, 13)) as box)
 	b.A.Set(14)
-	await $.println("box:", b.A.V, b.B.V)
+	await $.println("box:", $.printNumber(b.A.V, "float32"), $.printNumber(b.B.V, "float32"))
 
 	// Copying a generic struct copies its struct-typed fields, so assigning
 	// to a field of the original leaves the copy unchanged.
@@ -218,11 +218,11 @@ export async function main(): globalThis.Promise<void> {
 	let cp = (orig).clone()
 	cp.Bottom.__goscriptAssign(new Value(true, 2))
 	orig.Bottom.__goscriptAssign(new Value(true, 3))
-	await $.println("struct copy:", orig.Bottom.V, cp.Bottom.V)
+	await $.println("struct copy:", $.printNumber(orig.Bottom.V, "float32"), $.printNumber(cp.Bottom.V, "float32"))
 	let orig2 = $.genericInstance(new Sides(true, new Value(true, 4), new Value(true), new Value(true), new Value(true)), __goscriptStatic1)
 	let cp2 = (orig2).clone()
 	orig2.Top.Set(5)
-	await $.println("struct copy method:", orig2.Top.V, cp2.Top.V)
+	await $.println("struct copy method:", $.printNumber(orig2.Top.V, "float32"), $.printNumber(cp2.Top.V, "float32"))
 
 	let si: $.VarRef<Sides> = $.varRef($.genericInstance(new Sides(true, 0, 0, 0, 0), __goscriptStatic3))
 	si.value.SetAll(__goscriptStatic2(), 4)

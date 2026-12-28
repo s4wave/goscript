@@ -147,7 +147,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(s.value.SetAny(__goscriptStatic0(), $.basicInterfaceValue(7, "int")))
 
 	let f: $.VarRef<Sides> = $.varRef($.genericInstance(new Sides(true, 0, 0), __goscriptStatic6))
-	await $.println(f.value.SetAny(__goscriptStatic5(), $.basicInterfaceValue(1.5, "float32")), f.value.Top)
+	await $.println(f.value.SetAny(__goscriptStatic5(), $.basicInterfaceValue(1.5, "float32")), $.printNumber(f.value.Top, "float32"))
 	await $.println(f.value.SetAny(__goscriptStatic5(), $.basicInterfaceValue(1.5, "float64")))
 	await $.println(f.value.SetAny(__goscriptStatic5(), "x"))
 

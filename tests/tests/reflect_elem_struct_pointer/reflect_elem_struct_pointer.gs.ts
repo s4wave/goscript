@@ -318,13 +318,13 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(e.NumField(), e.Field(0).String(), e.CanSet())
 	e.Field(0).SetString("bbb")
 	e.FieldByName("B").SetFloat(2.5)
-	await $.println($.pointerValue<T>(s.value).A, $.pointerValue<T>(s.value).B)
+	await $.println($.pointerValue<T>(s.value).A, $.printNumber($.pointerValue<T>(s.value).B, "float32"))
 
 	// Field Values copied into a slice read back what was set through them.
 	let fields = $.arrayToSlice<reflect.Value>([e.Field(0), e.Field(1)])
 	$.plainSliceIndex(fields!, 0).SetString("ccc")
 	$.plainSliceIndex(fields!, 1).SetFloat(1.5)
-	await $.println($.plainSliceIndex(fields!, 0).String(), $.plainSliceIndex(fields!, 1).Float(), $.pointerValue<T>(s.value).A, $.pointerValue<T>(s.value).B)
+	await $.println($.plainSliceIndex(fields!, 0).String(), $.printNumber($.plainSliceIndex(fields!, 1).Float(), "float64"), $.pointerValue<T>(s.value).A, $.printNumber($.pointerValue<T>(s.value).B, "float32"))
 
 	// Values made by New read back what was set through them, as decoders
 	// building map keys do.
@@ -346,7 +346,7 @@ export async function main(): globalThis.Promise<void> {
 	f.SetFloat(2.5)
 	let b = reflect.New($.pointerValueOrNil(reflect.TypeOf(false))!).Elem()
 	b.SetBool(true)
-	await $.println(f.Float(), b.Bool())
+	await $.println($.printNumber(f.Float(), "float64"), b.Bool())
 
 	// Assign a slice through its reflected storage.
 	let sl = reflect.New($.pointerValueOrNil(reflect.TypeOf($.interfaceValue($.arrayToSlice<string>([]), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")))))!).Elem()

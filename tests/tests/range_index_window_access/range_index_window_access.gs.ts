@@ -38,13 +38,13 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget0 = xs, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
 		;(__goscriptRangeWindow0.backing as any[])[__goscriptRangeWindow0.offset + i] = (((__goscriptRangeWindow0.backing as any[])[__goscriptRangeWindow0.offset + i] as number) * 2) + 1
 	}
-	await $.println($.typedSliceIndex(xs!, 0), $.typedSliceIndex(xs!, 3))
+	await $.println($.printNumber($.typedSliceIndex(xs!, 0), "float64"), $.printNumber($.typedSliceIndex(xs!, 3), "float64"))
 
 	let sub = $.goSlice(xs, 1, 3)
 	for (let __goscriptRangeTarget1 = sub, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		;(__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i] += 100
 	}
-	await $.println($.typedSliceIndex(xs!, 1), $.typedSliceIndex(xs!, 2), $.sliceLen(sub))
+	await $.println($.printNumber($.typedSliceIndex(xs!, 1), "float64"), $.printNumber($.typedSliceIndex(xs!, 2), "float64"), $.sliceLen(sub))
 
 	let ps = $.arrayToSlice<P>([new P(true, 1, 2), new P(true, 3, 4)])
 	for (let __goscriptRangeTarget2 = ps, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), i = 0; i < __goscriptRangeWindow2.length; i++) {
@@ -53,7 +53,7 @@ export async function main(): globalThis.Promise<void> {
 		let q = (((__goscriptRangeWindow2.backing as any[])[__goscriptRangeWindow2.offset + i] as P)).clone()
 		q.Y = 99
 	}
-	await $.println($.plainSliceIndex(ps!, 0).X, $.plainSliceIndex(ps!, 0).Y, $.plainSliceIndex(ps!, 1).X)
+	await $.println($.printNumber($.plainSliceIndex(ps!, 0).X, "float32"), $.printNumber($.plainSliceIndex(ps!, 0).Y, "float32"), $.printNumber($.plainSliceIndex(ps!, 1).X, "float32"))
 
 	let m = $.arrayToSlice<$.Slice<number>>([$.arrayToSlice<number>([1, 2]), $.arrayToSlice<number>([3, 4])])
 	for (let __goscriptRangeTarget4 = m, __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget4), i = 0; i < __goscriptRangeWindow3.length; i++) {

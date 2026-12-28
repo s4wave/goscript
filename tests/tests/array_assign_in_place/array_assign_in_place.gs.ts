@@ -157,7 +157,7 @@ export async function main(): globalThis.Promise<void> {
 	let words = $.arrayValue(new globalThis.Array<string>(2).fill(""))
 	let wp = $.indexRef(words, 1)
 	words = $.assignFieldValue(words, $.arrayValue(["a", "b"]), __goscriptStatic4())
-	await $.println("basic:", $.pointerValue<number>(fp), $.pointerValue<string>(wp))
+	await $.println("basic:", $.printNumber($.pointerValue<number>(fp), "float32"), $.pointerValue<string>(wp))
 
 	// A local array that nothing refers to takes a new array; one that a
 	// slice, a function literal or a kept receiver refers to is copied into.
