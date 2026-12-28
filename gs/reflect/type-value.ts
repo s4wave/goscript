@@ -208,7 +208,10 @@ export class Value {
   // mustBe panics unless v is of one of the kinds, for the given method.
   private mustBe(method: string, ...kinds: Kind[]): void {
     if (!kinds.includes(this.Kind())) {
-      throw new ValueError({ Kind: this.Kind(), Method: method })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: `reflect.Value.${method}`,
+      })
     }
   }
 
@@ -216,7 +219,7 @@ export class Value {
   // unexported field, for the given method.
   private mustBeExported(method: string): void {
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: method })
+      throw new ValueError({ Kind: Invalid, Method: `reflect.Value.${method}` })
     }
     if (this._readOnly) {
       throw new Error(
@@ -309,7 +312,7 @@ export class Value {
     if (value !== null) {
       return value
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Int' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Int' })
   }
 
   // Uint returns v's underlying value as a uint64, matching reflect.Value.Uint.
@@ -318,7 +321,7 @@ export class Value {
     if (value !== null && value >= 0n) {
       return value
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Uint' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Uint' })
   }
 
   public Float(): number {
@@ -326,7 +329,7 @@ export class Value {
     if (value !== null) {
       return value
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Float' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Float' })
   }
 
   public Bool(): boolean {
@@ -334,7 +337,7 @@ export class Value {
     if (typeof current === 'boolean') {
       return current
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Bool' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Bool' })
   }
 
   private numericValue(): number | null {
@@ -378,7 +381,7 @@ export class Value {
         return value.size
       }
       if (value !== null && value !== undefined) {
-        throw new ValueError({ Kind: this.Kind(), Method: 'Len' })
+        throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Len' })
       }
       return 0
     }
@@ -416,7 +419,7 @@ export class Value {
     }
 
     // Any other kind has no length.
-    throw new ValueError({ Kind: this.Kind(), Method: 'Len' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Len' })
   }
 
   public Kind(): Kind {
@@ -425,7 +428,7 @@ export class Value {
 
   public Type(): Type {
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: 'Type' })
+      throw new ValueError({ Kind: Invalid, Method: 'reflect.Value.Type' })
     }
     return this._type
   }
@@ -469,7 +472,7 @@ export class Value {
         ),
       )
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Index' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Index' })
   }
 
   // Slice returns v[i:j].
@@ -563,7 +566,7 @@ export class Value {
     if (this.Kind() === String && typeof value === 'string') {
       return $.stringToBytes(value)
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Bytes' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Bytes' })
   }
 
   public Elem(): Value {
@@ -618,7 +621,7 @@ export class Value {
   public Field(i: number): Value {
     // Validate the kind and the field index.
     if (this.Kind() !== Struct) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Field' })
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Field' })
     }
     // A StructType gives the field's type and storage key directly, without
     // making a StructField.
@@ -737,7 +740,10 @@ export class Value {
       case UnsafePointer:
         break
       default:
-        throw new ValueError({ Kind: kind, Method: 'UnsafePointer' })
+        throw new ValueError({
+          Kind: kind,
+          Method: 'reflect.Value.UnsafePointer',
+        })
     }
     const value = this.currentValue()
     if (this.IsNil()) return null
@@ -771,7 +777,7 @@ export class Value {
       case UnsafePointer:
         break
       default:
-        throw new ValueError({ Kind: kind, Method: 'Pointer' })
+        throw new ValueError({ Kind: kind, Method: 'reflect.Value.Pointer' })
     }
     return Number($.unsafeAddress(this.UnsafePointer()))
   }
@@ -780,7 +786,10 @@ export class Value {
   // pointer that Addr returns.
   public UnsafeAddr(): number {
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: 'UnsafeAddr' })
+      throw new ValueError({
+        Kind: Invalid,
+        Method: 'reflect.Value.UnsafeAddr',
+      })
     }
     if (!this._addressable) {
       throw new Error('reflect.Value.UnsafeAddr of unaddressable value')
@@ -807,7 +816,7 @@ export class Value {
   // strings convert to and from byte and rune slices.
   public Convert(t: Type): Value {
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: 'Convert' })
+      throw new ValueError({ Kind: Invalid, Method: 'reflect.Value.Convert' })
     }
     return this.derive(
       new Value(convertValue(this.currentValue(), this.Type(), t), t),
@@ -900,7 +909,7 @@ export class Value {
   // named type.
   public Interface(): ReflectValue {
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: 'Interface' })
+      throw new ValueError({ Kind: Invalid, Method: 'reflect.Value.Interface' })
     }
     if (this._readOnly) {
       throw new Error(
@@ -1093,7 +1102,7 @@ export class Value {
     // function in the variable or field it refers to.
     const fn = this.currentValue()
     if (this.Kind() !== Func || typeof fn !== 'function') {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Call' })
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Call' })
     }
     this.mustBeExported('Call')
     return await callReflectFunction(
@@ -1109,7 +1118,10 @@ export class Value {
     // function in the variable or field it refers to.
     const fn = this.currentValue()
     if (this.Kind() !== Func || typeof fn !== 'function') {
-      throw new ValueError({ Kind: this.Kind(), Method: 'CallSlice' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.CallSlice',
+      })
     }
     this.mustBeExported('CallSlice')
     return await callReflectFunction(
@@ -1127,7 +1139,7 @@ export class Value {
     const value = this.currentValue()
     switch (this.Kind()) {
       case Invalid:
-        throw new ValueError({ Kind: Invalid, Method: 'IsZero' })
+        throw new ValueError({ Kind: Invalid, Method: 'reflect.Value.IsZero' })
       case Bool:
         return value === false || value === null
       case String:
@@ -1181,21 +1193,30 @@ export class Value {
 
   public MapRange(): MapIter | null {
     if (this.Kind() !== Map) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'MapRange' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.MapRange',
+      })
     }
     const value = this.currentValue()
     if (value === null || value === undefined) {
       return reflectHooks.mapRange!(new globalThis.Map(), this)
     }
     if (!(value instanceof globalThis.Map)) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'MapRange' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.MapRange',
+      })
     }
     return reflectHooks.mapRange!(value, this)
   }
 
   public MapIndex(key: Value): Value {
     if (this.Kind() !== Map) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'MapIndex' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.MapIndex',
+      })
     }
     // A key that is not in the map gives the zero Value. The key is looked
     // up as SetMapIndex stores it: not boxed, as Interface boxes a number.
@@ -1217,14 +1238,20 @@ export class Value {
 
   public MapKeys(): $.Slice<Value> {
     if (this.Kind() !== Map) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'MapKeys' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.MapKeys',
+      })
     }
     const value = this.currentValue()
     if (value === null || value === undefined) {
       return $.makeSlice<Value>(0)
     }
     if (!(value instanceof globalThis.Map)) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'MapKeys' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.MapKeys',
+      })
     }
     const keyType = this.Type().Key()
     const keys: Value[] = []
@@ -1237,7 +1264,10 @@ export class Value {
   public Complex(): $.Complex {
     const k = this.Kind()
     if (k !== Complex64 && k !== Complex128) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Complex' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.Complex',
+      })
     }
     const value = this._parentVarRef ? this._parentVarRef.value : this._value
     if (value === null || value === undefined) {
@@ -1268,7 +1298,7 @@ export class Value {
   // channel. It panics if v is not a channel that can receive.
   public recvChan(): $.Channel<ReflectValue> | null {
     if (this.Kind() !== Chan) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Recv' })
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Recv' })
     }
     if (this._type.ChanDir() === SendDir) {
       throw new Error('reflect: recv on send-only channel')
@@ -1280,7 +1310,7 @@ export class Value {
   // channel. It panics if v is not a channel that can send.
   public sendChan(): $.Channel<ReflectValue> | null {
     if (this.Kind() !== Chan) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Send' })
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Send' })
     }
     if (this._type.ChanDir() === RecvDir) {
       throw new Error('reflect: send on recv-only channel')
@@ -1373,7 +1403,10 @@ export class Value {
   public SetCap(n: number): void {
     this.mustBeAssignable('SetCap')
     if (this.Kind() !== Slice) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'SetCap' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.SetCap',
+      })
     }
     const value = this.currentValue() as $.Slice<unknown>
     if (n < $.len(value) || n > $.cap(value)) {
@@ -1391,7 +1424,7 @@ export class Value {
       return
     }
     if (k !== Slice) {
-      throw new ValueError({ Kind: k, Method: 'Clear' })
+      throw new ValueError({ Kind: k, Method: 'reflect.Value.Clear' })
     }
     for (let i = 0; i < this.Len(); i++) {
       this.Index(i).SetZero()
@@ -1441,7 +1474,7 @@ export class Value {
     if (k === Complex128) {
       return false
     }
-    throw new ValueError({ Kind: k, Method: 'OverflowComplex' })
+    throw new ValueError({ Kind: k, Method: 'reflect.Value.OverflowComplex' })
   }
 
   // Comparable reports whether v is comparable. For an interface, array or
@@ -1542,7 +1575,10 @@ export class Value {
   public SetLen(n: number): void {
     this.mustBeAssignable('SetLen')
     if (this.Kind() !== Slice) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'SetLen' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.SetLen',
+      })
     }
     const value = this.currentValue() as $.Slice<unknown>
     if (n < 0 || n > $.cap(value)) {
@@ -1555,10 +1591,16 @@ export class Value {
   public SetMapIndex(key: Value, elem: Value): void {
     // A map is changed in place, so, as in Go, it need not be settable.
     if (!this.IsValid()) {
-      throw new ValueError({ Kind: Invalid, Method: 'SetMapIndex' })
+      throw new ValueError({
+        Kind: Invalid,
+        Method: 'reflect.Value.SetMapIndex',
+      })
     }
     if (this.Kind() !== Map) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'SetMapIndex' })
+      throw new ValueError({
+        Kind: this.Kind(),
+        Method: 'reflect.Value.SetMapIndex',
+      })
     }
     const mapObj = this.currentValue()
     if (!(mapObj instanceof globalThis.Map)) {
@@ -1579,7 +1621,7 @@ export class Value {
   // for another n elements, so that SetLen can extend the length after it.
   public Grow(n: number): void {
     if (this.Kind() !== Slice) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'Grow' })
+      throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Grow' })
     }
     if (n < 0) {
       throw new Error('reflect.Value.Grow: negative len')
@@ -1613,7 +1655,7 @@ export class Value {
     if (k === Chan) {
       return 0 // Simplified
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'Cap' })
+    throw new ValueError({ Kind: this.Kind(), Method: 'reflect.Value.Cap' })
   }
 
   // NumMethod returns the number of methods in the value's method set
@@ -1713,7 +1755,10 @@ export class Value {
       case Int64:
         return false
       default:
-        throw new ValueError({ Kind: this.Kind(), Method: 'OverflowInt' })
+        throw new ValueError({
+          Kind: this.Kind(),
+          Method: 'reflect.Value.OverflowInt',
+        })
     }
   }
 
@@ -1732,7 +1777,10 @@ export class Value {
       case Uintptr:
         return false
       default:
-        throw new ValueError({ Kind: this.Kind(), Method: 'OverflowUint' })
+        throw new ValueError({
+          Kind: this.Kind(),
+          Method: 'reflect.Value.OverflowUint',
+        })
     }
   }
 
@@ -1746,6 +1794,9 @@ export class Value {
     if (k === Float64) {
       return false // float64 can represent any JavaScript number
     }
-    throw new ValueError({ Kind: this.Kind(), Method: 'OverflowFloat' })
+    throw new ValueError({
+      Kind: this.Kind(),
+      Method: 'reflect.Value.OverflowFloat',
+    })
   }
 }

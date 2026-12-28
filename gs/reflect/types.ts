@@ -340,7 +340,7 @@ export class ValueError extends Error {
   constructor(init: { Kind: Kind; Method: string }) {
     // Go calls a Value of kind Invalid the zero Value.
     const kind = init.Kind === 0 ? 'zero' : Kind_String(init.Kind)
-    super(`reflect: call of reflect.Value.${init.Method} on ${kind} Value`)
+    super(`reflect: call of ${init.Method} on ${kind} Value`)
     this.Kind = init.Kind
     this.Method = init.Method
     this.name = 'ValueError'
@@ -350,30 +350,16 @@ export class ValueError extends Error {
   Error(): string {
     return this.message
   }
-
-  // Register the type, so that a recovered *ValueError asserts as one.
-  static __typeInfo = $.registerStructType(
-    'reflect.ValueError',
-    null,
-    [
-      {
-        name: 'Error',
-        args: [],
-        returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-      },
-    ],
-    ValueError,
-    [
-      {
-        name: 'Kind',
-        key: 'Kind',
-        type: { kind: $.TypeKind.Basic, name: 'int' },
-      },
-      {
-        name: 'Method',
-        key: 'Method',
-        type: { kind: $.TypeKind.Basic, name: 'string' },
-      },
-    ],
-  )
 }
+
+// A recovered *ValueError asserts as one and prints as its message.
+$.registerErrorType('reflect.ValueError', ValueError, [
+  $.structField('Method', $.basicType('string'), [0], 0, true),
+  $.structField(
+    'Kind',
+    { kind: $.TypeKind.Basic, name: 'uint', typeName: 'reflect.Kind' },
+    [1],
+    16,
+    true,
+  ),
+])
