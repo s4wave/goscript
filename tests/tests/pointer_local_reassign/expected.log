@@ -1,0 +1,17 @@
+element: 2
+element nil: true
+variable: 6 true
+field: 7
+array element: 3
+array element nil: true
+new: true
+literal: true
+loop: 1
+loop of two: 0 3
+loop of a tuple: 2
+tuple: true false
+swap: 2 1
+closure: true
+through a pointer: true
+generic: true true
+if: true

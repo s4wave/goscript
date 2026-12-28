@@ -293,16 +293,12 @@ func isIdentLikeExpr(expr ast.Expr) bool {
 	return ok
 }
 
+// shortDeclNeedsTypeAnnotation reports whether a variable of typ can be
+// assigned nil where the type inferred from its first value cannot, as that of
+// an address is never nil.
 func shortDeclNeedsTypeAnnotation(typ types.Type) bool {
-	switch typed := types.Unalias(typ).Underlying().(type) {
-	case *types.Pointer:
-		_, pointsToArray := types.Unalias(typed.Elem()).Underlying().(*types.Array)
-		return pointsToArray || namedStructType(typed.Elem()) != nil || namedNonStructType(typed.Elem()) != nil
-	case *types.Map:
-		return true
-	case *types.Slice:
-		return true
-	case *types.Chan:
+	switch types.Unalias(typ).Underlying().(type) {
+	case *types.Pointer, *types.Map, *types.Slice, *types.Chan:
 		return true
 	default:
 		return false
@@ -1726,7 +1722,7 @@ func (o *LoweringOwner) lowerForInitStmt(ctx lowerFileContext, stmt ast.Stmt) (s
 			diagnostics = append(diagnostics, leftDiagnostics...)
 			diagnostics = append(diagnostics, rightDiagnostics...)
 			right = o.lowerDeclaredValue(ctx, lhs, right)
-			parts = append(parts, left+" = "+right)
+			parts = append(parts, left+o.shortDeclTypeAnnotation(ctx, lhs, assign.Rhs[idx])+" = "+right)
 		}
 		return "let " + strings.Join(parts, ", "), diagnostics
 	}
@@ -1754,7 +1750,7 @@ func (o *LoweringOwner) lowerForInitStmt(ctx lowerFileContext, stmt ast.Stmt) (s
 				}
 				value := o.lowerTupleAssignmentValueForTarget(ctx, assign, lhs, idx, tempName+"["+strconv.Itoa(idx)+"]")
 				value = o.lowerDeclaredValue(ctx, lhs, value)
-				parts = append(parts, lefts[idx]+" = "+value)
+				parts = append(parts, lefts[idx]+o.shortDeclTypeAnnotation(ctx, lhs, nil)+" = "+value)
 			}
 			return "let " + strings.Join(parts, ", "), diagnostics
 		}

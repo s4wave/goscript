@@ -794,7 +794,7 @@ export function testTargets(): void {
 	let b2 = e.value.Base2
 	fmt.Println(((json.Unmarshal(new Uint8Array([123, 34, 81, 34, 58, 53, 125]), $.interfaceValue(e, "*main.Emb", /* @__PURE__ */ $.pointerType("main.Emb"))) as $.GoError) as any), $.basicInterfaceValue($.pointerValue<Base2>(b2).Q, "int"))
 	let i = $.varRef(3)
-	let pi = $.varRef(i)
+	let pi: $.VarRef<$.VarRef<number> | null> = $.varRef(i)
 	fmt.Println(((json.Unmarshal(new Uint8Array([52]), $.interfaceValue(pi, "**int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))))) as $.GoError) as any), $.basicInterfaceValue(i.value, "int"))
 	let an = $.varRef($.anonymousStructValue({A: 1, B: 2}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("int"), [1], 8, true)] }))
 	fmt.Println(((json.Unmarshal(new Uint8Array([123, 34, 65, 34, 58, 53, 125]), $.interfaceValue(an, "*struct{A int; B int}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("int"), [1], 8, true)] }))) as $.GoError) as any), $.interfaceValue($.markAsStructValue($.cloneStructValue(an.value)), "struct{A int; B int}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("int"), [1], 8, true)] }))

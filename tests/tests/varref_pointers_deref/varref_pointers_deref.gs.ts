@@ -23,8 +23,8 @@ export async function main(): globalThis.Promise<void> {
 
 	// Now, let's create a scenario where one pointer is varrefed by taking its address
 	// but we compare it to itself through a different path
-	let ptr = $.varRef(x)
-	let pp1 = $.varRef(ptr)
+	let ptr: $.VarRef<$.VarRef<number> | null> = $.varRef(x)
+	let pp1: $.VarRef<$.VarRef<$.VarRef<number> | null> | null> = $.varRef(ptr)
 
 	// Save pp1 in another variable but don't take its address
 	// so the original ptr is varrefed but its copy is not

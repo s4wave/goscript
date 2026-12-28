@@ -363,7 +363,9 @@ export async function main(): globalThis.Promise<void> {
 	// Test case: nil value of an inline interface type assigned to interface{}
 	let l: any = $.interfaceValue(null, "*struct{Name string}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true)] }))
 
-	let [ptr, ok6] = $.typeAssertTuple<$.VarRef<{"Name": string}> | null>(l, /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true)] }))
+	let __goscriptTuple0: any = $.typeAssertTuple<$.VarRef<{"Name": string}> | null>(l, /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true)] }))
+	let ptr: $.VarRef<{"Name": string}> | null = __goscriptTuple0[0]
+	let ok6: boolean = __goscriptTuple0[1]
 	if (ok6) {
 		if (ptr == null) {
 			await $.println("l.(*struct{ Name string }) successful, ptr is nil as expected")

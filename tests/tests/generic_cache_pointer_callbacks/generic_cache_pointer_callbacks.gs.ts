@@ -26,7 +26,9 @@ export class cache {
 		if (((c$ as cache).stored != null) && (check!((c$ as cache).stored) as boolean)) {
 			return [(c$ as cache).stored, null]
 		}
-		let [v, err] = (_new!() as [any, $.GoError])
+		let __goscriptTuple0: any = (_new!() as [any, $.GoError])
+		let v: any = __goscriptTuple0[0]
+		let err: $.GoError = __goscriptTuple0[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -114,9 +116,9 @@ export function privateKeyToCache(k: key | $.VarRef<key> | null): [privateKey | 
 
 export async function main(): globalThis.Promise<void> {
 	let k = new key(false, 7)
-	let __goscriptTuple0: any = privateKeyToCache(k)
-	let v: privateKey | $.VarRef<privateKey> | null = __goscriptTuple0[0]
-	let err: $.GoError = __goscriptTuple0[1]
+	let __goscriptTuple1: any = privateKeyToCache(k)
+	let v: privateKey | $.VarRef<privateKey> | null = __goscriptTuple1[0]
+	let err: $.GoError = __goscriptTuple1[1]
 	if (err != null) {
 		$.panic((err as any))
 	}

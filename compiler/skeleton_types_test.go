@@ -779,8 +779,8 @@ func TestCompilePackagesEmitsNestedPointerStorageAssertions(t *testing.T) {
 	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "pointers", "main.gs.ts")
 	for _, want := range []string{
 		"let x = $.varRef(10)",
-		"let p1 = $.varRef(x)",
-		"let p2 = $.varRef(p1)",
+		"let p1: $.VarRef<$.VarRef<number> | null> = $.varRef(x)",
+		"let p2: $.VarRef<$.VarRef<$.VarRef<number> | null> | null> = $.varRef(p1)",
 		"let p3 = p2",
 		"$.pointerValue<$.VarRef<number> | null>($.pointerValue<$.VarRef<$.VarRef<number> | null> | null>(p3))!.value = 12",
 	} {

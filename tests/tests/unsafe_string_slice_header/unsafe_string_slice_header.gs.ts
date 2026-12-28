@@ -98,7 +98,9 @@ export async function main(): globalThis.Promise<void> {
 	// Identity casts retain the original string and slice pointer storage.
 	let str = $.varRef("pointer")
 	let bytes: $.VarRef<$.Slice<number>> = $.varRef(new Uint8Array([103, 111]))
-	let [sp, bp] = samePointers(str, bytes)
+	let __goscriptTuple0: any = samePointers(str, bytes)
+	let sp: $.VarRef<string> | null = __goscriptTuple0[0]
+	let bp: $.VarRef<$.Slice<number>> | null = __goscriptTuple0[1]
 	await $.println($.pointerValue<string>(sp), $.sliceLen($.pointerValue<$.Slice<number>>(bp)))
 
 	// The large array declaration does not enlarge the actual string slice.

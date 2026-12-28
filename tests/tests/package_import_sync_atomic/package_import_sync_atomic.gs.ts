@@ -87,7 +87,7 @@ export async function main(): globalThis.Promise<void> {
 	let str2 = $.varRef("world")
 
 	ptr.value.Store(str1)
-	let loaded = (ptr.value.Load() as $.VarRef<string> | null)
+	let loaded: $.VarRef<string> | null = (ptr.value.Load() as $.VarRef<string> | null)
 	if (loaded != null) {
 		await $.println("Pointer loaded:", $.pointerValue<string>(loaded))
 	}

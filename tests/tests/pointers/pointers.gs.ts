@@ -40,7 +40,7 @@ export async function main(): globalThis.Promise<void> {
 	let p4 = s1
 	p4
 
-	let pp1 = $.varRef(p1)
+	let pp1: $.VarRef<$.VarRef<MyStruct | $.VarRef<MyStruct> | null> | null> = $.varRef(p1)
 	let pp2 = p2
 	let pp3 = p3
 

@@ -37,7 +37,7 @@ export class P {
 export async function main(): globalThis.Promise<void> {
 	let v = $.varRef(1)
 	let w = $.varRef(1)
-	let pv = $.varRef(v)
+	let pv: $.VarRef<$.VarRef<number> | null> = $.varRef(v)
 	let pw = w
 	await $.println(reflect.ValueOf($.interfaceValue(pv.value, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Equal(reflect.ValueOf($.interfaceValue(pv.value, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))))), reflect.ValueOf($.interfaceValue(pv.value, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Equal(reflect.ValueOf($.interfaceValue(pw, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))))))
 	await $.println(reflect.ValueOf($.basicInterfaceValue(v.value, "int")).Equal(reflect.ValueOf($.basicInterfaceValue(w.value, "int"))), reflect.ValueOf($.basicInterfaceValue(1n, "int64")).Equal(reflect.ValueOf($.basicInterfaceValue(1, "int"))))

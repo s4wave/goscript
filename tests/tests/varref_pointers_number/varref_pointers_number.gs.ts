@@ -8,7 +8,7 @@ export async function main(): globalThis.Promise<void> {
 	let x = $.varRef(10)
 
 	// p1 will be varrefed because its address is taken later
-	let p1 = $.varRef(x)
+	let p1: $.VarRef<$.VarRef<number> | null> = $.varRef(x)
 
 	// p2 is not varrefed as nothing takes its address
 	let p2 = x
