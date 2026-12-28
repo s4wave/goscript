@@ -877,9 +877,7 @@ function decodeTarget(
 
   // A bare bool is one byte to encode, and no target to decode into.
   if (typeof value === 'boolean') {
-    return mode === 'encode' ?
-        { kind: 'bool', value, settable: null }
-      : null
+    return mode === 'encode' ? { kind: 'bool', value, settable: null } : null
   }
 
   // Typed and bool slices are encoded as their elements.
@@ -1399,12 +1397,24 @@ function shapeDecodeInto(
   }
 }
 
+// unsupportedError reports the error go returns for a value that a decode
+// or an encode cannot take. The wording is go's own, as in
+// "binary.Decode: invalid type *string" or "binary.Append: some values are
+// not fixed-sized in type string", for a type that the value names.
 function unsupportedError(fn: string, data: unknown): $.GoError {
+  const goType = unsupportedKind(data)
+  switch (fn) {
+    case 'Read':
+    case 'Decode':
+      return $.newError(`binary.${fn}: invalid type ${goType}`)
+  }
   return $.newError(
-    `encoding/binary: ${fn} of ${unsupportedKind(data)} is not supported in the GoScript browser build`,
+    `binary.${fn}: some values are not fixed-sized in type ${goType}`,
   )
 }
 
+// unsupportedKind names the value's type as go's reflect.Type.String does,
+// or its shape when the value carries no type.
 function unsupportedKind(data: unknown): string {
   const typeName = goTypeName(data)
   if (typeName !== '') {
@@ -1419,7 +1429,17 @@ function unsupportedKind(data: unknown): string {
   if (data === null || data === undefined) {
     return '<nil>'
   }
-  return typeof data
+  switch (typeof data) {
+    case 'boolean':
+      return 'bool'
+    case 'number':
+      return 'int'
+    case 'bigint':
+      return 'int64'
+    case 'string':
+      return 'string'
+  }
+  return 'interface {}'
 }
 
 async function readFull(

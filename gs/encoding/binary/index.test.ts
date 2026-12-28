@@ -33,7 +33,9 @@ describe('encoding/binary override', () => {
     const box = (v: any, name: string) =>
       $.structInterfaceValue<ByteOrder>(v, name, name)
     const bo = box(
-      $.markAsStructValue($.cloneStructValue($.pointerValue<any>(LittleEndian))),
+      $.markAsStructValue(
+        $.cloneStructValue($.pointerValue<any>(LittleEndian)),
+      ),
       'binary.littleEndian',
     )
     expect(
@@ -390,13 +392,14 @@ describe('encoding/binary override', () => {
       public Value = 1
     }
 
+    // The text is go's own, for a value that names no Go type.
     const [, encodeErr] = Encode(
       $.makeSlice<number>(8, undefined, 'byte'),
       BigEndian,
       new StructLike(),
     )
     expect(encodeErr?.Error()).toBe(
-      'encoding/binary: Encode of object is not supported in the GoScript browser build',
+      'binary.Encode: some values are not fixed-sized in type interface {}',
     )
 
     expect(Size(new StructLike())).toBe(-1)
@@ -541,5 +544,72 @@ describe('encoding/binary override', () => {
       null,
     ])
     expect(ref.value).toBe(true)
+  })
+
+  it('reports unsupported shapes with go 1.27 error text', () => {
+    // Every message is what go 1.27.5 prints for the same call, read by one
+    // probe program with go and goscript and diffed.
+    const dec = (data: unknown) =>
+      Decode($.makeSlice<number>(4, undefined, 'byte'), BigEndian, data)
+    const enc = (data: unknown) =>
+      Encode($.makeSlice<number>(4, undefined, 'byte'), BigEndian, data)
+    const app = (data: unknown) => Append(null, BigEndian, data)
+
+    // A type named by the value names itself in the message.
+    expect(dec('hi')[1]?.Error()).toBe('binary.Decode: invalid type string')
+    expect(dec(true)[1]?.Error()).toBe('binary.Decode: invalid type bool')
+    expect(dec(5)[1]?.Error()).toBe('binary.Decode: invalid type int')
+    expect(
+      dec(
+        $.interfaceValue(
+          $.varRef<number | null>(null),
+          '*int',
+          $.pointerType($.basicType('int')),
+        ),
+      )[1]?.Error(),
+    ).toBe('binary.Decode: invalid type *int')
+    expect(
+      dec(
+        $.interfaceValue(
+          $.varRef<number | null>(null),
+          '*string',
+          $.pointerType($.basicType('string')),
+        ),
+      )[1]?.Error(),
+    ).toBe('binary.Decode: invalid type *string')
+
+    // A map reaches the size check as a map, and a string as a string.
+    expect(enc('hi')[1]?.Error()).toBe(
+      'binary.Encode: some values are not fixed-sized in type string',
+    )
+    expect(enc(5)[1]?.Error()).toBe(
+      'binary.Encode: some values are not fixed-sized in type int',
+    )
+    expect(app('hi')[1]?.Error()).toBe(
+      'binary.Append: some values are not fixed-sized in type string',
+    )
+    expect(app(5)[1]?.Error()).toBe(
+      'binary.Append: some values are not fixed-sized in type int',
+    )
+  })
+
+  it('names named types in unsupported errors, as go does', () => {
+    // A named value, boxed as compiled code box it, is spelled by its own
+    // name, as go's reflect.Type.String does.
+    const named = $.namedValueInterfaceValue<any>(
+      5,
+      'main.MyInt',
+      {},
+      $.basicType('int', 'main.MyInt'),
+    )
+    const buf = $.makeSlice<number>(8, undefined, 'byte')
+    const [written, writeErr] = Encode(buf, BigEndian, named)
+    expect(written).toBe(0)
+    expect(writeErr?.Error()).toBe(
+      'binary.Encode: some values are not fixed-sized in type main.MyInt',
+    )
+    const [read, readErr] = Decode(buf, BigEndian, named)
+    expect(read).toBe(0)
+    expect(readErr?.Error()).toBe('binary.Decode: invalid type main.MyInt')
   })
 })
