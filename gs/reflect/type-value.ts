@@ -1195,67 +1195,45 @@ export class Value {
         Method: 'reflect.Value.MapRange',
       })
     }
-    const value = this.currentValue()
-    if (value === null || value === undefined) {
-      return reflectHooks.mapRange!(new globalThis.Map(), this)
-    }
-    if (!(value instanceof globalThis.Map)) {
-      throw new ValueError({
-        Kind: this.Kind(),
-        Method: 'reflect.Value.MapRange',
-      })
-    }
-    return reflectHooks.mapRange!(value, this)
+    return reflectHooks.mapRange!(this)
   }
 
+  // MapIndex returns the value associated with key in the map v, or the zero
+  // Value if there is none.
   public MapIndex(key: Value): Value {
-    if (this.Kind() !== Map) {
-      throw new ValueError({
-        Kind: this.Kind(),
-        Method: 'reflect.Value.MapIndex',
-      })
-    }
-    // A key that is not in the map gives the zero Value. The key is looked
-    // up as SetMapIndex stores it: not boxed, as Interface boxes a number.
-    const value = this.currentValue()
-    if (!(value instanceof globalThis.Map)) {
-      return new Value()
-    }
-    const rawKey = key.value
-    if (!value.has(rawKey)) {
-      return new Value()
-    }
+    this.mustBe('MapIndex', Map)
+    const typ = this.Type()
+    const mapKey = key.mapKey('reflect.Value.MapIndex', typ)
+    $.requireHashable(mapKey)
+    const map = this.mapValue()
+    if (map === null || !map.has(mapKey)) return new Value()
+
     // The element is read only if the map or the key is.
-    const elem = new Value(
-      value.get(rawKey) as ReflectValue,
-      this.Type().Elem(),
-    )
+    const elem = new Value(map.get(mapKey) as ReflectValue, typ.Elem())
     return elem.withAccess(false, this._readOnly || key._readOnly)
   }
 
+  // MapKeys returns a slice with all the keys of the map v, in no order.
   public MapKeys(): $.Slice<Value> {
-    if (this.Kind() !== Map) {
-      throw new ValueError({
-        Kind: this.Kind(),
-        Method: 'reflect.Value.MapKeys',
-      })
-    }
-    const value = this.currentValue()
-    if (value === null || value === undefined) {
-      return $.makeSlice<Value>(0)
-    }
-    if (!(value instanceof globalThis.Map)) {
-      throw new ValueError({
-        Kind: this.Kind(),
-        Method: 'reflect.Value.MapKeys',
-      })
-    }
+    this.mustBe('MapKeys', Map)
     const keyType = this.Type().Key()
     const keys: Value[] = []
-    for (const key of value.keys()) {
+    for (const key of this.mapValue()?.keys() ?? []) {
       keys.push(this.derive(new Value(key as ReflectValue, keyType)))
     }
     return $.arrayToSlice(keys)
+  }
+
+  // mapKey returns v as a key of a map of type typ, for the given method: a
+  // copy, which is marked as a value if it is a struct.
+  private mapKey(context: string, typ: Type): unknown {
+    return copyStored<unknown>(this.assignTo(context, typ.Key()), typ.Key())
+  }
+
+  // mapValue returns the map that v holds, or null for a nil map.
+  public mapValue(): globalThis.Map<unknown, unknown> | null {
+    const map = this.currentValue()
+    return map instanceof globalThis.Map ? map : null
   }
 
   public Complex(): $.Complex {
@@ -1385,14 +1363,30 @@ export class Value {
 
   // SetIterKey assigns to v the key of iter's current map entry, as
   // v.Set(iter.Key()) does.
-  public SetIterKey(iter: MapIter | null): void {
-    this.Set(iter!.Key())
+  public SetIterKey(iter: MapIter | $.VarRef<MapIter> | null): void {
+    this.setIterEntry('Key', $.pointerValue<MapIter>(iter))
   }
 
   // SetIterValue assigns to v the value of iter's current map entry, as
   // v.Set(iter.Value()) does.
-  public SetIterValue(iter: MapIter | null): void {
-    this.Set(iter!.Value())
+  public SetIterValue(iter: MapIter | $.VarRef<MapIter> | null): void {
+    this.setIterEntry('Value', $.pointerValue<MapIter>(iter))
+  }
+
+  // setIterEntry assigns to v the key or value of iter's current map entry.
+  private setIterEntry(part: 'Key' | 'Value', iter: MapIter): void {
+    if (!iter.started()) {
+      throw new Error(`reflect: Value.SetIter${part} called before Next`)
+    }
+    if (iter.exhausted()) {
+      throw new Error(
+        `reflect: Value.SetIter${part} called on exhausted iterator`,
+      )
+    }
+    const x = iter[part]()
+    this.mustBeAssignable(`SetIter${part}`)
+    x.mustBeExported(`SetIter${part}`)
+    this.storeValue(x.assignTo(`reflect.MapIter.Set${part}`, this._type))
   }
 
   // SetCap sets v's capacity to n. It panics if v's Kind is not Slice, or if
@@ -1417,7 +1411,7 @@ export class Value {
   public Clear(): void {
     const k = this.Kind()
     if (k === Map) {
-      ;(this.currentValue() as globalThis.Map<unknown, unknown> | null)?.clear()
+      this.mapValue()?.clear()
       return
     }
     if (k !== Slice) {
@@ -1601,19 +1595,21 @@ export class Value {
         Method: 'reflect.Value.SetMapIndex',
       })
     }
-    const mapObj = this.currentValue()
-    if (!(mapObj instanceof globalThis.Map)) {
-      throw new Error('reflect: assignment to entry in nil map')
-    }
+    this.mustBeExported('SetMapIndex')
+    key.mustBeExported('SetMapIndex')
+    const typ = this.Type()
+    const mapKey = key.mapKey('reflect.Value.SetMapIndex', typ)
+    const map = this.mapValue()
 
-    // A zero element deletes the key; another element is stored, boxed
+    // A zero element deletes the key. Another one is stored as a copy, boxed
     // with its type for a map of interface elements.
-    const keyVal = (key as { value: ReflectValue }).value
     if (!elem.IsValid()) {
-      mapObj.delete(keyVal)
+      $.deleteMapEntry(map, mapKey)
       return
     }
-    mapObj.set(keyVal, interfaceStoreValue(elem, this.Type().Elem()))
+    elem.mustBeExported('SetMapIndex')
+    const stored = elem.assignTo('reflect.Value.SetMapIndex', typ.Elem())
+    $.mapSet(map, mapKey, copyStored(stored, typ.Elem()))
   }
 
   // Grow increases the slice's capacity, if necessary, to guarantee space

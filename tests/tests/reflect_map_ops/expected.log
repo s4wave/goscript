@@ -1,0 +1,54 @@
+mk map map[string]int set=false addr=false zero=false nil=false len=0
+mk size map main.MyMap set=false addr=false zero=false nil=false len=0
+mk size neg map main.MyMap set=false addr=false zero=false nil=false len=0
+mk bad PANIC reflect.MakeMapWithSize of non-map type
+set {1 2}=b,{1 3}=cb
+del map[{3 4}:y]
+del arr map[[3 4]:y]
+del iface 2yw
+nil set PANIC assignment to entry in nil map
+nil del true
+nil idx invalid
+nil range 
+nil keys false
+empty keys false
+bad key PANIC reflect.Value.SetMapIndex: value of type int is not assignable to type string
+bad val PANIC reflect.Value.SetMapIndex: value of type string is not assignable to type int
+bad idx PANIC reflect.Value.MapIndex: value of type int is not assignable to type string
+named key PANIC reflect.Value.MapIndex: value of type string is not assignable to type main.MyStr
+named key2 int int set=false addr=false zero=false
+iface val map[a:{1 2} b:3 n:<nil>] interface interface {} set=false addr=false zero=false nil=false struct main.P set=false addr=false zero=false interface interface {} set=false addr=false zero=true nil=true
+struct val copy map[a:{1 2}] false false
+struct set copy map[a:{1 2}]
+unhash PANIC runtime error: hash of unhashable type []int
+unhash idx PANIC runtime error: hash of unhashable type []int
+range val string main.MyStr set=false addr=false zero=falseint main.MyInt set=false addr=false zero=false
+range before PANIC MapIter.Key called before Next
+range before v PANIC MapIter.Value called before Next
+range after PANIC MapIter.Key called on exhausted iterator
+range after v PANIC MapIter.Value called on exhausted iterator
+range after n PANIC MapIter.Next called on exhausted iterator
+range zero PANIC MapIter.Next called on an iterator that does not have an associated map Value
+range reset true 2 3
+range reset bad PANIC reflect: call of unknown method on int Value
+range del 1
+iterkey a{6 2} map[a:{1 2}]
+iterkey iface "a" main.P{X:1, Y:2}
+iterkey bad PANIC reflect.MapIter.SetKey: value of type string is not assignable to type int
+iterkey before PANIC reflect: Value.SetIterKey called before Next
+iterval before PANIC reflect: Value.SetIterValue called before Next
+unexp map get 26 false
+unexp map set PANIC reflect: reflect.Value.SetMapIndex using value obtained using unexported field
+unexp map range z false
+unexp key PANIC reflect: reflect.Value.SetMapIndex using value obtained using unexported field
+unexp val PANIC reflect: reflect.Value.SetMapIndex using value obtained using unexported field
+nan 2 false 2
+generic bad PANIC reflect.Set: value of type string is not assignable to type main.MyStr
+generic unexp PANIC reflect: reflect.Value.SetString using value obtained using unexported field
+set iface main.P{X:1, Y:2} q
+set iface bad PANIC reflect.Set: value of type int is not assignable to type error
+set struct {3 4} {3 4} {9 4}
+set arr [3 4] [3 4] [9 4]
+set anon {1 2}
+set named slice main.MySl{1}
+set unexp src PANIC reflect: reflect.Value.Set using value obtained using unexported field

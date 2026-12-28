@@ -1,5 +1,5 @@
-import { Type, Value, TypeOf, reflectHooks } from './type.js'
-import type { ReflectValue } from './types.js'
+import { Map, Value, reflectHooks } from './type.js'
+import { ValueError, type ReflectValue } from './types.js'
 
 export { MapOf } from './type.js'
 
@@ -7,74 +7,85 @@ export { MapOf } from './type.js'
  * MapIter is an iterator for ranging over a map, as in Go's reflect.MapIter.
  * It starts before the first entry; each call to Next advances it.
  * Key and Value return reflect.Values of the map's key and element types.
- * They are read only if source, the map value ranged over, is.
- * @template K - The type of keys in the map
- * @template V - The type of values in the map
+ * They are read only if the map value ranged over is.
  */
-export class MapIter<K = unknown, V = unknown> {
-  public iterator: Iterator<[K, V]>
-  public current: IteratorResult<[K, V]> | null = null
+export class MapIter {
+  // iterator ranges over the map from the first call to Next on, and current is
+  // the entry that it is at.
+  private iterator?: Iterator<[unknown, unknown]>
+  private current?: IteratorResult<[unknown, unknown]>
 
-  constructor(
-    public map: Map<K, V>,
-    public typ: Type | null = null,
-    private source: Value | null = null,
-  ) {
-    this.iterator = map.entries()
-  }
+  constructor(private source: Value = new Value()) {}
 
+  // Next advances the iterator and reports whether there is another entry. It
+  // panics when it was false before.
   public Next(): boolean {
+    if (!this.source.IsValid()) {
+      throw new Error(
+        'MapIter.Next called on an iterator that does not have an associated map Value',
+      )
+    }
+    if (this.exhausted()) {
+      throw new Error('MapIter.Next called on exhausted iterator')
+    }
+    this.iterator ??= mapEntries(this.source)
     this.current = this.iterator.next()
     return !this.current.done
   }
 
+  // started reports whether Next was called.
+  public started(): boolean {
+    return this.current !== undefined
+  }
+
+  // exhausted reports whether the last call to Next returned false.
+  public exhausted(): boolean {
+    return this.current?.done === true
+  }
+
+  // Key returns the key of the current entry.
   public Key(): Value {
-    if (this.current === null || this.current.done) {
-      throw new Error('MapIter.Key called on exhausted iterator')
-    }
-    const rawKey = this.current.value[0] as ReflectValue
-    return this.derive(new Value(rawKey, this.typ?.Key() ?? TypeOf(rawKey)))
+    return this.entryValue('Key', 0)
   }
 
+  // Value returns the value of the current entry.
   public Value(): Value {
-    if (this.current === null || this.current.done) {
-      throw new Error('MapIter.Value called on exhausted iterator')
+    return this.entryValue('Value', 1)
+  }
+
+  // entryValue returns the key or value of the current entry, for the given
+  // method, with the access of the map value ranged over.
+  private entryValue(method: 'Key' | 'Value', part: 0 | 1): Value {
+    if (this.current === undefined) {
+      throw new Error(`MapIter.${method} called before Next`)
     }
-    const rawVal = this.current.value[1] as ReflectValue
-    return this.derive(new Value(rawVal, this.typ?.Elem() ?? TypeOf(rawVal)))
+    if (this.current.done) {
+      throw new Error(`MapIter.${method} called on exhausted iterator`)
+    }
+    const typ = this.source.Type()
+    return this.source.derive(
+      new Value(
+        this.current.value[part] as ReflectValue,
+        part === 0 ? typ.Key() : typ.Elem(),
+      ),
+    )
   }
 
-  // derive returns v with the access of the map value ranged over.
-  private derive(v: Value): Value {
-    return this.source === null ? v : this.source.derive(v)
-  }
-
-  // Reset modifies iter to iterate over v, which must be a map value or the
-  // zero Value, as in Go.
+  // Reset modifies iter to iterate over v, which must be a map value, or the
+  // zero Value to drop the map that it referred to.
   public Reset(v: Value): void {
-    this.source = v
-    if (!v.IsValid()) {
-      this.map = new globalThis.Map()
-      this.typ = null
-    } else {
-      const m = v.value as Map<K, V> | null
-      this.map = m ?? new globalThis.Map()
-      this.typ = v.Type()
+    if (v.IsValid() && v.Kind() !== Map) {
+      throw new ValueError({ Kind: v.Kind(), Method: 'unknown method' })
     }
-    this.iterator = this.map.entries()
-    this.current = null
+    this.source = v
+    this.iterator = undefined
+    this.current = undefined
   }
 }
 
-// MakeMap Helper functions for map operations.
-export function MakeMap(typ: Type): Value {
-  const map = new Map()
-  return new Value(map, typ)
+// mapEntries returns an iterator over the entries of the map that v holds.
+function mapEntries(v: Value): Iterator<[unknown, unknown]> {
+  return (v.mapValue() ?? new globalThis.Map()).entries()
 }
 
-export function MakeMapWithSize(typ: Type, _n: number): Value {
-  // JavaScript Map doesn't have initial size, so we ignore n
-  return MakeMap(typ)
-}
-
-reflectHooks.mapRange = (map, source) => new MapIter(map, source.Type(), source)
+reflectHooks.mapRange = (source) => new MapIter(source)

@@ -402,10 +402,10 @@ export function MakeSlice(typ: Type | null, len: number, cap: number): Value {
 // MakeMap returns a Value representing a new map with the specified type.
 export function MakeMap(typ: Type | null): Value {
   if (typ === null || typ.Kind() !== Map) {
-    throw new Error('reflect.MakeMap of non-map type')
+    throw new Error('reflect.MakeMapWithSize of non-map type')
   }
 
-  const map = new globalThis.Map()
+  const map = $.makeMap([], typeInfoFromReflectType(typ.Key()))
   return new Value(map, typ)
 }
 
