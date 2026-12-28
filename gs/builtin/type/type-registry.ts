@@ -180,6 +180,9 @@ export interface StructFieldInfo {
   anonymous?: boolean
   index?: number[]
   offset?: number
+  // The size and alignment in Go of a struct of a hand-written package that the
+  // field, or the elements of an array in it, holds.
+  goSize?: readonly [number, number]
   exported?: boolean
 }
 
@@ -190,7 +193,10 @@ export function structField(
   index: number[],
   offset: number,
   exported: boolean,
-  options?: Pick<StructFieldInfo, 'key' | 'tag' | 'pkgPath' | 'anonymous'>,
+  options?: Pick<
+    StructFieldInfo,
+    'key' | 'tag' | 'pkgPath' | 'anonymous' | 'goSize'
+  >,
 ): StructFieldInfo {
   return { name, key: name, type, index, offset, exported, ...options }
 }

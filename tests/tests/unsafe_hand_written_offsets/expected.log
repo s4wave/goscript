@@ -1,0 +1,85 @@
+A 4 4 12 12 16 16 40 40
+A2 12 4
+A3 7 8
+A4 true true
+A5 false
+Q B 0 0 true
+Q M 4 4 true
+Q C 20 20 true
+Q T 24 24 true
+Q D 120 120 true
+A B 0 0 true
+A Mu 4 4 true
+A C 12 12 true
+A T 16 16 true
+A D 40 40 true
+F Mu 0 0 true
+F B 8 8 true
+F W 12 12 true
+Tw B 0 0 true
+Tw M 4 4 true
+Tw N 12 12 true
+Tw C 20 20 true
+Tw T 24 24 true
+Tw U 48 48 true
+Tw D 72 72 true
+Tw Buf 80 80 true
+Tw E 120 120 true
+N B 0 0 true
+N A 8 8 true
+N C 56 56 true
+N F 60 60 true
+N D 76 76 true
+N E 80 80 true
+Ar B 0 0 true
+Ar M 4 4 true
+Ar C 28 28 true
+Ar T 32 32 true
+Ar D 80 80 true
+Ar A 88 88 true
+Ar E 184 184 true
+Ar W 192 192 true
+Ar O 208 208 true
+Ar G 220 220 true
+Ar R 224 224 true
+Ar H 248 248 true
+Em X 0 0 true
+Em Mutex 4 4 true
+Em Y 12 12 true
+Em Buffer 16 16 true
+Em Z 56 56 true
+Plain B 0 0 true
+Plain S 8 8 true
+Plain D 40 40 true
+Plain P 48 48 true
+Plain E 56 56 true
+N 12 48 72 80 92
+N.A B 0 0 true
+N.A Mu 4 4 true
+N.A C 12 12 true
+N.A T 16 16 true
+N.A D 40 40 true
+N.E Mu 0 0 true
+N.E B 8 8 true
+N.E W 12 12 true
+Ar 12 20 56 136 176
+SA 48 100 112 48
+SM 16
+G 4 12 16 40
+G X 0 0 true
+G Mu 4 4 true
+G Y 12 12 true
+G T 16 16 true
+G Z 40 40 true
+G64 X 0 0 true
+G64 Mu 8 8 true
+G64 Y 16 16 true
+G64 T 24 24 true
+G64 Z 48 48 true
+anon 4 12 16 40
+anon B 0 0 true
+anon Mu 4 4 true
+anon C 12 12 true
+anon T 16 16 true
+anon D 40 40 true
+sizes 48 256 48 8

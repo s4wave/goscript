@@ -1,0 +1,29 @@
+newat off 5
+newat add 5
+newat slice ab
+add 5
+arith 5
+unsafeaddr diff 12
+ptr diff 12
+nested 9
+nested diff 2
+set 6
+unsafeaddr set 3
+time 5
+buf hi
+self true
+eq true
+eq typed true
+eq first true
+after byte 0 0 true
+after byte 4 4 true
+after byte 12 12 true
+after byte 16 16 true
+after byte 40 40 true
+after byte 56 56 true
+direct 4 4 16 16
+array true false true
+time 7 true
+buffer yo
+slice 96 208 208
+first true false true

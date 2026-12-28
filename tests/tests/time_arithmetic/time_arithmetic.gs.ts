@@ -33,7 +33,7 @@ export class stamped {
 		() => new stamped(),
 		[],
 		stamped,
-		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("At", "time.Time", [1], 16, true)]
+		() => [/* @__PURE__ */ $.structField("Name", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("At", "time.Time", [1], 16, true, { goSize: [24, 8] })]
 	)
 }
 

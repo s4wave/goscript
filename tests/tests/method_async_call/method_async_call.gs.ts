@@ -38,7 +38,7 @@ export class FileTracker {
 		() => new FileTracker(),
 		() => [{ name: "AddLine", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		FileTracker,
-		() => [{ name: "mutex", key: "mutex", type: "sync.Mutex" }, { name: "lines", key: "lines", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }]
+		() => [{ name: "mutex", key: "mutex", type: "sync.Mutex", goSize: [8, 4] }, { name: "lines", key: "lines", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }]
 	)
 }
 

@@ -30,7 +30,7 @@ export class slot {
 		() => new slot(),
 		[],
 		slot,
-		() => [/* @__PURE__ */ $.structField("n", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_value_copies" }), /* @__PURE__ */ $.structField("ref", "reflect.Value", [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_value_copies" })]
+		() => [/* @__PURE__ */ $.structField("n", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_value_copies" }), /* @__PURE__ */ $.structField("ref", "reflect.Value", [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_value_copies", goSize: [24, 8] })]
 	)
 }
 

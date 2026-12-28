@@ -113,7 +113,7 @@ export class failWriter {
 		() => new failWriter(),
 		() => [{ name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }],
 		failWriter,
-		() => [{ name: "limit", key: "limit", type: /* @__PURE__ */ $.basicType("int") }, { name: "buf", key: "buf", type: "bytes.Buffer" }, { name: "err", key: "err", type: "error" }]
+		() => [{ name: "limit", key: "limit", type: /* @__PURE__ */ $.basicType("int") }, { name: "buf", key: "buf", type: "bytes.Buffer", goSize: [40, 8] }, { name: "err", key: "err", type: "error" }]
 	)
 }
 

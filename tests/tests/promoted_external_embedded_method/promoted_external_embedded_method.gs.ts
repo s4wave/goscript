@@ -48,7 +48,7 @@ export class raw {
 		() => new raw(),
 		() => [{ name: "Lock", args: [], returns: [], pointerReceiver: true }, { name: "TryLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Unlock", args: [], returns: [], pointerReceiver: true }],
 		raw,
-		() => [{ name: "Mutex", key: "Mutex", type: "sync.Mutex", anonymous: true }]
+		() => [{ name: "Mutex", key: "Mutex", type: "sync.Mutex", anonymous: true, goSize: [8, 4] }]
 	)
 }
 
@@ -140,7 +140,7 @@ export class rawRW {
 		() => new rawRW(),
 		() => [{ name: "Lock", args: [], returns: [], pointerReceiver: true }, { name: "RLock", args: [], returns: [], pointerReceiver: true }, { name: "RLocker", args: [], returns: [{ type: "sync.Locker" }], pointerReceiver: true }, { name: "RUnlock", args: [], returns: [], pointerReceiver: true }, { name: "TryLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "TryRLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Unlock", args: [], returns: [], pointerReceiver: true }],
 		rawRW,
-		() => [{ name: "RWMutex", key: "RWMutex", type: "sync.RWMutex", anonymous: true }]
+		() => [{ name: "RWMutex", key: "RWMutex", type: "sync.RWMutex", anonymous: true, goSize: [24, 4] }]
 	)
 }
 

@@ -17,6 +17,7 @@ func runtimeStructFieldInfoExpr(
 	runtimeName string,
 	tag string,
 	pkgPath string,
+	goSize string,
 	anonymous bool,
 	index []int,
 	offset int64,
@@ -45,6 +46,9 @@ func runtimeStructFieldInfoExpr(
 	}
 	if anonymous {
 		options = append(options, "anonymous: true")
+	}
+	if goSize != "" {
+		options = append(options, "goSize: "+goSize)
 	}
 	if len(options) != 0 {
 		args = append(args, "{ "+strings.Join(options, ", ")+" }")

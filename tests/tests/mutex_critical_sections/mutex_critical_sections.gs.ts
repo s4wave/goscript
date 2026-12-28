@@ -48,7 +48,7 @@ export class counter {
 		() => new counter(),
 		() => [{ name: "add", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "get", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }],
 		counter,
-		() => [{ name: "mu", key: "mu", type: "sync.Mutex" }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
@@ -101,7 +101,7 @@ export class queue {
 		() => new queue(),
 		() => [{ name: "push", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "size", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }],
 		queue,
-		() => [{ name: "mu", key: "mu", type: "sync.Mutex" }, { name: "items", key: "items", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }, { name: "ready", key: "ready", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "items", key: "items", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }, { name: "ready", key: "ready", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }]
 	)
 }
 
@@ -139,7 +139,7 @@ export class shared {
 		() => new shared(),
 		() => [{ name: "inc", args: [], returns: [], pointerReceiver: true }],
 		shared,
-		() => [{ name: "mu", key: "mu", type: "sync.Mutex" }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
@@ -197,7 +197,7 @@ export class gate {
 		() => new gate(),
 		() => [{ name: "open", args: [], returns: [], pointerReceiver: true }, { name: "poll", args: [], returns: [], pointerReceiver: true }],
 		gate,
-		() => [{ name: "mu", key: "mu", type: "sync.Mutex" }, { name: "started", key: "started", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "wake", key: "wake", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "log", key: "log", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "started", key: "started", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "wake", key: "wake", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "log", key: "log", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
 	)
 }
 
@@ -272,7 +272,7 @@ export class relay {
 		() => new relay(),
 		() => [{ name: "begin", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "end", args: [], returns: [], pointerReceiver: true }, { name: "open", args: [], returns: [], pointerReceiver: true }, { name: "run", args: [], returns: [], pointerReceiver: true }],
 		relay,
-		() => [{ name: "mu", key: "mu", type: "sync.Mutex" }, { name: "started", key: "started", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "wake", key: "wake", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "log", key: "log", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "started", key: "started", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "wake", key: "wake", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both") }, { name: "log", key: "log", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
 	)
 }
 

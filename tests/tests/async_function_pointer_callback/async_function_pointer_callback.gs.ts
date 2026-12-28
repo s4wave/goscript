@@ -83,7 +83,7 @@ export class Host {
 		() => new Host(),
 		() => [{ name: "processor", args: [], returns: [{ type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int"), "error"] } as $.FunctionTypeInfo) }], pointerReceiver: true }],
 		Host,
-		() => [{ name: "process", key: "process", type: "atomic.Pointer" }]
+		() => [{ name: "process", key: "process", type: "atomic.Pointer", goSize: [8, 8] }]
 	)
 }
 

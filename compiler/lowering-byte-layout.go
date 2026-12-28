@@ -288,6 +288,25 @@ func (o *LoweringOwner) typeStoresOverride(typ types.Type) bool {
 	return false
 }
 
+// overrideSizeExpr returns the size and alignment that Go gives to the struct
+// of a hand-written package that data of typ is or, if typ is an array, that its
+// elements are, or an empty string for any other type. Its class does not have
+// the fields that Go has.
+func (o *LoweringOwner) overrideSizeExpr(typ types.Type) string {
+	for {
+		array, ok := types.Unalias(typ).Underlying().(*types.Array)
+		if !ok {
+			break
+		}
+		typ = array.Elem()
+	}
+	if named := namedStructType(typ); named == nil || !o.typeUsesOverride(named) || typeContainsTypeParam(typ) {
+		return ""
+	}
+	sizes := goScriptTypeSizes()
+	return "[" + strconv.FormatInt(sizes.Sizeof(typ), 10) + ", " + strconv.FormatInt(sizes.Alignof(typ), 10) + "]"
+}
+
 // byteLayoutExpr describes Go-sized scalar, array and struct storage recursively.
 // Managed references have a size but no bytes in the JavaScript heap.
 func (o *LoweringOwner) byteLayoutExpr(ctx lowerFileContext, typ types.Type) (string, bool) {

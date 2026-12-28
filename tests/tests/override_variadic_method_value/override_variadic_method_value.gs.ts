@@ -42,7 +42,7 @@ export class recorder {
 		() => new recorder(),
 		() => [{ name: "flush", args: [], returns: [], pointerReceiver: true }],
 		recorder,
-		() => [{ name: "obj", key: "obj", type: "js.Value" }]
+		() => [{ name: "obj", key: "obj", type: "js.Value", goSize: [16, 8] }]
 	)
 }
 

@@ -202,10 +202,16 @@ export function NewAt(typ: Type | null, p: Pointer | unknown): Value {
     return new Value(null, ptrType)
   }
 
-  // Arithmetic leads to a field of the type by its offset, also in a struct
-  // whose layout is not known since it holds one of a hand-written package.
+  // Arithmetic leads to a field of the type by its offset, also to one of a
+  // hand-written package, which has no bytes to view. A pointer to a struct
+  // leads to its first field.
   const arithmetic = typeof p !== 'object' || '__goPlace' in p!
-  if (arithmetic) {
+  const structType = arithmetic ? undefined : structTypeOf(p)
+  if (
+    arithmetic ||
+    (structType !== undefined &&
+      typeIdentityKey(structType) !== typeIdentityKey(typ))
+  ) {
     const field = pointerAtAddress(typ, Number($.unsafeAddress(p)))
     if (field !== undefined) {
       // The pointer does not lead through an unexported field any more.

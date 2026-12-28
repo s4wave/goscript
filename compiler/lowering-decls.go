@@ -723,6 +723,7 @@ func (o *LoweringOwner) lowerStructType(ctx lowerFileContext, semType *semanticT
 			doc:            field.doc,
 			tag:            field.tag,
 			pkgPath:        field.pkgPath,
+			goSize:         o.overrideSizeExpr(field.typ),
 			index:          field.index,
 			offset:         field.offset,
 			anonymous:      field.embedded,

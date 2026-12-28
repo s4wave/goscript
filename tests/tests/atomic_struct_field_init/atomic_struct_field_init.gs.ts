@@ -34,7 +34,7 @@ export class MyStruct {
 		() => new MyStruct(),
 		[],
 		MyStruct,
-		() => [{ name: "closed", key: "closed", type: "atomic.Bool" }, { name: "count", key: "count", type: "atomic.Int32" }, { name: "flag", key: "flag", type: "atomic.Uint32" }]
+		() => [{ name: "closed", key: "closed", type: "atomic.Bool", goSize: [4, 4] }, { name: "count", key: "count", type: "atomic.Int32", goSize: [4, 4] }, { name: "flag", key: "flag", type: "atomic.Uint32", goSize: [4, 4] }]
 	)
 }
 

@@ -198,7 +198,7 @@ export class Mu {
 		() => new Mu(),
 		[],
 		Mu,
-		() => [/* @__PURE__ */ $.structField("mu", "sync.Mutex", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_pointer_address" }), /* @__PURE__ */ $.structField("n", /* @__PURE__ */ $.basicType("int32"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_pointer_address" }), /* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), [2], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_pointer_address" })]
+		() => [/* @__PURE__ */ $.structField("mu", "sync.Mutex", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_pointer_address", goSize: [8, 4] }), /* @__PURE__ */ $.structField("n", /* @__PURE__ */ $.basicType("int32"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_pointer_address" }), /* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), [2], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_pointer_address" })]
 	)
 }
 

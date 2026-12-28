@@ -34,7 +34,7 @@ export class Setting {
 		() => new Setting(),
 		() => [{ name: "Value", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }],
 		Setting,
-		() => [{ name: "once", key: "once", type: "sync.Once" }]
+		() => [{ name: "once", key: "once", type: "sync.Once", goSize: [12, 4] }]
 	)
 }
 

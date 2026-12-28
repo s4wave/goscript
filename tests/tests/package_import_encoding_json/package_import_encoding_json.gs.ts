@@ -104,7 +104,7 @@ export class Event {
 		() => new Event(),
 		[],
 		Event,
-		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "At", key: "At", type: "time.Time" }]
+		() => [{ name: "Name", key: "Name", type: /* @__PURE__ */ $.basicType("string") }, { name: "At", key: "At", type: "time.Time", goSize: [24, 8] }]
 	)
 }
 

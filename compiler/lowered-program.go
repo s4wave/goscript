@@ -149,6 +149,7 @@ type loweredStructField struct {
 	runtimeName string
 	typ         string
 	zero        string
+	goSize      string
 	runtimeType string
 	// copyType is the runtime type info that copies of the field's values
 	// pass: for an array, a descriptor created once for the file when it

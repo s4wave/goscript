@@ -965,7 +965,7 @@ func renderStructBody(b *strings.Builder, structType *loweredStruct, runtimeOwne
 				b.WriteString(", ")
 			}
 			if trimTypeInfo {
-				b.WriteString(trimmedRuntimeStructFieldInfoExpr(field.runtimeType, field.name, field.runtimeName, field.tag, field.anonymous))
+				b.WriteString(trimmedRuntimeStructFieldInfoExpr(field.runtimeType, field.name, field.runtimeName, field.tag, field.goSize, field.anonymous))
 			} else {
 				b.WriteString(runtimeStructFieldInfoExpr(
 					runtimeOwner.QualifiedHelper(RuntimeHelperStructField),
@@ -974,6 +974,7 @@ func renderStructBody(b *strings.Builder, structType *loweredStruct, runtimeOwne
 					field.runtimeName,
 					field.tag,
 					field.pkgPath,
+					field.goSize,
 					field.anonymous,
 					field.index,
 					field.offset,
@@ -1008,6 +1009,7 @@ func trimmedRuntimeStructFieldInfoExpr(
 	storageKey string,
 	runtimeName string,
 	tag string,
+	goSize string,
 	anonymous bool,
 ) string {
 	name := runtimeName
@@ -1024,6 +1026,9 @@ func trimmedRuntimeStructFieldInfoExpr(
 	}
 	if anonymous {
 		fields = append(fields, "anonymous: true")
+	}
+	if goSize != "" {
+		fields = append(fields, "goSize: "+goSize)
 	}
 	return "{ " + strings.Join(fields, ", ") + " }"
 }

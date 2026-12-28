@@ -1407,13 +1407,7 @@ function describeType(type: TypeInfo): ByteLayout | undefined {
     case TypeKind.Array: {
       const element = typeLayout(type.elemType)
       if (element === undefined) return undefined
-      return {
-        size: element.size * type.length,
-        align: element.align,
-        kind: 'array',
-        length: type.length,
-        element,
-      }
+      return arrayLayout(type.length, element)
     }
   }
   if (type.kind !== TypeKind.Struct) return undefined
@@ -1423,7 +1417,10 @@ function describeType(type: TypeInfo): ByteLayout | undefined {
   let align = 1
   const fields: StructLayout['fields'] = []
   for (const field of type.fields) {
-    const layout = typeLayout(field.type)
+    const layout =
+      field.goSize === undefined ?
+        typeLayout(field.type)
+      : sizedLayout(field.type, field.goSize)
     if (layout === undefined) return undefined
     size = alignTo(size, layout.align)
     fields.push({ key: field.key ?? field.name, offset: size, layout })
@@ -1444,6 +1441,20 @@ function describeType(type: TypeInfo): ByteLayout | undefined {
       : () => new ctor(),
     fields,
   }
+}
+
+// sizedLayout returns the layout of a field that is a struct of a hand-written
+// package, or an array of those, given the size and alignment of the struct in
+// Go. As in the layouts that the compiler writes, it has no fields to view.
+function sizedLayout(
+  type: TypeInfo | string | undefined,
+  goSize: readonly [number, number],
+): ByteLayout {
+  const info = typeof type === 'string' ? typeRegistry.get(type) : type
+  if (info?.kind === TypeKind.Array)
+    return arrayLayout(info.length, sizedLayout(info.elemType, goSize))
+  const name = typeof type === 'string' ? type : (type?.name ?? '')
+  return reference(name, goSize[0], goSize[1])
 }
 
 function alignTo(offset: number, align: number): number {
