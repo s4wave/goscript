@@ -1293,7 +1293,7 @@ func (o *LoweringOwner) lowerGenericFunctionValue(
 	// An override function that takes no type arguments, such as those of
 	// the slices override, is its own value, as calls of it pass none.
 	calleeExpr, diagnostics := o.lowerExpr(ctx, callee)
-	if o.callUsesOverridePackage(ctx, callee) && !o.facts.TakesTypeArgs(calledFunction(ctx.semPkg.source, callee)) {
+	if !o.calleeTakesTypeArgs(ctx, callee) {
 		return calleeExpr, diagnostics
 	}
 

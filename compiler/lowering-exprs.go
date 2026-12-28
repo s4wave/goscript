@@ -870,9 +870,10 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 				return o.runtimeOwner.QualifiedHelper(RuntimeHelperCloseChannel) + "(" + args[0] + ")", diagnostics
 			}
 		}
-		if genericFunctionSignature(ctx, fun) != nil {
+		if genericFunctionSignature(ctx, fun) != nil && o.calleeTakesTypeArgs(ctx, fun) {
 			args = append([]string{o.genericTypeArgsExpr(ctx, fun, nil)}, args...)
 		}
+		args = o.appendSlicesGrowZeroFactory(ctx, fun, expr, args)
 		callee := o.lowerCallableExpr(ctx, fun, reflectTwinCallName(ctx, fun, o.lowerIdent(ctx, fun, false)))
 		call := callee + "(" + strings.Join(args, ", ") + ")"
 		return o.awaitCallIfNeeded(ctx, expr, call), diagnostics
@@ -933,8 +934,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 		}
 		selector, selectorDiagnostics := o.lowerSelectorExpr(ctx, fun)
 		selector = reflectTwinCallName(ctx, fun, selector)
-		if genericFunctionSignature(ctx, fun) != nil &&
-			(!o.callUsesOverridePackage(ctx, fun) || o.facts.TakesTypeArgs(calledFunction(ctx.semPkg.source, fun))) {
+		if genericFunctionSignature(ctx, fun) != nil && o.calleeTakesTypeArgs(ctx, fun) {
 			args = append([]string{o.genericTypeArgsExpr(ctx, fun, nil)}, args...)
 		}
 		args = o.appendSlicesGrowZeroFactory(ctx, fun, expr, args)
@@ -964,7 +964,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 		if signature := callTargetSignature(ctx, fun); signature != nil {
 			if callTargetSignature(ctx, fun.X) != nil {
 				callee, calleeDiagnostics := o.lowerExpr(ctx, fun.X)
-				if !o.callUsesSlicesOverride(ctx, fun.X) {
+				if o.calleeTakesTypeArgs(ctx, fun.X) {
 					args = append([]string{o.genericTypeArgsExpr(ctx, fun.X, []ast.Expr{fun.Index})}, args...)
 				}
 				args = o.appendSlicesGrowZeroFactory(ctx, fun.X, expr, args)
@@ -978,7 +978,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 	case *ast.IndexListExpr:
 		if signature, _ := ctx.semPkg.source.TypesInfo.TypeOf(fun).(*types.Signature); signature != nil {
 			callee, calleeDiagnostics := o.lowerExpr(ctx, fun.X)
-			if !o.callUsesSlicesOverride(ctx, fun.X) {
+			if o.calleeTakesTypeArgs(ctx, fun.X) {
 				args = append([]string{o.genericTypeArgsExpr(ctx, fun.X, fun.Indices)}, args...)
 			}
 			args = o.appendSlicesGrowZeroFactory(ctx, fun.X, expr, args)
@@ -1546,7 +1546,7 @@ func (o *LoweringOwner) lowerSyncCallbackArg(
 	// Nil, literals, and declared functions already have the exact type.
 	pkg := ctx.semPkg.source
 	if tv, ok := pkg.TypesInfo.Types[expr]; ok && tv.IsNil() {
-		return value
+		return "null"
 	}
 	switch e := ast.Unparen(expr).(type) {
 	case *ast.FuncLit:
@@ -1711,6 +1711,66 @@ func (o *LoweringOwner) callUsesOverridePackage(ctx lowerFileContext, expr ast.E
 	return o.facts.HasPackage(fn.Pkg().Path())
 }
 
+// calleeTakesTypeArgs reports whether callee, a generic function, takes its type
+// arguments at run time. A compiled function does. One of a hand-written
+// package does if its metadata says so, or if its arguments do not determine
+// them, as those of reflect.TypeFor, however the call writes them.
+func (o *LoweringOwner) calleeTakesTypeArgs(ctx lowerFileContext, callee ast.Expr) bool {
+	if !o.callUsesOverridePackage(ctx, callee) {
+		return true
+	}
+	fn := calledFunction(ctx.semPkg.source, callee)
+	return o.facts.TakesTypeArgs(fn) || !paramsDetermineTypeArgs(fn.Signature())
+}
+
+// paramsDetermineTypeArgs reports whether a call of signature can leave out all
+// of its type arguments, since its parameters, or the constraints of the type
+// parameters that they mention, mention each one.
+func paramsDetermineTypeArgs(signature *types.Signature) bool {
+	mentioned := make(map[*types.TypeParam]bool)
+	seen := make(map[types.Type]bool)
+	var visit func(typ types.Type)
+	visitTuple := func(tuple *types.Tuple) {
+		for variable := range tuple.Variables() {
+			visit(variable.Type())
+		}
+	}
+	visit = func(typ types.Type) {
+		typ = types.Unalias(typ)
+		if seen[typ] {
+			return
+		}
+		seen[typ] = true
+		switch typed := typ.(type) {
+		case *types.TypeParam:
+			mentioned[typed] = true
+			visit(typed.Constraint())
+		case *types.Named:
+			for arg := range typed.TypeArgs().Types() {
+				visit(arg)
+			}
+		case *types.Interface:
+			for embedded := range typed.EmbeddedTypes() {
+				visit(embedded)
+			}
+		case *types.Union:
+			for term := range typed.Terms() {
+				visit(term.Type())
+			}
+		case *types.Signature:
+			visitTuple(typed.Params())
+			visitTuple(typed.Results())
+		case *types.Map:
+			visit(typed.Key())
+			visit(typed.Elem())
+		case interface{ Elem() types.Type }:
+			visit(typed.Elem())
+		}
+	}
+	visitTuple(signature.Params())
+	return len(mentioned) == signature.TypeParams().Len()
+}
+
 // callUsesSlicesOverride reports whether expr resolves to the handwritten
 // slices package, whose TypeScript generic functions do not accept descriptors.
 func (o *LoweringOwner) callUsesSlicesOverride(ctx lowerFileContext, expr ast.Expr) bool {
@@ -1744,8 +1804,7 @@ func (o *LoweringOwner) appendSlicesGrowZeroFactory(
 	expr *ast.CallExpr,
 	args []string,
 ) []string {
-	selector, ok := callee.(*ast.SelectorExpr)
-	if !ok || !slicesZeroFactoryFunctions[selector.Sel.Name] || !o.callUsesSlicesOverride(ctx, selector) {
+	if !o.callUsesSlicesOverride(ctx, callee) || !slicesZeroFactoryFunctions[calledFunction(ctx.semPkg.source, callee).Name()] {
 		return args
 	}
 	typ := ctx.semPkg.source.TypesInfo.TypeOf(expr)
