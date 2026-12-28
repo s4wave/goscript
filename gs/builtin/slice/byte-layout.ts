@@ -40,6 +40,8 @@ import {
 } from './memory.js'
 
 export {
+  typeStoredLayout,
+  typeTargetLayout,
   unsafeAdd,
   unsafeAddress,
   unsafePointer,

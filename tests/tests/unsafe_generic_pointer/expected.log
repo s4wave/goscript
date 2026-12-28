@@ -1,0 +1,19 @@
+read: 1069547520 1069547520 true true
+read array: 0 0 192 63
+write: true
+write through the pointer: true
+compound assignment: true
+same type: true true
+cast: 1090519040 4612811918334230528 1065353216 4294967295
+address: 1090519040
+struct bits: 8589934593
+struct copy: 1 9 true
+struct written as an array: 5 6
+array of a type argument: 5 6
+generic struct: true
+instances: 1082130432
+next: true
+next string: b
+slice: 1073741824 true
+empty box: true
+box: 7 true

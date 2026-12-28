@@ -4,10 +4,16 @@ import {
   arrayValue,
   fieldRef,
   indexByteAddress,
+  arrayType,
+  basicType,
   indexRef,
   makeSlice,
   pointerByteAddress,
   pointerEqual,
+  registerStructType,
+  structField,
+  typeStoredLayout,
+  typeTargetLayout,
   unsafeAddress,
   unsafeByteView,
   unsafePointer,
@@ -175,6 +181,50 @@ describe('unsafe pointers that are kept', () => {
     bits.value = 0x40000000
     expect(single.value).toBe(2)
     expect(unsafePointer(null, float32)).toBeNull()
+  })
+})
+
+describe('layouts of type arguments', () => {
+  it('read the bits of a value as the type argument', () => {
+    const single = varRef(1.5)
+    const float32 = basicType('float32')
+    const source = typeStoredLayout(float32)
+    const as = (type: any) =>
+      unsafeByteView<any>(single, typeTargetLayout(type), source)
+    expect(as(basicType('uint32')).value).toBe(0x3fc00000)
+    expect(as(basicType('uint32', 'main.Bits')).value).toBe(0x3fc00000)
+    expect(as(float32)).toBe(single)
+    expect(as(arrayType(basicType('uint16'), 2)).value[1]).toBe(0x3fc0)
+  })
+
+  it('take the class of a struct that describes itself', () => {
+    class Point {
+      static __typeInfo = registerStructType(
+        'layouts.Point',
+        () => new Point(),
+        [],
+        Point,
+        () => [
+          structField('x', basicType('int8'), [0], 0, false),
+          structField('y', basicType('int32'), [1], 4, false),
+        ],
+      )
+      x = 0
+      y = 0
+    }
+    expect(typeTargetLayout('layouts.Point')).toBe(Point)
+    expect(typeTargetLayout(Point.__typeInfo)).toBe(Point)
+    expect(typeStoredLayout('layouts.Point')).toBeUndefined()
+    const points = typeStoredLayout(arrayType('layouts.Point', 3))
+    expect(points?.size).toBe(24)
+  })
+
+  it('leave the pointer as it is without a known type', () => {
+    const value = varRef('text')
+    expect(typeTargetLayout(undefined)).toBeNull()
+    expect(typeTargetLayout('layouts.Missing')).toBeNull()
+    expect(unsafeByteView(value, typeTargetLayout(undefined))).toBe(value)
+    expect(unsafePointer(value, typeStoredLayout(undefined))).toBe(value)
   })
 })
 

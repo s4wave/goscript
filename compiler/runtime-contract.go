@@ -155,6 +155,12 @@ const (
 	// RuntimeHelperUnsafePointer keeps the layout of the data of a pointer
 	// that is converted to an unsafe.Pointer.
 	RuntimeHelperUnsafePointer RuntimeHelper = "value.unsafePointer"
+	// RuntimeHelperTypeTargetLayout describes the data that a pointer is
+	// converted to point to, for a type that depends on type arguments.
+	RuntimeHelperTypeTargetLayout RuntimeHelper = "value.typeTargetLayout"
+	// RuntimeHelperTypeStoredLayout describes the data that a pointer refers to,
+	// for a type that depends on type arguments.
+	RuntimeHelperTypeStoredLayout RuntimeHelper = "value.typeStoredLayout"
 	// RuntimeHelperUnsafePointerAt converts a uintptr to an unsafe.Pointer.
 	RuntimeHelperUnsafePointerAt RuntimeHelper = "value.unsafePointerAt"
 	// RuntimeHelperUnsafeAddress converts an unsafe.Pointer to a uintptr.
@@ -521,6 +527,8 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperUnsafePointerCast, "unsafePointerCast", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeByteView, "unsafeByteView", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointer, "unsafePointer", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperTypeTargetLayout, "typeTargetLayout", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperTypeStoredLayout, "typeStoredLayout", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointerAt, "unsafePointerAt", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeAddress, "unsafeAddress", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperPointerValueOrNil, "pointerValueOrNil", RuntimeHelperCategoryValue),

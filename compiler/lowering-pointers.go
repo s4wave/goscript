@@ -961,9 +961,12 @@ func (o *LoweringOwner) lowerUnsafePointerValueExpr(
 		if from != "" && from != name {
 			value += ", " + strconv.Quote(from)
 		}
-	} else if view, ok := o.lowerUnsafeByteView(ctx, targetType, call.Args[0], value); ok && !typeContainsTypeParam(pointer.Elem()) {
+	} else if view, ok := o.lowerUnsafeByteView(ctx, targetType, call.Args[0], value); ok {
 		// Any other value is where the pointer leads. A pointer to a struct
 		// may be the struct itself.
+		if typeParamPointerInScope(ctx, targetType) {
+			return o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericPointerRef) + "(" + view + ").value", diagnostics, true
+		}
 		if _, ok := types.Unalias(pointer.Elem()).Underlying().(*types.Struct); ok {
 			return o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
 				"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + view + ")", diagnostics, true

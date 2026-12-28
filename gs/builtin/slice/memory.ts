@@ -583,8 +583,9 @@ const pointerLayouts = new WeakMap<object, ByteLayout>()
  * unsafePointer converts a pointer to data of layout to an unsafe.Pointer,
  * remembering the layout so that other bits can be read from it later.
  */
-export function unsafePointer(pointer: unknown, layout: ByteLayout): any {
+export function unsafePointer(pointer: unknown, layout?: ByteLayout): any {
   if (
+    layout !== undefined &&
     typeof pointer === 'object' &&
     pointer !== null &&
     !pointerLayouts.has(pointer)
@@ -892,9 +893,53 @@ function reference(name: string, size: number, align = 8): ByteLayout {
   return { size, align, kind: 'reference', reference: name }
 }
 
-// typeLayout returns the layout of a type as the compiler describes it, or
-// undefined for a type that is not registered.
-function typeLayout(
+/**
+ * typeTargetLayout returns what describes the data of a type argument, or of a
+ * type made of one, to the conversion of an unsafe.Pointer to a pointer to it:
+ * the class of a struct that tells its layout, the layout of any other type, or
+ * null for a type without a known layout.
+ */
+export function typeTargetLayout(
+  type: TypeInfo | string | undefined,
+): ByteLayout | StructClass | null {
+  return structClassOf(type) ?? typeLayout(type) ?? null
+}
+
+/**
+ * typeStoredLayout returns the layout of a type argument, or of a type made of
+ * one, that a pointer refers to, or undefined where the data tells its layout.
+ */
+export function typeStoredLayout(
+  type: TypeInfo | string | undefined,
+): ByteLayout | undefined {
+  return structClassOf(type) === undefined ? typeLayout(type) : undefined
+}
+
+// structClassOf returns the class of a struct type that describes itself: not
+// an instance of a generic one, whose class lacks the type arguments.
+function structClassOf(
+  type: TypeInfo | string | undefined,
+): StructClass | undefined {
+  if (typeof type === 'string') {
+    if (duplicateTypeRegistry.has(type)) return undefined
+    type = typeRegistry.get(type)
+  }
+  if (type?.kind !== TypeKind.Struct || type.ctor === undefined)
+    return undefined
+  const own = Object.hasOwn(type.ctor, '__typeInfo')
+  return own && (type.ctor as { __typeInfo?: TypeInfo }).__typeInfo === type ?
+      type.ctor
+    : undefined
+}
+
+// typeLayouts holds the layouts of the types that typeLayout has described.
+const typeLayouts = new WeakMap<TypeInfo, ByteLayout>()
+
+/**
+ * typeLayout returns the layout of a type as the compiler describes it, or
+ * undefined for a type that is not registered.
+ */
+export function typeLayout(
   type: TypeInfo | string | undefined,
 ): ByteLayout | undefined {
   // Find a named type, unless types of different packages share its name.
@@ -905,6 +950,17 @@ function typeLayout(
     return typeLayout(typeRegistry.get(type))
   }
 
+  // Packages that load later may register the types that one is made of.
+  let layout = typeLayouts.get(type)
+  if (layout === undefined) {
+    layout = describeType(type)
+    if (layout !== undefined) typeLayouts.set(type, layout)
+  }
+  return layout
+}
+
+// describeType makes the layout of a type.
+function describeType(type: TypeInfo): ByteLayout | undefined {
   // References have the sizes of their headers.
   switch (type.kind) {
     case TypeKind.Pointer:

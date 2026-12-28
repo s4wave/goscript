@@ -26,7 +26,8 @@ func (o *LoweringOwner) lowerUnsafeByteView(ctx lowerFileContext, target types.T
 	switch types.Unalias(pointer.Elem()).Underlying().(type) {
 	case *types.Array, *types.Struct:
 	default:
-		if byteLayoutScalarKind(pointer.Elem()) == "" && !basicKind(pointer.Elem(), types.Bool) && from != nil {
+		if byteLayoutScalarKind(pointer.Elem()) == "" && !basicKind(pointer.Elem(), types.Bool) && from != nil &&
+			!typeResolvesAtRuntime(ctx, pointer.Elem()) {
 			return "", false
 		}
 	}
@@ -136,10 +137,13 @@ func (o *LoweringOwner) lowerUnsafeAddArgs(ctx lowerFileContext, expr *ast.CallE
 
 // targetLayoutArg returns the layout of typ, the type that a pointer is
 // converted to point to: the class of a struct that describes itself, a
-// descriptor for any other type, or null for a type parameter.
+// descriptor for any other type, or null for a type without a known layout.
 func (o *LoweringOwner) targetLayoutArg(ctx lowerFileContext, typ types.Type) string {
 	if named := namedStructType(typ); named != nil && o.describesLayout(typ) {
 		return namedValueExpr(ctx, named)
+	}
+	if typeResolvesAtRuntime(ctx, typ) {
+		return o.typeArgLayoutExpr(ctx, RuntimeHelperTypeTargetLayout, typ)
 	}
 	layout, ok := o.byteLayoutExpr(ctx, typ)
 	if !ok {
@@ -159,6 +163,9 @@ func (o *LoweringOwner) storedLayoutArg(ctx lowerFileContext, typ types.Type) st
 	if o.describesLayout(typ) {
 		return ""
 	}
+	if typeResolvesAtRuntime(ctx, typ) {
+		return o.typeArgLayoutExpr(ctx, RuntimeHelperTypeStoredLayout, typ)
+	}
 	layout, ok := o.byteLayoutExpr(ctx, typ)
 	if !ok {
 		return ""
@@ -167,6 +174,25 @@ func (o *LoweringOwner) storedLayoutArg(ctx lowerFileContext, typ types.Type) st
 		return o.hoistStatic(ctx, layout)
 	}
 	return layout
+}
+
+// typeResolvesAtRuntime reports whether typ is a type parameter or made of
+// ones, whose type arguments are all known where ctx is lowered.
+func typeResolvesAtRuntime(ctx lowerFileContext, typ types.Type) bool {
+	return typeContainsTypeParam(typ) && !typeRefersTo(typ, func(typ types.Type) bool {
+		typeParam, ok := typ.(*types.TypeParam)
+		return ok && !typeParamInScope(ctx, typeParam)
+	})
+}
+
+// typeArgLayoutExpr returns the layout that helper finds at run time for typ,
+// which depends on type arguments (see typeResolvesAtRuntime).
+func (o *LoweringOwner) typeArgLayoutExpr(ctx lowerFileContext, helper RuntimeHelper, typ types.Type) string {
+	info := "__typeArgs && (" + o.runtimeTypeAssertInfoExpr(ctx, typ) + ")"
+	if typeParam, ok := types.Unalias(typ).(*types.TypeParam); ok {
+		info = "__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "]?.type"
+	}
+	return o.runtimeOwner.QualifiedHelper(helper) + "(" + info + ")"
 }
 
 // describesLayout reports whether the type information of the class of a
