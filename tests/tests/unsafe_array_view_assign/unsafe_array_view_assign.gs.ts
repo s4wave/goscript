@@ -71,7 +71,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 
 	// Write a view of the block array from another array.
-	$.assignFieldValue($.unsafePointerCast<$.VarRef<number[]> | null>($.arrayPointerFromIndexRef<number>($.indexRef(d.block, 8), 8, 4, 4))!.value, $.unsafePointerCast<$.VarRef<number[]> | null>($.arrayPointerFromIndexRef<number>($.indexRef(out.value, 0), 8, 4, 4))!.value, __goscriptStatic0())
+	$.assignFieldValue($.unsafePointerCast<$.VarRef<number[]> | null>($.arrayPointerFromIndexRef<number>($.indexRef($.fieldPart(d, "block"), 8), 8, 4, 4))!.value, $.unsafePointerCast<$.VarRef<number[]> | null>($.arrayPointerFromIndexRef<number>($.indexRef(out.value, 0), 8, 4, 4))!.value, __goscriptStatic0())
 	await $.println("block8:", d.block[8], "block15:", d.block[15], "block0:", d.block[0])
 }
 

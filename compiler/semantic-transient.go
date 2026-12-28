@@ -192,12 +192,15 @@ func transientUse(pkg *packages.Package, stack []ast.Node, overrideFacts *Overri
 		}
 		switch typed := parent.(type) {
 		case *ast.StarExpr:
-			return nil, transientDeref(pkg, stack, parentAt)
+			if !transientDeref(pkg, stack, parentAt) {
+				return nil, false
+			}
+			return transientPart(pkg, stack, parentAt, overrideFacts)
 		case *ast.BinaryExpr:
 			return nil, transientNilCompare(pkg, typed)
 		case *ast.SelectorExpr:
 			if transientFieldSelection(pkg, typed) {
-				return nil, true
+				return transientPart(pkg, stack, parentAt, overrideFacts)
 			}
 			return transientMethodCall(pkg, stack, parentAt, typed, overrideFacts)
 		case *ast.CallExpr:
@@ -240,6 +243,48 @@ func transientDeref(pkg *packages.Package, stack []ast.Node, at int) bool {
 		}
 	}
 	return true
+}
+
+// transientPart judges the use of stack[at], a part of the struct that a pointer
+// points to or the struct itself. In a package that converts pointers to
+// unsafe.Pointer, the address of a part leads to the address of the struct,
+// which depends on what holds the struct, as only the stable reference tells.
+func transientPart(pkg *packages.Package, stack []ast.Node, at int, overrideFacts *OverrideFacts) (*transientSlot, bool) {
+	if !packageImportsUnsafe(pkg.Types) {
+		return nil, true
+	}
+	for {
+		// A field or element of a part is a part unless a pointer or slice
+		// leads to it.
+		parent, parentAt := transientParent(stack, at)
+		part, _ := stack[at].(ast.Expr)
+		if part == nil || !holdsParts(pkg.TypesInfo.TypeOf(part)) {
+			unary, ok := parent.(*ast.UnaryExpr)
+			return nil, !ok || unary.Op != token.AND
+		}
+		switch typed := parent.(type) {
+		case *ast.UnaryExpr:
+			return nil, typed.Op != token.AND
+		case *ast.SliceExpr:
+			return nil, ast.Unparen(typed.X) != part
+		case *ast.IndexExpr:
+			if ast.Unparen(typed.X) != part {
+				return nil, true
+			}
+		case *ast.SelectorExpr:
+			if transientFieldSelection(pkg, typed) {
+				break
+			}
+			method, _ := pkg.TypesInfo.Uses[typed.Sel].(*types.Func)
+			if method == nil || !methodHasPointerReceiver(method) {
+				return nil, true
+			}
+			return transientCallee(method, -1, overrideFacts)
+		default:
+			return nil, true
+		}
+		at = parentAt
+	}
 }
 
 // transientNilCompare reports whether a comparison is p == nil or p != nil,
@@ -293,10 +338,28 @@ func transientMethodCall(pkg *packages.Package, stack []ast.Node, at int, select
 	if method == nil {
 		return nil, false
 	}
-	if !methodHasPointerReceiver(method) || len(selection.Index()) != 1 {
+	if !methodHasPointerReceiver(method) {
 		return nil, true
 	}
+	if path := selection.Index(); len(path) != 1 {
+		// The embedded field is a part of *p (see transientPart).
+		if !packageImportsUnsafe(pkg.Types) || promotedThroughPointer(selection.Recv(), path) {
+			return nil, true
+		}
+	}
 	return transientCallee(method, -1, overrideFacts)
+}
+
+// promotedThroughPointer reports whether path, the embedded fields of typ and a
+// method of the last one, leads through a field that is a pointer or interface.
+func promotedThroughPointer(typ types.Type, path []int) bool {
+	for _, index := range path[:len(path)-1] {
+		typ = structUnderlyingType(derefPointerType(typ)).Field(index).Type()
+		if !isStructValueType(typ) {
+			return true
+		}
+	}
+	return false
 }
 
 // transientCallArg judges p passed as an argument of call at stack[at].

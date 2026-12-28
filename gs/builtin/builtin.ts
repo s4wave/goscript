@@ -80,7 +80,7 @@ import {
   sliceRange,
   zeroLike,
 } from './slice.js'
-import { isVarRef, type VarRef } from './varRef.js'
+import { byteLayoutHooks, isVarRef, type VarRef } from './varRef.js'
 
 export { printNumber, printNumbers } from './runtime/print.js'
 
@@ -376,6 +376,18 @@ function pointerValueSlow<T>(value: T | VarRef<T> | null | undefined): T {
     return pointerValue(boxed.__goValue)
   }
   return value as T
+}
+
+/**
+ * pointedPart is pointerValue for a struct or array whose address, or that of a
+ * field or element of it, is taken, so that it is known to be a part of the
+ * struct or array that the pointer leads into.
+ */
+export function pointedPart<T>(pointer: T | VarRef<T> | null | undefined): T {
+  const part = pointerValue(pointer)
+  if (part !== pointer && isVarRef(pointer))
+    byteLayoutHooks.recordPointed!(pointer, part)
+  return part
 }
 
 // nilPointerTarget stands for the struct that a nil pointer points to: any

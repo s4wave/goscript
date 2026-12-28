@@ -111,15 +111,15 @@ export async function main(): globalThis.Promise<void> {
 
 	// Aliased subviews share writes and addresses; copying a value stays separate.
 	let second = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef(storage.value, 32) as any), entry, __goscriptStatic6())
-	let nested = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef($.pointerValue<entry[]>(entries), 1) as any), entry)
+	let nested = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef($.pointedPart<entry[]>(entries), 1) as any), entry)
 	storage.value[32] = 11
-	await $.println("alias", $.pointerValue<entry>(second).tag, $.pointerValue<entry>(nested).tag, $.pointerEqual(($.indexRef($.pointerValue<entry[]>(entries), 1) as any), (second as any)), $.pointerEqual($.unsafePointer($.indexRef($.arrayIndex($.pointerValue<entry[]>(entries), 1).words, 1), __goscriptStatic7()), $.unsafePointer($.indexRef(storage.value, $.wideUintAdd(40, 8)), __goscriptStatic6())))
+	await $.println("alias", $.pointerValue<entry>(second).tag, $.pointerValue<entry>(nested).tag, $.pointerEqual(($.indexRef($.pointedPart<entry[]>(entries), 1) as any), (second as any)), $.pointerEqual($.unsafePointer($.indexRef($.fieldPart($.elementPart($.pointedPart<entry[]>(entries), 1), "words"), 1), __goscriptStatic7()), $.unsafePointer($.indexRef(storage.value, $.wideUintAdd(40, 8)), __goscriptStatic6())))
 	let copy = ($.arrayIndex($.pointerValue<entry[]>(entries), 1)).clone()
 	copy.words[1] = 7n
 	await $.println("copy", ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1] == 1234605616436508552n, copy.words[1])
 
 	// Ordinary pointer casts between named arrays keep their field reference.
-	let wordsView = $.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "words")
+	let wordsView = $.fieldRef($.elementPart($.pointedPart<entry[]>(entries), 1), "words")
 	await $.println("named array", $.arrayIndex($.pointerValue<bigint[]>(wordsView), 1) == ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1])
 
 	// Scalar pointers reload their bytes after writes through either alias.
@@ -130,11 +130,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("scalar write", $.pointerValue<bigint>(scalar) == 1234605616436508586n, ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1] == $.pointerValue<bigint>(scalar))
 
 	// Recasts of scalar and field references retain the same byte origin.
-	let unsigned = $.unsafeByteView<$.VarRef<number> | null>(($.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "delta") as any), __goscriptStatic8(), __goscriptStatic9())
+	let unsigned = $.unsafeByteView<$.VarRef<number> | null>(($.fieldRef($.elementPart($.pointedPart<entry[]>(entries), 1), "delta") as any), __goscriptStatic8(), __goscriptStatic9())
 	await $.println("field cast", $.pointerValue<number>(unsigned) == 65534)
 	unsigned!.value = 65533
 	await $.println("field write", $.arrayIndex($.pointerValue<entry[]>(entries), 1).delta == -3)
-	let fieldBytes = $.unsafeByteView<$.VarRef<Uint8Array> | null>(($.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "delta") as any), __goscriptStatic10(), __goscriptStatic9())
+	let fieldBytes = $.unsafeByteView<$.VarRef<Uint8Array> | null>(($.fieldRef($.elementPart($.pointedPart<entry[]>(entries), 1), "delta") as any), __goscriptStatic10(), __goscriptStatic9())
 	$.pointerValue<Uint8Array>(fieldBytes)[0] = 0xfc
 	await $.println("direct field bytes", $.arrayIndex($.pointerValue<entry[]>(entries), 1).delta == -4, $.arrayIndex($.pointerValue<Uint8Array>(fieldBytes), 1) == 0xff)
 	let back = $.unsafeByteView<$.VarRef<Uint8Array> | null>((scalar as any), __goscriptStatic11(), __goscriptStatic7())

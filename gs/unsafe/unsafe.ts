@@ -97,17 +97,19 @@ export function Add(
 // pointer produced by StringData. The compiler passes the type hint of the
 // elements when a typed array holds them: a slice held in a typed array of
 // another kind of elements is then viewed as these elements, as
-// unsafe.Slice((*byte)(unsafe.Pointer(&s[0])), n) views the memory of s.
+// unsafe.Slice((*byte)(unsafe.Pointer(&s[0])), n) views the memory of s. It
+// passes the layout of any other elements that do not tell it.
 export function Slice<T = number>(
   ptr: Pointer,
   len: IntegerType,
   elementHint?: string,
+  layout?: $.ByteLayout,
 ): $.Slice<T> {
   // A pointer into a slice views its backing array from its element on.
   const n = lengthOf(len)
   const element = sliceElementOf(ptr)
   if (element !== undefined) {
-    return sliceAt(element.slice, element.index, n, elementHint) as $.Slice<T>
+    return elementsAt(ptr, element, n, elementHint, layout) as $.Slice<T>
   }
 
   // A pointer into a string reads its bytes.
@@ -119,7 +121,7 @@ export function Slice<T = number>(
   }
 
   // Any other pointer into memory views the elements there.
-  const view = $.unsafeSliceView(ptr, n, elementHint)
+  const view = $.unsafeSliceView(ptr, n, elementHint, layout)
   if (view !== undefined) {
     return view as $.Slice<T>
   }
@@ -145,6 +147,24 @@ function sliceElementOf(ptr: Pointer): SliceElement | undefined {
     return { slice, index: ptr.__goIndex ?? 0 }
   }
   return undefined
+}
+
+// elementsAt returns the n elements from the one that ptr points to on, which
+// may go on after its array in the array or struct that the array is part of.
+function elementsAt(
+  ptr: Pointer,
+  { slice, index }: SliceElement,
+  n: number,
+  elementHint: string | undefined,
+  layout?: $.ByteLayout,
+): $.Slice<unknown> | $.TypedSlice {
+  if (index + n > $.cap(slice as $.Slice<unknown>)) {
+    const view = $.unsafeSliceView(ptr, n, elementHint, layout)
+    if (view !== undefined) {
+      return view
+    }
+  }
+  return sliceAt(slice, index, n, elementHint)
 }
 
 // sliceAt returns the n elements of slice from index on, with capacity n, as
@@ -202,7 +222,7 @@ export function String(ptr: Pointer, len: IntegerType): string {
   const bytes =
     element === undefined ?
       $.unsafeSliceView(ptr, n, 'byte')
-    : sliceAt(element.slice, element.index, n, 'byte')
+    : elementsAt(ptr, element, n, 'byte')
   if (bytes !== undefined) {
     return $.bytesToString(bytes as $.Slice<number>)
   }

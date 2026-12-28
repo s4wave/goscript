@@ -26,6 +26,7 @@ import {
   loadScalar,
   numericLayout,
   placeAddress,
+  placeInRange,
   placeOf,
   recordedKind,
   sameLayout,
@@ -40,6 +41,9 @@ import {
 } from './memory.js'
 
 export {
+  elementPart,
+  fieldPart,
+  typeArgInfo,
   typeStoredLayout,
   typeTargetLayout,
   unsafeAdd,
@@ -135,12 +139,13 @@ export function unsafeByteView<T>(
 
   // Find the storage that the pointer refers to. The pointer to data without a
   // known layout stays as it is, too.
-  const place = stringPlace(pointer, layout) ?? placeOf(pointer, source)
-  if (place === undefined) {
+  const stored = stringPlace(pointer, layout) ?? placeOf(pointer, source)
+  if (stored === undefined) {
     if (typeof pointer !== 'number' && typeof pointer !== 'bigint')
       return pointer as T
     return Number(pointer) === 0 ? (null as T) : (noMemory as T)
   }
+  const place = placeInRange(stored, layout?.size ?? 0)
   const { bytes, offset } = place
   if (typed && layout === undefined && bytes instanceof ValueMemory)
     return pointer as T
@@ -158,8 +163,8 @@ export function unsafeByteView<T>(
   // pointer between other data with references, whose bytes JavaScript does not
   // have, stays as it is.
   if (bytes instanceof ValueMemory) {
-    const stored = bytes.pointerTo(offset, layout)
-    if (stored !== undefined) return stored as T
+    const reference = bytes.pointerTo(offset, layout)
+    if (reference !== undefined) return reference as T
     if (from !== undefined && hasReferences(from) && hasReferences(layout))
       return pointer as T
   }
@@ -430,19 +435,20 @@ function writeByteValue(
 /**
  * unsafeSliceView returns a slice of the length elements from pointer on in its
  * storage, for a pointer that conversions or arithmetic made, or undefined for
- * any other pointer. elementHint names the elements that typed arrays hold.
+ * any other pointer. elementHint names the elements that typed arrays hold, and
+ * given is the layout of any other ones that do not tell it.
  */
 export function unsafeSliceView(
   pointer: unknown,
   length: number,
   elementHint?: string,
+  given?: ByteLayout,
 ): Slice<unknown> | TypedSlice | undefined {
   // The pointer tells its place and the layout of the elements.
-  const place = placeOf(pointer)
-  if (place === undefined) return undefined
-  const { bytes, offset } = place
-  const element = layoutOfPointer(pointer) ?? hintLayout(elementHint)
-  if (element === undefined) return undefined
+  const element = layoutOfPointer(pointer) ?? given ?? hintLayout(elementHint)
+  const place = placeOf(pointer, element)
+  if (place === undefined || element === undefined) return undefined
+  const { bytes, offset } = placeInRange(place, length * element.size)
   if (length < 0 || !inRange(bytes, offset, length * element.size))
     runtimePanic('runtime error: unsafe slice outside of the memory it views')
 

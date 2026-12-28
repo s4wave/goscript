@@ -17,10 +17,11 @@ export const byteLayoutHooks: {
   ) => ByteLayoutPointerResult | undefined
   samePlace?: (a: unknown, b: unknown) => boolean
   partAddress?: (
-    part: object,
-    index: number,
+    storage: object,
     size: number,
+    kind?: NumericKind,
   ) => number | undefined
+  recordPointed?: (pointer: VarRef<unknown>, part: unknown) => void
   address?: (ref: object, kind: NumericKind) => number
   view?: (pointer: object, kind: NumericKind) => VarRef<unknown>
 } = {}

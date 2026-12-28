@@ -655,12 +655,6 @@ export function indexByteAddress<T>(
   if (typeof collection === 'object' && collection !== null) {
     const view = byteLayoutHooks.pointer?.(collection, index)
     if (view !== undefined) return view.address
-    const part = byteLayoutHooks.partAddress?.(
-      collection,
-      index,
-      elementByteSize,
-    )
-    if (part !== undefined) return part
   }
   if (collection === null || collection === undefined) {
     runtimePanic('runtime error: index on nil or undefined collection')
@@ -672,6 +666,7 @@ export function indexByteAddress<T>(
       outOfRangeIndex(index, typed.length)
     }
     const base =
+      byteLayoutHooks.partAddress?.(typed.buffer, typed.BYTES_PER_ELEMENT) ??
       knownAddressBase(typed.buffer) ??
       byteAddressBase(typed.buffer, bufferByteSource(typed.buffer))
     return base + typed.byteOffset + index * typed.BYTES_PER_ELEMENT
@@ -684,6 +679,7 @@ export function indexByteAddress<T>(
     const backing = collection.__meta__.backing
     const byteSize = Math.max(1, Math.trunc(elementByteSize))
     const base =
+      byteLayoutHooks.partAddress?.(backing, byteSize, elementKind) ??
       knownAddressBase(backing, elementKind) ??
       byteAddressBase(
         backing,
@@ -698,6 +694,7 @@ export function indexByteAddress<T>(
     }
     const byteSize = Math.max(1, Math.trunc(elementByteSize))
     const base =
+      byteLayoutHooks.partAddress?.(collection, byteSize, elementKind) ??
       knownAddressBase(collection, elementKind) ??
       byteAddressBase(
         collection,
@@ -723,7 +720,9 @@ export function arrayPointerByteAddress<T>(
   if (ref === null) {
     return 0
   }
-  return indexByteAddress(ref.value, 0, elementByteSize, elementKind)
+  const array = ref.value
+  byteLayoutHooks.recordPointed!(ref, array)
+  return indexByteAddress(array, 0, elementByteSize, elementKind)
 }
 
 /**

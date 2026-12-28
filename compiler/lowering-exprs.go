@@ -939,11 +939,14 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 			diagnostics = append(diagnostics, addDiagnostics...)
 		}
 		// unsafe.Slice of typed array elements views the memory that its
-		// pointer points into as those elements, so it is told their kind.
+		// pointer points into as those elements, so it is told their kind, or
+		// the layout of other elements that do not tell theirs.
 		if unsafePackageFunction(ctx, fun, "Slice") {
 			if slice, ok := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(expr)).Underlying().(*types.Slice); ok {
 				if _, hint := typedSliceArray(slice.Elem()); hint != "" {
 					args = append(args, strconv.Quote(hint))
+				} else if layout := o.storedLayoutArg(ctx, slice.Elem()); layout != "" {
+					args = append(args, "undefined", layout)
 				}
 			}
 		}

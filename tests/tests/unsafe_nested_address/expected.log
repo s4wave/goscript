@@ -1,0 +1,22 @@
+rows: 6 10
+row: 6 10
+cube: 40
+slice of rows: 14
+next row: 7 true
+row before: 9
+all rows: 9 7 4 4
+bytes over rows: 1 2 3 4
+elements: 10 72 96 120
+fields: 52 20 136
+pointers: 84 56
+slice: 11
+methods: 84 60 94
+slice of structs: 378
+generic: 6 40
+unnamed: 16
+struct: true 5
+container: true
+after an array: true
+assigned: true 3
+copied: 9 true
+grown: 36 true

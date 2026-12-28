@@ -349,9 +349,9 @@ export async function sources(): globalThis.Promise<void> {
 	__goscriptOperand36!.value += 6
 	node.prototype.counter.call($.pointerValue<node>((n$ as node).next).next)!.value++
 	await $.println("method", a.value)
-	const __goscriptOperand37 = ptr($.fieldRef((n$ as node).pt, "Y"))
+	const __goscriptOperand37 = ptr($.fieldRef($.fieldPart($.pointedPart<node>(n), "pt"), "Y"))
 	__goscriptOperand37!.value += 3
-	const __goscriptOperand38 = ptr($.fieldRef($.pointerValue<point>(point.prototype.self.call($.fieldRef((n$ as node), "pt"), 1)), "X"))
+	const __goscriptOperand38 = ptr($.fieldRef($.pointedPart<point>(point.prototype.self.call($.fieldRef($.pointedPart<node>(n), "pt"), 1)), "X"))
 	__goscriptOperand38!.value -= 9
 	await $.println("field", (n$ as node).pt.X, (n$ as node).pt.Y)
 	let st = new store(false, $.arrayToSlice<number>([1, 2, 3]))

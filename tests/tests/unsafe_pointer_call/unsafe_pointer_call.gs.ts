@@ -39,7 +39,7 @@ export class record {
 	public levelPtr(): $.VarRef<number> | null {
 		const r: record | $.VarRef<record> | null = this;
 		calls++
-		return $.fieldRef($.pointerValue<record>(r), "level")
+		return $.fieldRef($.pointedPart<record>(r), "level")
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -164,7 +164,7 @@ export async function reads(): globalThis.Promise<void> {
 	await $.println("bytes as uint32", $.uint($.unsafePointerRef<number>((ptr(__goscriptStatic6(), $.indexRef(bytes, 4)) as any), "uint32", "uint8").value, 32))
 	await $.println("rune as uint32", $.uint($.unsafePointerRef<number>((ptr(__goscriptStatic7(), $.indexRef(letters!, 1)) as any), "uint32", "int32").value, 32))
 	let l: leveler | null = $.interfaceValue<leveler | null>(readings, "*main.record", /* @__PURE__ */ $.pointerType("main.record"))
-	await $.println("method", $.uint($.unsafePointerRef<number>((readings.value.levelPtr() as any), "uint32", "float32").value, 32), $.uint($.unsafePointerRef<number>((((__goscriptAwait = (l !== null && (l as any).__isVarRef !== true && ((l as any).__goValue === undefined || (l as any).__goType?.charCodeAt(0) !== 42) ? (l as Exclude<leveler, null>) : $.pointerValue<Exclude<leveler, null>>(l)).levelPtr(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.VarRef<number> | null) as any), "uint32", "float32").value, 32))
+	await $.println("method", $.uint($.unsafePointerRef<number>((record.prototype.levelPtr.call(readings) as any), "uint32", "float32").value, 32), $.uint($.unsafePointerRef<number>((((__goscriptAwait = (l !== null && (l as any).__isVarRef !== true && ((l as any).__goValue === undefined || (l as any).__goType?.charCodeAt(0) !== 42) ? (l as Exclude<leveler, null>) : $.pointerValue<Exclude<leveler, null>>(l)).levelPtr(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.VarRef<number> | null) as any), "uint32", "float32").value, 32))
 	let ch = $.makeChannel<$.VarRef<number> | null>(1, null! as $.VarRef<number> | null, "both")
 	await $.chanSend(ch, single)
 	await $.println("channel", $.uint($.unsafePointerRef<number>((await received(ch) as any), "uint32", "float32").value, 32))
@@ -188,7 +188,7 @@ export async function writes(): globalThis.Promise<void> {
 	await $.println("uint32", word.value)
 	$.unsafePointerRef<number>((ptr(__goscriptStatic4(), word) as any), "uint16", "uint32").value = 0xffff
 	await $.println("low half", word.value)
-	$.unsafePointerRef<number>((readings.value.levelPtr() as any), "uint8", "float32").value = 1
+	$.unsafePointerRef<number>((record.prototype.levelPtr.call(readings) as any), "uint8", "float32").value = 1
 	await $.println("field", $.printNumber(readings.value.level, "float32"))
 	let stored = $.unsafeByteView<$.VarRef<number> | null>((singlePtr() as any), __goscriptStatic8(), __goscriptStatic9())
 	stored!.value = 0x3f800000

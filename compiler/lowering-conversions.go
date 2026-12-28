@@ -876,8 +876,10 @@ func (o *LoweringOwner) lowerNamedReceiverForMethod(
 func (o *LoweringOwner) lowerPromotedFieldAddress(ctx lowerFileContext, expr ast.Expr, fields []int) (string, []Diagnostic) {
 	// Select the struct that holds the last embedded field.
 	exprType := ctx.semPkg.source.TypesInfo.TypeOf(expr)
-	var base string
-	var diagnostics []Diagnostic
+	base, diagnostics, isPart := o.lowerAddressedContainer(ctx, expr)
+	if isPart {
+		return o.lowerPromotedFieldAddressValue(ctx, base, exprType, fields), diagnostics
+	}
 	if isPointerToStructType(exprType) {
 		base, diagnostics = o.lowerPointerValueExpr(ctx, expr)
 	} else {
@@ -891,7 +893,11 @@ func (o *LoweringOwner) lowerPromotedFieldAddress(ctx lowerFileContext, expr ast
 // an already evaluated struct, preserving a final embedded pointer as-is.
 func (o *LoweringOwner) lowerPromotedFieldAddressValue(ctx lowerFileContext, base string, exprType types.Type, fields []int) string {
 	// Traverse intermediate structs before selecting the final receiver field.
-	parent, parentType := o.lowerPromotedMethodReceiver(ctx, base, exprType, fields[:len(fields)-1])
+	path := fields[:len(fields)-1]
+	parent, parentType := o.lowerPromotedMethodReceiver(ctx, base, exprType, path)
+	if importsUnsafe(ctx) {
+		parent, parentType = o.lowerEmbeddedParts(ctx, base, derefPointerType(exprType), path)
+	}
 
 	// An embedded pointer is the reference; a value field is referenced.
 	structType := structUnderlyingType(derefPointerType(parentType))
@@ -1094,8 +1100,16 @@ func (o *LoweringOwner) lowerFieldSelectionExpr(
 	}
 
 	// A direct field is selected on the lowered receiver.
-	receiver, diagnostics := o.lowerFieldReceiverExpr(ctx, expr.X)
-	receiver = parenthesizeAwaitedExpr(receiver)
+	var receiver string
+	var diagnostics []Diagnostic
+	var isPart bool
+	if address {
+		receiver, diagnostics, isPart = o.lowerAddressedContainer(ctx, expr.X)
+	}
+	if !isPart {
+		receiver, diagnostics = o.lowerFieldReceiverExpr(ctx, expr.X)
+		receiver = parenthesizeAwaitedExpr(receiver)
+	}
 	index := selection.Index()
 	if len(index) == 0 {
 		fieldName := tsStructFieldName(expr.Sel.Name, 0)
@@ -1129,8 +1143,12 @@ func (o *LoweringOwner) lowerFieldSelectionExpr(
 		}
 
 		// An embedded field is the receiver of the next, through a pointer.
-		receiver += "." + name
 		typ = field.Type()
+		if address && importsUnsafe(ctx) {
+			receiver, typ = o.embeddedPart(ctx, receiver, name, typ)
+			continue
+		}
+		receiver += "." + name
 		if pointer, ok := types.Unalias(typ).Underlying().(*types.Pointer); ok {
 			receiver = o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
 				"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + receiver + ")"
@@ -1780,12 +1798,18 @@ func importAliasForPkgName(ctx lowerFileContext, pkgName *types.PkgName) string 
 }
 
 func (o *LoweringOwner) lowerIndexAddressExpr(ctx lowerFileContext, expr *ast.IndexExpr) (string, []Diagnostic) {
-	target, targetDiagnostics := o.lowerExpr(ctx, expr.X)
+	target, targetDiagnostics, isPart := o.lowerAddressedContainer(ctx, expr.X)
+	if !isPart {
+		target, targetDiagnostics = o.lowerExpr(ctx, expr.X)
+	}
 	index, indexDiagnostics := o.lowerExpr(ctx, expr.Index)
 	diagnostics := append(targetDiagnostics, indexDiagnostics...)
 	targetType := ctx.semPkg.source.TypesInfo.TypeOf(expr.X)
 	if isStringType(targetType) || isMapType(targetType) {
 		return "undefined", append(diagnostics, ctx.unsupportedAt(expr, "expression", ctx.semPkg.pkgPath, "unsupported address expression"))
 	}
-	return o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexRef) + "(" + o.lowerIndexTarget(ctx, target, targetType) + ", " + o.lowerNumberIndexValue(ctx, expr.Index, index) + ")", diagnostics
+	if !isPart {
+		target = o.lowerIndexTarget(ctx, target, targetType)
+	}
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexRef) + "(" + target + ", " + o.lowerNumberIndexValue(ctx, expr.Index, index) + ")", diagnostics
 }

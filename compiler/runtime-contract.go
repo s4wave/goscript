@@ -155,12 +155,21 @@ const (
 	// RuntimeHelperUnsafePointer keeps the layout of the data of a pointer
 	// that is converted to an unsafe.Pointer.
 	RuntimeHelperUnsafePointer RuntimeHelper = "value.unsafePointer"
+	// RuntimeHelperFieldPart, RuntimeHelperElementPart and
+	// RuntimeHelperPointedPart return a struct or array that a field, element
+	// or pointer holds and record what holds it, for the address of a part of it.
+	RuntimeHelperFieldPart   RuntimeHelper = "value.fieldPart"
+	RuntimeHelperElementPart RuntimeHelper = "value.elementPart"
+	RuntimeHelperPointedPart RuntimeHelper = "value.pointedPart"
 	// RuntimeHelperTypeTargetLayout describes the data that a pointer is
 	// converted to point to, for a type that depends on type arguments.
 	RuntimeHelperTypeTargetLayout RuntimeHelper = "value.typeTargetLayout"
 	// RuntimeHelperTypeStoredLayout describes the data that a pointer refers to,
 	// for a type that depends on type arguments.
 	RuntimeHelperTypeStoredLayout RuntimeHelper = "value.typeStoredLayout"
+	// RuntimeHelperTypeArgInfo keeps the type information of a type made of type
+	// arguments.
+	RuntimeHelperTypeArgInfo RuntimeHelper = "value.typeArgInfo"
 	// RuntimeHelperUnsafePointerAt converts a uintptr to an unsafe.Pointer.
 	RuntimeHelperUnsafePointerAt RuntimeHelper = "value.unsafePointerAt"
 	// RuntimeHelperUnsafeAddress converts an unsafe.Pointer to a uintptr.
@@ -527,8 +536,12 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperUnsafePointerCast, "unsafePointerCast", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeByteView, "unsafeByteView", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointer, "unsafePointer", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperFieldPart, "fieldPart", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperElementPart, "elementPart", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperPointedPart, "pointedPart", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperTypeTargetLayout, "typeTargetLayout", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperTypeStoredLayout, "typeStoredLayout", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperTypeArgInfo, "typeArgInfo", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointerAt, "unsafePointerAt", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeAddress, "unsafeAddress", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperPointerValueOrNil, "pointerValueOrNil", RuntimeHelperCategoryValue),

@@ -24,12 +24,12 @@ export class word {
 
 	public half(): $.VarRef<number> | null {
 		const w: word | $.VarRef<word> | null = this;
-		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(($.fieldRef($.pointerValue<word>(w), "data") as any), 2, __goscriptStatic1()), __goscriptStatic2())
+		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(($.fieldRef($.pointedPart<word>(w), "data") as any), 2, __goscriptStatic1()), __goscriptStatic2())
 	}
 
 	public real(): $.VarRef<number> | null {
 		const w: word | $.VarRef<word> | null = this;
-		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(($.fieldRef($.pointerValue<word>(w), "data") as any), 0, __goscriptStatic1()), __goscriptStatic3())
+		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(($.fieldRef($.pointedPart<word>(w), "data") as any), 0, __goscriptStatic1()), __goscriptStatic3())
 	}
 
 	static __typeInfo = $.registerStructType(

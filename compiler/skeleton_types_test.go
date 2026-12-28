@@ -290,7 +290,7 @@ func TestCompilePackagesLowersUnsafeBytePointerArithmetic(t *testing.T) {
 	if !strings.Contains(text, "return $.uint($.unsafePointerRef<number>(ptr, \"uint8\").value, 8)") {
 		t.Fatalf("missing unsafe pointer value ref:\n%s", text)
 	}
-	if !strings.Contains(text, "$.arrayPointerFromIndexRef<number>($.indexRef($.pointerValue<number[]>(words), 0), 64, 4, 1)") {
+	if !strings.Contains(text, "$.arrayPointerFromIndexRef<number>($.indexRef($.pointedPart<number[]>(words), 0), 64, 4, 1)") {
 		t.Fatalf("missing byte-view array pointer conversion:\n%s", text)
 	}
 	if !strings.Contains(text, "$.assignFieldValue($.unsafePointerCast<$.VarRef<Uint8Array> | null>($.arrayPointerFromIndexRef<number>($.indexRef(dst!, 0), 64, 1, 1))!.value, ") {

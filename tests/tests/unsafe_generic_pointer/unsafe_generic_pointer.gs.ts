@@ -124,11 +124,11 @@ export function cast(__typeArgs: $.GenericTypeArgs | undefined, _from: any): any
 }
 
 export function pair(__typeArgs: $.GenericTypeArgs | undefined, p: any): any[] {
-	return $.cloneArrayValue($.unsafeByteView<$.VarRef<any[]> | null>(p, $.typeTargetLayout(__typeArgs && (/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))))!.value, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+	return $.cloneArrayValue($.unsafeByteView<$.VarRef<any[]> | null>(p, $.typeTargetLayout($.typeArgInfo(__typeArgs, "[2]T", () => (/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))))!.value, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 }
 
 export function second(__typeArgs: $.GenericTypeArgs | undefined, p: any): any {
-	return $.copyElement(($.pointerValue<entry>($.unsafeByteView<entry | $.VarRef<entry> | null>(p, $.typeTargetLayout(__typeArgs && ($.genericStructType("main.entry", $.genericTypeName("main.entry", [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }]), () => [/* @__PURE__ */ $.structField("key", /* @__PURE__ */ $.basicType("int32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer" }), /* @__PURE__ */ $.structField("value", __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, [1], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer" }), /* @__PURE__ */ $.structField("more", /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2), [2], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer" })]))))).more)[1])
+	return $.copyElement(($.pointerValue<entry>($.unsafeByteView<entry | $.VarRef<entry> | null>(p, $.typeTargetLayout($.typeArgInfo(__typeArgs, "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer.entry[T]", () => ($.genericStructType("main.entry", $.genericTypeName("main.entry", [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }]), () => [/* @__PURE__ */ $.structField("key", /* @__PURE__ */ $.basicType("int32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer" }), /* @__PURE__ */ $.structField("value", __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, [1], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer" }), /* @__PURE__ */ $.structField("more", /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2), [2], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_pointer" })])))))).more)[1])
 }
 
 export function next(__typeArgs: $.GenericTypeArgs | undefined, p: any, size: number): any {
@@ -140,7 +140,7 @@ export function address(__typeArgs: $.GenericTypeArgs | undefined, p: any): numb
 }
 
 export function views<To, From>(__typeArgs: $.GenericTypeArgs | undefined, values: $.Slice<From>, length: number): $.Slice<To> {
-	return (unsafe.Slice!($.unsafeByteView<any>(($.indexRef(values!, 0) as any), $.typeTargetLayout(__typeArgs?.["To"]?.type), $.typeStoredLayout(__typeArgs?.["From"]?.type)), length) as $.Slice<To>)
+	return (unsafe.Slice!($.unsafeByteView<any>(($.indexRef(values!, 0) as any), $.typeTargetLayout(__typeArgs?.["To"]?.type), $.typeStoredLayout(__typeArgs?.["From"]?.type)), length, undefined, $.typeStoredLayout(__typeArgs?.["To"]?.type)) as $.Slice<To>)
 }
 
 export function bits(__typeArgs: $.GenericTypeArgs | undefined, value: any): number {

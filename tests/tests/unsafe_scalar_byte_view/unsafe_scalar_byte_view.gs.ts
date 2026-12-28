@@ -79,12 +79,12 @@ export async function main(): globalThis.Promise<void> {
 	let view = $.unsafeByteView<$.VarRef<Uint8Array> | null>((f as any), __goscriptStatic0(), __goscriptStatic1())
 	$.pointerValue<Uint8Array>(view)[3] = 0x40
 	await $.println("write", f.value == 6)
-	$.copy($.goSlice($.pointerValue<Uint8Array>(view), undefined, undefined), new Uint8Array([0, 0, 0, 191]) as $.Slice<number>)
+	$.copy($.goSlice($.pointedPart<Uint8Array>(view), undefined, undefined), new Uint8Array([0, 0, 0, 191]) as $.Slice<number>)
 	await $.println("copy", f.value == -0.5)
 	$.assignFieldValue($.pointerValue<Uint8Array>(view), $.arrayValue(new Uint8Array([0, 0, 128, 63])), __goscriptStatic9())
 	await $.println("assign", f.value == 1)
 	f.value = 2
-	await printBytes("live", $.goSlice($.pointerValue<Uint8Array>(view), undefined, undefined))
+	await printBytes("live", $.goSlice($.pointedPart<Uint8Array>(view), undefined, undefined))
 	$.pointerValue<Uint8Array>(view)[3] = (($.pointerValue<Uint8Array>(view)[3] + 1) & 0xff)
 	await $.println("increment", f.value == 8)
 

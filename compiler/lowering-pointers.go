@@ -142,7 +142,10 @@ func (o *LoweringOwner) lowerIndexByteAddressIntegerExpr(
 	if !ok {
 		return "", nil, false
 	}
-	target, targetDiagnostics := o.lowerExpr(ctx, indexExpr.X)
+	target, targetDiagnostics, isPart := o.lowerAddressedContainer(ctx, indexExpr.X)
+	if !isPart {
+		target, targetDiagnostics = o.lowerExpr(ctx, indexExpr.X)
+	}
 	index, indexDiagnostics := o.lowerExpr(ctx, indexExpr.Index)
 	diagnostics := append(targetDiagnostics, indexDiagnostics...)
 	targetType := ctx.semPkg.source.TypesInfo.TypeOf(indexExpr.X)
@@ -153,9 +156,12 @@ func (o *LoweringOwner) lowerIndexByteAddressIntegerExpr(
 	if _, size := fixedSizeNumericKind(element); size == 0 {
 		return "", diagnostics, false
 	}
+	if !isPart {
+		target = o.lowerIndexTarget(ctx, target, targetType)
+	}
 	elementSize := goScriptElementByteSize(ctx, element)
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexByteAddress) +
-		"(" + o.lowerIndexTarget(ctx, target, targetType) + ", " + o.lowerNumberIndexValue(ctx, indexExpr.Index, index) + ", " + strconv.FormatInt(elementSize, 10) + addressKindArg(element) + ")", diagnostics, true
+		"(" + target + ", " + o.lowerNumberIndexValue(ctx, indexExpr.Index, index) + ", " + strconv.FormatInt(elementSize, 10) + addressKindArg(element) + ")", diagnostics, true
 }
 
 func (o *LoweringOwner) lowerPointerValueExpr(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {
@@ -1435,6 +1441,9 @@ func (o *LoweringOwner) lowerSliceExpr(ctx lowerFileContext, expr *ast.SliceExpr
 		target, diagnostics = o.lowerExpr(ctx, source)
 		target = o.runtimeOwner.QualifiedHelper(RuntimeHelperStringToBytes) + "(" + target + ").subarray(0, " + strconv.FormatInt(length, 10) + ")"
 		targetType = types.NewSlice(types.Typ[types.Uint8])
+	} else if part, partDiagnostics, ok := o.lowerSlicedPart(ctx, expr); ok {
+		target, diagnostics = part, partDiagnostics
+		targetType = derefPointerType(targetType)
 	} else {
 		target, diagnostics = o.lowerExpr(ctx, expr.X)
 	}

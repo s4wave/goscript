@@ -188,9 +188,20 @@ func typeResolvesAtRuntime(ctx lowerFileContext, typ types.Type) bool {
 // typeArgLayoutExpr returns the layout that helper finds at run time for typ,
 // which depends on type arguments (see typeResolvesAtRuntime).
 func (o *LoweringOwner) typeArgLayoutExpr(ctx lowerFileContext, helper RuntimeHelper, typ types.Type) string {
-	info := "__typeArgs && (" + o.runtimeTypeAssertInfoExpr(ctx, typ) + ")"
 	if typeParam, ok := types.Unalias(typ).(*types.TypeParam); ok {
-		info = "__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "]?.type"
+		return o.runtimeOwner.QualifiedHelper(helper) + "(__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "]?.type)"
+	}
+
+	// A type made of type arguments is described once, unless other types of
+	// the same name may be declared in the function.
+	info := "(" + o.runtimeTypeAssertInfoExpr(ctx, typ) + ")"
+	if typeRefersTo(typ, func(typ types.Type) bool {
+		named, ok := typ.(*types.Named)
+		return ok && localNamedType(named)
+	}) {
+		info = "__typeArgs && " + info
+	} else {
+		info = o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeArgInfo) + "(__typeArgs, " + strconv.Quote(types.TypeString(typ, nil)) + ", () => " + info + ")"
 	}
 	return o.runtimeOwner.QualifiedHelper(helper) + "(" + info + ")"
 }

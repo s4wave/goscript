@@ -8,6 +8,7 @@ import {
   type VarRef,
 } from '../varRef.js'
 import {
+  arrayIndex,
   arrayPointerFromIndexRef,
   GoSlice,
   indexByteAddress,
@@ -31,8 +32,9 @@ import {
   duplicateTypeRegistry,
   typeRegistry,
   typeRegistryVersion,
+  typedSliceHintNames,
 } from '../type/type-registry.js'
-import type { TypeInfo } from '../type.js'
+import type { TypedSlice, TypeInfo } from '../type.js'
 
 /**
  * ByteLayout describes the Go layout of data. A reference is a value that
@@ -86,78 +88,83 @@ export const byteViews = new WeakMap<object, ByteMemory>()
 const scalarBits = new DataView(new ArrayBuffer(8))
 const leafBits = new DataView(new ArrayBuffer(8))
 
-/** decodeScalar returns the scalar of layout whose bytes bits holds. */
-function decodeScalar(layout: ScalarLayout, bits: DataView): unknown {
+/** decodeScalar returns the scalar of layout whose bytes bits holds at an offset. */
+function decodeScalar(layout: ScalarLayout, bits: DataView, at = 0): unknown {
   switch (layout.scalar) {
     case 'bool':
-      return bits.getUint8(0) !== 0
+      return bits.getUint8(at) !== 0
     case 'int':
       return layout.size === 4 ?
-          bits.getInt32(0, true)
-        : Number(bits.getBigInt64(0, true))
+          bits.getInt32(at, true)
+        : Number(bits.getBigInt64(at, true))
     case 'uint':
     case 'uintptr': {
-      if (layout.size === 4) return bits.getUint32(0, true)
+      if (layout.size === 4) return bits.getUint32(at, true)
       // A value beyond the safe integers keeps all of its bits as a bigint.
-      const value = bits.getBigUint64(0, true)
+      const value = bits.getBigUint64(at, true)
       return value > BigInt(Number.MAX_SAFE_INTEGER) ? value : Number(value)
     }
     case 'int8':
-      return bits.getInt8(0)
+      return bits.getInt8(at)
     case 'uint8':
-      return bits.getUint8(0)
+      return bits.getUint8(at)
     case 'int16':
-      return bits.getInt16(0, true)
+      return bits.getInt16(at, true)
     case 'uint16':
-      return bits.getUint16(0, true)
+      return bits.getUint16(at, true)
     case 'int32':
-      return bits.getInt32(0, true)
+      return bits.getInt32(at, true)
     case 'uint32':
-      return bits.getUint32(0, true)
+      return bits.getUint32(at, true)
     case 'int64':
-      return bits.getBigInt64(0, true)
+      return bits.getBigInt64(at, true)
     case 'uint64':
-      return bits.getBigUint64(0, true)
+      return bits.getBigUint64(at, true)
     case 'float32':
-      return bits.getFloat32(0, true)
+      return bits.getFloat32(at, true)
     case 'float64':
-      return bits.getFloat64(0, true)
+      return bits.getFloat64(at, true)
   }
 }
 
-/** encodeScalar writes the bytes of a scalar of layout into bits. */
-function encodeScalar(layout: ScalarLayout, value: any, bits: DataView): void {
+/** encodeScalar writes the bytes of a scalar of layout into bits at an offset. */
+function encodeScalar(
+  layout: ScalarLayout,
+  value: any,
+  bits: DataView,
+  at = 0,
+): void {
   switch (layout.scalar) {
     case 'bool':
-      bits.setUint8(0, value ? 1 : 0)
+      bits.setUint8(at, value ? 1 : 0)
       return
     case 'int':
     case 'uint':
     case 'uintptr':
-      if (layout.size === 4) bits.setUint32(0, Number(value), true)
-      else bits.setBigUint64(0, BigInt(value ?? 0), true)
+      if (layout.size === 4) bits.setUint32(at, Number(value), true)
+      else bits.setBigUint64(at, BigInt(value ?? 0), true)
       return
     case 'int8':
     case 'uint8':
-      bits.setUint8(0, value)
+      bits.setUint8(at, value)
       return
     case 'int16':
     case 'uint16':
-      bits.setUint16(0, value, true)
+      bits.setUint16(at, value, true)
       return
     case 'int32':
     case 'uint32':
-      bits.setUint32(0, value, true)
+      bits.setUint32(at, value, true)
       return
     case 'int64':
     case 'uint64':
-      bits.setBigUint64(0, BigInt(value ?? 0), true)
+      bits.setBigUint64(at, BigInt(value ?? 0), true)
       return
     case 'float32':
-      bits.setFloat32(0, value ?? 0, true)
+      bits.setFloat32(at, value ?? 0, true)
       return
     case 'float64':
-      bits.setFloat64(0, value ?? 0, true)
+      bits.setFloat64(at, value ?? 0, true)
       return
   }
 }
@@ -287,6 +294,13 @@ export class ValueMemory implements ByteAddressSource {
     readonly layout?: ByteLayout,
   ) {}
 
+  // rootLayout is the layout of the whole of the storage.
+  get rootLayout(): ByteLayout | undefined {
+    if (this.layout === undefined || this.storage !== 'array')
+      return this.layout
+    return arrayLayout((this.root as unknown[]).length, this.layout)
+  }
+
   // The backing array of a slice holds a run of elements of layout.
   get byteLength(): number {
     if (this.layout === undefined) return 0
@@ -296,7 +310,9 @@ export class ValueMemory implements ByteAddressSource {
   }
 
   // slotAt returns the value that covers offset: one of the layout target that
-  // starts there, or else the scalar or reference there. Padding has none.
+  // starts there, or else the scalar or reference there. Padding has none. The
+  // structs and arrays on the way to a target are recorded as parts, since a
+  // pointer to it refers to the last one alone.
   private slotAt(offset: number, target?: ByteLayout): Slot | undefined {
     // Start from the element of a backing array, or the storage itself.
     if (this.layout === undefined || !inRange(this, offset, 1)) return undefined
@@ -322,6 +338,8 @@ export class ValueMemory implements ByteAddressSource {
         target !== undefined && offset === 0 && sameLayout(layout, target)
       if (found || layout.kind === 'scalar' || layout.kind === 'reference')
         return { container, key, layout, offset, value }
+      if (target !== undefined && container !== undefined)
+        recordContainer(container, key, value)
       container = value
       if (layout.kind === 'array') {
         const index = Math.floor(offset / layout.element.size)
@@ -385,8 +403,50 @@ export class ValueMemory implements ByteAddressSource {
     this.storeScalar(offset, numericLayout(kind), value)
   }
 
+  // The numbers last read or written in a field of the struct root that holds a
+  // typed array: the array, its field and offset there, and a view of its bytes.
+  private typedPart?: ArrayBufferView
+  private typedKey: PropertyKey = ''
+  private typedOffset = 0
+  private typedBits: DataView = leafBits
+
+  // typedAt returns the offset in typedBits of size bytes at offset, or -1 if
+  // they are not all in a typed array in a field of the struct root.
+  private typedAt(offset: number, size: number): number {
+    if (this.storage !== 'struct') return -1
+    let at = offset - this.typedOffset
+    if (
+      this.typedPart === undefined ||
+      at < 0 ||
+      at + size > this.typedPart.byteLength ||
+      (this.root as any)[this.typedKey] !== this.typedPart
+    ) {
+      const field = (this.layout as StructLayout).fields.find(
+        (field) =>
+          field.layout.kind === 'array' &&
+          offset >= field.offset &&
+          offset + size <= field.offset + field.layout.size,
+      )
+      if (field === undefined) return -1
+      const typed = typedElements((this.root as any)[field.key])
+      if (typed === undefined) return -1
+      this.typedPart = typed
+      this.typedKey = field.key
+      this.typedOffset = field.offset
+      this.typedBits = new DataView(
+        typed.buffer,
+        typed.byteOffset,
+        typed.byteLength,
+      )
+      at = offset - field.offset
+    }
+    return at
+  }
+
   // loadScalar reads the scalar at offset, whose range the caller has checked.
   loadScalar(offset: number, layout: ScalarLayout): unknown {
+    const at = this.typedAt(offset, layout.size)
+    if (at >= 0) return decodeScalar(layout, this.typedBits, at)
     const slot = this.slotAt(offset)
     if (
       slot?.offset === 0 &&
@@ -404,6 +464,11 @@ export class ValueMemory implements ByteAddressSource {
 
   // storeScalar writes the scalar at offset, whose range the caller has checked.
   storeScalar(offset: number, layout: ScalarLayout, value: unknown): void {
+    const at = this.typedAt(offset, layout.size)
+    if (at >= 0) {
+      encodeScalar(layout, value, this.typedBits, at)
+      return
+    }
     encodeScalar(layout, value, scalarBits)
     const slot = this.slotAt(offset)
     if (
@@ -465,33 +530,213 @@ function valueMemory(
   if (known !== undefined && base !== undefined)
     byteAddressSources.set(base, new WeakRef(memory))
   if (storage === 'struct' && layout?.kind === 'struct')
-    recordParts(root, layout, { bytes: memory, offset: 0 })
+    recordParts(root, layout)
   return memory
 }
 
-// parts holds the place of each struct and array inside of a struct object
-// that has a place, so that pointers to them and to their elements and fields
-// share its addresses.
-const parts = new WeakMap<object, Place>()
-let partsRecorded = false
-
-byteLayoutHooks.partAddress = (part, index, size) => {
-  const place = partsRecorded ? parts.get(part) : undefined
-  if (place === undefined) return undefined
-  return placeAddress(place) + index * size
+// Container is what holds a struct or array as a value: the field key of a
+// struct, or the element key of a backing array. A typed array is part itself,
+// whose class tells the kind of its elements.
+interface Container {
+  holder: object
+  key: PropertyKey
+  part: object
 }
 
-function recordParts(value: any, layout: StructLayout, place: Place): void {
-  partsRecorded = true
+// containers holds the container of each struct and array that is known to be
+// inside of another one, by its storage (see partStorage). Its address then
+// follows from that of its container.
+const containers = new WeakMap<object, Container>()
+let containersRecorded = false
+
+// partPlaces holds the place that partPlace found for a part.
+const partPlaces = new WeakMap<object, Place>()
+
+// partAddresses holds the addresses that were found for parts, and the value of
+// moves then: how often a part was found in another container, as the elements
+// of a slice are after it grows.
+const partAddresses = new WeakMap<object, { address: number; moves: number }>()
+let moves = 0
+
+// The last container that was recorded, since a loop usually takes the
+// addresses of the elements of one part. Only this one is kept alive by them.
+let lastStorage: object | undefined
+let lastHolder: object | undefined
+let lastKey: PropertyKey | undefined
+
+// partStorage returns the storage that identifies a part: the ArrayBuffer of a
+// typed array, which every view of it shares, or the struct or array itself.
+function partStorage(part: object): object {
+  return ArrayBuffer.isView(part) ? part.buffer : part
+}
+
+// recordContainer remembers that the value of the key of holder is part, if it
+// is a struct or array.
+function recordContainer(
+  holder: object,
+  key: PropertyKey,
+  part: unknown,
+): void {
+  if (typeof part !== 'object' || part === null) return
+  const storage = partStorage(part)
+  if (storage === lastStorage && holder === lastHolder && key === lastKey)
+    return
+  const known = containers.get(storage)
+  if (known === undefined || known.holder !== holder || known.key !== key) {
+    containers.set(storage, { holder, key, part })
+    containersRecorded = true
+    if (known !== undefined) {
+      partPlaces.delete(storage)
+      moves++
+    }
+  }
+  lastStorage = storage
+  lastHolder = holder
+  lastKey = key
+}
+
+// recordParts records the structs and arrays in the fields of a struct.
+function recordParts(value: any, layout: StructLayout): void {
   for (const field of layout.fields) {
     const part = value[field.key]
-    if (typeof part !== 'object' || part === null) continue
-    const at = { bytes: place.bytes, offset: place.offset + field.offset }
-    if (field.layout.kind === 'struct') {
-      parts.set(part, at)
-      recordParts(part, field.layout, at)
-    } else if (field.layout.kind === 'array') parts.set(part, at)
+    if (field.layout.kind !== 'struct' && field.layout.kind !== 'array')
+      continue
+    recordContainer(value, field.key, part)
+    if (field.layout.kind === 'struct' && part) recordParts(part, field.layout)
   }
+}
+
+/**
+ * fieldPart returns the struct or array in a field of a struct whose address,
+ * or that of a field or element of it, is taken, so that it is known to be a
+ * part of the struct.
+ */
+export function fieldPart<T extends object, K extends keyof T>(
+  target: T,
+  key: K,
+): T[K] {
+  const part = target[key]
+  recordContainer(target, key, part)
+  return part
+}
+
+/** elementPart is fieldPart for an element of a slice or array. */
+export function elementPart<T>(
+  collection: Slice<T> | readonly T[],
+  index: number,
+): T {
+  const part = arrayIndex(collection as T[], index)
+  recordElement(collection!, index, part)
+  return part
+}
+
+// recordElement is recordContainer for an element of a slice or array, which
+// is in its backing array.
+function recordElement(collection: object, index: number, part: unknown): void {
+  if (collection instanceof GoSlice)
+    recordContainer(collection.backing, collection.offset + index, part)
+  else if (isSliceProxy(collection as Slice<unknown>)) {
+    const window = sliceRange(collection as any)
+    recordContainer(window.backing, window.offset + index, part)
+  } else recordContainer(collection, index, part)
+}
+
+// recordPointed is recordContainer for part, the value that a pointer refers to.
+byteLayoutHooks.recordPointed = (pointer, part) => {
+  const { __goFieldTarget: target, __goFieldKey: key } = pointer as FieldPointer
+  if (target !== undefined) recordContainer(target, key!, part)
+  else if (pointer.__goCollection !== undefined)
+    recordElement(
+      pointer.__goCollection as object,
+      pointer.__goIndex ?? 0,
+      part,
+    )
+}
+
+// FieldPointer is what a pointer to a field tells about it.
+interface FieldPointer {
+  __goFieldTarget?: object
+  __goFieldKey?: PropertyKey
+}
+
+// partPlace returns the place in its container of a struct or array, by its
+// storage, given its layout where an element does not tell it. Storage that had
+// an address of its own before its container was known keeps that one.
+function partPlace(storage: object, layout?: ByteLayout): Place | undefined {
+  if (!containersRecorded) return undefined
+  const known = partPlaces.get(storage)
+  if (known !== undefined) return known
+  const container = containers.get(storage)
+  if (container === undefined || byteAddressBases.has(storage)) return undefined
+  const { holder, key, part } = container
+  const place =
+    Array.isArray(holder) ?
+      elementPlace(holder, key as number, layout ?? partLayout(part))
+    : fieldPlace(holder, key)
+  if (place !== undefined) partPlaces.set(storage, place)
+  return place
+}
+
+// partLayout returns the layout of a struct or typed array, if known.
+function partLayout(part: object): ByteLayout | undefined {
+  const typed = typedElements(part)
+  if (typed === undefined)
+    return pointerLayouts.get(part) ?? classLayout(part.constructor)
+  return arrayLayout(typed.length, numericLayout(typedKind(typed)))
+}
+
+// typedKind returns the kind of the numbers in a typed array.
+function typedKind(typed: TypedSlice): NumericKind {
+  const hint = typedSliceHintNames.get(typed.constructor)
+  return (hint === 'byte' ? 'uint8' : hint) as NumericKind
+}
+
+// arrayLayout returns the layout of an array of length elements.
+function arrayLayout(length: number, element: ByteLayout): ByteLayout {
+  const { size, align } = element
+  return { size: size * length, align, kind: 'array', length, element }
+}
+
+// outerPlace returns the place in the outermost storage that is known to hold
+// the storage of place, which the addresses of all of its parts are based on.
+function outerPlace(place: Place): Place {
+  let { bytes, offset } = place
+  while (containersRecorded) {
+    const outer =
+      bytes instanceof ValueMemory ?
+        partPlace(bytes.root, bytes.rootLayout)
+      : partPlace(bytes.buffer)
+    if (outer === undefined) break
+    offset +=
+      outer.offset + (bytes instanceof ValueMemory ? 0 : bytes.byteOffset)
+    bytes = outer.bytes
+  }
+  return bytes === place.bytes ? place : { bytes, offset }
+}
+
+/**
+ * placeInRange returns the place of size bytes: place itself, or that in the
+ * storage around it for bytes that are not all in its own.
+ */
+export function placeInRange(place: Place, size: number): Place {
+  return inRange(place.bytes, place.offset, size) ? place : outerPlace(place)
+}
+
+byteLayoutHooks.partAddress = (storage, size, kind) => {
+  if (!containersRecorded) return undefined
+  const known = partAddresses.get(storage)
+  if (known !== undefined && known.moves === moves) return known.address
+  let layout: ByteLayout | undefined
+  if (Array.isArray(storage))
+    layout = arrayLayout(
+      storage.length,
+      numericLayout(kind ?? (`uint${size * 8}` as NumericKind)),
+    )
+  const place = partPlace(storage, layout)
+  if (place === undefined) return undefined
+  const address = placeAddress(place)
+  partAddresses.set(storage, { address, moves })
+  return address
 }
 
 // memoryCleanup forgets the address of storage that nothing refers to any more.
@@ -502,7 +747,7 @@ const memoryCleanup = new FinalizationRegistry<number>((base) => {
 /** placeAddress returns the synthetic address of a place. */
 export function placeAddress(place: Place): number {
   // The bytes of an ArrayBuffer have the address that its elements have.
-  const { bytes, offset } = place
+  const { bytes, offset } = outerPlace(place)
   if (!(bytes instanceof ValueMemory)) {
     if (bytes.length === 0) return pointerAddress(bytes.buffer) + offset
     return indexByteAddress(bytes, 0, 1) + offset
@@ -678,7 +923,9 @@ export function unsafeAdd(
   if (typeof pointer === 'number' || typeof pointer === 'bigint')
     return unsafePointerAt(Number(pointer) + n)
   const place = placeOf(pointer, layout) ?? opaquePlace(pointer)
-  return pointerAt({ bytes: place.bytes, offset: place.offset + n })
+  return pointerAt(
+    placeInRange({ bytes: place.bytes, offset: place.offset + n }, 1),
+  )
 }
 
 /**
@@ -717,21 +964,10 @@ export function placeOf(
     )
 
   // A field has a place in its struct.
-  const { __goFieldTarget: target, __goFieldKey: key } = pointer as {
-    __goFieldTarget?: object
-    __goFieldKey?: PropertyKey
-  }
+  const { __goFieldTarget: target, __goFieldKey: key } = pointer as FieldPointer
   if (target !== undefined) {
-    const shape =
-      valueMemories.get(target)?.layout ??
-      pointerLayouts.get(target) ??
-      classLayout(target.constructor)
-    const place = structPlace(target, shape)
-    if (place !== undefined && shape?.kind === 'struct') {
-      const field = shape.fields.find((field) => field.key === key)
-      if (field !== undefined)
-        return { bytes: place.bytes, offset: place.offset + field.offset }
-    }
+    const place = fieldPlace(target, key!)
+    if (place !== undefined) return place
   }
 
   // The variable of an array or struct is the array or struct itself.
@@ -749,6 +985,19 @@ export function placeOf(
   return { bytes: valueMemory(pointer, 'variable', layout), offset: 0 }
 }
 
+// fieldPlace returns the place of a field of a struct of a known layout.
+function fieldPlace(target: object, key: PropertyKey): Place | undefined {
+  const shape =
+    valueMemories.get(target)?.layout ??
+    pointerLayouts.get(target) ??
+    classLayout(target.constructor)
+  const place = structPlace(target, shape)
+  if (place === undefined || shape?.kind !== 'struct') return undefined
+  const field = shape.fields.find((field) => field.key === key)
+  if (field === undefined) return undefined
+  return { bytes: place.bytes, offset: place.offset + field.offset }
+}
+
 // isStructValue reports whether a variable holds a struct rather than a
 // pointer to one.
 function isStructValue(value: object): boolean {
@@ -757,7 +1006,7 @@ function isStructValue(value: object): boolean {
 
 // structPlace returns the place of a struct object.
 function structPlace(value: object, given?: ByteLayout): Place | undefined {
-  const known = byteViews.get(value) ?? parts.get(value)
+  const known = byteViews.get(value)
   if (known !== undefined) return known
   const layout =
     given ?? pointerLayouts.get(value) ?? classLayout(value.constructor)
@@ -783,19 +1032,13 @@ function elementPlace(
     index += window.offset
   }
 
-  // An array in a struct or a view has a place there.
+  // An array in a view has a place there.
   const view = byteViews.get(backing)
   if (view !== undefined) {
     const size = view.layout.kind === 'array' ? view.layout.element.size : 1
     return { bytes: view.bytes, offset: view.offset + index * size }
   }
   const typed = typedElements(backing)
-  const part = parts.get(backing)
-  if (part !== undefined) {
-    const size = typed?.BYTES_PER_ELEMENT ?? given?.size
-    if (size === undefined) return undefined
-    return { bytes: part.bytes, offset: part.offset + index * size }
-  }
   if (typed !== undefined)
     return {
       bytes: new Uint8Array(typed.buffer),
@@ -823,8 +1066,8 @@ function elementPlace(
 export function samePlace(a: unknown, b: unknown): boolean {
   if (typeof a === 'number' || typeof b === 'number')
     return unsafeAddress(a) === unsafeAddress(b)
-  const x = placeOf(a) ?? opaquePlace(a)
-  const y = placeOf(b) ?? opaquePlace(b)
+  const x = outerPlace(placeOf(a) ?? opaquePlace(a))
+  const y = outerPlace(placeOf(b) ?? opaquePlace(b))
   return x.offset === y.offset && storageOf(x.bytes) === storageOf(y.bytes)
 }
 
@@ -913,6 +1156,36 @@ export function typeStoredLayout(
   type: TypeInfo | string | undefined,
 ): ByteLayout | undefined {
   return structClassOf(type) === undefined ? typeLayout(type) : undefined
+}
+
+// typeArgInfos holds the type information of the types made of type arguments,
+// for each type by its Go name.
+const typeArgInfos = new WeakMap<
+  object,
+  globalThis.Map<string, TypeInfo | string>
+>()
+
+/**
+ * typeArgInfo returns the type information that describe makes for a type made
+ * of the type arguments, which is made once for each of its Go names.
+ */
+export function typeArgInfo(
+  typeArgs: object | undefined,
+  name: string,
+  describe: () => TypeInfo | string,
+): TypeInfo | string | undefined {
+  if (typeArgs === undefined) return undefined
+  let infos = typeArgInfos.get(typeArgs)
+  if (infos === undefined) {
+    infos = new globalThis.Map()
+    typeArgInfos.set(typeArgs, infos)
+  }
+  let info = infos.get(name)
+  if (info === undefined) {
+    info = describe()
+    infos.set(name, info)
+  }
+  return info
 }
 
 // structClassOf returns the class of a struct type that describes itself: not

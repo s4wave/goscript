@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   arrayValue,
+  elementPart,
+  fieldPart,
   fieldRef,
   indexByteAddress,
   arrayType,
@@ -9,11 +11,13 @@ import {
   indexRef,
   makeSlice,
   pointerByteAddress,
+  pointedPart,
   pointerEqual,
   registerStructType,
   structField,
   typeStoredLayout,
   typeTargetLayout,
+  unsafeAdd,
   unsafeAddress,
   unsafeByteView,
   unsafePointer,
@@ -225,6 +229,85 @@ describe('layouts of type arguments', () => {
     expect(typeTargetLayout('layouts.Missing')).toBeNull()
     expect(unsafeByteView(value, typeTargetLayout(undefined))).toBe(value)
     expect(unsafePointer(value, typeStoredLayout(undefined))).toBe(value)
+  })
+})
+
+describe('addresses of parts', () => {
+  const uint16: ByteLayout = {
+    size: 2,
+    align: 2,
+    kind: 'scalar',
+    scalar: 'uint16',
+  }
+
+  it('follow each other in the rows of an array', () => {
+    const grid = arrayValue([arrayValue([1, 2, 3]), arrayValue([4, 5, 6])])
+    const last = indexByteAddress(elementPart(grid, 1), 2, 2)
+    const first = indexByteAddress(elementPart(grid, 0), 0, 2)
+    expect(last - first).toBe(10)
+    expect(unsafePointerRef(first + 6, 'uint16').value).toBe(4)
+
+    const end = indexRef(elementPart(grid, 0), 2)
+    const next = unsafeAdd(end, 2, uint16)
+    const start = unsafePointer(indexRef(elementPart(grid, 1), 0), uint16)
+    expect(pointerEqual(next, start)).toBe(true)
+    expect(unsafeByteView<any>(next, uint16).value).toBe(4)
+  })
+
+  it('are in the struct whose address is taken later', () => {
+    class Packet {
+      static __typeInfo = registerStructType(
+        'parts.Packet',
+        () => new Packet(),
+        [],
+        Packet,
+        () => [
+          structField('id', basicType('uint32'), [0], 0, false),
+          structField('data', arrayType(basicType('uint8'), 6), [1], 4, false),
+          structField(
+            'ends',
+            arrayType(basicType('uint16'), 2),
+            [2],
+            10,
+            false,
+          ),
+        ],
+      )
+      __goStructValue = true
+      id = 0
+      data = new Uint8Array(6)
+      ends = arrayValue([7, 8])
+    }
+    const packets = arrayValue([new Packet(), new Packet()])
+    const packet = indexRef(packets, 1)
+    const data = indexByteAddress(
+      fieldPart(pointedPart<Packet>(packet), 'data'),
+      1,
+      1,
+    )
+    const ends = pointerByteAddress(
+      indexRef(fieldPart(pointedPart<Packet>(packet), 'ends'), 1),
+      'uint16',
+    )
+    const base = unsafeAddress(indexRef(packets, 0))
+    expect(data - base).toBe(16 + 5)
+    expect(ends - base).toBe(16 + 12)
+
+    // The bytes are those of the typed array and of the fields around it.
+    packets[1].data[1] = 5
+    expect(unsafePointerRef(data).value).toBe(5)
+    expect(unsafePointerRef(data + 5, 'uint16').value).toBe(7)
+  })
+
+  it('stay in the array that a slice grows out of', () => {
+    const rows = [arrayValue([1, 2]), arrayValue([3, 4])]
+    const kept = indexByteAddress(elementPart(rows, 1), 1, 2)
+    const grown = [...rows]
+    const moved = indexByteAddress(elementPart(grown, 1), 1, 2)
+    const base = indexByteAddress(elementPart(grown, 0), 0, 2)
+    expect(moved - base).toBe(6)
+    expect(moved).not.toBe(kept)
+    expect(indexByteAddress(elementPart(rows, 1), 1, 2)).toBe(kept)
   })
 })
 
