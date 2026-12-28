@@ -6,9 +6,8 @@ import * as $ from "@goscript/builtin/index.js";
 //
 //go:noescape.
 export function SwapInt64(addr: $.VarRef<bigint> | null, _new: bigint): bigint {
-	if (!addr) return 0n;
-	let old = addr.value;
-	addr.value = _new;
+	let old = addr!.value;
+	addr!.value = _new;
 	return old;
 }
 
@@ -18,9 +17,8 @@ export function SwapInt64(addr: $.VarRef<bigint> | null, _new: bigint): bigint {
 //
 //go:noescape.
 export function SwapUint64(addr: $.VarRef<bigint> | null, _new: bigint): bigint {
-	if (!addr) return 0n;
-	let old = addr.value;
-	addr.value = _new;
+	let old = addr!.value;
+	addr!.value = _new;
 	return old;
 }
 
@@ -30,9 +28,8 @@ export function SwapUint64(addr: $.VarRef<bigint> | null, _new: bigint): bigint 
 //
 //go:noescape.
 export function CompareAndSwapInt64(addr: $.VarRef<bigint> | null, old: bigint, _new: bigint): boolean {
-	if (!addr) return false;
-	if (addr.value === old) {
-		addr.value = _new;
+	if (addr!.value === old) {
+		addr!.value = _new;
 		return true;
 	}
 	return false;
@@ -44,9 +41,8 @@ export function CompareAndSwapInt64(addr: $.VarRef<bigint> | null, old: bigint, 
 //
 //go:noescape.
 export function CompareAndSwapUint64(addr: $.VarRef<bigint> | null, old: bigint, _new: bigint): boolean {
-	if (!addr) return false;
-	if (addr.value === old) {
-		addr.value = _new;
+	if (addr!.value === old) {
+		addr!.value = _new;
 		return true;
 	}
 	return false;
@@ -58,9 +54,8 @@ export function CompareAndSwapUint64(addr: $.VarRef<bigint> | null, old: bigint,
 //
 //go:noescape.
 export function AddInt64(addr: $.VarRef<bigint> | null, delta: bigint): bigint {
-	if (!addr) return 0n;
-	addr.value = $.int64Add(addr.value, delta);
-	return addr.value;
+	addr!.value = $.int64Add(addr!.value, delta);
+	return addr!.value;
 }
 
 // AddUint64 atomically adds delta to *addr and returns the new value.
@@ -71,9 +66,8 @@ export function AddInt64(addr: $.VarRef<bigint> | null, delta: bigint): bigint {
 //
 //go:noescape.
 export function AddUint64(addr: $.VarRef<bigint> | null, delta: bigint): bigint {
-	if (!addr) return 0n;
-	addr.value = $.uint64Add(addr.value, delta);
-	return addr.value;
+	addr!.value = $.uint64Add(addr!.value, delta);
+	return addr!.value;
 }
 
 // AndInt64 atomically performs a bitwise AND operation on *addr using the bitmask provided as mask
@@ -82,9 +76,8 @@ export function AddUint64(addr: $.VarRef<bigint> | null, delta: bigint): bigint 
 //
 //go:noescape.
 export function AndInt64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
-	if (!addr) return 0n;
-	let old = addr.value;
-	addr.value = $.int64And(addr.value, mask);
+	let old = addr!.value;
+	addr!.value = $.int64And(addr!.value, mask);
 	return old;
 }
 
@@ -94,9 +87,8 @@ export function AndInt64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
 //
 //go:noescape.
 export function AndUint64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
-	if (!addr) return 0n;
-	let old = addr.value;
-	addr.value = $.uint64And(addr.value, mask);
+	let old = addr!.value;
+	addr!.value = $.uint64And(addr!.value, mask);
 	return old;
 }
 
@@ -106,9 +98,8 @@ export function AndUint64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
 //
 //go:noescape.
 export function OrInt64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
-	if (!addr) return 0n;
-	let old = addr.value;
-	addr.value = $.int64Or(addr.value, mask);
+	let old = addr!.value;
+	addr!.value = $.int64Or(addr!.value, mask);
 	return old;
 }
 
@@ -118,9 +109,8 @@ export function OrInt64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
 //
 //go:noescape.
 export function OrUint64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
-	if (!addr) return 0n;
-	let old = addr.value;
-	addr.value = $.uint64Or(addr.value, mask);
+	let old = addr!.value;
+	addr!.value = $.uint64Or(addr!.value, mask);
 	return old;
 }
 
@@ -130,8 +120,7 @@ export function OrUint64(addr: $.VarRef<bigint> | null, mask: bigint): bigint {
 //
 //go:noescape.
 export function LoadInt64(addr: $.VarRef<bigint> | null): bigint {
-	if (!addr) return 0n;
-	return addr.value;
+	return addr!.value;
 }
 
 // LoadUint64 atomically loads *addr.
@@ -140,8 +129,7 @@ export function LoadInt64(addr: $.VarRef<bigint> | null): bigint {
 //
 //go:noescape.
 export function LoadUint64(addr: $.VarRef<bigint> | null): bigint {
-	if (!addr) return 0n;
-	return addr.value;
+	return addr!.value;
 }
 
 // StoreInt64 atomically stores val into *addr.
@@ -150,9 +138,7 @@ export function LoadUint64(addr: $.VarRef<bigint> | null): bigint {
 //
 //go:noescape.
 export function StoreInt64(addr: $.VarRef<bigint> | null, val: bigint): void {
-	if (addr) {
-		addr.value = val;
-	}
+	addr!.value = val;
 }
 
 // StoreUint64 atomically stores val into *addr.
@@ -161,7 +147,5 @@ export function StoreInt64(addr: $.VarRef<bigint> | null, val: bigint): void {
 //
 //go:noescape.
 export function StoreUint64(addr: $.VarRef<bigint> | null, val: bigint): void {
-	if (addr) {
-		addr.value = val;
-	}
+	addr!.value = val;
 }

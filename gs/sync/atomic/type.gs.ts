@@ -4,7 +4,14 @@ import { AddInt64, AddUint64, AndInt64, AndUint64, CompareAndSwapInt64, CompareA
 
 import * as unsafe from "@goscript/unsafe/index.js"
 
-export type PointerValue<T> = T | $.VarRef<T> | null
+// PointerValue is the value of a pointer to T: a struct is its own pointer, and
+// any other value, which is a primitive, an array or can be nil, has a VarRef.
+export type PointerValue<T> =
+	| (null extends T ? never
+	  : [T] extends [number | bigint | string | boolean | ArrayLike<unknown>] ? never
+	  : T)
+	| $.VarRef<T>
+	| null
 
 export class Bool {
 	public declare v: number

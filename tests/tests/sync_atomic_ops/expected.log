@@ -1,0 +1,83 @@
+-2147483648 1 -9223372036854775808 1 4294967297
+0 18446744073709551612 4294967296
+4294967296
+2147483647 0
+2147483647
+2147483632
+2147483632
+-8
+0
+0
+0
+2147483648
+4294967295
+2147483649
+2147483649
+3221225473
+9223372036854775813
+9223372036854775812
+9223372036854775812
+13835058055282163716
+0
+0
+0
+-9223372036854775808
+1099511627783
+1099511627779
+1099511627779
+1108101562371
+true
+-9
+false true
+2147483648
+true
+-9
+true
+9223372036854775808
+true
+1125899906842624
+-9 2147483648 -9 9223372036854775808 1125899906842624
+4 5 6 7 8
+-1 2147483648 -9223372036854775808 9223372036854775808 9223372036854775808
+5 [1 7]
+nil PANIC true runtime error: invalid memory address or nil pointer dereference
+1 true 2
+2 1
+true
+0 0 true true false 0
+2147483647 -2147483648 -2147483648 -2147483648 -2147483647 -2147483647 true false 4
+18446744073709551615 1 1 9223372036854775809 9223372036854775808 9223372036854775808 true 2
+4294967295 4294967298 4294967298 35188667056130 35184372088834 35184372088834 true 1099511627776
+9223372036854775807 -9223372036854775808 -9223372036854775808 -9223372036854775808 -9223372036854775805 -9223372036854775805 true 7
+4294967295 1 1 2147483649 2147483648 2147483648 true 2147483648
+false true true false false
+true false false true true true true
+{7 2} true true {1 2}
+6 true true true
+[a b] 2
+map[a:1 b:2]
+nilm PANIC true runtime error: invalid memory address or nil pointer dereference
+4 0
+3
+8
+<nil>
+cas nil new PANIC false sync/atomic: compare and swap of nil value into Value
+store nil PANIC false sync/atomic: store of nil value into Value
+swap nil PANIC false sync/atomic: swap of nil value into Value
+<nil> 1
+store type PANIC false sync/atomic: store of inconsistently typed value into Value
+swap type PANIC false sync/atomic: swap of inconsistently typed value into Value
+cas type PANIC false sync/atomic: compare and swap of inconsistently typed values
+cas old type PANIC false sync/atomic: compare and swap of inconsistently typed values
+false true 3
+cas uncomparable PANIC true runtime error: comparing uncomparable type []int
+true
+true {3 4} false
+ptr type PANIC false sync/atomic: store of inconsistently typed value into Value
+true x false x
+map[a:1 b:2]
+4
+named PANIC false sync/atomic: store of inconsistently typed value into Value
+err PANIC false sync/atomic: store of nil value into Value
+1225 50
+1
