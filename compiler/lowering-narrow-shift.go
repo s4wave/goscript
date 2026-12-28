@@ -25,17 +25,21 @@ func narrowShiftType(typ types.Type) (signed bool, ok bool) {
 // and for constant counts below 32, which shift as the JavaScript operators
 // do. Go shifts all bits out of the value for a count of 32 or more (a right
 // shift fills a signed value with its sign bit), while the JavaScript
-// operators take the count modulo 32. Unsigned right shifts call uintShr,
-// which handles such counts.
+// operators take the count modulo 32. A count that may be negative is checked,
+// since Go panics on it. Unsigned right shifts call uintShr, which handles
+// such counts.
 func (o *LoweringOwner) lowerNarrowShiftExpr(ctx lowerFileContext, expr *ast.BinaryExpr, left string, right string) (string, bool) {
-	// Only shifts of narrow integers by counts that may be 32 or more change.
+	// Only shifts of narrow integers by counts that may be 32 or more, or
+	// negative, change.
 	typ := ctx.semPkg.source.TypesInfo.TypeOf(expr)
 	signed, ok := narrowShiftType(typ)
 	if !ok || expr.Op != token.SHL && (expr.Op != token.SHR || !signed) {
 		return "", false
 	}
 	amount, constantAmount := constantShiftAmount(ctx, expr.Y)
-	if constantAmount && amount < 32 || isMaskedBelow32(ctx, expr.Y) {
+	below32 := constantAmount && amount < 32 || isMaskedBelow32(ctx, expr.Y)
+	mayBeNegative := !constantAmount && shiftCountMayBeNegative(ctx, expr.Y)
+	if below32 && !mayBeNegative {
 		return "", false
 	}
 
@@ -61,21 +65,33 @@ func (o *LoweringOwner) lowerNarrowShiftExpr(ctx lowerFileContext, expr *ast.Bin
 		return call, true
 	}
 
-	// Other counts are compared to 32 around the operator.
-	if expr.Op == token.SHR {
-		return "(" + left + " >> (" + right + " < 32 ? " + right + " : 31))", true
+	// A negative count panics in shiftCount.
+	count := right
+	if mayBeNegative {
+		count = "(" + right + " < 0 ? " + o.runtimeOwner.QualifiedHelper(RuntimeHelperShiftCount) + "(" + right + ") : " + right + ")"
 	}
-	shifted := "(" + left + " << " + right + ")"
-	if wrapped, ok := wrapNarrowIntegerValue(typ, left+" << "+right, expr.Op); ok {
+
+	// Counts that may be 32 or more are compared to 32 around the operator.
+	if expr.Op == token.SHR {
+		if below32 {
+			return "(" + left + " >> " + count + ")", true
+		}
+		return "(" + left + " >> (" + right + " < 32 ? " + count + " : 31))", true
+	}
+	shifted := "(" + left + " << " + count + ")"
+	if wrapped, ok := wrapNarrowIntegerValue(typ, left+" << "+count, expr.Op); ok {
 		shifted = wrapped
+	}
+	if below32 {
+		return shifted, true
 	}
 	return "(" + right + " < 32 ? " + shifted + " : 0)", true
 }
 
 // isMaskedBelow32 reports whether expr is an & with a constant below 32,
 // such as the count r&0x1f of a bit in a word, or a remainder by a constant
-// of at most 32, such as bit%8, which are below 32 (a negative remainder
-// is an invalid count, which Go panics on, as before).
+// of at most 32, such as bit%8, which are below 32. A remainder of a signed
+// integer may be negative (see [shiftCountMayBeNegative]).
 func isMaskedBelow32(ctx lowerFileContext, expr ast.Expr) bool {
 	binary, ok := unwrapParenExpr(expr).(*ast.BinaryExpr)
 	if !ok {
@@ -93,6 +109,21 @@ func isMaskedBelow32(ctx lowerFileContext, expr ast.Expr) bool {
 		return ok && amount > 0 && amount <= 32
 	}
 	return false
+}
+
+// shiftCountMayBeNegative reports whether the shift count expr, which is not
+// a constant, may be negative: it has a signed type and is not an & with a
+// constant that is not negative.
+func shiftCountMayBeNegative(ctx lowerFileContext, expr ast.Expr) bool {
+	// An unsigned count is never negative, and one of a type parameter is
+	// checked where it is converted to a number.
+	if _, signed := signedIntegerBits(ctx.semPkg.source.TypesInfo.TypeOf(expr)); !signed {
+		return false
+	}
+
+	// A mask clears the sign.
+	binary, ok := unwrapParenExpr(expr).(*ast.BinaryExpr)
+	return !ok || binary.Op != token.AND || !isInt32Mask(ctx, binary.X) && !isInt32Mask(ctx, binary.Y)
 }
 
 // lowerNarrowShiftAssignValue returns the value that left op= right assigns

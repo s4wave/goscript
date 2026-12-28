@@ -1274,7 +1274,16 @@ func (o *LoweringOwner) lowerAssignStmt(ctx lowerFileContext, stmt *ast.AssignSt
 		// A struct assigned to existing storage is copied into it field by
 		// field, so a value of the same type is not copied first.
 		uncopied := right
-		right = o.lowerValueForTarget(ctx, stmt.Rhs[idx], targetType, right)
+		// A shift count keeps its own type, since a conversion to the type of
+		// the target would wrap a count that is negative or out of its range.
+		// A constant count of at most 64 is in the range of every type.
+		convert := stmt.Tok != token.SHL_ASSIGN && stmt.Tok != token.SHR_ASSIGN
+		if !convert {
+			_, convert = constantShiftAmount(ctx, stmt.Rhs[idx])
+		}
+		if convert {
+			right = o.lowerValueForTarget(ctx, stmt.Rhs[idx], targetType, right)
+		}
 
 		// A number shifted by a 64-bit count, a bigint, takes the count as a
 		// number, since JavaScript does not mix the two in a shift.

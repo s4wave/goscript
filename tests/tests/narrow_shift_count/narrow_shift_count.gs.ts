@@ -33,15 +33,15 @@ export async function main(): globalThis.Promise<void> {
 	let b = i32
 	let c = neg
 	let d = u16
-	a = (($.narrowShl(a, ($.uint(n, 32)))) >>> 0)
-	b = $.int($.narrowShl(b, ($.int(n, 32))), 32)
-	c = $.narrowShr(c, ($.int(n, 32)))
-	d = (($.narrowShl(d, ($.uint(n, 16)))) & 0xffff)
+	a = (($.narrowShl(a, (n))) >>> 0)
+	b = $.int($.narrowShl(b, (n)), 32)
+	c = $.narrowShr(c, (n))
+	d = (($.narrowShl(d, (n))) & 0xffff)
 	await $.println("assign", a, b, c, d)
 	let e = u32
 	let f = neg
-	e = (($.narrowShl(e, ($.uint(count(), 32)))) >>> 0)
-	f = $.narrowShr(f, ($.int(count(), 32)))
+	e = (($.narrowShl(e, (count()))) >>> 0)
+	f = $.narrowShr(f, (count()))
 	await $.println("assign call", e, f)
 	await $.println("bit", bit(32), bit(97), bit(0x3f))
 }

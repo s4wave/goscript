@@ -25,7 +25,7 @@ export async function main(): globalThis.Promise<void> {
 	x = $.intShl(x, $.int64ToNumber(k))
 	x = $.intShr(x, $.uint64ToNumber(s))
 	let u32: number = 0x80000000
-	u32 = $.uintShr(u32, ($.int64ToNumber($.uint(k, 32))), 32)
+	u32 = $.uintShr(u32, ($.int64ToNumber(k)), 32)
 	await $.println("number-shiftassign-by-int64", x, u32)
 
 	// 64-bit values shift by constant counts.

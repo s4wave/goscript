@@ -1,0 +1,461 @@
+count -1
+int8 << panics: runtime error: negative shift amount
+int8 >> panics: runtime error: negative shift amount
+int16 << panics: runtime error: negative shift amount
+int16 >> panics: runtime error: negative shift amount
+int32 << panics: runtime error: negative shift amount
+int32 >> panics: runtime error: negative shift amount
+int64 << panics: runtime error: negative shift amount
+int64 >> panics: runtime error: negative shift amount
+int << panics: runtime error: negative shift amount
+int >> panics: runtime error: negative shift amount
+uint8 << panics: runtime error: negative shift amount
+uint8 >> panics: runtime error: negative shift amount
+uint16 << panics: runtime error: negative shift amount
+uint16 >> panics: runtime error: negative shift amount
+uint32 << panics: runtime error: negative shift amount
+uint32 >> panics: runtime error: negative shift amount
+uint64 << panics: runtime error: negative shift amount
+uint64 >> panics: runtime error: negative shift amount
+uint << panics: runtime error: negative shift amount
+uint >> panics: runtime error: negative shift amount
+uintptr << panics: runtime error: negative shift amount
+uintptr >> panics: runtime error: negative shift amount
+one panics: runtime error: negative shift amount
+uint8 <<= panics: runtime error: negative shift amount
+uint8 >>= panics: runtime error: negative shift amount
+int16 <<= panics: runtime error: negative shift amount
+int16 >>= panics: runtime error: negative shift amount
+uint32 <<= panics: runtime error: negative shift amount
+uint32 >>= panics: runtime error: negative shift amount
+int64 <<= panics: runtime error: negative shift amount
+int64 >>= panics: runtime error: negative shift amount
+uint64 <<= panics: runtime error: negative shift amount
+uint64 >>= panics: runtime error: negative shift amount
+uint <<= panics: runtime error: negative shift amount
+element <<= panics: runtime error: negative shift amount
+map <<= panics: runtime error: negative shift amount
+field <<= panics: runtime error: negative shift amount
+pointer <<= panics: runtime error: negative shift amount
+call <<= panics: runtime error: negative shift amount
+count 0
+1
+int8 << returns
+1
+int8 >> returns
+1
+int16 << returns
+1
+int16 >> returns
+-64
+int32 << returns
+-64
+int32 >> returns
+1
+int64 << returns
+1
+int64 >> returns
+1
+int << returns
+1
+int >> returns
+200
+uint8 << returns
+200
+uint8 >> returns
+1
+uint16 << returns
+1
+uint16 >> returns
+1
+uint32 << returns
+1
+uint32 >> returns
+1
+uint64 << returns
+1
+uint64 >> returns
+1
+uint << returns
+1
+uint >> returns
+1
+uintptr << returns
+1
+uintptr >> returns
+1 1
+one returns
+1
+uint8 <<= returns
+1
+uint8 >>= returns
+-2
+int16 <<= returns
+-2
+int16 >>= returns
+1
+uint32 <<= returns
+1
+uint32 >>= returns
+1
+int64 <<= returns
+1
+int64 >>= returns
+1
+uint64 <<= returns
+1
+uint64 >>= returns
+1
+uint <<= returns
+1
+element <<= returns
+1
+map <<= returns
+1
+field <<= returns
+1
+pointer <<= returns
+1
+call <<= returns
+count 2
+4
+int8 << returns
+0
+int8 >> returns
+4
+int16 << returns
+0
+int16 >> returns
+-256
+int32 << returns
+-16
+int32 >> returns
+4
+int64 << returns
+0
+int64 >> returns
+4
+int << returns
+0
+int >> returns
+32
+uint8 << returns
+50
+uint8 >> returns
+4
+uint16 << returns
+0
+uint16 >> returns
+4
+uint32 << returns
+0
+uint32 >> returns
+4
+uint64 << returns
+0
+uint64 >> returns
+4
+uint << returns
+0
+uint >> returns
+4
+uintptr << returns
+0
+uintptr >> returns
+4 4
+one returns
+4
+uint8 <<= returns
+1
+uint8 >>= returns
+-8
+int16 <<= returns
+-2
+int16 >>= returns
+4
+uint32 <<= returns
+1
+uint32 >>= returns
+4
+int64 <<= returns
+1
+int64 >>= returns
+4
+uint64 <<= returns
+1
+uint64 >>= returns
+4
+uint <<= returns
+4
+element <<= returns
+4
+map <<= returns
+4
+field <<= returns
+16
+pointer <<= returns
+4
+call <<= returns
+count 40
+0
+int8 << returns
+0
+int8 >> returns
+0
+int16 << returns
+0
+int16 >> returns
+0
+int32 << returns
+-1
+int32 >> returns
+1099511627776
+int64 << returns
+0
+int64 >> returns
+1099511627776
+int << returns
+0
+int >> returns
+0
+uint8 << returns
+0
+uint8 >> returns
+0
+uint16 << returns
+0
+uint16 >> returns
+0
+uint32 << returns
+0
+uint32 >> returns
+1099511627776
+uint64 << returns
+0
+uint64 >> returns
+1099511627776
+uint << returns
+0
+uint >> returns
+1099511627776
+uintptr << returns
+0
+uintptr >> returns
+1099511627776 1099511627776
+one returns
+0
+uint8 <<= returns
+0
+uint8 >>= returns
+0
+int16 <<= returns
+0
+int16 >>= returns
+0
+uint32 <<= returns
+0
+uint32 >>= returns
+1099511627776
+int64 <<= returns
+1
+int64 >>= returns
+1099511627776
+uint64 <<= returns
+1
+uint64 >>= returns
+1099511627776
+uint <<= returns
+0
+element <<= returns
+0
+map <<= returns
+0
+field <<= returns
+0
+pointer <<= returns
+0
+call <<= returns
+count 256
+0
+int8 << returns
+0
+int8 >> returns
+0
+int16 << returns
+0
+int16 >> returns
+0
+int32 << returns
+-1
+int32 >> returns
+0
+int64 << returns
+0
+int64 >> returns
+0
+int << returns
+0
+int >> returns
+0
+uint8 << returns
+0
+uint8 >> returns
+0
+uint16 << returns
+0
+uint16 >> returns
+0
+uint32 << returns
+0
+uint32 >> returns
+0
+uint64 << returns
+0
+uint64 >> returns
+0
+uint << returns
+0
+uint >> returns
+0
+uintptr << returns
+0
+uintptr >> returns
+0 0
+one returns
+0
+uint8 <<= returns
+0
+uint8 >>= returns
+0
+int16 <<= returns
+0
+int16 >>= returns
+0
+uint32 <<= returns
+0
+uint32 >>= returns
+0
+int64 <<= returns
+0
+int64 >>= returns
+0
+uint64 <<= returns
+0
+uint64 >>= returns
+0
+uint <<= returns
+0
+element <<= returns
+0
+map <<= returns
+0
+field <<= returns
+0
+pointer <<= returns
+0
+call <<= returns
+count 257
+0
+int8 << returns
+0
+int8 >> returns
+0
+int16 << returns
+0
+int16 >> returns
+0
+int32 << returns
+-1
+int32 >> returns
+0
+int64 << returns
+0
+int64 >> returns
+0
+int << returns
+0
+int >> returns
+0
+uint8 << returns
+0
+uint8 >> returns
+0
+uint16 << returns
+0
+uint16 >> returns
+0
+uint32 << returns
+0
+uint32 >> returns
+0
+uint64 << returns
+0
+uint64 >> returns
+0
+uint << returns
+0
+uint >> returns
+0
+uintptr << returns
+0
+uintptr >> returns
+0 0
+one returns
+0
+uint8 <<= returns
+0
+uint8 >>= returns
+0
+int16 <<= returns
+0
+int16 >>= returns
+0
+uint32 <<= returns
+0
+uint32 >>= returns
+0
+int64 <<= returns
+0
+int64 >>= returns
+0
+uint64 <<= returns
+0
+uint64 >>= returns
+0
+uint <<= returns
+0
+element <<= returns
+0
+map <<= returns
+0
+field <<= returns
+0
+pointer <<= returns
+0
+call <<= returns
+int8 count panics: runtime error: negative shift amount
+int16 count panics: runtime error: negative shift amount
+int32 count panics: runtime error: negative shift amount
+int64 count panics: runtime error: negative shift amount
+count expression panics: runtime error: negative shift amount
+count remainder panics: runtime error: negative shift amount
+96 0
+count mask returns
+6
+int8 count returns
+0
+int16 count returns
+24
+int32 count returns
+0
+int64 count returns
+3
+count expression returns
+24 0
+count remainder returns
+24 0
+count mask returns
+call count panics: runtime error: negative shift amount
+40
+call count returns
+calls 2
