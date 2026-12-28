@@ -1,0 +1,442 @@
+<nil> 74 74 74
+[255 254 255 253 255 255 255 0 0 0 0 0 0 0 128 0 0 192 63 0 0 0 0 0 0 240 255 1 2 3 1 254 255 3 4 0 1 0 0 128 63 0 0 0 64 0 0 0 0 0 0 8 64 0 0 0 0 0 0 16 192 0 0 5 6 0 249 255 255 255 255 255 255 255]
+<nil> {-1 65534 -3 9223372036854775808 1.5 -Inf [1 2 3] [{1 -2} {3 4}] true (1+2i) (3-4i) [0 0] {5 6} -7}
+74 <nil>
+0 buffer too small
+74 <nil> [255 254 255 253 255 255 255 0 0 0 0 0 0 0 128 0 0 192 63 0 0 0 0 0 0 240 255 1 2 3 1 254 255 3 4 0 1 0 0 128 63 0 0 0 64 0 0 0 0 0 0 8 64 0 0 0 0 0 0 16 192 0 0 5 6 0 249 255 255 255 255 255 255 255]
+0 buffer too small
+[1 255 254 255 253 255 255 255 0 0 0 0 0 0 0 128 0 0 192 63 0 0 0 0 0 0 240 255 1 2 3 1 254 255 3 4 0 1 0 0 128 63 0 0 0 64 0 0 0 0 0 0 8 64 0 0 0 0 0 0 16 192 0 0 5 6 0 249 255 255 255 255 255 255 255] <nil>
+0 <nil> [255]
+1
+[255] <nil>
+1 <nil> [2]
+1
+[2] <nil>
+2 <nil> [253 255]
+2
+[253 255] <nil>
+3 <nil> [4 0]
+2
+[4 0] <nil>
+4 <nil> [251 255 255 255]
+4
+[251 255 255 255] <nil>
+5 <nil> [6 0 0 0]
+4
+[6 0 0 0] <nil>
+6 <nil> [249 255 255 255 255 255 255 255]
+8
+[249 255 255 255 255 255 255 255] <nil>
+7 <nil> [8 0 0 0 0 0 0 0]
+8
+[8 0 0 0 0 0 0 0] <nil>
+8 <nil> [0 0 192 63]
+4
+[0 0 192 63] <nil>
+9 <nil> [0 0 0 0 0 0 4 64]
+8
+[0 0 0 0 0 0 4 64] <nil>
+10 <nil> [1]
+1
+[1] <nil>
+11 <nil> [0]
+1
+[0] <nil>
+12 <nil> [0 0 0 0 0 0 128 63]
+8
+[0 0 0 0 0 0 128 63] <nil>
+13 <nil> [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 64]
+16
+[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 64] <nil>
+14 <nil> [255 2]
+2
+[255 2] <nil>
+15 <nil> [1 2]
+2
+[1 2] <nil>
+16 <nil> [255 255]
+2
+[255 255] <nil>
+17 <nil> [1 0 2 0]
+4
+[1 0 2 0] <nil>
+18 <nil> [255 255 255 255 2 0 0 0]
+8
+[255 255 255 255 2 0 0 0] <nil>
+19 <nil> [0 0 0 128]
+4
+[0 0 0 128] <nil>
+20 <nil> [255 255 255 255 255 255 255 255]
+8
+[255 255 255 255 255 255 255 255] <nil>
+21 <nil> [0 0 0 0 0 0 0 128]
+8
+[0 0 0 0 0 0 0 128] <nil>
+22 <nil> [0 0 192 63]
+4
+[0 0 192 63] <nil>
+23 <nil> [0 0 0 0 0 0 4 64]
+8
+[0 0 0 0 0 0 4 64] <nil>
+24 <nil> [1 0 1]
+3
+[1 0 1] <nil>
+25 <nil> [1 0 2 0]
+4
+[1 0 2 0] <nil>
+26 <nil> [1 2 0 3 4 0]
+6
+[1 2 0 3 4 0] <nil>
+27 <nil> [5 0 0 0 0 0 0 0]
+8
+[5 0 0 0 0 0 0 0] <nil>
+28 <nil> [1 2]
+2
+[1 2] <nil>
+29 <nil> [0 0 0 0 0 0 128 63]
+8
+[0 0 0 0 0 0 128 63] <nil>
+30 <nil> [1 2 3 4]
+4
+[1 2 3 4] <nil>
+31 <nil> []
+0
+[] <nil>
+32 <nil> [1 0 0 0 0 0 0 0 255 255 255 255 255 255 255 255]
+16
+[1 0 0 0 0 0 0 0 255 255 255 255 255 255 255 255] <nil>
+33 <nil> []
+0
+[] <nil>
+34 <nil> []
+0
+[] <nil>
+35 binary.Write: some values are not fixed-sized in type int []
+-1
+[] binary.Append: some values are not fixed-sized in type int
+36 binary.Write: some values are not fixed-sized in type uint []
+-1
+[] binary.Append: some values are not fixed-sized in type uint
+37 binary.Write: some values are not fixed-sized in type string []
+-1
+[] binary.Append: some values are not fixed-sized in type string
+38 binary.Write: some values are not fixed-sized in type []int []
+-1
+[] binary.Append: some values are not fixed-sized in type []int
+39 binary.Write: some values are not fixed-sized in type main.Bad []
+-1
+[] binary.Append: some values are not fixed-sized in type main.Bad
+40 binary.Write: some values are not fixed-sized in type main.Bad2 []
+-1
+[] binary.Append: some values are not fixed-sized in type main.Bad2
+41 binary.Write: some values are not fixed-sized in type main.Bad3 []
+-1
+[] binary.Append: some values are not fixed-sized in type main.Bad3
+write PANIC true runtime error: invalid memory address or nil pointer dereference
+-1
+append PANIC true runtime error: invalid memory address or nil pointer dereference
+43 binary.Write: some values are not fixed-sized in type []string []
+-1
+[] binary.Append: some values are not fixed-sized in type []string
+44 binary.Write: some values are not fixed-sized in type map[int]int []
+-1
+[] binary.Append: some values are not fixed-sized in type map[int]int
+45 <nil> [1 2]
+2
+[1 2] <nil>
+46 binary.Write: some values are not fixed-sized in type []interface {} []
+-1
+[] binary.Append: some values are not fixed-sized in type []interface {}
+47 binary.Write: some values are not fixed-sized in type uintptr []
+-1
+[] binary.Append: some values are not fixed-sized in type uintptr
+0 <nil>
+1 <nil>
+1 <nil>
+1 <nil>
+2 <nil>
+2 <nil>
+3 <nil>
+2 <nil>
+4 <nil>
+0 buffer too small
+5 <nil>
+0 buffer too small
+6 <nil>
+0 buffer too small
+7 <nil>
+0 buffer too small
+8 <nil>
+0 buffer too small
+9 <nil>
+0 buffer too small
+10 <nil>
+1 <nil>
+11 <nil>
+0 buffer too small
+12 <nil>
+0 buffer too small
+13 <nil>
+0 buffer too small
+14 <nil>
+0 buffer too small
+15 <nil>
+0 buffer too small
+16 <nil>
+0 buffer too small
+17 <nil>
+0 buffer too small
+18 <nil>
+0 buffer too small
+19 <nil>
+0 buffer too small
+20 <nil>
+2 <nil>
+21 <nil>
+0 <nil>
+22 <nil>
+0 <nil>
+23 binary.Read: invalid type *int
+0 binary.Decode: invalid type *int
+24 binary.Read: invalid type *string
+0 binary.Decode: invalid type *string
+25 binary.Read: invalid type int
+0 binary.Decode: invalid type int
+26 binary.Read: invalid type int
+0 binary.Decode: invalid type int
+27 binary.Read: invalid type uint8
+0 binary.Decode: invalid type uint8
+read PANIC true runtime error: invalid memory address or nil pointer dereference
+decode PANIC true runtime error: invalid memory address or nil pointer dereference
+29 binary.Read: invalid type []int
+0 binary.Decode: invalid type []int
+30 binary.Read: invalid type [3]int16
+0 binary.Decode: invalid type [3]int16
+31 <nil>
+0 buffer too small
+read PANIC false reflect: reflect.Value.SetUint using value obtained using unexported field
+decode PANIC false reflect: reflect.Value.SetUint using value obtained using unexported field
+-1 255 511 511 50463231 50463231 506097522914230783 506097522914230783 true 506097522914230783 [511 770 1284] [511 770 1284] [true true true] [{255 513} {3 1284}] [506097522914230783 1084818905618843912] [255 1] {0 0}
+3.820586e-37 7.94992889512769e-275 (3.820586e-37+1.0082514e-34i) (7.94992889512769e-275+3.6919162048650923e-236i) [3.820586e-37 1.0082514e-34]
+EOF unexpected EOF rerr unexpected EOF
+<nil> 74 74 74
+[255 255 254 255 255 255 253 128 0 0 0 0 0 0 0 63 192 0 0 255 240 0 0 0 0 0 0 1 2 3 1 255 254 3 0 4 1 63 128 0 0 64 0 0 0 64 8 0 0 0 0 0 0 192 16 0 0 0 0 0 0 0 0 5 0 6 255 255 255 255 255 255 255 249]
+<nil> {-1 65534 -3 9223372036854775808 1.5 -Inf [1 2 3] [{1 -2} {3 4}] true (1+2i) (3-4i) [0 0] {5 6} -7}
+74 <nil>
+0 buffer too small
+74 <nil> [255 255 254 255 255 255 253 128 0 0 0 0 0 0 0 63 192 0 0 255 240 0 0 0 0 0 0 1 2 3 1 255 254 3 0 4 1 63 128 0 0 64 0 0 0 64 8 0 0 0 0 0 0 192 16 0 0 0 0 0 0 0 0 5 0 6 255 255 255 255 255 255 255 249]
+0 buffer too small
+[1 255 255 254 255 255 255 253 128 0 0 0 0 0 0 0 63 192 0 0 255 240 0 0 0 0 0 0 1 2 3 1 255 254 3 0 4 1 63 128 0 0 64 0 0 0 64 8 0 0 0 0 0 0 192 16 0 0 0 0 0 0 0 0 5 0 6 255 255 255 255 255 255 255 249] <nil>
+0 <nil> [255]
+1
+[255] <nil>
+1 <nil> [2]
+1
+[2] <nil>
+2 <nil> [255 253]
+2
+[255 253] <nil>
+3 <nil> [0 4]
+2
+[0 4] <nil>
+4 <nil> [255 255 255 251]
+4
+[255 255 255 251] <nil>
+5 <nil> [0 0 0 6]
+4
+[0 0 0 6] <nil>
+6 <nil> [255 255 255 255 255 255 255 249]
+8
+[255 255 255 255 255 255 255 249] <nil>
+7 <nil> [0 0 0 0 0 0 0 8]
+8
+[0 0 0 0 0 0 0 8] <nil>
+8 <nil> [63 192 0 0]
+4
+[63 192 0 0] <nil>
+9 <nil> [64 4 0 0 0 0 0 0]
+8
+[64 4 0 0 0 0 0 0] <nil>
+10 <nil> [1]
+1
+[1] <nil>
+11 <nil> [0]
+1
+[0] <nil>
+12 <nil> [0 0 0 0 63 128 0 0]
+8
+[0 0 0 0 63 128 0 0] <nil>
+13 <nil> [0 0 0 0 0 0 0 0 64 0 0 0 0 0 0 0]
+16
+[0 0 0 0 0 0 0 0 64 0 0 0 0 0 0 0] <nil>
+14 <nil> [255 2]
+2
+[255 2] <nil>
+15 <nil> [1 2]
+2
+[1 2] <nil>
+16 <nil> [255 255]
+2
+[255 255] <nil>
+17 <nil> [0 1 0 2]
+4
+[0 1 0 2] <nil>
+18 <nil> [255 255 255 255 0 0 0 2]
+8
+[255 255 255 255 0 0 0 2] <nil>
+19 <nil> [128 0 0 0]
+4
+[128 0 0 0] <nil>
+20 <nil> [255 255 255 255 255 255 255 255]
+8
+[255 255 255 255 255 255 255 255] <nil>
+21 <nil> [128 0 0 0 0 0 0 0]
+8
+[128 0 0 0 0 0 0 0] <nil>
+22 <nil> [63 192 0 0]
+4
+[63 192 0 0] <nil>
+23 <nil> [64 4 0 0 0 0 0 0]
+8
+[64 4 0 0 0 0 0 0] <nil>
+24 <nil> [1 0 1]
+3
+[1 0 1] <nil>
+25 <nil> [0 1 0 2]
+4
+[0 1 0 2] <nil>
+26 <nil> [1 0 2 3 0 4]
+6
+[1 0 2 3 0 4] <nil>
+27 <nil> [0 0 0 0 0 0 0 5]
+8
+[0 0 0 0 0 0 0 5] <nil>
+28 <nil> [1 2]
+2
+[1 2] <nil>
+29 <nil> [0 0 0 0 63 128 0 0]
+8
+[0 0 0 0 63 128 0 0] <nil>
+30 <nil> [1 2 3 4]
+4
+[1 2 3 4] <nil>
+31 <nil> []
+0
+[] <nil>
+32 <nil> [0 0 0 0 0 0 0 1 255 255 255 255 255 255 255 255]
+16
+[0 0 0 0 0 0 0 1 255 255 255 255 255 255 255 255] <nil>
+33 <nil> []
+0
+[] <nil>
+34 <nil> []
+0
+[] <nil>
+35 binary.Write: some values are not fixed-sized in type int []
+-1
+[] binary.Append: some values are not fixed-sized in type int
+36 binary.Write: some values are not fixed-sized in type uint []
+-1
+[] binary.Append: some values are not fixed-sized in type uint
+37 binary.Write: some values are not fixed-sized in type string []
+-1
+[] binary.Append: some values are not fixed-sized in type string
+38 binary.Write: some values are not fixed-sized in type []int []
+-1
+[] binary.Append: some values are not fixed-sized in type []int
+39 binary.Write: some values are not fixed-sized in type main.Bad []
+-1
+[] binary.Append: some values are not fixed-sized in type main.Bad
+40 binary.Write: some values are not fixed-sized in type main.Bad2 []
+-1
+[] binary.Append: some values are not fixed-sized in type main.Bad2
+41 binary.Write: some values are not fixed-sized in type main.Bad3 []
+-1
+[] binary.Append: some values are not fixed-sized in type main.Bad3
+write PANIC true runtime error: invalid memory address or nil pointer dereference
+-1
+append PANIC true runtime error: invalid memory address or nil pointer dereference
+43 binary.Write: some values are not fixed-sized in type []string []
+-1
+[] binary.Append: some values are not fixed-sized in type []string
+44 binary.Write: some values are not fixed-sized in type map[int]int []
+-1
+[] binary.Append: some values are not fixed-sized in type map[int]int
+45 <nil> [1 2]
+2
+[1 2] <nil>
+46 binary.Write: some values are not fixed-sized in type []interface {} []
+-1
+[] binary.Append: some values are not fixed-sized in type []interface {}
+47 binary.Write: some values are not fixed-sized in type uintptr []
+-1
+[] binary.Append: some values are not fixed-sized in type uintptr
+0 <nil>
+1 <nil>
+1 <nil>
+1 <nil>
+2 <nil>
+2 <nil>
+3 <nil>
+2 <nil>
+4 <nil>
+0 buffer too small
+5 <nil>
+0 buffer too small
+6 <nil>
+0 buffer too small
+7 <nil>
+0 buffer too small
+8 <nil>
+0 buffer too small
+9 <nil>
+0 buffer too small
+10 <nil>
+1 <nil>
+11 <nil>
+0 buffer too small
+12 <nil>
+0 buffer too small
+13 <nil>
+0 buffer too small
+14 <nil>
+0 buffer too small
+15 <nil>
+0 buffer too small
+16 <nil>
+0 buffer too small
+17 <nil>
+0 buffer too small
+18 <nil>
+0 buffer too small
+19 <nil>
+0 buffer too small
+20 <nil>
+2 <nil>
+21 <nil>
+0 <nil>
+22 <nil>
+0 <nil>
+23 binary.Read: invalid type *int
+0 binary.Decode: invalid type *int
+24 binary.Read: invalid type *string
+0 binary.Decode: invalid type *string
+25 binary.Read: invalid type int
+0 binary.Decode: invalid type int
+26 binary.Read: invalid type int
+0 binary.Decode: invalid type int
+27 binary.Read: invalid type uint8
+0 binary.Decode: invalid type uint8
+read PANIC true runtime error: invalid memory address or nil pointer dereference
+decode PANIC true runtime error: invalid memory address or nil pointer dereference
+29 binary.Read: invalid type []int
+0 binary.Decode: invalid type []int
+30 binary.Read: invalid type [3]int16
+0 binary.Decode: invalid type [3]int16
+31 <nil>
+0 buffer too small
+read PANIC false reflect: reflect.Value.SetUint using value obtained using unexported field
+decode PANIC false reflect: reflect.Value.SetUint using value obtained using unexported field
+-1 255 -255 65281 -16711165 4278256131 -71773907085621753 18374970166623929863 true -71773907085621753 [-255 515 1029] [-255 515 1029] [true true true] [{255 258} {3 1029}] [18374970166623929863 579005069656919567] [255 1] {0 0}
+-1.7148086e+38 -5.83170137268879e+303 (-1.7148086e+38+1.5636842e-36i) (-5.83170137268879e+303+5.924543410270741e-270i) [-1.7148086e+38 1.5636842e-36]
+EOF unexpected EOF rerr unexpected EOF

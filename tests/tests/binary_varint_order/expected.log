@@ -1,0 +1,102 @@
+0 [0] 0 1 [9 0] [0]
+0 [0] 0 1 0 0 [0]
+0 <nil>
+0 <nil>
+put PANIC true runtime error: index out of range [0] with length 0
+1 [1] 1 1 [9 1] [1]
+1 [2] 1 1 0 0 [2]
+2 <nil>
+1 <nil>
+put PANIC true runtime error: index out of range [0] with length 0
+127 [127] 127 1 [9 127] [127]
+127 [254 1] 127 2 0 0 [254 1]
+254 <nil>
+127 <nil>
+126 unexpected EOF true
+put PANIC true runtime error: index out of range [0] with length 0
+128 [128 1] 128 2 [9 128 1] [128 1]
+128 [128 2] 128 2 0 0 [128 2]
+256 <nil>
+128 <nil>
+0 unexpected EOF true
+put PANIC true runtime error: index out of range [0] with length 0
+put1 PANIC true runtime error: index out of range [1] with length 1
+300 [172 2] 300 2 [9 172 2] [172 2]
+300 [216 4] 300 2 0 0 [216 4]
+600 <nil>
+300 <nil>
+88 unexpected EOF true
+put PANIC true runtime error: index out of range [0] with length 0
+put1 PANIC true runtime error: index out of range [1] with length 1
+9007199254740993 [129 128 128 128 128 128 128 16] 9007199254740993 8 [9 129 128 128 128 128 128 128 16] [129 128 128 128 128 128 128 16]
+9007199254740993 [130 128 128 128 128 128 128 32] 9007199254740993 8 0 0 [130 128 128 128 128 128 128 32]
+18014398509481986 <nil>
+9007199254740993 <nil>
+2 unexpected EOF true
+put PANIC true runtime error: index out of range [0] with length 0
+put1 PANIC true runtime error: index out of range [1] with length 1
+9223372036854775808 [128 128 128 128 128 128 128 128 128 1] 9223372036854775808 10 [9 128 128 128 128 128 128 128 128 128 1] [128 128 128 128 128 128 128 128 128 1]
+-9223372036854775808 [255 255 255 255 255 255 255 255 255 1] -9223372036854775808 10 0 0 [255 255 255 255 255 255 255 255 255 1]
+18446744073709551615 <nil>
+-9223372036854775808 <nil>
+9223372036854775807 unexpected EOF true
+put PANIC true runtime error: index out of range [0] with length 0
+put1 PANIC true runtime error: index out of range [1] with length 1
+18446744073709551615 [255 255 255 255 255 255 255 255 255 1] 18446744073709551615 10 [9 255 255 255 255 255 255 255 255 255 1] [255 255 255 255 255 255 255 255 255 1]
+-1 [1] -1 1 0 0 [1]
+1 <nil>
+-1 <nil>
+put PANIC true runtime error: index out of range [0] with length 0
+put1 PANIC true runtime error: index out of range [1] with length 1
+0 -11
+0 -11
+0 0
+0 0
+18446744073709551615 binary: varint overflows a 64-bit integer
+0 EOF
+0 EOF
+0 -10
+9223372036854775808 10
+0 2
+3 5 10
+LittleEndian 753 83034865 17872260264870740721 LittleEndian
+[254 255 0 0 0 0 0 0]
+[252 253 254 255 0 0 0 0]
+[8 7 6 5 4 3 2 241]
+u16 PANIC true runtime error: index out of range [1] with length 1
+u32 PANIC true runtime error: index out of range [3] with length 3
+u64 PANIC true runtime error: index out of range [7] with length 7
+n16 PANIC true runtime error: index out of range [1] with length 0
+p16 PANIC true runtime error: index out of range [1] with length 1
+p32 PANIC true runtime error: index out of range [3] with length 3
+p64 PANIC true runtime error: index out of range [7] with length 0
+[8 7 6 5 4 3 2 241]
+BigEndian 61698 4043502340 17366710311683753976 BigEndian
+[255 254 0 0 0 0 0 0]
+[255 254 253 252 0 0 0 0]
+[241 2 3 4 5 6 7 8]
+u16 PANIC true runtime error: index out of range [1] with length 1
+u32 PANIC true runtime error: index out of range [3] with length 3
+u64 PANIC true runtime error: index out of range [7] with length 7
+n16 PANIC true runtime error: index out of range [1] with length 0
+p16 PANIC true runtime error: index out of range [1] with length 1
+p32 PANIC true runtime error: index out of range [3] with length 3
+p64 PANIC true runtime error: index out of range [7] with length 0
+[241 2 3 4 5 6 7 8]
+NativeEndian 753 83034865 17872260264870740721 NativeEndian
+[254 255 0 0 0 0 0 0]
+[252 253 254 255 0 0 0 0]
+[8 7 6 5 4 3 2 241]
+u16 PANIC true runtime error: index out of range [1] with length 1
+u32 PANIC true runtime error: index out of range [3] with length 3
+u64 PANIC true runtime error: index out of range [7] with length 7
+n16 PANIC true runtime error: index out of range [1] with length 0
+p16 PANIC true runtime error: index out of range [1] with length 1
+p32 PANIC true runtime error: index out of range [3] with length 3
+p64 PANIC true runtime error: index out of range [7] with length 0
+[8 7 6 5 4 3 2 241]
+[1 0] [1 0 0 0 128] [5 0 0 0 0 0 0 128]
+[0 1] [1 128 0 0 0] [128 0 0 0 0 0 0 5]
+[1 3 2] [1 3 2] true
+binary.LittleEndian binary.BigEndian binary.bigEndian
+true false

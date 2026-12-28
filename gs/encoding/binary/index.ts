@@ -60,6 +60,9 @@ type binShape =
   | {
       tag: 'struct'
       fields: { key: string; blank: boolean; shape: binShape }[]
+      // hidden is the reflect method that go panics in when it reads into the
+      // first unexported field, which it cannot set.
+      hidden?: string
     }
 
 // structShape is the shape of a struct type.
@@ -561,7 +564,8 @@ export function Append(
 }
 
 export function Size(v: unknown): number {
-  const target = decodeTarget(v)
+  const nilPointer = $.isTypedNilValue(v) && !isSlice(v)
+  const target = nilPointer ? null : decodeTarget(v)
   if (target === null) {
     return -1
   }
@@ -577,11 +581,15 @@ function targetSize(target: decodedTarget): number {
 
 function requireByteOrder(order: ByteOrder | null): ByteOrder {
   if (order === null) {
-    throw new Error(
-      'runtime error: invalid memory address or nil pointer dereference',
-    )
+    nilPanic()
   }
   return order
+}
+
+function nilPanic(): never {
+  $.runtimePanic(
+    'runtime error: invalid memory address or nil pointer dereference',
+  )
 }
 
 function decodeFixed(
@@ -609,8 +617,16 @@ function decodeShapeTarget(
   order: ByteOrder,
   target: decodedTarget,
 ): void {
-  // A struct is filled in place.
+  // Go panics on a struct with a field that it cannot set.
   const shape = target.shape!
+  const hidden = hiddenField(shape)
+  if (hidden !== undefined) {
+    $.panic(
+      `reflect: reflect.Value.${hidden} using value obtained using unexported field`,
+    )
+  }
+
+  // A struct is filled in place.
   if (shape.tag === 'struct') {
     decodeStructs(buf, order, shape, [target.value], 1)
     return
@@ -832,8 +848,25 @@ function decodeTarget(
   const typeName = goTypeName(data)
   const value = goValue(data)
   if (typeName !== '') {
-    const info = goTypeInfo(data)
-    const kind = fixedKindFromType(typeName) ?? fixedKindFromTypeInfo(info)
+    // Only what a pointer or a slice refers to can be decoded into.
+    const info = $.resolveTypeInfo(goTypeInfo(data) ?? typeName) ?? typeName
+    const pointer =
+      typeof info === 'string' ?
+        info.startsWith('*')
+      : info.kind === $.TypeKind.Pointer
+    if (mode === 'decode' && !pointer && !isSlice(data)) {
+      return null
+    }
+
+    // A pointer stands for the value that it points to.
+    let elemInfo: $.TypeInfo | string | undefined = info
+    if (pointer) {
+      elemInfo =
+        typeof info === 'string' ?
+          info.slice(1)
+        : (info as $.PointerTypeInfo).elemType
+    }
+    const kind = fixedKindFromTypeInfo(elemInfo)
     if (kind !== null) {
       return {
         kind,
@@ -841,9 +874,13 @@ function decodeTarget(
         settable: setterFor(typeName, value),
       }
     }
+    if (pointer && value === null) {
+      return null
+    }
+
     // Struct and complex types cannot be named by a flat fixedKind; describe
     // them recursively so Size/Append/Read/Decode handle them like Go.
-    const shape = shapeFromType(info ?? typeName)
+    const shape = shapeFromType(elemInfo)
     if (shape !== null && shape.tag !== 'scalar') {
       return {
         kind: null,
@@ -852,7 +889,7 @@ function decodeTarget(
         settable: setterFor(typeName, value),
       }
     }
-    return sliceTarget(info, pointerValueForKind(typeName, value))
+    return sliceTarget(elemInfo, pointerValueForKind(typeName, value))
   }
 
   // A struct, or a pointer to one, is the struct object itself, described by
@@ -863,6 +900,12 @@ function decodeTarget(
     return shape !== null && shape.tag === 'struct' ?
         { kind: null, shape, value, settable: null }
       : null
+  }
+
+  // A struct{} value carries no type.
+  if (mode === 'encode' && isEmptyStruct(value)) {
+    const shape: binShape = { tag: 'struct', fields: [] }
+    return { kind: null, shape, value, settable: null }
   }
 
   // An array is passed as itself, described by the type it carries.
@@ -896,17 +939,14 @@ function decodeTarget(
   return null
 }
 
-// sliceTarget describes a slice, or a pointer to one, of fixed-size elements
+// sliceTarget describes a slice of fixed-size elements
 // that are not numbers, such as structs, as an array of its length.
 function sliceTarget(
   info: $.TypeInfo | string | undefined,
   slice: unknown,
 ): decodedTarget | null {
   // Only a slice type has elements whose shape matters here.
-  let sliceInfo = $.resolveTypeInfo(info)
-  if (sliceInfo?.kind === $.TypeKind.Pointer) {
-    sliceInfo = $.resolveTypeInfo(sliceInfo.elemType)
-  }
+  const sliceInfo = $.resolveTypeInfo(info)
   if (sliceInfo?.kind !== $.TypeKind.Slice) {
     return null
   }
@@ -953,6 +993,24 @@ function setterFor(
   return null
 }
 
+// isSlice reports whether data is a slice, as its type or its value tells.
+function isSlice(data: unknown): boolean {
+  const info = goTypeInfo(data)
+  return info === undefined ?
+      goTypeName(data).startsWith('[]')
+    : $.resolveTypeInfo(info)?.kind === $.TypeKind.Slice
+}
+
+// isEmptyStruct reports whether value is a struct{}, a plain empty object.
+function isEmptyStruct(value: unknown): boolean {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    Object.getPrototypeOf(value) === Object.prototype &&
+    Object.keys(value).length === 0
+  )
+}
+
 function goTypeName(value: unknown): string {
   if (isBoxedValue(value) && typeof value.__goType === 'string') {
     return value.__goType
@@ -989,20 +1047,13 @@ function isBoxedValue(value: unknown): value is boxedValue {
 }
 
 function fixedKindFromType(typeName: string): fixedKind | null {
-  let name = typeName
-  while (name.startsWith('*')) {
-    name = name.slice(1)
-  }
-  if (name === 'byte') {
+  if (typeName === 'byte') {
     return 'uint8'
   }
-  if (name === '[]byte') {
+  if (typeName === '[]byte') {
     return '[]uint8'
   }
-  if (fixedKinds.has(name)) {
-    return name as fixedKind
-  }
-  return null
+  return fixedKinds.has(typeName) ? (typeName as fixedKind) : null
 }
 
 function fixedKindFromTypeInfo(
@@ -1015,8 +1066,6 @@ function fixedKindFromTypeInfo(
     return fixedKindFromType(info)
   }
   switch (info.kind) {
-    case $.TypeKind.Pointer:
-      return fixedKindFromTypeInfo(info.elemType)
     case $.TypeKind.Basic:
       return fixedKindFromBasicName(info.name)
     case $.TypeKind.Slice: {
@@ -1101,8 +1150,6 @@ function shapeFromType(info: $.TypeInfo | string | undefined): binShape | null {
     return named !== undefined ? shapeFromType(named) : null
   }
   switch (info.kind) {
-    case $.TypeKind.Pointer:
-      return shapeFromType(info.elemType)
     case $.TypeKind.Basic: {
       if (info.name === 'complex64') {
         return { tag: 'complex', elem: 'float32' }
@@ -1142,7 +1189,7 @@ function structShapeFromType(info: $.StructTypeInfo): binShape | null {
 
   // Each field contributes its shape; blank fields are marked, since Go
   // writes them as zeros and skips them on read.
-  let shape: binShape | null = { tag: 'struct', fields: [] }
+  let shape: structShape | null = { tag: 'struct', fields: [] }
   for (const field of info.fields) {
     const fieldShape = shapeFromType(field.type)
     if (fieldShape === null) {
@@ -1150,10 +1197,51 @@ function structShapeFromType(info: $.StructTypeInfo): binShape | null {
       break
     }
     const key = field.key ?? field.name
-    shape.fields.push({ key, blank: field.name === '_', shape: fieldShape })
+    const blank = field.name === '_'
+    shape.fields.push({ key, blank, shape: fieldShape })
+    if (!blank && shape.hidden === undefined) {
+      shape.hidden =
+        !field.anonymous && !/^\p{Lu}/u.test(field.name) ?
+          setMethod(fieldShape)
+        : hiddenField(fieldShape)
+    }
   }
   structShapes.set(info, shape)
   return shape
+}
+
+// hiddenField returns the reflect method that go panics in when it reads a
+// value of shape, or undefined when go can set all of its fields.
+function hiddenField(shape: binShape): string | undefined {
+  if (shape.tag === 'array') {
+    return shape.count > 0 ? hiddenField(shape.elem) : undefined
+  }
+  return shape.tag === 'struct' ? shape.hidden : undefined
+}
+
+// setMethod names the reflect method that sets the first scalar of shape.
+function setMethod(shape: binShape): string | undefined {
+  switch (shape.tag) {
+    case 'complex':
+      return 'SetComplex'
+    case 'array':
+      return shape.count > 0 ? setMethod(shape.elem) : undefined
+    case 'struct':
+      for (const field of shape.fields) {
+        const method = field.blank ? undefined : setMethod(field.shape)
+        if (method !== undefined) {
+          return method
+        }
+      }
+      return undefined
+  }
+  if (shape.kind === 'bool') {
+    return 'SetBool'
+  }
+  if (shape.kind.startsWith('float')) {
+    return 'SetFloat'
+  }
+  return shape.kind.startsWith('int') ? 'SetInt' : 'SetUint'
 }
 
 function shapeSize(shape: binShape): number {
@@ -1414,32 +1502,22 @@ function unsupportedError(fn: string, data: unknown): $.GoError {
 }
 
 // unsupportedKind names the value's type as go's reflect.Type.String does,
-// or its shape when the value carries no type.
+// or its shape when the value carries no type. It panics on a nil interface,
+// which has no type.
 function unsupportedKind(data: unknown): string {
-  const typeName = goTypeName(data)
-  if (typeName !== '') {
-    return typeName
-  }
-  if ($.isVarRef(data)) {
-    return 'untyped pointer'
-  }
-  if ($.isArrayOrGoSlice(data)) {
-    return 'array'
-  }
   if (data === null || data === undefined) {
-    return '<nil>'
+    nilPanic()
   }
-  switch (typeof data) {
-    case 'boolean':
-      return 'bool'
-    case 'number':
-      return 'int'
-    case 'bigint':
-      return 'int64'
-    case 'string':
-      return 'string'
+  if (goTypeName(data) === '') {
+    if ($.isVarRef(data)) {
+      return 'untyped pointer'
+    }
+    if ($.isArrayOrGoSlice(data)) {
+      return 'array'
+    }
   }
-  return 'interface {}'
+  const name = $.dynamicTypeString(data)
+  return name === 'unknown' ? 'interface {}' : name
 }
 
 async function readFull(
@@ -1463,7 +1541,7 @@ async function readFull(
 function requireLen(b: $.Slice<number>, n: number): void {
   const length = $.len(b)
   if (length < n) {
-    $.panic(
+    $.runtimePanic(
       `runtime error: index out of range [${n - 1}] with length ${length}`,
     )
   }
