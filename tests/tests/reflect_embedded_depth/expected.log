@@ -1,0 +1,68 @@
+AB 0 M func(struct { main.A; main.B }) string A.M
+AB 1 N func(struct { main.A; main.B }) string C.N
+AB 2 true true true
+AB A.M
+AB field false []
+BA 0 M func(struct { main.B; main.A }) string A.M
+BA 1 N func(struct { main.B; main.A }) string C.N
+BA 2 true true true
+BA A.M
+BA field false []
+BA2 0 M func(struct { main.B; main.A2 }) string A2.M
+BA2 1 true false true
+BA2 A2.M
+BA2 field false []
+BC 0 M func(struct { main.B; main.C }) string C.M
+BC 1 N func(struct { main.B; main.C }) string C.N
+BC 2 true true true
+BC C.M
+BC field false []
+A2C 0 N func(struct { main.A2; main.C }) string C.N
+A2C 1 false true false
+A2C field false []
+A2PB 0 M func(struct { main.A2; *main.PB }) string A2.M
+A2PB 1 N func(struct { main.A2; *main.PB }) string C.N
+A2PB 2 true true true
+A2PB A2.M
+A2PB field false []
+AF 0 false false false
+AF field true [1 0]
+BF 0 N func(struct { main.B; main.F }) string C.N
+BF 1 false true false
+BF field true [1 0]
+AG 0 M func(struct { main.A; main.G }) string A.M
+AG 1 true false true
+AG A.M
+AG field true [1 0 0]
+CG 0 N func(struct { main.B; main.G }) string C.N
+CG 1 false true false
+CG field true [1 0 0]
+IWB 0 N func(struct { main.IW; main.B }) string C.N
+IWB 1 false true false
+IWB field false []
+IB 0 M func(struct { main.I; main.B }) string A.M
+IB 1 N func(struct { main.I; main.B }) string C.N
+IB 2 true true true
+IB A.M
+IB field false []
+pBA 0 M func(*struct { main.B; main.A }) string A.M
+pBA 1 N func(*struct { main.B; main.A }) string C.N
+pBA 2 true true true
+pBA A.M
+nest 0 M func(struct { main.B; X struct { main.A } }) string C.M
+nest 1 N func(struct { main.B; X struct { main.A } }) string C.N
+nest 2 true true true
+nest C.M
+nest field false []
+deep 0 M func(struct { main.PB; main.B }) string C.M
+deep 1 N func(struct { main.PB; main.B }) string C.N
+deep 2 true true true
+deep C.M
+deep field false []
+PB 0 N func(struct { main.P; main.B }) string C.N
+PB 1 false true false
+PB field false []
+pPB 0 M func(*struct { main.P; main.B }) string P.M
+pPB 1 N func(*struct { main.P; main.B }) string C.N
+pPB 2 true true true
+pPB P.M

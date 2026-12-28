@@ -88,4 +88,46 @@ describe('finding fields and methods', () => {
       'reflect: Method index out of range',
     )
   })
+
+  it('shows the promoted method at the shallowest level', () => {
+    // Deep has M from a field that it embeds, and Near declares its own.
+    const method = () => $.methodSignature('M', [], [])
+    const register = (name: string, embeds?: string) => {
+      const ctor = class {}
+      $.registerStructType(
+        name,
+        new ctor(),
+        [method()],
+        ctor,
+        embeds ?
+          [
+            $.structField(embeds.slice(5), embeds, [0], 0, true, {
+              anonymous: true,
+            }),
+          ]
+        : [],
+      )
+    }
+    register('main.Base')
+    register('main.Deep', 'main.Base')
+    register('main.Near')
+    // The compiler tells which field gives the type the method.
+    const both = TypeOf(
+      $.anonymousStructValue(
+        { Deep: {}, Near: {} },
+        {
+          kind: $.TypeKind.Struct,
+          methods: [$.promotedMethod('Near', method())],
+          fields: ['Deep', 'Near'].map((name, i) =>
+            $.structField(name, `main.${name}`, [i], 0, true, {
+              anonymous: true,
+            }),
+          ),
+        },
+      ),
+    )!
+
+    expect(both.NumMethod()).toBe(1)
+    expect(both.Method(0).Name).toBe('M')
+  })
 })

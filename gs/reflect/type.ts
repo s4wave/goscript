@@ -439,7 +439,13 @@ function structTypeOfConstructor(typeInfo: $.StructTypeInfo): Type {
   // An anonymous struct has no registered type to consult.
   const name = typeInfo.name ?? ''
   if (name === '') {
-    return new StructType('', structFieldsFromTypeInfo(typeInfo))
+    return new StructType(
+      '',
+      structFieldsFromTypeInfo(typeInfo),
+      '',
+      '',
+      typeInfo.methods,
+    )
   }
 
   // A named struct takes its fields from the registered type, when there is one.

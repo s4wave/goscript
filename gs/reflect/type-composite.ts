@@ -615,20 +615,94 @@ function promotedMethods(t: Type): Map<string, PromotedMethod> | undefined {
     return undefined
   }
 
-  // The methods of an embedded field are at the level of its own fields.
+  // Collect the methods of each embedded field, those that need a pointer
+  // included, since a method hides others whether or not t can call it.
   const names = new Set(struct.fields.map((field) => field.name))
-  const methods = new globalThis.Map<string, PromotedMethod>()
-  const hidden = new Set<string>()
+  const found = new globalThis.Map<string, PromotedMethod[]>()
   struct.fields.forEach((field, i) => {
     if (!field.anonymous) return
-    for (const signature of addressedMethods(field.type, t.Kind() === Ptr)) {
+    for (const signature of addressedMethods(field.type)) {
       if (names.has(signature.name)) continue
-      if (methods.has(signature.name)) hidden.add(signature.name)
-      methods.set(signature.name, { signature, path: [i] })
+      const others = found.get(signature.name)
+      if (others === undefined) {
+        found.set(signature.name, [{ signature, path: [i] }])
+      } else {
+        others.push({ signature, path: [i] })
+      }
     }
   })
-  for (const name of hidden) methods.delete(name)
+
+  // Keep the one of each name that shows and that t can call.
+  const nested = struct.fields.filter((field) => field.anonymous).length > 1
+  const methods = new globalThis.Map<string, PromotedMethod>()
+  for (const [name, candidates] of found) {
+    const method = nested ? shownMethod(struct, name, candidates) : candidates[0]
+    if (method === undefined) continue
+    if (t.Kind() !== Ptr && method.signature.pointerReceiver === true) continue
+    methods.set(name, method)
+  }
   return methods
+}
+
+// shownMethod returns the one of candidates, the methods called name of the
+// embedded fields of struct, that struct has, or undefined if none shows.
+function shownMethod(
+  struct: StructType,
+  name: string,
+  candidates: PromotedMethod[],
+): PromotedMethod | undefined {
+  // The compiler tells for its own types, but lists only the methods of
+  // fields whose values have them as members.
+  if (struct.promoted !== undefined) {
+    const known = struct.promoted.find((method) => method.name === name)
+    const shown = candidates.find(
+      ({ path }) => struct.field(path[0]).key === known?.embedded,
+    )
+    if (shown !== undefined) return shown
+    if (candidates.every(({ path }) => listsMethods(struct.field(path[0]).type))) {
+      return undefined
+    }
+  }
+
+  // The method at the shallowest level shows if it is the only one there.
+  const levels = candidates.map(({ path }) =>
+    methodLevel(struct.field(path[0]).type, name),
+  )
+  const level = Math.min(...levels)
+  if (levels.filter((other) => other === level).length > 1) return undefined
+
+  // A field at that level or a shallower one hides it.
+  const [field, ok] = typeFieldByName(struct, name)
+  if (ok && $.len(field.Index) <= level + 1) return undefined
+  return candidates[levels.indexOf(level)]
+}
+
+// listsMethods reports whether the compiler lists the methods that a struct
+// type without a name has through an embedded field of type t: those of an
+// interface or of a struct type that is not generic.
+function listsMethods(t: Type): boolean {
+  const type = t.Kind() === Ptr ? t.Elem() : t
+  if (type.Kind() === Interface) return true
+  return type.Kind() === Struct && !runtimeTypeString(type).endsWith(']')
+}
+
+// methodLevel returns how deep the method called name of an embedded field of
+// type t is, 1 for a method of t itself. A named type does not tell which of its
+// methods are promoted, so one that an embedded field of it also has is taken
+// to be.
+function methodLevel(t: Type, name: string, seen = new Set<Type>()): number {
+  const struct = t.Kind() === Ptr ? t.Elem() : t
+  if (!(struct instanceof StructType) || seen.has(struct)) return 1
+  seen.add(struct)
+  let level = Infinity
+  for (const field of struct.fields) {
+    if (!field.anonymous) continue
+    if (!addressedMethods(field.type).some((method) => method.name === name)) {
+      continue
+    }
+    level = Math.min(level, 1 + methodLevel(field.type, name, seen))
+  }
+  return level === Infinity ? 1 : level
 }
 
 // embeddedMethodSignatures returns the signatures of the methods that struct, a
@@ -645,13 +719,12 @@ export function embeddedMethodSignatures(
 }
 
 // addressedMethods returns the methods of an embedded field of type t, which
-// are those of a pointer to it when the struct is reached through a pointer,
-// where a method that needs one is marked so.
-function addressedMethods(t: Type, addressed: boolean): $.MethodSignature[] {
+// are those of a pointer to it, where a method that needs one is marked so.
+function addressedMethods(t: Type): $.MethodSignature[] {
   if (t.Kind() === Ptr || t.Kind() === Interface) {
     return typeMethods(t).map((m) => ({ ...m, pointerReceiver: false }))
   }
-  return addressed ? typeMethods(reflectInternalHooks.PointerTo!(t)) : typeMethods(t)
+  return typeMethods(reflectInternalHooks.PointerTo!(t))
 }
 
 // promotedMethodPath returns the path to the embedded field that gives t, a
@@ -1087,6 +1160,9 @@ export class StructType implements Type {
     private _fields: StructFieldDescriptor[] = [],
     private _pkgPath = '',
     private _string = _name,
+    // promoted lists the methods that the compiler found the type to have
+    // through its embedded fields, if it has no name and the compiler made it.
+    public readonly promoted?: readonly $.MethodSignature[],
   ) {}
 
   public String(): string {
@@ -1366,6 +1442,7 @@ export class StructType implements Type {
             fields,
             '',
             structName === '' ? reflectInternalHooks.structTypeString!(fields) : structName,
+            structName === '' ? ti.methods : undefined,
           )
         }
         default:
