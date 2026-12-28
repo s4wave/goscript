@@ -1,0 +1,859 @@
+T bool cmp=true kind=bool name=bool nm=0 pp=false
+A bool 0,45,
+C bool 0,45,
+I bool 45,
+T int cmp=true kind=int name=int nm=0 pp=false
+A int 1,45,
+C int 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I int 45,
+T int8 cmp=true kind=int8 name=int8 nm=0 pp=false
+A int8 2,45,
+C int8 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I int8 45,
+T int64 cmp=true kind=int64 name=int64 nm=0 pp=false
+A int64 3,45,
+C int64 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I int64 45,
+T uint cmp=true kind=uint name=uint nm=0 pp=false
+A uint 4,45,
+C uint 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I uint 45,
+T uint8 cmp=true kind=uint8 name=uint8 nm=0 pp=false
+A uint8 5,45,
+C uint8 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I uint8 45,
+T uint64 cmp=true kind=uint64 name=uint64 nm=0 pp=false
+A uint64 6,45,
+C uint64 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I uint64 45,
+T uintptr cmp=true kind=uintptr name=uintptr nm=0 pp=false
+A uintptr 7,45,
+C uintptr 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I uintptr 45,
+T float32 cmp=true kind=float32 name=float32 nm=0 pp=false
+A float32 8,45,
+C float32 1,2,3,4,5,6,7,8,9,13,14,45,65,
+I float32 45,
+T float64 cmp=true kind=float64 name=float64 nm=0 pp=false
+A float64 9,45,
+C float64 1,2,3,4,5,6,7,8,9,13,14,45,65,
+I float64 45,
+T complex64 cmp=true kind=complex64 name=complex64 nm=0 pp=false
+A complex64 10,45,
+C complex64 10,11,45,
+I complex64 45,
+T complex128 cmp=true kind=complex128 name=complex128 nm=0 pp=false
+A complex128 11,45,
+C complex128 10,11,45,
+I complex128 45,
+T string cmp=true kind=string name=string nm=0 pp=false
+A string 12,45,
+C string 12,15,16,17,18,19,20,21,45,
+I string 45,
+T main.MyInt cmp=true kind=int name=MyInt nm=1 pp=true
+A main.MyInt 13,45,48,73,
+C main.MyInt 1,2,3,4,5,6,7,8,9,12,13,14,15,45,48,65,73,
+I main.MyInt 45,48,73,
+T main.MyInt2 cmp=true kind=int name=MyInt2 nm=0 pp=true
+A main.MyInt2 14,45,
+C main.MyInt2 1,2,3,4,5,6,7,8,9,12,13,14,15,45,65,
+I main.MyInt2 45,
+T main.MyStr cmp=true kind=string name=MyStr nm=1 pp=true
+A main.MyStr 15,45,47,
+C main.MyStr 12,15,16,17,18,19,20,21,45,47,
+I main.MyStr 45,47,
+T []uint8 cmp=false kind=slice name= nm=0 pp=false
+A []uint8 16,17,45,
+C []uint8 12,15,16,17,45,
+I []uint8 45,
+T main.MyBytes cmp=false kind=slice name=MyBytes nm=0 pp=true
+A main.MyBytes 16,17,45,
+C main.MyBytes 12,15,16,17,45,
+I main.MyBytes 45,
+T []int32 cmp=false kind=slice name= nm=0 pp=false
+A []int32 18,19,45,
+C []int32 12,15,18,19,45,
+I []int32 45,
+T main.MyRunes cmp=false kind=slice name=MyRunes nm=0 pp=true
+A main.MyRunes 18,19,45,
+C main.MyRunes 12,15,18,19,45,
+I main.MyRunes 45,
+T []main.MyB cmp=false kind=slice name= nm=0 pp=false
+A []main.MyB 20,21,45,
+C []main.MyB 12,15,20,21,45,
+I []main.MyB 45,
+T main.MyBs cmp=false kind=slice name=MyBs nm=0 pp=true
+A main.MyBs 20,21,45,
+C main.MyBs 12,15,20,21,45,
+I main.MyBs 45,
+T []int cmp=false kind=slice name= nm=0 pp=false
+A []int 22,45,
+C []int 22,23,24,25,26,27,45,70,
+I []int 45,
+T [2]int cmp=true kind=array name= nm=0 pp=false
+A [2]int 23,25,45,
+C [2]int 23,25,45,
+I [2]int 45,
+T [3]int cmp=true kind=array name= nm=0 pp=false
+A [3]int 24,45,
+C [3]int 24,45,
+I [3]int 45,
+T main.MyArr cmp=true kind=array name=MyArr nm=0 pp=true
+A main.MyArr 23,25,45,
+C main.MyArr 23,25,45,
+I main.MyArr 45,
+T *[2]int cmp=true kind=ptr name= nm=0 pp=false
+A *[2]int 26,45,
+C *[2]int 26,27,45,
+I *[2]int 45,
+T *main.MyArr cmp=true kind=ptr name= nm=0 pp=false
+A *main.MyArr 27,45,
+C *main.MyArr 26,27,45,
+I *main.MyArr 45,
+T map[string]int cmp=false kind=map name= nm=0 pp=false
+A map[string]int 28,29,45,
+C map[string]int 28,29,45,
+I map[string]int 45,
+T main.MyMap cmp=false kind=map name=MyMap nm=0 pp=true
+A main.MyMap 28,29,45,
+C main.MyMap 28,29,45,
+I main.MyMap 45,
+T func(int) string cmp=false kind=func name= nm=0 pp=false
+A func(int) string 30,31,45,
+C func(int) string 30,31,45,
+I func(int) string 45,
+T main.MyFn cmp=false kind=func name=MyFn nm=0 pp=true
+A main.MyFn 30,31,45,
+C main.MyFn 30,31,45,
+I main.MyFn 45,
+T func(int) cmp=false kind=func name= nm=0 pp=false
+A func(int) 32,45,
+C func(int) 32,45,
+I func(int) 45,
+T chan int cmp=true kind=chan name= nm=0 pp=false
+A chan int 33,34,35,36,45,
+C chan int 33,34,35,36,45,
+I chan int 45,
+T <-chan int cmp=true kind=chan name= nm=0 pp=false
+A <-chan int 34,45,
+C <-chan int 34,45,
+I <-chan int 45,
+T chan<- int cmp=true kind=chan name= nm=0 pp=false
+A chan<- int 35,45,
+C chan<- int 35,45,
+I chan<- int 45,
+T main.MyCh cmp=true kind=chan name=MyCh nm=0 pp=true
+A main.MyCh 33,34,35,36,45,
+C main.MyCh 33,34,35,36,45,
+I main.MyCh 45,
+T *main.P cmp=true kind=ptr name= nm=1 pp=false
+A *main.P 37,39,45,48,73,
+C *main.P 37,39,40,45,48,73,
+I *main.P 45,48,73,
+T **main.P cmp=true kind=ptr name= nm=0 pp=false
+A **main.P 38,45,
+C **main.P 38,45,
+I **main.P 45,
+T main.MyPP cmp=true kind=ptr name=MyPP nm=0 pp=true
+A main.MyPP 37,39,45,
+C main.MyPP 37,39,45,
+I main.MyPP 45,
+T *main.Q cmp=true kind=ptr name= nm=3 pp=false
+A *main.Q 40,45,48,49,50,73,
+C *main.Q 37,40,45,48,49,50,73,
+I *main.Q 45,48,49,50,73,
+T main.P cmp=true kind=struct name=P nm=0 pp=true
+A main.P 41,44,45,
+C main.P 41,42,43,44,45,
+I main.P 45,
+T main.Q cmp=true kind=struct name=Q nm=2 pp=true
+A main.Q 42,44,45,48,49,50,73,
+C main.Q 41,42,43,44,45,48,49,50,73,
+I main.Q 45,48,49,50,73,
+T main.PT cmp=true kind=struct name=PT nm=0 pp=true
+A main.PT 43,45,
+C main.PT 41,42,43,44,45,
+I main.PT 45,
+T struct { X int32; Y int32 } cmp=true kind=struct name= nm=0 pp=false
+A struct { X int32; Y int32 } 41,42,44,45,
+C struct { X int32; Y int32 } 41,42,43,44,45,
+I struct { X int32; Y int32 } 45,
+T interface {} cmp=true kind=interface name= nm=0 pp=false
+A interface {} 45,
+C interface {} 45,
+I interface {} 45,
+T error cmp=true kind=interface name=error nm=1 pp=false
+A error 45,46,
+C error 45,46,
+I error 45,46,
+T fmt.Stringer cmp=true kind=interface name=Stringer nm=1 pp=true
+A fmt.Stringer 45,47,
+C fmt.Stringer 45,47,
+I fmt.Stringer 45,47,
+T main.IfA cmp=true kind=interface name=IfA nm=1 pp=true
+A main.IfA 45,48,73,
+C main.IfA 45,48,73,
+I main.IfA 45,48,73,
+T main.IfB cmp=true kind=interface name=IfB nm=2 pp=true
+A main.IfB 45,48,49,73,
+C main.IfB 45,48,49,73,
+I main.IfB 45,48,49,73,
+T main.IfU cmp=true kind=interface name=IfU nm=1 pp=true
+A main.IfU 45,50,
+C main.IfU 45,50,
+I main.IfU 45,50,
+T main.MyErr cmp=true kind=struct name=MyErr nm=1 pp=true
+A main.MyErr 45,46,51,
+C main.MyErr 45,46,51,
+I main.MyErr 45,46,
+T *main.MyErr cmp=true kind=ptr name= nm=1 pp=false
+A *main.MyErr 45,46,52,
+C *main.MyErr 45,46,52,
+I *main.MyErr 45,46,
+T main.G[int] cmp=true kind=struct name=G[int] nm=1 pp=true
+A main.G[int] 45,48,53,73,
+C main.G[int] 45,48,53,73,
+I main.G[int] 45,48,73,
+T main.G[int8] cmp=true kind=struct name=G[int8] nm=1 pp=true
+A main.G[int8] 45,48,54,73,
+C main.G[int8] 45,48,54,73,
+I main.G[int8] 45,48,73,
+T main.G[string] cmp=true kind=struct name=G[string] nm=1 pp=true
+A main.G[string] 45,48,55,73,
+C main.G[string] 45,48,55,73,
+I main.G[string] 45,48,73,
+T *main.G[int] cmp=true kind=ptr name= nm=1 pp=false
+A *main.G[int] 45,48,56,73,
+C *main.G[int] 45,48,56,73,
+I *main.G[int] 45,48,73,
+T unsafe.Pointer cmp=true kind=unsafe.Pointer name=Pointer nm=0 pp=true
+A unsafe.Pointer 45,57,
+C unsafe.Pointer 45,57,
+I unsafe.Pointer 45,
+T []interface {} cmp=false kind=slice name= nm=0 pp=false
+A []interface {} 45,58,
+C []interface {} 45,58,71,
+I []interface {} 45,
+T []error cmp=false kind=slice name= nm=0 pp=false
+A []error 45,59,
+C []error 45,59,
+I []error 45,
+T main.Unexp cmp=false kind=struct name=Unexp nm=0 pp=true
+A main.Unexp 45,60,
+C main.Unexp 45,60,
+I main.Unexp 45,
+T main.NC cmp=false kind=struct name=NC nm=0 pp=true
+A main.NC 45,61,
+C main.NC 45,61,
+I main.NC 45,
+T main.NCB cmp=false kind=struct name=NCB nm=0 pp=true
+A main.NCB 45,62,
+C main.NCB 45,62,
+I main.NCB 45,
+T main.Emb cmp=true kind=struct name=Emb nm=0 pp=true
+A main.Emb 45,63,
+C main.Emb 45,63,
+I main.Emb 45,
+T *main.Emb cmp=true kind=ptr name= nm=1 pp=false
+A *main.Emb 45,48,64,73,
+C *main.Emb 45,48,64,73,
+I *main.Emb 45,48,73,
+T time.Duration cmp=true kind=int64 name=Duration nm=10 pp=true
+A time.Duration 45,47,65,
+C time.Duration 1,2,3,4,5,6,7,8,9,12,13,14,15,45,47,65,
+I time.Duration 45,47,
+T time.Time cmp=true kind=struct name=Time nm=43 pp=true
+A time.Time 45,47,66,
+C time.Time 45,47,66,
+I time.Time 45,47,
+T *bytes.Buffer cmp=true kind=ptr name= nm=24 pp=false
+A *bytes.Buffer 45,47,67,68,69,
+C *bytes.Buffer 45,47,67,68,69,
+I *bytes.Buffer 45,47,68,69,
+T io.Reader cmp=true kind=interface name=Reader nm=1 pp=true
+A io.Reader 45,68,
+C io.Reader 45,68,
+I io.Reader 45,68,
+T io.ReadWriter cmp=true kind=interface name=ReadWriter nm=2 pp=true
+A io.ReadWriter 45,68,69,
+C io.ReadWriter 45,68,69,
+I io.ReadWriter 45,68,69,
+T [0]int cmp=true kind=array name= nm=0 pp=false
+A [0]int 45,70,
+C [0]int 45,70,
+I [0]int 45,
+T [2]interface {} cmp=true kind=array name= nm=0 pp=false
+A [2]interface {} 45,71,
+C [2]interface {} 45,71,
+I [2]interface {} 45,
+T [2]func() cmp=false kind=array name= nm=0 pp=false
+A [2]func() 45,72,
+C [2]func() 45,72,
+I [2]func() 45,
+T interface { M() } cmp=true kind=interface name= nm=1 pp=false
+A interface { M() } 45,48,73,
+C interface { M() } 45,48,73,
+I interface { M() } 45,48,73,
+impl nil PANIC reflect: nil type passed to Type.Implements
+impl non PANIC reflect: non-interface type passed to Type.Implements
+assign nil PANIC reflect: nil type passed to Type.AssignableTo
+conv nil PANIC reflect: nil type passed to Type.ConvertibleTo
+cv 1 bool->bool bool bool true false false
+cv 1 bool->int PANIC reflect.Value.Convert: value of type bool cannot be converted to type int
+cv 1 bool->int8 PANIC reflect.Value.Convert: value of type bool cannot be converted to type int8
+cv 1 bool->int64 PANIC reflect.Value.Convert: value of type bool cannot be converted to type int64
+cv 1 bool->uint PANIC reflect.Value.Convert: value of type bool cannot be converted to type uint
+cv 1 bool->uint8 PANIC reflect.Value.Convert: value of type bool cannot be converted to type uint8
+cv 1 bool->uint64 PANIC reflect.Value.Convert: value of type bool cannot be converted to type uint64
+cv 1 bool->uintptr PANIC reflect.Value.Convert: value of type bool cannot be converted to type uintptr
+cv 1 bool->float32 PANIC reflect.Value.Convert: value of type bool cannot be converted to type float32
+cv 1 bool->float64 PANIC reflect.Value.Convert: value of type bool cannot be converted to type float64
+cv 1 bool->complex64 PANIC reflect.Value.Convert: value of type bool cannot be converted to type complex64
+cv 1 bool->complex128 PANIC reflect.Value.Convert: value of type bool cannot be converted to type complex128
+cv 1 bool->string PANIC reflect.Value.Convert: value of type bool cannot be converted to type string
+cv 1 bool->main.MyInt PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyInt
+cv 1 bool->main.MyInt2 PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyInt2
+cv 1 bool->main.MyStr PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyStr
+cv 1 bool->[]uint8 PANIC reflect.Value.Convert: value of type bool cannot be converted to type []uint8
+cv 1 bool->main.MyBytes PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyBytes
+cv 1 bool->[]int32 PANIC reflect.Value.Convert: value of type bool cannot be converted to type []int32
+cv 1 bool->main.MyRunes PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyRunes
+cv 1 bool->[]main.MyB PANIC reflect.Value.Convert: value of type bool cannot be converted to type []main.MyB
+cv 1 bool->main.MyBs PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyBs
+cv 1 bool->[]int PANIC reflect.Value.Convert: value of type bool cannot be converted to type []int
+cv 1 bool->[2]int PANIC reflect.Value.Convert: value of type bool cannot be converted to type [2]int
+cv 1 bool->[3]int PANIC reflect.Value.Convert: value of type bool cannot be converted to type [3]int
+cv 1 bool->main.MyArr PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyArr
+cv 1 bool->map[string]int PANIC reflect.Value.Convert: value of type bool cannot be converted to type map[string]int
+cv 1 bool->main.MyMap PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyMap
+cv 1 bool->main.P PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.P
+cv 1 bool->main.Q PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.Q
+cv 1 bool->main.PT PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.PT
+cv 1 bool->struct { X int32; Y int32 } PANIC reflect.Value.Convert: value of type bool cannot be converted to type struct { X int32; Y int32 }
+cv 1 bool->interface {} interface {} bool true false false
+cv 1 bool->error PANIC reflect.Value.Convert: value of type bool cannot be converted to type error
+cv 1 bool->fmt.Stringer PANIC reflect.Value.Convert: value of type bool cannot be converted to type fmt.Stringer
+cv 1 bool->main.IfA PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.IfA
+cv 1 bool->main.IfB PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.IfB
+cv 1 bool->main.IfU PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.IfU
+cv 1 bool->main.MyErr PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.MyErr
+cv 1 bool->main.G[int] PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.G[int]
+cv 1 bool->main.G[int8] PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.G[int8]
+cv 1 bool->main.G[string] PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.G[string]
+cv 1 bool->[]interface {} PANIC reflect.Value.Convert: value of type bool cannot be converted to type []interface {}
+cv 1 bool->[]error PANIC reflect.Value.Convert: value of type bool cannot be converted to type []error
+cv 1 bool->main.Unexp PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.Unexp
+cv 1 bool->main.NC PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.NC
+cv 1 bool->main.NCB PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.NCB
+cv 1 bool->main.Emb PANIC reflect.Value.Convert: value of type bool cannot be converted to type main.Emb
+cv 1 bool->time.Duration PANIC reflect.Value.Convert: value of type bool cannot be converted to type time.Duration
+cv 1 bool->time.Time PANIC reflect.Value.Convert: value of type bool cannot be converted to type time.Time
+cv 1 bool->io.Reader PANIC reflect.Value.Convert: value of type bool cannot be converted to type io.Reader
+cv 1 bool->io.ReadWriter PANIC reflect.Value.Convert: value of type bool cannot be converted to type io.ReadWriter
+cv 1 bool->[0]int PANIC reflect.Value.Convert: value of type bool cannot be converted to type [0]int
+cv 1 bool->[2]interface {} PANIC reflect.Value.Convert: value of type bool cannot be converted to type [2]interface {}
+cv 1 bool->[2]func() PANIC reflect.Value.Convert: value of type bool cannot be converted to type [2]func()
+cv 1 bool->interface { M() } PANIC reflect.Value.Convert: value of type bool cannot be converted to type interface { M() }
+cv 2 int->int int int 1 false false
+cv 2 int->int8 int8 int8 1 false false
+cv 2 int->int64 int64 int64 1 false false
+cv 2 int->uint uint uint 1 false false
+cv 2 int->uint8 uint8 uint8 1 false false
+cv 2 int->uint64 uint64 uint64 1 false false
+cv 2 int->uintptr uintptr uintptr 1 false false
+cv 2 int->float32 float32 float32 1 false false
+cv 2 int->float64 float64 float64 1 false false
+cv 2 int->string string string  false false
+cv 2 int->main.MyInt main.MyInt main.MyInt 1 false false
+cv 2 int->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 2 int->main.MyStr main.MyStr main.MyStr S: false false
+cv 2 int->interface {} interface {} int 1 false false
+cv 2 int->time.Duration time.Duration time.Duration 1ns false false
+cv 3 int8->int int int 1 false false
+cv 3 int8->int8 int8 int8 1 false false
+cv 3 int8->int64 int64 int64 1 false false
+cv 3 int8->uint uint uint 1 false false
+cv 3 int8->uint8 uint8 uint8 1 false false
+cv 3 int8->uint64 uint64 uint64 1 false false
+cv 3 int8->uintptr uintptr uintptr 1 false false
+cv 3 int8->float32 float32 float32 1 false false
+cv 3 int8->float64 float64 float64 1 false false
+cv 3 int8->string string string  false false
+cv 3 int8->main.MyInt main.MyInt main.MyInt 1 false false
+cv 3 int8->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 3 int8->main.MyStr main.MyStr main.MyStr S: false false
+cv 3 int8->interface {} interface {} int8 1 false false
+cv 3 int8->time.Duration time.Duration time.Duration 1ns false false
+cv 4 int64->int int int 1 false false
+cv 4 int64->int8 int8 int8 1 false false
+cv 4 int64->int64 int64 int64 1 false false
+cv 4 int64->uint uint uint 1 false false
+cv 4 int64->uint8 uint8 uint8 1 false false
+cv 4 int64->uint64 uint64 uint64 1 false false
+cv 4 int64->uintptr uintptr uintptr 1 false false
+cv 4 int64->float32 float32 float32 1 false false
+cv 4 int64->float64 float64 float64 1 false false
+cv 4 int64->string string string  false false
+cv 4 int64->main.MyInt main.MyInt main.MyInt 1 false false
+cv 4 int64->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 4 int64->main.MyStr main.MyStr main.MyStr S: false false
+cv 4 int64->interface {} interface {} int64 1 false false
+cv 4 int64->time.Duration time.Duration time.Duration 1ns false false
+cv 5 uint8->int int int 1 false false
+cv 5 uint8->int8 int8 int8 1 false false
+cv 5 uint8->int64 int64 int64 1 false false
+cv 5 uint8->uint uint uint 1 false false
+cv 5 uint8->uint8 uint8 uint8 1 false false
+cv 5 uint8->uint64 uint64 uint64 1 false false
+cv 5 uint8->uintptr uintptr uintptr 1 false false
+cv 5 uint8->float32 float32 float32 1 false false
+cv 5 uint8->float64 float64 float64 1 false false
+cv 5 uint8->string string string  false false
+cv 5 uint8->main.MyInt main.MyInt main.MyInt 1 false false
+cv 5 uint8->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 5 uint8->main.MyStr main.MyStr main.MyStr S: false false
+cv 5 uint8->interface {} interface {} uint8 1 false false
+cv 5 uint8->time.Duration time.Duration time.Duration 1ns false false
+cv 6 uint64->int int int 1 false false
+cv 6 uint64->int8 int8 int8 1 false false
+cv 6 uint64->int64 int64 int64 1 false false
+cv 6 uint64->uint uint uint 1 false false
+cv 6 uint64->uint8 uint8 uint8 1 false false
+cv 6 uint64->uint64 uint64 uint64 1 false false
+cv 6 uint64->uintptr uintptr uintptr 1 false false
+cv 6 uint64->float32 float32 float32 1 false false
+cv 6 uint64->float64 float64 float64 1 false false
+cv 6 uint64->string string string  false false
+cv 6 uint64->main.MyInt main.MyInt main.MyInt 1 false false
+cv 6 uint64->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 6 uint64->main.MyStr main.MyStr main.MyStr S: false false
+cv 6 uint64->interface {} interface {} uint64 1 false false
+cv 6 uint64->time.Duration time.Duration time.Duration 1ns false false
+cv 7 uintptr->int int int 1 false false
+cv 7 uintptr->int8 int8 int8 1 false false
+cv 7 uintptr->int64 int64 int64 1 false false
+cv 7 uintptr->uint uint uint 1 false false
+cv 7 uintptr->uint8 uint8 uint8 1 false false
+cv 7 uintptr->uint64 uint64 uint64 1 false false
+cv 7 uintptr->uintptr uintptr uintptr 1 false false
+cv 7 uintptr->float32 float32 float32 1 false false
+cv 7 uintptr->float64 float64 float64 1 false false
+cv 7 uintptr->string string string  false false
+cv 7 uintptr->main.MyInt main.MyInt main.MyInt 1 false false
+cv 7 uintptr->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 7 uintptr->main.MyStr main.MyStr main.MyStr S: false false
+cv 7 uintptr->interface {} interface {} uintptr 1 false false
+cv 7 uintptr->time.Duration time.Duration time.Duration 1ns false false
+cv 8 float32->int int int 1 false false
+cv 8 float32->int8 int8 int8 1 false false
+cv 8 float32->int64 int64 int64 1 false false
+cv 8 float32->uint uint uint 1 false false
+cv 8 float32->uint8 uint8 uint8 1 false false
+cv 8 float32->uint64 uint64 uint64 1 false false
+cv 8 float32->uintptr uintptr uintptr 1 false false
+cv 8 float32->float32 float32 float32 1.5 false false
+cv 8 float32->float64 float64 float64 1.5 false false
+cv 8 float32->main.MyInt main.MyInt main.MyInt 1 false false
+cv 8 float32->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 8 float32->interface {} interface {} float32 1.5 false false
+cv 8 float32->time.Duration time.Duration time.Duration 1ns false false
+cv 9 float64->int int int 1 false false
+cv 9 float64->int8 int8 int8 1 false false
+cv 9 float64->int64 int64 int64 1 false false
+cv 9 float64->uint uint uint 1 false false
+cv 9 float64->uint8 uint8 uint8 1 false false
+cv 9 float64->uint64 uint64 uint64 1 false false
+cv 9 float64->uintptr uintptr uintptr 1 false false
+cv 9 float64->float32 float32 float32 1.5 false false
+cv 9 float64->float64 float64 float64 1.5 false false
+cv 9 float64->main.MyInt main.MyInt main.MyInt 1 false false
+cv 9 float64->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 9 float64->interface {} interface {} float64 1.5 false false
+cv 9 float64->time.Duration time.Duration time.Duration 1ns false false
+cv 10 float64->int int int 2 false false
+cv 10 float64->int8 int8 int8 2 false false
+cv 10 float64->int64 int64 int64 2 false false
+cv 10 float64->uint uint uint 2 false false
+cv 10 float64->uint8 uint8 uint8 2 false false
+cv 10 float64->uint64 uint64 uint64 2 false false
+cv 10 float64->uintptr uintptr uintptr 2 false false
+cv 10 float64->float32 float32 float32 2.5 false false
+cv 10 float64->float64 float64 float64 2.5 false false
+cv 10 float64->main.MyInt main.MyInt main.MyInt 2 false false
+cv 10 float64->main.MyInt2 main.MyInt2 main.MyInt2 2 false false
+cv 10 float64->interface {} interface {} float64 2.5 false false
+cv 10 float64->time.Duration time.Duration time.Duration 2ns false false
+cv 11 float64->int int int -3 false false
+cv 11 float64->int8 int8 int8 -3 false false
+cv 11 float64->int64 int64 int64 -3 false false
+cv 11 float64->uint uint uint 18446744073709551613 false false
+cv 11 float64->uint8 uint8 uint8 253 false false
+cv 11 float64->uint64 uint64 uint64 18446744073709551613 false false
+cv 11 float64->uintptr uintptr uintptr 18446744073709551613 false false
+cv 11 float64->float32 float32 float32 -3.7 false false
+cv 11 float64->float64 float64 float64 -3.7 false false
+cv 11 float64->main.MyInt main.MyInt main.MyInt -3 false false
+cv 11 float64->main.MyInt2 main.MyInt2 main.MyInt2 -3 false false
+cv 11 float64->interface {} interface {} float64 -3.7 false false
+cv 11 float64->time.Duration time.Duration time.Duration -3ns false false
+cv 12 complex128->complex64 complex64 complex64 (1+2i) false false
+cv 12 complex128->complex128 complex128 complex128 (1+2i) false false
+cv 12 complex128->interface {} interface {} complex128 (1+2i) false false
+cv 13 complex64->complex64 complex64 complex64 (1+2i) false false
+cv 13 complex64->complex128 complex128 complex128 (1+2i) false false
+cv 13 complex64->interface {} interface {} complex64 (1+2i) false false
+cv 14 string->string string string ab false false
+cv 14 string->main.MyStr main.MyStr main.MyStr S:ab false false
+cv 14 string->[]uint8 []uint8 []uint8 [97 98] false false
+cv 14 string->main.MyBytes main.MyBytes main.MyBytes [97 98] false false
+cv 14 string->[]int32 []int32 []int32 [97 98] false false
+cv 14 string->main.MyRunes main.MyRunes main.MyRunes [97 98] false false
+cv 14 string->[]main.MyB []main.MyB []main.MyB [97 98] false false
+cv 14 string->main.MyBs main.MyBs main.MyBs [97 98] false false
+cv 14 string->interface {} interface {} string ab false false
+cv 15 string->string string string é false false
+cv 15 string->main.MyStr main.MyStr main.MyStr S:é false false
+cv 15 string->[]uint8 []uint8 []uint8 [195 169] false false
+cv 15 string->main.MyBytes main.MyBytes main.MyBytes [195 169] false false
+cv 15 string->[]int32 []int32 []int32 [233] false false
+cv 15 string->main.MyRunes main.MyRunes main.MyRunes [233] false false
+cv 15 string->[]main.MyB []main.MyB []main.MyB [195 169] false false
+cv 15 string->main.MyBs main.MyBs main.MyBs [195 169] false false
+cv 15 string->interface {} interface {} string é false false
+cv 16 main.MyStr->string string string ab false false
+cv 16 main.MyStr->main.MyStr main.MyStr main.MyStr S:ab false false
+cv 16 main.MyStr->[]uint8 []uint8 []uint8 [97 98] false false
+cv 16 main.MyStr->main.MyBytes main.MyBytes main.MyBytes [97 98] false false
+cv 16 main.MyStr->[]int32 []int32 []int32 [97 98] false false
+cv 16 main.MyStr->main.MyRunes main.MyRunes main.MyRunes [97 98] false false
+cv 16 main.MyStr->[]main.MyB []main.MyB []main.MyB [97 98] false false
+cv 16 main.MyStr->main.MyBs main.MyBs main.MyBs [97 98] false false
+cv 16 main.MyStr->interface {} interface {} main.MyStr S:ab false false
+cv 16 main.MyStr->fmt.Stringer fmt.Stringer main.MyStr S:ab false false
+cv 17 main.MyInt->int int int 1 false false
+cv 17 main.MyInt->int8 int8 int8 1 false false
+cv 17 main.MyInt->int64 int64 int64 1 false false
+cv 17 main.MyInt->uint uint uint 1 false false
+cv 17 main.MyInt->uint8 uint8 uint8 1 false false
+cv 17 main.MyInt->uint64 uint64 uint64 1 false false
+cv 17 main.MyInt->uintptr uintptr uintptr 1 false false
+cv 17 main.MyInt->float32 float32 float32 1 false false
+cv 17 main.MyInt->float64 float64 float64 1 false false
+cv 17 main.MyInt->string string string  false false
+cv 17 main.MyInt->main.MyInt main.MyInt main.MyInt 1 false false
+cv 17 main.MyInt->main.MyInt2 main.MyInt2 main.MyInt2 1 false false
+cv 17 main.MyInt->main.MyStr main.MyStr main.MyStr S: false false
+cv 17 main.MyInt->interface {} interface {} main.MyInt 1 false false
+cv 17 main.MyInt->main.IfA main.IfA main.MyInt 1 false false
+cv 17 main.MyInt->time.Duration time.Duration time.Duration 1ns false false
+cv 17 main.MyInt->interface { M() } interface { M() } main.MyInt 1 false false
+cv 18 int->int int int 65 false false
+cv 18 int->int8 int8 int8 65 false false
+cv 18 int->int64 int64 int64 65 false false
+cv 18 int->uint uint uint 65 false false
+cv 18 int->uint8 uint8 uint8 65 false false
+cv 18 int->uint64 uint64 uint64 65 false false
+cv 18 int->uintptr uintptr uintptr 65 false false
+cv 18 int->float32 float32 float32 65 false false
+cv 18 int->float64 float64 float64 65 false false
+cv 18 int->string string string A false false
+cv 18 int->main.MyInt main.MyInt main.MyInt 65 false false
+cv 18 int->main.MyInt2 main.MyInt2 main.MyInt2 65 false false
+cv 18 int->main.MyStr main.MyStr main.MyStr S:A false false
+cv 18 int->interface {} interface {} int 65 false false
+cv 18 int->time.Duration time.Duration time.Duration 65ns false false
+cv 19 []uint8->string string string ab false false
+cv 19 []uint8->main.MyStr main.MyStr main.MyStr S:ab false false
+cv 19 []uint8->[]uint8 []uint8 []uint8 [97 98] false false
+cv 19 []uint8->main.MyBytes main.MyBytes main.MyBytes [97 98] false false
+cv 19 []uint8->interface {} interface {} []uint8 [97 98] false false
+cv 20 main.MyBytes->string string string ab false false
+cv 20 main.MyBytes->main.MyStr main.MyStr main.MyStr S:ab false false
+cv 20 main.MyBytes->[]uint8 []uint8 []uint8 [97 98] false false
+cv 20 main.MyBytes->main.MyBytes main.MyBytes main.MyBytes [97 98] false false
+cv 20 main.MyBytes->interface {} interface {} main.MyBytes [97 98] false false
+cv 21 []int32->string string string é false false
+cv 21 []int32->main.MyStr main.MyStr main.MyStr S:é false false
+cv 21 []int32->[]int32 []int32 []int32 [233] false false
+cv 21 []int32->main.MyRunes main.MyRunes main.MyRunes [233] false false
+cv 21 []int32->interface {} interface {} []int32 [233] false false
+cv 22 []main.MyB->string string string a false false
+cv 22 []main.MyB->main.MyStr main.MyStr main.MyStr S:a false false
+cv 22 []main.MyB->[]main.MyB []main.MyB []main.MyB [97] false false
+cv 22 []main.MyB->main.MyBs main.MyBs main.MyBs [97] false false
+cv 22 []main.MyB->interface {} interface {} []main.MyB [97] false false
+cv 23 []int->[]int []int []int [1 2 3] false false
+cv 23 []int->[2]int [2]int [2]int [1 2] false false
+cv 23 []int->[3]int [3]int [3]int [1 2 3] false false
+cv 23 []int->main.MyArr main.MyArr main.MyArr [1 2] false false
+cv 23 []int->*[2]int *[2]int false false false
+cv 23 []int->*main.MyArr *main.MyArr false false false
+cv 23 []int->interface {} interface {} []int [1 2 3] false false
+cv 23 []int->[0]int [0]int [0]int [] false false
+cv 24 []int->[]int []int []int [] false false
+cv 24 []int->interface {} interface {} []int [] false false
+cv 24 []int->[0]int [0]int [0]int [] false false
+cv 25 [2]int->bool PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type bool
+cv 25 [2]int->int PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type int
+cv 25 [2]int->int8 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type int8
+cv 25 [2]int->int64 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type int64
+cv 25 [2]int->uint PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type uint
+cv 25 [2]int->uint8 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type uint8
+cv 25 [2]int->uint64 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type uint64
+cv 25 [2]int->uintptr PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type uintptr
+cv 25 [2]int->float32 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type float32
+cv 25 [2]int->float64 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type float64
+cv 25 [2]int->complex64 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type complex64
+cv 25 [2]int->complex128 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type complex128
+cv 25 [2]int->string PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type string
+cv 25 [2]int->main.MyInt PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyInt
+cv 25 [2]int->main.MyInt2 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyInt2
+cv 25 [2]int->main.MyStr PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyStr
+cv 25 [2]int->[]uint8 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type []uint8
+cv 25 [2]int->main.MyBytes PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyBytes
+cv 25 [2]int->[]int32 PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type []int32
+cv 25 [2]int->main.MyRunes PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyRunes
+cv 25 [2]int->[]main.MyB PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type []main.MyB
+cv 25 [2]int->main.MyBs PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyBs
+cv 25 [2]int->[]int PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type []int
+cv 25 [2]int->[2]int [2]int [2]int [1 2] false false
+cv 25 [2]int->[3]int PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type [3]int
+cv 25 [2]int->main.MyArr main.MyArr main.MyArr [1 2] false false
+cv 25 [2]int->map[string]int PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type map[string]int
+cv 25 [2]int->main.MyMap PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyMap
+cv 25 [2]int->main.P PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.P
+cv 25 [2]int->main.Q PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.Q
+cv 25 [2]int->main.PT PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.PT
+cv 25 [2]int->struct { X int32; Y int32 } PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type struct { X int32; Y int32 }
+cv 25 [2]int->interface {} interface {} [2]int [1 2] false false
+cv 25 [2]int->error PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type error
+cv 25 [2]int->fmt.Stringer PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type fmt.Stringer
+cv 25 [2]int->main.IfA PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.IfA
+cv 25 [2]int->main.IfB PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.IfB
+cv 25 [2]int->main.IfU PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.IfU
+cv 25 [2]int->main.MyErr PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.MyErr
+cv 25 [2]int->main.G[int] PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.G[int]
+cv 25 [2]int->main.G[int8] PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.G[int8]
+cv 25 [2]int->main.G[string] PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.G[string]
+cv 25 [2]int->[]interface {} PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type []interface {}
+cv 25 [2]int->[]error PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type []error
+cv 25 [2]int->main.Unexp PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.Unexp
+cv 25 [2]int->main.NC PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.NC
+cv 25 [2]int->main.NCB PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.NCB
+cv 25 [2]int->main.Emb PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type main.Emb
+cv 25 [2]int->time.Duration PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type time.Duration
+cv 25 [2]int->time.Time PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type time.Time
+cv 25 [2]int->io.Reader PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type io.Reader
+cv 25 [2]int->io.ReadWriter PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type io.ReadWriter
+cv 25 [2]int->[0]int PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type [0]int
+cv 25 [2]int->[2]interface {} PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type [2]interface {}
+cv 25 [2]int->[2]func() PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type [2]func()
+cv 25 [2]int->interface { M() } PANIC reflect.Value.Convert: value of type [2]int cannot be converted to type interface { M() }
+cv 26 main.MyArr->[2]int [2]int [2]int [1 2] false false
+cv 26 main.MyArr->main.MyArr main.MyArr main.MyArr [1 2] false false
+cv 26 main.MyArr->interface {} interface {} main.MyArr [1 2] false false
+cv 27 [2]interface {}->interface {} interface {} [2]interface {} [1 a] false false
+cv 27 [2]interface {}->[2]interface {} [2]interface {} [2]interface {} [1 a] false false
+cv 28 [2]interface {}->interface {} interface {} [2]interface {} [[1] 1] false false
+cv 28 [2]interface {}->[2]interface {} [2]interface {} [2]interface {} [[1] 1] false false
+cv 29 *main.P->*main.P *main.P false false false
+cv 29 *main.P->main.MyPP main.MyPP false false false
+cv 29 *main.P->*main.Q *main.Q false false false
+cv 29 *main.P->interface {} &{1 2}
+cv 29 *main.P->main.IfA &{1 2}
+cv 29 *main.P->interface { M() } &{1 2}
+cv 30 main.P->main.P main.P main.P {1 2} false false
+cv 30 main.P->main.Q main.Q main.Q {1 2} false false
+cv 30 main.P->main.PT main.PT main.PT {1 2} false false
+cv 30 main.P->struct { X int32; Y int32 } struct { X int32; Y int32 } struct { X int32; Y int32 } {1 2} false false
+cv 30 main.P->interface {} interface {} main.P {1 2} false false
+cv 31 *main.P->*main.P *main.P true false false
+cv 31 *main.P->main.MyPP main.MyPP true false false
+cv 31 *main.P->*main.Q *main.Q true false false
+cv 31 *main.P->interface {} <nil>
+cv 31 *main.P->main.IfA <nil>
+cv 31 *main.P->interface { M() } <nil>
+cv 32 map[string]int->map[string]int map[string]int map[string]int map[] false false
+cv 32 map[string]int->main.MyMap main.MyMap main.MyMap map[] false false
+cv 32 map[string]int->interface {} interface {} map[string]int map[] false false
+cv 33 map[string]int->map[string]int map[string]int map[string]int map[a:1] false false
+cv 33 map[string]int->main.MyMap main.MyMap main.MyMap map[a:1] false false
+cv 33 map[string]int->interface {} interface {} map[string]int map[a:1] false false
+cv 34 func()->interface {} interface {}
+cv 35 func(int) string->func(int) string func(int) string false false false
+cv 35 func(int) string->main.MyFn main.MyFn false false false
+cv 35 func(int) string->interface {} interface {}
+cv 36 chan int->chan int chan int false false false
+cv 36 chan int-><-chan int <-chan int false false false
+cv 36 chan int->chan<- int chan<- int false false false
+cv 36 chan int->main.MyCh main.MyCh false false false
+cv 36 chan int->interface {} interface {}
+cv 37 interface {}->interface {} interface {} int 5 false false
+cv 38 interface {}->interface {} interface {} <nil> <nil> false false
+cv 39 error->interface {} interface {} main.MyErr myerr false false
+cv 39 error->error error main.MyErr myerr false false
+cv 40 main.PT->main.P main.P main.P {1 2} false false
+cv 40 main.PT->main.Q main.Q main.Q {1 2} false false
+cv 40 main.PT->main.PT main.PT main.PT {1 2} false false
+cv 40 main.PT->struct { X int32; Y int32 } struct { X int32; Y int32 } struct { X int32; Y int32 } {1 2} false false
+cv 40 main.PT->interface {} interface {} main.PT {1 2} false false
+cv 41 main.Q->main.P main.P main.P {1 2} false false
+cv 41 main.Q->main.Q main.Q main.Q {1 2} false false
+cv 41 main.Q->main.PT main.PT main.PT {1 2} false false
+cv 41 main.Q->struct { X int32; Y int32 } struct { X int32; Y int32 } struct { X int32; Y int32 } {1 2} false false
+cv 41 main.Q->interface {} interface {} main.Q {1 2} false false
+cv 41 main.Q->main.IfA main.IfA main.Q {1 2} false false
+cv 41 main.Q->main.IfB main.IfB main.Q {1 2} false false
+cv 41 main.Q->main.IfU main.IfU main.Q {1 2} false false
+cv 41 main.Q->interface { M() } interface { M() } main.Q {1 2} false false
+cv 42 struct { X int32; Y int32 }->main.P main.P main.P {1 2} false false
+cv 42 struct { X int32; Y int32 }->main.Q main.Q main.Q {1 2} false false
+cv 42 struct { X int32; Y int32 }->main.PT main.PT main.PT {1 2} false false
+cv 42 struct { X int32; Y int32 }->struct { X int32; Y int32 } struct { X int32; Y int32 } struct { X int32; Y int32 } {1 2} false false
+cv 42 struct { X int32; Y int32 }->interface {} interface {} struct { X int32; Y int32 } {1 2} false false
+cv 43 main.G[int]->interface {} interface {} main.G[int] {4} false false
+cv 43 main.G[int]->main.IfA main.IfA main.G[int] {4} false false
+cv 43 main.G[int]->main.G[int] main.G[int] main.G[int] {4} false false
+cv 43 main.G[int]->interface { M() } interface { M() } main.G[int] {4} false false
+cv 44 unsafe.Pointer->interface {} interface {}
+cv 44 unsafe.Pointer->unsafe.Pointer unsafe.Pointer false false false
+cv 45 main.Unexp->interface {} interface {} main.Unexp {1 [] map[] <nil> <nil> <nil>} false false
+cv 45 main.Unexp->main.Unexp main.Unexp main.Unexp {1 [] map[] <nil> <nil> <nil>} false false
+cv 46 main.NC->interface {} interface {} main.NC {<nil>} false false
+cv 46 main.NC->main.NC main.NC main.NC {<nil>} false false
+cv 47 main.MyErr->interface {} interface {} main.MyErr myerr false false
+cv 47 main.MyErr->error error main.MyErr myerr false false
+cv 47 main.MyErr->main.MyErr main.MyErr main.MyErr myerr false false
+cv 48 time.Duration->int int int 5 false false
+cv 48 time.Duration->int8 int8 int8 5 false false
+cv 48 time.Duration->int64 int64 int64 5 false false
+cv 48 time.Duration->uint uint uint 5 false false
+cv 48 time.Duration->uint8 uint8 uint8 5 false false
+cv 48 time.Duration->uint64 uint64 uint64 5 false false
+cv 48 time.Duration->uintptr uintptr uintptr 5 false false
+cv 48 time.Duration->float32 float32 float32 5 false false
+cv 48 time.Duration->float64 float64 float64 5 false false
+cv 48 time.Duration->string string string  false false
+cv 48 time.Duration->main.MyInt main.MyInt main.MyInt 5 false false
+cv 48 time.Duration->main.MyInt2 main.MyInt2 main.MyInt2 5 false false
+cv 48 time.Duration->main.MyStr main.MyStr main.MyStr S: false false
+cv 48 time.Duration->interface {} interface {} time.Duration 5ns false false
+cv 48 time.Duration->fmt.Stringer fmt.Stringer time.Duration 5ns false false
+cv 48 time.Duration->time.Duration time.Duration time.Duration 5ns false false
+cv 49 *[]int->bool PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type bool
+cv 49 *[]int->int PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type int
+cv 49 *[]int->int8 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type int8
+cv 49 *[]int->int64 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type int64
+cv 49 *[]int->uint PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type uint
+cv 49 *[]int->uint8 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type uint8
+cv 49 *[]int->uint64 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type uint64
+cv 49 *[]int->uintptr PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type uintptr
+cv 49 *[]int->float32 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type float32
+cv 49 *[]int->float64 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type float64
+cv 49 *[]int->complex64 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type complex64
+cv 49 *[]int->complex128 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type complex128
+cv 49 *[]int->string PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type string
+cv 49 *[]int->main.MyInt PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyInt
+cv 49 *[]int->main.MyInt2 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyInt2
+cv 49 *[]int->main.MyStr PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyStr
+cv 49 *[]int->[]uint8 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type []uint8
+cv 49 *[]int->main.MyBytes PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyBytes
+cv 49 *[]int->[]int32 PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type []int32
+cv 49 *[]int->main.MyRunes PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyRunes
+cv 49 *[]int->[]main.MyB PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type []main.MyB
+cv 49 *[]int->main.MyBs PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyBs
+cv 49 *[]int->[]int PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type []int
+cv 49 *[]int->[2]int PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type [2]int
+cv 49 *[]int->[3]int PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type [3]int
+cv 49 *[]int->main.MyArr PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyArr
+cv 49 *[]int->map[string]int PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type map[string]int
+cv 49 *[]int->main.MyMap PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyMap
+cv 49 *[]int->main.P PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.P
+cv 49 *[]int->main.Q PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.Q
+cv 49 *[]int->main.PT PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.PT
+cv 49 *[]int->struct { X int32; Y int32 } PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type struct { X int32; Y int32 }
+cv 49 *[]int->interface {} interface {}
+cv 49 *[]int->error PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type error
+cv 49 *[]int->fmt.Stringer PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type fmt.Stringer
+cv 49 *[]int->main.IfA PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.IfA
+cv 49 *[]int->main.IfB PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.IfB
+cv 49 *[]int->main.IfU PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.IfU
+cv 49 *[]int->main.MyErr PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.MyErr
+cv 49 *[]int->main.G[int] PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.G[int]
+cv 49 *[]int->main.G[int8] PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.G[int8]
+cv 49 *[]int->main.G[string] PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.G[string]
+cv 49 *[]int->[]interface {} PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type []interface {}
+cv 49 *[]int->[]error PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type []error
+cv 49 *[]int->main.Unexp PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.Unexp
+cv 49 *[]int->main.NC PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.NC
+cv 49 *[]int->main.NCB PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.NCB
+cv 49 *[]int->main.Emb PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type main.Emb
+cv 49 *[]int->time.Duration PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type time.Duration
+cv 49 *[]int->time.Time PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type time.Time
+cv 49 *[]int->io.Reader PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type io.Reader
+cv 49 *[]int->io.ReadWriter PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type io.ReadWriter
+cv 49 *[]int->[0]int PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type [0]int
+cv 49 *[]int->[2]interface {} PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type [2]interface {}
+cv 49 *[]int->[2]func() PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type [2]func()
+cv 49 *[]int->interface { M() } PANIC reflect.Value.Convert: value of type *[]int cannot be converted to type interface { M() }
+cv 50 int64->int int int 1099511627776 false false
+cv 50 int64->int8 int8 int8 0 false false
+cv 50 int64->int64 int64 int64 1099511627776 false false
+cv 50 int64->uint uint uint 1099511627776 false false
+cv 50 int64->uint8 uint8 uint8 0 false false
+cv 50 int64->uint64 uint64 uint64 1099511627776 false false
+cv 50 int64->uintptr uintptr uintptr 1099511627776 false false
+cv 50 int64->float32 float32 float32 1.0995116e+12 false false
+cv 50 int64->float64 float64 float64 1.099511627776e+12 false false
+cv 50 int64->string string string � false false
+cv 50 int64->main.MyInt main.MyInt main.MyInt 1099511627776 false false
+cv 50 int64->main.MyInt2 main.MyInt2 main.MyInt2 1099511627776 false false
+cv 50 int64->main.MyStr main.MyStr main.MyStr S:� false false
+cv 50 int64->interface {} interface {} int64 1099511627776 false false
+cv 50 int64->time.Duration time.Duration time.Duration 18m19.511627776s false false
+cv 51 uint64->int int int -1 false false
+cv 51 uint64->int8 int8 int8 -1 false false
+cv 51 uint64->int64 int64 int64 -1 false false
+cv 51 uint64->uint uint uint 18446744073709551615 false false
+cv 51 uint64->uint8 uint8 uint8 255 false false
+cv 51 uint64->uint64 uint64 uint64 18446744073709551615 false false
+cv 51 uint64->uintptr uintptr uintptr 18446744073709551615 false false
+cv 51 uint64->float32 float32 float32 1.8446744e+19 false false
+cv 51 uint64->float64 float64 float64 1.8446744073709552e+19 false false
+cv 51 uint64->string string string � false false
+cv 51 uint64->main.MyInt main.MyInt main.MyInt -1 false false
+cv 51 uint64->main.MyInt2 main.MyInt2 main.MyInt2 -1 false false
+cv 51 uint64->main.MyStr main.MyStr main.MyStr S:� false false
+cv 51 uint64->interface {} interface {} uint64 18446744073709551615 false false
+cv 51 uint64->time.Duration time.Duration time.Duration -1ns false false
+cv 52 int->int int int -1 false false
+cv 52 int->int8 int8 int8 -1 false false
+cv 52 int->int64 int64 int64 -1 false false
+cv 52 int->uint uint uint 18446744073709551615 false false
+cv 52 int->uint8 uint8 uint8 255 false false
+cv 52 int->uint64 uint64 uint64 18446744073709551615 false false
+cv 52 int->uintptr uintptr uintptr 18446744073709551615 false false
+cv 52 int->float32 float32 float32 -1 false false
+cv 52 int->float64 float64 float64 -1 false false
+cv 52 int->string string string � false false
+cv 52 int->main.MyInt main.MyInt main.MyInt -1 false false
+cv 52 int->main.MyInt2 main.MyInt2 main.MyInt2 -1 false false
+cv 52 int->main.MyStr main.MyStr main.MyStr S:� false false
+cv 52 int->interface {} interface {} int -1 false false
+cv 52 int->time.Duration time.Duration time.Duration -1ns false false
+conv slice short false
+conv slice short2 PANIC reflect: cannot convert slice with length 1 to array with length 2
+conv slice share [9 2 3]
+conv bytes copy ab
+conv struct copy {1 2}
+conv unexp false
+conv big 0
+conv neg 18446744073709551615
+conv neg8 255
+conv f 1e+20
+conv str rune �
+conv iface interface {} main.MyErr
+conv iface2 error interface main.MyErr 1
+conv nil iface interface {} true
+conv method S:a
+conv nan NaN

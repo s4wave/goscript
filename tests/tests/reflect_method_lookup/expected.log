@@ -1,0 +1,158 @@
+methods main.Base 4 0:Get:func(main.Base) int:false:true 1:Over:func(main.Base) string:false:true 2:Two:func(main.Base, int) (int, error):false:true 3:Var:func(main.Base, ...int) int:false:true
+mbn main.Base Get true Get func(main.Base) int 0 true
+mbn main.Base Over true Over func(main.Base) string 1 true
+mbn main.Base nope false  <nil> 0 false
+methods *main.Base 5 0:Get:func(*main.Base) int:false:true 1:Over:func(*main.Base) string:false:true 2:Set:func(*main.Base, int):false:true 3:Two:func(*main.Base, int) (int, error):false:true 4:Var:func(*main.Base, ...int) int:false:true
+mbn *main.Base Get true Get func(*main.Base) int 0 true
+mbn *main.Base Set true Set func(*main.Base, int) 2 true
+mbn *main.Base Over true Over func(*main.Base) string 1 true
+mbn *main.Base nope false  <nil> 0 false
+methods main.Mid 6 0:Get:func(main.Mid) int:false:true 1:Oth:func(main.Mid) string:false:true 2:Over:func(main.Mid) string:false:true 3:Set:func(main.Mid, int):false:true 4:Two:func(main.Mid, int) (int, error):false:true 5:Var:func(main.Mid, ...int) int:false:true
+mbn main.Mid Get true Get func(main.Mid) int 0 true
+mbn main.Mid Set true Set func(main.Mid, int) 3 true
+mbn main.Mid Over true Over func(main.Mid) string 2 true
+mbn main.Mid Oth true Oth func(main.Mid) string 1 true
+mbn main.Mid nope false  <nil> 0 false
+methods *main.Mid 7 0:Get:func(*main.Mid) int:false:true 1:Oth:func(*main.Mid) string:false:true 2:Over:func(*main.Mid) string:false:true 3:POth:func(*main.Mid):false:true 4:Set:func(*main.Mid, int):false:true 5:Two:func(*main.Mid, int) (int, error):false:true 6:Var:func(*main.Mid, ...int) int:false:true
+mbn *main.Mid Get true Get func(*main.Mid) int 0 true
+mbn *main.Mid Set true Set func(*main.Mid, int) 4 true
+mbn *main.Mid Over true Over func(*main.Mid) string 2 true
+mbn *main.Mid Oth true Oth func(*main.Mid) string 1 true
+mbn *main.Mid POth true POth func(*main.Mid) 3 true
+mbn *main.Mid nope false  <nil> 0 false
+methods main.Top 8 0:Get:func(main.Top) int:false:true 1:LowM:func(main.Top) string:false:true 2:Oth:func(main.Top) string:false:true 3:Over:func(main.Top) string:false:true 4:Set:func(main.Top, int):false:true 5:String:func(main.Top) string:false:true 6:Two:func(main.Top, int) (int, error):false:true 7:Var:func(main.Top, ...int) int:false:true
+mbn main.Top Get true Get func(main.Top) int 0 true
+mbn main.Top Set true Set func(main.Top, int) 4 true
+mbn main.Top Over true Over func(main.Top) string 3 true
+mbn main.Top Oth true Oth func(main.Top) string 2 true
+mbn main.Top LowM true LowM func(main.Top) string 1 true
+mbn main.Top String true String func(main.Top) string 5 true
+mbn main.Top nope false  <nil> 0 false
+methods *main.Top 10 0:Get:func(*main.Top) int:false:true 1:LowM:func(*main.Top) string:false:true 2:Oth:func(*main.Top) string:false:true 3:Over:func(*main.Top) string:false:true 4:PLowM:func(*main.Top) string:false:true 5:POth:func(*main.Top):false:true 6:Set:func(*main.Top, int):false:true 7:String:func(*main.Top) string:false:true 8:Two:func(*main.Top, int) (int, error):false:true 9:Var:func(*main.Top, ...int) int:false:true
+mbn *main.Top Get true Get func(*main.Top) int 0 true
+mbn *main.Top Set true Set func(*main.Top, int) 6 true
+mbn *main.Top Over true Over func(*main.Top) string 3 true
+mbn *main.Top Oth true Oth func(*main.Top) string 2 true
+mbn *main.Top POth true POth func(*main.Top) 5 true
+mbn *main.Top LowM true LowM func(*main.Top) string 1 true
+mbn *main.Top PLowM true PLowM func(*main.Top) string 4 true
+mbn *main.Top String true String func(*main.Top) string 7 true
+mbn *main.Top nope false  <nil> 0 false
+methods main.lower 1 0:LowM:func(main.lower) string:false:true
+mbn main.lower LowM true LowM func(main.lower) string 0 true
+mbn main.lower nope false  <nil> 0 false
+methods *main.lower 2 0:LowM:func(*main.lower) string:false:true 1:PLowM:func(*main.lower) string:false:true
+mbn *main.lower LowM true LowM func(*main.lower) string 0 true
+mbn *main.lower PLowM true PLowM func(*main.lower) string 1 true
+mbn *main.lower nope false  <nil> 0 false
+mbn main.EmbInt Inc true Inc func(main.EmbInt) main.MyInt 0 true
+mbn main.EmbInt nope false  <nil> 0 false
+methods main.MyInt 1 0:Inc:func(main.MyInt) main.MyInt:false:true
+mbn main.MyInt Inc true Inc func(main.MyInt) main.MyInt 0 true
+mbn main.MyInt nope false  <nil> 0 false
+methods *main.MyInt 1 0:Inc:func(*main.MyInt) main.MyInt:false:true
+mbn *main.MyInt Inc true Inc func(*main.MyInt) main.MyInt 0 true
+mbn *main.MyInt nope false  <nil> 0 false
+methods main.G[int] 5 0:GV:func(main.G[int]) int:false:true 1:Get:func(main.G[int]) int:false:true 2:Over:func(main.G[int]) string:false:true 3:Two:func(main.G[int], int) (int, error):false:true 4:Var:func(main.G[int], ...int) int:false:true
+mbn main.G[int] Get true Get func(main.G[int]) int 1 true
+mbn main.G[int] Over true Over func(main.G[int]) string 2 true
+mbn main.G[int] GV true GV func(main.G[int]) int 0 true
+mbn main.G[int] nope false  <nil> 0 false
+methods *main.G[int] 7 0:GV:func(*main.G[int]) int:false:true 1:Get:func(*main.G[int]) int:false:true 2:Over:func(*main.G[int]) string:false:true 3:Set:func(*main.G[int], int):false:true 4:SetV:func(*main.G[int], int):false:true 5:Two:func(*main.G[int], int) (int, error):false:true 6:Var:func(*main.G[int], ...int) int:false:true
+mbn *main.G[int] Get true Get func(*main.G[int]) int 1 true
+mbn *main.G[int] Set true Set func(*main.G[int], int) 3 true
+mbn *main.G[int] Over true Over func(*main.G[int]) string 2 true
+mbn *main.G[int] GV true GV func(*main.G[int]) int 0 true
+mbn *main.G[int] SetV true SetV func(*main.G[int], int) 4 true
+mbn *main.G[int] nope false  <nil> 0 false
+methods main.EmbG 5 0:GV:func(main.EmbG) string:false:true 1:Get:func(main.EmbG) int:false:true 2:Over:func(main.EmbG) string:false:true 3:Two:func(main.EmbG, int) (int, error):false:true 4:Var:func(main.EmbG, ...int) int:false:true
+mbn main.EmbG Get true Get func(main.EmbG) int 1 true
+mbn main.EmbG Over true Over func(main.EmbG) string 2 true
+mbn main.EmbG GV true GV func(main.EmbG) string 0 true
+mbn main.EmbG nope false  <nil> 0 false
+methods *main.EmbG 7 0:GV:func(*main.EmbG) string:false:true 1:Get:func(*main.EmbG) int:false:true 2:Over:func(*main.EmbG) string:false:true 3:Set:func(*main.EmbG, int):false:true 4:SetV:func(*main.EmbG, string):false:true 5:Two:func(*main.EmbG, int) (int, error):false:true 6:Var:func(*main.EmbG, ...int) int:false:true
+mbn *main.EmbG Get true Get func(*main.EmbG) int 1 true
+mbn *main.EmbG Set true Set func(*main.EmbG, int) 3 true
+mbn *main.EmbG Over true Over func(*main.EmbG) string 2 true
+mbn *main.EmbG GV true GV func(*main.EmbG) string 0 true
+mbn *main.EmbG SetV true SetV func(*main.EmbG, string) 4 true
+mbn *main.EmbG nope false  <nil> 0 false
+methods main.pl 2 0:LowM:func(main.pl) string:false:true 1:PLowM:func(main.pl) string:false:true
+mbn main.pl LowM true LowM func(main.pl) string 0 true
+mbn main.pl PLowM true PLowM func(main.pl) string 1 true
+mbn main.pl nope false  <nil> 0 false
+methods *main.pl 2 0:LowM:func(*main.pl) string:false:true 1:PLowM:func(*main.pl) string:false:true
+mbn *main.pl LowM true LowM func(*main.pl) string 0 true
+mbn *main.pl PLowM true PLowM func(*main.pl) string 1 true
+mbn *main.pl nope false  <nil> 0 false
+methods main.Iface 2 0:Get:func() int:false:true 1:hid:func():true:false
+mbn main.Iface Get true Get func() int 0 false
+mbn main.Iface hid true hid func() 1 false
+mbn main.Iface nope false  <nil> 0 false
+methods main.IfEmb 1 0:Get:func(main.IfEmb) int:false:true
+mbn main.IfEmb Get true Get func(main.IfEmb) int 0 true
+mbn main.IfEmb nope false  <nil> 0 false
+methods *main.IfEmb 1 0:Get:func(*main.IfEmb) int:false:true
+mbn *main.IfEmb Get true Get func(*main.IfEmb) int 0 true
+mbn *main.IfEmb nope false  <nil> 0 false
+methods error 1 0:Error:func() string:false:true
+mbn error nope false  <nil> 0 false
+methods fmt.Stringer 1 0:String:func() string:false:true
+mbn fmt.Stringer String true String func() string 0 false
+mbn fmt.Stringer nope false  <nil> 0 false
+methods *main.Loop 0 
+mbn *main.Loop nope false  <nil> 0 false
+methods struct { main.Base } 4 0:Get:func(struct { main.Base }) int:false:true 1:Over:func(struct { main.Base }) string:false:true 2:Two:func(struct { main.Base }, int) (int, error):false:true 3:Var:func(struct { main.Base }, ...int) int:false:true
+mbn struct { main.Base } Get true Get func(struct { main.Base }) int 0 true
+mbn struct { main.Base } Over true Over func(struct { main.Base }) string 1 true
+mbn struct { main.Base } nope false  <nil> 0 false
+methods *struct { main.Base } 5 0:Get:func(*struct { main.Base }) int:false:true 1:Over:func(*struct { main.Base }) string:false:true 2:Set:func(*struct { main.Base }, int):false:true 3:Two:func(*struct { main.Base }, int) (int, error):false:true 4:Var:func(*struct { main.Base }, ...int) int:false:true
+mbn *struct { main.Base } Get true Get func(*struct { main.Base }) int 0 true
+mbn *struct { main.Base } Set true Set func(*struct { main.Base }, int) 2 true
+mbn *struct { main.Base } Over true Over func(*struct { main.Base }) string 1 true
+mbn *struct { main.Base } nope false  <nil> 0 false
+methods struct { *main.Base } 5 0:Get:func(struct { *main.Base }) int:false:true 1:Over:func(struct { *main.Base }) string:false:true 2:Set:func(struct { *main.Base }, int):false:true 3:Two:func(struct { *main.Base }, int) (int, error):false:true 4:Var:func(struct { *main.Base }, ...int) int:false:true
+mbn struct { *main.Base } Get true Get func(struct { *main.Base }) int 0 true
+mbn struct { *main.Base } Set true Set func(struct { *main.Base }, int) 2 true
+mbn struct { *main.Base } Over true Over func(struct { *main.Base }) string 1 true
+mbn struct { *main.Base } nope false  <nil> 0 false
+methods **main.Base 0 
+mbn **main.Base nope false  <nil> 0 false
+method range PANIC reflect: Method index out of range
+method neg PANIC reflect: Method index out of range
+nil iface meth PANIC reflect: Method on nil interface value
+ptr nil meth true
+ptr nil num 5
+call get int=3
+call get val int=3
+call set 9
+call set elem false
+call set addr 10
+call var int=3
+call var0 int=0
+callslice 2
+call two int=15,error=<nil>
+call few PANIC reflect: Call with too few input arguments
+call many PANIC reflect: Call with too many input arguments
+call bad PANIC reflect: Call using string as type int
+call promoted int=1int=1string=midstring=othstring=lowmstring=plowm
+call hidden false
+call nope false
+call myint main.MyInt=5
+call myint ptr main.MyInt=5
+call gen string=q
+call gen emb string=aint=5
+call iface string=zz
+iface num 1 error *errors.errorString
+func recv 14 func(*main.Base, int) (int, error) func(*main.Base, int) (int, error)
+func recv val 10
+method i func() int
+bound copy 1
+bound ptr 2
+method unexp field PANIC reflect: reflect.Value.Call using value obtained using unexported field
+call nonfunc PANIC reflect: call of reflect.Value.Call on int Value
+call nilfunc PANIC reflect.Value.Call: call of nil function
+isnil method false
+method iface 10
+impl false true true true false true false true true
+[Get LowM Oth Over PLowM POth Set String Two Var]

@@ -1,0 +1,941 @@
+zero bool bool bool set=false addr=false zero=true false bool
+new bool bool bool set=true addr=true zero=true *bool
+new iface bool true
+setzero bool bool bool set=true addr=true zero=true
+zero isvalid bool true
+zero set bool PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero int int int set=false addr=false zero=true 0 int
+new int int int set=true addr=true zero=true *int
+new iface int true
+setzero int int int set=true addr=true zero=true
+zero isvalid int true
+zero set int PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero int8 int8 int8 set=false addr=false zero=true 0 int8
+new int8 int8 int8 set=true addr=true zero=true *int8
+new iface int8 true
+setzero int8 int8 int8 set=true addr=true zero=true
+zero isvalid int8 true
+zero set int8 PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero int64 int64 int64 set=false addr=false zero=true 0 int64
+new int64 int64 int64 set=true addr=true zero=true *int64
+new iface int64 true
+setzero int64 int64 int64 set=true addr=true zero=true
+zero isvalid int64 true
+zero set int64 PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero uint64 uint64 uint64 set=false addr=false zero=true 0x0 uint64
+new uint64 uint64 uint64 set=true addr=true zero=true *uint64
+new iface uint64 true
+setzero uint64 uint64 uint64 set=true addr=true zero=true
+zero isvalid uint64 true
+zero set uint64 PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero uintptr uintptr uintptr set=false addr=false zero=true 0x0 uintptr
+new uintptr uintptr uintptr set=true addr=true zero=true *uintptr
+new iface uintptr true
+setzero uintptr uintptr uintptr set=true addr=true zero=true
+zero isvalid uintptr true
+zero set uintptr PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero float32 float32 float32 set=false addr=false zero=true 0 float32
+new float32 float32 float32 set=true addr=true zero=true *float32
+new iface float32 true
+setzero float32 float32 float32 set=true addr=true zero=true
+zero isvalid float32 true
+zero set float32 PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero complex64 complex64 complex64 set=false addr=false zero=true (0+0i) complex64
+new complex64 complex64 complex64 set=true addr=true zero=true *complex64
+new iface complex64 true
+setzero complex64 complex64 complex64 set=true addr=true zero=true
+zero isvalid complex64 true
+zero set complex64 PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero string string string set=false addr=false zero=true "" string
+new string string string set=true addr=true zero=true *string
+new iface string true
+setzero string string string set=true addr=true zero=true
+zero isvalid string true
+zero set string PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero []int slice []int set=false addr=false zero=true nil=true len=0 cap=true []int(nil) []int
+new []int slice []int set=true addr=true zero=true nil=true len=0 cap=true *[]int
+new iface []int true
+setzero []int slice []int set=true addr=true zero=true nil=true len=0 cap=true
+zero isvalid []int PANIC reflect.Value.Equal: values of type []int are not comparable
+zero set []int PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero []byte slice []uint8 set=false addr=false zero=true nil=true len=0 cap=true []byte(nil) []uint8
+new []byte slice []uint8 set=true addr=true zero=true nil=true len=0 cap=true *[]uint8
+new iface []byte true
+setzero []byte slice []uint8 set=true addr=true zero=true nil=true len=0 cap=true
+zero isvalid []byte PANIC reflect.Value.Equal: values of type []uint8 are not comparable
+zero set []byte PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero [3]byte array [3]uint8 set=false addr=false zero=true [3]uint8{0x0, 0x0, 0x0} [3]uint8
+new [3]byte array [3]uint8 set=true addr=true zero=true *[3]uint8
+new iface [3]byte true
+setzero [3]byte array [3]uint8 set=true addr=true zero=true
+zero isvalid [3]byte true
+zero set [3]byte PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero [2]string array [2]string set=false addr=false zero=true [2]string{"", ""} [2]string
+new [2]string array [2]string set=true addr=true zero=true *[2]string
+new iface [2]string true
+setzero [2]string array [2]string set=true addr=true zero=true
+zero isvalid [2]string true
+zero set [2]string PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero [0]int array [0]int set=false addr=false zero=true [0]int{} [0]int
+new [0]int array [0]int set=true addr=true zero=true *[0]int
+new iface [0]int true
+setzero [0]int array [0]int set=true addr=true zero=true
+zero isvalid [0]int true
+zero set [0]int PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero map map map[string]int set=false addr=false zero=true nil=true len=0 map[string]int(nil) map[string]int
+new map map map[string]int set=true addr=true zero=true nil=true len=0 *map[string]int
+new iface map true
+setzero map map map[string]int set=true addr=true zero=true nil=true len=0
+zero isvalid map PANIC reflect.Value.Equal: values of type map[string]int are not comparable
+zero set map PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero *int ptr *int set=false addr=false zero=true nil=true (*int)(nil) *int
+new *int ptr *int set=true addr=true zero=true nil=true **int
+new iface *int true
+setzero *int ptr *int set=true addr=true zero=true nil=true
+zero isvalid *int true
+zero set *int PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero *P ptr *main.P set=false addr=false zero=true nil=true (*main.P)(nil) *main.P
+new *P ptr *main.P set=true addr=true zero=true nil=true **main.P
+new iface *P true
+setzero *P ptr *main.P set=true addr=true zero=true nil=true
+zero isvalid *P true
+zero set *P PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero P struct main.P set=false addr=false zero=true main.P{X:0, Y:0} main.P
+new P struct main.P set=true addr=true zero=true *main.P
+new iface P true
+setzero P struct main.P set=true addr=true zero=true
+zero isvalid P true
+zero set P PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero MyInt int main.MyInt set=false addr=false zero=true 0 main.MyInt
+new MyInt int main.MyInt set=true addr=true zero=true *main.MyInt
+new iface MyInt true
+setzero MyInt int main.MyInt set=true addr=true zero=true
+zero isvalid MyInt true
+zero set MyInt PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero MyStr string main.MyStr set=false addr=false zero=true "" main.MyStr
+new MyStr string main.MyStr set=true addr=true zero=true *main.MyStr
+new iface MyStr true
+setzero MyStr string main.MyStr set=true addr=true zero=true
+zero isvalid MyStr true
+zero set MyStr PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero MyBytes slice main.MyBytes set=false addr=false zero=true nil=true len=0 cap=true main.MyBytes(nil) main.MyBytes
+new MyBytes slice main.MyBytes set=true addr=true zero=true nil=true len=0 cap=true *main.MyBytes
+new iface MyBytes true
+setzero MyBytes slice main.MyBytes set=true addr=true zero=true nil=true len=0 cap=true
+zero isvalid MyBytes PANIC reflect.Value.Equal: values of type main.MyBytes are not comparable
+zero set MyBytes PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero MyMap map main.MyMap set=false addr=false zero=true nil=true len=0 main.MyMap(nil) main.MyMap
+new MyMap map main.MyMap set=true addr=true zero=true nil=true len=0 *main.MyMap
+new iface MyMap true
+setzero MyMap map main.MyMap set=true addr=true zero=true nil=true len=0
+zero isvalid MyMap PANIC reflect.Value.Equal: values of type main.MyMap are not comparable
+zero set MyMap PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero MyArr array main.MyArr set=false addr=false zero=true main.MyArr{0, 0} main.MyArr
+new MyArr array main.MyArr set=true addr=true zero=true *main.MyArr
+new iface MyArr true
+setzero MyArr array main.MyArr set=true addr=true zero=true
+zero isvalid MyArr true
+zero set MyArr PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero Num struct main.Num set=false addr=false zero=true main.Num{N:0} main.Num
+new Num struct main.Num set=true addr=true zero=true *main.Num
+new iface Num true
+setzero Num struct main.Num set=true addr=true zero=true
+zero isvalid Num true
+zero set Num PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero G struct main.G[int] set=false addr=false zero=true main.G[int]{V:0, S:[]int(nil), M:map[string]int(nil), pv:0} main.G[int]
+new G struct main.G[int] set=true addr=true zero=true *main.G[int]
+new iface G true
+setzero G struct main.G[int] set=true addr=true zero=true
+zero isvalid G PANIC reflect.Value.Equal: values of type []int are not comparable
+zero set G PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero anon struct struct { A int } set=false addr=false zero=true struct { A int }{A:0} struct { A int }
+new anon struct struct { A int } set=true addr=true zero=true *struct { A int }
+new iface anon true
+setzero anon struct struct { A int } set=true addr=true zero=true
+zero isvalid anon true
+zero set anon PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero arranon array [2]struct { A *int } set=false addr=false zero=true [2]struct { A *int }{struct { A *int }{A:(*int)(nil)}, struct { A *int }{A:(*int)(nil)}} [2]struct { A *int }
+new arranon array [2]struct { A *int } set=true addr=true zero=true *[2]struct { A *int }
+new iface arranon true
+setzero arranon array [2]struct { A *int } set=true addr=true zero=true
+zero isvalid arranon true
+zero set arranon PANIC reflect: reflect.Value.SetZero using unaddressable value
+zero any interface interface {} set=false addr=false zero=true nil=true
+zero error interface error set=false addr=false zero=true nil=true
+zero func func func() set=false addr=false zero=true nil=true
+zero chan chan chan int set=false addr=false zero=true nil=true
+zero nil PANIC reflect: Zero(nil)
+new nil PANIC reflect: New(nil)
+invalid setzero PANIC reflect: call of reflect.Value.SetZero on zero Value
+before B bool bool set=true addr=true zero=false
+sz B bool bool set=true addr=true zero=true
+before I int int set=true addr=true zero=false
+sz I int int set=true addr=true zero=true
+before I8 int8 int8 set=true addr=true zero=false
+sz I8 int8 int8 set=true addr=true zero=true
+before I64 int64 int64 set=true addr=true zero=false
+sz I64 int64 int64 set=true addr=true zero=true
+before U uint uint set=true addr=true zero=false
+sz U uint uint set=true addr=true zero=true
+before U64 uint64 uint64 set=true addr=true zero=false
+sz U64 uint64 uint64 set=true addr=true zero=true
+before F float64 float64 set=true addr=true zero=false
+sz F float64 float64 set=true addr=true zero=true
+before F32 float32 float32 set=true addr=true zero=false
+sz F32 float32 float32 set=true addr=true zero=true
+before C complex128 complex128 set=true addr=true zero=false
+sz C complex128 complex128 set=true addr=true zero=true
+before Str string string set=true addr=true zero=false
+sz Str string string set=true addr=true zero=true
+before Bs slice []uint8 set=true addr=true zero=false nil=false len=2 cap=true
+sz Bs slice []uint8 set=true addr=true zero=true nil=true len=0 cap=true
+before Sl slice []int set=true addr=true zero=false nil=false len=3 cap=true
+sz Sl slice []int set=true addr=true zero=true nil=true len=0 cap=true
+before Arr array [3]int set=true addr=true zero=false
+sz Arr array [3]int set=true addr=true zero=true
+before M map map[string]int set=true addr=true zero=false nil=false len=1
+sz M map map[string]int set=true addr=true zero=true nil=true len=0
+before P ptr *main.P set=true addr=true zero=false nil=false
+sz P ptr *main.P set=true addr=true zero=true nil=true
+before V struct main.P set=true addr=true zero=false
+sz V struct main.P set=true addr=true zero=true
+before E interface interface {} set=true addr=true zero=false nil=false
+sz E interface interface {} set=true addr=true zero=true nil=true
+before Er interface error set=true addr=true zero=false nil=false
+sz Er interface error set=true addr=true zero=true nil=true
+before Fn func func() set=true addr=true zero=false nil=false
+sz Fn func func() set=true addr=true zero=true nil=true
+before Ch chan chan int set=true addr=true zero=false nil=false
+sz Ch chan chan int set=true addr=true zero=true nil=true
+before priv int int set=false addr=true zero=false
+sz priv PANIC reflect: reflect.Value.SetZero using value obtained using unexported field
+before ps slice []int set=false addr=true zero=false nil=false len=1 cap=true
+sz ps PANIC reflect: reflect.Value.SetZero using value obtained using unexported field
+before pm map map[string]int set=false addr=true zero=false nil=false len=1
+sz pm PANIC reflect: reflect.Value.SetZero using value obtained using unexported field
+before In struct main.In set=true addr=true zero=false
+sz In struct main.In set=true addr=true zero=true
+[0 0 0] [1 2 3] {1 2} {0 } {0 0} 9
+0 0 true {0 0} true true
+notaddr PANIC reflect: reflect.Value.SetZero using unaddressable value
+elem [{1 2} {0 0}] {0 0}
+embed unexp PANIC reflect: reflect.Value.SetZero using value obtained using unexported field
+SetBool B true
+SetInt B PANIC reflect: call of reflect.Value.SetInt on bool Value
+SetUint B PANIC reflect: call of reflect.Value.SetUint on bool Value
+SetFloat B PANIC reflect: call of reflect.Value.SetFloat on bool Value
+SetComplex B PANIC reflect: call of reflect.Value.SetComplex on bool Value
+SetString B PANIC reflect: call of reflect.Value.SetString on bool Value
+SetBytes B PANIC reflect: call of reflect.Value.SetBytes on bool Value
+SetLen B PANIC reflect: call of reflect.Value.SetLen on bool Value
+SetCap B PANIC reflect: call of reflect.Value.SetCap on bool Value
+SetMapIndex B PANIC reflect: call of reflect.Value.SetMapIndex on bool Value
+Grow B PANIC reflect: call of reflect.Value.Grow on bool Value
+Clear B PANIC reflect: call of reflect.Value.Clear on bool Value
+Len B PANIC reflect: call of reflect.Value.Len on bool Value
+Cap B PANIC reflect: call of reflect.Value.Cap on bool Value
+IsNil B PANIC reflect: call of reflect.Value.IsNil on bool Value
+Elem B PANIC reflect: call of reflect.Value.Elem on bool Value
+Index B PANIC reflect: call of reflect.Value.Index on bool Value
+Index9 B PANIC reflect: call of reflect.Value.Index on bool Value
+MapIndex B PANIC reflect: call of reflect.Value.MapIndex on bool Value
+Slice B PANIC reflect: call of reflect.Value.Slice on bool Value
+NumField B PANIC reflect: call of reflect.Value.NumField on bool Value
+Field B PANIC reflect: call of reflect.Value.Field on bool Value
+Uint B PANIC reflect: call of reflect.Value.Uint on bool Value
+Int B PANIC reflect: call of reflect.Value.Int on bool Value
+String B <bool Value>
+Bytes B PANIC reflect: call of reflect.Value.Bytes on bool Value
+MapRange B PANIC reflect: call of reflect.Value.MapRange on bool Value
+MapKeys B PANIC reflect: call of reflect.Value.MapKeys on bool Value
+Interface B 0
+Set B PANIC reflect.Set: value of type int is not assignable to type bool
+SetNil B PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool I PANIC reflect: call of reflect.Value.SetBool on int Value
+SetInt I 300
+SetUint I PANIC reflect: call of reflect.Value.SetUint on int Value
+SetFloat I PANIC reflect: call of reflect.Value.SetFloat on int Value
+SetComplex I PANIC reflect: call of reflect.Value.SetComplex on int Value
+SetString I PANIC reflect: call of reflect.Value.SetString on int Value
+SetBytes I PANIC reflect: call of reflect.Value.SetBytes on int Value
+SetLen I PANIC reflect: call of reflect.Value.SetLen on int Value
+SetCap I PANIC reflect: call of reflect.Value.SetCap on int Value
+SetMapIndex I PANIC reflect: call of reflect.Value.SetMapIndex on int Value
+Grow I PANIC reflect: call of reflect.Value.Grow on int Value
+Clear I PANIC reflect: call of reflect.Value.Clear on int Value
+Len I PANIC reflect: call of reflect.Value.Len on int Value
+Cap I PANIC reflect: call of reflect.Value.Cap on int Value
+IsNil I PANIC reflect: call of reflect.Value.IsNil on int Value
+Elem I PANIC reflect: call of reflect.Value.Elem on int Value
+Index I PANIC reflect: call of reflect.Value.Index on int Value
+Index9 I PANIC reflect: call of reflect.Value.Index on int Value
+MapIndex I PANIC reflect: call of reflect.Value.MapIndex on int Value
+Slice I PANIC reflect: call of reflect.Value.Slice on int Value
+NumField I PANIC reflect: call of reflect.Value.NumField on int Value
+Field I PANIC reflect: call of reflect.Value.Field on int Value
+Uint I PANIC reflect: call of reflect.Value.Uint on int Value
+Int I 300
+String I <int Value>
+Bytes I PANIC reflect: call of reflect.Value.Bytes on int Value
+MapRange I PANIC reflect: call of reflect.Value.MapRange on int Value
+MapKeys I PANIC reflect: call of reflect.Value.MapKeys on int Value
+Interface I 0
+Set I int int set=true addr=true zero=false
+SetNil I PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool I8 PANIC reflect: call of reflect.Value.SetBool on int8 Value
+SetInt I8 44
+SetUint I8 PANIC reflect: call of reflect.Value.SetUint on int8 Value
+SetFloat I8 PANIC reflect: call of reflect.Value.SetFloat on int8 Value
+SetComplex I8 PANIC reflect: call of reflect.Value.SetComplex on int8 Value
+SetString I8 PANIC reflect: call of reflect.Value.SetString on int8 Value
+SetBytes I8 PANIC reflect: call of reflect.Value.SetBytes on int8 Value
+SetLen I8 PANIC reflect: call of reflect.Value.SetLen on int8 Value
+SetCap I8 PANIC reflect: call of reflect.Value.SetCap on int8 Value
+SetMapIndex I8 PANIC reflect: call of reflect.Value.SetMapIndex on int8 Value
+Grow I8 PANIC reflect: call of reflect.Value.Grow on int8 Value
+Clear I8 PANIC reflect: call of reflect.Value.Clear on int8 Value
+Len I8 PANIC reflect: call of reflect.Value.Len on int8 Value
+Cap I8 PANIC reflect: call of reflect.Value.Cap on int8 Value
+IsNil I8 PANIC reflect: call of reflect.Value.IsNil on int8 Value
+Elem I8 PANIC reflect: call of reflect.Value.Elem on int8 Value
+Index I8 PANIC reflect: call of reflect.Value.Index on int8 Value
+Index9 I8 PANIC reflect: call of reflect.Value.Index on int8 Value
+MapIndex I8 PANIC reflect: call of reflect.Value.MapIndex on int8 Value
+Slice I8 PANIC reflect: call of reflect.Value.Slice on int8 Value
+NumField I8 PANIC reflect: call of reflect.Value.NumField on int8 Value
+Field I8 PANIC reflect: call of reflect.Value.Field on int8 Value
+Uint I8 PANIC reflect: call of reflect.Value.Uint on int8 Value
+Int I8 44
+String I8 <int8 Value>
+Bytes I8 PANIC reflect: call of reflect.Value.Bytes on int8 Value
+MapRange I8 PANIC reflect: call of reflect.Value.MapRange on int8 Value
+MapKeys I8 PANIC reflect: call of reflect.Value.MapKeys on int8 Value
+Interface I8 0
+Set I8 PANIC reflect.Set: value of type int is not assignable to type int8
+SetNil I8 PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool U PANIC reflect: call of reflect.Value.SetBool on uint Value
+SetInt U PANIC reflect: call of reflect.Value.SetInt on uint Value
+SetUint U 300
+SetFloat U PANIC reflect: call of reflect.Value.SetFloat on uint Value
+SetComplex U PANIC reflect: call of reflect.Value.SetComplex on uint Value
+SetString U PANIC reflect: call of reflect.Value.SetString on uint Value
+SetBytes U PANIC reflect: call of reflect.Value.SetBytes on uint Value
+SetLen U PANIC reflect: call of reflect.Value.SetLen on uint Value
+SetCap U PANIC reflect: call of reflect.Value.SetCap on uint Value
+SetMapIndex U PANIC reflect: call of reflect.Value.SetMapIndex on uint Value
+Grow U PANIC reflect: call of reflect.Value.Grow on uint Value
+Clear U PANIC reflect: call of reflect.Value.Clear on uint Value
+Len U PANIC reflect: call of reflect.Value.Len on uint Value
+Cap U PANIC reflect: call of reflect.Value.Cap on uint Value
+IsNil U PANIC reflect: call of reflect.Value.IsNil on uint Value
+Elem U PANIC reflect: call of reflect.Value.Elem on uint Value
+Index U PANIC reflect: call of reflect.Value.Index on uint Value
+Index9 U PANIC reflect: call of reflect.Value.Index on uint Value
+MapIndex U PANIC reflect: call of reflect.Value.MapIndex on uint Value
+Slice U PANIC reflect: call of reflect.Value.Slice on uint Value
+NumField U PANIC reflect: call of reflect.Value.NumField on uint Value
+Field U PANIC reflect: call of reflect.Value.Field on uint Value
+Uint U 300
+Int U PANIC reflect: call of reflect.Value.Int on uint Value
+String U <uint Value>
+Bytes U PANIC reflect: call of reflect.Value.Bytes on uint Value
+MapRange U PANIC reflect: call of reflect.Value.MapRange on uint Value
+MapKeys U PANIC reflect: call of reflect.Value.MapKeys on uint Value
+Interface U 0
+Set U PANIC reflect.Set: value of type int is not assignable to type uint
+SetNil U PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool F PANIC reflect: call of reflect.Value.SetBool on float64 Value
+SetInt F PANIC reflect: call of reflect.Value.SetInt on float64 Value
+SetUint F PANIC reflect: call of reflect.Value.SetUint on float64 Value
+SetFloat F 0.1
+SetComplex F PANIC reflect: call of reflect.Value.SetComplex on float64 Value
+SetString F PANIC reflect: call of reflect.Value.SetString on float64 Value
+SetBytes F PANIC reflect: call of reflect.Value.SetBytes on float64 Value
+SetLen F PANIC reflect: call of reflect.Value.SetLen on float64 Value
+SetCap F PANIC reflect: call of reflect.Value.SetCap on float64 Value
+SetMapIndex F PANIC reflect: call of reflect.Value.SetMapIndex on float64 Value
+Grow F PANIC reflect: call of reflect.Value.Grow on float64 Value
+Clear F PANIC reflect: call of reflect.Value.Clear on float64 Value
+Len F PANIC reflect: call of reflect.Value.Len on float64 Value
+Cap F PANIC reflect: call of reflect.Value.Cap on float64 Value
+IsNil F PANIC reflect: call of reflect.Value.IsNil on float64 Value
+Elem F PANIC reflect: call of reflect.Value.Elem on float64 Value
+Index F PANIC reflect: call of reflect.Value.Index on float64 Value
+Index9 F PANIC reflect: call of reflect.Value.Index on float64 Value
+MapIndex F PANIC reflect: call of reflect.Value.MapIndex on float64 Value
+Slice F PANIC reflect: call of reflect.Value.Slice on float64 Value
+NumField F PANIC reflect: call of reflect.Value.NumField on float64 Value
+Field F PANIC reflect: call of reflect.Value.Field on float64 Value
+Uint F PANIC reflect: call of reflect.Value.Uint on float64 Value
+Int F PANIC reflect: call of reflect.Value.Int on float64 Value
+String F <float64 Value>
+Bytes F PANIC reflect: call of reflect.Value.Bytes on float64 Value
+MapRange F PANIC reflect: call of reflect.Value.MapRange on float64 Value
+MapKeys F PANIC reflect: call of reflect.Value.MapKeys on float64 Value
+Interface F 0
+Set F PANIC reflect.Set: value of type int is not assignable to type float64
+SetNil F PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool F32 PANIC reflect: call of reflect.Value.SetBool on float32 Value
+SetInt F32 PANIC reflect: call of reflect.Value.SetInt on float32 Value
+SetUint F32 PANIC reflect: call of reflect.Value.SetUint on float32 Value
+SetFloat F32 0.10000000149011612
+SetComplex F32 PANIC reflect: call of reflect.Value.SetComplex on float32 Value
+SetString F32 PANIC reflect: call of reflect.Value.SetString on float32 Value
+SetBytes F32 PANIC reflect: call of reflect.Value.SetBytes on float32 Value
+SetLen F32 PANIC reflect: call of reflect.Value.SetLen on float32 Value
+SetCap F32 PANIC reflect: call of reflect.Value.SetCap on float32 Value
+SetMapIndex F32 PANIC reflect: call of reflect.Value.SetMapIndex on float32 Value
+Grow F32 PANIC reflect: call of reflect.Value.Grow on float32 Value
+Clear F32 PANIC reflect: call of reflect.Value.Clear on float32 Value
+Len F32 PANIC reflect: call of reflect.Value.Len on float32 Value
+Cap F32 PANIC reflect: call of reflect.Value.Cap on float32 Value
+IsNil F32 PANIC reflect: call of reflect.Value.IsNil on float32 Value
+Elem F32 PANIC reflect: call of reflect.Value.Elem on float32 Value
+Index F32 PANIC reflect: call of reflect.Value.Index on float32 Value
+Index9 F32 PANIC reflect: call of reflect.Value.Index on float32 Value
+MapIndex F32 PANIC reflect: call of reflect.Value.MapIndex on float32 Value
+Slice F32 PANIC reflect: call of reflect.Value.Slice on float32 Value
+NumField F32 PANIC reflect: call of reflect.Value.NumField on float32 Value
+Field F32 PANIC reflect: call of reflect.Value.Field on float32 Value
+Uint F32 PANIC reflect: call of reflect.Value.Uint on float32 Value
+Int F32 PANIC reflect: call of reflect.Value.Int on float32 Value
+String F32 <float32 Value>
+Bytes F32 PANIC reflect: call of reflect.Value.Bytes on float32 Value
+MapRange F32 PANIC reflect: call of reflect.Value.MapRange on float32 Value
+MapKeys F32 PANIC reflect: call of reflect.Value.MapKeys on float32 Value
+Interface F32 0
+Set F32 PANIC reflect.Set: value of type int is not assignable to type float32
+SetNil F32 PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool C PANIC reflect: call of reflect.Value.SetBool on complex128 Value
+SetInt C PANIC reflect: call of reflect.Value.SetInt on complex128 Value
+SetUint C PANIC reflect: call of reflect.Value.SetUint on complex128 Value
+SetFloat C PANIC reflect: call of reflect.Value.SetFloat on complex128 Value
+SetComplex C (0+3i)
+SetString C PANIC reflect: call of reflect.Value.SetString on complex128 Value
+SetBytes C PANIC reflect: call of reflect.Value.SetBytes on complex128 Value
+SetLen C PANIC reflect: call of reflect.Value.SetLen on complex128 Value
+SetCap C PANIC reflect: call of reflect.Value.SetCap on complex128 Value
+SetMapIndex C PANIC reflect: call of reflect.Value.SetMapIndex on complex128 Value
+Grow C PANIC reflect: call of reflect.Value.Grow on complex128 Value
+Clear C PANIC reflect: call of reflect.Value.Clear on complex128 Value
+Len C PANIC reflect: call of reflect.Value.Len on complex128 Value
+Cap C PANIC reflect: call of reflect.Value.Cap on complex128 Value
+IsNil C PANIC reflect: call of reflect.Value.IsNil on complex128 Value
+Elem C PANIC reflect: call of reflect.Value.Elem on complex128 Value
+Index C PANIC reflect: call of reflect.Value.Index on complex128 Value
+Index9 C PANIC reflect: call of reflect.Value.Index on complex128 Value
+MapIndex C PANIC reflect: call of reflect.Value.MapIndex on complex128 Value
+Slice C PANIC reflect: call of reflect.Value.Slice on complex128 Value
+NumField C PANIC reflect: call of reflect.Value.NumField on complex128 Value
+Field C PANIC reflect: call of reflect.Value.Field on complex128 Value
+Uint C PANIC reflect: call of reflect.Value.Uint on complex128 Value
+Int C PANIC reflect: call of reflect.Value.Int on complex128 Value
+String C <complex128 Value>
+Bytes C PANIC reflect: call of reflect.Value.Bytes on complex128 Value
+MapRange C PANIC reflect: call of reflect.Value.MapRange on complex128 Value
+MapKeys C PANIC reflect: call of reflect.Value.MapKeys on complex128 Value
+Interface C 0
+Set C PANIC reflect.Set: value of type int is not assignable to type complex128
+SetNil C PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool Str PANIC reflect: call of reflect.Value.SetBool on string Value
+SetInt Str PANIC reflect: call of reflect.Value.SetInt on string Value
+SetUint Str PANIC reflect: call of reflect.Value.SetUint on string Value
+SetFloat Str PANIC reflect: call of reflect.Value.SetFloat on string Value
+SetComplex Str PANIC reflect: call of reflect.Value.SetComplex on string Value
+SetString Str new
+SetBytes Str PANIC reflect: call of reflect.Value.SetBytes on string Value
+SetLen Str PANIC reflect: call of reflect.Value.SetLen on string Value
+SetCap Str PANIC reflect: call of reflect.Value.SetCap on string Value
+SetMapIndex Str PANIC reflect: call of reflect.Value.SetMapIndex on string Value
+Grow Str PANIC reflect: call of reflect.Value.Grow on string Value
+Clear Str PANIC reflect: call of reflect.Value.Clear on string Value
+Len Str 3
+Cap Str PANIC reflect: call of reflect.Value.Cap on string Value
+IsNil Str PANIC reflect: call of reflect.Value.IsNil on string Value
+Elem Str PANIC reflect: call of reflect.Value.Elem on string Value
+Index Str uint8 uint8 set=false addr=false zero=false
+Index9 Str PANIC reflect: string index out of range
+MapIndex Str PANIC reflect: call of reflect.Value.MapIndex on string Value
+Slice Str string string set=true addr=true zero=false
+NumField Str PANIC reflect: call of reflect.Value.NumField on string Value
+Field Str PANIC reflect: call of reflect.Value.Field on string Value
+Uint Str PANIC reflect: call of reflect.Value.Uint on string Value
+Int Str PANIC reflect: call of reflect.Value.Int on string Value
+String Str new
+Bytes Str PANIC reflect: call of reflect.Value.Bytes on string Value
+MapRange Str PANIC reflect: call of reflect.Value.MapRange on string Value
+MapKeys Str PANIC reflect: call of reflect.Value.MapKeys on string Value
+Interface Str 0
+Set Str PANIC reflect.Set: value of type int is not assignable to type string
+SetNil Str PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool Bs PANIC reflect: call of reflect.Value.SetBool on slice Value
+SetInt Bs PANIC reflect: call of reflect.Value.SetInt on slice Value
+SetUint Bs PANIC reflect: call of reflect.Value.SetUint on slice Value
+SetFloat Bs PANIC reflect: call of reflect.Value.SetFloat on slice Value
+SetComplex Bs PANIC reflect: call of reflect.Value.SetComplex on slice Value
+SetString Bs PANIC reflect: call of reflect.Value.SetString on slice Value
+SetBytes Bs xyz
+SetLen Bs slice []uint8 set=true addr=true zero=false nil=false len=1 cap=true
+SetCap Bs slice []uint8 set=true addr=true zero=false nil=false len=1 cap=true
+SetMapIndex Bs PANIC reflect: call of reflect.Value.SetMapIndex on slice Value
+Grow Bs 1
+Clear Bs 1
+Len Bs 1
+Cap Bs true
+IsNil Bs false
+Elem Bs PANIC reflect: call of reflect.Value.Elem on slice Value
+Index Bs uint8 uint8 set=true addr=true zero=true
+Index9 Bs PANIC reflect: slice index out of range
+MapIndex Bs PANIC reflect: call of reflect.Value.MapIndex on slice Value
+Slice Bs slice []uint8 set=false addr=false zero=false nil=false len=1 cap=true
+NumField Bs PANIC reflect: call of reflect.Value.NumField on slice Value
+Field Bs PANIC reflect: call of reflect.Value.Field on slice Value
+Uint Bs PANIC reflect: call of reflect.Value.Uint on slice Value
+Int Bs PANIC reflect: call of reflect.Value.Int on slice Value
+String Bs <[]uint8 Value>
+Bytes Bs [0]
+MapRange Bs PANIC reflect: call of reflect.Value.MapRange on slice Value
+MapKeys Bs PANIC reflect: call of reflect.Value.MapKeys on slice Value
+Interface Bs 0
+Set Bs PANIC reflect.Set: value of type int is not assignable to type []uint8
+SetNil Bs PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool Sl PANIC reflect: call of reflect.Value.SetBool on slice Value
+SetInt Sl PANIC reflect: call of reflect.Value.SetInt on slice Value
+SetUint Sl PANIC reflect: call of reflect.Value.SetUint on slice Value
+SetFloat Sl PANIC reflect: call of reflect.Value.SetFloat on slice Value
+SetComplex Sl PANIC reflect: call of reflect.Value.SetComplex on slice Value
+SetString Sl PANIC reflect: call of reflect.Value.SetString on slice Value
+SetBytes Sl PANIC reflect.Value.SetBytes of non-byte slice
+SetLen Sl slice []int set=true addr=true zero=false nil=false len=1 cap=true
+SetCap Sl slice []int set=true addr=true zero=false nil=false len=1 cap=true
+SetMapIndex Sl PANIC reflect: call of reflect.Value.SetMapIndex on slice Value
+Grow Sl 1
+Clear Sl 1
+Len Sl 1
+Cap Sl true
+IsNil Sl false
+Elem Sl PANIC reflect: call of reflect.Value.Elem on slice Value
+Index Sl int int set=true addr=true zero=true
+Index9 Sl PANIC reflect: slice index out of range
+MapIndex Sl PANIC reflect: call of reflect.Value.MapIndex on slice Value
+Slice Sl slice []int set=false addr=false zero=false nil=false len=1 cap=true
+NumField Sl PANIC reflect: call of reflect.Value.NumField on slice Value
+Field Sl PANIC reflect: call of reflect.Value.Field on slice Value
+Uint Sl PANIC reflect: call of reflect.Value.Uint on slice Value
+Int Sl PANIC reflect: call of reflect.Value.Int on slice Value
+String Sl <[]int Value>
+Bytes Sl PANIC reflect.Value.Bytes of non-byte slice
+MapRange Sl PANIC reflect: call of reflect.Value.MapRange on slice Value
+MapKeys Sl PANIC reflect: call of reflect.Value.MapKeys on slice Value
+Interface Sl 0
+Set Sl PANIC reflect.Set: value of type int is not assignable to type []int
+SetNil Sl PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool Arr PANIC reflect: call of reflect.Value.SetBool on array Value
+SetInt Arr PANIC reflect: call of reflect.Value.SetInt on array Value
+SetUint Arr PANIC reflect: call of reflect.Value.SetUint on array Value
+SetFloat Arr PANIC reflect: call of reflect.Value.SetFloat on array Value
+SetComplex Arr PANIC reflect: call of reflect.Value.SetComplex on array Value
+SetString Arr PANIC reflect: call of reflect.Value.SetString on array Value
+SetBytes Arr PANIC reflect: call of reflect.Value.SetBytes on array Value
+SetLen Arr PANIC reflect: call of reflect.Value.SetLen on array Value
+SetCap Arr PANIC reflect: call of reflect.Value.SetCap on array Value
+SetMapIndex Arr PANIC reflect: call of reflect.Value.SetMapIndex on array Value
+Grow Arr PANIC reflect: call of reflect.Value.Grow on array Value
+Clear Arr PANIC reflect: call of reflect.Value.Clear on array Value
+Len Arr 3
+Cap Arr true
+IsNil Arr PANIC reflect: call of reflect.Value.IsNil on array Value
+Elem Arr PANIC reflect: call of reflect.Value.Elem on array Value
+Index Arr int int set=true addr=true zero=false
+Index9 Arr PANIC reflect: array index out of range
+MapIndex Arr PANIC reflect: call of reflect.Value.MapIndex on array Value
+Slice Arr slice []int set=false addr=false zero=false nil=false len=1 cap=true
+NumField Arr PANIC reflect: call of reflect.Value.NumField on array Value
+Field Arr PANIC reflect: call of reflect.Value.Field on array Value
+Uint Arr PANIC reflect: call of reflect.Value.Uint on array Value
+Int Arr PANIC reflect: call of reflect.Value.Int on array Value
+String Arr <[3]int Value>
+Bytes Arr PANIC reflect.Value.Bytes of non-byte array
+MapRange Arr PANIC reflect: call of reflect.Value.MapRange on array Value
+MapKeys Arr PANIC reflect: call of reflect.Value.MapKeys on array Value
+Interface Arr 0
+Set Arr PANIC reflect.Set: value of type int is not assignable to type [3]int
+SetNil Arr PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool M PANIC reflect: call of reflect.Value.SetBool on map Value
+SetInt M PANIC reflect: call of reflect.Value.SetInt on map Value
+SetUint M PANIC reflect: call of reflect.Value.SetUint on map Value
+SetFloat M PANIC reflect: call of reflect.Value.SetFloat on map Value
+SetComplex M PANIC reflect: call of reflect.Value.SetComplex on map Value
+SetString M PANIC reflect: call of reflect.Value.SetString on map Value
+SetBytes M PANIC reflect: call of reflect.Value.SetBytes on map Value
+SetLen M PANIC reflect: call of reflect.Value.SetLen on map Value
+SetCap M PANIC reflect: call of reflect.Value.SetCap on map Value
+SetMapIndex M 2
+Grow M PANIC reflect: call of reflect.Value.Grow on map Value
+Clear M 0
+Len M 0
+Cap M PANIC reflect: call of reflect.Value.Cap on map Value
+IsNil M false
+Elem M PANIC reflect: call of reflect.Value.Elem on map Value
+Index M PANIC reflect: call of reflect.Value.Index on map Value
+Index9 M PANIC reflect: call of reflect.Value.Index on map Value
+MapIndex M invalid
+Slice M PANIC reflect: call of reflect.Value.Slice on map Value
+NumField M PANIC reflect: call of reflect.Value.NumField on map Value
+Field M PANIC reflect: call of reflect.Value.Field on map Value
+Uint M PANIC reflect: call of reflect.Value.Uint on map Value
+Int M PANIC reflect: call of reflect.Value.Int on map Value
+String M <map[string]int Value>
+Bytes M PANIC reflect: call of reflect.Value.Bytes on map Value
+MapRange M 0
+MapKeys M 0
+Interface M 0
+Set M PANIC reflect.Set: value of type int is not assignable to type map[string]int
+SetNil M PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool P PANIC reflect: call of reflect.Value.SetBool on ptr Value
+SetInt P PANIC reflect: call of reflect.Value.SetInt on ptr Value
+SetUint P PANIC reflect: call of reflect.Value.SetUint on ptr Value
+SetFloat P PANIC reflect: call of reflect.Value.SetFloat on ptr Value
+SetComplex P PANIC reflect: call of reflect.Value.SetComplex on ptr Value
+SetString P PANIC reflect: call of reflect.Value.SetString on ptr Value
+SetBytes P PANIC reflect: call of reflect.Value.SetBytes on ptr Value
+SetLen P PANIC reflect: call of reflect.Value.SetLen on ptr Value
+SetCap P PANIC reflect: call of reflect.Value.SetCap on ptr Value
+SetMapIndex P PANIC reflect: call of reflect.Value.SetMapIndex on ptr Value
+Grow P PANIC reflect: call of reflect.Value.Grow on ptr Value
+Clear P PANIC reflect: call of reflect.Value.Clear on ptr Value
+Len P PANIC reflect: call of reflect.Value.Len on ptr to non-array Value
+Cap P PANIC reflect: call of reflect.Value.Cap on ptr to non-array Value
+IsNil P false
+Elem P struct main.P set=true addr=true zero=false
+Index P PANIC reflect: call of reflect.Value.Index on ptr Value
+Index9 P PANIC reflect: call of reflect.Value.Index on ptr Value
+MapIndex P PANIC reflect: call of reflect.Value.MapIndex on ptr Value
+Slice P PANIC reflect: call of reflect.Value.Slice on ptr Value
+NumField P PANIC reflect: call of reflect.Value.NumField on ptr Value
+Field P PANIC reflect: call of reflect.Value.Field on ptr Value
+Uint P PANIC reflect: call of reflect.Value.Uint on ptr Value
+Int P PANIC reflect: call of reflect.Value.Int on ptr Value
+String P <*main.P Value>
+Bytes P PANIC reflect: call of reflect.Value.Bytes on ptr Value
+MapRange P PANIC reflect: call of reflect.Value.MapRange on ptr Value
+MapKeys P PANIC reflect: call of reflect.Value.MapKeys on ptr Value
+Interface P 0
+Set P PANIC reflect.Set: value of type int is not assignable to type *main.P
+SetNil P PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool E PANIC reflect: call of reflect.Value.SetBool on interface Value
+SetInt E PANIC reflect: call of reflect.Value.SetInt on interface Value
+SetUint E PANIC reflect: call of reflect.Value.SetUint on interface Value
+SetFloat E PANIC reflect: call of reflect.Value.SetFloat on interface Value
+SetComplex E PANIC reflect: call of reflect.Value.SetComplex on interface Value
+SetString E PANIC reflect: call of reflect.Value.SetString on interface Value
+SetBytes E PANIC reflect: call of reflect.Value.SetBytes on interface Value
+SetLen E PANIC reflect: call of reflect.Value.SetLen on interface Value
+SetCap E PANIC reflect: call of reflect.Value.SetCap on interface Value
+SetMapIndex E PANIC reflect: call of reflect.Value.SetMapIndex on interface Value
+Grow E PANIC reflect: call of reflect.Value.Grow on interface Value
+Clear E PANIC reflect: call of reflect.Value.Clear on interface Value
+Len E PANIC reflect: call of reflect.Value.Len on interface Value
+Cap E PANIC reflect: call of reflect.Value.Cap on interface Value
+IsNil E false
+Elem E int int set=false addr=false zero=false
+Index E PANIC reflect: call of reflect.Value.Index on interface Value
+Index9 E PANIC reflect: call of reflect.Value.Index on interface Value
+MapIndex E PANIC reflect: call of reflect.Value.MapIndex on interface Value
+Slice E PANIC reflect: call of reflect.Value.Slice on interface Value
+NumField E PANIC reflect: call of reflect.Value.NumField on interface Value
+Field E PANIC reflect: call of reflect.Value.Field on interface Value
+Uint E PANIC reflect: call of reflect.Value.Uint on interface Value
+Int E PANIC reflect: call of reflect.Value.Int on interface Value
+String E <interface {} Value>
+Bytes E PANIC reflect: call of reflect.Value.Bytes on interface Value
+MapRange E PANIC reflect: call of reflect.Value.MapRange on interface Value
+MapKeys E PANIC reflect: call of reflect.Value.MapKeys on interface Value
+Interface E 0
+Set E interface interface {} set=true addr=true zero=false nil=false
+SetNil E PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool Fn PANIC reflect: call of reflect.Value.SetBool on func Value
+SetInt Fn PANIC reflect: call of reflect.Value.SetInt on func Value
+SetUint Fn PANIC reflect: call of reflect.Value.SetUint on func Value
+SetFloat Fn PANIC reflect: call of reflect.Value.SetFloat on func Value
+SetComplex Fn PANIC reflect: call of reflect.Value.SetComplex on func Value
+SetString Fn PANIC reflect: call of reflect.Value.SetString on func Value
+SetBytes Fn PANIC reflect: call of reflect.Value.SetBytes on func Value
+SetLen Fn PANIC reflect: call of reflect.Value.SetLen on func Value
+SetCap Fn PANIC reflect: call of reflect.Value.SetCap on func Value
+SetMapIndex Fn PANIC reflect: call of reflect.Value.SetMapIndex on func Value
+Grow Fn PANIC reflect: call of reflect.Value.Grow on func Value
+Clear Fn PANIC reflect: call of reflect.Value.Clear on func Value
+Len Fn PANIC reflect: call of reflect.Value.Len on func Value
+Cap Fn PANIC reflect: call of reflect.Value.Cap on func Value
+IsNil Fn false
+Elem Fn PANIC reflect: call of reflect.Value.Elem on func Value
+Index Fn PANIC reflect: call of reflect.Value.Index on func Value
+Index9 Fn PANIC reflect: call of reflect.Value.Index on func Value
+MapIndex Fn PANIC reflect: call of reflect.Value.MapIndex on func Value
+Slice Fn PANIC reflect: call of reflect.Value.Slice on func Value
+NumField Fn PANIC reflect: call of reflect.Value.NumField on func Value
+Field Fn PANIC reflect: call of reflect.Value.Field on func Value
+Uint Fn PANIC reflect: call of reflect.Value.Uint on func Value
+Int Fn PANIC reflect: call of reflect.Value.Int on func Value
+String Fn <func() Value>
+Bytes Fn PANIC reflect: call of reflect.Value.Bytes on func Value
+MapRange Fn PANIC reflect: call of reflect.Value.MapRange on func Value
+MapKeys Fn PANIC reflect: call of reflect.Value.MapKeys on func Value
+Interface Fn 0
+Set Fn PANIC reflect.Set: value of type int is not assignable to type func()
+SetNil Fn PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool Ch PANIC reflect: call of reflect.Value.SetBool on chan Value
+SetInt Ch PANIC reflect: call of reflect.Value.SetInt on chan Value
+SetUint Ch PANIC reflect: call of reflect.Value.SetUint on chan Value
+SetFloat Ch PANIC reflect: call of reflect.Value.SetFloat on chan Value
+SetComplex Ch PANIC reflect: call of reflect.Value.SetComplex on chan Value
+SetString Ch PANIC reflect: call of reflect.Value.SetString on chan Value
+SetBytes Ch PANIC reflect: call of reflect.Value.SetBytes on chan Value
+SetLen Ch PANIC reflect: call of reflect.Value.SetLen on chan Value
+SetCap Ch PANIC reflect: call of reflect.Value.SetCap on chan Value
+SetMapIndex Ch PANIC reflect: call of reflect.Value.SetMapIndex on chan Value
+Grow Ch PANIC reflect: call of reflect.Value.Grow on chan Value
+Clear Ch PANIC reflect: call of reflect.Value.Clear on chan Value
+Len Ch 0
+Cap Ch false
+IsNil Ch false
+Elem Ch PANIC reflect: call of reflect.Value.Elem on chan Value
+Index Ch PANIC reflect: call of reflect.Value.Index on chan Value
+Index9 Ch PANIC reflect: call of reflect.Value.Index on chan Value
+MapIndex Ch PANIC reflect: call of reflect.Value.MapIndex on chan Value
+Slice Ch PANIC reflect: call of reflect.Value.Slice on chan Value
+NumField Ch PANIC reflect: call of reflect.Value.NumField on chan Value
+Field Ch PANIC reflect: call of reflect.Value.Field on chan Value
+Uint Ch PANIC reflect: call of reflect.Value.Uint on chan Value
+Int Ch PANIC reflect: call of reflect.Value.Int on chan Value
+String Ch <chan int Value>
+Bytes Ch PANIC reflect: call of reflect.Value.Bytes on chan Value
+MapRange Ch PANIC reflect: call of reflect.Value.MapRange on chan Value
+MapKeys Ch PANIC reflect: call of reflect.Value.MapKeys on chan Value
+Interface Ch 0
+Set Ch PANIC reflect.Set: value of type int is not assignable to type chan int
+SetNil Ch PANIC reflect: call of reflect.Value.Set on zero Value
+SetBool priv PANIC reflect: reflect.Value.SetBool using value obtained using unexported field
+SetInt priv PANIC reflect: reflect.Value.SetInt using value obtained using unexported field
+SetUint priv PANIC reflect: reflect.Value.SetUint using value obtained using unexported field
+SetFloat priv PANIC reflect: reflect.Value.SetFloat using value obtained using unexported field
+SetComplex priv PANIC reflect: reflect.Value.SetComplex using value obtained using unexported field
+SetString priv PANIC reflect: reflect.Value.SetString using value obtained using unexported field
+SetBytes priv PANIC reflect: reflect.Value.SetBytes using value obtained using unexported field
+SetLen priv PANIC reflect: reflect.Value.SetLen using value obtained using unexported field
+SetCap priv PANIC reflect: reflect.Value.SetCap using value obtained using unexported field
+SetMapIndex priv PANIC reflect: call of reflect.Value.SetMapIndex on int Value
+Grow priv PANIC reflect: reflect.Value.Grow using value obtained using unexported field
+Clear priv PANIC reflect: call of reflect.Value.Clear on int Value
+Len priv PANIC reflect: call of reflect.Value.Len on int Value
+Cap priv PANIC reflect: call of reflect.Value.Cap on int Value
+IsNil priv PANIC reflect: call of reflect.Value.IsNil on int Value
+Elem priv PANIC reflect: call of reflect.Value.Elem on int Value
+Index priv PANIC reflect: call of reflect.Value.Index on int Value
+Index9 priv PANIC reflect: call of reflect.Value.Index on int Value
+MapIndex priv PANIC reflect: call of reflect.Value.MapIndex on int Value
+Slice priv PANIC reflect: call of reflect.Value.Slice on int Value
+NumField priv PANIC reflect: call of reflect.Value.NumField on int Value
+Field priv PANIC reflect: call of reflect.Value.Field on int Value
+Uint priv PANIC reflect: call of reflect.Value.Uint on int Value
+Int priv 9
+String priv <int Value>
+Bytes priv PANIC reflect: call of reflect.Value.Bytes on int Value
+MapRange priv PANIC reflect: call of reflect.Value.MapRange on int Value
+MapKeys priv PANIC reflect: call of reflect.Value.MapKeys on int Value
+Interface priv PANIC reflect.Value.Interface: cannot return value obtained from unexported field or method
+Set priv PANIC reflect: reflect.Value.Set using value obtained using unexported field
+SetNil priv PANIC reflect: reflect.Value.Set using value obtained using unexported field
+SetBool ps PANIC reflect: reflect.Value.SetBool using value obtained using unexported field
+SetInt ps PANIC reflect: reflect.Value.SetInt using value obtained using unexported field
+SetUint ps PANIC reflect: reflect.Value.SetUint using value obtained using unexported field
+SetFloat ps PANIC reflect: reflect.Value.SetFloat using value obtained using unexported field
+SetComplex ps PANIC reflect: reflect.Value.SetComplex using value obtained using unexported field
+SetString ps PANIC reflect: reflect.Value.SetString using value obtained using unexported field
+SetBytes ps PANIC reflect: reflect.Value.SetBytes using value obtained using unexported field
+SetLen ps PANIC reflect: reflect.Value.SetLen using value obtained using unexported field
+SetCap ps PANIC reflect: reflect.Value.SetCap using value obtained using unexported field
+SetMapIndex ps PANIC reflect: call of reflect.Value.SetMapIndex on slice Value
+Grow ps PANIC reflect: reflect.Value.Grow using value obtained using unexported field
+Clear ps 1
+Len ps 1
+Cap ps true
+IsNil ps false
+Elem ps PANIC reflect: call of reflect.Value.Elem on slice Value
+Index ps int int set=false addr=true zero=true
+Index9 ps PANIC reflect: slice index out of range
+MapIndex ps PANIC reflect: call of reflect.Value.MapIndex on slice Value
+Slice ps slice []int set=false addr=false zero=false nil=false len=1 cap=true
+NumField ps PANIC reflect: call of reflect.Value.NumField on slice Value
+Field ps PANIC reflect: call of reflect.Value.Field on slice Value
+Uint ps PANIC reflect: call of reflect.Value.Uint on slice Value
+Int ps PANIC reflect: call of reflect.Value.Int on slice Value
+String ps <[]int Value>
+Bytes ps PANIC reflect.Value.Bytes of non-byte slice
+MapRange ps PANIC reflect: call of reflect.Value.MapRange on slice Value
+MapKeys ps PANIC reflect: call of reflect.Value.MapKeys on slice Value
+Interface ps PANIC reflect.Value.Interface: cannot return value obtained from unexported field or method
+Set ps PANIC reflect: reflect.Value.Set using value obtained using unexported field
+SetNil ps PANIC reflect: reflect.Value.Set using value obtained using unexported field
+SetBool V PANIC reflect: call of reflect.Value.SetBool on struct Value
+SetInt V PANIC reflect: call of reflect.Value.SetInt on struct Value
+SetUint V PANIC reflect: call of reflect.Value.SetUint on struct Value
+SetFloat V PANIC reflect: call of reflect.Value.SetFloat on struct Value
+SetComplex V PANIC reflect: call of reflect.Value.SetComplex on struct Value
+SetString V PANIC reflect: call of reflect.Value.SetString on struct Value
+SetBytes V PANIC reflect: call of reflect.Value.SetBytes on struct Value
+SetLen V PANIC reflect: call of reflect.Value.SetLen on struct Value
+SetCap V PANIC reflect: call of reflect.Value.SetCap on struct Value
+SetMapIndex V PANIC reflect: call of reflect.Value.SetMapIndex on struct Value
+Grow V PANIC reflect: call of reflect.Value.Grow on struct Value
+Clear V PANIC reflect: call of reflect.Value.Clear on struct Value
+Len V PANIC reflect: call of reflect.Value.Len on struct Value
+Cap V PANIC reflect: call of reflect.Value.Cap on struct Value
+IsNil V PANIC reflect: call of reflect.Value.IsNil on struct Value
+Elem V PANIC reflect: call of reflect.Value.Elem on struct Value
+Index V PANIC reflect: call of reflect.Value.Index on struct Value
+Index9 V PANIC reflect: call of reflect.Value.Index on struct Value
+MapIndex V PANIC reflect: call of reflect.Value.MapIndex on struct Value
+Slice V PANIC reflect: call of reflect.Value.Slice on struct Value
+NumField V 2
+Field V int32 int32 set=true addr=true zero=false
+Uint V PANIC reflect: call of reflect.Value.Uint on struct Value
+Int V PANIC reflect: call of reflect.Value.Int on struct Value
+String V <main.P Value>
+Bytes V PANIC reflect: call of reflect.Value.Bytes on struct Value
+MapRange V PANIC reflect: call of reflect.Value.MapRange on struct Value
+MapKeys V PANIC reflect: call of reflect.Value.MapKeys on struct Value
+Interface V 0
+Set V PANIC reflect.Set: value of type int is not assignable to type main.P
+SetNil V PANIC reflect: call of reflect.Value.Set on zero Value
+z SetInt PANIC reflect: call of reflect.Value.SetInt on zero Value
+z SetString PANIC reflect: call of reflect.Value.SetString on zero Value
+z SetBytes PANIC reflect: call of reflect.Value.SetBytes on zero Value
+z SetLen PANIC reflect: call of reflect.Value.SetLen on zero Value
+z SetMapIndex PANIC reflect: call of reflect.Value.SetMapIndex on zero Value
+z Set PANIC reflect: call of reflect.Value.Set on zero Value
+z Len PANIC reflect: call of reflect.Value.Len on zero Value
+z Type PANIC reflect: call of reflect.Value.Type on zero Value
+z Kind invalid
+z String <invalid Value>
+z IsNil PANIC reflect: call of reflect.Value.IsNil on zero Value
+z IsZero PANIC reflect: call of reflect.Value.IsZero on zero Value
+z Interface PANIC reflect: call of reflect.Value.Interface on zero Value
+z Elem PANIC reflect: call of reflect.Value.Elem on zero Value
+z Int PANIC reflect: call of reflect.Value.Int on zero Value
+z NumMethod PANIC reflect: call of reflect.Value.NumMethod on zero Value
+z CanInt PANIC reflect: call of reflect.Value.CanInterface on zero Value
+z Field PANIC reflect: call of reflect.Value.Field on zero Value
+z NumField PANIC reflect: call of reflect.Value.NumField on zero Value
+z Index PANIC reflect: call of reflect.Value.Index on zero Value
+z MapRange PANIC reflect: call of reflect.Value.MapRange on zero Value
+z Method PANIC reflect: call of reflect.Value.Method on zero Value
+z MethodByName PANIC reflect: call of reflect.Value.MethodByName on zero Value
+z Addr PANIC reflect.Value.Addr of unaddressable value
+z Call PANIC reflect: call of reflect.Value.Call on zero Value
+z Slice PANIC reflect: call of reflect.Value.Slice on zero Value
+z Comparable false
+z Equal true
+z Bool PANIC reflect: call of reflect.Value.Bool on zero Value
+z Bytes PANIC reflect: call of reflect.Value.Bytes on zero Value
+z Cap PANIC reflect: call of reflect.Value.Cap on zero Value
+z Clear PANIC reflect: call of reflect.Value.Clear on zero Value
+z Grow PANIC reflect: call of reflect.Value.Grow on zero Value
+z FieldByName PANIC reflect: call of reflect.Value.FieldByName on zero Value
+44 300 0.1 new
+named 7 "q" main.MyBytes{0x77}
+mybs []main.MyB{0x77}
+mybs bytes [119]
+arr bytes [0 5 0]
+arr bytes noaddr PANIC reflect.Value.Bytes of unaddressable byte array
+setbytes share zbc
+setbytes nil true
+overflow -56
+overflow u 44
+overflow 32 0
+overflow u64 18446744073709551615
+overflow i64 -9223372036854775808
+mk slice []int set=false addr=false zero=false nil=false len=2 cap=true
+mk named main.MySl{0, 0}
+mk struct []main.P{main.P{X:4, Y:0}, main.P{X:0, Y:0}} [{4 0} {0 0} {0 0}]
+mk arr [][2]int{[2]int{0, 4}, [2]int{0, 0}}
+mk bytes []byte{0x0, 0x0}
+mk iface []interface {}{interface {}(nil), interface {}(nil)}
+mk neg PANIC reflect.MakeSlice: negative len
+mk negcap PANIC reflect.MakeSlice: negative cap
+mk lencap PANIC reflect.MakeSlice: len > cap
+mk notslice PANIC reflect.MakeSlice of non-slice type
+app [0 5 6]slice []int set=false addr=false zero=false nil=false len=3 cap=true[0 5 6]
+app grow [1 2] 2
+app nil [2] 1
+app none slice []int set=false addr=false zero=true nil=true len=0 cap=true
+app iface []interface {}{2, "x", main.P{X:1, Y:2}}
+app bad PANIC reflect.Set: value of type string is not assignable to type int
+app named main.MySl
+app namedbad PANIC reflect.Set: value of type int is not assignable to type main.MyInt
+app notslice PANIC reflect: call of unknown method on int Value
+app zero PANIC reflect: call of reflect.Value.Set on zero Value
+app struct copy [{1 2}]
+app arr copy [[1 2]]
+app bytes []byte{0x61, 0x62}
+appslice [1 2 3]
+appslice named main.MySl
+appslice bad PANIC reflect.AppendSlice: int != string
+appslice bad2 PANIC reflect.AppendSlice: int != main.MyInt
+appslice arr PANIC reflect: call of unknown method on array Value
+appslice str PANIC reflect: call of unknown method on string Value
+appslice self [1 2 1 2]
+appslice struct [{1 2}]
+copy 2 [4 5]
+copy str 2 [104 195]
+copy mystr 2 [120 121]
+copy arr 2 [4 5 0]
+copy arr noaddr PANIC reflect: unknown method using unaddressable value
+copy from arr 2 [4 5]
+copy bad PANIC reflect.Copy: int != int8
+copy named PANIC reflect.Copy: main.MyInt != int
+copy notslice PANIC reflect: call of reflect.Copy on int Value
+copy notslice2 PANIC reflect: call of reflect.Copy on int Value
+copy overlap [1 1 2 3]
+copy structs [{1 2} {3 4}]
+copy unexp PANIC reflect: unknown method using value obtained using unexported field
+copy unexp src PANIC reflect: unknown method using value obtained using unexported field
+append unexp PANIC reflect: unknown method using value obtained using unexported field
+setlen [0 0 0] 3 4
+setlen big PANIC reflect: slice length out of range in SetLen
+setlen neg PANIC reflect: slice length out of range in SetLen
+setlen noset PANIC reflect: reflect.Value.SetLen using unaddressable value
+setcap [0 0] 2 3
+setcap small PANIC reflect: slice capacity out of range in SetCap
+setcap big PANIC reflect: slice capacity out of range in SetCap
+setlen bytes [0 0 0] 3 3
+setlen nil true
+slice3 slice []int set=false addr=false zero=false nil=false len=1 cap=true
+slice3 bad PANIC reflect.Value.Slice3: slice index out of bounds
+slice3 str PANIC reflect: call of reflect.Value.Slice3 on string Value
+slice bad PANIC reflect.Value.Slice: slice index out of bounds
+slice strbad PANIC reflect.Value.Slice: string slice index out of bounds
+slice mystr string main.MyStr set=false addr=false zero=false
+slice arr [8 2] []main.MyInt 2
+slice arr noaddr PANIC reflect.Value.Slice: slice of unaddressable array
+slice3 arr slice []int set=false addr=false zero=false nil=false len=1 cap=true
+grow 1 true [1]
+grow neg PANIC reflect.Value.Grow: negative len
+grow then set [{1 2} {0 0} {0 0}]
+clear [{0 0} {0 0}]
+clear map map[]
+clear nilmap map[]
+clear str PANIC reflect: call of reflect.Value.Clear on string Value
+idx str 195uint8 uint8 set=false addr=false zero=false
+idx arr 2int int set=false addr=false zero=false
+idx neg PANIC reflect: slice index out of range
+idx arrneg PANIC reflect: array index out of range
+idx strneg PANIC reflect: string index out of range
+ptr arr len 3 3
+ptr len PANIC reflect: call of reflect.Value.Len on ptr to non-array Value
+nil arr ptr len 3
+chan 1 2
+chan neg PANIC reflect.MakeChan: negative buffer size
+chan dir PANIC reflect.MakeChan: unidirectional channel type
+chan not PANIC reflect.MakeChan of non-chan type

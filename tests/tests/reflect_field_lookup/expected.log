@@ -1,0 +1,303 @@
+field main.Base 0 ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0] anon=false exp=true
+field main.Base 1 name pkg=true string tag="" off=8 idx=[1] anon=false exp=false
+field main.Base 2 Dup pkg=false int tag="" off=24 idx=[2] anon=false exp=true
+byname main.Base ID true ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0] anon=false exp=true
+byname main.Base name true name pkg=true string tag="" off=8 idx=[1] anon=false exp=false
+byname main.Base Dup true Dup pkg=false int tag="" off=24 idx=[2] anon=false exp=true
+byname main.Base nope false true true true
+vis main.Base ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0] anon=false exp=true
+vis main.Base name pkg=true string tag="" off=8 idx=[1] anon=false exp=false
+vis main.Base Dup pkg=false int tag="" off=24 idx=[2] anon=false exp=true
+bynamefunc main.Base falsetrue true true
+bynamefunc2 main.Base trueDup pkg=false int tag="" off=24 idx=[2] anon=false exp=true
+bynamefunc3 main.Base falsetrue true true
+field main.Mid 0 Base pkg=false *main.Base tag="" off=0 idx=[0] anon=true exp=true
+field main.Mid 1 Other pkg=false main.Other tag="" off=8 idx=[1] anon=true exp=true
+field main.Mid 2 Extra pkg=false int tag="" off=40 idx=[2] anon=false exp=true
+byname main.Mid ID true ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 0] anon=false exp=true
+byname main.Mid name true name pkg=true string tag="" off=8 idx=[0 1] anon=false exp=false
+byname main.Mid Only true Only pkg=false string tag="" off=8 idx=[1 1] anon=false exp=true
+byname main.Mid inner true inner pkg=true int tag="" off=24 idx=[1 2] anon=false exp=false
+byname main.Mid Extra true Extra pkg=false int tag="" off=40 idx=[2] anon=false exp=true
+byname main.Mid Base true Base pkg=false *main.Base tag="" off=0 idx=[0] anon=true exp=true
+byname main.Mid Other true Other pkg=false main.Other tag="" off=8 idx=[1] anon=true exp=true
+byname main.Mid nope false true true true
+vis main.Mid Base pkg=false *main.Base tag="" off=0 idx=[0] anon=true exp=true
+vis main.Mid ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 0] anon=false exp=true
+vis main.Mid name pkg=true string tag="" off=8 idx=[0 1] anon=false exp=false
+vis main.Mid Other pkg=false main.Other tag="" off=8 idx=[1] anon=true exp=true
+vis main.Mid Only pkg=false string tag="" off=8 idx=[1 1] anon=false exp=true
+vis main.Mid inner pkg=true int tag="" off=24 idx=[1 2] anon=false exp=false
+vis main.Mid Extra pkg=false int tag="" off=40 idx=[2] anon=false exp=true
+bynamefunc main.Mid falsetrue true true
+bynamefunc2 main.Mid falsetrue true true
+bynamefunc3 main.Mid falsetrue true true
+field main.Top 0 Mid pkg=false main.Mid tag="" off=0 idx=[0] anon=true exp=true
+field main.Top 1 lower pkg=true main.lower tag="" off=48 idx=[1] anon=true exp=false
+field main.Top 2 Stringer pkg=false fmt.Stringer tag="" off=64 idx=[2] anon=true exp=true
+field main.Top 3 Extra pkg=false string tag="" off=80 idx=[3] anon=false exp=true
+field main.Top 4 Fn pkg=false func(int) int tag="" off=96 idx=[4] anon=false exp=true
+field main.Top 5 hidden pkg=true int tag="" off=104 idx=[5] anon=false exp=false
+field main.Top 6 Named pkg=false main.Base tag="" off=112 idx=[6] anon=false exp=true
+field main.Top 7 PB pkg=false *main.Base tag="" off=144 idx=[7] anon=false exp=true
+byname main.Top ID true ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 0 0] anon=false exp=true
+byname main.Top name true name pkg=true string tag="" off=8 idx=[0 0 1] anon=false exp=false
+byname main.Top Only true Only pkg=false string tag="" off=8 idx=[0 1 1] anon=false exp=true
+byname main.Top inner true inner pkg=true int tag="" off=24 idx=[0 1 2] anon=false exp=false
+byname main.Top Exp true Exp pkg=false int tag="" off=0 idx=[1 0] anon=false exp=true
+byname main.Top unexp true unexp pkg=true int tag="" off=8 idx=[1 1] anon=false exp=false
+byname main.Top Extra true Extra pkg=false string tag="" off=80 idx=[3] anon=false exp=true
+byname main.Top Mid true Mid pkg=false main.Mid tag="" off=0 idx=[0] anon=true exp=true
+byname main.Top Base true Base pkg=false *main.Base tag="" off=0 idx=[0 0] anon=true exp=true
+byname main.Top Other true Other pkg=false main.Other tag="" off=8 idx=[0 1] anon=true exp=true
+byname main.Top lower true lower pkg=true main.lower tag="" off=48 idx=[1] anon=true exp=false
+byname main.Top Stringer true Stringer pkg=false fmt.Stringer tag="" off=64 idx=[2] anon=true exp=true
+byname main.Top nope false true true true
+vis main.Top Mid pkg=false main.Mid tag="" off=0 idx=[0] anon=true exp=true
+vis main.Top Base pkg=false *main.Base tag="" off=0 idx=[0 0] anon=true exp=true
+vis main.Top ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 0 0] anon=false exp=true
+vis main.Top name pkg=true string tag="" off=8 idx=[0 0 1] anon=false exp=false
+vis main.Top Other pkg=false main.Other tag="" off=8 idx=[0 1] anon=true exp=true
+vis main.Top Only pkg=false string tag="" off=8 idx=[0 1 1] anon=false exp=true
+vis main.Top inner pkg=true int tag="" off=24 idx=[0 1 2] anon=false exp=false
+vis main.Top lower pkg=true main.lower tag="" off=48 idx=[1] anon=true exp=false
+vis main.Top Exp pkg=false int tag="" off=0 idx=[1 0] anon=false exp=true
+vis main.Top unexp pkg=true int tag="" off=8 idx=[1 1] anon=false exp=false
+vis main.Top Stringer pkg=false fmt.Stringer tag="" off=64 idx=[2] anon=true exp=true
+vis main.Top Extra pkg=false string tag="" off=80 idx=[3] anon=false exp=true
+vis main.Top Fn pkg=false func(int) int tag="" off=96 idx=[4] anon=false exp=true
+vis main.Top hidden pkg=true int tag="" off=104 idx=[5] anon=false exp=false
+vis main.Top Named pkg=false main.Base tag="" off=112 idx=[6] anon=false exp=true
+vis main.Top PB pkg=false *main.Base tag="" off=144 idx=[7] anon=false exp=true
+bynamefunc main.Top falsetrue true true
+bynamefunc2 main.Top falsetrue true true
+bynamefunc3 main.Top falsetrue true true
+field main.Deep 0 L1 pkg=false main.L1 tag="" off=0 idx=[0] anon=true exp=true
+field main.Deep 1 A pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+byname main.Deep A true A pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+byname main.Deep B true B pkg=false int tag="" off=24 idx=[0 1] anon=false exp=true
+byname main.Deep C true C pkg=false int tag="" off=0 idx=[0 0 0] anon=false exp=true
+byname main.Deep D true D pkg=false int tag="" off=0 idx=[0 0 2 0] anon=false exp=true
+byname main.Deep L3 true L3 pkg=false *main.L3 tag="" off=16 idx=[0 0 2] anon=true exp=true
+byname main.Deep nope false true true true
+vis main.Deep L1 pkg=false main.L1 tag="" off=0 idx=[0] anon=true exp=true
+vis main.Deep L2 pkg=false main.L2 tag="" off=0 idx=[0 0] anon=true exp=true
+vis main.Deep C pkg=false int tag="" off=0 idx=[0 0 0] anon=false exp=true
+vis main.Deep L3 pkg=false *main.L3 tag="" off=16 idx=[0 0 2] anon=true exp=true
+vis main.Deep D pkg=false int tag="" off=0 idx=[0 0 2 0] anon=false exp=true
+vis main.Deep B pkg=false int tag="" off=24 idx=[0 1] anon=false exp=true
+vis main.Deep A pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+bynamefunc main.Deep falsetrue true true
+bynamefunc2 main.Deep trueD pkg=false int tag="" off=0 idx=[0 0 2 0] anon=false exp=true
+bynamefunc3 main.Deep trueA pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+field main.Amb 0 Amb1 pkg=false main.Amb1 tag="" off=0 idx=[0] anon=true exp=true
+field main.Amb 1 Amb2 pkg=false main.Amb2 tag="" off=16 idx=[1] anon=true exp=true
+byname main.Amb Y true Y pkg=false int tag="" off=8 idx=[0 1] anon=false exp=true
+byname main.Amb Z true Z pkg=false int tag="" off=8 idx=[1 1] anon=false exp=true
+byname main.Amb nope false true true true
+vis main.Amb Amb1 pkg=false main.Amb1 tag="" off=0 idx=[0] anon=true exp=true
+vis main.Amb Y pkg=false int tag="" off=8 idx=[0 1] anon=false exp=true
+vis main.Amb Amb2 pkg=false main.Amb2 tag="" off=16 idx=[1] anon=true exp=true
+vis main.Amb Z pkg=false int tag="" off=8 idx=[1 1] anon=false exp=true
+bynamefunc main.Amb falsetrue true true
+bynamefunc2 main.Amb falsetrue true true
+bynamefunc3 main.Amb falsetrue true true
+field main.AmbWin 0 Amb pkg=false main.Amb tag="" off=0 idx=[0] anon=true exp=true
+field main.AmbWin 1 X pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+byname main.AmbWin X true X pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+byname main.AmbWin Y true Y pkg=false int tag="" off=8 idx=[0 0 1] anon=false exp=true
+byname main.AmbWin Z true Z pkg=false int tag="" off=8 idx=[0 1 1] anon=false exp=true
+byname main.AmbWin nope false true true true
+vis main.AmbWin Amb pkg=false main.Amb tag="" off=0 idx=[0] anon=true exp=true
+vis main.AmbWin Amb1 pkg=false main.Amb1 tag="" off=0 idx=[0 0] anon=true exp=true
+vis main.AmbWin Y pkg=false int tag="" off=8 idx=[0 0 1] anon=false exp=true
+vis main.AmbWin Amb2 pkg=false main.Amb2 tag="" off=16 idx=[0 1] anon=true exp=true
+vis main.AmbWin Z pkg=false int tag="" off=8 idx=[0 1 1] anon=false exp=true
+vis main.AmbWin X pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+bynamefunc main.AmbWin trueX pkg=false int tag="" off=32 idx=[1] anon=false exp=true
+bynamefunc2 main.AmbWin falsetrue true true
+bynamefunc3 main.AmbWin falsetrue true true
+field main.Loop 0 Loop pkg=false *main.Loop tag="" off=0 idx=[0] anon=true exp=true
+field main.Loop 1 V pkg=false int tag="" off=8 idx=[1] anon=false exp=true
+byname main.Loop V true V pkg=false int tag="" off=8 idx=[1] anon=false exp=true
+byname main.Loop Loop true Loop pkg=false *main.Loop tag="" off=0 idx=[0] anon=true exp=true
+byname main.Loop nope false true true true
+vis main.Loop Loop pkg=false *main.Loop tag="" off=0 idx=[0] anon=true exp=true
+vis main.Loop V pkg=false int tag="" off=8 idx=[1] anon=false exp=true
+bynamefunc main.Loop falsetrue true true
+bynamefunc2 main.Loop falsetrue true true
+bynamefunc3 main.Loop falsetrue true true
+field main.EmbInt 0 MyInt pkg=false main.MyInt tag="" off=0 idx=[0] anon=true exp=true
+field main.EmbInt 1 int pkg=true int tag="" off=8 idx=[1] anon=true exp=false
+byname main.EmbInt MyInt true MyInt pkg=false main.MyInt tag="" off=0 idx=[0] anon=true exp=true
+byname main.EmbInt int true int pkg=true int tag="" off=8 idx=[1] anon=true exp=false
+byname main.EmbInt nope false true true true
+vis main.EmbInt MyInt pkg=false main.MyInt tag="" off=0 idx=[0] anon=true exp=true
+vis main.EmbInt int pkg=true int tag="" off=8 idx=[1] anon=true exp=false
+bynamefunc main.EmbInt falsetrue true true
+bynamefunc2 main.EmbInt falsetrue true true
+bynamefunc3 main.EmbInt falsetrue true true
+field main.G[int] 0 Val pkg=false int tag="" off=0 idx=[0] anon=false exp=true
+field main.G[int] 1 Base pkg=false main.Base tag="" off=8 idx=[1] anon=true exp=true
+byname main.G[int] ID true ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[1 0] anon=false exp=true
+byname main.G[int] name true name pkg=true string tag="" off=8 idx=[1 1] anon=false exp=false
+byname main.G[int] Dup true Dup pkg=false int tag="" off=24 idx=[1 2] anon=false exp=true
+byname main.G[int] Base true Base pkg=false main.Base tag="" off=8 idx=[1] anon=true exp=true
+byname main.G[int] Val true Val pkg=false int tag="" off=0 idx=[0] anon=false exp=true
+byname main.G[int] nope false true true true
+vis main.G[int] Val pkg=false int tag="" off=0 idx=[0] anon=false exp=true
+vis main.G[int] Base pkg=false main.Base tag="" off=8 idx=[1] anon=true exp=true
+vis main.G[int] ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[1 0] anon=false exp=true
+vis main.G[int] name pkg=true string tag="" off=8 idx=[1 1] anon=false exp=false
+vis main.G[int] Dup pkg=false int tag="" off=24 idx=[1 2] anon=false exp=true
+bynamefunc main.G[int] falsetrue true true
+bynamefunc2 main.G[int] trueDup pkg=false int tag="" off=24 idx=[1 2] anon=false exp=true
+bynamefunc3 main.G[int] falsetrue true true
+field main.EmbG 0 G pkg=false main.G[string] tag="" off=0 idx=[0] anon=true exp=true
+field main.EmbG 1 N pkg=false int tag="" off=48 idx=[1] anon=false exp=true
+byname main.EmbG ID true ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 1 0] anon=false exp=true
+byname main.EmbG name true name pkg=true string tag="" off=8 idx=[0 1 1] anon=false exp=false
+byname main.EmbG Dup true Dup pkg=false int tag="" off=24 idx=[0 1 2] anon=false exp=true
+byname main.EmbG Base true Base pkg=false main.Base tag="" off=16 idx=[0 1] anon=true exp=true
+byname main.EmbG Val true Val pkg=false string tag="" off=0 idx=[0 0] anon=false exp=true
+byname main.EmbG G true G pkg=false main.G[string] tag="" off=0 idx=[0] anon=true exp=true
+byname main.EmbG N true N pkg=false int tag="" off=48 idx=[1] anon=false exp=true
+byname main.EmbG nope false true true true
+vis main.EmbG G pkg=false main.G[string] tag="" off=0 idx=[0] anon=true exp=true
+vis main.EmbG Val pkg=false string tag="" off=0 idx=[0 0] anon=false exp=true
+vis main.EmbG Base pkg=false main.Base tag="" off=16 idx=[0 1] anon=true exp=true
+vis main.EmbG ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 1 0] anon=false exp=true
+vis main.EmbG name pkg=true string tag="" off=8 idx=[0 1 1] anon=false exp=false
+vis main.EmbG Dup pkg=false int tag="" off=24 idx=[0 1 2] anon=false exp=true
+vis main.EmbG N pkg=false int tag="" off=48 idx=[1] anon=false exp=true
+bynamefunc main.EmbG falsetrue true true
+bynamefunc2 main.EmbG trueDup pkg=false int tag="" off=24 idx=[0 1 2] anon=false exp=true
+bynamefunc3 main.EmbG falsetrue true true
+field main.pl 0 lower pkg=true *main.lower tag="" off=0 idx=[0] anon=true exp=false
+byname main.pl Exp true Exp pkg=false int tag="" off=0 idx=[0 0] anon=false exp=true
+byname main.pl unexp true unexp pkg=true int tag="" off=8 idx=[0 1] anon=false exp=false
+byname main.pl lower true lower pkg=true *main.lower tag="" off=0 idx=[0] anon=true exp=false
+byname main.pl nope false true true true
+vis main.pl lower pkg=true *main.lower tag="" off=0 idx=[0] anon=true exp=false
+vis main.pl Exp pkg=false int tag="" off=0 idx=[0 0] anon=false exp=true
+vis main.pl unexp pkg=true int tag="" off=8 idx=[0 1] anon=false exp=false
+bynamefunc main.pl falsetrue true true
+bynamefunc2 main.pl falsetrue true true
+bynamefunc3 main.pl falsetrue true true
+field main.IfEmb 0 Iface pkg=false main.Iface tag="" off=0 idx=[0] anon=true exp=true
+byname main.IfEmb Iface true Iface pkg=false main.Iface tag="" off=0 idx=[0] anon=true exp=true
+byname main.IfEmb nope false true true true
+vis main.IfEmb Iface pkg=false main.Iface tag="" off=0 idx=[0] anon=true exp=true
+bynamefunc main.IfEmb falsetrue true true
+bynamefunc2 main.IfEmb falsetrue true true
+bynamefunc3 main.IfEmb falsetrue true true
+field struct { main.Base; X int "a:\"b\""; y int } 0 Base pkg=false main.Base tag="" off=0 idx=[0] anon=true exp=true
+field struct { main.Base; X int "a:\"b\""; y int } 1 X pkg=false int tag="a:\"b\"" off=32 idx=[1] anon=false exp=true
+field struct { main.Base; X int "a:\"b\""; y int } 2 y pkg=true int tag="" off=40 idx=[2] anon=false exp=false
+byname struct { main.Base; X int "a:\"b\""; y int } ID true ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 0] anon=false exp=true
+byname struct { main.Base; X int "a:\"b\""; y int } name true name pkg=true string tag="" off=8 idx=[0 1] anon=false exp=false
+byname struct { main.Base; X int "a:\"b\""; y int } Dup true Dup pkg=false int tag="" off=24 idx=[0 2] anon=false exp=true
+byname struct { main.Base; X int "a:\"b\""; y int } Base true Base pkg=false main.Base tag="" off=0 idx=[0] anon=true exp=true
+byname struct { main.Base; X int "a:\"b\""; y int } X true X pkg=false int tag="a:\"b\"" off=32 idx=[1] anon=false exp=true
+byname struct { main.Base; X int "a:\"b\""; y int } y true y pkg=true int tag="" off=40 idx=[2] anon=false exp=false
+byname struct { main.Base; X int "a:\"b\""; y int } nope false true true true
+vis struct { main.Base; X int "a:\"b\""; y int } Base pkg=false main.Base tag="" off=0 idx=[0] anon=true exp=true
+vis struct { main.Base; X int "a:\"b\""; y int } ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0 0] anon=false exp=true
+vis struct { main.Base; X int "a:\"b\""; y int } name pkg=true string tag="" off=8 idx=[0 1] anon=false exp=false
+vis struct { main.Base; X int "a:\"b\""; y int } Dup pkg=false int tag="" off=24 idx=[0 2] anon=false exp=true
+vis struct { main.Base; X int "a:\"b\""; y int } X pkg=false int tag="a:\"b\"" off=32 idx=[1] anon=false exp=true
+vis struct { main.Base; X int "a:\"b\""; y int } y pkg=true int tag="" off=40 idx=[2] anon=false exp=false
+bynamefunc struct { main.Base; X int "a:\"b\""; y int } trueX pkg=false int tag="a:\"b\"" off=32 idx=[1] anon=false exp=true
+bynamefunc2 struct { main.Base; X int "a:\"b\""; y int } trueDup pkg=false int tag="" off=24 idx=[0 2] anon=false exp=true
+bynamefunc3 struct { main.Base; X int "a:\"b\""; y int } falsetrue true true
+field range PANIC reflect: Field index out of bounds
+field neg PANIC reflect: Field index out of bounds
+field non PANIC reflect: Field of non-struct type int
+numfield non PANIC reflect: NumField of non-struct type int
+byname non PANIC reflect: FieldByName of non-struct type int
+byname ptr PANIC reflect: FieldByName of non-struct type *main.Base
+bynamefunc non PANIC reflect: FieldByNameFunc of non-struct type int
+byindex ID pkg=false int tag="json:\"id\" db:\"x\"" off=0 idx=[0] anon=false exp=true
+byindex2 Only pkg=false string tag="" off=8 idx=[1] anon=false exp=true
+byindex empty main.Top
+byindex bad PANIC reflect: Field index out of bounds
+byindex nonstruct PANIC reflect: FieldByIndex of non-struct type int
+tag idxtrue false
+vf ID int set=true addr=true iface=true 1
+vf name string set=false addr=true iface=false n
+vf Dup invalid
+vf Only string set=true addr=true iface=true o
+vf inner int set=false addr=true iface=false 4
+vf Exp int set=true addr=true iface=true 6
+vf unexp int set=false addr=true iface=false 7
+vf Extra string set=true addr=true iface=true e
+vf Mid main.Mid set=true addr=true iface=true
+vf Base *main.Base set=true addr=true iface=true
+vf Other main.Other set=true addr=true iface=true
+vf lower main.lower set=false addr=true iface=false
+vf Stringer fmt.Stringer set=true addr=true iface=true
+vf Fn func(int) int set=true addr=true iface=true
+vf hidden int set=false addr=true iface=false 8
+vf Named main.Base set=true addr=true iface=true
+vf PB *main.Base set=true addr=true iface=true
+vf nope invalid
+vfb int set=true addr=true iface=true 1
+vfb2 int set=true addr=true iface=true 6
+vfb3 int set=false addr=true iface=false 7
+vfb empty main.Top set=true addr=true iface=true
+vfb nil ptr PANIC reflect: indirection through nil pointer to embedded struct
+vfb range PANIC reflect: Field index out of range
+vfberr invalidreflect: indirection through nil pointer to embedded struct field Base
+vfberr ok int set=true addr=true iface=true 1<nil>
+vfberr non PANIC reflect: call of reflect.Value.Field on string Value
+vfbf string set=true addr=true iface=true o
+vfbf none invalid
+vf ID int set=true addr=true iface=true 1
+vf name string set=false addr=true iface=false n
+vf Dup invalid
+vf Only string set=false addr=false iface=true o
+vf inner int set=false addr=false iface=false 4
+vf Exp int set=false addr=false iface=true 6
+vf unexp int set=false addr=false iface=false 7
+vf Extra string set=false addr=false iface=true e
+vf Mid main.Mid set=false addr=false iface=true
+vf Base *main.Base set=false addr=false iface=true
+vf Other main.Other set=false addr=false iface=true
+vf lower main.lower set=false addr=false iface=false
+vf Stringer fmt.Stringer set=false addr=false iface=true
+vf Fn func(int) int set=false addr=false iface=true
+vf hidden int set=false addr=false iface=false 8
+vf Named main.Base set=false addr=false iface=true
+vf PB *main.Base set=false addr=false iface=true
+vf nope invalid
+vfb int set=true addr=true iface=true 1
+vfb2 int set=false addr=false iface=true 6
+vfb3 int set=false addr=false iface=false 7
+vfb empty main.Top set=false addr=false iface=true
+vfb nil ptr PANIC reflect: indirection through nil pointer to embedded struct
+vfb range PANIC reflect: Field index out of range
+vfberr invalidreflect: indirection through nil pointer to embedded struct field Base
+vfberr ok int set=true addr=true iface=true 1<nil>
+vfberr non PANIC reflect: call of reflect.Value.Field on string Value
+vfbf string set=false addr=false iface=true o
+vfbf none invalid
+nil emb PANIC reflect: indirection through nil pointer to embedded struct
+nil emb err reflect: indirection through nil pointer to embedded struct field Base
+nil pl PANIC reflect: indirection through nil pointer to embedded struct
+pl int set=true addr=true iface=true 1
+pl set 9
+set promoted 77 78
+set lower PANIC reflect: reflect.Value.Set using value obtained using unexported field
+set unexp PANIC reflect: reflect.Value.SetInt using value obtained using unexported field
+iface unexp PANIC reflect.Value.Interface: cannot return value obtained from unexported field or method
+fmt unexp 8 {78 7}
+unexp chain []int set=false addr=true iface=falseint set=false addr=true iface=false 1*[]int set=false addr=false iface=false
+fbn non PANIC reflect: call of reflect.Value.FieldByName on int Value
+fbn ptr PANIC reflect: call of reflect.Value.FieldByName on ptr Value
+addr iface true
+addr iface2 true
+addr ptr true
+addr set 55
+elem addr true
+local method true
+anon int set=false addr=false iface=true 4int set=true addr=true iface=true 54 5
