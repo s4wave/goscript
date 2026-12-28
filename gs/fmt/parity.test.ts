@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import * as $ from '@goscript/builtin/index.js'
 
+import { EOF } from '@goscript/internal/ioerr/index.js'
+
 import * as fmt from './fmt.js'
 
 // Every expectation is what Go 1.27.5 prints for the same call, checked by
@@ -790,5 +792,72 @@ describe('fmt parity with go 1.27', () => {
       expect(n, input).toBe(1)
       expect(b.value, input).toBe(false)
     }
+  })
+})
+
+describe('Fscan', () => {
+  // reader returns the bytes of text one at a time, asynchronously if slow.
+  const reader = (text: string, slow: boolean) => {
+    const bytes = new TextEncoder().encode(text)
+    let i = 0
+    const read = (p: $.Bytes): [number, $.GoError] => {
+      if (i >= bytes.length) return [0, EOF]
+      ;(p as Uint8Array)[0] = bytes[i++]
+      return [1, null]
+    }
+    return {
+      Read: (p: $.Bytes) =>
+        slow ? Promise.resolve().then(() => read(p)) : read(p),
+      left: () => new TextDecoder().decode(bytes.slice(i)),
+    }
+  }
+  const pointer = (ref: $.VarRef<any>, type: string) =>
+    $.interfaceValue(ref, '*' + type, $.pointerType($.basicType(type)))
+
+  it.each([false, true])('scans a reader, asynchronous: %s', async (slow) => {
+    const n = $.varRef(0)
+    const s = $.varRef('')
+    const r = reader('12 é3 x', slow)
+    const result = fmt.Fscan(r, pointer(n, 'int'), pointer(s, 'string'))
+    expect(result instanceof Promise).toBe(slow)
+    expect(await result).toEqual([2, null])
+    expect(n.value).toBe(12)
+    expect($.jsString(s.value)).toBe('é3')
+
+    // Only the rune that ends the second word is read past it.
+    expect(r.left()).toBe('x')
+  })
+
+  it('scans a line and a format', async () => {
+    const a = $.varRef(0)
+    const b = $.varRef(0)
+    const [n, err] = await fmt.Fscanln(
+      reader('1\n2\n', true),
+      pointer(a, 'int'),
+      pointer(b, 'int'),
+    )
+    expect(n).toBe(1)
+    expect(err?.Error()).toBe('unexpected newline')
+    expect(
+      await fmt.Fscanf(
+        reader('7-8', false),
+        '%d-%d',
+        pointer(a, 'int'),
+        pointer(b, 'int'),
+      ),
+    ).toEqual([2, null])
+    expect([a.value, b.value]).toEqual([7, 8])
+  })
+
+  it('returns io.EOF at the end and the error of the reader', async () => {
+    const a = $.varRef(0)
+    expect(await fmt.Fscan(reader('', true), pointer(a, 'int'))).toEqual([
+      0,
+      EOF,
+    ])
+    const failure = $.newError('failed')
+    expect(
+      await fmt.Fscan({ Read: () => [0, failure] }, pointer(a, 'int')),
+    ).toEqual([0, failure])
   })
 })

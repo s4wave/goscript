@@ -348,41 +348,17 @@ export function FormatString(state: State, verb: number): string {
   return result
 }
 
-// The scanning functions read from standard input through the host, which
-// this runtime does not give the package. The string scans of scan.ts are
-// the ones a program uses.
-export function Scan(..._a: any[]): [number, $.GoError | null] {
-  return [0, $.newError('Scan not implemented')]
-}
-
-export function Scanf(
-  _format: string,
-  ..._a: any[]
-): [number, $.GoError | null] {
-  return [0, $.newError('Scanf not implemented')]
-}
-
-export function Scanln(..._a: any[]): [number, $.GoError | null] {
-  return [0, $.newError('Scanln not implemented')]
-}
-
-export function Fscan(_r: any, ..._a: any[]): [number, $.GoError | null] {
-  return [0, $.newError('Fscan not implemented')]
-}
-
-export function Fscanf(
-  _r: any,
-  _format: string,
-  ..._a: any[]
-): [number, $.GoError | null] {
-  return [0, $.newError('Fscanf not implemented')]
-}
-
-export function Fscanln(_r: any, ..._a: any[]): [number, $.GoError | null] {
-  return [0, $.newError('Fscanln not implemented')]
-}
-
-export { Sscan, Sscanln, Sscanf } from './scan.js'
+export {
+  Fscan,
+  Fscanf,
+  Fscanln,
+  Scan,
+  Scanf,
+  Scanln,
+  Sscan,
+  Sscanf,
+  Sscanln,
+} from './scan.js'
 
 // Scanner and ScanState are the interfaces a scanned value implements and
 // reads, registered above so that reflect knows them by name.

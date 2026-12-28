@@ -1,0 +1,147 @@
+1 <nil>
+2 <nil>
+4 <nil>
+3 12 -7 héllo 2500 true (1+2i)
+2 <nil>
+2 <nil>
+31 "last" "�z"
+0 EOF
+0 2 <nil> 1 2
+0 1 unexpected newline 3 2
+0 0 unexpected newline 3 2
+0 2 expected newline 4 5
+0 0 unexpected newline 4 5
+0 2 <nil> 7 8
+0 2 <nil> 1 22
+0 2 <nil> 3 4
+0 0 input does not match format 3 4
+0 0 input does not match format 3 4
+5 <nil> 123 45 678 ab
+"" <nil>
+2 <nil> {1 22} {333 4}
+1 <nil>
+0 expected integer
+"x"
+1 <nil>
+2 <nil>
+4 <nil>
+3 12 -7 héllo 2500 true (1+2i)
+2 <nil>
+2 <nil>
+31 "last" "�z"
+0 EOF
+1 2 <nil> 1 2
+1 1 unexpected newline 3 2
+1 0 unexpected newline 3 2
+1 2 expected newline 4 5
+1 0 unexpected newline 4 5
+1 2 <nil> 7 8
+1 2 <nil> 1 22
+1 2 <nil> 3 4
+1 0 input does not match format 3 4
+1 0 input does not match format 3 4
+5 <nil> 123 45 678 ab
+"" <nil>
+2 <nil> {1 22} {333 4}
+1 <nil>
+0 expected integer
+"x"
+1 <nil>
+2 <nil>
+4 <nil>
+3 12 -7 héllo 2500 true (1+2i)
+2 <nil>
+2 <nil>
+31 "last" "�z"
+0 EOF
+2 2 <nil> 1 2
+2 1 unexpected newline 3 2
+2 0 unexpected newline 3 2
+2 2 expected newline 4 5
+2 0 unexpected newline 4 5
+2 2 <nil> 7 8
+2 2 <nil> 1 22
+2 2 <nil> 3 4
+2 0 input does not match format 3 4
+2 0 input does not match format 3 4
+5 <nil> 123 45 678 ab
+"" <nil>
+2 <nil> {1 22} {333 4}
+1 <nil>
+0 expected integer
+"x"
+1 <nil>
+2 <nil>
+4 <nil>
+3 12 -7 héllo 2500 true (1+2i)
+2 <nil>
+2 <nil>
+31 "last" "�z"
+0 EOF
+3 2 <nil> 1 2
+3 1 unexpected newline 3 2
+3 0 unexpected newline 3 2
+3 2 expected newline 4 5
+3 0 unexpected newline 4 5
+3 2 <nil> 7 8
+3 2 <nil> 1 22
+3 2 <nil> 3 4
+3 0 input does not match format 3 4
+3 0 input does not match format 3 4
+5 <nil> 123 45 678 ab
+"" <nil>
+2 <nil> {1 22} {333 4}
+1 <nil>
+0 expected integer
+"x"
+1 <nil>
+2 <nil>
+4 <nil>
+3 12 -7 héllo 2500 true (1+2i)
+2 <nil>
+2 <nil>
+31 "last" "�z"
+0 EOF
+4 2 <nil> 1 2
+4 1 unexpected newline 3 2
+4 0 unexpected newline 3 2
+4 2 expected newline 4 5
+4 0 unexpected newline 4 5
+4 2 <nil> 7 8
+4 2 <nil> 1 22
+4 2 <nil> 3 4
+4 0 input does not match format 3 4
+4 0 input does not match format 3 4
+5 <nil> 123 45 678 ab
+"" <nil>
+2 <nil> {1 22} {333 4}
+1 <nil>
+0 EOF
+""
+1 <nil>
+2 <nil>
+4 <nil>
+3 12 -7 héllo 2500 true (1+2i)
+2 <nil>
+2 <nil>
+31 "last" "�z"
+0 EOF
+5 2 <nil> 1 2
+5 1 unexpected newline 3 2
+5 0 unexpected newline 3 2
+5 2 expected newline 4 5
+5 0 unexpected newline 4 5
+5 2 <nil> 7 8
+5 2 <nil> 1 22
+5 2 <nil> 3 4
+5 0 input does not match format 3 4
+5 0 input does not match format 3 4
+5 <nil> 123 45 678 ab
+"" <nil>
+2 <nil> {1 22} {333 4}
+1 <nil>
+0 EOF
+""
+0 rerr
+0 rerr
+0

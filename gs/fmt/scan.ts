@@ -72,8 +72,135 @@ const sign_ = '+-'
 const period = '.'
 const exponent = 'eEpP'
 
-// scanner scans values from a string, as Go's ss does. It implements
-// ScanState, so a value with a Scan method reads the same input.
+// readResult is what a ReadRune or Read call of a reader returns.
+type readResult = [number, number, $.GoError] | [number, $.GoError]
+
+// starved is thrown when the input that a reader has given so far runs out
+// and the reader suspends. The step in hand runs again once ready settles.
+class starved {
+  constructor(
+    readonly feed: runeFeed,
+    readonly ready: globalThis.Promise<unknown>,
+  ) {}
+}
+
+// runeFeed reads the runes of a reader one by one, as Go's ss does, so that
+// a scan takes no more of the input than it needs.
+class runeFeed {
+  // text holds the runes read so far, as a Go string.
+  public text = ''
+  // ended is set at the end of the input or by an error, which err holds.
+  public ended = false
+  public err: $.GoError = null
+  // unreads is set when the reader can take the last rune back.
+  private readonly unreads: boolean
+
+  constructor(private readonly reader: any) {
+    this.unreads =
+      typeof reader?.ReadRune === 'function' &&
+      typeof reader?.UnreadRune === 'function'
+  }
+
+  // fill reads one rune, and throws starved if the reader suspends. By then
+  // the runes that follow and that wanted accepts are read as well, at most
+  // limit of them, which saves running the step again for each.
+  public fill(wanted: ((r: number) => boolean) | null, limit: number): void {
+    const read: unknown = $.runCallbacks(this.readRune())
+    if (read instanceof Promise) {
+      throw new starved(this, this.fillRun(read, wanted, limit))
+    }
+  }
+
+  private async fillRun(
+    read: globalThis.Promise<number>,
+    wanted: ((r: number) => boolean) | null,
+    limit: number,
+  ): globalThis.Promise<void> {
+    let r = await read
+    while (--limit > 0 && r !== eof && wanted !== null && wanted(r)) {
+      r = await $.runCallbacks(this.readRune())
+    }
+  }
+
+  // readRune appends the next rune to text and returns it, or eof.
+  private *readRune(): Generator<unknown, number, any> {
+    if (this.unreads) {
+      const [r, , err]: [number, number, $.GoError] =
+        yield this.reader.ReadRune()
+      if (err !== null) {
+        return this.end(err)
+      }
+      this.text += $.runeToString(r)
+      return r
+    }
+
+    // A reader without ReadRune gives single bytes up to a whole rune.
+    let bytes = ''
+    do {
+      const b = new Uint8Array(1)
+      let n = 0
+      while (n === 0) {
+        let err: $.GoError
+        ;[n, err] = yield this.reader.Read(b)
+        if (n === 0 && err !== null) {
+          if (bytes === '' || err !== EOF) {
+            return this.end(err)
+          }
+          break
+        }
+      }
+      if (n === 0) {
+        break
+      }
+      bytes += String.fromCharCode(b[0])
+    } while (!fullRune(bytes))
+    this.text += bytes
+    return $.decodeRuneInString(bytes, 0)[0]
+  }
+
+  private end(err: $.GoError): number {
+    this.ended = true
+    this.err = err === EOF ? null : err
+    return eof
+  }
+
+  // release gives the rune at pos, which the scan has not used, back to a
+  // reader that takes it. Any other reader loses it, as in Go.
+  public release(pos: number): unknown {
+    return this.unreads && pos < this.text.length ?
+        this.reader.UnreadRune()
+      : undefined
+  }
+}
+
+// fullRune reports whether bytes, the start of a string, hold a whole rune or
+// can never become one.
+function fullRune(bytes: string): boolean {
+  const c = bytes.charCodeAt(0)
+  const size =
+    c < 0xc2 || c > 0xf4 ? 1
+    : c < 0xe0 ? 2
+    : c < 0xf0 ? 3
+    : 4
+  if (bytes.length >= size) {
+    return true
+  }
+
+  // Bytes that continue no rune decode as single ones. The second byte has
+  // the narrower range that rules out surrogates and overlong forms.
+  for (let i = 1; i < bytes.length; i++) {
+    const b = bytes.charCodeAt(i)
+    const low = i > 1 ? 0x80 : ({ 0xe0: 0xa0, 0xf0: 0x90 }[c] ?? 0x80)
+    const high = i > 1 ? 0xbf : ({ 0xed: 0x9f, 0xf4: 0x8f }[c] ?? 0xbf)
+    if (b < low || b > high) {
+      return true
+    }
+  }
+  return false
+}
+
+// scanner scans values from a string or a reader, as Go's ss does. It
+// implements ScanState, so a value with a Scan method reads the same input.
 class scanner {
   // pos is the byte offset of the next rune of str.
   private pos = 0
@@ -89,11 +216,14 @@ class scanner {
   private maxWid = hugeWid
   // buf accumulates the token of the item in hand, as a Go string.
   private buf = ''
+  // wanted accepts the runes of the run being read, if one is.
+  private wanted: ((r: number) => boolean) | null = null
 
   constructor(
-    private readonly str: string,
+    private str: string,
     private readonly nlIsSpace: boolean,
     private readonly nlIsEnd: boolean,
+    private readonly feed: runeFeed | null = null,
   ) {}
 
   // error panics with the Go error err.
@@ -113,6 +243,9 @@ class scanner {
     if (this.atEOF || this.count >= this.argLimit) {
       return null
     }
+    if (this.feed !== null && this.pos === this.str.length) {
+      this.fill(this.feed)
+    }
     const [r, size] = $.decodeRuneInString(this.str, this.pos)
     if (size === 0) {
       this.atEOF = true
@@ -125,6 +258,39 @@ class scanner {
       this.atEOF = true
     }
     return [r, size]
+  }
+
+  // fill reads the next rune of the feed into str, unless it is at its end.
+  private fill(feed: runeFeed): void {
+    if (this.pos === feed.text.length && !feed.ended) {
+      feed.fill(this.wanted, this.argLimit - this.count)
+    }
+    this.str = feed.text
+    if (this.pos === this.str.length && feed.err !== null) {
+      this.error(feed.err)
+    }
+  }
+
+  // step runs f, a part of the scan. When the reader suspends within it, f
+  // runs again from the same place once there is more input.
+  private *step<T>(f: () => T): Generator<unknown, T, unknown> {
+    if (this.feed === null) {
+      return f()
+    }
+    const { pos, unreadPos, count, atEOF, argLimit, maxWid, buf } = this
+    const start = { pos, unreadPos, count, atEOF, argLimit, maxWid, buf }
+    for (;;) {
+      this.wanted = null
+      try {
+        return f()
+      } catch (err) {
+        if (!(err instanceof starved) || err.feed !== this.feed) {
+          throw err
+        }
+        Object.assign(this, start)
+        yield err.ready
+      }
+    }
   }
 
   // getRune reads the next rune, or returns eof at the end of the input.
@@ -200,6 +366,7 @@ class scanner {
     if (skipSpace) {
       this.SkipSpace()
     }
+    this.wanted = f
     for (;;) {
       const r = this.getRune()
       if (r === eof) {
@@ -211,6 +378,7 @@ class scanner {
       }
       this.buf += $.runeToString(r)
     }
+    this.wanted = null
     return this.buf
   }
 
@@ -302,9 +470,11 @@ class scanner {
         this.errorString('expected integer')
       }
     }
+    this.wanted = (r) => r < 0x80 && digits.includes(String.fromCharCode(r))
     while (this.accept(digits)) {
       // Read the digits.
     }
+    this.wanted = null
     return this.buf
   }
 
@@ -632,11 +802,15 @@ class scanner {
 
   // ReadRune implements ScanState.
   public ReadRune(): [number, number, $.GoError] {
-    const rune = this.readRune()
-    if (rune === null) {
-      return [0, 0, EOF]
+    try {
+      const rune = this.readRune()
+      return rune === null ? [0, 0, EOF] : [rune[0], rune[1], null]
+    } catch (err) {
+      if (err instanceof scanError) {
+        return [0, 0, err.err]
+      }
+      throw err
     }
-    return [rune[0], rune[1], null]
   }
 
   // UnreadRune implements ScanState.
@@ -759,29 +933,54 @@ class scanner {
     this.errorString("can't scan type: " + typeName)
   }
 
-  // doScan does the work of Sscan and Sscanln, without a format.
+  // finish gives an unused rune back to the reader after a scan.
+  private *finish(
+    scan: Generator<unknown, [number, $.GoError], any>,
+  ): Generator<unknown, [number, $.GoError], any> {
+    const result = yield* scan
+    yield this.feed?.release(this.pos)
+    return result
+  }
+
+  // run drives a scan and returns a promise only if the reader suspends.
+  private run(
+    scan: Generator<unknown, [number, $.GoError], any>,
+  ): [number, $.GoError] {
+    return $.runCallbacks(this.feed === null ? scan : this.finish(scan))
+  }
+
+  // doScan does the work of Scan and Scanln, without a format.
   public doScan(args: any[]): [number, $.GoError] {
+    return this.run(this.scanAll(args))
+  }
+
+  private *scanAll(args: any[]): Generator<unknown, [number, $.GoError], any> {
     let numProcessed = 0
     try {
       for (const arg of args) {
-        this.scanOne(0x76, arg) // 'v'
+        yield* this.step(() => this.scanOne(0x76, arg)) // 'v'
         numProcessed++
       }
       // Scanln wants a newline or the end of the input after the last item.
       if (this.nlIsEnd) {
-        for (;;) {
-          const r = this.getRune()
-          if (r === 0x0a || r === eof) {
-            break
-          }
-          if (!isSpace(r)) {
-            this.errorString('expected newline')
-          }
-        }
+        yield* this.step(() => this.endOfLine())
       }
       return [numProcessed, null]
     } catch (err) {
       return [numProcessed, recovered(err)]
+    }
+  }
+
+  // endOfLine reads up to a newline or the end of the input, past spaces.
+  private endOfLine(): void {
+    for (;;) {
+      const r = this.getRune()
+      if (r === 0x0a || r === eof) {
+        return
+      }
+      if (!isSpace(r)) {
+        this.errorString('expected newline')
+      }
     }
   }
 
@@ -867,14 +1066,22 @@ class scanner {
     return i - at
   }
 
-  // doScanf does the work of Sscanf.
+  // doScanf does the work of Scanf.
   public doScanf(format: string, args: any[]): [number, $.GoError] {
+    return this.run(this.scanFormat(format, args))
+  }
+
+  private *scanFormat(
+    format: string,
+    args: any[],
+  ): Generator<unknown, [number, $.GoError], any> {
     let numProcessed = 0
     try {
       const end = format.length - 1
       // One item per non-trivial part of the format.
       for (let i = 0; i <= end; ) {
-        const w = this.advance(format, i)
+        const at = i
+        const w = yield* this.step(() => this.advance(format, at))
         if (w > 0) {
           i += w
           continue
@@ -900,10 +1107,10 @@ class scanner {
         i += verbWidth
 
         if (verb !== 0x63) {
-          this.SkipSpace()
+          yield* this.step(() => this.SkipSpace())
         }
         if (verb === 0x25) {
-          this.scanPercent()
+          yield* this.step(() => this.scanPercent())
           continue // No argument is consumed.
         }
         this.argLimit = this.limit
@@ -919,7 +1126,8 @@ class scanner {
               "'",
           )
         }
-        this.scanOne(verb, args[numProcessed])
+        const arg = args[numProcessed]
+        yield* this.step(() => this.scanOne(verb, arg))
         numProcessed++
         this.argLimit = this.limit
       }
@@ -1260,4 +1468,59 @@ export function Sscanf(
   ...a: any[]
 ): [number, $.GoError] {
   return new scanner(str, false, false).doScanf(format, a)
+}
+
+// newFeed returns the feed of the reader r.
+function newFeed(r: any): runeFeed {
+  return new runeFeed($.pointerValueOrNil(r))
+}
+
+// stdin reads the standard input of the host.
+const stdin = {
+  Read(b: Uint8Array): readResult {
+    try {
+      const n = $.getHostRuntime().readFD(0, b)
+      return n === null || n === 0 ? [0, EOF] : [n, null]
+    } catch (err) {
+      return [0, $.newError('read /dev/stdin: ' + (err as Error).message)]
+    }
+  },
+}
+
+// Fscan scans text read from r, storing successive space-separated values
+// into successive arguments. Newlines count as space. It returns a promise
+// if a call of the reader does.
+export function Fscan(r: any, ...a: any[]): [number, $.GoError] {
+  return new scanner('', true, false, newFeed(r)).doScan(a)
+}
+
+// Fscanln is like Fscan, but stops scanning at a newline and after the final
+// item there must be a newline or the end of the input.
+export function Fscanln(r: any, ...a: any[]): [number, $.GoError] {
+  return new scanner('', false, true, newFeed(r)).doScan(a)
+}
+
+// Fscanf scans text read from r, storing successive space-separated values
+// into successive arguments as the format determines.
+export function Fscanf(
+  r: any,
+  format: string,
+  ...a: any[]
+): [number, $.GoError] {
+  return new scanner('', false, false, newFeed(r)).doScanf(format, a)
+}
+
+// Scan scans text read from standard input as Fscan does.
+export function Scan(...a: any[]): [number, $.GoError] {
+  return Fscan(stdin, ...a)
+}
+
+// Scanln scans text read from standard input as Fscanln does.
+export function Scanln(...a: any[]): [number, $.GoError] {
+  return Fscanln(stdin, ...a)
+}
+
+// Scanf scans text read from standard input as Fscanf does.
+export function Scanf(format: string, ...a: any[]): [number, $.GoError] {
+  return Fscanf(stdin, format, ...a)
 }
