@@ -30,7 +30,7 @@ export async function ReadFile(name: string): Promise<[$.Bytes, $.GoError]> {
     try {
       return [denoObj.readFileSync(name), null]
     } catch (err) {
-      return [null, newHostError(err)]
+      return [null, newHostError(err, "open", name)]
     }
   }
   const nodeFS = getNodeFS()
@@ -38,7 +38,7 @@ export async function ReadFile(name: string): Promise<[$.Bytes, $.GoError]> {
     try {
       return [nodeFS.readFileSync(name), null]
     } catch (err) {
-      return [null, newHostError(err)]
+      return [null, newHostError(err, "open", name)]
     }
   }
   if (getCallbackFS() !== null) {
@@ -55,7 +55,7 @@ export async function WriteFile(name: string, data: $.Bytes, perm: number): Prom
       denoObj.writeFileSync(name, buf, { mode: perm })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "open", name)
     }
   }
   const nodeFS = getNodeFS()
@@ -64,7 +64,7 @@ export async function WriteFile(name: string, data: $.Bytes, perm: number): Prom
       nodeFS.writeFileSync(name, buf, { mode: perm })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "open", name)
     }
   }
   if (getCallbackFS() !== null) {
@@ -80,7 +80,7 @@ export async function Mkdir(name: string, perm: number): Promise<$.GoError> {
       denoObj.mkdirSync(name, { mode: perm })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "mkdir", name)
     }
   }
   const nodeFS = getNodeFS()
@@ -89,7 +89,7 @@ export async function Mkdir(name: string, perm: number): Promise<$.GoError> {
       nodeFS.mkdirSync(name, { mode: perm })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "mkdir", name)
     }
   }
   if (getCallbackFS() !== null) {
@@ -105,7 +105,7 @@ export async function MkdirAll(path: string, perm: number): Promise<$.GoError> {
       denoObj.mkdirSync(path, { mode: perm, recursive: true })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "mkdir", path)
     }
   }
   const nodeFS = getNodeFS()
@@ -114,7 +114,7 @@ export async function MkdirAll(path: string, perm: number): Promise<$.GoError> {
       nodeFS.mkdirSync(path, { mode: perm, recursive: true })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "mkdir", path)
     }
   }
   if (getCallbackFS() !== null) {
@@ -130,7 +130,7 @@ export async function RemoveAll(path: string): Promise<$.GoError> {
       denoObj.removeSync(path, { recursive: true })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "remove", path)
     }
   }
   const nodeFS = getNodeFS()
@@ -139,7 +139,7 @@ export async function RemoveAll(path: string): Promise<$.GoError> {
       nodeFS.rmSync(path, { force: true, recursive: true })
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "remove", path)
     }
   }
   if (getCallbackFS() !== null) {
@@ -155,7 +155,7 @@ export async function Chdir(dir: string): Promise<$.GoError> {
       denoObj.chdir(dir)
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "chdir", dir)
     }
   }
   const processObj = (globalThis as any).process
@@ -164,7 +164,7 @@ export async function Chdir(dir: string): Promise<$.GoError> {
       processObj.chdir(dir)
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "chdir", dir)
     }
   }
   if (getCallbackFS() !== null) {
@@ -188,7 +188,7 @@ export async function Chmod(name: string, mode: number): Promise<$.GoError> {
       denoObj.chmodSync(name, mode)
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "chmod", name)
     }
   }
   const nodeFS = getNodeFS()
@@ -197,7 +197,7 @@ export async function Chmod(name: string, mode: number): Promise<$.GoError> {
       nodeFS.chmodSync(name, mode)
       return null
     } catch (err) {
-      return newHostError(err)
+      return newHostError(err, "chmod", name)
     }
   }
   if (getCallbackFS() !== null) {
@@ -221,12 +221,17 @@ class hostFS {
     this.root = init?.root ?? "."
   }
 
-  public Open(name: string): Promise<[File | null, $.GoError]> {
+  public async Open(name: string): Promise<[File | null, $.GoError]> {
     if (!ValidPath(name)) {
-      return Promise.resolve([null, ErrInvalid])
+      return [null, new fs.PathError({ Op: "open", Path: name, Err: ErrInvalid })]
     }
     const fullPath = name === "." ? this.root : this.root.replace(/\/+$/, "") + "/" + name
-    return Open(fullPath)
+    const [f, err] = await Open(fullPath)
+    if (err instanceof fs.PathError) {
+      // The error names the file as the caller does, not where it is.
+      err.Path = name
+    }
+    return [f, err]
   }
 }
 

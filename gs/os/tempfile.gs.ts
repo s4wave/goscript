@@ -66,7 +66,7 @@ async function createTempFile(path: string): Promise<[File | null, $.GoError]> {
       })
       return [createHostFile(path, handle?.rid ?? -1, handle), null]
     } catch (err) {
-      return [null, newHostError(err)]
+      return [null, newHostError(err, "open", path)]
     }
   }
 
@@ -75,7 +75,7 @@ async function createTempFile(path: string): Promise<[File | null, $.GoError]> {
     try {
       return [createHostFile(path, nodeFS.openSync(path, "wx+", 0o600)), null]
     } catch (err) {
-      return [null, newHostError(err)]
+      return [null, newHostError(err, "open", path)]
     }
   }
 

@@ -11,7 +11,7 @@ async function statWithHost(op: "stat" | "lstat", name: string): Promise<[fs.Fil
 		try {
 			return [createFileInfo(name, denoObj[syncMethod](name)), null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, op, name)]
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -19,7 +19,7 @@ async function statWithHost(op: "stat" | "lstat", name: string): Promise<[fs.Fil
 		try {
 			return [createFileInfo(name, nodeFS[syncMethod](name)), null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, op, name)]
 		}
 	}
 	if (op === "stat" || getCallbackFS() !== null) {

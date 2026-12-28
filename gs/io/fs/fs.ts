@@ -513,49 +513,18 @@ export class PathError {
     })
     return ok && t!.Timeout()
   }
-
-  // Register this type with the runtime type system
-  static __typeInfo = $.registerStructType(
-    'fs.PathError',
-    new PathError(),
-    [
-      {
-        name: 'Error',
-        args: [],
-        returns: [{ type: { kind: $.TypeKind.Basic, name: 'string' } }],
-      },
-      {
-        name: 'Unwrap',
-        args: [],
-        returns: [
-          {
-            type: $.errorInterfaceType,
-          },
-        ],
-      },
-      {
-        name: 'Timeout',
-        args: [],
-        returns: [{ type: { kind: $.TypeKind.Basic, name: 'boolean' } }],
-      },
-    ],
-    PathError,
-    [
-      {
-        name: 'Op',
-        key: 'Op',
-        type: { kind: $.TypeKind.Basic, name: 'string' },
-      },
-      {
-        name: 'Path',
-        key: 'Path',
-        type: { kind: $.TypeKind.Basic, name: 'string' },
-      },
-      {
-        name: 'Err',
-        key: 'Err',
-        type: $.errorInterfaceType,
-      },
-    ],
-  )
 }
+
+$.registerErrorType(
+  'fs.PathError',
+  PathError,
+  [
+    $.structField('Op', $.basicType('string'), [0], 0, true),
+    $.structField('Path', $.basicType('string'), [1], 16, true),
+    $.structField('Err', 'error', [2], 32, true),
+  ],
+  [
+    $.methodSignature('Unwrap', [], ['error'], true),
+    $.methodSignature('Timeout', [], [$.basicType('bool')], true),
+  ],
+)

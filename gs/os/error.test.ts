@@ -44,10 +44,33 @@ describe('os error classification', () => {
   it('recognizes host filesystem error codes', () => {
     // Translate the host's missing, existing and permission error codes.
     expect(IsNotExist(newHostError(hostError('ENOENT')))).toBe(true)
-    expect(IsNotExist(newHostError(hostError('ENOTDIR')))).toBe(true)
+    expect(IsNotExist(newHostError(hostError('ENOTDIR')))).toBe(false)
     expect(IsExist(newHostError(hostError('EEXIST')))).toBe(true)
     expect(IsPermission(newHostError(hostError('EACCES')))).toBe(true)
     expect(IsPermission(newHostError(hostError('EPERM')))).toBe(true)
+  })
+
+  it('names the operation and the paths of a host error as Go does', () => {
+    // Node names its system call, the path and the error code.
+    const err = (syscall: string) =>
+      Object.assign(hostError('ENOENT'), { syscall, path: '/x' })
+    const open = newHostError(err('open'))
+    expect(open).toBeInstanceOf(PathError)
+    expect(open?.Error()).toBe('open /x: no such file or directory')
+    expect(newHostError(err('scandir'))?.Error()).toMatch(/^open \/x: /)
+    expect(newHostError(err('unlink'))?.Error()).toMatch(/^remove \/x: /)
+    expect(newHostError(err('rename'), 'rename', '/x', '/y')?.Error()).toBe(
+      'rename /x /y: no such file or directory',
+    )
+
+    // Another host gives a code or a message alone.
+    expect(newHostError(hostError('EACCES'), 'stat', '/x')?.Error()).toBe(
+      'stat /x: permission denied',
+    )
+    expect(newHostError(new Error('odd'), 'stat', '/x')?.Error()).toBe(
+      'stat /x: odd',
+    )
+    expect(newHostError(hostError('EIO'))?.Error()).toBe('I/O error')
   })
 
   it('does not treat unrelated host errors as filesystem sentinels', () => {

@@ -1,0 +1,82 @@
+<nil>
+open: open $DIR/no: no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   open $DIR/no no such file or directory true
+true
+readfile: open $DIR/no: no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   open $DIR/no no such file or directory true
+stat: stat $DIR/no: no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   stat $DIR/no no such file or directory true
+lstat: lstat $DIR/no: no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   lstat $DIR/no no such file or directory true
+statnd: stat $DIR/file/x: not a directory | *fs.PathError true true | ne=false nd=true inv=false
+   stat $DIR/file/x not a directory false
+readlink: readlink $DIR/file: invalid argument | *fs.PathError true true | ne=false nd=false inv=false
+   readlink $DIR/file invalid argument false
+readdir: open $DIR/no: no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   open $DIR/no no such file or directory true
+readdirf: open $DIR/file: not a directory | *fs.PathError true true | ne=false nd=true inv=false
+   open $DIR/file not a directory false
+readfiledir: read $DIR: is a directory | *fs.PathError true true | ne=false nd=false inv=false
+   read $DIR is a directory false
+dirfs: open nope: no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   open nope no such file or directory true
+dirfs2: open ../x: invalid argument | *fs.PathError true false | ne=false nd=false inv=true
+   open ../x invalid argument false
+no such file or directory permission denied invalid argument
+<nil> x: invalid argument
+true true 2 13 no such file or directory
+noent
+true true false true true
+syscall.Errno no such file or directory 2 696e76616c696420617267756d656e74 0x2 "no such file or directory"
+false true true errno 0 errno 9999
+5
+true false true
+a b: file exists true false true
+l o n: no such file or directory *os.LinkError true
+s: invalid argument *os.SyscallError invalid argument
+true
+readat: readat $DIR/file: negative offset | *fs.PathError true false | ne=false nd=false inv=false
+   readat $DIR/file negative offset false
+<nil>
+close2: close $DIR/file: file already closed | *fs.PathError true false | ne=false nd=false inv=false
+   close $DIR/file file already closed false
+readclosed: read $DIR/file: file already closed | *fs.PathError true false | ne=false nd=false inv=false
+   read $DIR/file file already closed false
+seekclosed: seek $DIR/file: file already closed | *fs.PathError true false | ne=false nd=false inv=false
+   seek $DIR/file file already closed false
+statclosed: stat $DIR/file: file already closed | *fs.PathError true false | ne=false nd=false inv=false
+   stat $DIR/file file already closed false
+empty: open : no such file or directory | *fs.PathError true true | ne=true nd=false inv=false
+   open  no such file or directory true
+nil: invalid argument | *errors.errorString false false | ne=false nd=false inv=true
+<nil>
+10 <nil>
+10 <nil>
+2 <nil>
+4 <nil>
+2345
+7 <nil>
+2 <nil>
+7 <nil>
+3 <nil>
+ab95
+0 EOF
+true true
+1 <nil>
+2 EOF
+4 <nil>
+Z123
+0 <nil>
+Z123456ab9 <nil>
+10 seek -rw-r--r-- <nil>
+<nil> <nil>
+<nil>
+1 <nil>
+3 <nil>
+0 <nil>
+Z12end <nil>
+2 <nil>
+1 <nil>
+2end
+<nil>
+true true

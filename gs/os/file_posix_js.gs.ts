@@ -17,12 +17,12 @@ export function ignoringEINTR2(fn: () => [string, $.GoError]): [string, $.GoErro
 	return fn()
 }
 
-function runSyncOrHostError(fn: () => void): $.GoError {
+function runSyncOrHostError(op: string, name: string, fn: () => void): $.GoError {
 	try {
 		fn()
 		return null
 	} catch (err) {
-		return newHostError(err)
+		return newHostError(err, op, name)
 	}
 }
 
@@ -30,12 +30,12 @@ export async function Chmod(name: string, mode: number): Promise<$.GoError> {
 	const denoObj = getDeno()
 	const denoChmod = denoObj?.chmodSync
 	if (denoChmod) {
-		return runSyncOrHostError(() => denoChmod.call(denoObj, name, mode))
+		return runSyncOrHostError("chmod", name, () => denoChmod.call(denoObj, name, mode))
 	}
 	const nodeFS = getNodeFS()
 	const nodeChmod = nodeFS?.chmodSync
 	if (nodeChmod) {
-		return runSyncOrHostError(() => nodeChmod.call(nodeFS, name, mode))
+		return runSyncOrHostError("chmod", name, () => nodeChmod.call(nodeFS, name, mode))
 	}
 	return callbackFSErr("chmod", name, mode)
 }
@@ -44,12 +44,12 @@ export async function Chown(name: string, uid: number, gid: number): Promise<$.G
 	const denoObj = getDeno()
 	const denoChown = denoObj?.chownSync
 	if (denoChown) {
-		return runSyncOrHostError(() => denoChown.call(denoObj, name, uid, gid))
+		return runSyncOrHostError("chown", name, () => denoChown.call(denoObj, name, uid, gid))
 	}
 	const nodeFS = getNodeFS()
 	const nodeChown = nodeFS?.chownSync
 	if (nodeChown) {
-		return runSyncOrHostError(() => nodeChown.call(nodeFS, name, uid, gid))
+		return runSyncOrHostError("chown", name, () => nodeChown.call(nodeFS, name, uid, gid))
 	}
 	return callbackFSErr("chown", name, uid, gid)
 }
@@ -58,7 +58,7 @@ export async function Lchown(name: string, uid: number, gid: number): Promise<$.
 	const nodeFS = getNodeFS()
 	const nodeLchown = nodeFS?.lchownSync
 	if (nodeLchown) {
-		return runSyncOrHostError(() => nodeLchown.call(nodeFS, name, uid, gid))
+		return runSyncOrHostError("lchown", name, () => nodeLchown.call(nodeFS, name, uid, gid))
 	}
 	return callbackFSErr("lchown", name, uid, gid)
 }
@@ -74,7 +74,7 @@ export async function Chtimes(name: string, atime: time.Time, mtime: time.Time):
 			denoObj.utimeSync(name, fileTime(atime, current?.atime), fileTime(mtime, current?.mtime))
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "chtimes", name)
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -84,7 +84,7 @@ export async function Chtimes(name: string, atime: time.Time, mtime: time.Time):
 			nodeFS.utimesSync(name, fileTime(atime, current?.atime), fileTime(mtime, current?.mtime))
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "chtimes", name)
 		}
 	}
 	if (getCallbackFS() !== null) {

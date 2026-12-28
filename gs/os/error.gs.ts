@@ -100,16 +100,20 @@ export class SyscallError {
 		let { value: t, ok: ok } = $.typeAssert<timeout>(e.Err, 'timeout')
 		return ok && t!.Timeout()
 	}
-
-	// Register this type with the runtime type system
-	static __typeInfo = $.registerStructType(
-	  'os.SyscallError',
-	  new SyscallError(),
-	  [{ name: "Error", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "Unwrap", args: [], returns: [{ type: $.errorInterfaceType }] }, { name: "Timeout", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "boolean" } }] }],
-	  SyscallError,
-	  [{ name: "Syscall", key: "Syscall", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "Err", key: "Err", type: $.errorInterfaceType }]
-	);
 }
+
+$.registerErrorType(
+	'os.SyscallError',
+	SyscallError,
+	[
+		$.structField('Syscall', $.basicType('string'), [0], 0, true),
+		$.structField('Err', 'error', [1], 16, true),
+	],
+	[
+		$.methodSignature('Unwrap', [], ['error'], true),
+		$.methodSignature('Timeout', [], [$.basicType('bool')], true),
+	],
+)
 
 // NewSyscallError returns, as an error, a new [SyscallError]
 // with the given system call name and error details.

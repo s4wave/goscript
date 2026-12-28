@@ -1,5 +1,6 @@
 import * as $ from "@goscript/builtin/index.js";
 import { ErrClosed, ErrInvalid, ErrUnimplemented } from "./error.gs.js";
+import { LinkError } from "./file_constants_js.gs.js";
 
 import * as fs from "@goscript/io/fs/index.js"
 import { FileInfoToDirEntry } from "@goscript/io/fs/readdir.js"
@@ -26,48 +27,87 @@ export type HostStatLike = {
 	size?: number
 }
 
-export function newHostError(err: unknown): $.GoError {
-	const message =
-		err instanceof Error ? err.message
-		: typeof err === "string" ? err
-		: String(err)
-	const target = hostErrorTarget(err)
-	const hostErr: Exclude<$.GoError, null> = {
-		Error: () => message,
+// newHostError returns the Go error for an error that the host threw: an
+// fs.PathError or a LinkError that holds an error number, as in Go, where the
+// operation and the path of the file are known, and otherwise its cause
+// alone. The caller gives the operation, which the host's error may name more
+// exactly, and the path or the two paths of it as Go strings.
+export function newHostError(err: unknown, hostOp = "", name?: string, newName?: string): $.GoError {
+	// The error's cause is an error number, or keeps the host's text where
+	// the host gives no code that Go has a number for.
+	const errno = hostErrno[hostErrorText(err, "code")]
+	const cause = errno !== undefined ? syscall.errnoError(errno) : $.newError(
+			err instanceof Error ? err.message
+			: typeof err === "string" ? err
+			: String(err),
+		)
+
+	// The operation is the one the host names, or else hostOp.
+	const syscallName = hostErrorText(err, "syscall") || hostOp
+	const op = hostOps[syscallName] ?? syscallName
+	const path = name ?? $.goString(hostErrorText(err, "path"))
+	if (op === "" || (path === "" && name === undefined)) {
+		return cause
 	}
-	Object.defineProperty(hostErr, "Is", {
-		value: (candidate: $.GoError) => target !== null && candidate === target,
-	})
-	return hostErr
+	return newName !== undefined ?
+			new LinkError({ Op: op, Old: path, New: newName, Err: cause })
+		: new fs.PathError({ Op: op, Path: path, Err: cause })
 }
 
-function hostErrorTarget(err: unknown): $.GoError {
-	const codeValue = typeof err === "object" && err !== null && "code" in err
-		? Reflect.get(err, "code")
-		: ""
-	const code = codeValue === undefined ? "" : String(codeValue)
-	switch (code) {
-	case "ENOENT":
-	case "ENOTDIR":
-		return fs.ErrNotExist
-	case "EEXIST":
-		return fs.ErrExist
-	case "EACCES":
-	case "EPERM":
-		return fs.ErrPermission
-	case "EBADF":
-		return ErrClosed
-	case "EINVAL":
-		return ErrInvalid
-	default:
-		return null
-	}
+// hostErrorText returns the text of a property of an error of the host, or ""
+// if it has none.
+function hostErrorText(err: unknown, property: string): string {
+	const value = typeof err === "object" && err !== null ? Reflect.get(err, property) : undefined
+	return typeof value === "string" ? value : ""
+}
+
+// hostOps names the operations of package os whose name in Go differs from
+// that of the host's system call.
+const hostOps: Record<string, string> = {
+	copyfile: "open",
+	fstat: "stat",
+	ftruncate: "truncate",
+	fsync: "sync",
+	lutime: "chtimes",
+	mkdtemp: "mkdir",
+	rm: "remove",
+	rmdir: "remove",
+	scandir: "open",
+	unlink: "remove",
+	utime: "chtimes",
+	utimes: "chtimes",
+}
+
+// hostErrno holds the error number of each code of the host that a file
+// operation gives.
+const hostErrno: Record<string, syscall.Errno | undefined> = {
+	EACCES: syscall.EACCES,
+	EAGAIN: syscall.EAGAIN,
+	EBADF: syscall.EBADF,
+	EBUSY: syscall.EBUSY,
+	EEXIST: syscall.EEXIST,
+	EINVAL: syscall.EINVAL,
+	EIO: syscall.EIO,
+	EISDIR: syscall.EISDIR,
+	ELOOP: syscall.ELOOP,
+	EMFILE: syscall.EMFILE,
+	ENAMETOOLONG: syscall.ENAMETOOLONG,
+	ENOENT: syscall.ENOENT,
+	ENOSPC: syscall.ENOSPC,
+	ENOSYS: syscall.ENOSYS,
+	ENOTDIR: syscall.ENOTDIR,
+	ENOTEMPTY: syscall.ENOTEMPTY,
+	EPERM: syscall.EPERM,
+	EPIPE: syscall.EPIPE,
+	EROFS: syscall.EROFS,
+	EXDEV: syscall.EXDEV,
 }
 
 // callbackFSInvoke calls the named function of the callback filesystem, if
-// the host uses one, with the given arguments. It returns the first result
+// the host uses one, with the given arguments. An error names the given
+// paths. It returns the first result
 // of the call, or ErrUnimplemented when there is no callback filesystem.
-export async function callbackFSInvoke(name: string, ...args: unknown[]): Promise<[unknown, $.GoError]> {
+export async function callbackFSInvoke(name: string, paths: string[], ...args: unknown[]): Promise<[unknown, $.GoError]> {
 	const cbfs = getCallbackFS()
 	if (cbfs === null) {
 		return [undefined, ErrUnimplemented]
@@ -75,14 +115,14 @@ export async function callbackFSInvoke(name: string, ...args: unknown[]): Promis
 	try {
 		return [await callbackFSCall(cbfs, name, ...args), null]
 	} catch (err) {
-		return [undefined, newHostError(err)]
+		return [undefined, newHostError(err, name, ...paths)]
 	}
 }
 
 // callbackFSResult is like callbackFSInvoke, for a function whose first
 // argument is a path, which it resolves against the working directory.
 export function callbackFSResult(name: string, path: string, ...args: unknown[]): Promise<[unknown, $.GoError]> {
-	return callbackFSInvoke(name, callbackFSPath(path), ...args)
+	return callbackFSInvoke(name, [path], callbackFSPath(path), ...args)
 }
 
 // callbackFSErr is like callbackFSResult, for a function with no result.
@@ -312,7 +352,7 @@ export async function readDirectoryInfos(name: string): Promise<[fs.FileInfo[] |
 			}
 			return [infos, null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, "open", name)]
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -337,7 +377,7 @@ export async function readDirectoryInfos(name: string): Promise<[fs.FileInfo[] |
 			})
 			return [infos, null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, "open", name)]
 		}
 	}
 	if (getCallbackFS() !== null) {
@@ -405,6 +445,9 @@ export function Getpagesize(): number {
 }
 
 // File adapts host file descriptors and file handles to Go's os.File surface.
+// errNegativeOffset is the cause of the error of ReadAt and WriteAt.
+const errNegativeOffset = $.newError("negative offset")
+
 export class File {
 	public declare file: file | null
 
@@ -418,8 +461,15 @@ export class File {
 	// callback is the state of a file opened on the callback filesystem,
 	// whose reads and writes take an explicit position, or null.
 	public callback: callbackFileState | null
+	// pos counts the bytes that this File read and wrote, or is the position
+	// that Seek set. sought is whether Seek was called on a file of Node,
+	// whose reads and writes take the position from then on. append is
+	// whether writes go to the end of the file whatever the position is.
+	public pos: number
+	public sought: boolean
+	public append: boolean
 
-	constructor(init?: Partial<{callback?: callbackFileState | null, closed?: boolean, fd?: number, file?: file | null, name?: string}>) {
+	constructor(init?: Partial<{append?: boolean, callback?: callbackFileState | null, closed?: boolean, fd?: number, file?: file | null, name?: string}>) {
 		this.name = init?.name ?? ""
 		this.closed = init?.closed ?? false
 		this.fd = init?.fd ?? -1
@@ -428,6 +478,9 @@ export class File {
 		this.cachedDirEntries = null
 		this.cachedDirInfos = null
 		this.callback = init?.callback ?? null
+		this.pos = 0
+		this.sought = false
+		this.append = init?.append ?? false
 		this.file = init?.file ?? null
 	}
 
@@ -439,13 +492,16 @@ export class File {
 			name: this.name,
 		})
 		f.callback = this.callback
+		f.pos = this.pos
+		f.sought = this.sought
+		f.append = this.append
 		return f
 	}
 
 	// callbackCall calls the named function of the callback filesystem with
 	// the file descriptor and the given arguments, returning its first result.
 	private callbackCall(name: string, ...args: unknown[]): Promise<[unknown, $.GoError]> {
-		return callbackFSInvoke(name, this.fd, ...args)
+		return callbackFSInvoke(name, [this.name], this.fd, ...args)
 	}
 
 	// callbackRead reads into b from the given position of the file on the
@@ -489,7 +545,7 @@ export class File {
 			return [null, ErrInvalid]
 		}
 		if (this.closed) {
-			return [null, ErrClosed]
+			return [null, this.wrapErr("readdir", ErrClosed)]
 		}
 		if (this.cachedDirInfos === null) {
 			const [infos, err] = await readDirectoryInfos(this.name)
@@ -522,7 +578,7 @@ export class File {
 			return [null, ErrInvalid]
 		}
 		if (this.closed) {
-			return [null, ErrClosed]
+			return [null, this.wrapErr("readdir", ErrClosed)]
 		}
 		if (this.cachedDirEntries === null) {
 			const [infos, err] = await readDirectoryInfos(this.name)
@@ -560,7 +616,7 @@ export class File {
 			return [0, ErrInvalid]
 		}
 		if (this.closed) {
-			return [0, ErrClosed]
+			return [0, this.wrapErr("read", ErrClosed)]
 		}
 		if (this.fd < 0) {
 			return [0, ErrInvalid]
@@ -575,16 +631,50 @@ export class File {
 		if (this.callback !== null) {
 			;[n, err] = await this.callbackRead(buf, this.callback.pos)
 			this.callback.pos += n
+		} else if (handle && typeof handle.readSync === "function") {
+			;[n, err] = readHandle(handle, buf)
 		} else {
-			;[n, err] =
-				handle && typeof handle.readSync === "function"
-					? readHandle(handle, buf)
-					: readFD(this.fd, buf)
+			;[n, err] = this.sought ? this.nodeReadAt(buf, this.pos) : readFD(this.fd, buf)
+			this.pos += n
 		}
 		if (!(b instanceof Uint8Array) && n > 0) {
 			$.copy(b, buf.subarray(0, n))
 		}
-		return [n, err]
+		return [n, this.wrapErr("read", err)]
+	}
+
+	// nodeReadAt reads into b from the given position of a file of Node.
+	private nodeReadAt(b: Uint8Array, position: number): [number, $.GoError] {
+		if (b.length === 0) {
+			return [0, null]
+		}
+		const nodeFS = getNodeFS()
+		if (!nodeFS?.readSync) {
+			return [0, ErrUnimplemented]
+		}
+		try {
+			const n = nodeFS.readSync(this.fd, b, 0, b.length, position)
+			return n === 0 ? [0, io.EOF] : [n, null]
+		} catch (err) {
+			return [0, newHostError(err, "read", this.name)]
+		}
+	}
+
+	// nodeWriteAt writes all of b at the given position of a file of Node.
+	private nodeWriteAt(b: Uint8Array, position: number): [number, $.GoError] {
+		const nodeFS = getNodeFS()
+		if (!nodeFS?.writeSync) {
+			return [0, ErrUnimplemented]
+		}
+		let written = 0
+		try {
+			while (written < b.length) {
+				written += nodeFS.writeSync(this.fd, b, written, b.length - written, position + written)
+			}
+			return [written, null]
+		} catch (err) {
+			return [written, newHostError(err, "write", this.name)]
+		}
 	}
 
 	public async ReadAt(b: $.Bytes, off: bigint): Promise<[number, $.GoError]> {
@@ -593,10 +683,10 @@ export class File {
 			return [0, ErrInvalid]
 		}
 		if (this.closed) {
-			return [0, ErrClosed]
+			return [0, this.wrapErr("read", ErrClosed)]
 		}
 		if (off < 0n) {
-			return [0, ErrInvalid]
+			return [0, this.wrapErr("readat", errNegativeOffset)]
 		}
 		if (b === null) {
 			return [0, null]
@@ -623,28 +713,25 @@ export class File {
 				handle.seekSync(position, io.SeekStart)
 				return await this.Read(b)
 			} catch (err) {
-				return [0, newHostError(err)]
+				return [0, newHostError(err, "read", this.name)]
 			}
 		}
 		if (this.fd < 0) {
 			return [0, ErrInvalid]
 		}
-		const nodeFS = getNodeFS()
-		if (nodeFS?.readSync && this.fd >= 0) {
-			try {
-				const n = nodeFS.readSync(this.fd, buf, 0, buf.length, position)
-				if (!(b instanceof Uint8Array) && n > 0) {
-					$.copy(b, buf.subarray(0, n))
-				}
-				if (n === 0) {
-					return [0, io.EOF]
-				}
-				return [n, null]
-			} catch (err) {
-				return [0, newHostError(err)]
-			}
+
+		// ReadAt fills b unless an error occurs, so short reads repeat.
+		let n = 0
+		let err: $.GoError = null
+		while (n < buf.length && err === null) {
+			let nr: number
+			;[nr, err] = this.nodeReadAt(buf.subarray(n), position + n)
+			n += nr
 		}
-		return [0, ErrUnimplemented]
+		if (!(b instanceof Uint8Array) && n > 0) {
+			$.copy(b, buf.subarray(0, n))
+		}
+		return [n, err]
 	}
 
 	public async ReadFrom(r: io.Reader): Promise<[bigint, $.GoError]> {
@@ -653,7 +740,7 @@ export class File {
 			return [0n, ErrInvalid]
 		}
 		if (this.closed) {
-			return [0n, ErrClosed]
+			return [0n, this.wrapErr("write", ErrClosed)]
 		}
 		const buf = $.makeSlice<number>(32 * 1024, undefined, "byte")
 		let written = 0
@@ -687,7 +774,7 @@ export class File {
 			return [0, ErrInvalid]
 		}
 		if (this.closed) {
-			return [0, ErrClosed]
+			return [0, this.wrapErr("write", ErrClosed)]
 		}
 		if (this.fd < 0) {
 			return [0, ErrInvalid]
@@ -703,9 +790,13 @@ export class File {
 			return [n, err]
 		}
 		const handle = this.file?.handle
-		return handle && typeof handle.writeSync === "function"
-			? writeHandle(handle, buf)
-			: writeFD(this.fd, buf)
+		if (handle && typeof handle.writeSync === "function") {
+			const [n, err] = writeHandle(handle, buf)
+			return [n, this.wrapErr("write", err)]
+		}
+		const [n, err] = this.sought && !this.append ? this.nodeWriteAt(buf, this.pos) : writeFD(this.fd, buf)
+		this.pos += n
+		return [n, this.wrapErr("write", err)]
 	}
 
 	public async WriteAt(b: $.Bytes, off: bigint): Promise<[number, $.GoError]> {
@@ -714,10 +805,10 @@ export class File {
 			return [0, ErrInvalid]
 		}
 		if (this.closed) {
-			return [0, ErrClosed]
+			return [0, this.wrapErr("write", ErrClosed)]
 		}
 		if (off < 0n) {
-			return [0, ErrInvalid]
+			return [0, this.wrapErr("writeat", errNegativeOffset)]
 		}
 		if (b === null) {
 			return [0, null]
@@ -733,21 +824,13 @@ export class File {
 				handle.seekSync(position, io.SeekStart)
 				return await this.Write(b)
 			} catch (err) {
-				return [0, newHostError(err)]
+				return [0, newHostError(err, "write", this.name)]
 			}
 		}
 		if (this.fd < 0) {
 			return [0, ErrInvalid]
 		}
-		const nodeFS = getNodeFS()
-		if (nodeFS?.writeSync && this.fd >= 0) {
-			try {
-				return [nodeFS.writeSync(this.fd, buf, 0, buf.length, position), null]
-			} catch (err) {
-				return [0, newHostError(err)]
-			}
-		}
-		return [0, ErrUnimplemented]
+		return this.nodeWriteAt(buf, position)
 	}
 
 	public async WriteTo(w: io.Writer): Promise<[bigint, $.GoError]> {
@@ -756,7 +839,7 @@ export class File {
 			return [0n, ErrInvalid]
 		}
 		if (this.closed) {
-			return [0n, ErrClosed]
+			return [0n, this.wrapErr("read", ErrClosed)]
 		}
 		const buf = $.makeSlice<number>(32 * 1024, undefined, "byte")
 		let written = 0
@@ -789,24 +872,32 @@ export class File {
 		if (this == null) {
 			return [0n, ErrInvalid]
 		}
+		if (this.closed) {
+			return [0n, this.wrapErr("seek", ErrClosed)]
+		}
 		if (this.callback !== null) {
-			return this.callbackSeek(Number(offset), whence)
+			return this.seekTo(this.callback, Number(offset), whence)
 		}
 		const handle = this.file?.handle
+		if (!handle && this.fd > 2 && getNodeFS()?.readSync) {
+			// Node has no seek, so later reads and writes give their position.
+			const result = await this.seekTo(this, Number(offset), whence)
+			this.sought = this.sought || result[1] === null
+			return result
+		}
 		if (!handle || typeof handle.seekSync !== "function") {
 			return [0n, ErrUnimplemented]
 		}
 		try {
 			return [BigInt(handle.seekSync(Number(offset), whence)), null]
 		} catch (err) {
-			return [0n, newHostError(err)]
+			return [0n, newHostError(err, "seek", this.name)]
 		}
 	}
 
-	// callbackSeek sets the position for the next read or write of the file
-	// on the callback filesystem, which tracks no position of its own.
-	private async callbackSeek(offset: number, whence: number): Promise<[bigint, $.GoError]> {
-		const state = this.callback!
+	// seekTo sets the position in state for the next read or write of a file
+	// on a host that has no seek of its own.
+	private async seekTo(state: { pos: number }, offset: number, whence: number): Promise<[bigint, $.GoError]> {
 		let base = 0
 		switch (whence) {
 		case io.SeekStart:
@@ -823,10 +914,10 @@ export class File {
 			break
 		}
 		default:
-			return [0n, ErrInvalid]
+			return [0n, this.wrapErr("seek", syscall.errnoError(syscall.EINVAL))]
 		}
 		if (base + offset < 0) {
-			return [0n, ErrInvalid]
+			return [0n, this.wrapErr("seek", syscall.errnoError(syscall.EINVAL))]
 		}
 		state.pos = base + offset
 		return [BigInt(state.pos), null]
@@ -846,7 +937,7 @@ export class File {
 			return ErrInvalid
 		}
 		if (this.closed) {
-			return ErrClosed
+			return this.wrapErr("chmod", ErrClosed)
 		}
 		if (this.callback !== null) {
 			const [, err] = await this.callbackCall("fchmod", mode)
@@ -861,7 +952,7 @@ export class File {
 				denoObj.chmodSync(this.name, mode)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "chmod", this.name)
 			}
 		}
 		const nodeFS = getNodeFS()
@@ -870,7 +961,7 @@ export class File {
 				nodeFS.chmodSync(this.name, mode)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "chmod", this.name)
 			}
 		}
 		return ErrUnimplemented
@@ -906,7 +997,7 @@ export class File {
 			return [null, ErrInvalid]
 		}
 		if (this.closed) {
-			return [null, ErrClosed]
+			return [null, this.wrapErr("SyscallConn", ErrClosed)]
 		}
 		if (this.fd < 0) {
 			return [null, ErrInvalid]
@@ -920,7 +1011,7 @@ export class File {
 			return ErrInvalid
 		}
 		if (this.closed) {
-			return ErrClosed
+			return this.wrapErr("close", ErrClosed)
 		}
 		const handle = this.file?.handle
 		if (this.callback !== null) {
@@ -932,7 +1023,7 @@ export class File {
 			try {
 				handle.close()
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "close", this.name)
 			}
 		} else if (this.fd > 2) {
 			const nodeFS = getNodeFS()
@@ -940,7 +1031,7 @@ export class File {
 				try {
 					nodeFS.closeSync(this.fd)
 				} catch (err) {
-					return newHostError(err)
+					return newHostError(err, "close", this.name)
 				}
 			}
 		}
@@ -954,7 +1045,7 @@ export class File {
 			return ErrInvalid
 		}
 		if (this.closed) {
-			return ErrClosed
+			return this.wrapErr("chown", ErrClosed)
 		}
 		if (this.callback !== null) {
 			const [, err] = await this.callbackCall("fchown", uid, gid)
@@ -969,7 +1060,7 @@ export class File {
 				denoObj.chownSync(this.name, uid, gid)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "chown", this.name)
 			}
 		}
 		const nodeFS = getNodeFS()
@@ -978,7 +1069,7 @@ export class File {
 				nodeFS.chownSync(this.name, uid, gid)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "chown", this.name)
 			}
 		}
 		return ErrUnimplemented
@@ -988,6 +1079,9 @@ export class File {
 		// A nil *File is invalid, as Go's checkValid reports.
 		if (this == null) {
 			return ErrInvalid
+		}
+		if (this.closed) {
+			return this.wrapErr("truncate", ErrClosed)
 		}
 		if (this.callback !== null) {
 			const [, err] = await this.callbackCall("ftruncate", Number(size))
@@ -999,7 +1093,7 @@ export class File {
 				handle.truncateSync(Number(size))
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "truncate", this.name)
 			}
 		}
 		const nodeFS = getNodeFS()
@@ -1008,7 +1102,7 @@ export class File {
 				nodeFS.ftruncateSync(this.fd, Number(size))
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "truncate", this.name)
 			}
 		}
 		return ErrUnimplemented
@@ -1018,6 +1112,9 @@ export class File {
 		// A nil *File is invalid, as Go's checkValid reports.
 		if (this == null) {
 			return ErrInvalid
+		}
+		if (this.closed) {
+			return this.wrapErr("sync", ErrClosed)
 		}
 		if (this.callback !== null) {
 			const [, err] = await this.callbackCall("fsync")
@@ -1029,7 +1126,7 @@ export class File {
 				handle.syncSync()
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "sync", this.name)
 			}
 		}
 		const nodeFS = getNodeFS()
@@ -1038,7 +1135,7 @@ export class File {
 				nodeFS.fsyncSync(this.fd)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "sync", this.name)
 			}
 		}
 		return ErrUnimplemented
@@ -1048,6 +1145,9 @@ export class File {
 		// A nil *File is invalid, as Go's checkValid reports.
 		if (this == null) {
 			return ErrInvalid
+		}
+		if (this.closed) {
+			return this.wrapErr("chdir", ErrClosed)
 		}
 		if (this.callback !== null) {
 			callbackFSSetwd(this.name)
@@ -1059,7 +1159,7 @@ export class File {
 				processObj.chdir(this.name)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "chdir", this.name)
 			}
 		}
 		const denoObj = getDeno()
@@ -1068,7 +1168,7 @@ export class File {
 				denoObj.chdir(this.name)
 				return null
 			} catch (err) {
-				return newHostError(err)
+				return newHostError(err, "chdir", this.name)
 			}
 		}
 		return ErrUnimplemented
@@ -1087,6 +1187,9 @@ export class File {
 		if (this == null) {
 			return [null, ErrInvalid]
 		}
+		if (this.closed) {
+			return [null, this.wrapErr("stat", ErrClosed)]
+		}
 		if (this.callback !== null) {
 			const [stat, err] = await this.callbackCall("fstat")
 			return err !== null ? [null, err] : [createFileInfo(this.name, stat as HostStatLike), null]
@@ -1096,7 +1199,7 @@ export class File {
 			try {
 				return [createFileInfo(this.name, handle.statSync()), null]
 			} catch (err) {
-				return [null, newHostError(err)]
+				return [null, newHostError(err, "stat", this.name)]
 			}
 		}
 		const nodeFS = getNodeFS()
@@ -1104,7 +1207,7 @@ export class File {
 			try {
 				return [createFileInfo(this.name, nodeFS.fstatSync(this.fd)), null]
 			} catch (err) {
-				return [null, newHostError(err)]
+				return [null, newHostError(err, "stat", this.name)]
 			}
 		}
 		return [null, ErrUnimplemented]
@@ -1113,7 +1216,7 @@ export class File {
 	// Internal methods
 	public checkValid(op: string): $.GoError {
 		if (this.closed) {
-			return ErrClosed
+			return this.wrapErr(op, ErrClosed)
 		}
 		if (this.fd < 0) {
 			return ErrInvalid
@@ -1121,8 +1224,14 @@ export class File {
 		return null
 	}
 
+	// wrapErr returns err as the error of an operation on the file. A nil
+	// error, io.EOF, ErrUnimplemented and an error that already names the
+	// file are returned as they are.
 	public wrapErr(op: string, err: $.GoError): $.GoError {
-		return err
+		if (err === null || err === io.EOF || err === ErrUnimplemented || err instanceof fs.PathError) {
+			return err
+		}
+		return new fs.PathError({ Op: op, Path: this.name, Err: err })
 	}
 
 	// Register this type with the runtime type system

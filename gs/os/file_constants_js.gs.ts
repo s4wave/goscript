@@ -74,6 +74,18 @@ export class LinkError {
 	}
 }
 
+$.registerErrorType(
+	"os.LinkError",
+	LinkError,
+	[
+		$.structField("Op", $.basicType("string"), [0], 0, true),
+		$.structField("Old", $.basicType("string"), [1], 16, true),
+		$.structField("New", $.basicType("string"), [2], 32, true),
+		$.structField("Err", "error", [3], 48, true),
+	],
+	[$.methodSignature("Unwrap", [], ["error"], true)],
+)
+
 export function TempDir(): string {
 	const value = pickFirstEnv(tempDirEnvKeys)
 	if (value !== "") {

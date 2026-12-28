@@ -73,7 +73,7 @@ export async function Remove(name: string): Promise<$.GoError> {
 			denoObj.removeSync(name)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "remove", name)
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -82,7 +82,7 @@ export async function Remove(name: string): Promise<$.GoError> {
 			nodeFS.rmSync(name)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "remove", name)
 		}
 	}
 	if (nodeFS?.unlinkSync) {
@@ -90,7 +90,7 @@ export async function Remove(name: string): Promise<$.GoError> {
 			nodeFS.unlinkSync(name)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "remove", name)
 		}
 	}
 	if (getCallbackFS() !== null) {
@@ -112,7 +112,7 @@ export async function Link(oldname: string, newname: string): Promise<$.GoError>
 			denoObj.linkSync(oldname, newname)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "link", oldname, newname)
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -121,11 +121,12 @@ export async function Link(oldname: string, newname: string): Promise<$.GoError>
 			nodeFS.linkSync(oldname, newname)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "link", oldname, newname)
 		}
 	}
 	if (getCallbackFS() !== null) {
-		return callbackFSErr("link", oldname, callbackFSPath(newname))
+		const [, err] = await callbackFSInvoke("link", [oldname, newname], callbackFSPath(oldname), callbackFSPath(newname))
+		return err
 	}
 	return ErrUnimplemented
 }
@@ -137,7 +138,7 @@ export async function Symlink(oldname: string, newname: string): Promise<$.GoErr
 			denoObj.symlinkSync(oldname, newname)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "symlink", oldname, newname)
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -146,12 +147,12 @@ export async function Symlink(oldname: string, newname: string): Promise<$.GoErr
 			nodeFS.symlinkSync(oldname, newname)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "symlink", oldname, newname)
 		}
 	}
 	if (getCallbackFS() !== null) {
 		// The link target is stored as given, so it is not resolved.
-		const [, err] = await callbackFSInvoke("symlink", oldname, callbackFSPath(newname))
+		const [, err] = await callbackFSInvoke("symlink", [oldname, newname], oldname, callbackFSPath(newname))
 		return err
 	}
 	return ErrUnimplemented
@@ -164,7 +165,7 @@ export async function Truncate(name: string, size: bigint): Promise<$.GoError> {
 			denoObj.truncateSync(name, Number(size))
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "truncate", name)
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -173,7 +174,7 @@ export async function Truncate(name: string, size: bigint): Promise<$.GoError> {
 			nodeFS.truncateSync(name, Number(size))
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "truncate", name)
 		}
 	}
 	return callbackFSErr("truncate", name, Number(size))
@@ -186,7 +187,7 @@ export async function rename(oldname: string, newname: string): Promise<$.GoErro
 			denoObj.renameSync(oldname, newname)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "rename", oldname, newname)
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -195,10 +196,11 @@ export async function rename(oldname: string, newname: string): Promise<$.GoErro
 			nodeFS.renameSync(oldname, newname)
 			return null
 		} catch (err) {
-			return newHostError(err)
+			return newHostError(err, "rename", oldname, newname)
 		}
 	}
-	return callbackFSErr("rename", oldname, callbackFSPath(newname))
+	const [, err] = await callbackFSInvoke("rename", [oldname, newname], callbackFSPath(oldname), callbackFSPath(newname))
+		return err
 }
 
 // hostOpenFlags converts Go open flags, which use the Linux values, to the
@@ -239,16 +241,18 @@ export async function openFileNolog(name: string, flag: number, perm: number): P
 			})
 			return [createHostFile(name, handle?.rid ?? -1, handle), null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, "open", name)]
 		}
 	}
 	const nodeFS = getNodeFS()
 	if (nodeFS?.openSync) {
 		try {
 			const fd = nodeFS.openSync(name, hostOpenFlags(flag, nodeFS.constants), perm)
-			return [createHostFile(name, fd), null]
+			const f = createHostFile(name, fd)
+			f.append = (flag & O_APPEND) !== 0
+			return [f, null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, "open", name)]
 		}
 	}
 	const cbfs = getCallbackFS()
@@ -273,7 +277,7 @@ export async function Readlink(name: string): Promise<[string, $.GoError]> {
 		try {
 			return [denoObj.readLinkSync(name), null]
 		} catch (err) {
-			return ["", newHostError(err)]
+			return ["", newHostError(err, "readlink", name)]
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -281,7 +285,7 @@ export async function Readlink(name: string): Promise<[string, $.GoError]> {
 		try {
 			return [nodeFS.readlinkSync(name), null]
 		} catch (err) {
-			return ["", newHostError(err)]
+			return ["", newHostError(err, "readlink", name)]
 		}
 	}
 	if (getCallbackFS() !== null) {
@@ -325,7 +329,7 @@ export async function newUnixDirent(parent: string, name: string, _typ: number):
 		try {
 			return [FileInfoToDirEntry(createFileInfo(name, denoObj.lstatSync(fullName))), null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, "lstat", fullName)]
 		}
 	}
 	const nodeFS = getNodeFS()
@@ -333,7 +337,7 @@ export async function newUnixDirent(parent: string, name: string, _typ: number):
 		try {
 			return [FileInfoToDirEntry(createFileInfo(name, nodeFS.lstatSync(fullName))), null]
 		} catch (err) {
-			return [null, newHostError(err)]
+			return [null, newHostError(err, "lstat", fullName)]
 		}
 	}
 	if (getCallbackFS() !== null) {

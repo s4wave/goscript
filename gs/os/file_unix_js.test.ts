@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import * as errors from '@goscript/errors/index.js'
 import * as io from '@goscript/io/index.js'
 
 import { NewFile, Stderr, Stdin, Stdout } from './file_unix_js.gs.js'
@@ -192,7 +193,72 @@ describe('os stdio', () => {
     expect(await input.Close()).toBeNull()
     const [closedN, closedErr] = await input.Read(new Uint8Array(1))
     expect(closedN).toBe(0)
-    expect(closedErr).toBe(ErrClosed)
+    expect(closedErr?.Error()).toBe('read stdin: file already closed')
+    expect(errors.Is(closedErr, ErrClosed)).toBe(true)
+  })
+
+  it('seeks in a file of Node by giving the position of each access', async () => {
+    // The file is an array of bytes, and null stands for its own position.
+    const data = new TextEncoder().encode('0123456789')
+    const positions: (number | null)[] = []
+    delete (globalThis as any).Deno
+    const access = (position: number | null) => {
+      positions.push(position)
+      return position ?? 0
+    }
+    const nodeFS = {
+      fstatSync: () => ({ isDirectory: () => false, size: data.length }),
+      readSync: (
+        _fd: number,
+        b: Uint8Array,
+        off: number,
+        n: number,
+        position: number | null,
+      ) => {
+        const part = data.subarray(access(position)).subarray(0, n)
+        b.set(part, off)
+        return part.length
+      },
+      writeSync: (
+        _fd: number,
+        b: Uint8Array,
+        off: number,
+        n: number,
+        position: number | null,
+      ) => {
+        data.set(b.subarray(off, off + n), access(position))
+        return n
+      },
+    }
+    ;(globalThis as any).process = {
+      versions: { node: '24.0.0' },
+      getBuiltinModule: () => nodeFS,
+    }
+    resetHostRuntimeForTests()
+
+    const f = createHostFile('f', 9)
+    const b = new Uint8Array(4)
+    const text = () => new TextDecoder().decode(b)
+    expect(await f.Read(b)).toEqual([4, null])
+    expect(positions).toEqual([null])
+
+    // From the first Seek on, reads and writes give their position.
+    expect(await f.Seek(1n, io.SeekCurrent)).toEqual([5n, null])
+    expect(await f.Read(b)).toEqual([4, null])
+    expect(text()).toBe('5678')
+    expect(await f.Seek(-4n, io.SeekEnd)).toEqual([6n, null])
+    expect(await f.WriteString('ab')).toEqual([2, null])
+    expect(await f.Seek(4n, io.SeekStart)).toEqual([4n, null])
+    expect(await f.Read(b)).toEqual([4, null])
+    expect(text()).toBe('45ab')
+    expect(positions).toEqual([null, 5, 6, 4])
+
+    // ReadAt fills its buffer or returns io.EOF.
+    expect(await f.ReadAt(b, 8n)).toEqual([2, io.EOF])
+    const [, err] = await f.Seek(-1n, io.SeekStart)
+    expect(err?.Error()).toBe('seek f: invalid argument')
+    const [, readErr] = await f.ReadAt(b, -1n)
+    expect(readErr?.Error()).toBe('readat f: negative offset')
   })
 
   it('retries short writes until the full buffer is written', async () => {
