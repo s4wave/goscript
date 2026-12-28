@@ -1,0 +1,26 @@
+a 1
+b 2
+c true
+c bits 1075838976
+d 4
+e 7
+e[1] 6
+f 9
+f.q 9
+g 10
+h true
+name name
+list 2
+next true
+written 77 true 70 80 90 false new 1
+field address true
+nested address true
+element address true
+container true
+same field true true
+aligned true true
+element 2
+variable 11
+generic 3
+unnamed 1069547520
+nil 0

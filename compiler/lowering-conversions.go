@@ -53,9 +53,8 @@ func (o *LoweringOwner) lowerConversionExpr(
 			if value, addressDiagnostics, ok := o.lowerNumericPointerByteAddress(ctx, expr.Args[0]); ok {
 				return value, append(diagnostics, addressDiagnostics...)
 			}
-			// Opaque unsafe pointers have no JS integer address; keep identity-only
-			// uintptr round trips, such as the standard noescape xor-zero pattern, as pointer tokens.
-			return "(" + value + " as any)", diagnostics
+			value, addressDiagnostics := o.lowerUnsafeAddress(ctx, expr.Args[0])
+			return value, append(diagnostics, addressDiagnostics...)
 		}
 	}
 	if helper, addressDiagnostics, ok := o.lowerReflectHeaderPointerConversion(ctx, targetType, expr.Args[0]); ok {

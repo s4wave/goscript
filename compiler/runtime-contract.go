@@ -154,7 +154,11 @@ const (
 	RuntimeHelperUnsafeByteView RuntimeHelper = "value.unsafeByteView"
 	// RuntimeHelperUnsafePointer keeps the layout of the data of a pointer
 	// that is converted to an unsafe.Pointer.
-	RuntimeHelperUnsafePointer      RuntimeHelper = "value.unsafePointer"
+	RuntimeHelperUnsafePointer RuntimeHelper = "value.unsafePointer"
+	// RuntimeHelperUnsafePointerAt converts a uintptr to an unsafe.Pointer.
+	RuntimeHelperUnsafePointerAt RuntimeHelper = "value.unsafePointerAt"
+	// RuntimeHelperUnsafeAddress converts an unsafe.Pointer to a uintptr.
+	RuntimeHelperUnsafeAddress      RuntimeHelper = "value.unsafeAddress"
 	RuntimeHelperComparableEqual    RuntimeHelper = "value.comparableEqual"
 	RuntimeHelperStructEqual        RuntimeHelper = "value.structEqual"
 	RuntimeHelperPointerEqual       RuntimeHelper = "value.pointerEqual"
@@ -517,6 +521,8 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperUnsafePointerCast, "unsafePointerCast", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeByteView, "unsafeByteView", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointer, "unsafePointer", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperUnsafePointerAt, "unsafePointerAt", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperUnsafeAddress, "unsafeAddress", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperPointerValueOrNil, "pointerValueOrNil", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperArrayEqual, "arrayEqual", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperComparableEqual, "comparableEqual", RuntimeHelperCategoryValue),

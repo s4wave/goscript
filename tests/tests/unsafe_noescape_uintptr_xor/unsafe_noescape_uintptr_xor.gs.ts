@@ -66,8 +66,8 @@ export class viewStruct {
 }
 
 export function noescape(p: any): any {
-	let x = (p as any)
-	return (x as any)
+	let x = $.unsafeAddress(p)
+	return $.unsafePointerAt(x)
 }
 
 export function inlineSlice(values: $.Slice<number>): $.Slice<number> {

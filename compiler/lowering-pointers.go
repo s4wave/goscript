@@ -150,6 +150,9 @@ func (o *LoweringOwner) lowerIndexByteAddressIntegerExpr(
 		return "", diagnostics, false
 	}
 	element := indexElementType(targetType)
+	if _, size := fixedSizeNumericKind(element); size == 0 {
+		return "", diagnostics, false
+	}
 	elementSize := goScriptElementByteSize(ctx, element)
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexByteAddress) +
 		"(" + o.lowerIndexTarget(ctx, target, targetType) + ", " + o.lowerNumberIndexValue(ctx, indexExpr.Index, index) + ", " + strconv.FormatInt(elementSize, 10) + addressKindArg(element) + ")", diagnostics, true

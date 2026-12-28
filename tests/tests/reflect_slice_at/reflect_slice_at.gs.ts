@@ -78,7 +78,7 @@ export function __goscript_set_pt(__goscriptValue: T): void {
 
 export function fieldValue(obj: any, fld: reflect.StructField): reflect.Value {
 	let ov = reflect.ValueOf(obj)
-	let f = ($.wideUintAdd(ov.Pointer(), fld.Offset) as any)
+	let f = $.unsafePointerAt($.wideUintAdd(ov.Pointer(), fld.Offset))
 	return reflect.NewAt($.pointerValueOrNil(fld.Type)!, f)
 }
 
@@ -96,7 +96,7 @@ export async function newAtOffsets(): globalThis.Promise<void> {
 	let [sf, ] = ((__goscriptAwait = (typ !== null && (typ as any).__isVarRef !== true && ((typ as any).__goValue === undefined || (typ as any).__goType?.charCodeAt(0) !== 42) ? (typ as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(typ)).FieldByName("S"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	let [yf, ] = ((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(sf.Type).FieldByName("Y"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [reflect.StructField, boolean])
 	let ov = reflect.ValueOf($.interfaceValue(pt, "*main.T", /* @__PURE__ */ $.pointerType("main.T")))
-	reflect.NewAt($.pointerValueOrNil(yf.Type)!, ($.wideUintAdd(($.wideUintAdd(ov.Pointer(), sf.Offset)), yf.Offset) as any)).Elem().SetString("sub")
+	reflect.NewAt($.pointerValueOrNil(yf.Type)!, $.unsafePointerAt($.wideUintAdd(($.wideUintAdd(ov.Pointer(), sf.Offset)), yf.Offset))).Elem().SetString("sub")
 	await $.println("newat-offset:", pt.value.S.Y)
 
 	let local = new T()
@@ -104,7 +104,7 @@ export async function newAtOffsets(): globalThis.Promise<void> {
 	await $.println("newat-offset:", $.pointerValue<T>(local).Mbr1)
 
 	let v = $.varRef(3)
-	reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, (reflect.ValueOf($.interfaceValue(v, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Pointer() as any)).Elem().SetInt(4n)
+	reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, $.unsafePointerAt(reflect.ValueOf($.interfaceValue(v, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Pointer())).Elem().SetInt(4n)
 	await $.println("newat-offset:", v.value)
 }
 

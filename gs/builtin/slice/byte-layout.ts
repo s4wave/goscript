@@ -39,7 +39,12 @@ import {
   type StructClass,
 } from './memory.js'
 
-export { unsafePointer, type ByteLayout } from './memory.js'
+export {
+  unsafeAddress,
+  unsafePointer,
+  unsafePointerAt,
+  type ByteLayout,
+} from './memory.js'
 
 /** byteLayoutPointer resolves a view element or field to its original byte address. */
 export function byteLayoutPointer(

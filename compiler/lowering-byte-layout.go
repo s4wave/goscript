@@ -93,15 +93,32 @@ func (o *LoweringOwner) lowerUnsafePointerConversion(ctx lowerFileContext, expr 
 		return "(" + value + " as any)", diagnostics
 	}
 
+	// An address leads back to the storage it is in.
+	source := ctx.semPkg.source.TypesInfo.TypeOf(expr)
+	if isUintptrType(source) {
+		return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerAt) + "(" + value + ")", nil
+	}
+
 	// A typed pointer leaves the layout of its data behind, since the
 	// unsafe.Pointer has no type to tell it later.
-	source := ctx.semPkg.source.TypesInfo.TypeOf(expr)
 	if pointer, _ := types.Unalias(source).Underlying().(*types.Pointer); pointer != nil {
 		if layout := o.storedLayoutArg(ctx, pointer.Elem()); layout != "" {
 			return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointer) + "(" + value + ", " + layout + ")", nil
 		}
 	}
 	return "(" + value + " as any)", nil
+}
+
+// lowerUnsafeAddress lowers the conversion of the unsafe.Pointer expr to a
+// uintptr.
+func (o *LoweringOwner) lowerUnsafeAddress(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {
+	args, diagnostics := o.lowerUnsafePointerOperand(ctx, expr)
+	if from := convertedPointerElem(ctx, expr); from != nil {
+		if layout := o.storedLayoutArg(ctx, from); layout != "" {
+			args += ", " + layout
+		}
+	}
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafeAddress) + "(" + args + ")", diagnostics
 }
 
 // targetLayoutArg returns the layout of typ, the type that a pointer is

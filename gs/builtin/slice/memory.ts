@@ -26,7 +26,7 @@ import {
   byteAddressSources,
   type ByteAddressSource,
 } from './slice-core.js'
-import { TypeKind } from '../type.js'
+import { enablePointerAliases, TypeKind } from '../type.js'
 import {
   duplicateTypeRegistry,
   typeRegistry,
@@ -609,6 +609,37 @@ export function layoutOfPointer(pointer: unknown): ByteLayout | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   if (value !== pointer && !isStructValue(value)) return undefined
   return classLayout(value.constructor)
+}
+
+/**
+ * unsafePointerAt converts a uintptr to an unsafe.Pointer. An address in a
+ * variable or struct becomes a pointer that keeps it reachable. Any other
+ * address stays a number, which arithmetic and conversions take as it is.
+ */
+export function unsafePointerAt(address: unknown): any {
+  if (typeof address !== 'number' && typeof address !== 'bigint') return address
+  const value = Number(address)
+  if (value === 0) return null
+  const base = Math.floor(value / addressStride) * addressStride
+  const memory = byteAddressSourceAt(base)
+  enablePointerAliases()
+  return memory instanceof ValueMemory ?
+      pointerAt({ bytes: memory, offset: value - base })
+    : address
+}
+
+// pointerAt returns an unsafe.Pointer to a place: the pointer to a variable or
+// struct for its first byte, which arithmetic can lead back to.
+function pointerAt(place: Place): object {
+  if (
+    place.offset === 0 &&
+    place.bytes instanceof ValueMemory &&
+    place.bytes.storage !== 'array'
+  )
+    return place.bytes.root
+  const pointer = new UnsafePointer(place)
+  enablePointerAliases()
+  return pointer
 }
 
 /**

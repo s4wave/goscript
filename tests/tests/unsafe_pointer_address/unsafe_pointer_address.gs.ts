@@ -20,16 +20,16 @@ export function parenIndexValue(x: $.Slice<number>, i: number): number {
 }
 
 export function readColumn(_in: $.VarRef<words> | null, col: number, out: $.VarRef<number[]> | null): void {
-	let i = ($.wideUintAdd($.arrayPointerByteAddress(_in, 4), $.uint(col * 4, 64)) as any)
-	$.pointerValue<number[]>(out)[0] = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 0) as any), "uint32").value, 32)
-	$.pointerValue<number[]>(out)[1] = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 16) as any), "uint32").value, 32)
+	let i = $.unsafePointerAt($.wideUintAdd($.arrayPointerByteAddress(_in, 4), $.uint(col * 4, 64)))
+	$.pointerValue<number[]>(out)[0] = $.uint($.unsafePointerRef<number>(($.wideUintAdd($.unsafeAddress(i), 0) as any), "uint32").value, 32)
+	$.pointerValue<number[]>(out)[1] = $.uint($.unsafePointerRef<number>(($.wideUintAdd($.unsafeAddress(i), 16) as any), "uint32").value, 32)
 }
 
 export function copyColumn(_in: $.VarRef<words> | null, icol: number, out: $.VarRef<words> | null, ocol: number): void {
-	let i = ($.wideUintAdd($.arrayPointerByteAddress(_in, 4), $.uint(icol * 4, 64)) as any)
-	let o = ($.wideUintAdd($.arrayPointerByteAddress(out, 4), $.uint(ocol * 4, 64)) as any)
-	$.unsafePointerRef<number>(($.wideUintAdd((o as any), 0) as any), "uint32").value = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 0) as any), "uint32").value, 32)
-	$.unsafePointerRef<number>(($.wideUintAdd((o as any), 16) as any), "uint32").value = $.uint($.unsafePointerRef<number>(($.wideUintAdd((i as any), 16) as any), "uint32").value, 32)
+	let i = $.unsafePointerAt($.wideUintAdd($.arrayPointerByteAddress(_in, 4), $.uint(icol * 4, 64)))
+	let o = $.unsafePointerAt($.wideUintAdd($.arrayPointerByteAddress(out, 4), $.uint(ocol * 4, 64)))
+	$.unsafePointerRef<number>(($.wideUintAdd($.unsafeAddress(o), 0) as any), "uint32").value = $.uint($.unsafePointerRef<number>(($.wideUintAdd($.unsafeAddress(i), 0) as any), "uint32").value, 32)
+	$.unsafePointerRef<number>(($.wideUintAdd($.unsafeAddress(o), 16) as any), "uint32").value = $.uint($.unsafePointerRef<number>(($.wideUintAdd($.unsafeAddress(i), 16) as any), "uint32").value, 32)
 }
 
 export async function main(): globalThis.Promise<void> {

@@ -8,8 +8,10 @@ import {
   makeSlice,
   pointerByteAddress,
   pointerEqual,
+  unsafeAddress,
   unsafeByteView,
   unsafePointer,
+  unsafePointerAt,
   unsafePointerRef,
   varRef,
   type ByteLayout,
@@ -173,5 +175,63 @@ describe('unsafe pointers that are kept', () => {
     bits.value = 0x40000000
     expect(single.value).toBe(2)
     expect(unsafePointer(null, float32)).toBeNull()
+  })
+})
+
+describe('addresses of structs', () => {
+  const layout: ByteLayout = {
+    size: 32,
+    align: 8,
+    kind: 'struct',
+    fields: [
+      { key: 'id', offset: 0, layout: uint8 },
+      { key: 'temp', offset: 4, layout: float32 },
+      { key: 'name', offset: 8, layout: text },
+      { key: 'codes', offset: 24, layout: arrayOf(uint8, 4) },
+    ],
+  }
+
+  it('reach the fields', () => {
+    const value = {
+      id: 1,
+      temp: 1.5,
+      name: 'a',
+      codes: arrayValue([1, 2, 3, 4]),
+    }
+    const address = unsafeAddress(value, layout)
+    expect(address % 8).toBe(0)
+    expect(unsafePointerRef(address + 4, 'float32').value).toBe(1.5)
+    unsafePointerRef<number>(address + 4, 'uint32').value = 0x40000000
+    expect(value.temp).toBe(2)
+    expect(unsafePointerRef(address + 26, 'uint8').value).toBe(3)
+    const name = unsafeByteView<{ value: string }>(address + 8, text)
+    name.value = 'b'
+    expect(value.name).toBe('b')
+    expect(name).toBe(fieldRef(value, 'name'))
+    expect(indexByteAddress(value.codes, 1, 1)).toBe(address + 25)
+
+    // Padding reads as 0, and strings have no bytes.
+    expect(unsafePointerRef(address + 1, 'uint8').value).toBe(0)
+    expect(() => unsafePointerRef(address + 8, 'uint8').value).toThrow(
+      'managed reference',
+    )
+  })
+
+  it('become unsafe pointers that keep the struct', () => {
+    const value = {
+      id: 1,
+      temp: 1.5,
+      name: 'a',
+      codes: arrayValue([1, 2, 3, 4]),
+    }
+    const address = unsafeAddress(value, layout)
+    expect(unsafePointerAt(address)).toBe(value)
+    const pointer = unsafePointerAt(address + 4)
+    expect(unsafeAddress(pointer)).toBe(address + 4)
+    expect(unsafeByteView(pointer, float32)).toBe(fieldRef(value, 'temp'))
+    expect(pointerEqual(pointer, fieldRef(value, 'temp'))).toBe(true)
+    expect(pointerEqual(pointer, unsafePointerAt(address + 4))).toBe(true)
+    expect(unsafePointerAt(0)).toBeNull()
+    expect(unsafeAddress(null)).toBe(0)
   })
 })
