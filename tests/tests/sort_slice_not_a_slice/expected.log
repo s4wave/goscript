@@ -1,0 +1,13 @@
+0 PANIC reflect: call of Swapper on int Value
+1 PANIC reflect: call of Swapper on zero Value
+2 PANIC reflect: call of Swapper on string Value
+3 PANIC reflect: call of Swapper on float64 Value
+4 PANIC reflect: call of Swapper on struct Value
+5 PANIC reflect: call of Swapper on ptr Value
+6 PANIC reflect: call of Swapper on map Value
+7 PANIC reflect: call of Swapper on func Value
+8 PANIC reflect: call of Swapper on chan Value
+9 PANIC reflect: call of Swapper on bool Value
+10 PANIC reflect: call of Swapper on uint8 Value
+11 PANIC reflect: call of Swapper on struct Value
+[1 2 3]

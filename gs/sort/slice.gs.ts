@@ -75,9 +75,30 @@ function* sortIndexRange(
 }
 
 // sliceOf returns the slice in x, which is a Go interface value holding a
-// slice, possibly boxed as a named slice type with methods.
+// slice, possibly boxed as a named slice type with methods. It panics as
+// reflect.Swapper does if x holds no slice or array. A nil slice is boxed with
+// its type.
 function sliceOf(x: unknown): $.Slice<unknown> {
-  return ($.isNamedValueBox(x) ? x.__goValue : x) as $.Slice<unknown>
+  const s = $.isNamedValueBox(x) ? x.__goValue : x
+  if (
+    x === null ||
+    !(s === null || ArrayBuffer.isView(s) || $.isArrayOrGoSlice(s))
+  ) {
+    if ($.isTypedNilValue(x)) return null
+    const kind = x === null ? 'zero' : kindName($.dynamicTypeString(x))
+    $.panic('reflect: call of Swapper on ' + kind + ' Value')
+  }
+  return s as $.Slice<unknown>
+}
+
+// kindName returns the name of the kind of a type that is no slice, from the
+// Go text of the type. A named type is taken for a struct type, unless it is
+// one of the basic types, which are named by their kind.
+function kindName(type: string): string {
+  const composite = /^(map|func|chan|\*|\[)/.exec(type)?.[0]
+  if (composite === '*') return 'ptr'
+  if (composite === '[') return 'array'
+  return composite ?? (/^\w+$/.test(type) && type !== 'unknown' ? type : 'struct')
 }
 
 // Slice sorts the slice x given the provided less function. The sort is not

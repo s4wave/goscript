@@ -256,4 +256,14 @@ describe('sort.Slice override', () => {
     expect(StringsAreSorted(values)).toBe(true)
     expect(StringSlice_Less(values, 0, 1)).toBe(true)
   })
+
+  it('panics for a value that is no slice', () => {
+    const less = () => false
+    expect(() => Slice(null, less)).toThrow('call of Swapper on zero Value')
+    expect(() => Slice($.basicInterfaceValue(5, 'int'), less)).toThrow(
+      'call of Swapper on int Value',
+    )
+    expect(() => Slice(new Map(), less)).toThrow('call of Swapper on')
+    expect(() => Slice(new Uint8Array(2), less)).not.toThrow()
+  })
 })
