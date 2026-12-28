@@ -504,9 +504,7 @@ export function Delete<T>(
 ): $.Slice<T> {
   const length = $.len(s)
   if (j > length || i < 0 || j < i) {
-    throw new Error(
-      `slice bounds out of range [${i}:${j}] with length ${length}`,
-    )
+    $.goSlice(s, i, j, length)
   }
   if (i === j) {
     return s
@@ -555,16 +553,25 @@ export function Replace<T>(
   j: number,
   ...v: T[]
 ): $.Slice<T> {
+  // Slicing panics as Go does if the bounds are out of range.
   const length = $.len(s)
   if (i < 0 || j < i || j > length) {
-    throw new Error(
-      `slice bounds out of range [${i}:${j}] with length ${length}`,
-    )
+    $.goSlice(s, i, j)
+    $.goSlice(s, j)
   }
+  if (i === j) {
+    return Insert(s, i, ...v)
+  }
+
   // A result longer than the capacity of s is a new slice.
   const total = length - (j - i) + v.length
   if (total > $.cap(s)) {
-    const out = makeLike(s, total)
+    const out = makeLike(
+      s,
+      total,
+      Math.max(total, grownCap($.cap(s))),
+      sampleZeroFactory(s, length),
+    )
     $.copySliceElements(out, 0, s, 0, i)
     $.copySliceElements(out, i, v, 0, v.length)
     $.copySliceElements(out, i + v.length, s, j, length - j)
@@ -573,19 +580,59 @@ export function Replace<T>(
 
   // Otherwise s holds the result: the elements after j move behind copies
   // of v, and the elements that the result no longer covers are zeroed.
-  const tail: T[] = []
-  for (let k = j; k < length; k++) {
-    tail.push($.arrayIndex(s as any, k) as T)
-  }
   const out = $.goSlice(s, 0, total) as $.Slice<T>
-  for (let k = 0; k < v.length; k++) {
-    $.sliceElems(out)[$.sliceSlot(out, i + k)] = $.copyElement(v[k])
-  }
-  for (let k = 0; k < tail.length; k++) {
-    $.sliceElems(out)[$.sliceSlot(out, i + v.length + k)] = tail[k]
-  }
+  moveElements(out, i + v.length, s, j, length - j)
+  setElements(out, i, v)
   clearTail(s, total, length)
   return out
+}
+
+// grownCap returns the capacity that a slice of the given one grows to, so that
+// repeated insertions take amortized constant time to allocate.
+function grownCap(capacity: number): number {
+  return capacity < 256 ? 2 * capacity : Math.ceil(capacity * 1.25) + 192
+}
+
+// moveElements moves count elements of src from from to dst from to on, where
+// both can share a backing array.
+function moveElements<T>(
+  dst: $.Slice<T>,
+  to: number,
+  src: $.Slice<T>,
+  from: number,
+  count: number,
+): void {
+  const { backing: target, offset } = $.sliceRange(dst)
+  const source = $.sliceRange(src)
+  const start = source.offset + from
+  if (target !== source.backing) {
+    $.copySliceElements(dst, to, src, from, count)
+    return
+  }
+  const elems = target as T[]
+  if (!Array.isArray(target)) {
+    elems.copyWithin(offset + to, start, start + count)
+    return
+  }
+
+  // A loop is much faster than copyWithin on a plain array in Node.
+  if (offset + to > start) {
+    for (let k = count - 1; k >= 0; k--) {
+      elems[offset + to + k] = elems[start + k]
+    }
+    return
+  }
+  for (let k = 0; k < count; k++) {
+    elems[offset + to + k] = elems[start + k]
+  }
+}
+
+// setElements sets the elements of s from i on to copies of v.
+function setElements<T>(s: $.Slice<T>, i: number, v: T[]): void {
+  const { backing, offset } = $.sliceRange(s)
+  for (let k = 0; k < v.length; k++) {
+    ;(backing as T[])[offset + i + k] = $.copyElement(v[k])
+  }
 }
 
 export function Compact<T>(s: $.Slice<T>, zeroFactory?: () => T): $.Slice<T> {
@@ -640,13 +687,8 @@ export function CompactFunc<T, R extends $.MaybePromise<boolean>>(
 }
 
 export function Clip<T>(s: $.Slice<T>): $.Slice<T> {
-  if (s == null) {
-    return null
-  }
   const length = $.len(s)
-  const out = makeLike(s, length)
-  $.copySliceElements(out, 0, s, 0, length)
-  return out
+  return $.cap(s) === length ? s : $.goSlice(s, 0, length, length)
 }
 
 export function Equal<T>(s1: $.Slice<T>, s2: $.Slice<T>): boolean {
@@ -763,19 +805,34 @@ export function ContainsFunc<T, R extends $.MaybePromise<boolean>>(
 }
 
 export function Insert<T>(s: $.Slice<T>, i: number, ...v: T[]): $.Slice<T> {
+  // Slicing panics as Go does if the index is out of range.
   const length = $.len(s)
   if (i < 0 || i > length) {
-    throw new Error(
-      `slice bounds out of range [${i}:${i}] with length ${length}`,
-    )
+    $.goSlice(s, i)
   }
   if (v.length === 0) {
     return s
   }
-  const out = makeLike(s, length + v.length)
-  $.copySliceElements(out, 0, s, 0, i)
-  $.copySliceElements(out, i, v, 0, v.length)
-  $.copySliceElements(out, i + v.length, s, i, length - i)
+
+  // A result longer than the capacity of s is a new slice.
+  const total = length + v.length
+  if (total > $.cap(s)) {
+    const out = makeLike(
+      s,
+      total,
+      Math.max(total, grownCap($.cap(s))),
+      sampleZeroFactory(length === 0 ? $.arrayToSlice(v) : s, 1),
+    )
+    $.copySliceElements(out, 0, s, 0, i)
+    $.copySliceElements(out, i, v, 0, v.length)
+    $.copySliceElements(out, i + v.length, s, i, length - i)
+    return out
+  }
+
+  // Otherwise the elements from i on make room for copies of v.
+  const out = $.goSlice(s, 0, total) as $.Slice<T>
+  moveElements(out, i + v.length, s, i, length - i)
+  setElements(out, i, v)
   return out
 }
 
@@ -806,7 +863,7 @@ export function Grow<T>(
   zeroFactory?: () => T,
 ): $.Slice<T> {
   if (n < 0) {
-    throw new Error(`slices.Grow: negative n: ${n}`)
+    $.panic('cannot be negative')
   }
   const currentLen = $.len(s)
   const currentCap = $.cap(s)
@@ -816,17 +873,16 @@ export function Grow<T>(
     return s
   }
 
-  // Create new slice with increased capacity
-  // Go's growth strategy typically doubles capacity when needed
-  let newCap = currentCap * 2
-  if (newCap < neededCap) {
-    newCap = neededCap
+  // The new array keeps the elements between the length and the capacity.
+  const newCap = Math.max(neededCap, grownCap(currentCap))
+  if (currentLen === currentCap) {
+    const full = makeLike(s, currentLen, newCap, zeroFactory)
+    $.copySliceElements(full, 0, s, 0, currentLen)
+    return full
   }
-
-  const newSlice = makeLike(s, currentLen, newCap, zeroFactory)
-  $.copySliceElements(newSlice, 0, s, 0, currentLen)
-
-  return newSlice
+  const grown = makeLike(s, newCap, newCap, zeroFactory)
+  $.copySliceElements(grown, 0, $.goSlice(s, 0, currentCap), 0, currentCap)
+  return $.goSlice(grown, 0, currentLen)
 }
 
 /**

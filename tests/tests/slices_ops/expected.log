@@ -1,0 +1,69 @@
+true true false true
+0 1 -1 1 -1 1 0 1
+-1
+false
+1 -1 -1 1 2 1 1 0
+1 true false
+cmp unhash PANIC runtime runtime error: comparing uncomparable type []int
+[] len=0 nil=true [] len=0 nil=false [3 1 2 3 1] len=5 nil=false true
+[] len=0 nil=true [] len=0 nil=false [1 2 1] len=3 nil=false [NaN NaN 1] len=3 nil=false
+[{a 1} {b 3} { 0}] [{a 1} {b 3}] 2 3
+3 1 NaN NaN ÿ -0
+max PANIC string slices.Max: empty list
+min PANIC string slices.Min: empty list
+maxf PANIC string slices.MaxFunc: empty list
+minf PANIC string slices.MinFunc: empty list
+{y 5} {x 2}
+[1 3 2 1 3]
+[] len=0 nil=true [] len=0 nil=true [] len=0 nil=true [3 1 2 3 1 1 3 2 1 3] len=10 nil=false [1 2] len=2 nil=false
+[3 1 3 1 3 1] len=6 nil=false [] len=0 nil=false [] len=0 nil=false
+rep- PANIC string cannot be negative
+repo PANIC string the result of (len(x) * count) overflows
+2 2 [] len=0 nil=true
+[] len=0 nil=true
+5 true [] len=0 nil=false
+grow- PANIC string cannot be negative
+true main.MyS main.MyS
+[1 2 9 8 3 4] len=6 nil=false [1 2 3 4] [] len=0 nil=true [1] len=1 nil=false [1 2 3 4 5] len=5 nil=false [1 2 3 4] len=4 nil=false
+ins5 PANIC runtime runtime error: slice bounds out of range [5:4]
+ins5n PANIC runtime runtime error: slice bounds out of range [5:4]
+ins-1 PANIC runtime runtime error: slice bounds out of range [-1:]
+[1 3 4 2] [1 3 4 2 3 4] [1 3 4 2 3 4]
+[1 1 2 3] [1 1 2 3 2 3 4]
+[1 2 3 4] [1 2 3 4 1 2 3 4]
+[1 2 3 4] [1 2 3 4 3 4]
+[1 2 3 1] [1 2 3 1 4]
+[0 3 4 5 0 0] [0 3 4 5] 4 6
+[0 3 4 5 0 0] [0 3 4 5 0 0]
+del PANIC runtime runtime error: slice bounds out of range [3:2:]
+del2 PANIC runtime runtime error: slice bounds out of range [:7:6]
+del3 PANIC runtime runtime error: slice bounds out of range [-1::]
+del4 PANIC runtime runtime error: slice bounds out of range [:7:6]
+[] len=0 nil=true
+2 true c
+[{c 3} { 0} { 0}] [{c 3}] [] len=0 nil=true
+[0 9 3 4 5] [0 9 3 4 5 0]
+[0 9 8 7 6 3 4 5] [0 1 2 3 4 5]
+[0 2 3 4 2 3 4 5] [0 2 3 4 2 3]
+[0 0 1 2 1 2 3 4 5] [0 0 1 2 1 2]
+[0 0 0 0 0 0] [] [0 0 0 0 0 0]
+[0 1 1 2 3 4 3 4 5] [0 1 1 2 3 4]
+repl PANIC runtime runtime error: slice bounds out of range [3:2]
+repl2 PANIC runtime runtime error: slice bounds out of range [9:6]
+repl3 PANIC runtime runtime error: slice bounds out of range [9:6]
+hXYello ZZZZllo
+[{a 1} {b 2}] [{a 50} {n 0} {b 2}]
+[{a 1} {b 2}] [{a 7} {b 2}]
+false
+[NaN NaN -Inf -1 0 3 +Inf] true
+0 true
+5 false
+["" "a" "ab" "b" "Ã©" "\xff"]
+[0 5 9223372036854775808 18446744073709551615] 18446744073709551615 0
+[-9223372036854775808 -1 5 9223372036854775807]
+[{y 5} {z 5} {x 2} {w 2} {q 1}] true
+2 true
+0 false
+1 true
+[a b] [3 2 1] [{y 5} {z 5} {x 2} {w 2} {q 1}]
+[] len=0 nil=true [] len=0 nil=true [1 2 3] len=3 nil=false [] len=0 nil=true

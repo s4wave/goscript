@@ -1,0 +1,27 @@
+0 1 1 2 3 4 4 5 3 4 2 3 1 2 0 1 [1 2] 2 2 [3 4] 2 2 [5] 1 1 
+chunk0 PANIC string cannot be less than 1
+1 true
+2 true
+0 false
+[{a 1} {b 2}]
+100
+[[1 2 3] [4 100]] 2
+[77 2 3 4 100]
+true false map[a:1 b:2 c:3] true true false
+false false
+map[a:1 b:2 c:3] map[a:9 c:3]
+true
+map[a:0 c:3 z:26]
+copynil PANIC runtime assignment to entry in nil map
+map[c:3]
+[a b c] [1 2 3] 0
+map[0:x 1:y] false
+map[a:1 b:2 c:3]
+insnil PANIC runtime assignment to entry in nil map
+map[{a 1}:{b 2}] map[{a 1}:{c 3}] true
+[5] [3] 3
+true
+main.MyM map[q:1]
+map[9223372036854775808:-1] [9223372036854775808] true
+only
+[{a 1}]
