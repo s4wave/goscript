@@ -1972,6 +1972,27 @@ export function genericUnary(
   }
 }
 
+// genericIndexNumber converts an index, a bound or a size of an integer type
+// parameter to the JavaScript number that the slice, string and make helpers
+// read it as. An int64 or uint64 type argument holds a bigint, which converts
+// through the words of its 64 bits; any other type argument holds a number.
+export function genericIndexNumber(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  value: unknown,
+): number {
+  if (typeof value === 'number') {
+    return value
+  }
+  const shape = goIntegerShape(genericBasicTypeName(typeArgs, name))
+  if (shape === undefined) {
+    return Number(value)
+  }
+  return shape.signed ?
+      int64ToNumber(value as bigint)
+    : uint64ToNumber(value as bigint)
+}
+
 // genericConvertFrom converts a value of a numeric type parameter to the
 // concrete type that target names, as the conversion of the type argument's
 // concrete type applies it: an int64 or uint64 value keeps its 64 bits as a

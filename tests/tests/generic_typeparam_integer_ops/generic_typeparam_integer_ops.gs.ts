@@ -660,6 +660,83 @@ export function smallConstants(__typeArgs: $.GenericTypeArgs | undefined): any {
 	return $.genericBinary(__typeArgs, "T", "+", $.genericBinary(__typeArgs, "T", "+", v, $.arrayIndex(xs!, 0)), 1)
 }
 
+export function makeLen(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	return $.sliceLen($.makeSlice<number>($.genericIndexNumber(__typeArgs, "T", n), undefined, "number"))
+}
+
+export function makeCap(__typeArgs: $.GenericTypeArgs | undefined, n: any, c: any): number {
+	let s = $.makeSlice<number>($.genericIndexNumber(__typeArgs, "T", n), $.genericIndexNumber(__typeArgs, "T", c), "number")
+	return $.sliceLen(s) + $.cap(s)
+}
+
+export function makeChanCap(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	return $.cap($.makeChannel<number>($.genericIndexNumber(__typeArgs, "T", n), 0, "both"))
+}
+
+export function makeMapLen(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let m = $.makeMap<number, number>()
+	$.mapSet(m, 1, 2)
+	return $.len(m)
+}
+
+export function makeBytes(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	return $.sliceLen($.makeSlice<number>($.genericIndexNumber(__typeArgs, "T", n), undefined, "byte"))
+}
+
+export function makeBytesCap(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	return $.cap($.makeSlice<number>(0, $.genericIndexNumber(__typeArgs, "T", n), "byte"))
+}
+
+export function makeFloats(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	return $.sliceLen($.makeSlice<number>($.genericIndexNumber(__typeArgs, "T", n), undefined, "float64"))
+}
+
+export function indexSlice(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let s = $.arrayToSlice<number>([4, 5, 6, 7])
+	return $.plainSliceIndex(s!, $.genericIndexNumber(__typeArgs, "T", n))
+}
+
+export function setSlice(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let s = $.arrayToSlice<number>([1, 2, 3, 4])
+	$.sliceElems(s!)[$.sliceSlot(s!, $.genericIndexNumber(__typeArgs, "T", n))] = 99
+	return $.plainSliceIndex(s!, $.genericIndexNumber(__typeArgs, "T", n))
+}
+
+export function indexWindow(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let s = $.arrayToSlice<number>([1, 2, 3, 4, 5])
+	let w = $.goSlice(s, 1, undefined)
+	return $.plainSliceIndex(w!, $.genericIndexNumber(__typeArgs, "T", n))
+}
+
+export function setWindow(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let s = $.arrayToSlice<number>([1, 2, 3, 4, 5])
+	let w = $.goSlice(s, 1, 4)
+	$.sliceElems(w!)[$.sliceSlot(w!, $.genericIndexNumber(__typeArgs, "T", n))] = 99
+	return $.plainSliceIndex(s!, $.genericIndexNumber(__typeArgs, "T", $.genericBinary(__typeArgs, "T", "+", 1, n)))
+}
+
+export function indexBytes(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let b = new Uint8Array([97, 98, 99, 100])
+	return $.typedSliceIndex(b!, $.genericIndexNumber(__typeArgs, "T", n))
+}
+
+export function indexString(__typeArgs: $.GenericTypeArgs | undefined, n: any): number {
+	let s = "abcd"
+	return $.indexString(s, $.genericIndexNumber(__typeArgs, "T", n))
+}
+
+export function sliceBounds(__typeArgs: $.GenericTypeArgs | undefined, lo: any, hi: any): number {
+	let s = $.arrayToSlice<number>([1, 2, 3, 4, 5])
+	let t = $.goSlice(s, $.genericIndexNumber(__typeArgs, "T", lo), $.genericIndexNumber(__typeArgs, "T", hi))
+	return $.sliceLen(t) + $.cap(t)
+}
+
+export function sliceThree(__typeArgs: $.GenericTypeArgs | undefined, lo: any, hi: any, mx: any): number {
+	let s = $.arrayToSlice<number>([1, 2, 3, 4, 5])
+	let t = $.goSlice(s, $.genericIndexNumber(__typeArgs, "T", lo), $.genericIndexNumber(__typeArgs, "T", hi), $.genericIndexNumber(__typeArgs, "T", mx))
+	return $.sliceLen(t) + $.cap(t)
+}
+
 export async function _catch(fn: (() => void) | null): globalThis.Promise<string> {
 	let msg = ""
 	msg = "no panic"
@@ -806,6 +883,24 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("negative signed uint64", await _catch($.functionValue(async () => {
 		await $.println(ushrN(__goscriptStatic1(), 1n, n))
 	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+
+	// A value of the type parameter that a length, capacity, index or bound
+	// consumes as a number converts for a bigint type argument.
+	await $.println("make len", makeLen(__goscriptStatic5(), 4), makeLen(__goscriptStatic2(), 3), makeLen(__goscriptStatic0(), 4n), makeLen(__goscriptStatic1(), 4n))
+	await $.println("make cap", makeCap(__goscriptStatic5(), 2, 5), makeCap(__goscriptStatic0(), 2n, 5n), makeCap(__goscriptStatic1(), 2n, 5n))
+	await $.println("make chan cap", makeChanCap(__goscriptStatic5(), 3), makeChanCap(__goscriptStatic0(), 3n), makeChanCap(__goscriptStatic1(), 3n))
+	await $.println("make map len", makeMapLen(__goscriptStatic5(), 1), makeMapLen(__goscriptStatic0(), 8n), makeMapLen(__goscriptStatic1(), 8n))
+	await $.println("make bytes", makeBytes(__goscriptStatic5(), 3), makeBytes(__goscriptStatic0(), 3n))
+	await $.println("make bytes cap", makeBytesCap(__goscriptStatic5(), 5), makeBytesCap(__goscriptStatic0(), 5n))
+	await $.println("make floats", makeFloats(__goscriptStatic5(), 4), makeFloats(__goscriptStatic0(), 4n))
+	await $.println("index slice", indexSlice(__goscriptStatic5(), 2), indexSlice(__goscriptStatic0(), 2n), indexSlice(__goscriptStatic1(), 2n))
+	await $.println("set slice", setSlice(__goscriptStatic5(), 2), setSlice(__goscriptStatic0(), 2n), setSlice(__goscriptStatic1(), 2n))
+	await $.println("index window", indexWindow(__goscriptStatic5(), 2), indexWindow(__goscriptStatic0(), 2n), indexWindow(__goscriptStatic1(), 2n))
+	await $.println("set window", setWindow(__goscriptStatic5(), 1), setWindow(__goscriptStatic0(), 1n), setWindow(__goscriptStatic1(), 1n))
+	await $.println("index bytes", indexBytes(__goscriptStatic5(), 1), indexBytes(__goscriptStatic0(), 1n), indexBytes(__goscriptStatic1(), 1n))
+	await $.println("index string", indexString(__goscriptStatic5(), 1), indexString(__goscriptStatic0(), 1n), indexString(__goscriptStatic1(), 1n))
+	await $.println("slice bounds", sliceBounds(__goscriptStatic5(), 1, 3), sliceBounds(__goscriptStatic0(), 1n, 3n), sliceBounds(__goscriptStatic1(), 1n, 3n))
+	await $.println("slice three", sliceThree(__goscriptStatic5(), 1, 2, 3), sliceThree(__goscriptStatic0(), 1n, 2n, 3n), sliceThree(__goscriptStatic1(), 1n, 2n, 3n))
 	n
 }
 

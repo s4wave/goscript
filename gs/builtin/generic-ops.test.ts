@@ -5,6 +5,7 @@ import {
   genericCompare,
   genericConvertFrom,
   genericEqual,
+  genericIndexNumber,
   genericUnary,
 } from './builtin.js'
 import { runeToString } from './slice.js'
@@ -282,6 +283,28 @@ describe('generic integer operators dispatch on the type argument', () => {
     // Two numbers still compare as numbers when no type is named.
     expect(genericCompare(none, 'T', '<', 1, 2)).toBe(true)
     expect(genericCompare(none, 'T', '>=', 2, 2)).toBe(true)
+  })
+
+  it('converts an index or size of a bigint type argument to its number', () => {
+    // A length, capacity, index or bound reads a JavaScript number, which an
+    // int64 or uint64 type argument holds as a bigint.
+    expect(genericIndexNumber(int64Args, 'T', 4n)).toBe(4)
+    expect(genericIndexNumber(uint64Args, 'T', 4n)).toBe(4)
+    expect(genericIndexNumber(int64Args, 'T', -1n)).toBe(-1)
+    expect(genericIndexNumber(uint64Args, 'T', 1n << 63n)).toBe(
+      9223372036854775808,
+    )
+    expect(genericIndexNumber(int64Args, 'T', -(1n << 63n))).toBe(
+      -9223372036854775808,
+    )
+    // A number-represented type argument already holds its number.
+    expect(genericIndexNumber(intArgs, 'T', 4)).toBe(4)
+    expect(genericIndexNumber(int8Args, 'T', 127)).toBe(127)
+    expect(genericIndexNumber(uint8Args, 'T', 250)).toBe(250)
+    // The lookup reads the parameter name the caller passes.
+    expect(genericIndexNumber(scoreArgs, 'Score', 300n)).toBe(300)
+    expect(genericIndexNumber(undefined, 'T', 5)).toBe(5)
+    expect(genericIndexNumber(undefined, 'T', 5n)).toBe(5)
   })
 
   it('leaves a call without a type argument as JavaScript computes it', () => {

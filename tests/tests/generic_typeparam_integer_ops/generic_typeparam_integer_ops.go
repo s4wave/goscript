@@ -307,6 +307,88 @@ func smallConstants[T ~int | ~int64 | ~uint8]() T {
 	return v + xs[0] + 1
 }
 
+// makeLen, makeCap, makeChanCap, makeMapLen, makeBytes, makeBytesCap, makeFloats,
+// indexSlice, setSlice, indexWindow, setWindow, indexBytes, indexString and
+// sliceBounds consume a value of the type parameter as the JavaScript number
+// that a length, a capacity, an index or a bound is, which a bigint type
+// argument converts at run time.
+func makeLen[T Integer](n T) int {
+	return len(make([]int, n))
+}
+
+func makeCap[T Integer](n T, c T) int {
+	s := make([]int, n, c)
+	return len(s) + cap(s)
+}
+
+func makeChanCap[T Integer](n T) int {
+	return cap(make(chan int, n))
+}
+
+func makeMapLen[T Integer](n T) int {
+	m := make(map[int]int, n)
+	m[1] = 2
+	return len(m)
+}
+
+func makeBytes[T Integer](n T) int {
+	return len(make([]byte, n))
+}
+
+func makeBytesCap[T Integer](n T) int {
+	return cap(make([]byte, 0, n))
+}
+
+func makeFloats[T Integer](n T) int {
+	return len(make([]float64, n))
+}
+
+func indexSlice[T Integer](n T) int {
+	s := []int{4, 5, 6, 7}
+	return s[n]
+}
+
+func setSlice[T Integer](n T) int {
+	s := []int{1, 2, 3, 4}
+	s[n] = 99
+	return s[n]
+}
+
+func indexWindow[T Integer](n T) int {
+	s := []int{1, 2, 3, 4, 5}
+	w := s[1:]
+	return w[n]
+}
+
+func setWindow[T Integer](n T) int {
+	s := []int{1, 2, 3, 4, 5}
+	w := s[1:4]
+	w[n] = 99
+	return s[1+n]
+}
+
+func indexBytes[T Integer](n T) byte {
+	b := []byte("abcd")
+	return b[n]
+}
+
+func indexString[T Integer](n T) byte {
+	s := "abcd"
+	return s[n]
+}
+
+func sliceBounds[T Integer](lo T, hi T) int {
+	s := []int{1, 2, 3, 4, 5}
+	t := s[lo:hi]
+	return len(t) + cap(t)
+}
+
+func sliceThree[T Integer](lo T, hi T, mx T) int {
+	s := []int{1, 2, 3, 4, 5}
+	t := s[lo:hi:mx]
+	return len(t) + cap(t)
+}
+
 func catch(fn func()) (msg string) {
 	msg = "no panic"
 	func() {
@@ -414,5 +496,23 @@ func main() {
 	println("negative signed narrow right", catch(func() { println(ishrN(int8(-16), n)) }))
 	println("negative signed int", catch(func() { println(ishlN(int(1), n)) }))
 	println("negative signed uint64", catch(func() { println(ushrN(uint64(1), n)) }))
+
+	// A value of the type parameter that a length, capacity, index or bound
+	// consumes as a number converts for a bigint type argument.
+	println("make len", makeLen(int(4)), makeLen(int8(3)), makeLen(int64(4)), makeLen(uint64(4)))
+	println("make cap", makeCap(int(2), int(5)), makeCap(int64(2), int64(5)), makeCap(uint64(2), uint64(5)))
+	println("make chan cap", makeChanCap(int(3)), makeChanCap(int64(3)), makeChanCap(uint64(3)))
+	println("make map len", makeMapLen(int(1)), makeMapLen(int64(8)), makeMapLen(uint64(8)))
+	println("make bytes", makeBytes(int(3)), makeBytes(int64(3)))
+	println("make bytes cap", makeBytesCap(int(5)), makeBytesCap(int64(5)))
+	println("make floats", makeFloats(int(4)), makeFloats(int64(4)))
+	println("index slice", indexSlice(int(2)), indexSlice(int64(2)), indexSlice(uint64(2)))
+	println("set slice", setSlice(int(2)), setSlice(int64(2)), setSlice(uint64(2)))
+	println("index window", indexWindow(int(2)), indexWindow(int64(2)), indexWindow(uint64(2)))
+	println("set window", setWindow(int(1)), setWindow(int64(1)), setWindow(uint64(1)))
+	println("index bytes", indexBytes(int(1)), indexBytes(int64(1)), indexBytes(uint64(1)))
+	println("index string", indexString(int(1)), indexString(int64(1)), indexString(uint64(1)))
+	println("slice bounds", sliceBounds(int(1), int(3)), sliceBounds(int64(1), int64(3)), sliceBounds(uint64(1), uint64(3)))
+	println("slice three", sliceThree(int(1), int(2), int(3)), sliceThree(int64(1), int64(2), int64(3)), sliceThree(uint64(1), uint64(2), uint64(3)))
 	_ = n
 }

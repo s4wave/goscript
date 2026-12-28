@@ -55,6 +55,10 @@ const (
 	RuntimeHelperGenericEqual       RuntimeHelper = "builtin.genericEqual"
 	RuntimeHelperGenericUnary       RuntimeHelper = "builtin.genericUnary"
 	RuntimeHelperGenericConvertFrom RuntimeHelper = "builtin.genericConvertFrom"
+	// RuntimeHelperGenericIndexNumber converts an index, bound or count of a
+	// type parameter, which is a bigint for an int64 or uint64 type argument,
+	// to the number the slice, string and make helpers count with.
+	RuntimeHelperGenericIndexNumber RuntimeHelper = "builtin.genericIndexNumber"
 	// RuntimeHelperShiftCount converts a shift count of a type parameter,
 	// which may be a bigint, to the number the shift helpers count with.
 	RuntimeHelperShiftCount RuntimeHelper = "builtin.shiftCount"
@@ -420,6 +424,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperGenericEqual, "genericEqual", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericUnary, "genericUnary", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericConvertFrom, "genericConvertFrom", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericIndexNumber, "genericIndexNumber", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperShiftCount, "shiftCount", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperLen, "len", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperCap, "cap", RuntimeHelperCategoryBuiltin),

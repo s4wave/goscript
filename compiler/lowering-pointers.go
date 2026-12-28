@@ -1181,12 +1181,19 @@ func isPlainPropertyPath(expr string) bool {
 // lowerNumberIndexValue coerces an index or size expression to a JS number when
 // its Go type is bigint-backed (int64/uint64/uint/uintptr). Array indices, slice
 // bounds, string/byte offsets, and make/len sizes must be number, not bigint.
+// A value of an integer type parameter reads the type argument at run time for
+// the number, because the type argument may be an int64 or uint64 bigint.
 func (o *LoweringOwner) lowerNumberIndexValue(ctx lowerFileContext, expr ast.Expr, value string) string {
 	if expr == nil {
 		return value
 	}
-	if typ := ctx.semPkg.source.TypesInfo.TypeOf(expr); isBigIntBackedType(typ) {
+	typ := ctx.semPkg.source.TypesInfo.TypeOf(expr)
+	if isBigIntBackedType(typ) {
 		return wideToNumber(o.runtimeOwner, typ, value)
+	}
+	if name, ok := genericIntegerTypeParamName(ctx, typ); ok {
+		return o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericIndexNumber) +
+			"(__typeArgs, " + strconv.Quote(name) + ", " + value + ")"
 	}
 	return value
 }

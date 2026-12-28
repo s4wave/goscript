@@ -99,3 +99,18 @@ negative signed narrow runtime error: negative shift amount
 negative signed narrow right runtime error: negative shift amount
 negative signed int runtime error: negative shift amount
 negative signed uint64 runtime error: negative shift amount
+make len 4 3 4 4
+make cap 7 7 7
+make chan cap 3 3 3
+make map len 1 1 1
+make bytes 3 3
+make bytes cap 5 5
+make floats 4 4
+index slice 6 6 6
+set slice 99 99 99
+index window 4 4 4
+set window 99 99 99
+index bytes 98 98 98
+index string 98 98 98
+slice bounds 6 6 6
+slice three 3 3 3
