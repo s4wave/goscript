@@ -42,6 +42,24 @@ func Buffered[C ~chan E, E any](n int) C {
 	return make(C, n)
 }
 
+// Changed returns the entries of m that differ in from, or nil if none do.
+func Changed[M ~map[K]V, K, V comparable](m, from M) M {
+	var changed M
+	for k, v := range m {
+		if from[k] != v {
+			if changed == nil {
+				changed = M{}
+			}
+			changed[k] = v
+		}
+	}
+	return changed
+}
+
+func Literals[M ~map[K]V, S ~[]V, K comparable, V any](key K, val V) (S, S, M) {
+	return S{}, S{val, val}, M{key: val}
+}
+
 type Names []string
 
 type Counts map[string]int
@@ -58,6 +76,12 @@ func main() {
 
 	counts := Index[Counts]([]string{"p", "q"}, 7)
 	println(len(counts), counts["p"], counts["q"])
+
+	changed := Changed(counts, Counts{"p": 7})
+	println(len(changed), changed["q"], Changed(counts, counts) == nil)
+
+	empty, pair, single := Literals[Counts, []int]("k", 5)
+	println(empty == nil, len(empty), len(pair), pair[1], single["k"])
 
 	ch := Buffered[chan int](2)
 	ch <- 4
