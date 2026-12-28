@@ -50,6 +50,7 @@
 // equal rather than examining the values to which they point.
 // This ensures that DeepEqual terminates.
 import * as $ from '../builtin/index.js'
+import { TypeOf } from './type.js'
 import { ReflectValue } from './types.js'
 
 export function DeepEqual(
@@ -81,7 +82,7 @@ function deepValueEqual(
   // Two interfaces are equal only if they hold values of the same type.
   let info = $.resolveTypeInfo(type)
   if (info === undefined || info.kind === $.TypeKind.Interface) {
-    if (hasGoType(x) && hasGoType(y) && !$.sameGoType(x, y)) {
+    if (!sameDynamicType(x, y)) {
       return false
     }
     info = dynamicTypeInfo(x) ?? dynamicTypeInfo(y)
@@ -236,6 +237,39 @@ function deepValueEqual(
 
   // For primitive values, use direct comparison
   return x === y
+}
+
+// sameDynamicType reports whether two values that interfaces hold have the same
+// type, as far as they tell it: a number that is not boxed does not.
+function sameDynamicType(x: unknown, y: unknown): boolean {
+  if (hasGoType(x) && hasGoType(y)) {
+    return $.sameGoType(x, y) && instanceName(x) === instanceName(y)
+  }
+  if ($.isStructObject(x) && $.isStructObject(y)) {
+    return TypeOf(x as ReflectValue) === TypeOf(y as ReflectValue)
+  }
+  return !isOtherThanRaw(x, y) && !isOtherThanRaw(y, x)
+}
+
+// instanceName returns the name of the instance of a generic type that value has,
+// or '' for another type. The instances of a type share its Go type string.
+function instanceName(value: { __goTypeInfo?: $.TypeInfo | string }): string {
+  let info = value.__goTypeInfo
+  if (typeof info === 'object' && info.kind === $.TypeKind.Pointer) {
+    info = info.elemType
+  }
+  const name = typeof info === 'object' ? (info.name ?? '') : ''
+  return name.endsWith(']') ? name : ''
+}
+
+// isOtherThanRaw reports whether raw is a string or bool, which an interface
+// holds as it is, and value is one of a named type.
+function isOtherThanRaw(raw: unknown, value: unknown): boolean {
+  return (
+    (typeof raw === 'string' || typeof raw === 'boolean') &&
+    hasGoType(value) &&
+    value.__goType !== (typeof raw === 'string' ? 'string' : 'bool')
+  )
 }
 
 // hasGoType reports whether a value in an interface carries its Go type.

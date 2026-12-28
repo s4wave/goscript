@@ -105,4 +105,11 @@ describe('DeepEqual', () => {
     expect(DeepEqual(box(1, 'int'), 0)).toBe(false)
     expect(DeepEqual(box('x', 'string'), 'x')).toBe(true)
   })
+
+  it('tells a string from one of a named type', () => {
+    const named = () => ({ __goType: 'main.S', __goValue: 'x' })
+    expect(DeepEqual('x', named())).toBe(false)
+    expect(DeepEqual(named(), 'x')).toBe(false)
+    expect(DeepEqual(named(), named())).toBe(true)
+  })
 })

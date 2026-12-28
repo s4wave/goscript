@@ -1,0 +1,1131 @@
+comparable 0 false
+eq 0 0 true
+eq 0 3 false
+eq 0 6 false
+eq 0 9 false
+eq 0 12 false
+eq 0 15 false
+eq 0 18 false
+eq 0 21 false
+eq 0 24 false
+eq 0 27 false
+eq 0 30 false
+eq 0 33 false
+eq 0 36 false
+eq 0 39 false
+eq 0 42 false
+eq 0 45 false
+eq 0 48 false
+eq 0 51 false
+comparable 1 true
+eq 1 1 true
+eq 1 2 false
+eq 1 5 false
+eq 1 8 false
+eq 1 11 false
+eq 1 14 false
+eq 1 17 false
+eq 1 20 false
+eq 1 23 false
+eq 1 26 false
+eq 1 29 false
+eq 1 32 false
+eq 1 35 false
+eq 1 38 false
+eq 1 41 false
+eq 1 44 false
+eq 1 47 false
+eq 1 50 false
+comparable 2 true
+eq 2 1 false
+eq 2 2 true
+eq 2 4 false
+eq 2 7 false
+eq 2 10 false
+eq 2 13 false
+eq 2 16 false
+eq 2 19 false
+eq 2 22 false
+eq 2 25 false
+eq 2 28 false
+eq 2 31 false
+eq 2 34 false
+eq 2 37 false
+eq 2 40 false
+eq 2 43 false
+eq 2 46 false
+eq 2 49 false
+eq 2 52 false
+comparable 3 true
+eq 3 0 false
+eq 3 3 true
+eq 3 6 false
+eq 3 9 false
+eq 3 12 false
+eq 3 15 false
+eq 3 18 false
+eq 3 21 false
+eq 3 24 false
+eq 3 27 false
+eq 3 30 false
+eq 3 33 false
+eq 3 36 false
+eq 3 39 false
+eq 3 42 false
+eq 3 45 false
+eq 3 48 false
+eq 3 51 false
+comparable 4 true
+eq 4 2 false
+eq 4 4 true
+eq 4 5 false
+eq 4 8 false
+eq 4 11 false
+eq 4 14 false
+eq 4 17 false
+eq 4 20 false
+eq 4 23 false
+eq 4 26 false
+eq 4 29 false
+eq 4 32 false
+eq 4 35 false
+eq 4 38 false
+eq 4 41 false
+eq 4 44 false
+eq 4 47 false
+eq 4 50 false
+comparable 5 true
+eq 5 1 false
+eq 5 4 false
+eq 5 5 true
+eq 5 7 false
+eq 5 10 false
+eq 5 13 false
+eq 5 16 false
+eq 5 19 false
+eq 5 22 false
+eq 5 25 false
+eq 5 28 false
+eq 5 31 false
+eq 5 34 false
+eq 5 37 false
+eq 5 40 false
+eq 5 43 false
+eq 5 46 false
+eq 5 49 false
+eq 5 52 false
+comparable 6 true
+eq 6 0 false
+eq 6 3 false
+eq 6 6 true
+eq 6 9 false
+eq 6 12 false
+eq 6 15 false
+eq 6 18 false
+eq 6 21 false
+eq 6 24 false
+eq 6 27 false
+eq 6 30 false
+eq 6 33 false
+eq 6 36 false
+eq 6 39 false
+eq 6 42 false
+eq 6 45 false
+eq 6 48 false
+eq 6 51 false
+comparable 7 true
+eq 7 2 false
+eq 7 5 false
+eq 7 7 true
+eq 7 8 false
+eq 7 11 false
+eq 7 14 false
+eq 7 17 false
+eq 7 20 false
+eq 7 23 false
+eq 7 26 false
+eq 7 29 false
+eq 7 32 false
+eq 7 35 false
+eq 7 38 false
+eq 7 41 false
+eq 7 44 false
+eq 7 47 false
+eq 7 50 false
+comparable 8 true
+eq 8 1 false
+eq 8 4 false
+eq 8 7 false
+eq 8 8 true
+eq 8 10 false
+eq 8 13 false
+eq 8 16 false
+eq 8 19 false
+eq 8 22 false
+eq 8 25 false
+eq 8 28 false
+eq 8 31 false
+eq 8 34 false
+eq 8 37 false
+eq 8 40 false
+eq 8 43 false
+eq 8 46 false
+eq 8 49 false
+eq 8 52 false
+comparable 9 true
+eq 9 0 false
+eq 9 3 false
+eq 9 6 false
+eq 9 9 true
+eq 9 12 false
+eq 9 15 false
+eq 9 18 false
+eq 9 21 false
+eq 9 24 false
+eq 9 27 false
+eq 9 30 false
+eq 9 33 false
+eq 9 36 false
+eq 9 39 false
+eq 9 42 false
+eq 9 45 false
+eq 9 48 false
+eq 9 51 false
+comparable 10 true
+eq 10 2 false
+eq 10 5 false
+eq 10 8 false
+eq 10 10 true
+eq 10 11 false
+eq 10 14 false
+eq 10 17 false
+eq 10 20 false
+eq 10 23 false
+eq 10 26 false
+eq 10 29 false
+eq 10 32 false
+eq 10 35 false
+eq 10 38 false
+eq 10 41 false
+eq 10 44 false
+eq 10 47 false
+eq 10 50 false
+comparable 11 true
+eq 11 1 false
+eq 11 4 false
+eq 11 7 false
+eq 11 10 false
+eq 11 11 true
+eq 11 13 false
+eq 11 16 false
+eq 11 19 false
+eq 11 22 false
+eq 11 25 false
+eq 11 28 false
+eq 11 31 false
+eq 11 34 false
+eq 11 37 false
+eq 11 40 false
+eq 11 43 false
+eq 11 46 false
+eq 11 49 false
+eq 11 52 false
+comparable 12 true
+eq 12 0 false
+eq 12 3 false
+eq 12 6 false
+eq 12 9 false
+eq 12 12 true
+eq 12 15 false
+eq 12 18 false
+eq 12 21 false
+eq 12 24 false
+eq 12 27 false
+eq 12 30 false
+eq 12 33 false
+eq 12 36 false
+eq 12 39 false
+eq 12 42 false
+eq 12 45 false
+eq 12 48 false
+eq 12 51 false
+comparable 13 true
+eq 13 2 false
+eq 13 5 false
+eq 13 8 false
+eq 13 11 false
+eq 13 13 true
+eq 13 14 false
+eq 13 17 false
+eq 13 20 false
+eq 13 23 false
+eq 13 26 false
+eq 13 29 false
+eq 13 32 false
+eq 13 35 false
+eq 13 38 false
+eq 13 41 false
+eq 13 44 false
+eq 13 47 false
+eq 13 50 false
+comparable 14 true
+eq 14 1 false
+eq 14 4 false
+eq 14 7 false
+eq 14 10 false
+eq 14 13 false
+eq 14 14 true
+eq 14 16 false
+eq 14 19 false
+eq 14 22 false
+eq 14 25 false
+eq 14 28 false
+eq 14 31 false
+eq 14 34 false
+eq 14 37 false
+eq 14 40 false
+eq 14 43 false
+eq 14 46 false
+eq 14 49 false
+eq 14 52 false
+comparable 15 true
+eq 15 0 false
+eq 15 3 false
+eq 15 6 false
+eq 15 9 false
+eq 15 12 false
+eq 15 15 true
+eq 15 18 false
+eq 15 21 false
+eq 15 24 false
+eq 15 27 false
+eq 15 30 false
+eq 15 33 false
+eq 15 36 false
+eq 15 39 false
+eq 15 42 false
+eq 15 45 false
+eq 15 48 false
+eq 15 51 false
+comparable 16 true
+eq 16 2 false
+eq 16 5 false
+eq 16 8 false
+eq 16 11 false
+eq 16 14 false
+eq 16 16 true
+eq 16 17 false
+eq 16 20 false
+eq 16 23 false
+eq 16 26 false
+eq 16 29 false
+eq 16 32 false
+eq 16 35 false
+eq 16 38 false
+eq 16 41 false
+eq 16 44 false
+eq 16 47 false
+eq 16 50 false
+comparable 17 true
+eq 17 1 false
+eq 17 4 false
+eq 17 7 false
+eq 17 10 false
+eq 17 13 false
+eq 17 16 false
+eq 17 17 true
+eq 17 19 false
+eq 17 22 false
+eq 17 25 false
+eq 17 28 false
+eq 17 31 false
+eq 17 34 false
+eq 17 37 false
+eq 17 40 false
+eq 17 43 false
+eq 17 46 false
+eq 17 49 false
+eq 17 52 false
+comparable 18 true
+eq 18 0 false
+eq 18 3 false
+eq 18 6 false
+eq 18 9 false
+eq 18 12 false
+eq 18 15 false
+eq 18 18 true
+eq 18 21 false
+eq 18 24 false
+eq 18 27 false
+eq 18 30 false
+eq 18 33 false
+eq 18 36 false
+eq 18 39 false
+eq 18 42 false
+eq 18 45 false
+eq 18 48 false
+eq 18 51 false
+comparable 19 false
+eq 19 2 false
+eq 19 5 false
+eq 19 8 false
+eq 19 11 false
+eq 19 14 false
+eq 19 17 false
+eq 19 19 PANIC reflect.Value.Equal: values of type []uint8 are not comparable
+eq 19 20 false
+eq 19 23 false
+eq 19 26 false
+eq 19 29 false
+eq 19 32 false
+eq 19 35 false
+eq 19 38 false
+eq 19 41 false
+eq 19 44 false
+eq 19 47 false
+eq 19 50 false
+comparable 20 false
+eq 20 1 false
+eq 20 4 false
+eq 20 7 false
+eq 20 10 false
+eq 20 13 false
+eq 20 16 false
+eq 20 19 false
+eq 20 20 PANIC reflect.Value.Equal: values of type main.MyBytes are not comparable
+eq 20 22 false
+eq 20 25 false
+eq 20 28 false
+eq 20 31 false
+eq 20 34 false
+eq 20 37 false
+eq 20 40 false
+eq 20 43 false
+eq 20 46 false
+eq 20 49 false
+eq 20 52 false
+comparable 21 false
+eq 21 0 false
+eq 21 3 false
+eq 21 6 false
+eq 21 9 false
+eq 21 12 false
+eq 21 15 false
+eq 21 18 false
+eq 21 21 PANIC reflect.Value.Equal: values of type []int32 are not comparable
+eq 21 24 false
+eq 21 27 false
+eq 21 30 false
+eq 21 33 false
+eq 21 36 false
+eq 21 39 false
+eq 21 42 false
+eq 21 45 false
+eq 21 48 false
+eq 21 51 false
+comparable 22 false
+eq 22 2 false
+eq 22 5 false
+eq 22 8 false
+eq 22 11 false
+eq 22 14 false
+eq 22 17 false
+eq 22 20 false
+eq 22 22 PANIC reflect.Value.Equal: values of type []main.MyB are not comparable
+eq 22 23 false
+eq 22 26 false
+eq 22 29 false
+eq 22 32 false
+eq 22 35 false
+eq 22 38 false
+eq 22 41 false
+eq 22 44 false
+eq 22 47 false
+eq 22 50 false
+comparable 23 false
+eq 23 1 false
+eq 23 4 false
+eq 23 7 false
+eq 23 10 false
+eq 23 13 false
+eq 23 16 false
+eq 23 19 false
+eq 23 22 false
+eq 23 23 PANIC reflect.Value.Equal: values of type []int are not comparable
+eq 23 25 false
+eq 23 28 false
+eq 23 31 false
+eq 23 34 false
+eq 23 37 false
+eq 23 40 false
+eq 23 43 false
+eq 23 46 false
+eq 23 49 false
+eq 23 52 false
+comparable 24 false
+eq 24 0 false
+eq 24 3 false
+eq 24 6 false
+eq 24 9 false
+eq 24 12 false
+eq 24 15 false
+eq 24 18 false
+eq 24 21 false
+eq 24 24 PANIC reflect.Value.Equal: values of type []int are not comparable
+eq 24 27 false
+eq 24 30 false
+eq 24 33 false
+eq 24 36 false
+eq 24 39 false
+eq 24 42 false
+eq 24 45 false
+eq 24 48 false
+eq 24 51 false
+comparable 25 true
+eq 25 2 false
+eq 25 5 false
+eq 25 8 false
+eq 25 11 false
+eq 25 14 false
+eq 25 17 false
+eq 25 20 false
+eq 25 23 false
+eq 25 25 true
+eq 25 26 false
+eq 25 29 false
+eq 25 32 false
+eq 25 35 false
+eq 25 38 false
+eq 25 41 false
+eq 25 44 false
+eq 25 47 false
+eq 25 50 false
+comparable 26 true
+eq 26 1 false
+eq 26 4 false
+eq 26 7 false
+eq 26 10 false
+eq 26 13 false
+eq 26 16 false
+eq 26 19 false
+eq 26 22 false
+eq 26 25 false
+eq 26 26 true
+eq 26 28 false
+eq 26 31 false
+eq 26 34 false
+eq 26 37 false
+eq 26 40 false
+eq 26 43 false
+eq 26 46 false
+eq 26 49 false
+eq 26 52 false
+comparable 27 true
+eq 27 0 false
+eq 27 3 false
+eq 27 6 false
+eq 27 9 false
+eq 27 12 false
+eq 27 15 false
+eq 27 18 false
+eq 27 21 false
+eq 27 24 false
+eq 27 27 true
+eq 27 30 false
+eq 27 33 false
+eq 27 36 false
+eq 27 39 false
+eq 27 42 false
+eq 27 45 false
+eq 27 48 false
+eq 27 51 false
+comparable 28 false
+eq 28 2 false
+eq 28 5 false
+eq 28 8 false
+eq 28 11 false
+eq 28 14 false
+eq 28 17 false
+eq 28 20 false
+eq 28 23 false
+eq 28 26 false
+eq 28 28 PANIC reflect.Value.Equal: values of type []int are not comparable
+eq 28 29 false
+eq 28 32 false
+eq 28 35 false
+eq 28 38 false
+eq 28 41 false
+eq 28 44 false
+eq 28 47 false
+eq 28 50 false
+comparable 29 true
+eq 29 1 false
+eq 29 4 false
+eq 29 7 false
+eq 29 10 false
+eq 29 13 false
+eq 29 16 false
+eq 29 19 false
+eq 29 22 false
+eq 29 25 false
+eq 29 28 false
+eq 29 29 false
+eq 29 31 false
+eq 29 34 false
+eq 29 37 false
+eq 29 40 false
+eq 29 43 false
+eq 29 46 false
+eq 29 49 false
+eq 29 52 false
+comparable 30 true
+eq 30 0 false
+eq 30 3 false
+eq 30 6 false
+eq 30 9 false
+eq 30 12 false
+eq 30 15 false
+eq 30 18 false
+eq 30 21 false
+eq 30 24 false
+eq 30 27 false
+eq 30 30 true
+eq 30 33 false
+eq 30 36 false
+eq 30 39 false
+eq 30 42 false
+eq 30 45 false
+eq 30 48 false
+eq 30 51 false
+comparable 31 true
+eq 31 2 false
+eq 31 5 false
+eq 31 8 false
+eq 31 11 false
+eq 31 14 false
+eq 31 17 false
+eq 31 20 false
+eq 31 23 false
+eq 31 26 false
+eq 31 29 false
+eq 31 31 true
+eq 31 32 false
+eq 31 35 false
+eq 31 38 false
+eq 31 41 false
+eq 31 44 false
+eq 31 47 false
+eq 31 50 false
+comparable 32 false
+eq 32 1 false
+eq 32 4 false
+eq 32 7 false
+eq 32 10 false
+eq 32 13 false
+eq 32 16 false
+eq 32 19 false
+eq 32 22 false
+eq 32 25 false
+eq 32 28 false
+eq 32 31 false
+eq 32 32 PANIC reflect.Value.Equal: values of type map[string]int are not comparable
+eq 32 34 false
+eq 32 37 false
+eq 32 40 false
+eq 32 43 false
+eq 32 46 false
+eq 32 49 false
+eq 32 52 false
+comparable 33 false
+eq 33 0 false
+eq 33 3 false
+eq 33 6 false
+eq 33 9 false
+eq 33 12 false
+eq 33 15 false
+eq 33 18 false
+eq 33 21 false
+eq 33 24 false
+eq 33 27 false
+eq 33 30 false
+eq 33 33 PANIC reflect.Value.Equal: values of type map[string]int are not comparable
+eq 33 36 false
+eq 33 39 false
+eq 33 42 false
+eq 33 45 false
+eq 33 48 false
+eq 33 51 false
+comparable 34 false
+eq 34 2 false
+eq 34 5 false
+eq 34 8 false
+eq 34 11 false
+eq 34 14 false
+eq 34 17 false
+eq 34 20 false
+eq 34 23 false
+eq 34 26 false
+eq 34 29 false
+eq 34 32 false
+eq 34 34 PANIC reflect.Value.Equal: values of type func() are not comparable
+eq 34 35 false
+eq 34 38 false
+eq 34 41 false
+eq 34 44 false
+eq 34 47 false
+eq 34 50 false
+comparable 35 false
+eq 35 1 false
+eq 35 4 false
+eq 35 7 false
+eq 35 10 false
+eq 35 13 false
+eq 35 16 false
+eq 35 19 false
+eq 35 22 false
+eq 35 25 false
+eq 35 28 false
+eq 35 31 false
+eq 35 34 false
+eq 35 35 PANIC reflect.Value.Equal: values of type func(int) string are not comparable
+eq 35 37 false
+eq 35 40 false
+eq 35 43 false
+eq 35 46 false
+eq 35 49 false
+eq 35 52 false
+comparable 36 true
+eq 36 0 false
+eq 36 3 false
+eq 36 6 false
+eq 36 9 false
+eq 36 12 false
+eq 36 15 false
+eq 36 18 false
+eq 36 21 false
+eq 36 24 false
+eq 36 27 false
+eq 36 30 false
+eq 36 33 false
+eq 36 36 false
+eq 36 39 false
+eq 36 42 false
+eq 36 45 false
+eq 36 48 false
+eq 36 51 false
+comparable 37 true
+eq 37 2 false
+eq 37 5 false
+eq 37 8 false
+eq 37 11 false
+eq 37 14 false
+eq 37 17 false
+eq 37 20 false
+eq 37 23 false
+eq 37 26 false
+eq 37 29 false
+eq 37 32 false
+eq 37 35 false
+eq 37 37 true
+eq 37 38 false
+eq 37 41 false
+eq 37 44 false
+eq 37 47 false
+eq 37 50 false
+comparable 38 true
+eq 38 1 false
+eq 38 4 false
+eq 38 7 false
+eq 38 10 false
+eq 38 13 false
+eq 38 16 false
+eq 38 19 false
+eq 38 22 false
+eq 38 25 false
+eq 38 28 false
+eq 38 31 false
+eq 38 34 false
+eq 38 37 false
+eq 38 38 true
+eq 38 40 false
+eq 38 43 false
+eq 38 46 false
+eq 38 49 false
+eq 38 52 false
+comparable 39 true
+eq 39 0 false
+eq 39 3 false
+eq 39 6 false
+eq 39 9 false
+eq 39 12 false
+eq 39 15 false
+eq 39 18 false
+eq 39 21 false
+eq 39 24 false
+eq 39 27 false
+eq 39 30 false
+eq 39 33 false
+eq 39 36 false
+eq 39 39 true
+eq 39 42 false
+eq 39 45 false
+eq 39 48 false
+eq 39 51 false
+comparable 40 true
+eq 40 2 false
+eq 40 5 false
+eq 40 8 false
+eq 40 11 false
+eq 40 14 false
+eq 40 17 false
+eq 40 20 false
+eq 40 23 false
+eq 40 26 false
+eq 40 29 false
+eq 40 32 false
+eq 40 35 false
+eq 40 38 false
+eq 40 40 true
+eq 40 41 false
+eq 40 44 false
+eq 40 47 false
+eq 40 50 false
+comparable 41 true
+eq 41 1 false
+eq 41 4 false
+eq 41 7 false
+eq 41 10 false
+eq 41 13 false
+eq 41 16 false
+eq 41 19 false
+eq 41 22 false
+eq 41 25 false
+eq 41 28 false
+eq 41 31 false
+eq 41 34 false
+eq 41 37 false
+eq 41 40 false
+eq 41 41 true
+eq 41 43 false
+eq 41 46 false
+eq 41 49 false
+eq 41 52 false
+comparable 42 true
+eq 42 0 false
+eq 42 3 false
+eq 42 6 false
+eq 42 9 false
+eq 42 12 false
+eq 42 15 false
+eq 42 18 false
+eq 42 21 false
+eq 42 24 false
+eq 42 27 false
+eq 42 30 false
+eq 42 33 false
+eq 42 36 false
+eq 42 39 false
+eq 42 42 true
+eq 42 45 false
+eq 42 48 false
+eq 42 51 false
+comparable 43 true
+eq 43 2 false
+eq 43 5 false
+eq 43 8 false
+eq 43 11 false
+eq 43 14 false
+eq 43 17 false
+eq 43 20 false
+eq 43 23 false
+eq 43 26 false
+eq 43 29 false
+eq 43 32 false
+eq 43 35 false
+eq 43 38 false
+eq 43 41 false
+eq 43 43 true
+eq 43 44 false
+eq 43 47 false
+eq 43 50 false
+comparable 44 true
+eq 44 1 false
+eq 44 4 false
+eq 44 7 false
+eq 44 10 false
+eq 44 13 false
+eq 44 16 false
+eq 44 19 false
+eq 44 22 false
+eq 44 25 false
+eq 44 28 false
+eq 44 31 false
+eq 44 34 false
+eq 44 37 false
+eq 44 40 false
+eq 44 43 false
+eq 44 44 false
+eq 44 46 false
+eq 44 49 false
+eq 44 52 false
+comparable 45 false
+eq 45 0 false
+eq 45 3 false
+eq 45 6 false
+eq 45 9 false
+eq 45 12 false
+eq 45 15 false
+eq 45 18 false
+eq 45 21 false
+eq 45 24 false
+eq 45 27 false
+eq 45 30 false
+eq 45 33 false
+eq 45 36 false
+eq 45 39 false
+eq 45 42 false
+eq 45 45 PANIC reflect.Value.Equal: values of type []int are not comparable
+eq 45 48 false
+eq 45 51 false
+comparable 46 false
+eq 46 2 false
+eq 46 5 false
+eq 46 8 false
+eq 46 11 false
+eq 46 14 false
+eq 46 17 false
+eq 46 20 false
+eq 46 23 false
+eq 46 26 false
+eq 46 29 false
+eq 46 32 false
+eq 46 35 false
+eq 46 38 false
+eq 46 41 false
+eq 46 44 false
+eq 46 46 PANIC reflect.Value.Equal: values of type func() are not comparable
+eq 46 47 false
+eq 46 50 false
+comparable 47 true
+eq 47 1 false
+eq 47 4 false
+eq 47 7 false
+eq 47 10 false
+eq 47 13 false
+eq 47 16 false
+eq 47 19 false
+eq 47 22 false
+eq 47 25 false
+eq 47 28 false
+eq 47 31 false
+eq 47 34 false
+eq 47 37 false
+eq 47 40 false
+eq 47 43 false
+eq 47 46 false
+eq 47 47 true
+eq 47 49 false
+eq 47 52 false
+comparable 48 true
+eq 48 0 false
+eq 48 3 false
+eq 48 6 false
+eq 48 9 false
+eq 48 12 false
+eq 48 15 false
+eq 48 18 false
+eq 48 21 false
+eq 48 24 false
+eq 48 27 false
+eq 48 30 false
+eq 48 33 false
+eq 48 36 false
+eq 48 39 false
+eq 48 42 false
+eq 48 45 false
+eq 48 48 true
+eq 48 51 false
+comparable 49 true
+eq 49 2 false
+eq 49 5 false
+eq 49 8 false
+eq 49 11 false
+eq 49 14 false
+eq 49 17 false
+eq 49 20 false
+eq 49 23 false
+eq 49 26 false
+eq 49 29 false
+eq 49 32 false
+eq 49 35 false
+eq 49 38 false
+eq 49 41 false
+eq 49 44 false
+eq 49 47 false
+eq 49 49 false
+eq 49 50 false
+comparable 50 true
+eq 50 1 false
+eq 50 4 false
+eq 50 7 false
+eq 50 10 false
+eq 50 13 false
+eq 50 16 false
+eq 50 19 false
+eq 50 22 false
+eq 50 25 false
+eq 50 28 false
+eq 50 31 false
+eq 50 34 false
+eq 50 37 false
+eq 50 40 false
+eq 50 43 false
+eq 50 46 false
+eq 50 49 false
+eq 50 50 true
+eq 50 52 false
+comparable 51 true
+eq 51 0 false
+eq 51 3 false
+eq 51 6 false
+eq 51 9 false
+eq 51 12 false
+eq 51 15 false
+eq 51 18 false
+eq 51 21 false
+eq 51 24 false
+eq 51 27 false
+eq 51 30 false
+eq 51 33 false
+eq 51 36 false
+eq 51 39 false
+eq 51 42 false
+eq 51 45 false
+eq 51 48 false
+eq 51 51 true
+comparable 52 true
+eq 52 2 false
+eq 52 5 false
+eq 52 8 false
+eq 52 11 false
+eq 52 14 false
+eq 52 17 false
+eq 52 20 false
+eq 52 23 false
+eq 52 26 false
+eq 52 29 false
+eq 52 32 false
+eq 52 35 false
+eq 52 38 false
+eq 52 41 false
+eq 52 44 false
+eq 52 47 false
+eq 52 50 false
+eq 52 52 true
+same 29 true
+same 36 true
+same 49 true
+same 44 true
+eq iface true
+eq iface2 false
+eq iface val true
+eq blank PANIC reflect.Value.Equal: values of type [0]func() are not comparable
+eq nested true
+eq zero true
+cmp ptr nc true
+cmp iface nc false
+cmp unexp false
+cmp zero false
+cmp struct any false
+deep nil nil true true
+deep nil 0 false false
+deep int true true
+deep int type false false
+deep named false false
+deep named2 true true
+deep nil slice empty false false
+deep nil nil slice true true
+deep empty true true
+deep nil map empty false false
+deep nil map true true
+deep bytes nil false false
+deep bytes true true
+deep bytes ne false false
+deep named bytes false false
+deep slice true true
+deep slice ne false false
+deep slice len false false
+deep nested true true
+deep nested ne false false
+deep map true true
+deep map ne false false
+deep map nil val false false
+deep map struct true true
+deep map ptr false false
+deep cyc true true
+deep cyc2 true true
+deep cyc slice true true
+deep cyc map true true
+deep cyc ptr true true
+deep nan false false
+deep nan slice false false
+deep nan same slice true true
+deep nan sub true true
+deep nan map false false
+deep nan same map true true
+deep nan ptr true true
+deep nan arr false false
+deep nan iface false false
+deep nan struct false false
+deep nan key false false
+deep zero neg true true
+deep func false false
+deep func nil true true
+deep func struct false false
+deep func struct nil true true
+deep func ptr false false
+deep func slice false false
+deep ptr true true
+deep ptr ne false false
+deep ptr nil true true
+deep ptr nil ne false false
+deep ptr nilnil false false
+deep ptr type false false
+deep struct true true
+deep struct type false false
+deep struct anon false false
+deep ptr vs val false false
+deep unexp true true
+deep unexp nil false false
+deep unexp a false false
+deep unexp d false false
+deep unexp f false false
+deep iface true true
+deep iface ne false false
+deep iface nil false false
+deep iface typed nil false false
+deep arr true true
+deep arr len false false
+deep arr slice false false
+deep arr named false false
+deep str false false
+deep err true true
+deep err same true true
+deep err ne false false
+deep errf true true
+deep gen true true
+deep gen type false false
+deep time true true
+deep time ne false false
+deep complex true true
+deep buf true true
+deep emb true true
+deep uint64 true true
+deep chan false false
+deep typ true true
+deep typ ne false false
+deep val true true
+deep strs true true
+deep ptrptr true true
+deep slice alias true true
+deep dyn true true
