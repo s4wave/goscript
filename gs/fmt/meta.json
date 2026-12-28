@@ -1,91 +1,25 @@
 {
-  "dependencies": [
-    "errors",
-    "strconv",
-    "unicode/utf8"
-  ],
+  "dependencies": ["errors", "strconv", "unicode/utf8"],
   "asyncWhenMethods": {
-    "Append": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Appendf": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Appendln": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Fprint": [
-      "Error",
-      "Format",
-      "GoString",
-      "String",
-      "Write"
-    ],
-    "Fprintf": [
-      "Error",
-      "Format",
-      "GoString",
-      "String",
-      "Write"
-    ],
-    "Fprintln": [
-      "Error",
-      "Format",
-      "GoString",
-      "String",
-      "Write"
-    ],
-    "Print": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Printf": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Println": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Sprint": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Sprintf": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ],
-    "Sprintln": [
-      "Error",
-      "Format",
-      "GoString",
-      "String"
-    ]
+    "Append": ["Error", "Format", "GoString", "String"],
+    "Appendf": ["Error", "Format", "GoString", "String"],
+    "Appendln": ["Error", "Format", "GoString", "String"],
+    "Fprint": ["Error", "Format", "GoString", "String", "Write"],
+    "Fprintf": ["Error", "Format", "GoString", "String", "Write"],
+    "Fprintln": ["Error", "Format", "GoString", "String", "Write"],
+    "Print": ["Error", "Format", "GoString", "String"],
+    "Printf": ["Error", "Format", "GoString", "String"],
+    "Println": ["Error", "Format", "GoString", "String"],
+    "Sprint": ["Error", "Format", "GoString", "String"],
+    "Sprintf": ["Error", "Format", "GoString", "String"],
+    "Sprintln": ["Error", "Format", "GoString", "String"]
   },
   "syncInterfaces": {
     "Formatter": true,
     "GoStringer": true,
     "State": true,
-    "Stringer": true
+    "Stringer": true,
+    "ScanState": true
   },
   "asyncWhenOperands": {
     "Append": true,

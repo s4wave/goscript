@@ -1376,7 +1376,10 @@ func TestOverrideRegistryReadsSyncInterfaces(t *testing.T) {
 		{pkgPath: "fmt", name: "State", want: true},
 		{pkgPath: "sort", name: "Interface", want: true},
 		{pkgPath: "io", name: "Reader"},
-		{pkgPath: "fmt", name: "ScanState"},
+		// The scan state is the runtime's own and never suspends, but a
+		// Scan method of a compiled type may await.
+		{pkgPath: "fmt", name: "ScanState", want: true},
+		{pkgPath: "fmt", name: "Scanner"},
 	} {
 		if got := facts.IsSyncInterface(tc.pkgPath, tc.name); got != tc.want {
 			t.Errorf("IsSyncInterface(%s, %s) = %v, want %v", tc.pkgPath, tc.name, got, tc.want)

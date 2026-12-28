@@ -4,33 +4,23 @@
 // the functionality, plus some other related primitives.
 
 import * as $ from '@goscript/builtin/index.js'
+import {
+  ErrUnexpectedEOF as ioErrUnexpectedEOF,
+  EOF as ioEOF,
+  NewError as newError,
+} from '@goscript/internal/ioerr/index.js'
 
-// IOError carries an io sentinel message.
-class IOError {
-  constructor(private message: string) {}
-
-  Error(): string {
-    return this.message
-  }
-
-  toString(): string {
-    return this.message
-  }
-}
-
-function newError(message: string): $.GoError {
-  return new IOError(message)
-}
-
-// EOF marks normal completion of a reader.
-export const EOF = newError('EOF')
+// EOF marks normal completion of a reader. It and ErrUnexpectedEOF are the
+// shared sentinels of internal/ioerr, so the fmt scanner reports the same
+// values.
+export const EOF = ioEOF
+export const ErrUnexpectedEOF = ioErrUnexpectedEOF
 export const ErrClosedPipe = newError('io: read/write on closed pipe')
 export const ErrNoProgress = newError(
   'multiple Read calls return no data or error',
 )
 export const ErrShortBuffer = newError('short buffer')
 export const ErrShortWrite = newError('short write')
-export const ErrUnexpectedEOF = newError('unexpected EOF')
 const errInvalidWrite = newError('invalid Write result')
 
 // SeekStart measures offsets from the beginning.
