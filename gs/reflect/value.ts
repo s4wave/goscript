@@ -1,4 +1,5 @@
 import * as $ from '@goscript/builtin/index.js'
+import * as unsafe from '@goscript/unsafe/index.js'
 import {
   Array,
   Bool,
@@ -197,21 +198,36 @@ export function NewAt(typ: Type | null, p: Pointer | unknown): Value {
     return new Value()
   }
   const ptrType = PointerTo(typ)
-  const pointer = ownedPointerHandleFromPointerArg(p)
-  if (pointer !== undefined) {
-    return new Value(
-      $.ownedPointerRef(pointer) as $.VarRef<ReflectValue>,
-      ptrType,
-    )
+  if (p === null) {
+    return new Value(null, ptrType)
   }
-  // An address computed by unsafe pointer arithmetic resolves by offset.
-  if (typeof p === 'number' || typeof p === 'bigint') {
-    const value = pointerAtAddress(typ, Number(p))
-    if (value !== undefined) {
-      return value
+
+  // Arithmetic leads to a field of the type by its offset, also in a struct
+  // whose layout is not known since it holds one of a hand-written package.
+  const arithmetic = typeof p !== 'object' || '__goPlace' in p!
+  if (arithmetic) {
+    const field = pointerAtAddress(typ, Number($.unsafeAddress(p)))
+    if (field !== undefined) {
+      // The pointer does not lead through an unexported field any more.
+      return new Value(field.value, ptrType)
     }
   }
-  throw new Error('reflect.NewAt requires a GoScript-owned pointer')
+
+  // A pointer to a struct of the type stays as it is, and so does one to a
+  // variable that does not tell its layout, which is taken to be of the type.
+  const target = $.typeTargetLayout(typeInfoFromReflectType(typ))
+  if (target === null) {
+    return new Value(p as ReflectValue, ptrType)
+  }
+  if (!arithmetic && $.isVarRef(p) && !(p instanceof $.StringDataRef)) {
+    const known = $.layoutOfPointer(p) !== undefined
+    if (!known || (typ.Kind() === Struct && isStructOf(p.value, typ))) {
+      return new Value(p as ReflectValue, ptrType)
+    }
+  }
+
+  // Any other data is viewed as the type.
+  return new Value($.unsafeByteView(p, target), ptrType)
 }
 
 // pointerAtAddress returns a pointer of type *typ to the value at a synthetic
@@ -233,7 +249,9 @@ function pointerAtAddress(typ: Type, address: number): Value | undefined {
     const heldType =
       held === null || held === undefined ? null : TypeOf(held as ReflectValue)
     if (heldType === null || heldType.Kind() !== Struct) {
-      return offset === 0 ?
+      const same =
+        heldType !== null && typeIdentityKey(heldType) === typeIdentityKey(typ)
+      return offset === 0 && same ?
           new Value(target as $.VarRef<ReflectValue>, PointerTo(typ))
         : undefined
     }
@@ -242,12 +260,8 @@ function pointerAtAddress(typ: Type, address: number): Value | undefined {
   if (target === null || typeof target !== 'object') {
     return undefined
   }
-  // A struct object is also its own pointer, and may be tagged as one.
-  let structType = TypeOf(target as ReflectValue)
-  if (structType?.Kind() === Ptr) {
-    structType = structType.Elem()
-  }
-  if (structType === null || structType.Kind() !== Struct) {
+  const structType = structTypeOf(target)
+  if (structType === undefined) {
     return undefined
   }
   if (offset === 0 && typeIdentityKey(structType) === typeIdentityKey(typ)) {
@@ -260,6 +274,24 @@ function pointerAtAddress(typ: Type, address: number): Value | undefined {
   )
 }
 
+// structTypeOf returns the type of a struct object, which is also its own
+// pointer and may be tagged as one, or undefined for any other value.
+function structTypeOf(value: unknown): Type | undefined {
+  if (value === null || typeof value !== 'object') return undefined
+  let typ = TypeOf(value as ReflectValue)
+  if (typ?.Kind() === Ptr) typ = typ.Elem()
+  return typ?.Kind() === Struct ? typ : undefined
+}
+
+// isStructOf reports whether value is a struct object of type typ.
+function isStructOf(value: unknown, typ: Type): boolean {
+  const structType = structTypeOf(value)
+  return (
+    structType !== undefined &&
+    typeIdentityKey(structType) === typeIdentityKey(typ)
+  )
+}
+
 // fieldPointerAtOffset returns a pointer to the field of struct value v, or
 // of a struct nested in it, at offset with type typ.
 function fieldPointerAtOffset(
@@ -267,28 +299,33 @@ function fieldPointerAtOffset(
   typ: Type,
   offset: number,
 ): Value | undefined {
+  // The field around the offset is the last one that starts before it, since the
+  // size of a struct of a hand-written package is not the one that Go has.
   const structType = v.Type()
+  let around: Value | undefined
+  let start = 0
   for (let i = 0; i < structType.NumField(); i++) {
     const field = structType.Field(i)
+    if (field.Offset > offset) break
     const fieldType = field.Type!
-    const start = field.Offset
-    if (offset < start || offset >= start + Math.max(fieldType.Size(), 1)) {
-      continue
-    }
-    const fieldValue = v.Field(i)
     if (
-      offset === start &&
+      field.Offset === offset &&
       typeIdentityKey(fieldType) === typeIdentityKey(typ)
     ) {
-      return fieldValue.Addr()
+      const target = v.value as Record<string, ReflectValue>
+      const ref = $.fieldRef(target, structFieldStorageKey(structType, i))
+      return new Value(ref, PointerTo(fieldType))
     }
-    if (fieldType.Kind() === Struct) {
-      return fieldPointerAtOffset(fieldValue, typ, offset - start)
-    }
+    around = v.Field(i)
+    start = field.Offset
   }
-  return undefined
+  return around?.Kind() === Struct ?
+      fieldPointerAtOffset(around, typ, offset - start)
+    : undefined
 }
 
+// SliceAt returns a Value representing a slice of n elements of type typ at p,
+// as unsafe.Slice does for a typed pointer.
 export function SliceAt(
   typ: Type | null,
   p: Pointer | unknown,
@@ -297,32 +334,15 @@ export function SliceAt(
   if (typ === null) {
     return new Value()
   }
-  if (n < 0) {
-    throw new Error('reflect.SliceAt: negative length')
-  }
-  if (p === null && n === 0) {
-    return new Value(null, SliceOf(typ))
-  }
-  const pointer = ownedPointerHandleFromPointerArg(p)
-  if (pointer === undefined) {
-    throw new Error('reflect.SliceAt requires a GoScript-owned pointer')
-  }
-  const slice = $.sliceFromOwnedPointer(pointer, n)
+  const info = typeInfoFromReflectType(typ)
+  const target = $.typeTargetLayout(info)
+  const slice = unsafe.Slice(
+    n > 0 && target !== null ? $.unsafeByteView(p, target) : p,
+    n,
+    sliceTypeHint(typ),
+    $.typeStoredLayout(info),
+  )
   return new Value(slice as ReflectValue, SliceOf(typ))
-}
-
-function ownedPointerHandleFromPointerArg(
-  p: unknown,
-): $.OwnedPointerHandle<ReflectValue> | undefined {
-  if ($.isOwnedPointerHandle(p)) {
-    return p as $.OwnedPointerHandle<ReflectValue>
-  }
-  if ($.isVarRef(p)) {
-    return $.ownedPointerFromRef(p as $.VarRef<ReflectValue>) as
-      | $.OwnedPointerHandle<ReflectValue>
-      | undefined
-  }
-  return undefined
 }
 
 // MakeSlice returns a Value representing a new slice with the specified type, length, and capacity.

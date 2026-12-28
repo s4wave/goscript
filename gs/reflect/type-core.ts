@@ -233,6 +233,38 @@ export function convertInteger(x: number | bigint, k: Kind): number | bigint {
   }
 }
 
+// arrayOf returns the array type that a slice converted to t has the elements
+// of: t itself, or what it points to, or undefined for any other type.
+export function arrayOf(t: Type): Type | undefined {
+  if (t.Kind() === Array) return t
+  return t.Kind() === Ptr && t.Elem().Kind() === Array ? t.Elem() : undefined
+}
+
+// convertSliceToArray returns a pointer to the elements of slice where t is a
+// pointer type, or else a copy of them, as an array of type array.
+function convertSliceToArray(
+  slice: $.Slice<unknown>,
+  t: Type,
+  array: Type,
+): ReflectValue {
+  // The slice holds the whole array.
+  const length = array.Len()
+  const pointer = t !== array
+  if ($.len(slice) < length) {
+    throw new Error(
+      `reflect: cannot convert slice with length ${$.len(slice)} to ${pointer ? 'pointer to ' : ''}array with length ${length}`,
+    )
+  }
+  if (pointer) {
+    if (slice === null || $.isTypedNilValue(slice)) return null
+    return $.sliceToArrayPointer(slice, length) as ReflectValue
+  }
+  return $.cloneArrayValue(
+    $.sliceToArray(slice, length, sliceTypeHint(array.Elem())),
+    reflectInternalHooks.typeInfoFromReflectType!(array),
+  ) as ReflectValue
+}
+
 // convertValue converts the raw value x of type ft to the representation
 // of type t, for Value.Convert.
 export function convertValue(x: ReflectValue, ft: Type, t: Type): ReflectValue {
@@ -262,6 +294,12 @@ export function convertValue(x: ReflectValue, ft: Type, t: Type): ReflectValue {
     }
     if (t.Elem().Kind() === Int32) {
       return $.arrayToSlice($.stringToRunes(x))
+    }
+  }
+  if (from === Slice) {
+    const array = arrayOf(t)
+    if (array !== undefined) {
+      return convertSliceToArray(x as $.Slice<unknown>, t, array)
     }
   }
   if (from === Slice && to === String) {

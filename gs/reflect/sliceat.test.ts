@@ -18,18 +18,18 @@ import {
 import { BasicType } from './type.js'
 import { SliceAt } from './value.js'
 
-describe('reflect owned pointer handles', () => {
-  it('keeps reflected slice elements addressable through owned pointers', () => {
+const int: $.ByteLayout = { size: 8, align: 8, kind: 'scalar', scalar: 'int' }
+
+describe('reflect pointers to storage', () => {
+  it('keeps reflected slice elements addressable through their addresses', () => {
     const values = [1, 2, 3]
     const element = ValueOf(values).Index(1)
 
     element.SetInt(8n)
     expect(values).toEqual([1, 8, 3])
 
-    const address = element.UnsafeAddr()
-    expect($.isOwnedPointerHandle(address)).toBe(true)
-
-    const pointer = NewAt(element.Type(), address as any)
+    const address = $.unsafePointerAt(element.UnsafeAddr())
+    const pointer = NewAt(element.Type(), address)
     pointer.Elem().SetInt(11n)
     expect(values).toEqual([1, 11, 3])
 
@@ -38,17 +38,15 @@ describe('reflect owned pointer handles', () => {
     expect(values).toEqual([1, 14, 3])
   })
 
-  it('keeps reflected byte slice elements addressable through owned pointers', () => {
+  it('keeps reflected byte slice elements addressable through their addresses', () => {
     const bytes = new Uint8Array([4, 5, 6])
     const element = ValueOf(bytes).Index(1)
 
     element.SetUint(9n)
     expect(Array.from(bytes)).toEqual([4, 9, 6])
 
-    const address = element.UnsafeAddr()
-    expect($.isOwnedPointerHandle(address)).toBe(true)
-
-    const pointer = NewAt(element.Type(), address as any)
+    const address = $.unsafePointerAt(element.UnsafeAddr())
+    const pointer = NewAt(element.Type(), address)
     pointer.Elem().SetUint(12n)
     expect(Array.from(bytes)).toEqual([4, 12, 6])
   })
@@ -89,7 +87,7 @@ describe('reflect owned pointer handles', () => {
     expect(Array.from(parent.bytes as Uint8Array)).toEqual([4, 5, 6])
   })
 
-  it('keeps reflected array elements addressable through owned pointers', () => {
+  it('keeps reflected array elements addressable through their addresses', () => {
     const values = [1, 2]
     const arrayValue = NewAt(ArrayOf(2, TypeOf(0)), $.varRef(values)).Elem()
     const element = arrayValue.Index(0)
@@ -97,10 +95,8 @@ describe('reflect owned pointer handles', () => {
     element.SetInt(7n)
     expect(values).toEqual([7, 2])
 
-    const address = element.UnsafeAddr()
-    expect($.isOwnedPointerHandle(address)).toBe(true)
-
-    const pointer = NewAt(element.Type(), address as any)
+    const address = $.unsafePointerAt(element.UnsafeAddr())
+    const pointer = NewAt(element.Type(), address)
     pointer.Elem().SetInt(13n)
     expect(values).toEqual([13, 2])
   })
@@ -120,32 +116,27 @@ describe('reflect owned pointer handles', () => {
       .SetInt(5n)
     expect(target.count).toBe(5)
 
-    expect(() => SliceAt(intType, local as any, 1)).toThrow(
-      /GoScript-owned pointer/,
-    )
+    // A variable is an array of one element.
+    const slice = SliceAt(intType, $.unsafePointer(local, int), 1)
+    slice.Index(0).SetInt(6n)
+    expect(local.value).toBe(6)
   })
 
-  it('rejects raw and foreign pointers for NewAt', () => {
+  it('has no memory at an unknown address', () => {
     const intType = TypeOf(0)
-
-    expect(() => NewAt(intType, 123 as any)).toThrow(/GoScript-owned pointer/)
-    expect(() => NewAt(intType, { value: 1 } as any)).toThrow(
-      /GoScript-owned pointer/,
-    )
-    expect(() =>
-      NewAt(intType, { value: new Value(1, intType) } as any),
-    ).toThrow(/GoScript-owned pointer/)
+    expect(() => NewAt(intType, 123).Elem()).toThrow('out of range')
+    expect(NewAt(intType, null).IsNil()).toBe(true)
   })
 
-  it('builds pointer-backed slices from owned array element handles', () => {
+  it('builds pointer-backed slices from the address of an element', () => {
     const values = [10, 20, 30, 40]
+    const first = ValueOf(values).Pointer()
     const address = ValueOf(values).Index(1).UnsafeAddr()
-
-    const slice = SliceAt(TypeOf(0), address as any, 2)
+    const slice = SliceAt(TypeOf(0), $.unsafePointerAt(address), 2)
 
     expect(slice.Len()).toBe(2)
     expect(slice.Cap()).toBe(2)
-    expect(slice.Pointer()).toBe($.indexAddress(values, 1))
+    expect(slice.Pointer() - first).toBe(8)
 
     slice.Index(0).SetInt(21n)
     slice.Index(1).SetInt(31n)
@@ -161,7 +152,7 @@ describe('reflect owned pointer handles', () => {
 
     expect(slice.Len()).toBe(2)
     expect(slice.Cap()).toBe(2)
-    expect(slice.Pointer()).toBe($.indexAddress(bytes, 1))
+    expect(slice.Pointer() - ValueOf(bytes).Pointer()).toBe(1)
 
     slice.Index(0).SetUint(7n)
     slice.Index(1).SetUint(8n)
@@ -176,21 +167,18 @@ describe('reflect owned pointer handles', () => {
     expect(slice.Cap()).toBe(0)
   })
 
-  it('rejects raw, negative, and non-sliceable SliceAt pointers', () => {
+  it('checks the memory and length of SliceAt', () => {
     const intType = TypeOf(0)
     const structType = StructOf(
       $.arrayToSlice([new StructField({ Name: 'Count', Type: intType })]),
     )
-    const fieldAddress = New(structType).Elem().Field(0).UnsafeAddr()
+    const value = New(structType).Elem()
+    const field = $.unsafePointerAt(value.Field(0).UnsafeAddr())
 
-    expect(() => SliceAt(intType, 123 as any, 1)).toThrow(
-      /GoScript-owned pointer/,
-    )
-    expect(() => SliceAt(intType, fieldAddress as any, 1)).toThrow(
-      /GoScript-owned pointer/,
-    )
-    expect(() =>
-      SliceAt(intType, ValueOf([1]).Index(0).UnsafeAddr() as any, -1),
-    ).toThrow(/negative length/)
+    SliceAt(intType, field, 1).Index(0).SetInt(7n)
+    expect(value.Field(0).Int()).toBe(7n)
+    expect(() => SliceAt(intType, field, 2)).toThrow('outside of the memory')
+    expect(() => SliceAt(intType, null, 1)).toThrow('ptr is nil')
+    expect(() => SliceAt(intType, field, -1)).toThrow('len out of range')
   })
 })

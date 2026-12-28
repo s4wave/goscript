@@ -44,6 +44,7 @@ import {
 export {
   elementPart,
   fieldPart,
+  layoutOfPointer,
   typeAlign,
   typeArgInfo,
   typeFieldOffset,
@@ -154,6 +155,14 @@ export function unsafeByteView<T>(
   const { bytes, offset } = place
   if (typed && layout === undefined && bytes instanceof ValueMemory)
     return pointer as T
+
+  // The address of data without a known layout leads back to its pointer.
+  if (
+    bytes instanceof ValueMemory &&
+    bytes.layout === undefined &&
+    offset === 0
+  )
+    return bytes.root as T
 
   // Reference-bearing layouts cannot be manufactured from byte storage.
   if (

@@ -1,0 +1,175 @@
+ptr true
+ptr str true
+ptr struct true
+ptr struct2 true
+ptr arr true
+ptr elem 2
+ptr field 20
+ptr field sc 96
+ptr field first 52
+ptr ptr true
+ptr gen 4
+ptr mutex true
+slice true
+slice off 4
+slice off2 4
+slice str off 16
+slice struct off 8
+slice struct elem 12
+slice bytes 2
+slice field 52
+slice reflect 4
+slice empty true
+slice empty str true
+slice empty str up true
+slice empty up true
+slice len0 true
+slice len0 end 4
+slice end cap0 true
+slice make0 true
+slice nil 0
+slice nil up true
+slice data true
+slice named true
+slice made 4
+map true
+map ne false
+map nil 0 true
+map word true
+chan true
+chan dir true
+chan nil 0
+func true
+func up true
+func name true
+func ne false
+func nil 0 true
+func method true
+uptr true
+uptr nil 0
+uptr add 4
+uptr up true
+uptr struct field 4
+string true
+string up true
+string read [120 121 122]
+nil ptr 0
+nil named 0
+named ptr true
+bad int panic: reflect: call of reflect.Value.Pointer on int Value
+bad struct panic: reflect: call of reflect.Value.Pointer on struct Value
+bad arr panic: reflect: call of reflect.Value.Pointer on array Value
+bad iface panic: reflect: call of reflect.Value.Pointer on interface Value
+bad zero panic: reflect: call of reflect.Value.Pointer on zero Value
+fmt p true
+fmt v true
+fmt up true
+fmt nil 0x0 0x0 0x0 <nil>
+true A true
+true B true
+true C true
+true E true
+true F true
+true N true
+true R true
+true L true
+true M true
+true U true
+true W true
+true h true
+true p true
+true Z true
+false A true
+false B true
+false C true
+false E true
+false F true
+false N true
+false R true
+false L true
+false M true
+false U true
+false W true
+false h true
+false p true
+false Z true
+self true
+arr elem 54
+slice elem 4
+slice elem str 16
+slice elem struct 12
+anon 136
+var true
+read 1075838976
+read slice 2
+read str n
+read slice hdr [1 2]
+write 10
+write ptr {5 6}
+unexported set 77
+unexported set ptr {8 9}
+unexported get [0 0]
+unexported mutex 44cd
+unexported mutex self false true
+unaddressable panic: reflect.Value.UnsafeAddr of unaddressable value
+unaddressable zero panic: reflect: call of reflect.Value.UnsafeAddr on zero Value
+arith 2
+gen 2 4
+bits 1073741824
+set bits 1
+same true
+add 2
+elem 1073741824
+elem arr [1073741824 1077936128]
+elem arr set [1 2 2]
+struct {7 8}
+struct of arr {5 6}
+struct of arr ptr [5 9]
+struct field n
+arr of struct [7 8]
+row [1 2 3 4]
+string n
+anon 4
+structof 7 458753
+nil true *uint32
+type *uint32
+ptr 2
+pointer back true
+from Pointer 2
+sliceat [1065353216 1073741824 1073741824]
+sliceat same [1 9 3] 2 2 []uint32
+sliceat struct [1 2 3 4]
+sliceat var [8 7 6 5 4 3 2 1]
+sliceat str [a b]
+sliceat data [104 101 121]
+sliceat nil true
+sliceat nil 1 panic: runtime error: unsafe.Slice: ptr is nil and len is not zero
+sliceat neg panic: runtime error: unsafe.Slice: len out of range
+sliceat 0 false 0
+setptr 1073741824
+setptr field true
+setptr nil true
+setptr ptr panic: reflect: call of reflect.Value.SetPointer on ptr Value
+setptr unaddr panic: reflect: reflect.Value.SetPointer using unaddressable value
+set up true
+iszero true false unsafe.Pointer unsafe.Pointer
+up kind panics panic: reflect: call of reflect.Value.UnsafePointer on float32 Value
+up interface true
+arr ptr [2 3] *[2]uint16 2
+arr ptr write [1 2 30 4]
+arr ptr set [1 8 9 4]
+arr ptr eq true
+arr ptr named *main.Row
+arr ptr long panic: reflect: cannot convert slice with length 4 to pointer to array with length 5
+arr ptr nil true
+arr ptr empty false
+arr ptr str [z b]
+arr ptr struct [{1 2} {7 4}] 8
+arr [1 8 9 4] [99 8] [2]uint16
+arr long panic: reflect: cannot convert slice with length 4 to array with length 5
+arr copy 1
+arr named main.Row
+bytes arr [1 2]
+can true false true
+convertible true
+ptr conv true

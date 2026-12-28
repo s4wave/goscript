@@ -44,6 +44,7 @@ import {
   reflectHooks,
   reflectInternalHooks,
   rtype,
+  arrayOf,
   sliceTypeHint,
   typeIdentityKey,
   type Type,
@@ -64,6 +65,25 @@ import {
   genericMethodCall,
   interfaceStoreValue,
 } from './type-kinds.js'
+
+// storedLayouts keeps the layouts that storedLayout found.
+const storedLayouts = new WeakMap<
+  Type,
+  NonNullable<ReturnType<typeof $.typeStoredLayout>>
+>()
+
+// storedLayout returns the layout of data of type t, or undefined where the data
+// tells its layout itself.
+function storedLayout(t: Type): ReturnType<typeof $.typeStoredLayout> {
+  let layout = storedLayouts.get(t)
+  if (layout === undefined) {
+    layout = $.typeStoredLayout(
+      reflectInternalHooks.typeInfoFromReflectType!(t),
+    )
+    if (layout !== undefined) storedLayouts.set(t, layout)
+  }
+  return layout
+}
 
 // Value is the reflection interface to a Go value.
 //
@@ -724,102 +744,47 @@ export class Value {
 
     // The data of a string is its bytes, and that of a slice its elements, also
     // those beyond its length.
-    if (kind === String) {
-      const bytes = $.stringToBytes(value as string)
-      return $.len(bytes) === 0 ? null : $.indexRef(bytes, 0)
-    }
+    if (kind === String) return $.stringDataRef(value as string)
     if (kind !== Ptr && kind !== Slice) return value
     let pointer: unknown = value
-    if (kind === Slice) {
-      const capacity = $.cap(value as $.Slice<unknown>)
-      if (capacity === 0) return value
-      const all = $.goSlice(value as $.Slice<unknown>, 0, capacity)
-      pointer = $.indexRef(all as $.Slice<unknown>, 0)
-    } else if (!$.isVarRef(value)) {
+    if (kind === Slice) pointer = $.sliceDataRef(value as $.Slice<unknown>)
+    else if (!$.isVarRef(value)) {
       // A pointer of a named type is boxed with it.
       const boxed = (value as { __goValue?: unknown }).__goValue
       if (boxed !== undefined) pointer = boxed
     }
     this.recordParts()
-    const info = reflectInternalHooks.typeInfoFromReflectType!(
-      this._type.Elem(),
-    )
-    return $.unsafePointer(pointer, $.typeStoredLayout(info))
+    return $.unsafePointer(pointer, storedLayout(this._type.Elem()))
   }
 
+  // Pointer returns v's value as a uintptr, which is what the conversion of
+  // UnsafePointer to one gives. Unlike it, a function has its code address.
   public Pointer(): number {
     const kind = this.Kind()
-    if (
-      kind !== Chan &&
-      kind !== Func &&
-      kind !== Map &&
-      kind !== Ptr &&
-      kind !== Slice &&
-      kind !== UnsafePointer
-    ) {
-      throw new ValueError({ Kind: kind, Method: 'Pointer' })
+    switch (kind) {
+      case Chan:
+      case Func:
+      case Map:
+      case Ptr:
+      case Slice:
+      case String:
+      case UnsafePointer:
+        break
+      default:
+        throw new ValueError({ Kind: kind, Method: 'Pointer' })
     }
-    const value = this.currentValue()
-    if (value === null || value === undefined || $.isTypedNilValue(value)) {
-      return 0
-    }
-    if ($.isOwnedPointerHandle(value)) {
-      return $.ownedPointerAddress(value)
-    }
-    if ($.isVarRef(value)) {
-      const address = value.__goAddress?.()
-      if (address !== undefined) {
-        return address
-      }
-      return $.pointerAddress(value)
-    }
-    if (kind === Slice) {
-      const slice = value as $.Slice<unknown> | Uint8Array
-      try {
-        if ($.len(slice) === 0) {
-          return 0
-        }
-        return $.indexAddress(slice, 0)
-      } catch {
-        return 0
-      }
-    }
-    if (typeof value === 'function') {
-      return $.functionAddress(value)
-    }
-    if (typeof value === 'object') {
-      return $.pointerAddress(value)
-    }
-    return 0
+    return Number($.unsafeAddress(this.UnsafePointer()))
   }
 
-  // UnsafeAddr returns the address of the value's storage, preserving an
-  // owned pointer handle when its field or variable reference supplies one.
-  public UnsafeAddr(): number | $.OwnedPointerHandle<ReflectValue> {
-    // Reject values without storage to address.
-    if (!this.canTakeAddress()) {
-      throw new ValueError({ Kind: this.Kind(), Method: 'UnsafeAddr' })
+  // UnsafeAddr returns the address of the value's storage, which is that of the
+  // pointer that Addr returns.
+  public UnsafeAddr(): number {
+    if (!this.IsValid()) {
+      throw new ValueError({ Kind: Invalid, Method: 'UnsafeAddr' })
     }
-
-    // Preserve the field's canonical mutable reference.
-    if (this._parentStruct && this._fieldName) {
-      const target = this._parentStruct
-      const key = this._fieldName
-      const ref = $.fieldRef(
-        target,
-        key as keyof typeof target,
-      ) as $.VarRef<ReflectValue>
-      return $.ownedPointerFromRef(ref)!
+    if (!this._addressable) {
+      throw new Error('reflect.Value.UnsafeAddr of unaddressable value')
     }
-
-    // Reuse the variable's existing pointer handle.
-    if (this._parentVarRef?.__goPointer) {
-      return this._parentVarRef
-        .__goPointer as $.OwnedPointerHandle<ReflectValue>
-    }
-
-    // Take the address of the storage, rather than treating its contents as a
-    // pointer: an addressable struct, array or scalar has no Pointer method.
     return this.Addr().Pointer()
   }
 
@@ -859,7 +824,11 @@ export class Value {
     if (!this.IsValid()) {
       return false
     }
-    return this.Type().ConvertibleTo(t)
+    if (!this.Type().ConvertibleTo(t)) return false
+
+    // A slice converts to an array, or a pointer to one, that it is as long as.
+    const array = this.Kind() === Slice ? arrayOf(t) : undefined
+    return array === undefined || this.Len() >= array.Len()
   }
 
   // CanAddr reports whether v is addressable, as in Go.
@@ -867,8 +836,8 @@ export class Value {
     return this._addressable
   }
 
-  // canTakeAddress reports whether Addr and UnsafeAddr can produce a pointer
-  // to v. It is more permissive than CanAddr: any value with storage can be
+  // canTakeAddress reports whether Addr can produce a pointer to v. It is more
+  // permissive than CanAddr: any value with storage can be
   // referenced in GoScript, even one Go would not consider addressable.
   private canTakeAddress(): boolean {
     return (
@@ -1556,9 +1525,11 @@ export class Value {
     throw new Error('reflect: InterfaceData is not supported')
   }
 
-  // SetPointer needs unsafe pointers, which values do not have here.
-  public SetPointer(_x: unknown): void {
-    throw new Error('reflect: SetPointer is not supported')
+  // SetPointer sets v, an unsafe.Pointer, to x.
+  public SetPointer(x: unknown): void {
+    this.mustBeAssignable('SetPointer')
+    this.mustBe('SetPointer', UnsafePointer)
+    this.storeValue(x as ReflectValue)
   }
 
   public SetZero(): void {

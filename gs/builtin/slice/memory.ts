@@ -32,6 +32,7 @@ import {
   anonymousStructValue,
   describeForLayout,
   enablePointerAliases,
+  functionAddress,
   TypeKind,
 } from '../type.js'
 import {
@@ -986,6 +987,7 @@ function pointerAt(place: Place): object {
 export function unsafeAddress(pointer: unknown, layout?: ByteLayout): any {
   if (pointer === null || pointer === undefined) return 0
   if (typeof pointer === 'number' || typeof pointer === 'bigint') return pointer
+  if (typeof pointer === 'function') return functionAddress(pointer)
   return placeAddress(placeOf(pointer, layout) ?? opaquePlace(pointer))
 }
 
@@ -1162,6 +1164,8 @@ export function unsafePointerEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (a === null || a === undefined) return b === null || b === undefined
   if (b === null || b === undefined) return false
+  if (typeof a === 'function' || typeof b === 'function')
+    return unsafeAddress(a) === unsafeAddress(b)
   return samePlace(a, b)
 }
 

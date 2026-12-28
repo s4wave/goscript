@@ -1,5 +1,5 @@
 {
-  "dependencies": ["iter"],
+  "dependencies": ["iter", "unsafe"],
   "asyncFunctions": {
     "Select": true
   },
