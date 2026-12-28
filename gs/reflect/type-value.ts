@@ -1618,10 +1618,12 @@ export class Value {
   // whether it did.
   public async TrySend(x: Value): Promise<boolean> {
     const ch = this.sendChan('TrySend')
+    x.mustBeExported('TrySend')
+    const value = x.assignTo('reflect.Value.Send', this._type.Elem())
     if (ch === null || !ch.canSendNonBlocking()) {
       return false
     }
-    await this.Send(x)
+    await $.chanSend(ch, value)
     return true
   }
 

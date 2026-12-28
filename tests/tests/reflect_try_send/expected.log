@@ -1,0 +1,27 @@
+false
+nil ok recover <nil>
+nil str recover reflect.Value.Send: value of type string is not assignable to type int
+nil zero recover reflect: call of reflect.Value.TrySend on zero Value
+nil ro recover reflect: reflect.Value.TrySend using value obtained using unexported field
+false
+full ok recover <nil>
+full str recover reflect.Value.Send: value of type string is not assignable to type int
+full zero recover reflect: call of reflect.Value.TrySend on zero Value
+full ro recover reflect: reflect.Value.TrySend using value obtained using unexported field
+false
+unb ok recover <nil>
+unb str recover reflect.Value.Send: value of type string is not assignable to type int
+unb zero recover reflect: call of reflect.Value.TrySend on zero Value
+unb ro recover reflect: reflect.Value.TrySend using value obtained using unexported field
+ro ok recover reflect: send on recv-only channel
+ro str recover reflect: send on recv-only channel
+ro zero recover reflect: send on recv-only channel
+ro ro recover reflect: send on recv-only channel
+closed ok recover send on closed channel
+closed str recover reflect.Value.Send: value of type string is not assignable to type int
+closed zero recover reflect: call of reflect.Value.TrySend on zero Value
+closed ro recover reflect: reflect.Value.TrySend using value obtained using unexported field
+int ok recover reflect: call of reflect.Value.TrySend on int Value
+int str recover reflect: call of reflect.Value.TrySend on int Value
+int zero recover reflect: call of reflect.Value.TrySend on int Value
+int ro recover reflect: call of reflect.Value.TrySend on int Value

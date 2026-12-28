@@ -66,3 +66,20 @@ describe('Select', () => {
     expect(recv.Int()).toBe(3n)
   })
 })
+
+describe('Value.TrySend', () => {
+  it('checks the value even if the channel has no room', async () => {
+    const nilChan = new Value(null, intChan)
+    const full = MakeChan(intChan, 1)
+    expect(await full.TrySend(ValueOf(1))).toBe(true)
+    for (const channel of [nilChan, full]) {
+      expect(await channel.TrySend(ValueOf(2))).toBe(false)
+      await expect(channel.TrySend(ValueOf('a'))).rejects.toThrow(
+        'reflect.Value.Send: value of type string is not assignable to type int',
+      )
+      await expect(channel.TrySend(new Value())).rejects.toThrow(
+        'reflect: call of reflect.Value.TrySend on zero Value',
+      )
+    }
+  })
+})
