@@ -702,6 +702,8 @@ function methodLevel(t: Type, name: string, seen = new Set<Type>()): number {
     }
     level = Math.min(level, 1 + methodLevel(field.type, name, seen))
   }
+  // The struct is only skipped within itself: another field may embed it too.
+  seen.delete(struct)
   return level === Infinity ? 1 : level
 }
 
