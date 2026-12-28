@@ -28,6 +28,8 @@ function resolveForWrite(
 export class Builder {
   private _content: string = ''
   /** @internal */ _addr: Builder | null = null
+  // _cap is the capacity that Grow reserved, which nothing but Cap reads.
+  private _cap = 0
 
   constructor(_init?: Partial<{}>) {
     // Simple constructor - no complex initialization needed
@@ -37,6 +39,7 @@ export class Builder {
     const cloned = new Builder()
     cloned._content = this._content
     cloned._addr = this._addr
+    cloned._cap = this._cap
     return cloned
   }
 
@@ -54,8 +57,8 @@ export class Builder {
   // total space allocated for the string being built and includes any bytes
   // already written.
   public Cap(): number {
-    // For simplicity, return the current length since JavaScript strings are dynamic
-    return $.len(builderValue(this)._content)
+    const builder = builderValue(this)
+    return Math.max(builder._cap, builder._content.length)
   }
 
   // Reset resets the Builder to be empty.
@@ -63,17 +66,21 @@ export class Builder {
     const builder = builderValue(this)
     builder._addr = null
     builder._content = ''
+    builder._cap = 0
   }
 
   // Grow grows b's capacity, if necessary, to guarantee space for
   // another n bytes. After Grow(n), at least n bytes can be written to b
   // without another allocation. If n is negative, Grow panics.
   public Grow(n: number): void {
-    resolveForWrite(this)
+    const builder = resolveForWrite(this)
     if (n < 0) {
       $.panic('strings.Builder.Grow: negative count')
     }
-    // JavaScript strings are dynamic, so no need to pre-allocate
+    const cap = builder.Cap()
+    if (cap - builder._content.length < n) {
+      builder._cap = 2 * cap + n
+    }
   }
 
   // Write appends the contents of p to b's buffer.

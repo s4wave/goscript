@@ -272,10 +272,9 @@ export function IndexFunc(
   f: ((r: number) => boolean) | null,
 ): number {
   // Each rune is tested in turn, from the start.
-  if (!f) return -1
   for (let i = 0; i < s.length; ) {
     const [r, size] = runeAt(s, i)
-    if (f(r)) {
+    if (f!(r)) {
       return i
     }
     i += size
@@ -289,11 +288,10 @@ export function LastIndexFunc(
   f: ((r: number) => boolean) | null,
 ): number {
   // Each rune is tested in turn, from the end.
-  if (!f) return -1
   for (let end = s.length; end > 0; ) {
     const [r, size] = lastRuneBefore(s, end)
     end -= size
-    if (f(r)) {
+    if (f!(r)) {
       return end
     }
   }
@@ -404,14 +402,12 @@ export function FieldsFunc(
   s: string,
   f: ((r: number) => boolean) | null,
 ): $.Slice<string> {
-  if (!f) return $.arrayToSlice([s])
-
   // A field starts at a rune not satisfying f and ends at one that does.
   const parts: string[] = []
   let start = -1
   for (let i = 0; i < s.length; ) {
     const [r, size] = runeAt(s, i)
-    if (f(r)) {
+    if (f!(r)) {
       if (start >= 0) {
         parts.push(s.substring(start, i))
         start = -1
@@ -461,8 +457,6 @@ export function Map(
   mapping: ((r: number) => number) | null,
   s: string,
 ): string {
-  if (!mapping) return s
-
   // As in Go, invalid UTF-8 bytes are mapped as RuneError, and a negative
   // mapping drops the rune.
   // The runes that stay the same are copied a run at a time.
@@ -472,7 +466,7 @@ export function Map(
     let r = s.charCodeAt(i)
     let size = 1
     if (r >= 0x80) [r, size] = $.decodeRuneInString(s, i)
-    const mapped = mapping(r)
+    const mapped = mapping!(r)
     if (mapped !== r || (r === 0xfffd && size === 1)) {
       if (copied < i) result += s.substring(copied, i)
       if (mapped >= 0) result += $.runeToString(mapped)
@@ -492,6 +486,13 @@ const nonASCII = /[^\x00-\x7f]/
 export function Repeat(s: string, count: number): string {
   if (count < 0) {
     $.panic('strings: negative Repeat count')
+  }
+  const length = s.length * count
+  if (length > 2 ** 63) {
+    $.panic('strings: Repeat output length overflow')
+  }
+  if (length > 2 ** 48) {
+    $.runtimePanic('runtime error: makeslice: len out of range')
   }
   return s.repeat(count)
 }
@@ -644,7 +645,6 @@ export function TrimFunc(
   s: string,
   f: ((r: number) => boolean) | null,
 ): string {
-  if (!f) return s
   return TrimRightFunc(TrimLeftFunc(s, f), f)
 }
 
@@ -653,13 +653,11 @@ export function TrimLeftFunc(
   s: string,
   f: ((r: number) => boolean) | null,
 ): string {
-  if (!f) return s
-
   // Leading runes satisfying f are skipped.
   let start = 0
   while (start < s.length) {
     const [r, size] = runeAt(s, start)
-    if (!f(r)) {
+    if (!f!(r)) {
       break
     }
     start += size
@@ -672,13 +670,11 @@ export function TrimRightFunc(
   s: string,
   f: ((r: number) => boolean) | null,
 ): string {
-  if (!f) return s
-
   // Trailing runes satisfying f are skipped.
   let end = s.length
   while (end > 0) {
     const [r, size] = lastRuneBefore(s, end)
-    if (!f(r)) {
+    if (!f!(r)) {
       break
     }
     end -= size

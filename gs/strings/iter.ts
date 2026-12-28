@@ -203,9 +203,6 @@ export function FieldsFuncSeq(
   return (
     _yield: ((p0: string) => iter.YieldResult) | null,
   ): void | globalThis.Promise<void> => {
-    if (f === null) {
-      return
-    }
     let start = -1
     const walk = (i: number): void | globalThis.Promise<void> => {
       for (; i < $.len(s); ) {
@@ -214,7 +211,7 @@ export function FieldsFuncSeq(
         if (r >= utf8.RuneSelf) {
           ;[r, size] = utf8.DecodeRuneInString($.sliceString(s, i, undefined))
         }
-        if (f(r)) {
+        if (f!(r)) {
           if (start >= 0) {
             const keepGoing = _yield!($.sliceString(s, start, i))
             start = -1

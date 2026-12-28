@@ -60,7 +60,7 @@ export class Reader {
   }
 
   // ReadAt implements the [io.ReaderAt] interface.
-  public ReadAt(b: Uint8Array, off: bigint): [number, $.GoError] {
+  public ReadAt(b: $.Bytes, off: bigint): [number, $.GoError] {
     const r = this
     const offset = Number(off)
     if (offset < 0) {
@@ -173,7 +173,7 @@ export class Reader {
     let s = $.sliceString(r!.s, r!.i, undefined)
     let m: number
     let err: $.GoError
-    ;[m, err] = await io.WriteString(w, s)
+    ;[m, err] = await io.WriteString($.pointerValueOrNil(w)!, s)
     if (m > $.len(s)) {
       $.panic('strings.Reader.WriteTo: invalid WriteString count')
     }

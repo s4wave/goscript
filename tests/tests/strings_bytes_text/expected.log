@@ -1,0 +1,325 @@
+"" Upper ["" ""]
+"" Lower ["" ""]
+"" Title ["" "" "" ""]
+"" Special ["" "" "" "" "" ""]
+"" Fields [[] '\x00']
+BFields nil=false len=0  nil=false len=0
+"" FieldsFunc [[]]
+"" TrimSpace ["" "\"\"/true"]
+"" Runes [[]]
+"" Valid ["" "" "" "\"\"/false"]
+"" Map ["" ""]
+"" Trims ["" "" "" "\"\"/true" "\"\"/true" "\"\"/false"]
+"" IdxFunc ['�' '�' '�' '�' %!q(bool=false) %!q(bool=false)]
+"" 61 -1 -1 false false
+"" e9 -1 -1 false false
+"" fffd -1 -1 false false
+"" -1 -1 -1 false false
+-1 -1 -1 -1
+-1 -1 -1 -1
+-1 -1 -1 -1
+-1 -1 -1 -1
+-1 -1 -1 -1
+"" "" Split [[] []]
+BSplit nil=false len=0 nil=false len=0 
+"" "" N ['\x00' [] [] "" "" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"" "" N ['\x01' [] [] "<é>" "-" %!q(bool=false)]
+BN nil=false len=0 nil=false len=0
+"" "" N ['\x02' [] [] "<é>" "-" %!q(bool=false)]
+BN nil=false len=0 nil=false len=0
+"" "" Index ['\x00' '\x00' '\x01' '�' '�' %!q(bool=true) %!q(bool=false)]
+"" "" BIndex ['\x00' '\x00' '\x01' '�' '�' %!q(bool=true) %!q(bool=false)]
+"" "" Trim ["" "" "" "" "" %!q(bool=true) %!q(bool=true)]
+"" "" BTrim ["\"\"/true" "\"\"/true" "\"\"/false" "\"\"/false" "\"\"/false" %!q(bool=true) %!q(bool=true)]
+"" "" Cut ["" "" %!q(bool=true) "\"\"/false" "\"\"/false" %!q(bool=true)]
+"" "" CutLast ["" "" %!q(bool=true)]
+"" "" BCutLast ["\"\"/false" "\"\"/false" %!q(bool=true)]
+"" "" CutP ["" %!q(bool=true) "\"\"/false" %!q(bool=true) "" %!q(bool=true) "\"\"/false" %!q(bool=true)]
+"" "" Fold [%!q(bool=true) %!q(bool=true) '\x00' '\x00' %!q(bool=true) "" "\"\"/false"]
+
+"" "X" Split [[""] [""]]
+BSplit nil=false len=1 "":0:false nil=false len=1 "":0:false 
+"" "X" N ['\x00' [] [] "" "" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"" "X" N ['\x01' [""] [""] "" "" %!q(bool=false)]
+BN nil=false len=1 "":0:false nil=false len=1 "":0:false
+"" "X" N ['\x02' [""] [""] "" "" %!q(bool=false)]
+BN nil=false len=1 "":0:false nil=false len=1 "":0:false
+"" "X" Index ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"" "X" BIndex ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"" "X" Trim ["" "" "" "" "" %!q(bool=false) %!q(bool=false)]
+"" "X" BTrim ["\"\"/true" "\"\"/true" "\"\"/false" "\"\"/false" "\"\"/false" %!q(bool=false) %!q(bool=false)]
+"" "X" Cut ["" "" %!q(bool=false) "\"\"/false" "\"\"/true" %!q(bool=false)]
+"" "X" CutLast ["" "" %!q(bool=false)]
+"" "X" BCutLast ["\"\"/false" "\"\"/true" %!q(bool=false)]
+"" "X" CutP ["" %!q(bool=false) "\"\"/false" %!q(bool=false) "" %!q(bool=false) "\"\"/false" %!q(bool=false)]
+"" "X" Fold [%!q(bool=false) %!q(bool=false) '�' '�' %!q(bool=false) "" "\"\"/true"]
+"" "" "" false "" 
+"" "é" Split [[""] [""]]
+BSplit nil=false len=1 "":0:false nil=false len=1 "":0:false 
+"" "é" N ['\x00' [] [] "" "" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"" "é" N ['\x01' [""] [""] "" "" %!q(bool=false)]
+BN nil=false len=1 "":0:false nil=false len=1 "":0:false
+"" "é" N ['\x02' [""] [""] "" "" %!q(bool=false)]
+BN nil=false len=1 "":0:false nil=false len=1 "":0:false
+"" "é" Index ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"" "é" BIndex ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"" "é" Trim ["" "" "" "" "" %!q(bool=false) %!q(bool=false)]
+"" "é" BTrim ["\"\"/true" "\"\"/true" "\"\"/false" "\"\"/false" "\"\"/false" %!q(bool=false) %!q(bool=false)]
+"" "é" Cut ["" "" %!q(bool=false) "\"\"/false" "\"\"/true" %!q(bool=false)]
+"" "é" CutLast ["" "" %!q(bool=false)]
+"" "é" BCutLast ["\"\"/false" "\"\"/true" %!q(bool=false)]
+"" "é" CutP ["" %!q(bool=false) "\"\"/false" %!q(bool=false) "" %!q(bool=false) "\"\"/false" %!q(bool=false)]
+"" "é" Fold [%!q(bool=false) %!q(bool=false) '�' '�' %!q(bool=false) "" "\"\"/true"]
+"" "" "" false "" 
+"aXbXc" Upper ["AXBXC" "AXBXC"]
+"aXbXc" Lower ["axbxc" "axbxc"]
+"aXbXc" Title ["AXbXc" "AXbXc" "AXBXC" "AXBXC"]
+"aXbXc" Special ["AXBXC" "axbxc" "AXBXC" "AXBXC" "axbxc" "AXBXC"]
+"aXbXc" Fields [["aXbXc"] '\x01']
+BFields nil=false len=1 "aXbXc":5:false  nil=false len=2 "a":1:false "c":1:false
+"aXbXc" FieldsFunc [["a" "c"]]
+"aXbXc" TrimSpace ["aXbXc" "\"aXbXc\"/false"]
+"aXbXc" Runes [['a' 'X' 'b' 'X' 'c']]
+"aXbXc" Valid ["aXbXc" "aXbXc" "aXbXc" "\"aXbXc\"/false"]
+"aXbXc" Map ["XßX�" "Y�Yd"]
+"aXbXc" Trims ["aXbXc" "aXbXc" "aXbXc" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false"]
+"aXbXc" IdxFunc ['\x01' '\x03' '\x01' '\x03' %!q(bool=true) %!q(bool=true)]
+"aXbXc" 61 0 0 true true
+"aXbXc" e9 -1 -1 false false
+"aXbXc" fffd -1 -1 false false
+"aXbXc" -1 -1 -1 false false
+-1 -1 -1 -1
+0 0 0 0
+-1 -1 -1 -1
+-1 -1 -1 -1
+-1 -1 -1 -1
+line "aXbXc"
+bline "aXbXc" true
+f "aXbXc"
+ff "a"
+ff "c"
+"aXbXc" "" Split [["a" "X" "b" "X" "c"] ["a" "X" "b" "X" "c"]]
+BSplit nil=false len=5 "a":1:false "X":1:false "b":1:false "X":1:false "c":1:false nil=false len=5 "a":1:false "X":1:false "b":1:false "X":1:false "c":1:false true true true true 
+"aXbXc" "" N ['\x00' [] [] "aXbXc" "aXbXc" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"aXbXc" "" N ['\x01' ["aXbXc"] ["aXbXc"] "<é>aXbXc" "-aXbXc" %!q(bool=false)]
+BN nil=false len=1 "aXbXc":5:false nil=false len=1 "aXbXc":5:false
+"aXbXc" "" N ['\x02' ["a" "XbXc"] ["a" "XbXc"] "<é>a<é>XbXc" "-a-XbXc" %!q(bool=false)]
+BN nil=false len=2 "a":1:false "XbXc":4:false nil=false len=2 "a":1:false "XbXc":4:false
+"aXbXc" "" Index ['\x00' '\x05' '\x06' '�' '�' %!q(bool=true) %!q(bool=false)]
+"aXbXc" "" BIndex ['\x00' '\x05' '\x06' '�' '�' %!q(bool=true) %!q(bool=false)]
+"aXbXc" "" Trim ["aXbXc" "aXbXc" "aXbXc" "aXbXc" "aXbXc" %!q(bool=true) %!q(bool=true)]
+"aXbXc" "" BTrim ["\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" %!q(bool=true) %!q(bool=true)]
+"aXbXc" "" Cut ["" "aXbXc" %!q(bool=true) "\"\"/false" "\"aXbXc\"/false" %!q(bool=true)]
+"aXbXc" "" CutLast ["aXbXc" "" %!q(bool=true)]
+"aXbXc" "" BCutLast ["\"aXbXc\"/false" "\"\"/false" %!q(bool=true)]
+"aXbXc" "" CutP ["aXbXc" %!q(bool=true) "\"aXbXc\"/false" %!q(bool=true) "aXbXc" %!q(bool=true) "\"aXbXc\"/false" %!q(bool=true)]
+"aXbXc" "" Fold [%!q(bool=false) %!q(bool=false) '\x01' '\x01' %!q(bool=false) "aXbXc" "\"aXbXc\"/false"]
+"a" "X" "b" "X" "c" "a" "X" "b" "X" "c" "a" false "X" false "b" false "X" false "c" false "a" "X" "b" "X" "c" 
+"aXbXc" "X" Split [["a" "b" "c"] ["aX" "bX" "c"]]
+BSplit nil=false len=3 "a":1:false "b":1:false "c":1:false nil=false len=3 "aX":2:false "bX":2:false "c":1:false true true 
+"aXbXc" "X" N ['\x00' [] [] "aXbXc" "aXbXc" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"aXbXc" "X" N ['\x01' ["aXbXc"] ["aXbXc"] "a<é>bXc" "a-bXc" %!q(bool=false)]
+BN nil=false len=1 "aXbXc":5:false nil=false len=1 "aXbXc":5:false
+"aXbXc" "X" N ['\x02' ["a" "bXc"] ["aX" "bXc"] "a<é>b<é>c" "a-b-c" %!q(bool=false)]
+BN nil=false len=2 "a":1:false "bXc":3:false nil=false len=2 "aX":2:false "bXc":3:false
+"aXbXc" "X" Index ['\x01' '\x03' '\x02' '\x01' '\x03' %!q(bool=true) %!q(bool=true)]
+"aXbXc" "X" BIndex ['\x01' '\x03' '\x02' '\x01' '\x03' %!q(bool=true) %!q(bool=true)]
+"aXbXc" "X" Trim ["aXbXc" "aXbXc" "aXbXc" "aXbXc" "aXbXc" %!q(bool=false) %!q(bool=false)]
+"aXbXc" "X" BTrim ["\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" %!q(bool=false) %!q(bool=false)]
+"aXbXc" "X" Cut ["a" "bXc" %!q(bool=true) "\"a\"/false" "\"bXc\"/false" %!q(bool=true)]
+"aXbXc" "X" CutLast ["aXb" "c" %!q(bool=true)]
+"aXbXc" "X" BCutLast ["\"aXb\"/false" "\"c\"/false" %!q(bool=true)]
+"aXbXc" "X" CutP ["aXbXc" %!q(bool=false) "\"aXbXc\"/false" %!q(bool=false) "aXbXc" %!q(bool=false) "\"aXbXc\"/false" %!q(bool=false)]
+"aXbXc" "X" Fold [%!q(bool=false) %!q(bool=false) '\x01' '\x01' %!q(bool=false) "abc" "\"abc\"/false"]
+"a" "b" "c" "aX" "bX" "c" "a" false "b" false "c" false "aX" "bX" "c" 
+"aXbXc" "é" Split [["aXbXc"] ["aXbXc"]]
+BSplit nil=false len=1 "aXbXc":5:false nil=false len=1 "aXbXc":5:false 
+"aXbXc" "é" N ['\x00' [] [] "aXbXc" "aXbXc" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"aXbXc" "é" N ['\x01' ["aXbXc"] ["aXbXc"] "aXbXc" "aXbXc" %!q(bool=false)]
+BN nil=false len=1 "aXbXc":5:false nil=false len=1 "aXbXc":5:false
+"aXbXc" "é" N ['\x02' ["aXbXc"] ["aXbXc"] "aXbXc" "aXbXc" %!q(bool=false)]
+BN nil=false len=1 "aXbXc":5:false nil=false len=1 "aXbXc":5:false
+"aXbXc" "é" Index ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"aXbXc" "é" BIndex ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"aXbXc" "é" Trim ["aXbXc" "aXbXc" "aXbXc" "aXbXc" "aXbXc" %!q(bool=false) %!q(bool=false)]
+"aXbXc" "é" BTrim ["\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" "\"aXbXc\"/false" %!q(bool=false) %!q(bool=false)]
+"aXbXc" "é" Cut ["aXbXc" "" %!q(bool=false) "\"aXbXc\"/false" "\"\"/true" %!q(bool=false)]
+"aXbXc" "é" CutLast ["aXbXc" "" %!q(bool=false)]
+"aXbXc" "é" BCutLast ["\"aXbXc\"/false" "\"\"/true" %!q(bool=false)]
+"aXbXc" "é" CutP ["aXbXc" %!q(bool=false) "\"aXbXc\"/false" %!q(bool=false) "aXbXc" %!q(bool=false) "\"aXbXc\"/false" %!q(bool=false)]
+"aXbXc" "é" Fold [%!q(bool=false) %!q(bool=false) '�' '�' %!q(bool=false) "aXbXc" "\"aXbXc\"/false"]
+"aXbXc" "aXbXc" "aXbXc" false "aXbXc" 
+" hé \n" Upper [" HÉ \n" " HÉ \n"]
+" hé \n" Lower [" hé \n" " hé \n"]
+" hé \n" Title [" Hé \n" " Hé \n" " HÉ \n" " HÉ \n"]
+" hé \n" Special [" HÉ \n" " hé \n" " HÉ \n" " HÉ \n" " hé \n" " HÉ \n"]
+" hé \n" Fields [["hé"] '\x01']
+BFields nil=false len=1 "hé":3:false  nil=false len=1 " hé \n":6:false
+" hé \n" FieldsFunc [[" hé \n"]]
+" hé \n" TrimSpace ["hé" "\"hé\"/false"]
+" hé \n" Runes [[' ' 'h' 'é' ' ' '\n']]
+" hé \n" Valid [" hé \n" " hé \n" " hé \n" "\" hé \\n\"/false"]
+" hé \n" Map [" hé \n" "!iê!\v"]
+" hé \n" Trims [" hé \n" " hé \n" " hé \n" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false"]
+" hé \n" IdxFunc ['�' '�' '�' '�' %!q(bool=false) %!q(bool=false)]
+" hé \n" 61 -1 -1 false false
+" hé \n" e9 2 2 true true
+" hé \n" fffd -1 -1 false false
+" hé \n" -1 -1 -1 false false
+-1 -1 -1 -1
+-1 -1 -1 -1
+-1 -1 -1 -1
+-1 -1 -1 -1
+0 4 0 4
+line " hé \n"
+bline " hé \n" true
+f "hé"
+ff " hé \n"
+" hé \n" "" Split [[" " "h" "é" " " "\n"] [" " "h" "é" " " "\n"]]
+BSplit nil=false len=5 " ":1:false "h":1:false "é":2:false " ":1:false "\n":1:false nil=false len=5 " ":1:false "h":1:false "é":2:false " ":1:false "\n":1:false true true true true 
+" hé \n" "" N ['\x00' [] [] " hé \n" " hé \n" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+" hé \n" "" N ['\x01' [" hé \n"] [" hé \n"] "<é> hé \n" "- hé \n" %!q(bool=false)]
+BN nil=false len=1 " hé \n":6:false nil=false len=1 " hé \n":6:false
+" hé \n" "" N ['\x02' [" " "hé \n"] [" " "hé \n"] "<é> <é>hé \n" "- -hé \n" %!q(bool=false)]
+BN nil=false len=2 " ":1:false "hé \n":5:false nil=false len=2 " ":1:false "hé \n":5:false
+" hé \n" "" Index ['\x00' '\x06' '\x06' '�' '�' %!q(bool=true) %!q(bool=false)]
+" hé \n" "" BIndex ['\x00' '\x06' '\x06' '�' '�' %!q(bool=true) %!q(bool=false)]
+" hé \n" "" Trim [" hé \n" " hé \n" " hé \n" " hé \n" " hé \n" %!q(bool=true) %!q(bool=true)]
+" hé \n" "" BTrim ["\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" %!q(bool=true) %!q(bool=true)]
+" hé \n" "" Cut ["" " hé \n" %!q(bool=true) "\"\"/false" "\" hé \\n\"/false" %!q(bool=true)]
+" hé \n" "" CutLast [" hé \n" "" %!q(bool=true)]
+" hé \n" "" BCutLast ["\" hé \\n\"/false" "\"\"/false" %!q(bool=true)]
+" hé \n" "" CutP [" hé \n" %!q(bool=true) "\" hé \\n\"/false" %!q(bool=true) " hé \n" %!q(bool=true) "\" hé \\n\"/false" %!q(bool=true)]
+" hé \n" "" Fold [%!q(bool=false) %!q(bool=false) '\x01' '\x01' %!q(bool=false) " hé \n" "\" hé \\n\"/false"]
+" " "h" "é" " " "\n" " " "h" "é" " " "\n" " " false "h" false "é" false " " false "\n" false " " "h" "é" " " "\n" 
+" hé \n" "X" Split [[" hé \n"] [" hé \n"]]
+BSplit nil=false len=1 " hé \n":6:false nil=false len=1 " hé \n":6:false 
+" hé \n" "X" N ['\x00' [] [] " hé \n" " hé \n" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+" hé \n" "X" N ['\x01' [" hé \n"] [" hé \n"] " hé \n" " hé \n" %!q(bool=false)]
+BN nil=false len=1 " hé \n":6:false nil=false len=1 " hé \n":6:false
+" hé \n" "X" N ['\x02' [" hé \n"] [" hé \n"] " hé \n" " hé \n" %!q(bool=false)]
+BN nil=false len=1 " hé \n":6:false nil=false len=1 " hé \n":6:false
+" hé \n" "X" Index ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+" hé \n" "X" BIndex ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+" hé \n" "X" Trim [" hé \n" " hé \n" " hé \n" " hé \n" " hé \n" %!q(bool=false) %!q(bool=false)]
+" hé \n" "X" BTrim ["\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" %!q(bool=false) %!q(bool=false)]
+" hé \n" "X" Cut [" hé \n" "" %!q(bool=false) "\" hé \\n\"/false" "\"\"/true" %!q(bool=false)]
+" hé \n" "X" CutLast [" hé \n" "" %!q(bool=false)]
+" hé \n" "X" BCutLast ["\" hé \\n\"/false" "\"\"/true" %!q(bool=false)]
+" hé \n" "X" CutP [" hé \n" %!q(bool=false) "\" hé \\n\"/false" %!q(bool=false) " hé \n" %!q(bool=false) "\" hé \\n\"/false" %!q(bool=false)]
+" hé \n" "X" Fold [%!q(bool=false) %!q(bool=false) '�' '�' %!q(bool=false) " hé \n" "\" hé \\n\"/false"]
+" hé \n" " hé \n" " hé \n" false " hé \n" 
+" hé \n" "é" Split [[" h" " \n"] [" hé" " \n"]]
+BSplit nil=false len=2 " h":2:false " \n":2:false nil=false len=2 " hé":4:false " \n":2:false true 
+" hé \n" "é" N ['\x00' [] [] " hé \n" " hé \n" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+" hé \n" "é" N ['\x01' [" hé \n"] [" hé \n"] " h<é> \n" " h- \n" %!q(bool=false)]
+BN nil=false len=1 " hé \n":6:false nil=false len=1 " hé \n":6:false
+" hé \n" "é" N ['\x02' [" h" " \n"] [" hé" " \n"] " h<é> \n" " h- \n" %!q(bool=false)]
+BN nil=false len=2 " h":2:false " \n":2:false nil=false len=2 " hé":4:false " \n":2:false
+" hé \n" "é" Index ['\x02' '\x02' '\x01' '\x02' '\x02' %!q(bool=true) %!q(bool=true)]
+" hé \n" "é" BIndex ['\x02' '\x02' '\x01' '\x02' '\x02' %!q(bool=true) %!q(bool=true)]
+" hé \n" "é" Trim [" hé \n" " hé \n" " hé \n" " hé \n" " hé \n" %!q(bool=false) %!q(bool=false)]
+" hé \n" "é" BTrim ["\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" "\" hé \\n\"/false" %!q(bool=false) %!q(bool=false)]
+" hé \n" "é" Cut [" h" " \n" %!q(bool=true) "\" h\"/false" "\" \\n\"/false" %!q(bool=true)]
+" hé \n" "é" CutLast [" h" " \n" %!q(bool=true)]
+" hé \n" "é" BCutLast ["\" h\"/false" "\" \\n\"/false" %!q(bool=true)]
+" hé \n" "é" CutP [" hé \n" %!q(bool=false) "\" hé \\n\"/false" %!q(bool=false) " hé \n" %!q(bool=false) "\" hé \\n\"/false" %!q(bool=false)]
+" hé \n" "é" Fold [%!q(bool=false) %!q(bool=false) '�' '�' %!q(bool=false) " h \n" "\" h \\n\"/false"]
+" h" " \n" " hé" " \n" " h" false " \n" false " hé" " \n" 
+"\xff\xfeab" Upper ["��AB" "��AB"]
+"\xff\xfeab" Lower ["��ab" "��ab"]
+"\xff\xfeab" Title ["��ab" "��ab" "��AB" "��AB"]
+"\xff\xfeab" Special ["��AB" "��ab" "��AB" "��AB" "��ab" "��AB"]
+"\xff\xfeab" Fields [["\xff\xfeab"] '\x01']
+BFields nil=false len=1 "\xff\xfeab":4:false  nil=false len=1 "a":1:false
+"\xff\xfeab" FieldsFunc [["a"]]
+"\xff\xfeab" TrimSpace ["\xff\xfeab" "\"\\xff\\xfeab\"/false"]
+"\xff\xfeab" Runes [['�' '�' 'a' 'b']]
+"\xff\xfeab" Valid ["?ab" "ab" "<>ab" "\"ab\"/false"]
+"\xff\xfeab" Map ["��ß" "\ufffe\ufffe�"]
+"\xff\xfeab" Trims ["a" "ab" "\xff\xfea" "\"a\"/false" "\"ab\"/false" "\"\\xff\\xfea\"/false"]
+"\xff\xfeab" IdxFunc ['\x00' '\x03' '\x00' '\x03' %!q(bool=true) %!q(bool=true)]
+"\xff\xfeab" 61 2 2 true true
+"\xff\xfeab" e9 -1 -1 false false
+"\xff\xfeab" fffd 0 0 true true
+"\xff\xfeab" -1 -1 -1 false false
+-1 -1 -1 -1
+2 2 2 2
+0 0 0 0
+-1 -1 -1 -1
+-1 -1 -1 -1
+line "\xff\xfeab"
+bline "\xff\xfeab" true
+f "\xff\xfeab"
+ff "a"
+"\xff\xfeab" "" Split [["\xff" "\xfe" "a" "b"] ["\xff" "\xfe" "a" "b"]]
+BSplit nil=false len=4 "\xff":1:false "\xfe":1:false "a":1:false "b":1:false nil=false len=4 "\xff":1:false "\xfe":1:false "a":1:false "b":1:false true true true 
+"\xff\xfeab" "" N ['\x00' [] [] "\xff\xfeab" "\xff\xfeab" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"\xff\xfeab" "" N ['\x01' ["\xff\xfeab"] ["\xff\xfeab"] "<é>\xff\xfeab" "-\xff\xfeab" %!q(bool=false)]
+BN nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false
+"\xff\xfeab" "" N ['\x02' ["\xff" "\xfeab"] ["\xff" "\xfeab"] "<é>\xff<é>\xfeab" "-\xff-\xfeab" %!q(bool=false)]
+BN nil=false len=2 "\xff":1:false "\xfeab":3:false nil=false len=2 "\xff":1:false "\xfeab":3:false
+"\xff\xfeab" "" Index ['\x00' '\x04' '\x05' '�' '�' %!q(bool=true) %!q(bool=false)]
+"\xff\xfeab" "" BIndex ['\x00' '\x04' '\x05' '�' '�' %!q(bool=true) %!q(bool=false)]
+"\xff\xfeab" "" Trim ["\xff\xfeab" "\xff\xfeab" "\xff\xfeab" "\xff\xfeab" "\xff\xfeab" %!q(bool=true) %!q(bool=true)]
+"\xff\xfeab" "" BTrim ["\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" %!q(bool=true) %!q(bool=true)]
+"\xff\xfeab" "" Cut ["" "\xff\xfeab" %!q(bool=true) "\"\"/false" "\"\\xff\\xfeab\"/false" %!q(bool=true)]
+"\xff\xfeab" "" CutLast ["\xff\xfeab" "" %!q(bool=true)]
+"\xff\xfeab" "" BCutLast ["\"\\xff\\xfeab\"/false" "\"\"/false" %!q(bool=true)]
+"\xff\xfeab" "" CutP ["\xff\xfeab" %!q(bool=true) "\"\\xff\\xfeab\"/false" %!q(bool=true) "\xff\xfeab" %!q(bool=true) "\"\\xff\\xfeab\"/false" %!q(bool=true)]
+"\xff\xfeab" "" Fold [%!q(bool=false) %!q(bool=false) '\x01' '\x01' %!q(bool=false) "\xff\xfeab" "\"\\xff\\xfeab\"/false"]
+"\xff" "\xfe" "a" "b" "\xff" "\xfe" "a" "b" "\xff" false "\xfe" false "a" false "b" false "\xff" "\xfe" "a" "b" 
+"\xff\xfeab" "X" Split [["\xff\xfeab"] ["\xff\xfeab"]]
+BSplit nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false 
+"\xff\xfeab" "X" N ['\x00' [] [] "\xff\xfeab" "\xff\xfeab" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"\xff\xfeab" "X" N ['\x01' ["\xff\xfeab"] ["\xff\xfeab"] "\xff\xfeab" "\xff\xfeab" %!q(bool=false)]
+BN nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false
+"\xff\xfeab" "X" N ['\x02' ["\xff\xfeab"] ["\xff\xfeab"] "\xff\xfeab" "\xff\xfeab" %!q(bool=false)]
+BN nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false
+"\xff\xfeab" "X" Index ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "X" BIndex ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "X" Trim ["\xff\xfeab" "\xff\xfeab" "\xff\xfeab" "\xff\xfeab" "\xff\xfeab" %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "X" BTrim ["\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "X" Cut ["\xff\xfeab" "" %!q(bool=false) "\"\\xff\\xfeab\"/false" "\"\"/true" %!q(bool=false)]
+"\xff\xfeab" "X" CutLast ["\xff\xfeab" "" %!q(bool=false)]
+"\xff\xfeab" "X" BCutLast ["\"\\xff\\xfeab\"/false" "\"\"/true" %!q(bool=false)]
+"\xff\xfeab" "X" CutP ["\xff\xfeab" %!q(bool=false) "\"\\xff\\xfeab\"/false" %!q(bool=false) "\xff\xfeab" %!q(bool=false) "\"\\xff\\xfeab\"/false" %!q(bool=false)]
+"\xff\xfeab" "X" Fold [%!q(bool=false) %!q(bool=false) '\x01' '\x01' %!q(bool=false) "\xff\xfeab" "\"\\xff\\xfeab\"/false"]
+"\xff\xfeab" "\xff\xfeab" "\xff\xfeab" false "\xff\xfeab" 
+"\xff\xfeab" "é" Split [["\xff\xfeab"] ["\xff\xfeab"]]
+BSplit nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false 
+"\xff\xfeab" "é" N ['\x00' [] [] "\xff\xfeab" "\xff\xfeab" %!q(bool=true)]
+BN nil=true len=0 nil=true len=0
+"\xff\xfeab" "é" N ['\x01' ["\xff\xfeab"] ["\xff\xfeab"] "\xff\xfeab" "\xff\xfeab" %!q(bool=false)]
+BN nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false
+"\xff\xfeab" "é" N ['\x02' ["\xff\xfeab"] ["\xff\xfeab"] "\xff\xfeab" "\xff\xfeab" %!q(bool=false)]
+BN nil=false len=1 "\xff\xfeab":4:false nil=false len=1 "\xff\xfeab":4:false
+"\xff\xfeab" "é" Index ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "é" BIndex ['�' '�' '\x00' '�' '�' %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "é" Trim ["\xff\xfeab" "\xff\xfeab" "\xff\xfeab" "\xff\xfeab" "\xff\xfeab" %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "é" BTrim ["\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" "\"\\xff\\xfeab\"/false" %!q(bool=false) %!q(bool=false)]
+"\xff\xfeab" "é" Cut ["\xff\xfeab" "" %!q(bool=false) "\"\\xff\\xfeab\"/false" "\"\"/true" %!q(bool=false)]
+"\xff\xfeab" "é" CutLast ["\xff\xfeab" "" %!q(bool=false)]
+"\xff\xfeab" "é" BCutLast ["\"\\xff\\xfeab\"/false" "\"\"/true" %!q(bool=false)]
+"\xff\xfeab" "é" CutP ["\xff\xfeab" %!q(bool=false) "\"\\xff\\xfeab\"/false" %!q(bool=false) "\xff\xfeab" %!q(bool=false) "\"\\xff\\xfeab\"/false" %!q(bool=false)]
+"\xff\xfeab" "é" Fold [%!q(bool=false) %!q(bool=false) '\x01' '\x01' %!q(bool=false) "\xff\xfeab" "\"\\xff\\xfeab\"/false"]
+"\xff\xfeab" "\xff\xfeab" "\xff\xfeab" false "\xff\xfeab" 
+true true
+true true
+true true
+false false
+true true
+false false
+true true
+true true

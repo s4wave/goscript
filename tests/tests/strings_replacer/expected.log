@@ -1,0 +1,105 @@
+[] "" "" 0 <nil>
+[] "aXbXc" "aXbXc" 5 <nil>
+[] "aaaa" "aaaa" 4 <nil>
+[] "abcabc" "abcabc" 6 <nil>
+[] "a&<b" "a&<b" 4 <nil>
+[] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["a" "b"] "" "" 0 <nil>
+["a" "b"] "aXbXc" "bXbXc" 5 <nil>
+["a" "b"] "aaaa" "bbbb" 4 <nil>
+["a" "b"] "abcabc" "bbcbbc" 6 <nil>
+["a" "b"] "a&<b" "b&<b" 4 <nil>
+["a" "b"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["a" "b" "b" "a"] "" "" 0 <nil>
+["a" "b" "b" "a"] "aXbXc" "bXaXc" 5 <nil>
+["a" "b" "b" "a"] "aaaa" "bbbb" 4 <nil>
+["a" "b" "b" "a"] "abcabc" "bacbac" 6 <nil>
+["a" "b" "b" "a"] "a&<b" "b&<a" 4 <nil>
+["a" "b" "b" "a"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["a" "1" "a" "2"] "" "" 0 <nil>
+["a" "1" "a" "2"] "aXbXc" "1XbXc" 5 <nil>
+["a" "1" "a" "2"] "aaaa" "1111" 4 <nil>
+["a" "1" "a" "2"] "abcabc" "1bc1bc" 6 <nil>
+["a" "1" "a" "2"] "a&<b" "1&<b" 4 <nil>
+["a" "1" "a" "2"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["" "X"] "" "X" 1 <nil>
+["" "X"] "aXbXc" "XaXXXbXXXcX" 11 <nil>
+["" "X"] "aaaa" "XaXaXaXaX" 9 <nil>
+["" "X"] "abcabc" "XaXbXcXaXbXcX" 13 <nil>
+["" "X"] "a&<b" "XaX&X<XbX" 9 <nil>
+["" "X"] "é\xff本" "X\xc3X\xa9X\xffX\xe6X\x9cX\xacX" 13 <nil>
+1 werr
+["" "X" "a" "Y"] "" "X" 1 <nil>
+["" "X" "a" "Y"] "aXbXc" "XYXXXbXXXcX" 11 <nil>
+["" "X" "a" "Y"] "aaaa" "XYXYXYXYX" 9 <nil>
+["" "X" "a" "Y"] "abcabc" "XYXbXcXYXbXcX" 13 <nil>
+["" "X" "a" "Y"] "a&<b" "XYX&X<XbX" 9 <nil>
+["" "X" "a" "Y"] "é\xff本" "X\xc3X\xa9X\xffX\xe6X\x9cX\xacX" 13 <nil>
+1 werr
+["a" "" "abc" "Z"] "" "" 0 <nil>
+["a" "" "abc" "Z"] "aXbXc" "XbXc" 4 <nil>
+["a" "" "abc" "Z"] "aaaa" "" 0 <nil>
+["a" "" "abc" "Z"] "abcabc" "bcbc" 4 <nil>
+["a" "" "abc" "Z"] "a&<b" "&<b" 3 <nil>
+["a" "" "abc" "Z"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["abc" "Z" "a" ""] "" "" 0 <nil>
+["abc" "Z" "a" ""] "aXbXc" "XbXc" 4 <nil>
+["abc" "Z" "a" ""] "aaaa" "" 0 <nil>
+["abc" "Z" "a" ""] "abcabc" "ZZ" 2 <nil>
+["abc" "Z" "a" ""] "a&<b" "&<b" 3 <nil>
+["abc" "Z" "a" ""] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["é" "e" "本" "<b>"] "" "" 0 <nil>
+["é" "e" "本" "<b>"] "aXbXc" "aXbXc" 5 <nil>
+["é" "e" "本" "<b>"] "aaaa" "aaaa" 4 <nil>
+["é" "e" "本" "<b>"] "abcabc" "abcabc" 6 <nil>
+["é" "e" "本" "<b>"] "a&<b" "a&<b" 4 <nil>
+["é" "e" "本" "<b>"] "é\xff本" "e\xff<b>" 5 <nil>
+1 werr
+["\xff" "FF"] "" "" 0 <nil>
+["\xff" "FF"] "aXbXc" "aXbXc" 5 <nil>
+["\xff" "FF"] "aaaa" "aaaa" 4 <nil>
+["\xff" "FF"] "abcabc" "abcabc" 6 <nil>
+["\xff" "FF"] "a&<b" "a&<b" 4 <nil>
+["\xff" "FF"] "é\xff本" "éFF本" 7 <nil>
+1 werr
+["a" "aa" "X" "xx"] "" "" 0 <nil>
+["a" "aa" "X" "xx"] "aXbXc" "aaxxbxxc" 8 <nil>
+["a" "aa" "X" "xx"] "aaaa" "aaaaaaaa" 8 <nil>
+["a" "aa" "X" "xx"] "abcabc" "aabcaabc" 8 <nil>
+["a" "aa" "X" "xx"] "a&<b" "aa&<b" 5 <nil>
+["a" "aa" "X" "xx"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["&" "&amp;" "<" "&lt;"] "" "" 0 <nil>
+["&" "&amp;" "<" "&lt;"] "aXbXc" "aXbXc" 5 <nil>
+["&" "&amp;" "<" "&lt;"] "aaaa" "aaaa" 4 <nil>
+["&" "&amp;" "<" "&lt;"] "abcabc" "abcabc" 6 <nil>
+["&" "&amp;" "<" "&lt;"] "a&<b" "a&amp;&lt;b" 11 <nil>
+["&" "&amp;" "<" "&lt;"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["aa" "1" "aaa" "2"] "" "" 0 <nil>
+["aa" "1" "aaa" "2"] "aXbXc" "aXbXc" 5 <nil>
+["aa" "1" "aaa" "2"] "aaaa" "11" 2 <nil>
+["aa" "1" "aaa" "2"] "abcabc" "abcabc" 6 <nil>
+["aa" "1" "aaa" "2"] "a&<b" "a&<b" 4 <nil>
+["aa" "1" "aaa" "2"] "é\xff本" "é\xff本" 6 <nil>
+1 werr
+["a" "b" "" "-"] "" "-" 1 <nil>
+["a" "b" "" "-"] "aXbXc" "b-X-b-X-c-" 10 <nil>
+["a" "b" "" "-"] "aaaa" "bbbb-" 5 <nil>
+["a" "b" "" "-"] "abcabc" "b-b-cb-b-c-" 11 <nil>
+["a" "b" "" "-"] "a&<b" "b-&-<-b-" 8 <nil>
+["a" "b" "" "-"] "é\xff本" "-\xc3-\xa9-\xff-\xe6-\x9c-\xac-" 13 <nil>
+1 werr
+["aXb" "[]"] "" "" 0 <nil>
+["aXb" "[]"] "aXbXc" "[]Xc" 4 <nil>
+["aXb" "[]"] "aaaa" "aaaa" 4 <nil>
+["aXb" "[]"] "abcabc" "abcabc" 6 <nil>
+["aXb" "[]"] "a&<b" "a&<b" 4 <nil>
+["aXb" "[]"] "é\xff本" "é\xff本" 6 <nil>
+1 werr

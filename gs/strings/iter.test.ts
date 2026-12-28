@@ -268,14 +268,9 @@ describe('strings/iter', () => {
       expect(fields).toEqual(['a', 'b', 'c'])
     })
 
-    it('should handle null predicate', () => {
-      const fields: string[] = []
+    it('should panic on a null predicate', () => {
       const seq = FieldsFuncSeq('hello world', null)
-      seq((field: string) => {
-        fields.push(field)
-        return true
-      })
-      expect(fields).toEqual([])
+      expect(() => seq(() => true)).toThrow()
     })
 
     it('should handle empty string', () => {

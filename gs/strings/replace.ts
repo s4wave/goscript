@@ -450,6 +450,7 @@ class genericReplacer {
     const r = this
     let result = ''
     let last = 0
+    let prevMatchEmpty = false
     for (let i = 0; i <= $.len(s); ) {
       // Fast path: s[i] is not a prefix of any pattern.
       if (i != $.len(s) && r!.root.priority == 0) {
@@ -466,8 +467,9 @@ class genericReplacer {
       // Ignore the empty match iff the previous loop found the empty match.
       let [val, keylen, match] = r!.lookup(
         $.sliceString(s, i, undefined),
-        false,
+        prevMatchEmpty,
       )
+      prevMatchEmpty = match && keylen === 0
       if (match) {
         result += $.sliceString(s, last, i)
         result += val

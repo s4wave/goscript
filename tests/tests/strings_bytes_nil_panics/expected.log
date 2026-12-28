@@ -1,0 +1,42 @@
+""/false ""/false ""/true ""/true ""/true ""/false ""/true ""/true ""/false ""/false ""/false
+nil=false len=0 nil=false len=1 "":0:true nil=false len=1 "":0:false nil=false len=0 nil=true len=0
+""/false ""/true "-"/false ""/false "x"/false ""/true
+true 0 0 true true 1 ""/true false 0
+""/true ""/true false
+""/false ""/false true
+false false 0  a true false
+3 true
+a,b,c aZ
+a,Q,c
+" ab cd " ["abZ" "cd"]
+" zb cd " 6
+" zb cd "
+ABC ABC
+
+rep PANIC string strings: negative Repeat count
+rep2 PANIC string strings: Repeat output length overflow
+ok
+rep5 PANIC string bytes: negative Repeat count
+rep6 PANIC string bytes: Repeat output length overflow
+""/false "ababab"/false
+nr PANIC string strings.NewReplacer: odd argument count
+grow PANIC string strings.Builder.Grow: negative count
+bgrow PANIC string bytes.Buffer.Grow: negative count
+trunc PANIC string bytes.Buffer: truncation out of range
+trunc2 PANIC string bytes.Buffer: truncation out of range
+copy PANIC string strings: illegal use of non-zero Builder copied by value
+1 a
+q
+idxnil PANIC runtime runtime error: invalid memory address or nil pointer dereference
+mapnil PANIC runtime runtime error: invalid memory address or nil pointer dereference
+a
+aX
+true true false
+[a b]
+" AB "
+"ab"
+" ab "
+-1
+1
+ABC [a b] ab 3
+ABC ABC true a-b

@@ -98,7 +98,7 @@ describe('strings', () => {
       expect(ContainsFunc('hello', (r) => r === 101)).toBe(true) // 'e'
       expect(ContainsFunc('hello', (r) => r === 120)).toBe(false) // 'x'
       expect(ContainsFunc('', () => true)).toBe(false)
-      expect(ContainsFunc('abc', null)).toBe(false)
+      expect(() => ContainsFunc('abc', null)).toThrow()
     })
   })
 
@@ -190,8 +190,7 @@ describe('strings', () => {
       const empty = FieldsFunc('', () => true)
       expect($.asArray(empty)).toEqual([])
 
-      const noSplit = FieldsFunc('abc', null)
-      expect($.asArray(noSplit)).toEqual(['abc'])
+      expect(() => FieldsFunc('abc', null)).toThrow()
     })
   })
 
@@ -245,7 +244,7 @@ describe('strings', () => {
       expect(IndexFunc('hello', (r) => r === 101)).toBe(1) // 'e'
       expect(IndexFunc('hello', (r) => r === 120)).toBe(-1) // 'x'
       expect(IndexFunc('', () => true)).toBe(-1)
-      expect(IndexFunc('abc', null)).toBe(-1)
+      expect(() => IndexFunc('abc', null)).toThrow()
     })
   })
 
@@ -301,7 +300,7 @@ describe('strings', () => {
       expect(LastIndexFunc('hello', (r) => r === 108)).toBe(3) // 'l'
       expect(LastIndexFunc('hello', (r) => r === 120)).toBe(-1) // 'x'
       expect(LastIndexFunc('', () => true)).toBe(-1)
-      expect(LastIndexFunc('abc', null)).toBe(-1)
+      expect(() => LastIndexFunc('abc', null)).toThrow()
     })
   })
 
@@ -309,7 +308,7 @@ describe('strings', () => {
     it('should apply mapping function to each rune', () => {
       expect(Map((r) => r + 1, 'abc')).toBe('bcd')
       expect(Map(() => 65, 'hello')).toBe('AAAAA') // all to 'A'
-      expect(Map(null, 'hello')).toBe('hello')
+      expect(() => Map(null, 'hello')).toThrow()
       expect(Map((r) => r, '')).toBe('')
     })
   })
@@ -481,7 +480,7 @@ describe('strings', () => {
       expect(TrimFunc('   hello   ', (r) => r === 32)).toBe('hello') // space
       expect(TrimFunc('hello', (r) => r === 120)).toBe('hello') // 'x'
       expect(TrimFunc('', () => true)).toBe('')
-      expect(TrimFunc('abc', null)).toBe('abc')
+      expect(() => TrimFunc('abc', null)).toThrow()
     })
   })
 
@@ -497,7 +496,7 @@ describe('strings', () => {
     it('should trim runes satisfying predicate from left end', () => {
       expect(TrimLeftFunc('   hello   ', (r) => r === 32)).toBe('hello   ') // space
       expect(TrimLeftFunc('hello', (r) => r === 120)).toBe('hello') // 'x'
-      expect(TrimLeftFunc('abc', null)).toBe('abc')
+      expect(() => TrimLeftFunc('abc', null)).toThrow()
     })
   })
 
@@ -521,7 +520,7 @@ describe('strings', () => {
     it('should trim runes satisfying predicate from right end', () => {
       expect(TrimRightFunc('   hello   ', (r) => r === 32)).toBe('   hello') // space
       expect(TrimRightFunc('hello', (r) => r === 120)).toBe('hello') // 'x'
-      expect(TrimRightFunc('abc', null)).toBe('abc')
+      expect(() => TrimRightFunc('abc', null)).toThrow()
     })
   })
 

@@ -1,0 +1,234 @@
+0 0 true
+0 true
+2 <nil>
+2 <nil>
+3 <nil>
+3 <nil>
+3 <nil>
+<nil>
+"abé���x\xff" 15 true
+0 <nil>
+"abé���x\xff5zcopied"
+0 0 
+0 0 0 true true
+0 EOF
+0 <nil>
+0 EOF
+0 0 EOF
+bytes.Buffer: UnreadByte: previous operation was not a successful read bytes.Buffer: UnreadRune: previous operation was not a successful ReadRune
+[] EOF
+ EOF
+[104 195 169] <nil>
+[104 195 169 108 108 111 10 119 111 114 108 100 10 255] EOF
+peekneg PANIC runtime runtime error: slice bounds out of range [:-1]
+104 <nil>
+bytes.Buffer: UnreadRune: previous operation was not a successful ReadRune
+<nil>
+bytes.Buffer: UnreadByte: previous operation was not a successful read
+233 2 <nil>
+<nil> bytes.Buffer: UnreadRune: previous operation was not a successful ReadRune
+<nil>
+"\xa9llo\nworld\n\xff"
+�llo
+ <nil>
+"world\n" <nil>
+65533 1 <nil>
+0 0 EOF
+0 false 0
+3 <nil>
+3 <nil>
+2 <nil>
+"��é"
+"\xef\xbf" 2
+0
+"ab"
+"cdef" 0
+"" false
+nextneg PANIC runtime runtime error: slice bounds out of range [6:5]
+2 bad xy
+neg PANIC error bytes.Buffer: reader returned negative count from Read
+3 short write 456
+1 werr 23456
+long PANIC string bytes.Buffer.WriteTo: invalid Write count
+abcdef
+hey 10 7
+2 7
+heyzz heyzz
+Heyzz
+0 10
+true true
+true 0
+abc
+abc abc
+toolarge PANIC error bytes.Buffer: too large
+0 8 8
+strings.Reader.UnreadByte: at beginning of string strings.Reader.UnreadRune: at beginning of string
+3 <nil>
+[104 195 169] 5 8
+0 <nil>
+<nil>
+169 <nil>
+108 1 <nil>
+<nil>
+strings.Reader.UnreadRune: previous operation was not ReadRune
+3 <nil>
+1 EOF
+0 EOF
+0 strings.Reader.ReadAt: negative offset
+0 <nil>
+2 <nil>
+1 <nil>
+233 2 <nil>
+6 <nil>
+65533 1 <nil>
+0 strings.Reader.Seek: negative position
+0 strings.Reader.Seek: invalid whence
+1099511627776 <nil>
+0 8
+0 EOF
+0 EOF
+0 0 EOF
+8 <nil>
+"héllo\xffz" 0
+0 <nil>
+3 short write
+1 werr
+longw PANIC string strings.Reader.WriteTo: invalid WriteString count
+[195 169 108 108 111 255 122] <nil>
+1 8 8
+bytes.Reader.UnreadByte: at beginning of slice bytes.Reader.UnreadRune: at beginning of slice
+3 <nil>
+[104 195 169] 5 8
+0 <nil>
+<nil>
+169 <nil>
+108 1 <nil>
+<nil>
+bytes.Reader.UnreadRune: previous operation was not ReadRune
+3 <nil>
+1 EOF
+0 EOF
+0 bytes.Reader.ReadAt: negative offset
+0 <nil>
+2 <nil>
+1 <nil>
+233 2 <nil>
+6 <nil>
+65533 1 <nil>
+0 bytes.Reader.Seek: negative position
+0 bytes.Reader.Seek: invalid whence
+1099511627776 <nil>
+0 8
+0 EOF
+0 EOF
+0 0 EOF
+8 <nil>
+"héllo\xffz" 0
+0 <nil>
+3 short write
+1 werr
+longw PANIC string bytes.Reader.WriteTo: invalid Write count
+[195 169 108 108 111 255 122] <nil>
+2 0 0
+strings.Reader.UnreadByte: at beginning of string strings.Reader.UnreadRune: at beginning of string
+0 EOF
+[0 0 0] 0 0
+0 EOF
+strings.Reader.UnreadByte: at beginning of string
+0 EOF
+0 0 EOF
+strings.Reader.UnreadRune: at beginning of string
+strings.Reader.UnreadRune: at beginning of string
+0 EOF
+0 EOF
+0 EOF
+0 strings.Reader.ReadAt: negative offset
+0 EOF
+2 <nil>
+1 <nil>
+0 0 EOF
+0 strings.Reader.Seek: negative position
+0 0 EOF
+0 strings.Reader.Seek: negative position
+0 strings.Reader.Seek: invalid whence
+1099511627776 <nil>
+0 0
+0 EOF
+0 EOF
+0 0 EOF
+0 <nil>
+"" 0
+0 <nil>
+0 <nil>
+0 <nil>
+0 <nil>
+[] <nil>
+3 0 0
+bytes.Reader.UnreadByte: at beginning of slice bytes.Reader.UnreadRune: at beginning of slice
+0 EOF
+[0 0 0] 0 0
+0 EOF
+bytes.Reader.UnreadByte: at beginning of slice
+0 EOF
+0 0 EOF
+bytes.Reader.UnreadRune: at beginning of slice
+bytes.Reader.UnreadRune: at beginning of slice
+0 EOF
+0 EOF
+0 EOF
+0 bytes.Reader.ReadAt: negative offset
+0 EOF
+2 <nil>
+1 <nil>
+0 0 EOF
+0 bytes.Reader.Seek: negative position
+0 0 EOF
+0 bytes.Reader.Seek: negative position
+0 bytes.Reader.Seek: invalid whence
+1099511627776 <nil>
+0 0
+0 EOF
+0 EOF
+0 0 EOF
+0 <nil>
+"" 0
+0 <nil>
+0 <nil>
+0 <nil>
+0 <nil>
+[] <nil>
+4 0 0
+bytes.Reader.UnreadByte: at beginning of slice bytes.Reader.UnreadRune: at beginning of slice
+0 EOF
+[0 0 0] 0 0
+0 EOF
+bytes.Reader.UnreadByte: at beginning of slice
+0 EOF
+0 0 EOF
+bytes.Reader.UnreadRune: at beginning of slice
+bytes.Reader.UnreadRune: at beginning of slice
+0 EOF
+0 EOF
+0 EOF
+0 bytes.Reader.ReadAt: negative offset
+0 EOF
+2 <nil>
+1 <nil>
+0 0 EOF
+0 bytes.Reader.Seek: negative position
+0 0 EOF
+0 bytes.Reader.Seek: negative position
+0 bytes.Reader.Seek: invalid whence
+1099511627776 <nil>
+0 0
+0 EOF
+0 EOF
+0 0 EOF
+0 <nil>
+"" 0
+0 <nil>
+0 <nil>
+0 <nil>
+0 <nil>
+[] <nil>
+new new
