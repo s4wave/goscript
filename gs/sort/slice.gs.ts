@@ -10,7 +10,11 @@ interface SliceMetadata<T> {
   capacity: number
 }
 
-type LessFunc<R = $.MaybePromise<boolean>> = (i: number, j: number) => R
+// LessFunc is a Go function value, which may be nil. As in Go, a nil one only
+// panics when it is called, for a slice of two or more elements.
+type LessFunc<R = $.MaybePromise<boolean>> =
+  | ((i: number, j: number) => R)
+  | null
 
 function setInSlice<T>(slice: $.Slice<T>, i: number, value: T): void {
   if (!slice) return
@@ -37,7 +41,7 @@ function* sortIndexRange(
       const value = indices[i]
       let j = i
       while (j > lo) {
-        const before = less(value, indices[j - 1])
+        const before = less!(value, indices[j - 1])
         if (!(before instanceof Promise ? yield before : before)) break
         indices[j] = indices[j - 1]
         j--
@@ -55,7 +59,7 @@ function* sortIndexRange(
   let left = lo
   let right = mid
   while (left < mid && right < hi) {
-    const before = less(indices[right], indices[left])
+    const before = less!(indices[right], indices[left])
     if (before instanceof Promise ? yield before : before) {
       merged.push(indices[right])
       right++
@@ -90,7 +94,7 @@ export function Slice<R extends $.MaybePromise<boolean>>(
       const { backing, offset, length } = $.sliceRange(s)
       const elems = backing as unknown[]
       const data = {
-        Less: less,
+        Less: less!,
         Swap: (i: number, j: number) => {
           const elem = elems[offset + i]
           elems[offset + i] = elems[offset + j]
@@ -113,7 +117,7 @@ export function SliceIsSorted<R extends $.MaybePromise<boolean>>(
       if (!s) return true
 
       for (let i = $.len(s) - 1; i > 0; i--) {
-        const before = less(i, i - 1)
+        const before = less!(i, i - 1)
         if (before instanceof Promise ? yield before : before) {
           return false
         }

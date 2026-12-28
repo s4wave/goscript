@@ -202,7 +202,23 @@ func main() {
 		fmt.Println("Stable:", n, ordered, sort.IsSorted(sort.Reverse(pairs)))
 	}
 
+	// A function variable can be nil, which only matters when it is called.
+	byLength, err := lessByLength(texts)
+	sort.SliceStable(texts, byLength)
+	fmt.Printf("By length: %+q %v %v\n", texts, sort.SliceIsSorted(texts, byLength), err)
+	byLength, err = lessByLength(nil)
+	sort.Slice(texts[:1], byLength)
+	fmt.Println("Nil less:", byLength == nil, sort.SliceIsSorted(texts[:1], byLength), err)
+
 	println("test finished")
+}
+
+// lessByLength returns a less function for the lengths of texts, or an error.
+func lessByLength(texts []string) (func(i, j int) bool, error) {
+	if len(texts) == 0 {
+		return nil, fmt.Errorf("no texts")
+	}
+	return func(i, j int) bool { return len(texts[i]) < len(texts[j]) }, nil
 }
 
 type pairList [][2]int
