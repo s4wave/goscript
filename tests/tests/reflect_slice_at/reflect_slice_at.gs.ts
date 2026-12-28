@@ -110,7 +110,7 @@ export async function newAtOffsets(): globalThis.Promise<void> {
 
 export async function main(): globalThis.Promise<void> {
 	let local = $.varRef(41)
-	reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, (local as any)).Elem().SetInt(42n)
+	reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, $.unsafePointer(local, __goscriptStatic1())).Elem().SetInt(42n)
 	await $.println("newat-local:", local.value)
 
 	class holder {
@@ -139,22 +139,22 @@ export async function main(): globalThis.Promise<void> {
 		)
 	}
 	let h = $.markAsStructValue(new holder({Count: 5}))
-	reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, ($.fieldRef(h, "Count") as any)).Elem().SetInt(6n)
+	reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, $.unsafePointer($.fieldRef(h, "Count"), __goscriptStatic1())).Elem().SetInt(6n)
 	await $.println("newat-field:", h.Count)
 
 	let buf = new Uint8Array([1, 2, 3, 4]) as $.Slice<number>
-	let bytes = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic1()))!, ($.indexRef(buf!, 1) as any), 2)
+	let bytes = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic2()))!, $.unsafePointer($.indexRef(buf!, 1), __goscriptStatic3()), 2)
 	await $.println("bytes:", bytes.Len(), bytes.Cap(), bytes.Index(0).Uint(), bytes.Index(1).Uint())
 	bytes.Index(0).SetUint(9n)
 	bytes.Index(1).SetUint(8n)
 	await $.println("buf:", $.typedSliceIndex(buf!, 0), $.typedSliceIndex(buf!, 1), $.typedSliceIndex(buf!, 2), $.typedSliceIndex(buf!, 3))
 
 	let ints = $.arrayToSlice<number>([10, 20, 30, 40])
-	let intSlice = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, ($.indexRef(ints!, 1) as any), 2)
+	let intSlice = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, $.unsafePointer($.indexRef(ints!, 1), __goscriptStatic1()), 2)
 	intSlice.Index(1).SetInt(77n)
 	await $.println("ints:", $.plainSliceIndex(ints!, 0), $.plainSliceIndex(ints!, 1), $.plainSliceIndex(ints!, 2), $.plainSliceIndex(ints!, 3), intSlice.Len(), intSlice.Cap())
 
-	let empty = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, (null as any), 0)
+	let empty = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, $.unsafePointer(null, __goscriptStatic1()), 0)
 	await $.println("empty:", empty.IsNil(), empty.Len(), empty.Cap())
 
 	await newAtOffsets()
@@ -169,7 +169,17 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
 }
 
 var __goscriptAwait: any

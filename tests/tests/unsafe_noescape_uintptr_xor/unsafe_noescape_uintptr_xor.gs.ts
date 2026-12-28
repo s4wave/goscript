@@ -71,7 +71,7 @@ export function noescape(p: any): any {
 }
 
 export function inlineSlice(values: $.Slice<number>): $.Slice<number> {
-	return $.goSlice($.pointerValue<number[]>($.unsafeByteView<$.VarRef<number[]> | null>(noescape(($.indexRef(values!, 0) as any)), __goscriptStatic0(), __goscriptStatic1())), undefined, undefined)
+	return $.goSlice($.pointerValue<number[]>($.unsafeByteView<$.VarRef<number[]> | null>(noescape($.unsafePointer($.indexRef(values!, 0), __goscriptStatic0())), __goscriptStatic1(), __goscriptStatic0())), undefined, undefined)
 }
 
 export function markThroughView(src: sourceStruct | $.VarRef<sourceStruct> | null): boolean {
@@ -82,7 +82,7 @@ export function markThroughView(src: sourceStruct | $.VarRef<sourceStruct> | nul
 export async function main(): globalThis.Promise<void> {
 	// An identity round-trip preserves the indexed pointer token.
 	let values = $.arrayToSlice<number>([1, 2])
-	let p = ($.indexRef(values!, 1) as any)
+	let p = $.unsafePointer($.indexRef(values!, 1), __goscriptStatic0())
 	let q = noescape(p)
 	await $.println("same:", (q === p || ($.pointerAliasesMade || (q as any)?.__goElementBacking !== undefined) && $.pointerEqual(q, p)))
 	await $.println("nil:", q == null)
@@ -95,7 +95,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// Target-sized words retain their number representation over byte storage.
 	let bytes: Uint8Array = $.arrayValue(new Uint8Array(16))
-	let words = $.unsafeByteView<$.VarRef<number[]> | null>(($.indexRef(bytes, 0) as any), __goscriptStatic0(), __goscriptStatic2())
+	let words = $.unsafeByteView<$.VarRef<number[]> | null>(($.indexRef(bytes, 0) as any), __goscriptStatic1(), __goscriptStatic2())
 	$.pointerValue<number[]>(words)[0] = 7
 	bytes[8] = 9
 	await $.println("byte words:", $.arrayIndex($.pointerValue<number[]>(words), 0), $.arrayIndex($.pointerValue<number[]>(words), 1), bytes[0])
@@ -117,12 +117,12 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({ size: 16, align: 8, kind: "array", length: 2, element: { size: 8, align: 8, kind: "scalar", scalar: "uint" } })
+	return __goscriptStatic0$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "uint" })
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "uint" })
+	return __goscriptStatic1$value ??= ({ size: 16, align: 8, kind: "array", length: 2, element: { size: 8, align: 8, kind: "scalar", scalar: "uint" } })
 }
 
 var __goscriptStatic2$value: any

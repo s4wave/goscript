@@ -85,6 +85,25 @@ func (o *LoweringOwner) lowerUnsafePointerOperand(ctx lowerFileContext, expr ast
 	return "(" + value + " as any)", diagnostics
 }
 
+// lowerUnsafePointerConversion lowers the conversion of expr, a typed pointer
+// or an address that lowers to value, to an unsafe.Pointer that is kept.
+func (o *LoweringOwner) lowerUnsafePointerConversion(ctx lowerFileContext, expr ast.Expr, value string) (string, []Diagnostic) {
+	// Arithmetic that changes nothing leaves the pointer.
+	if value, diagnostics, ok := o.lowerUnsafePointerIdentityExpr(ctx, expr); ok {
+		return "(" + value + " as any)", diagnostics
+	}
+
+	// A typed pointer leaves the layout of its data behind, since the
+	// unsafe.Pointer has no type to tell it later.
+	source := ctx.semPkg.source.TypesInfo.TypeOf(expr)
+	if pointer, _ := types.Unalias(source).Underlying().(*types.Pointer); pointer != nil {
+		if layout := o.storedLayoutArg(ctx, pointer.Elem()); layout != "" {
+			return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointer) + "(" + value + ", " + layout + ")", nil
+		}
+	}
+	return "(" + value + " as any)", nil
+}
+
 // targetLayoutArg returns the layout of typ, the type that a pointer is
 // converted to point to: the class of a struct that describes itself, a
 // descriptor for any other type, or null for a type parameter.

@@ -104,7 +104,7 @@ export async function main(): globalThis.Promise<void> {
 	let __goscriptTuple0: any = $.typeAssertTuple<$.VarRef<number> | null>(a, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))
 	ok = __goscriptTuple0[1]
 	await $.println(ok)
-	let b: any = $.basicInterfaceValue<any>((x as any), "unsafe.Pointer")
+	let b: any = $.basicInterfaceValue<any>($.unsafePointer(x, __goscriptStatic1()), "unsafe.Pointer")
 	await desc("any up x", b)
 	await $.println($.comparableEqual(b, $.basicInterfaceValue<any>((x as any), "unsafe.Pointer")), $.comparableEqual(b, $.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))), $.comparableEqual(b, a), sw(b))
 	let q = $.mustTypeAssert<any>(b, /* @__PURE__ */ $.basicType("unsafe.Pointer"))
@@ -119,7 +119,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println($.pointerEqual($.unsafeByteView<S | $.VarRef<S> | null>(cp, S), st), $.comparableEqual(c, $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), sw($.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), sw(c))
 	await desc("st after", $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S")))
 	let m = $.makeMap<any, number>([[a, 1], [b, 2], [c, 3]])
-	await $.println($.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((null as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((x as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((st as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S")), 0)[0], $.len(m))
+	await $.println($.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((null as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue<any>($.unsafePointer(x, __goscriptStatic1()), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((st as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S")), 0)[0], $.len(m))
 	await $.println((fmt.Sprintf("%T %v %p", a, a, a) as string))
 	await $.println((fmt.Sprint(a) as string))
 	let rv = reflect.ValueOf(a)
@@ -129,12 +129,12 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(reflect.DeepEqual($.plainSliceIndex(iface!, 0), $.plainSliceIndex(iface!, 1)))
 
 	// A named type and reflection keep the type too.
-	await desc("named", $.namedValueInterfaceValue<any>((x as any), "main.UP", {}, /* @__PURE__ */ $.basicType("unsafe.Pointer", "main.UP")))
+	await desc("named", $.namedValueInterfaceValue<any>($.unsafePointer(x, __goscriptStatic1()), "main.UP", {}, /* @__PURE__ */ $.basicType("unsafe.Pointer", "main.UP")))
 	await $.println(sw($.namedValueInterfaceValue<any>((null as any), "main.UP", {}, /* @__PURE__ */ $.basicType("unsafe.Pointer", "main.UP"))), $.comparableEqual($.namedValueInterfaceValue<any>((null as any), "main.UP", {}, /* @__PURE__ */ $.basicType("unsafe.Pointer", "main.UP")), $.basicInterfaceValue<any>(up, "unsafe.Pointer")))
-	let field = $.anonymousStructValue({P: (x as any)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, true)] })
+	let field = $.anonymousStructValue({P: $.unsafePointer(x, __goscriptStatic1())}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, true)] })
 	let pi = reflect.ValueOf($.interfaceValue(field, "struct{P unsafe.Pointer}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, true)] })).Field(0).Interface()
 	await desc("field", pi)
-	await $.println($.pointerEqual($.mustTypeAssert<any>(pi, /* @__PURE__ */ $.basicType("unsafe.Pointer")), (x as any)), sw($.basicInterfaceValue<any>(reflect.ValueOf($.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).UnsafePointer(), "unsafe.Pointer")))
+	await $.println($.pointerEqual($.mustTypeAssert<any>(pi, /* @__PURE__ */ $.basicType("unsafe.Pointer")), $.unsafePointer(x, __goscriptStatic1())), sw($.basicInterfaceValue<any>(reflect.ValueOf($.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).UnsafePointer(), "unsafe.Pointer")))
 	await $.println((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeFor(__goscriptStatic2())).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeFor(__goscriptStatic3())).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 }
 

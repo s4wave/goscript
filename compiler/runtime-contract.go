@@ -151,7 +151,10 @@ const (
 	RuntimeHelperNamedStructConversion RuntimeHelper = "value.namedStructConversion"
 	RuntimeHelperUnsafePointerCast     RuntimeHelper = "value.unsafePointerCast"
 	// RuntimeHelperUnsafeByteView aliases fixed-layout values over byte storage.
-	RuntimeHelperUnsafeByteView     RuntimeHelper = "value.unsafeByteView"
+	RuntimeHelperUnsafeByteView RuntimeHelper = "value.unsafeByteView"
+	// RuntimeHelperUnsafePointer keeps the layout of the data of a pointer
+	// that is converted to an unsafe.Pointer.
+	RuntimeHelperUnsafePointer      RuntimeHelper = "value.unsafePointer"
 	RuntimeHelperComparableEqual    RuntimeHelper = "value.comparableEqual"
 	RuntimeHelperStructEqual        RuntimeHelper = "value.structEqual"
 	RuntimeHelperPointerEqual       RuntimeHelper = "value.pointerEqual"
@@ -513,6 +516,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperNamedStructConversion, "namedStructConversion", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointerCast, "unsafePointerCast", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeByteView, "unsafeByteView", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperUnsafePointer, "unsafePointer", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperPointerValueOrNil, "pointerValueOrNil", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperArrayEqual, "arrayEqual", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperComparableEqual, "comparableEqual", RuntimeHelperCategoryValue),

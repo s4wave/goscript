@@ -1,0 +1,21 @@
+variable 1069547520
+argument 1069547520
+result 1069547520
+map 1069547520
+field 1069547520
+interface 1069547520
+byte 0 0
+write true
+compound true
+same true true true
+int 18446744073709551609 4294967289 -7
+uint64 -1
+bool true
+element 4611686018427387904
+struct first 1 8589934593
+struct as array 2
+struct as struct 1 9
+array as struct 3 4
+atomic 5
+nil true true
+panics true

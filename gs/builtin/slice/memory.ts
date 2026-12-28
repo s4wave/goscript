@@ -579,6 +579,20 @@ function placeOfPointer(pointer: object): Place | undefined {
 // recorded when it became an unsafe.Pointer that does not tell its type.
 const pointerLayouts = new WeakMap<object, ByteLayout>()
 
+/**
+ * unsafePointer converts a pointer to data of layout to an unsafe.Pointer,
+ * remembering the layout so that other bits can be read from it later.
+ */
+export function unsafePointer(pointer: unknown, layout: ByteLayout): any {
+  if (
+    typeof pointer === 'object' &&
+    pointer !== null &&
+    !pointerLayouts.has(pointer)
+  )
+    pointerLayouts.set(pointer, layout)
+  return pointer
+}
+
 /** recordedKind returns the kind of the number that a pointer was recorded for. */
 export function recordedKind(pointer: object): string | undefined {
   const layout = pointerLayouts.get(pointer)

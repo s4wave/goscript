@@ -293,27 +293,27 @@ export async function main(): globalThis.Promise<void> {
 	await check(__goscriptStatic0(), "ptrv", new S(false, 1))
 	let x = $.varRef(5)
 	await check(__goscriptStatic1(), "ptrintv", x)
-	await check(__goscriptStatic7(), "upv", (x as any))
+	await check(__goscriptStatic7(), "upv", $.unsafePointer(x, __goscriptStatic15()))
 	await check(__goscriptStatic8(), "UPv", ((x as any) as any))
-	await check(__goscriptStatic15(), "complex64", $.complex64($.complex(1, 0)))
-	await check(__goscriptStatic16(), "rune", 120)
-	await check(__goscriptStatic17(), "celsius", 2)
-	await check(__goscriptStatic18(), "array", $.arrayValue([1, 0]))
-	await check(__goscriptStatic19(), "struct", $.anonymousStructValue({X: 3}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }))
-	await check(__goscriptStatic20(), "named struct", new S(true, 3))
-	await check(__goscriptStatic21(), "ptr methods", null)
+	await check(__goscriptStatic16(), "complex64", $.complex64($.complex(1, 0)))
+	await check(__goscriptStatic17(), "rune", 120)
+	await check(__goscriptStatic18(), "celsius", 2)
+	await check(__goscriptStatic19(), "array", $.arrayValue([1, 0]))
+	await check(__goscriptStatic20(), "struct", $.anonymousStructValue({X: 3}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }))
+	await check(__goscriptStatic21(), "named struct", new S(true, 3))
+	await check(__goscriptStatic22(), "ptr methods", null)
 	let ns: $.VarRef<NS> = $.varRef(($.arrayToSlice<number>([1]) as NS))
-	await check(__goscriptStatic22(), "slice methods", (ns.value as NS))
-	await check(__goscriptStatic21(), "ptr methods value", ns)
+	await check(__goscriptStatic23(), "slice methods", (ns.value as NS))
+	await check(__goscriptStatic22(), "ptr methods value", ns)
 
 	// Methods with a pointer receiver run on nil pointers.
-	await $.println((__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>($.namedValueInterfaceValue<any>(null, "*main.G", __goscriptStatic23(), __goscriptStatic24(), __goscriptStatic25()), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), callName(__goscriptStatic0(), null), callName(__goscriptStatic11(), null), callName(__goscriptStatic0(), new S()), callName(__goscriptStatic0(), global))
-	await $.println(name(__goscriptStatic0(), null), name(__goscriptStatic11(), null), name(__goscriptStatic22(), (ns.value as NS)))
-	await $.println((__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>(box(__goscriptStatic22(), (ns.value as NS)), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>(box(__goscriptStatic21(), ns), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>(box(__goscriptStatic22(), (null as NS)), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>($.namedValueInterfaceValue<any>(null, "*main.G", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26()), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), callName(__goscriptStatic0(), null), callName(__goscriptStatic11(), null), callName(__goscriptStatic0(), new S()), callName(__goscriptStatic0(), global))
+	await $.println(name(__goscriptStatic0(), null), name(__goscriptStatic11(), null), name(__goscriptStatic23(), (ns.value as NS)))
+	await $.println((__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>(box(__goscriptStatic23(), (ns.value as NS)), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>(box(__goscriptStatic22(), ns), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<Namer, null>>($.mustTypeAssert<Namer | null>(box(__goscriptStatic23(), (null as NS)), "main.Namer")).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	await $.println((fmt.Sprintf("%T %T %v", box(__goscriptStatic0(), null), box(__goscriptStatic7(), null), box(__goscriptStatic0(), null)) as string))
 
 	// Named types of nils are told from their underlying types.
-	await $.println(sw(box(__goscriptStatic26(), (null as Slice))), sw(box(__goscriptStatic27(), null)), sw(box(__goscriptStatic28(), (null as F | null))), sw(box(__goscriptStatic29(), null)))
+	await $.println(sw(box(__goscriptStatic27(), (null as Slice))), sw(box(__goscriptStatic28(), null)), sw(box(__goscriptStatic29(), (null as F | null))), sw(box(__goscriptStatic30(), null)))
 }
 
 var __goscriptStatic0$value: any
@@ -393,77 +393,82 @@ function __goscriptStatic14(): any {
 
 var __goscriptStatic15$value: any
 function __goscriptStatic15(): any {
-	return __goscriptStatic15$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("complex64"), zero: () => $.complex(0, 0) }})
+	return __goscriptStatic15$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
 }
 
 var __goscriptStatic16$value: any
 function __goscriptStatic16(): any {
-	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int32"), zero: () => 0 }})
+	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("complex64"), zero: () => $.complex(0, 0) }})
 }
 
 var __goscriptStatic17$value: any
 function __goscriptStatic17(): any {
-	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64", "main.Celsius"), zero: () => 0 }})
+	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int32"), zero: () => 0 }})
 }
 
 var __goscriptStatic18$value: any
 function __goscriptStatic18(): any {
-	return __goscriptStatic18$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), zero: () => $.arrayValue(new globalThis.Array<number>(2).fill(0)) }})
+	return __goscriptStatic18$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64", "main.Celsius"), zero: () => 0 }})
 }
 
 var __goscriptStatic19$value: any
 function __goscriptStatic19(): any {
-	return __goscriptStatic19$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }, zero: () => $.anonymousStructValue({"X": 0}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }) }})
+	return __goscriptStatic19$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), zero: () => $.arrayValue(new globalThis.Array<number>(2).fill(0)) }})
 }
 
 var __goscriptStatic20$value: any
 function __goscriptStatic20(): any {
-	return __goscriptStatic20$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.S", zero: () => new S(true) }})
+	return __goscriptStatic20$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }, zero: () => $.anonymousStructValue({"X": 0}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }) }})
 }
 
 var __goscriptStatic21$value: any
 function __goscriptStatic21(): any {
-	return __goscriptStatic21$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.NS")), zero: () => null, methods: {Name: (receiver: any) => (NS_Name as any)($.pointerValue(receiver))}, methodSignatures: [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])] }})
+	return __goscriptStatic21$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.S", zero: () => new S(true) }})
 }
 
 var __goscriptStatic22$value: any
 function __goscriptStatic22(): any {
-	return __goscriptStatic22$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.NS"), zero: () => null, methods: {Name: (receiver: any) => (NS_Name as any)(($.isVarRef(receiver) ? receiver.value : receiver))}, methodSignatures: [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])] }})
+	return __goscriptStatic22$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.NS")), zero: () => null, methods: {Name: (receiver: any) => (NS_Name as any)($.pointerValue(receiver))}, methodSignatures: [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])] }})
 }
 
 var __goscriptStatic23$value: any
 function __goscriptStatic23(): any {
-	return __goscriptStatic23$value ??= ({Any: (receiver: any) => $.pointerValue(receiver).Any(__goscriptStatic10()), Name: (receiver: any) => (G.prototype.Name as any).call($.pointerValueOrNil(receiver), __goscriptStatic10())})
+	return __goscriptStatic23$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.NS"), zero: () => null, methods: {Name: (receiver: any) => (NS_Name as any)(($.isVarRef(receiver) ? receiver.value : receiver))}, methodSignatures: [$.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])] }})
 }
 
 var __goscriptStatic24$value: any
 function __goscriptStatic24(): any {
-	return __goscriptStatic24$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.G", "main.G[int]", () => [/* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_nil_interface" })])))
+	return __goscriptStatic24$value ??= ({Any: (receiver: any) => $.pointerValue(receiver).Any(__goscriptStatic10()), Name: (receiver: any) => (G.prototype.Name as any).call($.pointerValueOrNil(receiver), __goscriptStatic10())})
 }
 
 var __goscriptStatic25$value: any
 function __goscriptStatic25(): any {
-	return __goscriptStatic25$value ??= ([$.methodSignature("Any", [], [{ kind: $.TypeKind.Interface, methods: [] }]), $.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic25$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.G", "main.G[int]", () => [/* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("int"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/generic_nil_interface" })])))
 }
 
 var __goscriptStatic26$value: any
 function __goscriptStatic26(): any {
-	return __goscriptStatic26$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.Slice"), zero: () => null }})
+	return __goscriptStatic26$value ??= ([$.methodSignature("Any", [], [{ kind: $.TypeKind.Interface, methods: [] }]), $.methodSignature("Name", [], [/* @__PURE__ */ $.basicType("string")])])
 }
 
 var __goscriptStatic27$value: any
 function __goscriptStatic27(): any {
-	return __goscriptStatic27$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.M", zero: () => null }})
+	return __goscriptStatic27$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.Slice"), zero: () => null }})
 }
 
 var __goscriptStatic28$value: any
 function __goscriptStatic28(): any {
-	return __goscriptStatic28$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, name: "main.F", params: [], results: [] } as $.FunctionTypeInfo), zero: () => null }})
+	return __goscriptStatic28$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.M", zero: () => null }})
 }
 
 var __goscriptStatic29$value: any
 function __goscriptStatic29(): any {
-	return __goscriptStatic29$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both", "main.C"), zero: () => null }})
+	return __goscriptStatic29$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, name: "main.F", params: [], results: [] } as $.FunctionTypeInfo), zero: () => null }})
+}
+
+var __goscriptStatic30$value: any
+function __goscriptStatic30(): any {
+	return __goscriptStatic30$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both", "main.C"), zero: () => null }})
 }
 
 var __goscriptAwait: any

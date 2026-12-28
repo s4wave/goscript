@@ -24,12 +24,12 @@ export class word {
 
 	public half(): $.VarRef<number> | null {
 		const w: word | $.VarRef<word> | null = this;
-		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(($.fieldRef($.pointerValue<word>(w), "data") as any), 2), __goscriptStatic1())
+		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!($.unsafePointer($.fieldRef($.pointerValue<word>(w), "data"), __goscriptStatic1()), 2), __goscriptStatic2())
 	}
 
 	public real(): $.VarRef<number> | null {
 		const w: word | $.VarRef<word> | null = this;
-		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(($.fieldRef($.pointerValue<word>(w), "data") as any), 0), __goscriptStatic2())
+		return $.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!($.unsafePointer($.fieldRef($.pointerValue<word>(w), "data"), __goscriptStatic1()), 0), __goscriptStatic3())
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -59,12 +59,17 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({ size: 2, align: 2, kind: "scalar", scalar: "uint16" })
+	return __goscriptStatic1$value ??= ({ size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
+	return __goscriptStatic2$value ??= ({ size: 2, align: 2, kind: "scalar", scalar: "uint16" })
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
 }
 
 if ($.isMainScript(import.meta)) {

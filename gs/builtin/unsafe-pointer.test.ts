@@ -9,6 +9,7 @@ import {
   pointerByteAddress,
   pointerEqual,
   unsafeByteView,
+  unsafePointer,
   unsafePointerRef,
   varRef,
   type ByteLayout,
@@ -159,5 +160,18 @@ describe('views of values as other data', () => {
     const wide = unsafeByteView<{ value: number }>(small, uint32, uint8)
     expect(() => wide.value).toThrow('out of range')
     expect(() => (wide.value = 1)).toThrow('out of range')
+  })
+})
+
+describe('unsafe pointers that are kept', () => {
+  it('remember the layout of their data', () => {
+    const single = varRef(1.5)
+    const pointer = unsafePointer(single, float32)
+    expect(pointer).toBe(single)
+    const bits = unsafeByteView<{ value: number }>(pointer, uint32)
+    expect(bits.value).toBe(0x3fc00000)
+    bits.value = 0x40000000
+    expect(single.value).toBe(2)
+    expect(unsafePointer(null, float32)).toBeNull()
   })
 })

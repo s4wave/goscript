@@ -43,7 +43,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println($.pointerValue<config>(c).UsesCgo)
 
 	let b = $.varRef(false)
-	let p = (b as any)
+	let p = $.unsafePointer(b, __goscriptStatic0())
 	$.unsafeByteView<$.VarRef<boolean> | null>(p, __goscriptStatic0())!.value = true
 	await $.println(b.value)
 }

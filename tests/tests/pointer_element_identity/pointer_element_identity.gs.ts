@@ -254,7 +254,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("field local", $.pointerEqual(ovp, $.fieldRef(ov, "N")), $.pointerEqual($.fieldRef(ov, "In"), $.fieldRef(ov, "In")), $.indexAddress(ov.Ts, 0) != $.indexAddress(ov.Ts, 1))
 
 	// Pointers through unsafe.Pointer and reflect.
-	await $.println("unsafe", $.pointerEqual((p as any), ($.indexRef(_in!, 0) as any)), $.pointerEqual((ip as any), ($.indexRef(ints!, 1) as any)))
+	await $.println("unsafe", $.pointerEqual((p as any), ($.indexRef(_in!, 0) as any)), $.pointerEqual($.unsafePointer(ip, __goscriptStatic3()), $.unsafePointer($.indexRef(ints!, 1), __goscriptStatic3())))
 	await $.println("reflect", reflect.ValueOf($.interfaceValue(p, "*main.T", /* @__PURE__ */ $.pointerType("main.T"))).Pointer() == reflect.ValueOf($.interfaceValue($.indexRef(_in!, 0), "*main.T", /* @__PURE__ */ $.pointerType("main.T"))).Pointer(), reflect.ValueOf($.interfaceValue(ip, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Pointer() == reflect.ValueOf($.interfaceValue($.indexRef(ints!, 0), "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).Pointer())
 
 	// Pointers compared by the standard library.
@@ -289,7 +289,12 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.T", zero: () => new T(true) }})
+	return __goscriptStatic3$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.T", zero: () => new T(true) }})
 }
 
 if ($.isMainScript(import.meta)) {

@@ -68,10 +68,8 @@ func (o *LoweringOwner) lowerConversionExpr(
 		return helper, append(diagnostics, addressDiagnostics...)
 	}
 	if isUnsafePointerType(targetType) {
-		if value, identityDiagnostics, ok := o.lowerUnsafePointerIdentityExpr(ctx, expr.Args[0]); ok {
-			return "(" + value + " as any)", append(diagnostics, identityDiagnostics...)
-		}
-		return "(" + value + " as any)", diagnostics
+		converted, conversionDiagnostics := o.lowerUnsafePointerConversion(ctx, expr.Args[0], value)
+		return converted, append(diagnostics, conversionDiagnostics...)
 	}
 	if isNilExpr(expr.Args[0]) && isPointerType(targetType) {
 		return "null", diagnostics
