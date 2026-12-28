@@ -352,8 +352,11 @@ func (o *LoweringOwner) byteLayoutExpr(ctx lowerFileContext, typ types.Type) (st
 			}
 			entries[i] = "{ key: " + strconv.Quote(tsStructFieldName(field.Name(), i)) + ", offset: " + strconv.FormatInt(offsets[i], 10) + ", layout: " + layout + " }"
 		}
+
+		// The class of a type that is only reached through the fields of other
+		// types may have no import in this file, so its view is a plain object.
 		create := ""
-		if named := namedStructType(typ); named != nil {
+		if named := namedStructType(typ); named != nil && o.canSpellNamedType(ctx, named) {
 			create = ", create: () => new " + namedValueExpr(ctx, named) + "()"
 		} else if shape.NumFields() != 0 {
 			create = ", create: () => " + o.lowerAnonymousStructValue("{}", shape)
