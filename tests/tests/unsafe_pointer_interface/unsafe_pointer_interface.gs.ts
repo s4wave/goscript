@@ -134,7 +134,7 @@ export async function main(): globalThis.Promise<void> {
 	let field = $.anonymousStructValue({P: $.unsafePointer(x, __goscriptStatic1())}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, true)] })
 	let pi = reflect.ValueOf($.interfaceValue(field, "struct{P unsafe.Pointer}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("P", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, true)] })).Field(0).Interface()
 	await desc("field", pi)
-	await $.println($.pointerEqual($.mustTypeAssert<any>(pi, /* @__PURE__ */ $.basicType("unsafe.Pointer")), $.unsafePointer(x, __goscriptStatic1())), sw($.basicInterfaceValue<any>(reflect.ValueOf($.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).UnsafePointer(), "unsafe.Pointer")))
+	await $.println($.unsafePointerEqual($.mustTypeAssert<any>(pi, /* @__PURE__ */ $.basicType("unsafe.Pointer")), $.unsafePointer(x, __goscriptStatic1())), sw($.basicInterfaceValue<any>(reflect.ValueOf($.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))).UnsafePointer(), "unsafe.Pointer")))
 	await $.println((__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeFor(__goscriptStatic2())).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeFor(__goscriptStatic3())).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 }
 

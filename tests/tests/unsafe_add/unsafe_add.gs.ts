@@ -105,8 +105,8 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("end", $.uint($.unsafePointerRef<number>(unsafe.Add!(p, -4), "uint32").value, 32), $.uint($.wideUintSub($.unsafeAddress(p), $.unsafeAddress(first)), 64))
 
 		// Pointers to the same byte are equal.
-		await $.println("equal", $.pointerEqual(unsafe.Add!(first, 4), $.unsafePointer($.indexRef(words!, 1), __goscriptStatic0())), $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(first, 4), __goscriptStatic0()), $.indexRef(words!, 1)))
-		await $.println("not equal", $.pointerEqual(unsafe.Add!(first, 1), $.unsafePointer($.indexRef(words!, 1), __goscriptStatic0())), (unsafe.Add!(first, 0) === first || ($.pointerAliasesMade || (unsafe.Add!(first, 0) as any)?.__goElementBacking !== undefined) && $.pointerEqual(unsafe.Add!(first, 0), first)))
+		await $.println("equal", $.unsafePointerEqual(unsafe.Add!(first, 4), $.unsafePointer($.indexRef(words!, 1), __goscriptStatic0())), $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(unsafe.Add!(first, 4), __goscriptStatic0()), $.indexRef(words!, 1)))
+		await $.println("not equal", $.unsafePointerEqual(unsafe.Add!(first, 1), $.unsafePointer($.indexRef(words!, 1), __goscriptStatic0())), $.unsafePointerEqual(unsafe.Add!(first, 0), first))
 		let _set = $.makeMap<any, string>([[$.unsafePointer($.indexRef(words!, 2), __goscriptStatic0()), "third"]])
 		await $.println("key", $.mapGet<any, string, string>(_set, unsafe.Add!(first, 8), "")[0])
 

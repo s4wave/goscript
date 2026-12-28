@@ -84,7 +84,7 @@ export async function main(): globalThis.Promise<void> {
 	let values = $.arrayToSlice<number>([1, 2])
 	let p = $.unsafePointer($.indexRef(values!, 1), __goscriptStatic0())
 	let q = noescape(p)
-	await $.println("same:", (q === p || ($.pointerAliasesMade || (q as any)?.__goElementBacking !== undefined) && $.pointerEqual(q, p)))
+	await $.println("same:", $.unsafePointerEqual(q, p))
 	await $.println("nil:", q == null)
 
 	// The array pointer keeps the original numeric backing and aliases.

@@ -107,13 +107,13 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("field", storage.value[$.wideUintAdd(32, 4)], $.arrayIndex($.pointerValue<entry[]>(entries), 1).___proto__)
 
 	// The original pointer retains the root's byte address.
-	await $.println("roots", $.pointerEqual($.unsafePointer(entries, __goscriptStatic5()), erased))
+	await $.println("roots", $.unsafePointerEqual($.unsafePointer(entries, __goscriptStatic5()), erased))
 
 	// Aliased subviews share writes and addresses; copying a value stays separate.
 	let second = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef(storage.value, 32) as any), entry, __goscriptStatic6())
 	let nested = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef($.pointedPart<entry[]>(entries), 1) as any), entry)
 	storage.value[32] = 11
-	await $.println("alias", $.pointerValue<entry>(second).tag, $.pointerValue<entry>(nested).tag, $.pointerEqual(($.indexRef($.pointedPart<entry[]>(entries), 1) as any), (second as any)), $.pointerEqual($.unsafePointer($.indexRef($.fieldPart($.elementPart($.pointedPart<entry[]>(entries), 1), "words"), 1), __goscriptStatic7()), $.unsafePointer($.indexRef(storage.value, $.wideUintAdd(40, 8)), __goscriptStatic6())))
+	await $.println("alias", $.pointerValue<entry>(second).tag, $.pointerValue<entry>(nested).tag, $.unsafePointerEqual(($.indexRef($.pointedPart<entry[]>(entries), 1) as any), (second as any)), $.unsafePointerEqual($.unsafePointer($.indexRef($.fieldPart($.elementPart($.pointedPart<entry[]>(entries), 1), "words"), 1), __goscriptStatic7()), $.unsafePointer($.indexRef(storage.value, $.wideUintAdd(40, 8)), __goscriptStatic6())))
 	let copy = ($.arrayIndex($.pointerValue<entry[]>(entries), 1)).clone()
 	copy.words[1] = 7n
 	await $.println("copy", ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1] == 1234605616436508552n, copy.words[1])

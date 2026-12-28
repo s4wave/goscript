@@ -189,8 +189,8 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("nested address", $.uint(($.wideUintSub($.pointerByteAddress($.fieldRef($.fieldPart($.pointedPart<record>(r), "f"), "q"), "uint32"), $.unsafeAddress(base))), 64) == 36)
 	await $.println("element address", $.uint(($.wideUintSub($.indexByteAddress($.fieldPart($.pointedPart<record>(r), "e"), 1, 2), $.unsafeAddress(base))), 64) == 26)
 	await $.println("container", $.pointerEqual($.unsafeByteView<record | $.VarRef<record> | null>(($.wideUintSub($.pointerByteAddress($.fieldRef($.pointedPart<record>(r), "c"), "float32"), 8) as any), record), r))
-	await $.println("same field", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(field(r, 4), __goscriptStatic7()), $.fieldRef($.pointedPart<record>(r), "b")), $.pointerEqual(field(r, 32), ($.fieldRef($.pointedPart<record>(r), "f") as any)))
-	await $.println("aligned", $.uint(($.wideUintMod($.unsafeAddress(base), 8)), 64) == 0, ((base as any) === base || ($.pointerAliasesMade || ((base as any) as any)?.__goElementBacking !== undefined) && $.pointerEqual((base as any), base)))
+	await $.println("same field", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(field(r, 4), __goscriptStatic7()), $.fieldRef($.pointedPart<record>(r), "b")), $.unsafePointerEqual(field(r, 32), ($.fieldRef($.pointedPart<record>(r), "f") as any)))
+	await $.println("aligned", $.uint(($.wideUintMod($.unsafeAddress(base), 8)), 64) == 0, $.unsafePointerEqual((base as any), base))
 
 	// Elements, variables, and generic and unnamed structs have fields as well.
 	let records = $.arrayToSlice<record>([new record(true, undefined, 1), new record(true, undefined, 2)])

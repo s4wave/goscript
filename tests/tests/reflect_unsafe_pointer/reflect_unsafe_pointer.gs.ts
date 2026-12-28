@@ -193,7 +193,7 @@ export async function main(): globalThis.Promise<void> {
 		let f = $.varRef(1.5)
 		let p = reflect.ValueOf($.interfaceValue(f, "*float32", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float32")))).UnsafePointer()
 		await $.println("bits:", $.uint($.unsafePointerRef<number>(p, "uint32").value, 32), $.uint($.unsafePointerRef<number>(reflect.ValueOf($.namedValueInterfaceValue<any>(f, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float32"), "main.handle"))).UnsafePointer(), "uint32").value, 32))
-		await $.println("same:", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic6()), f), $.pointerEqual(p, $.unsafePointer(f, __goscriptStatic6())))
+		await $.println("same:", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic6()), f), $.unsafePointerEqual(p, $.unsafePointer(f, __goscriptStatic6())))
 		$.unsafePointerRef<number>(p, "uint32").value = 0x40000000
 		await $.println("written:", f.value == 2)
 		let fresh = reflect.New($.pointerValueOrNil(reflect.TypeOf($.basicInterfaceValue(0, "float64")))!)

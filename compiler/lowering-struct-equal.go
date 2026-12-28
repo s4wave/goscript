@@ -67,8 +67,11 @@ func (o *LoweringOwner) appendFieldComparison(comparisons []string, typ types.Ty
 	// storage, and interfaces.
 	switch typed := types.Unalias(typ).Underlying().(type) {
 	case *types.Basic:
-		if typed.Info()&types.IsComplex != 0 || typed.Kind() == types.UnsafePointer {
+		if typed.Info()&types.IsComplex != 0 {
 			return nil, false
+		}
+		if typed.Kind() == types.UnsafePointer {
+			return append(comparisons, o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerEqual)+"("+left+", "+right+")"), true
 		}
 		return append(comparisons, left+" === "+right), true
 	case *types.Chan:

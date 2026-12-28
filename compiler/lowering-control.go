@@ -1313,7 +1313,7 @@ func complexHelperCall(runtimeOwner *RuntimeContractOwner, typ types.Type, helpe
 	return call
 }
 
-// lowerPointerEqualityExpr compares two pointers, also unsafe pointers.
+// lowerPointerEqualityExpr compares two pointers.
 // Pointers to the same storage are the same object, except references to a
 // slice or array element, which each &s[i] makes anew, and views that an
 // unsafe pointer conversion makes of another pointer's storage, so operands
@@ -1325,6 +1325,16 @@ func (o *LoweringOwner) lowerPointerEqualityExpr(ctx lowerFileContext, expr *ast
 	rightType := ctx.semPkg.source.TypesInfo.TypeOf(expr.Y)
 	if !isComparedPointerType(leftType) || !isComparedPointerType(rightType) {
 		return "", false
+	}
+
+	// Unsafe pointers of any origin are equal if they refer to the same byte, as
+	// those to a struct and to its first field do.
+	if isUnsafePointerType(leftType) && isUnsafePointerType(rightType) {
+		value := o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerEqual) + "(" + left + ", " + right + ")"
+		if expr.Op == token.NEQ {
+			value = "!" + value
+		}
+		return value, true
 	}
 
 	// Other operands are compared by the runtime alone.

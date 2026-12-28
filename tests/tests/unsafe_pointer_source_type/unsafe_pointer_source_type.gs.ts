@@ -121,7 +121,7 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("write", f.value == 2)
 		$.unsafePointerRef<number>(p, "uint32").value = ($.unsafePointerRef<number>(p, "uint32").value ^ 2147483648) >>> 0
 		await $.println("compound", f.value == -2)
-		await $.println("same", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic0()), f), $.pointerEqual(p, $.unsafePointer(f, __goscriptStatic0())), $.unsafePointerRef<number>(p, "float32").value == -2)
+		await $.println("same", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic0()), f), $.unsafePointerEqual(p, $.unsafePointer(f, __goscriptStatic0())), $.unsafePointerRef<number>(p, "float32").value == -2)
 
 		// Integers of the size of a word are numbers in JavaScript.
 		let n = $.varRef(-7)

@@ -1,0 +1,25 @@
+eq 0  0 1
+eq 1  0 1
+eq 2  2
+eq 3  3 4
+eq 4  3 4
+eq 5  5
+eq 6  6 7
+eq 7  6 7
+eq 8  8
+eq 9  9 10
+eq 10  9 10
+eq 11  11
+eq 12  12
+eq 13  13
+eq 14  14
+eq 15  15 16
+eq 16  15 16
+eq 17  17 18
+eq 18  17 18
+true false false true
+first field eq true
+first elem eq true
+first elem eq row true
+first elem struct eq true
+first ne false

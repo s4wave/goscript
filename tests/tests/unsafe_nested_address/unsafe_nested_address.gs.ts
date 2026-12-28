@@ -184,7 +184,7 @@ export async function rows(): globalThis.Promise<void> {
 	// Arithmetic goes on from one row to the next.
 	grid.value[1][0] = 7
 	let end = $.unsafePointer($.indexRef($.elementPart(grid.value, 0), 2), __goscriptStatic10())
-	await $.println("next row:", $.uint($.unsafePointerRef<number>(unsafe.Add!(end, 2), "uint16").value, 16), $.pointerEqual(unsafe.Add!(end, 2), $.unsafePointer($.indexRef($.elementPart(grid.value, 1), 0), __goscriptStatic10())))
+	await $.println("next row:", $.uint($.unsafePointerRef<number>(unsafe.Add!(end, 2), "uint16").value, 16), $.unsafePointerEqual(unsafe.Add!(end, 2), $.unsafePointer($.indexRef($.elementPart(grid.value, 1), 0), __goscriptStatic10())))
 	$.unsafePointerRef<number>(($.wideUintSub($.indexByteAddress($.elementPart(grid.value, 1), 1, 2), 4) as any), "uint16").value = 9
 	await $.println("row before:", (grid.value[0])[2])
 	let flat = (unsafe.Slice!($.indexRef($.elementPart(grid.value, 0), 0), 6, "uint16") as $.Slice<number>)

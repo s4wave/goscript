@@ -1067,6 +1067,14 @@ export function samePlace(a: unknown, b: unknown): boolean {
   return x.offset === y.offset && storageOf(x.bytes) === storageOf(y.bytes)
 }
 
+/** unsafePointerEqual reports whether two unsafe.Pointer values are equal. */
+export function unsafePointerEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (a === null || a === undefined) return b === null || b === undefined
+  if (b === null || b === undefined) return false
+  return samePlace(a, b)
+}
+
 function storageOf(bytes: MemoryBytes): object {
   return bytes instanceof ValueMemory ? bytes.root : bytes.buffer
 }

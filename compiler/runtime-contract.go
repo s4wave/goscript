@@ -184,6 +184,7 @@ const (
 	RuntimeHelperStructEqual        RuntimeHelper = "value.structEqual"
 	RuntimeHelperPointerEqual       RuntimeHelper = "value.pointerEqual"
 	RuntimeHelperPointerAliasesMade RuntimeHelper = "value.pointerAliasesMade"
+	RuntimeHelperUnsafePointerEqual RuntimeHelper = "value.unsafePointerEqual"
 
 	RuntimeHelperVarRef                RuntimeHelper = "varref.varRef"
 	RuntimeHelperFieldRef              RuntimeHelper = "varref.fieldRef"
@@ -559,6 +560,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperComparableEqual, "comparableEqual", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperStructEqual, "structEqual", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperPointerEqual, "pointerEqual", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperUnsafePointerEqual, "unsafePointerEqual", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperPointerAliasesMade, "pointerAliasesMade", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperVarRef, "varRef", RuntimeHelperCategoryVarRef),
 		runtimeHelper(RuntimeHelperFieldRef, "fieldRef", RuntimeHelperCategoryVarRef),

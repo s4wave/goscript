@@ -53,6 +53,7 @@ export {
   unsafeAddress,
   unsafePointer,
   unsafePointerAt,
+  unsafePointerEqual,
   type ByteLayout,
 } from './memory.js'
 
