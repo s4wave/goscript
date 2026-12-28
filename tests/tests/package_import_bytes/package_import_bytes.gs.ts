@@ -99,7 +99,7 @@ export async function main(): globalThis.Promise<void> {
 	// Test Buffer pointer receiver calls through an address-taken pointer.
 	let ptr = buf
 	void (ptr !== null && (ptr as any).__isVarRef !== true && (ptr as any).__goValue === undefined ? ((ptr as any) as bytes.Buffer).Write(new Uint8Array([112, 116, 114])) : bytes.Buffer.prototype.Write.call($.pointerValue<bytes.Buffer>(ptr), new Uint8Array([112, 116, 114])))
-	await $.println("Pointer buffer content:", (ptr !== null && (ptr as any).__isVarRef !== true && (ptr as any).__goValue === undefined ? ((ptr as any) as bytes.Buffer).String() : bytes.Buffer.prototype.String.call($.pointerValue<bytes.Buffer>(ptr))))
+	await $.println("Pointer buffer content:", bytes.Buffer.prototype.String.call($.pointerValueOrNil(ptr)))
 	void (ptr !== null && (ptr as any).__isVarRef !== true && (ptr as any).__goValue === undefined ? ((ptr as any) as bytes.Buffer).Reset() : bytes.Buffer.prototype.Reset.call($.pointerValue<bytes.Buffer>(ptr)))
 
 	// Test Buffer as Reader interface through an address expression.

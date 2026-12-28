@@ -59,12 +59,12 @@ export async function main(): globalThis.Promise<void> {
 	// Record an error response with the corresponding status and body.
 	let rec: httptest.ResponseRecorder | $.VarRef<httptest.ResponseRecorder> | null = httptest.NewRecorder()
 	await http.Error($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic2()))!, http.ProtocolError.prototype.Error.call($.pointerValue<http.ProtocolError>(http.ErrNotSupported)), 403)
-	await $.println("recorder:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, $.pointerValue<bytes.Buffer>($.pointerValue<httptest.ResponseRecorder>(rec).Body).String())
+	await $.println("recorder:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, bytes.Buffer.prototype.String.call($.pointerValueOrNil($.pointerValue<httptest.ResponseRecorder>(rec).Body)))
 
 	// Serve the requested content through the ordinary response writer.
 	rec = httptest.NewRecorder()
 	await http.ServeContent($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic2()))!, req, "content.txt", $.markAsStructValue(new time.Time()), $.pointerValueOrNil($.interfaceValue<io.ReadSeeker | null>(strings.NewReader("served"), "*strings.Reader", __goscriptStatic1()))!)
-	await $.println("servecontent:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, $.pointerValue<bytes.Buffer>($.pointerValue<httptest.ResponseRecorder>(rec).Body).String())
+	await $.println("servecontent:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, bytes.Buffer.prototype.String.call($.pointerValueOrNil($.pointerValue<httptest.ResponseRecorder>(rec).Body)))
 
 	// A HEAD response keeps the successful status without sending its body.
 	let __goscriptTuple3: any = http.NewRequest(http.MethodHead, "https://example.invalid/content.txt", $.structInterfaceValue<io.Reader | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(http.NoBody))), "http.noBody", __goscriptStatic0())!)

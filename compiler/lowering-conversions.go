@@ -1550,6 +1550,9 @@ func (o *LoweringOwner) isOverrideFieldValue(ctx lowerFileContext, expr ast.Expr
 var nilReceiverOverrideMethods = map[string]bool{
 	"(*runtime.Func).Name": true,
 
+	// The String method of a nil *bytes.Buffer returns "<nil>".
+	"(*bytes.Buffer).String": true,
+
 	// The methods of a nil *os.File report os.ErrInvalid, as Go's
 	// checkValid does, so they take the nil receiver.
 	"(*os.File).Chdir":            true,
