@@ -1005,7 +1005,13 @@ func (o *LoweringOwner) lowerUnsafePointerStorageExpr(
 	if !ok || len(call.Args) != 1 {
 		return "", nil, false
 	}
-	pointer, _ := types.Unalias(typeFromExpr(ctx, call.Fun)).Underlying().(*types.Pointer)
+
+	// A call of a function, unlike a conversion, has no target type.
+	targetType := typeFromExpr(ctx, call.Fun)
+	if targetType == nil {
+		return "", nil, false
+	}
+	pointer, _ := types.Unalias(targetType).Underlying().(*types.Pointer)
 	if pointer == nil || !exprContainsUnsafePointerConversion(ctx, call.Args[0]) {
 		return "", nil, false
 	}

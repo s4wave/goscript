@@ -1,0 +1,49 @@
++= 6
+-= 4
+*= 84
+/= 21
+%= 8
+<<= 256
+>>= 64
+|= 67
+&= 66
+^= 189
+&^= 13
+++ 14
+-- 13
+parens 16
+= 40
+calls 16
+converted 6
+unsafe float 50
+calls 4
+uint8 192
+int16 -32768
+uint32 134217728
+int64 6917529027641081865
+uint64 18446744073709551360
+float64 375
+float32 450
+complex -2 4
+string goscript
+named -5
+array 4 15 6
+struct 3 20
+slice 2 8
+map 5
+calls 26
+arguments 15 1 16
+method 8
+field -7 4
+interface 1 42 2
+function value 101 15
+element 1008 15
+pointer to pointer 22
+blocking 1009 25 0
+nested 1008
+value 2 after 20 calls
+order 1058
+for post 2
+calls 26
+generic 8 10 8 9
+recovered true 10

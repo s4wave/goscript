@@ -138,10 +138,7 @@ func (o *LoweringOwner) stabilizeTargetOperands(
 	case *ast.StarExpr:
 		// A dereference of an address is the addressed storage; any other
 		// dereference reads the pointer once.
-		if addr, ok := unwrapParenExpr(typed.X).(*ast.UnaryExpr); ok && addr.Op == token.AND {
-			return o.stabilizeTargetOperands(ctx, addr.X, unstable, temps, stmts)
-		}
-		return o.stabilizeTargetOperand(ctx, typed.X, unstable, temps, stmts)
+		return o.stabilizePointerOperand(ctx, typed.X, unstable, temps, stmts)
 	default:
 		return nil
 	}
@@ -165,6 +162,34 @@ func (o *LoweringOwner) stabilizeTargetBase(
 		}
 	}
 	return o.stabilizeTargetOperand(ctx, base, unstable, temps, stmts)
+}
+
+// stabilizePointerOperand evaluates the operands of the pointer expr that an
+// assignment dereferences. The storage of a converted pointer, such as
+// (*uint32)(unsafe.Pointer(f())), lowers from the operand of the conversion
+// rather than from its value, so that operand is evaluated instead.
+func (o *LoweringOwner) stabilizePointerOperand(
+	ctx lowerFileContext,
+	expr ast.Expr,
+	unstable func(ast.Expr) bool,
+	temps map[ast.Expr]string,
+	stmts *[]loweredStmt,
+) []Diagnostic {
+	switch typed := unwrapParenExpr(expr).(type) {
+	case *ast.UnaryExpr:
+		if typed.Op == token.AND {
+			return o.stabilizeTargetOperands(ctx, typed.X, unstable, temps, stmts)
+		}
+	case *ast.CallExpr:
+		if len(typed.Args) == 1 && ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(typed.Fun)].IsType() {
+			return o.stabilizePointerOperand(ctx, typed.Args[0], unstable, temps, stmts)
+		}
+	case *ast.BinaryExpr:
+		// The address arithmetic of an unsafe pointer keeps its form.
+		diagnostics := o.stabilizePointerOperand(ctx, typed.X, unstable, temps, stmts)
+		return append(diagnostics, o.stabilizePointerOperand(ctx, typed.Y, unstable, temps, stmts)...)
+	}
+	return o.stabilizeTargetOperand(ctx, expr, unstable, temps, stmts)
 }
 
 // stabilizeTargetOperand evaluates the operand expr into a temporary when it
