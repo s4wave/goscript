@@ -437,12 +437,14 @@ func (o *LoweringOwner) lowerOverrideVariadicFunctionValue(ctx lowerFileContext,
 }
 
 // lowerOverrideFunctionValue adapts a function of an override package with a
-// non-empty interface parameter, used as a value of a function type. A direct
-// call converts each such argument with pointerValueOrNil, because the
-// override takes the pointed-to value of a pointer and excludes null from its
-// parameter type, so the function value converts its arguments in the same
-// way. A method value or a variadic or generic function is only typed as the
-// target function type. It reports false when expr is not such a function.
+// non-empty interface or callback parameter, used as a value of a function
+// type. A direct call converts each interface argument with pointerValueOrNil,
+// because the override takes the pointed-to value of a pointer and excludes
+// null from its parameter type, and passes a callback that the override does
+// not await through syncFunction, so the function value converts its arguments
+// in the same way. A method value or a variadic or generic function is only
+// typed as the target function type. It reports false when expr is not such a
+// function.
 func (o *LoweringOwner) lowerOverrideFunctionValue(
 	ctx lowerFileContext,
 	expr ast.Expr,
@@ -461,21 +463,24 @@ func (o *LoweringOwner) lowerOverrideFunctionValue(
 		return "", false
 	}
 
-	// Find an override function with an interface parameter.
+	// Find an override function with an interface or synchronous callback
+	// parameter.
 	fn := calledFunction(ctx.semPkg.source, expr)
 	if fn == nil || !o.callUsesOverridePackage(ctx, expr) {
 		return "", false
 	}
 	signature := fn.Signature()
 	params := signature.Params()
-	hasInterfaceParam := false
-	for i := range params.Len() {
-		if isNonEmptyInterfaceType(params.At(i).Type()) {
-			hasInterfaceParam = true
-			break
-		}
+	syncCallback := func(param *types.Var) bool {
+		callback := signatureForType(param.Type())
+		return callback != nil && callback.Results().Len() != 0 &&
+			!o.overrideCallNeedsAwait(ctx, expr) && !o.overrideAwaitsCallback(ctx, expr, param.Name())
 	}
-	if !hasInterfaceParam {
+	adapts := false
+	for param := range params.Variables() {
+		adapts = adapts || isNonEmptyInterfaceType(param.Type()) || syncCallback(param)
+	}
+	if !adapts {
 		return "", false
 	}
 
@@ -485,7 +490,7 @@ func (o *LoweringOwner) lowerOverrideFunctionValue(
 		return "(" + value + " as " + o.tsTypeFor(ctx, targetType) + ")", true
 	}
 
-	// Wrap the function, converting each interface argument.
+	// Wrap the function, converting each interface and callback argument.
 	wrapperParams := make([]string, 0, params.Len())
 	args := make([]string, 0, params.Len())
 	for idx := range params.Len() {
@@ -493,6 +498,8 @@ func (o *LoweringOwner) lowerOverrideFunctionValue(
 		wrapperParams = append(wrapperParams, name+": "+o.tsTypeFor(ctx, target.Params().At(idx).Type()))
 		if isNonEmptyInterfaceType(params.At(idx).Type()) {
 			name = o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValueOrNil) + "(" + name + ")!"
+		} else if syncCallback(params.At(idx)) {
+			name = o.runtimeOwner.QualifiedHelper(RuntimeHelperSyncFunction) + "(" + name + ")"
 		}
 		args = append(args, name)
 	}
