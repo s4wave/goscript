@@ -213,11 +213,11 @@ export function litMul(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {
 }
 
 export function litQuo(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {
-	return $.genericBinary(__typeArgs, "T", "/", v, $.genericUnary(__typeArgs, "T", "-", 2))
+	return $.genericBinary(__typeArgs, "T", "/", v, -2)
 }
 
 export function litRem(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {
-	return $.genericBinary(__typeArgs, "T", "%", v, $.genericUnary(__typeArgs, "T", "-", 2))
+	return $.genericBinary(__typeArgs, "T", "%", v, -2)
 }
 
 export function litShift(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {
@@ -425,10 +425,10 @@ export function stepUp(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {
 	v = $.genericBinary(__typeArgs, "T", "%", v, 100)
 	v = $.genericBinary(__typeArgs, "T", "&", v, $.genericBinary(__typeArgs, "T", "&", v, v))
 	v = $.genericBinary(__typeArgs, "T", "|", v, 1)
-	v = $.genericBinary(__typeArgs, "T", "^", v, 0x10)
+	v = $.genericBinary(__typeArgs, "T", "^", v, 16)
 	v = $.genericBinary(__typeArgs, "T", "&^", v, 2)
-	v = $.genericBinary(__typeArgs, "T", "<<", v, $.genericConvert<any>(__typeArgs, "T", 1))
-	v = $.genericBinary(__typeArgs, "T", ">>", v, $.genericConvert<any>(__typeArgs, "T", 1))
+	v = $.genericBinary(__typeArgs, "T", "<<", v, 1)
+	v = $.genericBinary(__typeArgs, "T", ">>", v, 1)
 	return v
 }
 
@@ -655,8 +655,8 @@ export async function everyNarrow(__typeArgs: $.GenericTypeArgs | undefined, see
 }
 
 export function smallConstants(__typeArgs: $.GenericTypeArgs | undefined): any {
-	let v: any = 100
-	let xs = $.arrayToSlice<any>([100])
+	let v: any = $.genericConvert<any>(__typeArgs, "T", 100)
+	let xs = $.arrayToSlice<any>([$.genericConvert<any>(__typeArgs, "T", 100)])
 	return $.genericBinary(__typeArgs, "T", "+", $.genericBinary(__typeArgs, "T", "+", v, $.arrayIndex(xs!, 0)), 1)
 }
 

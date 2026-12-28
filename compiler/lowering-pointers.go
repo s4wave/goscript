@@ -1277,7 +1277,7 @@ func (o *LoweringOwner) lowerNumberIndexValue(ctx lowerFileContext, expr ast.Exp
 	if isBigIntBackedType(typ) {
 		return wideToNumber(o.runtimeOwner, typ, value)
 	}
-	if name, ok := genericIntegerTypeParamName(ctx, typ); ok {
+	if name, ok := genericNumericTypeParamName(ctx, typ); ok {
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericIndexNumber) +
 			"(__typeArgs, " + strconv.Quote(name) + ", " + value + ")"
 	}

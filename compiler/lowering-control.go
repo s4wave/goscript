@@ -671,7 +671,7 @@ func (o *LoweringOwner) lowerSwitchStmt(ctx lowerFileContext, stmt *ast.SwitchSt
 	// A tag of an integer type parameter compares its cases through the
 	// runtime equality of the type argument, which converts a constant case to
 	// the representation of the instantiation.
-	genericTag, genericTagParam := genericIntegerTypeParamName(ctx, tagType)
+	genericTag, genericTagParam := genericNumericTypeParamName(ctx, tagType)
 
 	// A tag that === cannot compare is evaluated once, and each case becomes
 	// the condition tag == case.

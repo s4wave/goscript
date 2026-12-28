@@ -141,6 +141,16 @@ function copySign(v: number, sign: number): number {
   return negative ? -Math.abs(v) : Math.abs(v)
 }
 
+// complexEqual reports whether a == b.
+export function complexEqual(
+  a: Complex | number | bigint,
+  b: Complex | number | bigint,
+): boolean {
+  const x = complexOperand(a)
+  const y = complexOperand(b)
+  return x.real === y.real && x.imag === y.imag
+}
+
 // complexNeg returns -a.
 export function complexNeg(a: Complex | number | bigint): Complex {
   const x = complexOperand(a)
@@ -383,7 +393,8 @@ function uintGeneral(
 // genericConvert converts a value to the named type argument, as in the Go
 // conversion T(x) where T is a type parameter. A numeric value takes the
 // representation and width of the type argument's underlying basic type,
-// such as a bigint for int64; any other value is unchanged.
+// such as a bigint for int64 or an object for complex64; any other value is
+// unchanged.
 export function genericConvert<T>(
   typeArgs: GenericTypeArgs | undefined,
   name: string,
@@ -391,17 +402,20 @@ export function genericConvert<T>(
 ): T {
   const type = typeArgs?.[name]?.type
   const info = resolveTypeInfo(type)
-  if (
-    info?.kind !== TypeKind.Basic ||
-    (typeof value !== 'number' && typeof value !== 'bigint')
-  ) {
+  if (info?.kind !== TypeKind.Basic) {
     return value as T
+  }
+  if (typeof value !== 'number' && typeof value !== 'bigint') {
+    // A complex number takes the precision of the type argument.
+    return (
+      info.name === 'complex64' && isComplexValue(value) ?
+        complex64(value)
+      : value) as T
   }
   switch (info.name) {
     case 'int64':
       return int64(value) as T
     case 'uint64':
-    case 'uintptr':
       return uint64(value) as T
     case 'int8':
       return int(value, 8) as T
@@ -421,11 +435,16 @@ export function genericConvert<T>(
     case 'uint32':
       return uint(value, 32) as T
     case 'uint':
+    case 'uintptr':
       return uint(value, 64) as T
     case 'float32':
       return float32(value) as T
     case 'float64':
       return Number(value) as T
+    case 'complex64':
+      return complex64(value, 0) as T
+    case 'complex128':
+      return complex(Number(value), 0) as T
     default:
       return value as T
   }

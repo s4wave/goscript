@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 import {
   genericBinary,
   genericCompare,
+  genericConvert,
   genericConvertFrom,
   genericEqual,
+  genericFloat,
   genericIndexNumber,
   genericUnary,
 } from './builtin.js'
@@ -305,6 +307,36 @@ describe('generic integer operators dispatch on the type argument', () => {
     expect(genericIndexNumber(scoreArgs, 'Score', 300n)).toBe(300)
     expect(genericIndexNumber(undefined, 'T', 5)).toBe(5)
     expect(genericIndexNumber(undefined, 'T', 5n)).toBe(5)
+  })
+
+  it('converts and compares numbers of float32 and complex type arguments', () => {
+    const uintptrArgs = typeArgs('T', 'uintptr')
+    expect(genericConvert(float32Args, 'T', 0.1)).toBe(Math.fround(0.1))
+    expect(genericConvert(complex128Args, 'T', 2)).toEqual({ real: 2, imag: 0 })
+    expect(genericConvert(complex64Args, 'T', 0.1)).toEqual({
+      real: Math.fround(0.1),
+      imag: 0,
+    })
+    const tenths = { real: 0.1, imag: 0.2 }
+    const rounded = { real: Math.fround(0.1), imag: Math.fround(0.2) }
+    expect(genericConvert(complex64Args, 'T', tenths)).toEqual(rounded)
+    expect(genericConvert(complex128Args, 'T', tenths)).toBe(tenths)
+    expect(
+      genericConvertFrom(complex128Args, 'T', 'complex64', tenths),
+    ).toEqual(rounded)
+    expect(genericConvert(uintptrArgs, 'T', 3)).toBe(3)
+
+    // The result of a float operation rounds for float32 only.
+    expect(genericFloat(float32Args, 'T', 0.1)).toBe(Math.fround(0.1))
+    expect(genericFloat(float64Args, 'T', 0.1)).toBe(0.1)
+
+    // A constant operand can be a number.
+    expect(genericEqual(complex64Args, 'T', { real: 1, imag: 0 }, 1)).toBe(true)
+    expect(genericEqual(complex64Args, 'T', { real: 1, imag: 1 }, 1)).toBe(
+      false,
+    )
+    const nan = { real: NaN, imag: 0 }
+    expect(genericEqual(complex128Args, 'T', nan, nan)).toBe(false)
   })
 
   it('leaves a call without a type argument as JavaScript computes it', () => {

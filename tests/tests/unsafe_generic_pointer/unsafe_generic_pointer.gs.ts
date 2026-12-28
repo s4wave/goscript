@@ -149,7 +149,7 @@ export function bits(__typeArgs: $.GenericTypeArgs | undefined, value: any): num
 }
 
 export function double(__typeArgs: $.GenericTypeArgs | undefined, p: any): void {
-	$.genericPointerRef($.unsafeByteView<any>(p, $.typeTargetLayout(__typeArgs?.["T"]?.type))).value *= 2
+	$.genericPointerRef($.unsafeByteView<any>(p, $.typeTargetLayout(__typeArgs?.["T"]?.type))).value = $.genericFloat(__typeArgs, "T", ($.genericPointerRef($.unsafeByteView<any>(p, $.typeTargetLayout(__typeArgs?.["T"]?.type))).value as any) * (2 as any))
 }
 
 export async function main(): globalThis.Promise<void> {

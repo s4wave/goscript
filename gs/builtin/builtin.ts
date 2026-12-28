@@ -3,6 +3,7 @@ import {
   complexAdd,
   complex64,
   complexDiv,
+  complexEqual,
   complexMul,
   complexNeg,
   complexSub,
@@ -1840,6 +1841,17 @@ export function genericBinary(
   }
 }
 
+// genericFloat returns value, the result of a JavaScript operator on values of
+// a type parameter that has only float type arguments, rounded for float32.
+export function genericFloat(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  value: number,
+): any {
+  const info = resolveTypeInfo(typeArgs?.[name]?.type)
+  return info?.name === 'float32' ? float32(value) : value
+}
+
 // genericCompare returns the result of an ordering comparison of two values of
 // a type parameter. An integer type argument converts both operands to its
 // representation first, so that a constant compares as a value of that type.
@@ -1881,6 +1893,9 @@ export function genericEqual(
   right: unknown,
 ): boolean {
   const basic = genericBasicTypeName(typeArgs, name)
+  if (basic === 'complex64' || basic === 'complex128') {
+    return complexEqual(left as Complex, right as Complex)
+  }
   if (goIntegerShape(basic) === undefined) {
     return comparableEqual(left, right)
   }
@@ -2026,7 +2041,10 @@ export function genericConvertFrom(
     basic !== 'float32' &&
     basic !== 'float64'
   ) {
-    return value
+    // A complex number converts to another complex type only.
+    return target === 'complex64' && isComplexValue(value) ?
+        complex64(value)
+      : value
   }
   if (target === 'string') {
     return runeToString(int(value as number | bigint, 32))

@@ -282,9 +282,9 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 			return append(out, loweredStmt{text: setter + "(" + value + ")"}), nil
 		}
 
-		// A value of an integer type parameter steps by the runtime addition or
+		// A value of a numeric type parameter steps by the runtime addition or
 		// subtraction of its type argument, never by the JavaScript step.
-		_, genericTarget := genericIntegerTypeParamName(ctx, targetType)
+		_, genericTarget := genericNumericTypeParamName(ctx, targetType)
 
 		// A step that JavaScript computes as Go does stays in place.
 		if !genericTarget && lowerCompoundAssignStmt(o.runtimeOwner, targetType, "x", one, tok, true) == "x "+tok.String()+" "+one {
@@ -1283,6 +1283,9 @@ func (o *LoweringOwner) lowerAssignStmt(ctx lowerFileContext, stmt *ast.AssignSt
 		}
 		if convert {
 			right = o.lowerValueForTarget(ctx, stmt.Rhs[idx], targetType, right)
+		}
+		if _, generic := genericNumericTypeParamName(ctx, targetType); generic && stmt.Tok != token.ASSIGN && stmt.Tok != token.DEFINE {
+			right = genericConstantOperand(ctx, stmt.Rhs[idx], right)
 		}
 
 		// A number shifted by a 64-bit count, a bigint, takes the count as a

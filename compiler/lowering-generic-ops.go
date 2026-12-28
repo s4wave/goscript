@@ -5,40 +5,47 @@ import (
 	"go/constant"
 	"go/token"
 	"go/types"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 // The generic operator lowering routes an operation on a value of a type
-// parameter whose type set holds an integer type to a runtime helper. The
+// parameter whose type set holds a numeric type other than float64 to a
+// runtime helper. The
 // type argument the code passes at run time selects the representation, the
 // width, the wraparound and the traps of the instantiation, so the result of
 // the operation matches the result the same operation on the concrete type
-// has. An operation that no type parameter of the operation contributes an
-// integer type to keeps the lowering of its concrete types.
+// has. An operation that no type parameter of the operation contributes
+// such a type to keeps the lowering of its concrete types.
 //
 // Each helper takes the type parameters of the enclosing generic function or
 // method, the name of the type parameter, and for a binary or unary operator
 // its Go spelling, such as "+" or "&^".
 
-// lowerGenericIntegerBinaryExpr lowers the binary operation expr, whose
+// lowerGenericNumericBinaryExpr lowers the binary operation expr, whose
 // lowered operands are left and right, to the runtime helper of the type
 // parameter that contributes an integer type to the operation, and reports
 // whether the operation has such a parameter.
-func (o *LoweringOwner) lowerGenericIntegerBinaryExpr(ctx lowerFileContext, expr *ast.BinaryExpr, left string, right string) (string, bool) {
+func (o *LoweringOwner) lowerGenericNumericBinaryExpr(ctx lowerFileContext, expr *ast.BinaryExpr, left string, right string) (string, bool) {
 	info := ctx.semPkg.source.TypesInfo
 
 	// A shift shifted by a type parameter keeps the type of its left operand,
 	// so only that operand decides the type the shift computes in.
-	name, ok := genericIntegerTypeParamName(ctx, info.TypeOf(expr.X))
+	name, ok := genericNumericTypeParamName(ctx, info.TypeOf(expr.X))
 	if !ok && expr.Op != token.SHL && expr.Op != token.SHR {
 		// The result of an operation with one untyped constant operand has
 		// the type of the other operand.
-		name, ok = genericIntegerTypeParamName(ctx, info.TypeOf(expr.Y))
+		name, ok = genericNumericTypeParamName(ctx, info.TypeOf(expr.Y))
 	}
 	if !ok {
 		return "", false
 	}
+	if isFloatTypeParam(info.TypeOf(expr.X)) || isFloatTypeParam(info.TypeOf(expr.Y)) {
+		return o.lowerGenericFloatBinaryExpr(ctx, expr, name, left, right)
+	}
+	left = genericConstantOperand(ctx, expr.X, left)
+	right = genericConstantOperand(ctx, expr.Y, right)
 	switch expr.Op {
 	case token.ADD, token.SUB, token.MUL, token.QUO, token.REM,
 		token.AND, token.OR, token.XOR, token.AND_NOT, token.SHL, token.SHR:
@@ -53,18 +60,38 @@ func (o *LoweringOwner) lowerGenericIntegerBinaryExpr(ctx lowerFileContext, expr
 	return "", false
 }
 
-// lowerGenericIntegerUnaryExpr lowers the unary operation expr, whose lowered
+// lowerGenericFloatBinaryExpr lowers the binary operation expr on the type
+// parameter name, whose type arguments are floats, to the JavaScript operator,
+// whose result the runtime rounds for float32. It reports false for a
+// comparison, which rounds nothing.
+func (o *LoweringOwner) lowerGenericFloatBinaryExpr(ctx lowerFileContext, expr *ast.BinaryExpr, name string, left string, right string) (string, bool) {
+	switch expr.Op {
+	case token.ADD, token.SUB, token.MUL, token.QUO:
+	default:
+		return "", false
+	}
+	if binaryOperandUsesTypeParam(ctx, expr.X) {
+		left = "(" + left + " as any)"
+	}
+	if binaryOperandUsesTypeParam(ctx, expr.Y) {
+		right = "(" + right + " as any)"
+	}
+	return genericOperatorCall(o, RuntimeHelperGenericFloat, name, "", left+" "+expr.Op.String()+" "+right), true
+}
+
+// lowerGenericNumericUnaryExpr lowers the unary operation expr, whose lowered
 // operand is value, to the runtime helper of the type parameter that
 // contributes an integer type to the operation, and reports whether the
 // operation has such a parameter.
-func (o *LoweringOwner) lowerGenericIntegerUnaryExpr(ctx lowerFileContext, expr *ast.UnaryExpr, value string) (string, bool) {
+func (o *LoweringOwner) lowerGenericNumericUnaryExpr(ctx lowerFileContext, expr *ast.UnaryExpr, value string) (string, bool) {
 	switch expr.Op {
 	case token.ADD, token.SUB, token.XOR:
 	default:
 		return "", false
 	}
-	name, ok := genericIntegerTypeParamName(ctx, ctx.semPkg.source.TypesInfo.TypeOf(expr))
-	if !ok {
+	typ := ctx.semPkg.source.TypesInfo.TypeOf(expr)
+	name, ok := genericNumericTypeParamName(ctx, typ)
+	if !ok || isFloatTypeParam(typ) {
 		return "", false
 	}
 	return genericOperatorCall(o, RuntimeHelperGenericUnary, name, expr.Op.String(), value), true
@@ -82,11 +109,14 @@ func (o *LoweringOwner) genericCompoundAssignValue(ctx lowerFileContext, targetT
 	default:
 		return "", false
 	}
-	name, ok := genericIntegerTypeParamName(ctx, targetType)
+	name, ok := genericNumericTypeParamName(ctx, targetType)
 	if !ok {
 		return "", false
 	}
 	op := strings.TrimSuffix(tok.String(), "=")
+	if isFloatTypeParam(targetType) {
+		return genericOperatorCall(o, RuntimeHelperGenericFloat, name, "", "("+left+" as any) "+op+" ("+right+" as any)"), true
+	}
 	return genericOperatorCall(o, RuntimeHelperGenericBinary, name, op, left, right), true
 }
 
@@ -108,7 +138,7 @@ func genericOperatorCall(o *LoweringOwner, helper RuntimeHelper, name string, op
 // instantiation applies it, and reports whether the conversion happens at run
 // time.
 func (o *LoweringOwner) genericConvertFromExpr(ctx lowerFileContext, sourceType types.Type, targetType types.Type, value string) (string, bool) {
-	name, ok := genericIntegerTypeParamName(ctx, sourceType)
+	name, ok := genericNumericTypeParamName(ctx, sourceType)
 	if !ok {
 		return "", false
 	}
@@ -128,29 +158,12 @@ func (o *LoweringOwner) genericValueForTarget(ctx lowerFileContext, targetType t
 	if sourceType != nil && types.Identical(targetType, sourceType) {
 		return "", false
 	}
-	name, ok := genericIntegerTypeParamName(ctx, targetType)
+	name, ok := genericNumericTypeParamName(ctx, targetType)
 	if !ok {
 		return "", false
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericConvert) +
 		"<" + o.tsSliceElemTypeFor(ctx, targetType) + ">(__typeArgs, " + strconv.Quote(name) + ", " + value + ")", true
-}
-
-// genericIntegerConstantName returns the name of the integer type parameter
-// that an integer constant of the expression expr is stored into, or "" for a
-// constant of any other type. The type checker gives a constant in a type
-// parameter context the type of the parameter, so the representation of the
-// constant depends on the type argument at run time.
-func genericIntegerConstantName(ctx lowerFileContext, expr ast.Expr) string {
-	tv, ok := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]
-	if !ok || tv.Value == nil || tv.Value.Kind() != constant.Int {
-		return ""
-	}
-	name, ok := genericIntegerTypeParamName(ctx, tv.Type)
-	if !ok {
-		return ""
-	}
-	return name
 }
 
 // genericIntegerConstantLiteral returns the exact value of the integer
@@ -171,25 +184,70 @@ func genericIntegerConstantLiteral(ctx lowerFileContext, expr ast.Expr) string {
 	return exact + "n"
 }
 
-// genericIntegerConstantExpr returns the lowered form of the integer constant
-// expr when its type is an integer type parameter and its value is beyond the
-// safe integers of JavaScript: the exact value as a bigint literal, converted
-// to the representation of the type argument at run time, so a constant of an
-// int64 or uint64 type argument keeps all its bits and one of a
-// number-represented type argument is its number. Any other expression returns
-// fallback.
-func (o *LoweringOwner) genericIntegerConstantExpr(ctx lowerFileContext, expr ast.Expr, fallback string) string {
-	name := genericIntegerConstantName(ctx, expr)
-	if name == "" {
+// genericNumericConstantExpr returns the lowered form of the constant expr when
+// its type is a numeric type parameter whose type arguments represent the value
+// differently (see genericConstantVaries): the runtime converts it to the
+// representation of the type argument. Any other expression returns fallback.
+func (o *LoweringOwner) genericNumericConstantExpr(ctx lowerFileContext, expr ast.Expr, fallback string) string {
+	tv, ok := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]
+	if !ok || tv.Value == nil {
 		return fallback
 	}
-	exact := genericIntegerConstantLiteral(ctx, expr)
-	if exact == "" {
+	name, ok := genericNumericTypeParamName(ctx, tv.Type)
+	if !ok || !genericConstantVaries(tv.Type, tv.Value, false) {
 		return fallback
 	}
-	tv := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]
+	value := genericIntegerConstantLiteral(ctx, expr)
+	if value == "" {
+		value, _ = lowerConstantValue(tv.Value)
+	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericConvert) +
-		"<" + o.tsSliceElemTypeFor(ctx, tv.Type) + ">(__typeArgs, " + strconv.Quote(name) + ", " + exact + ")"
+		"<" + o.tsSliceElemTypeFor(ctx, tv.Type) + ">(__typeArgs, " + strconv.Quote(name) + ", " + value + ")"
+}
+
+// genericConstantOperand returns the operand expr of a runtime operator
+// helper, whose lowered form is lowered. The helper converts a constant that
+// the type arguments only represent differently, so that one stays a literal.
+func genericConstantOperand(ctx lowerFileContext, expr ast.Expr, lowered string) string {
+	tv, ok := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]
+	if !ok || tv.Value == nil || genericConstantVaries(tv.Type, tv.Value, true) {
+		return lowered
+	}
+	if value, ok := lowerConstantValue(tv.Value); ok {
+		return value
+	}
+	return lowered
+}
+
+// genericConstantVaries reports whether the constant value of the type
+// parameter typ depends on the type argument: an integer beyond the safe
+// integers of JavaScript, or a value that float32 or complex64 rounds. Unless
+// it is the operand of a runtime operator helper, so does any constant of a
+// type set with an int64, uint64 or complex type, which numbers do not hold.
+func genericConstantVaries(typ types.Type, value constant.Value, operand bool) bool {
+	typeParam, ok := types.Unalias(typ).(*types.TypeParam)
+	if !ok {
+		return false
+	}
+	if _, large := lowerLargeIntegerConstantValue(value); large {
+		return true
+	}
+	var terms []types.Type
+	collectTypeSetTerms(typeParam.Constraint(), &terms)
+	return slices.ContainsFunc(terms, func(term types.Type) bool {
+		if !operand && (isComplexType(term) || isBigIntBackedType(term)) {
+			return true
+		}
+		return (isFloat32Type(term) || isComplex64Type(term)) &&
+			(roundsToFloat32(constant.Real(value)) || roundsToFloat32(constant.Imag(value)))
+	})
+}
+
+// roundsToFloat32 reports whether float32 does not hold the numeric constant
+// value as float64 does.
+func roundsToFloat32(value constant.Value) bool {
+	exact, _ := constant.Float64Val(constant.ToFloat(value))
+	return float64(float32(exact)) != exact
 }
 
 // genericSwitchCaseExpr lowers the constant or value case of a switch whose
@@ -197,6 +255,6 @@ func (o *LoweringOwner) genericIntegerConstantExpr(ctx lowerFileContext, expr as
 // runtime equality of the parameter, and a constant beyond the safe integers
 // keeps all its bits as a bigint.
 func (o *LoweringOwner) genericSwitchCaseExpr(ctx lowerFileContext, name string, caseExpr ast.Expr, compareValue string, lowered string) string {
-	lowered = o.genericIntegerConstantExpr(ctx, caseExpr, lowered)
+	lowered = genericConstantOperand(ctx, caseExpr, lowered)
 	return genericOperatorCall(o, RuntimeHelperGenericEqual, name, "", compareValue, lowered)
 }

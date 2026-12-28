@@ -56,6 +56,7 @@ const (
 	// parameter whose type set holds integer types, dispatching on the type
 	// argument the descriptor describes.
 	RuntimeHelperGenericBinary      RuntimeHelper = "builtin.genericBinary"
+	RuntimeHelperGenericFloat       RuntimeHelper = "builtin.genericFloat"
 	RuntimeHelperGenericCompare     RuntimeHelper = "builtin.genericCompare"
 	RuntimeHelperGenericEqual       RuntimeHelper = "builtin.genericEqual"
 	RuntimeHelperGenericUnary       RuntimeHelper = "builtin.genericUnary"
@@ -459,6 +460,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperFloat32, "float32", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericConvert, "genericConvert", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericBinary, "genericBinary", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericFloat, "genericFloat", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericCompare, "genericCompare", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericEqual, "genericEqual", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericUnary, "genericUnary", RuntimeHelperCategoryBuiltin),

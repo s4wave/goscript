@@ -912,11 +912,12 @@ func basicTypeSet(constraint types.Type) bool {
 	})
 }
 
-// genericIntegerTypeParamName returns the name of the type parameter that typ
+// genericNumericTypeParamName returns the name of the type parameter that typ
 // is, when the parameter is in scope and the type set of its constraint holds
-// an integer type. An operation on a value of such a parameter depends on the
+// a numeric type other than float64, the only one whose operators JavaScript
+// has as they are. An operation on a value of such a parameter depends on the
 // type argument at run time, so it lowers to a runtime operator helper.
-func genericIntegerTypeParamName(ctx lowerFileContext, typ types.Type) (string, bool) {
+func genericNumericTypeParamName(ctx lowerFileContext, typ types.Type) (string, bool) {
 	if typ == nil {
 		return "", false
 	}
@@ -929,17 +930,35 @@ func genericIntegerTypeParamName(ctx lowerFileContext, typ types.Type) (string, 
 		return "", false
 	}
 	for _, term := range terms {
-		if basic, ok := types.Unalias(term).Underlying().(*types.Basic); ok && basic.Info()&types.IsInteger != 0 {
+		if basic, ok := types.Unalias(term).Underlying().(*types.Basic); ok &&
+			basic.Info()&types.IsNumeric != 0 && basic.Kind() != types.Float64 {
 			return typeParam.Obj().Name(), true
 		}
 	}
 	return "", false
 }
 
+// isFloatTypeParam reports whether typ is a type parameter whose type set holds
+// only float types, whose values are all JavaScript numbers.
+func isFloatTypeParam(typ types.Type) bool {
+	if typ == nil {
+		return false
+	}
+	typeParam, ok := types.Unalias(typ).(*types.TypeParam)
+	if !ok {
+		return false
+	}
+	var terms []types.Type
+	collectTypeSetTerms(typeParam.Constraint(), &terms)
+	return len(terms) != 0 && !slices.ContainsFunc(terms, func(term types.Type) bool {
+		return !isFloatType(term)
+	})
+}
+
 // isIntegerTypeParam reports whether typ is a type parameter whose type set
 // holds an integer type, whose values may be numbers or bigints at run time.
 func isIntegerTypeParam(ctx lowerFileContext, typ types.Type) bool {
-	_, ok := genericIntegerTypeParamName(ctx, typ)
+	_, ok := genericNumericTypeParamName(ctx, typ)
 	return ok
 }
 

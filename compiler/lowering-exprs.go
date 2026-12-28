@@ -18,10 +18,10 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 		return temp, nil
 	}
 	if tv := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]; tv.Value != nil {
-		// An integer constant of a type parameter's type keeps its exact value
-		// when it is beyond the safe integers of JavaScript, and takes the
-		// representation of the type argument.
-		if constantValue := o.genericIntegerConstantExpr(ctx, expr, ""); constantValue != "" {
+		// A constant of a type parameter's type takes the representation of the
+		// type argument, and keeps its exact value until then when it is an
+		// integer beyond the safe integers of JavaScript.
+		if constantValue := o.genericNumericConstantExpr(ctx, expr, ""); constantValue != "" {
 			return constantValue, nil
 		}
 		if tv.Value.Kind() == constant.Complex {
@@ -81,7 +81,7 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 		// An operation of a value of an integer type parameter dispatches on
 		// the type argument at run time, before any operator of the concrete
 		// types applies.
-		if value, ok := o.lowerGenericIntegerBinaryExpr(ctx, typed, left, right); ok {
+		if value, ok := o.lowerGenericNumericBinaryExpr(ctx, typed, left, right); ok {
 			return value, append(leftDiagnostics, rightDiagnostics...)
 		}
 		// A string concatenation lowers to a JavaScript +, so a chain of them
@@ -188,7 +188,7 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 			return "await " + o.runtimeOwner.QualifiedHelper(RuntimeHelperChanRecv) + "(" + value + ")", diagnostics
 		}
 		value, diagnostics := o.lowerExpr(ctx, typed.X)
-		if value, ok := o.lowerGenericIntegerUnaryExpr(ctx, typed, value); ok {
+		if value, ok := o.lowerGenericNumericUnaryExpr(ctx, typed, value); ok {
 			return value, diagnostics
 		}
 		if typed.Op == token.SUB {
