@@ -254,8 +254,9 @@ type lowerFileContext struct {
 	lazyPackageVars map[types.Object]bool
 	asyncLazy       *asyncLazyState
 	identAliases    map[types.Object]string
-	// runtimeAliases records sibling module aliases referenced as values
-	// by lowering, including synthesized constructors and method tables.
+	// runtimeAliases records the aliases of sibling modules and imported
+	// packages referenced as values by lowering, including synthesized
+	// constructors and method tables.
 	runtimeAliases map[string]bool
 	// pointerTargets names the locals that hold the struct that a pointer
 	// receiver, parameter or local points to (see pointerTargetLocals).

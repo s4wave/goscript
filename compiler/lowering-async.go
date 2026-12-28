@@ -926,10 +926,21 @@ func (o *LoweringOwner) namedTypeExpr(ctx lowerFileContext, named *types.Named) 
 // class name without type arguments. TypeScript rejects a property access such
 // as .prototype after an instantiation expression.
 func namedValueExpr(ctx lowerFileContext, named *types.Named) string {
-	if named != nil {
-		ctx.localValueAlias(named.Obj())
+	if named != nil && ctx.localValueAlias(named.Obj()) == "" {
+		ctx.recordImportedValue(named.Obj())
 	}
 	return namedTypeName(ctx, named)
+}
+
+// recordImportedValue records that a value of the package declaring obj is
+// referenced, so that an import generated for its types is kept at runtime.
+func (ctx lowerFileContext) recordImportedValue(obj types.Object) {
+	if obj == nil || obj.Pkg() == nil || ctx.runtimeAliases == nil {
+		return
+	}
+	if alias := ctx.importPaths[obj.Pkg().Path()]; alias != "" {
+		ctx.runtimeAliases[alias] = true
+	}
 }
 
 // namedConstructorExpr spells a constructor, retaining override type arguments.

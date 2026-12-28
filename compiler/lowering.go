@@ -821,6 +821,17 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 		loweredFile.decls = append(loweredFile.decls, loweredDecl{code: "var " + conditionalAwaitTemp + ": any"})
 	}
 
+	// An import generated for the types of a package is needed at runtime when
+	// lowering also referenced a value of it, such as a method table that
+	// calls a method through the prototype of its class.
+	for idx := range loweredFile.imports {
+		imp := &loweredFile.imports[idx]
+		if imp.generated && imp.typeOnly && ctx.runtimeAliases[imp.alias] {
+			imp.typeOnly = false
+			imp.sideEffect = true
+		}
+	}
+
 	// Classify sibling imports from the value references produced by lowering.
 	localImports := make([]loweredImport, 0, len(localRefs.aliases))
 	seenLocalImport := make(map[string]bool)
@@ -931,6 +942,7 @@ func (o *LoweringOwner) addGeneratedImportPath(
 		source:     source,
 		sideEffect: !typeOnly,
 		typeOnly:   typeOnly,
+		generated:  true,
 	})
 }
 
