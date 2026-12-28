@@ -5,26 +5,8 @@
 
 import * as $ from '@goscript/builtin/index.js'
 
-// IOError carries an io sentinel message.
-export class IOError {
-  constructor(private message: string) {}
-
-  Error(): string {
-    return this.message
-  }
-
-  toString(): string {
-    return this.message
-  }
-}
-
-// NewError returns an io error with the given message.
-export function NewError(message: string): $.GoError {
-  return new IOError(message)
-}
-
 // EOF marks normal completion of a reader.
-export const EOF = NewError('EOF')
+export const EOF = $.newError('EOF')
 
 // ErrUnexpectedEOF reports a reader that failed mid value.
-export const ErrUnexpectedEOF = NewError('unexpected EOF')
+export const ErrUnexpectedEOF = $.newError('unexpected EOF')

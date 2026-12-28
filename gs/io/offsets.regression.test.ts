@@ -76,4 +76,31 @@ describe('I/O exact offsets and asynchronous positional delegates', () => {
     expect(writer.Seek(0n, io.SeekCurrent)).toEqual([2n, null])
     expect(seen).toEqual([base])
   })
+
+  it('reports bad seeks and offsets with the errors of Go', () => {
+    const reader: io.ReaderAt = { ReadAt: (): Result => [0, io.EOF] }
+    const section = io.NewSectionReader(reader, 2n, 5n)
+    const writer = io.NewOffsetWriter({ WriteAt: (): Result => [0, null] }, 2n)
+    for (const seeker of [section, writer]) {
+      expect(seeker.Seek(-1n, io.SeekStart)[1]?.Error()).toBe('Seek: invalid offset')
+      expect(seeker.Seek(0n, 7)[1]?.Error()).toBe('Seek: invalid whence')
+    }
+    expect(writer.WriteAt(null, -1n)[1]?.Error()).toBe('Seek: invalid offset')
+  })
+  it('keeps the WriteTo of the reader of a NopCloser', async () => {
+    const plain = io.NopCloser({ Read: (): Result => [0, io.EOF] })
+    expect('WriteTo' in plain).toBe(false)
+    expect(plain.Close()).toBeNull()
+
+    const written: io.Writer[] = []
+    const source = {
+      Read: (): Result => [0, io.EOF],
+      WriteTo: (w: io.Writer): [bigint, $.GoError] => { written.push(w); return [3n, null] },
+    }
+    expect(await io.Copy(io.Discard, io.NopCloser(source))).toEqual([3n, null])
+    expect(written).toHaveLength(1)
+  })
+  it('panics for a nil reader or writer in Copy', async () => {
+    await expect(io.Copy(io.Discard, null!)).rejects.toThrow('nil pointer dereference')
+  })
 })

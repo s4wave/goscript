@@ -46,7 +46,7 @@ describe('I/O copy and exact-read contracts', () => {
     for (const count of [-1, 4]) {
       const [n, err] = await io.Copy({ Write: (): Result => [count, null] }, { Read: (): Result => [3, io.EOF] })
       expect(n).toBe(0n)
-      expect(err?.Error()).toBe('invalid Write result')
+      expect(err?.Error()).toBe('invalid write result')
       expect(err).not.toBe(io.ErrShortWrite)
     }
     const failure = $.newError('writer failed')

@@ -39,7 +39,7 @@ describe('I/O combinator data and scheduling contracts', () => {
     const reader = io.MultiReader(...readers)
     const p = new Uint8Array(1)
     expect(reader.Read(p)).toEqual([1, null])
-    expect(() => reader.Read(p)).toThrow('nil Reader')
+    expect(() => reader.Read(p)).toThrow(TypeError)
   })
   it('keeps LimitedReader and TeeReader synchronous under MultiReader', () => {
     const teeBytes: number[] = []

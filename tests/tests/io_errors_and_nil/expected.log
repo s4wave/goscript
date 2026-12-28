@@ -1,0 +1,68 @@
+3 unexpected EOF
+0 EOF
+5 <nil>
+0 <nil>
+0 short buffer
+2 unexpected EOF
+3 <nil>
+5 <nil>
+3 <nil>
+2 EOF
+0 <nil>
+3 <nil>
+cb PANIC false empty buffer in CopyBuffer
+2 werr
+2 werr
+hellohelhihey
+[104 101 108] <nil>
+0 true
+[] false <nil>
+5
+5 <nil>
+23456
+0 EOF
+3 <nil>
+0 Seek: invalid offset
+0 Seek: invalid whence
+4 EOF
+0 EOF
+2 <nil>
+true 2 5
+2 <nil>
+cd <nil>
+0 EOF
+3 <nil>
+3 werr
+1 <nil>
+xyzxyzzq
+3 <nil>
+xyzxyzzqtee
+1 werr
+1 werr
+3 <nil>
+<nil>
+true
+w 9 <nil>
+pipe data done
+0 io: read/write on closed pipe
+0 rc
+0 io: read/write on closed pipe
+3 <nil>
+0 Seek: invalid offset
+EOF unexpected EOF short buffer short write multiple Read calls return no data or error io: read/write on closed pipe
+EOF EOF *errors.errorString false
+copynilr PANIC true runtime error: invalid memory address or nil pointer dereference
+copynilr2 PANIC true runtime error: invalid memory address or nil pointer dereference
+copynilw PANIC true runtime error: invalid memory address or nil pointer dereference
+copynilw2 PANIC true runtime error: invalid memory address or nil pointer dereference
+nopnil PANIC true runtime error: invalid memory address or nil pointer dereference
+<nil>
+limnil PANIC true runtime error: invalid memory address or nil pointer dereference
+mrnil PANIC true runtime error: invalid memory address or nil pointer dereference
+mwnil PANIC true runtime error: invalid memory address or nil pointer dereference
+teenil PANIC true runtime error: invalid memory address or nil pointer dereference
+teenil2 PANIC true runtime error: invalid memory address or nil pointer dereference
+readall PANIC true runtime error: invalid memory address or nil pointer dereference
+readfull PANIC true runtime error: invalid memory address or nil pointer dereference
+ws PANIC true runtime error: invalid memory address or nil pointer dereference
+1 <nil>

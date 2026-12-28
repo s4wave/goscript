@@ -7,7 +7,6 @@ import * as $ from '@goscript/builtin/index.js'
 import {
   ErrUnexpectedEOF as ioErrUnexpectedEOF,
   EOF as ioEOF,
-  NewError as newError,
 } from '@goscript/internal/ioerr/index.js'
 
 // EOF marks normal completion of a reader. It and ErrUnexpectedEOF are the
@@ -15,13 +14,15 @@ import {
 // values.
 export const EOF = ioEOF
 export const ErrUnexpectedEOF = ioErrUnexpectedEOF
-export const ErrClosedPipe = newError('io: read/write on closed pipe')
-export const ErrNoProgress = newError(
+export const ErrClosedPipe = $.newError('io: read/write on closed pipe')
+export const ErrNoProgress = $.newError(
   'multiple Read calls return no data or error',
 )
-export const ErrShortBuffer = newError('short buffer')
-export const ErrShortWrite = newError('short write')
-const errInvalidWrite = newError('invalid Write result')
+export const ErrShortBuffer = $.newError('short buffer')
+export const ErrShortWrite = $.newError('short write')
+const errInvalidWrite = $.newError('invalid write result')
+const errWhence = $.newError('Seek: invalid whence')
+const errOffset = $.newError('Seek: invalid offset')
 
 // SeekStart measures offsets from the beginning.
 export const SeekStart = 0 // seek relative to the origin of the file
@@ -423,10 +424,10 @@ export class LimitedReader implements Reader {
 
   Read(p: $.Bytes): Awaitable<IOResult> {
     if (this.N <= 0n) return [0, EOF]
-    if (this.R == null) throw new Error('io.LimitedReader: nil reader')
+
     // A limit past the precision of a number is past any length too.
     const limit = Number(this.N)
-    const result = this.R.Read($.len(p) > limit ? $.goSlice(p, 0, limit) : p)
+    const result = this.R!.Read($.len(p) > limit ? $.goSlice(p, 0, limit) : p)
     return isAsync(result) ?
         Promise.resolve(result).then((result) => this.took(result))
       : this.took(result)
@@ -493,10 +494,9 @@ export class SectionReader implements Reader, Seeker, ReaderAt {
         absolute = BigInt.asIntN(64, this.limit + offset)
         break
       default:
-        return [0n, newError('io.SectionReader.Seek: invalid whence')]
+        return [0n, errWhence]
     }
-    if (absolute < this.base)
-      return [0n, newError('io.SectionReader.Seek: negative position')]
+    if (absolute < this.base) return [0n, errOffset]
     this.off = absolute
     return [BigInt.asIntN(64, absolute - this.base), null]
   }
@@ -549,8 +549,7 @@ export class OffsetWriter implements Writer, WriterAt, Seeker {
   }
 
   WriteAt(p: $.Bytes, off: bigint): Awaitable<IOResult> {
-    if (off < 0n)
-      return [0, newError('io.OffsetWriter.WriteAt: negative offset')]
+    if (off < 0n) return [0, errOffset]
     return this.w.WriteAt(p, BigInt.asIntN(64, this.base + off))
   }
 
@@ -564,10 +563,9 @@ export class OffsetWriter implements Writer, WriterAt, Seeker {
         absolute = BigInt.asIntN(64, this.off + offset)
         break
       default:
-        return [0n, newError('io.OffsetWriter.Seek: invalid whence')]
+        return [0n, errWhence]
     }
-    if (absolute < this.base)
-      return [0n, newError('io.OffsetWriter.Seek: negative position')]
+    if (absolute < this.base) return [0n, errOffset]
     this.off = absolute
     return [BigInt.asIntN(64, absolute - this.base), null]
   }
@@ -599,7 +597,9 @@ export async function CopyBuffer(
   dst = unwrapWriter(dst)
   src = unwrapReader(src)
   if (dst === null || src === null) {
-    return [0n, newError('io: copy with nil reader or writer')]
+    return $.runtimePanic(
+      'runtime error: invalid memory address or nil pointer dereference',
+    )
   }
 
   // Source and destination copy methods take precedence over buffering.
@@ -769,17 +769,30 @@ export async function ReadAll(r: Reader): Promise<[$.Bytes, $.GoError]> {
 
 // NopCloser returns a ReadCloser with a no-op Close method wrapping the provided Reader r.
 export function NopCloser(r: Reader | null): ReadCloser {
-  if (r == null) {
-    return {
-      Read: () => {
-        throw new Error('nil Reader')
-      },
-      Close: () => null,
-    }
+  return r !== null && 'WriteTo' in r && typeof r.WriteTo === 'function' ?
+      new nopCloserWriterTo(r as Reader & WriterTo)
+    : new nopCloser(r)
+}
+
+// nopCloser is the ReadCloser that NopCloser returns. Its reader may be nil,
+// and reading from it then panics.
+class nopCloser<R extends Reader> implements ReadCloser {
+  constructor(protected readonly r: R | null) {}
+
+  Read(p: $.Bytes): Awaitable<IOResult> {
+    return this.r!.Read(p)
   }
-  return {
-    Read: r.Read.bind(r),
-    Close: () => null,
+
+  Close(): $.GoError {
+    return null
+  }
+}
+
+// nopCloserWriterTo is the ReadCloser for a reader that is also a WriterTo,
+// so that Copy can still use its WriteTo.
+class nopCloserWriterTo extends nopCloser<Reader & WriterTo> {
+  WriteTo(w: Writer): ReturnType<WriterTo['WriteTo']> {
+    return this.r!.WriteTo(w)
   }
 }
 
@@ -809,8 +822,7 @@ class multiReader implements Reader {
         continue
       }
       const reader = this.readers[0]
-      if (reader == null) throw new Error('nil Reader')
-      const result = reader.Read(p)
+      const result = reader!.Read(p)
       if (isAsync(result)) {
         return Promise.resolve(result).then(
           (result) => finish(result) ?? this.Read(p),
@@ -840,8 +852,7 @@ class multiWriter implements Writer {
     const run = (index: number): Awaitable<IOResult> => {
       for (; index < this.writers.length; index++) {
         const w = this.writers[index]
-        if (w == null) throw new Error('io.MultiWriter: nil writer')
-        const result = w.Write(p)
+        const result = w!.Write(p)
         if (isAsync(result)) {
           return Promise.resolve(result).then(
             (result) => finish(result) ?? run(index + 1),
@@ -872,11 +883,10 @@ class teeReader implements Reader {
   ) {}
 
   Read(p: $.Bytes): Awaitable<IOResult> {
-    if (this.r == null) throw new Error('io.TeeReader: nil reader')
-    return mapResult(this.r.Read(p), ([n, err]) => {
+    return mapResult(this.r!.Read(p), ([n, err]) => {
       if (n === 0) return [n, err]
-      if (this.w == null) throw new Error('io.TeeReader: nil writer')
-      return mapResult(this.w.Write($.goSlice(p, 0, n)), ([nw, ew]) => {
+
+      return mapResult(this.w!.Write($.goSlice(p, 0, n)), ([nw, ew]) => {
         if (ew != null) return [nw, ew]
         if (nw !== n) return [nw, ErrShortWrite]
         return [n, err]
