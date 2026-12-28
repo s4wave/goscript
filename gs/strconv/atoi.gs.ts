@@ -31,24 +31,52 @@ export class NumError {
 		const e = this;
 		const inner = e.Err!.Error();
 		if (typeof inner === "string") {
-			return "strconv." + e.Func + ": " + "parsing " + JSON.stringify(e.Num) + ": " + inner;
+			return "strconv." + e.Func + ": " + "parsing " + quoteInput(e.Num) + ": " + inner;
 		}
-		return Promise.resolve(inner).then((text) => "strconv." + e.Func + ": " + "parsing " + JSON.stringify(e.Num) + ": " + text);
+		return Promise.resolve(inner).then((text) => "strconv." + e.Func + ": " + "parsing " + quoteInput(e.Num) + ": " + text);
 	}
 
 	public Unwrap(): $.GoError {
 		const e = this;
 		return e.Err;
 	}
+}
 
-	// Register this type with the runtime type system
-	static __typeInfo = $.registerStructType(
-		'strconv.NumError',
-		new NumError(),
-		[{ name: "Error", args: [], returns: [{ type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "Unwrap", args: [], returns: [{ type: $.errorInterfaceType }] }],
-		NumError,
-		[{ name: "Func", key: "Func", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "Num", key: "Num", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "Err", key: "Err", type: $.errorInterfaceType }]
-	);
+$.registerErrorType(
+	"strconv.NumError",
+	NumError,
+	[
+		$.structField("Func", $.basicType("string"), [0], 0, true),
+		$.structField("Num", $.basicType("string"), [1], 16, true),
+		$.structField("Err", "error", [2], 32, true),
+	],
+	[$.methodSignature("Unwrap", [], ["error"], true)],
+);
+
+// quotedInInput matches what quoteInput may escape in a Go string, whose
+// characters are the bytes of its text: a control character, a quote or
+// backslash, a character of several bytes, or a byte that is part of none.
+const quotedInInput =
+	/[\x00-\x1f"\\\x7f]|[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf4][\x80-\xbf]{3}|[\x80-\xff]/g;
+
+// quoteInput quotes the input of a failed conversion as Quote does, without
+// the tables of package unicode: a character of several bytes is escaped only
+// if it is one of the common invisible ones.
+function quoteInput(s: string): string {
+	return '"' + s.replace(quotedInInput, (bytes) => {
+		const code = bytes.charCodeAt(0);
+		if (bytes.length > 1) {
+			// Decoding drops the byte order mark.
+			const char = $.jsString(bytes) || "\ufeff";
+			return /[\x80-\xa0\xad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/.test(char) ?
+				"\\u" + char.charCodeAt(0).toString(16).padStart(4, "0")
+				: bytes;
+		}
+		if (bytes === '"' || bytes === "\\") {
+			return "\\" + bytes;
+		}
+		return code >= 7 && code <= 13 ? "\\" + "abtnvfr"[code - 7] : "\\x" + code.toString(16).padStart(2, "0");
+	}) + '"';
 }
 
 export function syntaxError(fn: string, str: string): NumError {

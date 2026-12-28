@@ -93,4 +93,15 @@ describe('strconv complex helpers', () => {
     // Go: the F verb is not a strconv format, so it passes through as %F.
     expect(FormatComplex(c, 'F'.charCodeAt(0), 2, 128)).toBe('(%F+%Fi)')
   })
+
+  it('parses nan and infinities and gives infinities out of range', () => {
+    const [nan, nanErr] = ParseComplex('nan+nani', 128)
+    expect(nanErr).toBeNull()
+    expect([$.real(nan), $.imag(nan)]).toEqual([NaN, NaN])
+    const [inf] = ParseComplex('(-inf+Infinityi)', 128)
+    expect([$.real(inf), $.imag(inf)]).toEqual([-Infinity, Infinity])
+    const [large, err] = ParseComplex('1e400-1e400i', 128)
+    expect([$.real(large), $.imag(large)]).toEqual([Infinity, -Infinity])
+    expect(err?.Error()).toContain('value out of range')
+  })
 })

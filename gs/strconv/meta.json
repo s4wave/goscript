@@ -2,9 +2,6 @@
   "dependencies": [
     "errors"
   ],
-  "asyncFunctions": {
-    "ParseComplex": true
-  },
   "asyncWhenMethods": {
     "NumError.Error": [
       "Error",

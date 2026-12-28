@@ -72,7 +72,7 @@ export async function main(): globalThis.Promise<void> {
 	let params: globalThis.Map<string, string> | null = __goscriptTuple1[1]
 	await $.println("mime:", mediaType, $.mapGet<string, string, string>(params, "charset", "")[0], mime.TypeByExtension(".json"), mime.WordEncoder_Encode(mime.BEncoding, "utf-8", "hi"))
 
-	let [parsed, ] = await strconv.ParseComplex("(1-2i)", 128)
+	let [parsed, ] = strconv.ParseComplex("(1-2i)", 128)
 	await $.println("time:", time.RFC1123, time.Month_String(time.May))
 	await $.println("leaf:", bits.Rem32(1, 0, 3), strings.ToValidUTF8("abc", "?"), strconv.FormatComplex(parsed, 102, -1, 128), $.int($.real(parsed)), $.int($.imag(parsed)), 0, (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(os.ErrNoHandle).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), strings.ToUpperSpecial((unicode.TurkishCase as unicode.SpecialCase), "go"), $.stringEqual(strings.ToUpperSpecial((unicode.TurkishCase as unicode.SpecialCase), "iki"), "\xc4\xb0K\xc4\xb0"))
 

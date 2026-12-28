@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import * as $ from '@goscript/builtin/index.js'
+
+import { Quote } from './quote.gs.js'
 import {
   Atoi,
   ErrRange,
@@ -153,5 +156,26 @@ describe('strconv.Atoi', () => {
     const [low, lowErr] = Atoi('-9223372036854775809')
     expect(low).toBe(-9223372036854776000)
     expect((lowErr as NumError).Err).toBe(ErrRange)
+  })
+})
+
+describe('NumError', () => {
+  it('quotes its input as Quote does and has its Go type', () => {
+    for (const input of [
+      '',
+      'a"b\\',
+      '\x00\x07\n\x7f',
+      'é世',
+      '\u200b\ufeff\xa0',
+    ]) {
+      const s = $.goString(input)
+      const [, err] = Atoi(s)
+      expect(err?.Error()).toBe(
+        'strconv.Atoi: parsing ' + Quote(s) + ': invalid syntax',
+      )
+    }
+    const [, err] = Atoi('\xff')
+    expect(err?.Error()).toContain('"\\xff"')
+    expect($.dynamicTypeString(err)).toBe('*strconv.NumError')
   })
 })
