@@ -127,7 +127,7 @@ export class Mapper {
 
 	public Get(__typeArgs: $.GenericTypeArgs | undefined, key: any): [any, boolean] {
 		const m: Mapper | $.VarRef<Mapper> | null = this;
-		let [value, ok] = $.mapGet<any, any, any>($.pointerValue<Mapper>(m).values, key, null)
+		let [value, ok] = $.mapGet<any, any, any>($.pointerValue<Mapper>(m).values, key, $.genericZero(__typeArgs, "V", null))
 		return [$.copyElement(value), ok]
 	}
 
@@ -181,7 +181,7 @@ export class Pair {
 }
 
 export function min(__typeArgs: $.GenericTypeArgs | undefined, a: any, b: any): any {
-	if ((b as any) < (a as any)) {
+	if ($.genericCompare(__typeArgs, "T", "<", b, a)) {
 		return b
 	}
 	return a

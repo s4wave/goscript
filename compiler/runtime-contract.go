@@ -47,31 +47,42 @@ const (
 	RuntimeHelperByte           RuntimeHelper = "builtin.byte"
 	RuntimeHelperFloat32        RuntimeHelper = "builtin.float32"
 	RuntimeHelperGenericConvert RuntimeHelper = "builtin.genericConvert"
-	RuntimeHelperLen            RuntimeHelper = "builtin.len"
-	RuntimeHelperCap            RuntimeHelper = "builtin.cap"
-	RuntimeHelperClear          RuntimeHelper = "builtin.clear"
-	RuntimeHelperPanic          RuntimeHelper = "builtin.panic"
-	RuntimeHelperRecover        RuntimeHelper = "builtin.recover"
-	RuntimeHelperRecovered      RuntimeHelper = "builtin.recovered"
-	RuntimeHelperRecovering     RuntimeHelper = "builtin.recovering"
-	RuntimeHelperMin            RuntimeHelper = "builtin.min"
-	RuntimeHelperMax            RuntimeHelper = "builtin.max"
-	RuntimeHelperComplex        RuntimeHelper = "builtin.complex"
-	RuntimeHelperComplex64      RuntimeHelper = "builtin.complex64"
-	RuntimeHelperComplexAdd     RuntimeHelper = "builtin.complexAdd"
-	RuntimeHelperComplexSub     RuntimeHelper = "builtin.complexSub"
-	RuntimeHelperComplexMul     RuntimeHelper = "builtin.complexMul"
-	RuntimeHelperComplexDiv     RuntimeHelper = "builtin.complexDiv"
-	RuntimeHelperComplexNeg     RuntimeHelper = "builtin.complexNeg"
-	RuntimeHelperReal           RuntimeHelper = "builtin.real"
-	RuntimeHelperImag           RuntimeHelper = "builtin.imag"
-	RuntimeHelperUint64Shl      RuntimeHelper = "builtin.uint64Shl"
-	RuntimeHelperUint64Shr      RuntimeHelper = "builtin.uint64Shr"
-	RuntimeHelperInt64Shl       RuntimeHelper = "builtin.int64Shl"
-	RuntimeHelperInt64Shr       RuntimeHelper = "builtin.int64Shr"
-	RuntimeHelperUint64Bit      RuntimeHelper = "builtin.uint64Bit"
-	RuntimeHelperInt64Bit       RuntimeHelper = "builtin.int64Bit"
-	RuntimeHelperUintShr        RuntimeHelper = "builtin.uintShr"
+	// The generic operator helpers apply an operator to a value of a type
+	// parameter whose type set holds integer types, dispatching on the type
+	// argument the descriptor describes.
+	RuntimeHelperGenericBinary      RuntimeHelper = "builtin.genericBinary"
+	RuntimeHelperGenericCompare     RuntimeHelper = "builtin.genericCompare"
+	RuntimeHelperGenericEqual       RuntimeHelper = "builtin.genericEqual"
+	RuntimeHelperGenericUnary       RuntimeHelper = "builtin.genericUnary"
+	RuntimeHelperGenericConvertFrom RuntimeHelper = "builtin.genericConvertFrom"
+	// RuntimeHelperShiftCount converts a shift count of a type parameter,
+	// which may be a bigint, to the number the shift helpers count with.
+	RuntimeHelperShiftCount RuntimeHelper = "builtin.shiftCount"
+	RuntimeHelperLen        RuntimeHelper = "builtin.len"
+	RuntimeHelperCap        RuntimeHelper = "builtin.cap"
+	RuntimeHelperClear      RuntimeHelper = "builtin.clear"
+	RuntimeHelperPanic      RuntimeHelper = "builtin.panic"
+	RuntimeHelperRecover    RuntimeHelper = "builtin.recover"
+	RuntimeHelperRecovered  RuntimeHelper = "builtin.recovered"
+	RuntimeHelperRecovering RuntimeHelper = "builtin.recovering"
+	RuntimeHelperMin        RuntimeHelper = "builtin.min"
+	RuntimeHelperMax        RuntimeHelper = "builtin.max"
+	RuntimeHelperComplex    RuntimeHelper = "builtin.complex"
+	RuntimeHelperComplex64  RuntimeHelper = "builtin.complex64"
+	RuntimeHelperComplexAdd RuntimeHelper = "builtin.complexAdd"
+	RuntimeHelperComplexSub RuntimeHelper = "builtin.complexSub"
+	RuntimeHelperComplexMul RuntimeHelper = "builtin.complexMul"
+	RuntimeHelperComplexDiv RuntimeHelper = "builtin.complexDiv"
+	RuntimeHelperComplexNeg RuntimeHelper = "builtin.complexNeg"
+	RuntimeHelperReal       RuntimeHelper = "builtin.real"
+	RuntimeHelperImag       RuntimeHelper = "builtin.imag"
+	RuntimeHelperUint64Shl  RuntimeHelper = "builtin.uint64Shl"
+	RuntimeHelperUint64Shr  RuntimeHelper = "builtin.uint64Shr"
+	RuntimeHelperInt64Shl   RuntimeHelper = "builtin.int64Shl"
+	RuntimeHelperInt64Shr   RuntimeHelper = "builtin.int64Shr"
+	RuntimeHelperUint64Bit  RuntimeHelper = "builtin.uint64Bit"
+	RuntimeHelperInt64Bit   RuntimeHelper = "builtin.int64Bit"
+	RuntimeHelperUintShr    RuntimeHelper = "builtin.uintShr"
 	// RuntimeHelperIntQuo divides integers that are numbers, panicking on zero.
 	RuntimeHelperIntQuo RuntimeHelper = "builtin.intQuo"
 	// RuntimeHelperIntRem is the remainder of integers that are numbers,
@@ -404,6 +415,12 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperByte, "byte", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperFloat32, "float32", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperGenericConvert, "genericConvert", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericBinary, "genericBinary", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericCompare, "genericCompare", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericEqual, "genericEqual", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericUnary, "genericUnary", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperGenericConvertFrom, "genericConvertFrom", RuntimeHelperCategoryBuiltin),
+		runtimeHelper(RuntimeHelperShiftCount, "shiftCount", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperLen, "len", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperCap, "cap", RuntimeHelperCategoryBuiltin),
 		runtimeHelper(RuntimeHelperClear, "clear", RuntimeHelperCategoryBuiltin),

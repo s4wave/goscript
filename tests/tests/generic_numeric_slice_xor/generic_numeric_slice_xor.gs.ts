@@ -7,7 +7,7 @@ export function xorLoop<T>(__typeArgs: $.GenericTypeArgs | undefined, dst: $.Sli
 	x = $.goSlice(x, undefined, $.sliceLen(dst))
 	y = $.goSlice(y, undefined, $.sliceLen(dst))
 	for (let __goscriptRangeTarget0 = dst, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __goscriptSliceWindow0 = $.sliceRange(x), __goscriptSliceWindow1 = $.sliceRange(y), i = 0; i < __goscriptRangeWindow0.length; i++) {
-		;(__goscriptRangeWindow0.backing as any[])[__goscriptRangeWindow0.offset + i] = (((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, i)] as any) as any) ^ (((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, i)] as any) as any)
+		;(__goscriptRangeWindow0.backing as any[])[__goscriptRangeWindow0.offset + i] = $.genericBinary(__typeArgs, "T", "^", ((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, i)] as any), ((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, i)] as any))
 	}
 }
 

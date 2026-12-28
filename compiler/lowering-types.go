@@ -904,6 +904,51 @@ func basicTypeSet(constraint types.Type) bool {
 	})
 }
 
+// genericIntegerTypeParamName returns the name of the type parameter that typ
+// is, when the parameter is in scope and the type set of its constraint holds
+// an integer type. An operation on a value of such a parameter depends on the
+// type argument at run time, so it lowers to a runtime operator helper.
+func genericIntegerTypeParamName(ctx lowerFileContext, typ types.Type) (string, bool) {
+	if typ == nil {
+		return "", false
+	}
+	typeParam, ok := types.Unalias(typ).(*types.TypeParam)
+	if !ok || !typeParamInScope(ctx, typeParam) {
+		return "", false
+	}
+	var terms []types.Type
+	if !collectTypeSetTerms(typeParam.Constraint(), &terms) {
+		return "", false
+	}
+	for _, term := range terms {
+		if basic, ok := types.Unalias(term).Underlying().(*types.Basic); ok && basic.Info()&types.IsInteger != 0 {
+			return typeParam.Obj().Name(), true
+		}
+	}
+	return "", false
+}
+
+// isIntegerTypeParam reports whether typ is a type parameter whose type set
+// holds an integer type, whose values may be numbers or bigints at run time.
+func isIntegerTypeParam(ctx lowerFileContext, typ types.Type) bool {
+	_, ok := genericIntegerTypeParamName(ctx, typ)
+	return ok
+}
+
+// genericConcreteBasicName returns the Go name of the basic numeric or string
+// type that typ is, or "" for any other type, which a conversion of a value of
+// a type parameter converts to at run time.
+func genericConcreteBasicName(typ types.Type) string {
+	if typ == nil {
+		return ""
+	}
+	basic, ok := types.Unalias(typ).Underlying().(*types.Basic)
+	if !ok || basic.Info()&(types.IsNumeric|types.IsString) == 0 {
+		return ""
+	}
+	return basicRuntimeName(basic)
+}
+
 func typeParamInScope(ctx lowerFileContext, target *types.TypeParam) bool {
 	if target == nil {
 		return false

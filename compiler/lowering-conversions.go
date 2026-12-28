@@ -76,12 +76,25 @@ func (o *LoweringOwner) lowerConversionExpr(
 		basicTypeSet(typeParam.Constraint()) {
 		// The type argument determines the representation of a numeric value,
 		// such as a bigint for int64, so the conversion happens at runtime.
+		// A constant beyond the safe integers of JavaScript keeps its exact
+		// value, which the conversion of the type argument then rounds to its
+		// own width.
+		if exact := genericIntegerConstantLiteral(ctx, expr.Args[0]); exact != "" {
+			value = exact
+		}
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericConvert) +
 			"<" + o.tsSliceElemTypeFor(ctx, targetType) + ">(__typeArgs, " +
 			strconv.Quote(typeParam.Obj().Name()) + ", " + value + ")", diagnostics
 	}
 	if isInterfaceType(targetType) {
 		return o.lowerValueForTarget(ctx, expr.Args[0], targetType, value), diagnostics
+	}
+
+	// A value of an integer type parameter converts to a concrete basic type
+	// by the representation and width of its type argument, and to a string as
+	// the encoding of the low 32 bits of its value as a rune.
+	if converted, ok := o.genericConvertFromExpr(ctx, sourceType, targetType, value); ok {
+		return converted, diagnostics
 	}
 
 	// String, rune slice and byte slice conversions copy through runtime helpers.
@@ -1048,6 +1061,9 @@ func (o *LoweringOwner) packageVarAssignmentValue(
 	left, diagnostics := o.lowerExpr(ctx, lhs)
 	if len(diagnostics) != 0 {
 		return "", false
+	}
+	if value, ok := o.genericCompoundAssignValue(ctx, targetType, left, right, tok); ok {
+		return value, true
 	}
 	return lowerCompoundAssignValue(o.runtimeOwner, targetType, left, right, tok, smallConst), true
 }

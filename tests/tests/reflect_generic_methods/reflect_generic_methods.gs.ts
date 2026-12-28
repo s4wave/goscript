@@ -73,7 +73,7 @@ export class Base {
 		let s = 0.0
 		for (let __goscriptRangeTarget2 = $.pointerValue<Base>(b).Vals, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 			let v = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as any)
-			s += v
+			s += $.genericConvertFrom(__typeArgs, "T", "float64", v)
 		}
 		return s
 	}

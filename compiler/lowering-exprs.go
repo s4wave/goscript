@@ -18,6 +18,12 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 		return temp, nil
 	}
 	if tv := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]; tv.Value != nil {
+		// An integer constant of a type parameter's type keeps its exact value
+		// when it is beyond the safe integers of JavaScript, and takes the
+		// representation of the type argument.
+		if constantValue := o.genericIntegerConstantExpr(ctx, expr, ""); constantValue != "" {
+			return constantValue, nil
+		}
 		if tv.Value.Kind() == constant.Complex {
 			if constantValue, ok := lowerConstantValue(tv.Value); ok {
 				return constantValue, nil
@@ -72,6 +78,12 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 		}
 		left, leftDiagnostics := o.lowerExpr(ctx, typed.X)
 		right, rightDiagnostics := o.lowerExpr(ctx, typed.Y)
+		// An operation of a value of an integer type parameter dispatches on
+		// the type argument at run time, before any operator of the concrete
+		// types applies.
+		if value, ok := o.lowerGenericIntegerBinaryExpr(ctx, typed, left, right); ok {
+			return value, append(leftDiagnostics, rightDiagnostics...)
+		}
 		// A string concatenation lowers to a JavaScript +, so a chain of them
 		// needs no parentheses.
 		if x, ok := typed.X.(*ast.BinaryExpr); ok && (!isStringConcat(ctx, typed) || !isStringConcat(ctx, x)) {
@@ -125,6 +137,11 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 					"(" + left + ", " + right + ", " + strconv.Itoa(bits) + ")", append(leftDiagnostics, rightDiagnostics...)
 			}
 		}
+		// A shift count of a type parameter may be a bigint at run time, which
+		// the number helpers and JavaScript shifts count as its number does.
+		if (typed.Op == token.SHL || typed.Op == token.SHR) && isIntegerTypeParam(ctx, ctx.semPkg.source.TypesInfo.TypeOf(typed.Y)) {
+			right = o.runtimeOwner.QualifiedHelper(RuntimeHelperShiftCount) + "(" + right + ")"
+		}
 		if (typed.Op == token.SHL || typed.Op == token.SHR) && isBigIntBackedType(ctx.semPkg.source.TypesInfo.TypeOf(typed.Y)) {
 			// Go decouples a shift's result type from its count type, so a number
 			// result can be shifted by an int64/uint64 count. That count lowers to
@@ -171,6 +188,9 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 			return "await " + o.runtimeOwner.QualifiedHelper(RuntimeHelperChanRecv) + "(" + value + ")", diagnostics
 		}
 		value, diagnostics := o.lowerExpr(ctx, typed.X)
+		if value, ok := o.lowerGenericIntegerUnaryExpr(ctx, typed, value); ok {
+			return value, diagnostics
+		}
 		if typed.Op == token.SUB {
 			if resultType := ctx.semPkg.source.TypesInfo.TypeOf(typed); isComplexType(resultType) {
 				return complexHelperCall(o.runtimeOwner, resultType, RuntimeHelperComplexNeg, value), diagnostics

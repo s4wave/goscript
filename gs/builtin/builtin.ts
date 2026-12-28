@@ -1,13 +1,42 @@
 import {
+  complex,
+  complexAdd,
+  complex64,
+  complexDiv,
+  complexMul,
+  complexNeg,
+  complexSub,
+  float32,
+  int,
+  int64,
+  int64Result,
+  int64Shl,
+  int64Shr,
+  int64ToNumber,
+  int64Value,
+  intAnd,
+  intAndNot,
+  intFromWide,
+  intOr,
+  intQuo,
+  intRem,
+  intShl,
+  intShr,
+  intXor,
   isComplexValue,
+  narrowShl,
+  shiftCount,
   uint,
+  uint64,
+  uint64Result,
   uint64Shl,
   uint64Shr,
-  int64Result,
-  int64Value,
-  uint64Result,
+  uint64ToNumber,
   uint64Value,
+  uintFromWide,
+  uintShr,
   type Bytes,
+  type Complex,
 } from './runtime/numeric.js'
 export * from './runtime/numeric.js'
 import {
@@ -37,6 +66,7 @@ import {
   structValueTypeInfo,
   isStructObject,
   TypeKind,
+  type GenericTypeArgs,
   type TypeInfo,
   namedValueBoxMarker,
 } from './type.js'
@@ -120,7 +150,11 @@ export function clear<T>(
 
 // clearSample returns the first element of the window of backing that is
 // not nil, which shows the element type, or null.
-function clearSample<T>(backing: T[], offset: number, length: number): T | null {
+function clearSample<T>(
+  backing: T[],
+  offset: number,
+  length: number,
+): T | null {
   for (let i = 0; i < length; i++) {
     const item = backing[offset + i]
     if (item !== null && item !== undefined) {
@@ -788,13 +822,12 @@ function fieldsEqual(
   return true
 }
 
-
-
 // narrowShr returns value >> shift for signed Go integers of 32 bits or
 // fewer. A count of 32 or more fills the value with its sign bit, as a shift
 // by 31 does, where the JavaScript operator takes the count modulo 32.
-export function narrowShr(value: number, shift: number): number {
-  return value >> (shift < 32 ? shift : 31)
+export function narrowShr(value: number, shift: number | bigint): number {
+  const amount = shiftCount(shift)
+  return value >> (amount < 32 ? amount : 31)
 }
 
 export function uint64Mul(
@@ -1082,7 +1115,10 @@ export function int64Xor(
 // converting them to bigints and back, which the uint64 helpers need.
 const twoTo32 = 4294967296
 
-export function wideUintAdd(left: number | bigint, right: number | bigint): number {
+export function wideUintAdd(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // A sum of two numbers is exact up to 2^53 - 1, and a sum above rounds to at
   // least 2^53.
   if (typeof left === 'number' && typeof right === 'number') {
@@ -1094,7 +1130,10 @@ export function wideUintAdd(left: number | bigint, right: number | bigint): numb
   return uint(uint64Add(left, right), 64)
 }
 
-export function wideUintSub(left: number | bigint, right: number | bigint): number {
+export function wideUintSub(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // A difference of two numbers that is not negative is exact; a negative one
   // wraps around 2^64.
   if (typeof left === 'number' && typeof right === 'number' && left >= right) {
@@ -1103,7 +1142,10 @@ export function wideUintSub(left: number | bigint, right: number | bigint): numb
   return uint(uint64Sub(left, right), 64)
 }
 
-export function wideUintMul(left: number | bigint, right: number | bigint): number {
+export function wideUintMul(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // A product of two numbers is exact up to 2^53 - 1, and a product above
   // rounds to at least 2^53.
   if (typeof left === 'number' && typeof right === 'number') {
@@ -1115,7 +1157,10 @@ export function wideUintMul(left: number | bigint, right: number | bigint): numb
   return uint(uint64Mul(left, right), 64)
 }
 
-export function wideUintDiv(left: number | bigint, right: number | bigint): number {
+export function wideUintDiv(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // The remainder is exact, so left less it is a multiple of right whose
   // quotient is exact. Division by zero panics in uint64Div.
   if (typeof left === 'number' && typeof right === 'number' && right !== 0) {
@@ -1124,7 +1169,10 @@ export function wideUintDiv(left: number | bigint, right: number | bigint): numb
   return uint(uint64Div(left, right), 64)
 }
 
-export function wideUintMod(left: number | bigint, right: number | bigint): number {
+export function wideUintMod(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // The remainder of two numbers is exact.
   if (typeof left === 'number' && typeof right === 'number' && right !== 0) {
     return left % right
@@ -1132,7 +1180,10 @@ export function wideUintMod(left: number | bigint, right: number | bigint): numb
   return uint(uint64Mod(left, right), 64)
 }
 
-export function wideUintAnd(left: number | bigint, right: number | bigint): number {
+export function wideUintAnd(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // Numbers combine their low 32 bits with the bitwise operator, and their
   // high bits, below 2^21, by dividing.
   if (typeof left === 'number' && typeof right === 'number') {
@@ -1145,7 +1196,10 @@ export function wideUintAnd(left: number | bigint, right: number | bigint): numb
   return uint(uint64And(left, right), 64)
 }
 
-export function wideUintAndNot(left: number | bigint, right: number | bigint): number {
+export function wideUintAndNot(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // Numbers combine their low and high bits as for wideUintAnd.
   if (typeof left === 'number' && typeof right === 'number') {
     if (left <= 0xffffffff && right <= 0xffffffff) {
@@ -1157,7 +1211,10 @@ export function wideUintAndNot(left: number | bigint, right: number | bigint): n
   return uint(uint64AndNot(left, right), 64)
 }
 
-export function wideUintOr(left: number | bigint, right: number | bigint): number {
+export function wideUintOr(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // Numbers combine their low and high bits as for wideUintAnd.
   if (typeof left === 'number' && typeof right === 'number') {
     if (left <= 0xffffffff && right <= 0xffffffff) {
@@ -1169,7 +1226,10 @@ export function wideUintOr(left: number | bigint, right: number | bigint): numbe
   return uint(uint64Or(left, right), 64)
 }
 
-export function wideUintXor(left: number | bigint, right: number | bigint): number {
+export function wideUintXor(
+  left: number | bigint,
+  right: number | bigint,
+): number {
   // Numbers combine their low and high bits as for wideUintAnd.
   if (typeof left === 'number' && typeof right === 'number') {
     if (left <= 0xffffffff && right <= 0xffffffff) {
@@ -1181,10 +1241,18 @@ export function wideUintXor(left: number | bigint, right: number | bigint): numb
   return uint(uint64Xor(left, right), 64)
 }
 
-export function wideUintShl(value: number | bigint, shift: number | bigint): number {
+export function wideUintShl(
+  value: number | bigint,
+  shift: number | bigint,
+): number {
   // A number shifted by a count below 53 multiplies by a power of two, which
   // is exact up to 2^53 - 1, and rounds to at least 2^53 above.
-  if (typeof value === 'number' && typeof shift === 'number' && shift >= 0 && shift < 53) {
+  if (
+    typeof value === 'number' &&
+    typeof shift === 'number' &&
+    shift >= 0 &&
+    shift < 53
+  ) {
     const shifted = value * 2 ** shift
     if (shifted <= Number.MAX_SAFE_INTEGER) {
       return shifted
@@ -1193,7 +1261,10 @@ export function wideUintShl(value: number | bigint, shift: number | bigint): num
   return uint(uint64Shl(value, shift), 64)
 }
 
-export function wideUintShr(value: number | bigint, shift: number | bigint): number {
+export function wideUintShr(
+  value: number | bigint,
+  shift: number | bigint,
+): number {
   // A number below 2^53 shifted right by 53 or more is zero, a 32-bit number
   // shifts with the operator, and a larger one divides by a power of two.
   if (typeof value === 'number' && typeof shift === 'number' && shift >= 0) {
@@ -1207,7 +1278,6 @@ export function wideUintShr(value: number | bigint, shift: number | bigint): num
   }
   return uint(uint64Shr(value, shift), 64)
 }
-
 
 /**
  * normalizeBytes preserves byte arrays and converts number arrays or data fields.
@@ -1716,4 +1786,706 @@ export function runeOrStringToString(runeOrString: number | string): string {
     return runeOrString
   }
   return runeToString(runeOrString)
+}
+
+// The generic operator helpers apply an operator of generic Go code to values
+// of a type parameter at run time. The type argument that the descriptor
+// describes selects the representation, width and overflow the concrete type
+// has, so a value of a type parameter behaves as the same value of its
+// instantiation does: an integer result wraps at its width, a division by
+// zero and a negative shift count panic, and an int64 or uint64 operand stays
+// a bigint. Any other type argument applies the operation of its own type.
+export function genericBinary(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  op: string,
+  left: unknown,
+  right: unknown,
+): any {
+  const basic = genericBasicTypeName(typeArgs, name)
+  const shape = goIntegerShape(basic)
+  if (shape === undefined) {
+    return genericBasicBinary(basic, op, left, right)
+  }
+  if (op === '<<' || op === '>>') {
+    return genericIntegerShift(basic!, shape, op, left, right)
+  }
+  const a = genericIntegerValue(basic!, left)
+  const b = genericIntegerValue(basic!, right)
+  if (shape.bits < 64) {
+    return genericNarrowBinary(shape, op, a as number, b as number)
+  }
+  switch (basic) {
+    case 'int':
+      return genericIntBinary(op, a as number, b as number)
+    case 'uint':
+    case 'uintptr':
+      return genericUintBinary(op, a, b)
+    default:
+      return genericWideBinary(basic === 'int64', op, a, b)
+  }
+}
+
+// genericCompare returns the result of an ordering comparison of two values of
+// a type parameter. An integer type argument converts both operands to its
+// representation first, so that a constant compares as a value of that type.
+export function genericCompare(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  op: string,
+  left: unknown,
+  right: unknown,
+): boolean {
+  const basic = genericBasicTypeName(typeArgs, name)
+  if (goIntegerShape(basic) === undefined) {
+    return genericBasicCompare(basic, op, left, right)
+  }
+  const a = genericIntegerValue(basic!, left)
+  const b = genericIntegerValue(basic!, right)
+  switch (op) {
+    case '<':
+      return a < b
+    case '<=':
+      return a <= b
+    case '>':
+      return a > b
+    case '>=':
+      return a >= b
+    default:
+      return false
+  }
+}
+
+// genericEqual reports whether two values of a type parameter are equal. An
+// integer type argument compares the values converted to its representation,
+// where a constant of another representation still compares equal, and any
+// other type argument compares as comparableEqual compares.
+export function genericEqual(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  left: unknown,
+  right: unknown,
+): boolean {
+  const basic = genericBasicTypeName(typeArgs, name)
+  if (goIntegerShape(basic) === undefined) {
+    return comparableEqual(left, right)
+  }
+  return genericIntegerEqual(
+    basic!,
+    genericIntegerValue(basic!, left),
+    genericIntegerValue(basic!, right),
+  )
+}
+
+// genericIntegerEqual compares two values of the integer basic type that name
+// names after converting them to its representation. A uint or uintptr value
+// above 2^53 is a bigint where a smaller one is a number, and both spell the
+// same integer as uint64Value does.
+function genericIntegerEqual(
+  name: string,
+  a: number | bigint,
+  b: number | bigint,
+): boolean {
+  switch (name) {
+    case 'int64':
+      return int64Value(a) === int64Value(b)
+    case 'uint64':
+    case 'uint':
+    case 'uintptr':
+      return uint64Value(a) === uint64Value(b)
+    default:
+      return a === b
+  }
+}
+
+// genericUnary applies the unary operator op, '+', '-' or '^', to a value of a
+// type parameter. An integer type argument wraps the result at its width, and
+// any other type argument applies the operator of its own type.
+export function genericUnary(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  op: string,
+  value: unknown,
+): any {
+  const basic = genericBasicTypeName(typeArgs, name)
+  const shape = goIntegerShape(basic)
+  if (shape === undefined) {
+    switch (basic) {
+      case 'float32':
+        // The identity plus keeps the value, which fround rounds to float32.
+        return (
+          op === '-' ? float32(-Number(value))
+          : op === '+' ? float32(value as number)
+          : ~Number(value)
+        )
+      case 'float64':
+        return (
+          op === '-' ? -Number(value)
+          : op === '+' ? Number(value)
+          : ~Number(value)
+        )
+      case 'complex64':
+        return (
+          op === '-' ? complex64(complexNeg(value as Complex))
+          : op === '+' ? complex64(value as Complex)
+          : value
+        )
+      case 'complex128':
+        return (
+          op === '-' ? complexNeg(value as Complex)
+          : op === '+' ? value
+          : value
+        )
+      default:
+        // No type argument describes the operand, so the operator computes
+        // what the JavaScript operator computes.
+        return (
+          op === '-' ? -(value as number)
+          : op === '+' ? value
+          : ~(value as number)
+        )
+    }
+  }
+  if (op === '+') {
+    return genericIntegerValue(basic!, value)
+  }
+  const operand = genericIntegerValue(basic!, value)
+  if (shape.bits < 64) {
+    return genericIntegerValue(
+      basic!,
+      op === '-' ? -(operand as number) : ~(operand as number),
+    )
+  }
+  switch (basic) {
+    case 'int64':
+      return op === '-' ? int64Sub(0n, operand) : int64Xor(operand, -1n)
+    case 'uint64':
+      return op === '-' ? uint64Sub(0n, operand) : uint64Xor(operand, -1n)
+    case 'int': {
+      const v = operand as number
+      return op === '-' ? -v : -v - 1
+    }
+    default:
+      return op === '-' ?
+          wideUintSub(0n, operand)
+        : uint(uint64Xor(operand, -1n), 64)
+  }
+}
+
+// genericConvertFrom converts a value of a numeric type parameter to the
+// concrete type that target names, as the conversion of the type argument's
+// concrete type applies it: an int64 or uint64 value keeps its 64 bits as a
+// bigint, a narrow integer conversion keeps the low bits, a float conversion
+// reads the nearest number, and a string conversion yields the encoding of the
+// value's low 32 bits as a rune. A float type argument in a mixed type set,
+// such as int64 | float64, converts as its number does.
+export function genericConvertFrom(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  target: string,
+  value: unknown,
+): any {
+  const basic = genericBasicTypeName(typeArgs, name)
+  if (
+    goIntegerShape(basic) === undefined &&
+    basic !== 'float32' &&
+    basic !== 'float64'
+  ) {
+    return value
+  }
+  if (target === 'string') {
+    return runeToString(int(value as number | bigint, 32))
+  }
+  const shape = goIntegerShape(basic)
+  const wide = basic === 'int64' || basic === 'uint64'
+  // A bigint value is an int64 or uint64 one, whose number is the nearest
+  // float64; a narrow or float type argument carries a number already.
+  const asNumber = (): number =>
+    typeof value === 'bigint' ?
+      shape === undefined ? Number(value)
+      : shape.signed ? int64ToNumber(value)
+      : uint64ToNumber(value)
+    : (value as number)
+  switch (target) {
+    case 'int64':
+      return int64(value as number | bigint)
+    case 'uint64':
+      return uint64(value as number | bigint)
+    case 'int':
+      return typeof value === 'bigint' ?
+          int64ToNumber(value)
+        : int(value as number | bigint)
+    case 'uint':
+    case 'uintptr':
+      return uint(value as number | bigint, 64)
+    case 'int8':
+      return wide ?
+          intFromWide(value as number | bigint, 8)
+        : int(value as number | bigint, 8)
+    case 'int16':
+      return wide ?
+          intFromWide(value as number | bigint, 16)
+        : int(value as number | bigint, 16)
+    case 'int32':
+    case 'rune':
+      return wide ?
+          intFromWide(value as number | bigint, 32)
+        : int(value as number | bigint, 32)
+    case 'uint8':
+    case 'byte':
+      return wide ?
+          uintFromWide(value as number | bigint, 8)
+        : uint(value as number | bigint, 8)
+    case 'uint16':
+      return wide ?
+          uintFromWide(value as number | bigint, 16)
+        : uint(value as number | bigint, 16)
+    case 'uint32':
+      return wide ?
+          uintFromWide(value as number | bigint, 32)
+        : uint(value as number | bigint, 32)
+    case 'float32':
+      return float32(asNumber())
+    case 'float64':
+      return asNumber()
+    case 'complex64':
+      return complex64(asNumber(), 0)
+    case 'complex128':
+      return complex(asNumber(), 0)
+    default:
+      return value
+  }
+}
+
+// GoIntegerShape is the width and signedness of a Go integer basic type.
+interface GoIntegerShape {
+  bits: number
+  signed: boolean
+}
+
+// goIntegerShape returns the width and signedness of the Go integer basic
+// type that name names, or undefined for any other type.
+function goIntegerShape(name: string | undefined): GoIntegerShape | undefined {
+  switch (name) {
+    case 'int8':
+      return { bits: 8, signed: true }
+    case 'int16':
+      return { bits: 16, signed: true }
+    case 'int32':
+    case 'rune':
+      return { bits: 32, signed: true }
+    case 'int64':
+    case 'int':
+      return { bits: 64, signed: true }
+    case 'uint8':
+    case 'byte':
+      return { bits: 8, signed: false }
+    case 'uint16':
+      return { bits: 16, signed: false }
+    case 'uint32':
+      return { bits: 32, signed: false }
+    case 'uint64':
+    case 'uint':
+    case 'uintptr':
+      return { bits: 64, signed: false }
+    default:
+      return undefined
+  }
+}
+
+// genericBasicTypeName returns the name of the basic type of the type argument
+// that the type parameters hold under name, or undefined for any other type
+// argument or a call that passes none.
+function genericBasicTypeName(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+): string | undefined {
+  const info = resolveTypeInfo(typeArgs?.[name]?.type)
+  return info?.kind === TypeKind.Basic ? info.name : undefined
+}
+
+// genericIntegerValue converts a value to the representation of the Go
+// integer basic type that name names, as a conversion to that type does.
+function genericIntegerValue(name: string, value: unknown): number | bigint {
+  switch (name) {
+    case 'int64':
+      return int64(value as number | bigint)
+    case 'uint64':
+      return uint64(value as number | bigint)
+    case 'int':
+      return int(value as number | bigint)
+    case 'uint':
+    case 'uintptr':
+      return uint(value as number | bigint, 64)
+    case 'int8':
+      return int(value as number | bigint, 8)
+    case 'int16':
+      return int(value as number | bigint, 16)
+    case 'int32':
+    case 'rune':
+      return int(value as number | bigint, 32)
+    case 'uint8':
+    case 'byte':
+      return uint(value as number | bigint, 8)
+    case 'uint16':
+      return uint(value as number | bigint, 16)
+    default:
+      return uint(value as number | bigint, 32)
+  }
+}
+
+// genericIntegerShift shifts a value of the Go integer basic type that name
+// names by the count right, which converts to a number as a shift count does.
+function genericIntegerShift(
+  name: string,
+  shape: GoIntegerShape,
+  op: string,
+  left: unknown,
+  right: unknown,
+): number | bigint {
+  const value = genericIntegerValue(name, left)
+  // shiftCount panics on a negative count, as Go does for every integer type.
+  const count = shiftCount(right as number | bigint)
+  switch (name) {
+    case 'int64':
+      return op === '<<' ? int64Shl(value, count) : int64Shr(value, count)
+    case 'uint64':
+      return op === '<<' ? uint64Shl(value, count) : uint64Shr(value, count)
+    case 'int':
+      return op === '<<' ?
+          intShl(value as number, count)
+        : intShr(value as number, count)
+    case 'uint':
+    case 'uintptr':
+      return op === '<<' ? wideUintShl(value, count) : wideUintShr(value, count)
+    default: {
+      const narrow = value as number
+      if (op === '<<') {
+        return genericIntegerValue(name, narrowShl(narrow, count))
+      }
+      if (shape.signed) {
+        return genericIntegerValue(name, narrowShr(narrow, count))
+      }
+      return genericIntegerValue(name, uintShr(narrow, count, shape.bits))
+    }
+  }
+}
+
+// genericWideBinary applies the binary operator op to the operands a and b of
+// the 64-bit integer type that signed chooses: int64 when set, uint64
+// otherwise. The wraparound of each result is that of the fixed 64-bit type.
+function genericWideBinary(
+  signed: boolean,
+  op: string,
+  a: number | bigint,
+  b: number | bigint,
+): number | bigint {
+  if (!signed) {
+    switch (op) {
+      case '+':
+        return uint64Add(a, b)
+      case '-':
+        return uint64Sub(a, b)
+      case '*':
+        return uint64Mul(a, b)
+      case '/':
+        return uint64Div(a, b)
+      case '%':
+        return uint64Mod(a, b)
+      case '&':
+        return uint64And(a, b)
+      case '|':
+        return uint64Or(a, b)
+      case '^':
+        return uint64Xor(a, b)
+      case '&^':
+        return uint64AndNot(a, b)
+      default:
+        return a
+    }
+  }
+  switch (op) {
+    case '+':
+      return int64Add(a, b)
+    case '-':
+      return int64Sub(a, b)
+    case '*':
+      return int64Mul(a, b)
+    case '/':
+      return int64Div(a, b)
+    case '%':
+      return int64Mod(a, b)
+    case '&':
+      return int64And(a, b)
+    case '|':
+      return int64Or(a, b)
+    case '^':
+      return int64Xor(a, b)
+    case '&^':
+      return int64AndNot(a, b)
+    default:
+      return a
+  }
+}
+
+// genericIntBinary applies the binary operator op to the operands of Go's
+// platform int, a number exact to 2^53, as the concrete operator lowers.
+function genericIntBinary(op: string, a: number, b: number): number {
+  switch (op) {
+    case '+':
+      return a + b
+    case '-':
+      return a - b
+    case '*':
+      return a * b
+    case '/':
+      return intQuo(a, b)
+    case '%':
+      return intRem(a, b)
+    case '&':
+      return intAnd(a, b)
+    case '|':
+      return intOr(a, b)
+    case '^':
+      return intXor(a, b)
+    case '&^':
+      return intAndNot(a, b)
+    default:
+      return a
+  }
+}
+
+// genericUintBinary applies the binary operator op to the operands of uint or
+// uintptr, which are numbers up to 2^53 - 1 and bigints above.
+function genericUintBinary(
+  op: string,
+  a: number | bigint,
+  b: number | bigint,
+): number | bigint {
+  switch (op) {
+    case '+':
+      return wideUintAdd(a, b)
+    case '-':
+      return wideUintSub(a, b)
+    case '*':
+      return wideUintMul(a, b)
+    case '/':
+      return wideUintDiv(a, b)
+    case '%':
+      return wideUintMod(a, b)
+    case '&':
+      return wideUintAnd(a, b)
+    case '|':
+      return wideUintOr(a, b)
+    case '^':
+      return wideUintXor(a, b)
+    case '&^':
+      return wideUintAndNot(a, b)
+    default:
+      return a
+  }
+}
+
+// genericNarrowBinary applies the binary operator op to the operands a and b
+// of an integer type of fewer than 64 bits, wrapping the result to its width.
+function genericNarrowBinary(
+  shape: GoIntegerShape,
+  op: string,
+  a: number,
+  b: number,
+): number {
+  const bits = shape.bits
+  const wrap = (value: number | bigint): number =>
+    shape.signed ? int(value, bits) : uint(value, bits)
+  switch (op) {
+    case '+':
+      return wrap(a + b)
+    case '-':
+      return wrap(a - b)
+    case '*':
+      // A 32-bit product rounds above 2^53, where Math.imul keeps all 32 bits.
+      return bits === 32 ? wrap(globalThis.Math.imul(a, b)) : wrap(a * b)
+    case '/':
+      return wrap(intQuo(a, b))
+    case '%':
+      return wrap(intRem(a, b))
+    case '&':
+      return wrap(a & b)
+    case '|':
+      return wrap(a | b)
+    case '^':
+      return wrap(a ^ b)
+    case '&^':
+      return wrap(a & ~b)
+    default:
+      return a
+  }
+}
+
+// genericBasicBinary applies the binary operator op to operands of a type
+// argument that is not an integer, as the concrete type lowers it: a float or
+// string operand computes the JavaScript operation, and a complex operand
+// calls the complex runtime.
+function genericBasicBinary(
+  basic: string | undefined,
+  op: string,
+  left: unknown,
+  right: unknown,
+): any {
+  switch (basic) {
+    case 'float32':
+      return float32(genericNumberBinary(op, left, right))
+    case 'float64':
+      return genericNumberBinary(op, left, right)
+    case 'string':
+      if (op === '+') {
+        return (left as string) + (right as string)
+      }
+      break
+    case 'complex64':
+      return complex64(genericComplexBinary(op, left, right))
+    case 'complex128':
+      return genericComplexBinary(op, left, right)
+    case undefined:
+      // No type argument describes the operands: the JavaScript operator
+      // computes the result of the values it is given.
+      return genericJavaScriptBinary(op, left, right)
+  }
+  return genericNumberBinary(op, left, right)
+}
+
+// genericJavaScriptBinary applies the operator op to its operands as
+// JavaScript does, where a type argument that does not describe them leaves
+// the operation.
+function genericJavaScriptBinary(
+  op: string,
+  left: unknown,
+  right: unknown,
+): any {
+  switch (op) {
+    case '+':
+      return (left as any) + (right as any)
+    case '-':
+      return (left as any) - (right as any)
+    case '*':
+      return (left as any) * (right as any)
+    case '/':
+      return (left as any) / (right as any)
+    case '%':
+      return (left as any) % (right as any)
+    case '&':
+      return (left as any) & (right as any)
+    case '|':
+      return (left as any) | (right as any)
+    case '^':
+      return (left as any) ^ (right as any)
+    case '&^':
+      return (left as any) & ~(right as any)
+    case '<<':
+      return (left as any) << (right as any)
+    case '>>':
+      return (left as any) >> (right as any)
+    default:
+      return left
+  }
+}
+
+// genericNumberBinary applies the binary operator op to two numbers, which a
+// constant operand may hold as a bigint.
+function genericNumberBinary(
+  op: string,
+  left: unknown,
+  right: unknown,
+): number {
+  const a = Number(left)
+  const b = Number(right)
+  switch (op) {
+    case '+':
+      return a + b
+    case '-':
+      return a - b
+    case '*':
+      return a * b
+    case '/':
+      return a / b
+    case '%':
+      return a % b
+    case '&':
+      return a & b
+    case '|':
+      return a | b
+    case '^':
+      return a ^ b
+    case '&^':
+      return a & ~b
+    case '<<':
+      return a << b
+    case '>>':
+      return a >> b
+    default:
+      return a
+  }
+}
+
+// genericComplexBinary applies the complex operator op to its operands.
+function genericComplexBinary(
+  op: string,
+  left: unknown,
+  right: unknown,
+): Complex {
+  switch (op) {
+    case '+':
+      return complexAdd(left as Complex, right as Complex)
+    case '-':
+      return complexSub(left as Complex, right as Complex)
+    case '*':
+      return complexMul(left as Complex, right as Complex)
+    case '/':
+      return complexDiv(left as Complex, right as Complex)
+    default:
+      return left as Complex
+  }
+}
+
+// genericBasicCompare compares two values of a type argument that is not an
+// integer, as the JavaScript operator compares them. A type argument of float
+// converts the operands to their numbers; a string type argument, or an
+// unnamed one as in a call that passes no type arguments, compares the
+// operands themselves, where the JavaScript operator compares two strings by
+// their bytes as Go's do.
+function genericBasicCompare(
+  basic: string | undefined,
+  op: string,
+  left: unknown,
+  right: unknown,
+): boolean {
+  if (basic === undefined || basic === 'string') {
+    const a = left as string | number
+    const b = right as string | number
+    switch (op) {
+      case '<':
+        return a < b
+      case '<=':
+        return a <= b
+      case '>':
+        return a > b
+      case '>=':
+        return a >= b
+    }
+    return false
+  }
+  const a = Number(left)
+  const b = Number(right)
+  switch (op) {
+    case '<':
+      return a < b
+    case '<=':
+      return a <= b
+    case '>':
+      return a > b
+    case '>=':
+      return a >= b
+    default:
+      return false
+  }
 }

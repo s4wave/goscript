@@ -23,7 +23,7 @@ $.registerNamedValueType(
 
 export function trie_insert(tr: trie, __typeArgs: $.GenericTypeArgs | undefined, key: number, val: any): [any, number] {
 	{
-		let [old, ok] = $.mapGet<number, any, any>(tr, key, null)
+		let [old, ok] = $.mapGet<number, any, any>(tr, key, $.genericZero(__typeArgs, "V", null))
 		if (ok) {
 			return [$.copyElement(old), $.len(tr)]
 		}

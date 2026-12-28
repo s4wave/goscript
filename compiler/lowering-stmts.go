@@ -282,8 +282,12 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 			return append(out, loweredStmt{text: setter + "(" + value + ")"}), nil
 		}
 
+		// A value of an integer type parameter steps by the runtime addition or
+		// subtraction of its type argument, never by the JavaScript step.
+		_, genericTarget := genericIntegerTypeParamName(ctx, targetType)
+
 		// A step that JavaScript computes as Go does stays in place.
-		if lowerCompoundAssignStmt(o.runtimeOwner, targetType, "x", one, tok, true) == "x "+tok.String()+" "+one {
+		if !genericTarget && lowerCompoundAssignStmt(o.runtimeOwner, targetType, "x", one, tok, true) == "x "+tok.String()+" "+one {
 			expr, diagnostics := o.lowerIncDecTarget(ctx, typed.X)
 			return append(out, loweredStmt{text: expr + typed.Tok.String()}), diagnostics
 		}
@@ -293,7 +297,10 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 		// first.
 		targetCtx, prelude, diagnostics := o.stableCompoundTarget(ctx, typed.X)
 		expr, exprDiagnostics := o.lowerIncDecTarget(targetCtx, typed.X)
-		value := lowerCompoundAssignValue(o.runtimeOwner, targetType, expr, one, tok, true)
+		value, generic := o.genericCompoundAssignValue(targetCtx, targetType, expr, one, tok)
+		if !generic {
+			value = lowerCompoundAssignValue(o.runtimeOwner, targetType, expr, one, tok, true)
+		}
 		out = append(append(out, prelude...), loweredStmt{text: expr + " = " + value})
 		return out, append(diagnostics, exprDiagnostics...)
 	case *ast.BranchStmt:
@@ -1271,6 +1278,9 @@ func (o *LoweringOwner) lowerAssignStmt(ctx lowerFileContext, stmt *ast.AssignSt
 
 		// A number shifted by a 64-bit count, a bigint, takes the count as a
 		// number, since JavaScript does not mix the two in a shift.
+		if (stmt.Tok == token.SHL_ASSIGN || stmt.Tok == token.SHR_ASSIGN) && isIntegerTypeParam(ctx, ctx.semPkg.source.TypesInfo.TypeOf(stmt.Rhs[idx])) {
+			right = o.runtimeOwner.QualifiedHelper(RuntimeHelperShiftCount) + "(" + right + ")"
+		}
 		if (stmt.Tok == token.SHL_ASSIGN || stmt.Tok == token.SHR_ASSIGN) && !isRuntimeWideIntegerType(targetType) &&
 			isBigIntBackedType(ctx.semPkg.source.TypesInfo.TypeOf(stmt.Rhs[idx])) {
 			right = wideToNumber(o.runtimeOwner, ctx.semPkg.source.TypesInfo.TypeOf(stmt.Rhs[idx]), right)
@@ -1323,6 +1333,10 @@ func (o *LoweringOwner) lowerAssignStmt(ctx lowerFileContext, stmt *ast.AssignSt
 		if starTarget && stmt.Tok != token.DEFINE {
 			pointer, pointerDiagnostics := o.lowerPointerStorageExpr(ctx, star.X)
 			diagnostics = append(diagnostics, pointerDiagnostics...)
+			if value, ok := o.genericCompoundAssignValue(ctx, targetType, pointer, right, stmt.Tok); ok {
+				stmts = append(stmts, loweredStmt{text: pointer + " = " + value})
+				continue
+			}
 			stmts = append(stmts, loweredStmt{text: lowerCompoundAssignStmt(o.runtimeOwner, targetType, pointer, right, stmt.Tok, smallConst)})
 			continue
 		}
@@ -1340,6 +1354,10 @@ func (o *LoweringOwner) lowerAssignStmt(ctx lowerFileContext, stmt *ast.AssignSt
 		if helper, ok := wideIntegerAssignHelper(targetType, stmt.Tok); ok {
 			call := wideIntegerHelperCall(o.runtimeOwner, targetType, helper, left, right)
 			stmts = append(stmts, loweredStmt{text: left + " = " + call})
+			continue
+		}
+		if value, ok := o.genericCompoundAssignValue(ctx, targetType, left, right, stmt.Tok); ok {
+			stmts = append(stmts, loweredStmt{text: left + " = " + value})
 			continue
 		}
 		op := stmt.Tok.String()
@@ -1376,6 +1394,9 @@ func (o *LoweringOwner) lowerMapIndexUpdateStmts(
 	keyTemp := ctx.tempName("MapKey")
 	current := o.lowerMapGetKey(ctx, index, mapTemp, keyTemp) + "[0]"
 	value := lowerCompoundAssignValue(o.runtimeOwner, targetType, current, right, tok, smallConst)
+	if generic, ok := o.genericCompoundAssignValue(ctx, targetType, current, right, tok); ok {
+		value = generic
+	}
 	return []loweredStmt{
 		{text: "const " + mapTemp + " = " + mapExpr},
 		{text: "const " + keyTemp + " = " + keyExpr},

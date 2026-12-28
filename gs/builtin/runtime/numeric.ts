@@ -1,16 +1,11 @@
 import { runtimePanic } from '../panic.js'
-import {
-  resolveTypeInfo,
-  TypeKind,
-  type GenericTypeArgs,
-} from '../type.js'
+import { resolveTypeInfo, TypeKind, type GenericTypeArgs } from '../type.js'
 import type {
   Slice,
   SliceProxy,
   StringHeaderData,
   TypedSlice,
 } from '../slice.js'
-
 
 export interface Complex {
   real: number
@@ -459,6 +454,11 @@ function isSafeNumber(value: number): boolean {
 // Only counts below 64 can affect a 64-bit result, so Number preserves every
 // behaviorally relevant count exactly before the bigint shift.
 function wideShiftAmount(shift: number | bigint): bigint {
+  // Go panics on a negative shift count of every integer type.
+  if (typeof shift === 'bigint' ? shift < 0n : shift < 0) {
+    runtimePanic('runtime error: negative shift amount')
+  }
+
   // The counts that matter for a 64-bit value are shared bigints, and
   // other counts are converted.
   if (
@@ -680,9 +680,10 @@ function intHighWord(value: number): number {
 // intShl returns value << count for Go ints. JavaScript's << keeps 32 bits and
 // takes the count modulo 32, so it applies only to an int32 shifted by less
 // than 32 that keeps all its bits.
-export function intShl(value: number, count: number): number {
+export function intShl(value: number, count: number | bigint): number {
+  count = shiftCount(count)
   // An int32 whose shift loses no bits is the JavaScript shift.
-  if (count >= 0 && count < 32) {
+  if (count < 32) {
     const shifted = value << count
     if (shifted >> count === value) {
       return shifted
@@ -692,12 +693,10 @@ export function intShl(value: number, count: number): number {
 }
 
 // intShlWide returns value << count for the ints and counts that intShl
-// does not shift with the JavaScript operator.
+// does not shift with the JavaScript operator. The caller has converted the
+// count through shiftCount, so it is not negative.
 function intShlWide(value: number, count: number): number {
-  // A negative count panics, and a count of 64 or more shifts out all bits.
-  if (count < 0) {
-    runtimePanic('runtime error: negative shift amount')
-  }
+  // A count of 64 or more shifts out all bits.
   if (count >= 64) {
     return 0
   }
@@ -712,25 +711,37 @@ function intShlWide(value: number, count: number): number {
 }
 
 // intShr returns value >> count for Go ints, as intShl does for <<.
-export function intShr(value: number, count: number): number {
+export function intShr(value: number, count: number | bigint): number {
+  count = shiftCount(count)
   // An int32 shifted by less than 32 is the JavaScript shift.
-  if ((value | 0) === value && count >= 0 && count < 32) {
+  if ((value | 0) === value && count < 32) {
     return value >> count
   }
 
-  // A negative count panics. Other shifts are the floor of the quotient by
-  // 2^count, which is exact, and a count over 63 shifts as 63 does.
+  // Other shifts are the floor of the quotient by 2^count, which is exact,
+  // and a count over 63 shifts as 63 does.
+  return Math.floor(value / 2 ** Math.min(count, 63))
+}
+
+// shiftCount converts a Go shift count, which may be an int64 or uint64
+// bigint, to the number the shift helpers count with. A count of 64 or more
+// shifts every bit out of a 64-bit value, so rounding a count above 2^53 does
+// not change the result. A negative count panics, as Go's shifts do for every
+// integer type.
+export function shiftCount(value: number | bigint): number {
+  const count = typeof value === 'bigint' ? Number(value) : value
   if (count < 0) {
     runtimePanic('runtime error: negative shift amount')
   }
-  return Math.floor(value / 2 ** Math.min(count, 63))
+  return count
 }
 
 // narrowShl returns value << shift for Go integers of 32 bits or fewer, as
 // an int32 that the caller wraps to the width of its type. Go shifts all bits
 // out for a count of 32 or more, which the JavaScript operator takes modulo 32.
-export function narrowShl(value: number, shift: number): number {
-  return shift < 32 ? value << shift : 0
+export function narrowShl(value: number, shift: number | bigint): number {
+  const amount = shiftCount(shift)
+  return amount < 32 ? value << amount : 0
 }
 
 // int64Value returns the integer part of a value, wrapped to an int64. The

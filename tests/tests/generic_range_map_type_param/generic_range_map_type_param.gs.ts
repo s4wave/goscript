@@ -28,7 +28,7 @@ export function Sum(__typeArgs: $.GenericTypeArgs | undefined, s: any): any {
 	let t: any = $.genericZero(__typeArgs, "E", null)
 	for (let __goscriptRangeTarget0 = s, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any)
-		t += v
+		t = $.genericBinary(__typeArgs, "E", "+", t, v)
 	}
 	return t
 }

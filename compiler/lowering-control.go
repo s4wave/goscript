@@ -668,6 +668,11 @@ func (o *LoweringOwner) lowerSwitchStmt(ctx lowerFileContext, stmt *ast.SwitchSt
 		tagType = ctx.semPkg.source.TypesInfo.TypeOf(stmt.Tag)
 	}
 
+	// A tag of an integer type parameter compares its cases through the
+	// runtime equality of the type argument, which converts a constant case to
+	// the representation of the instantiation.
+	genericTag, genericTagParam := genericIntegerTypeParamName(ctx, tagType)
+
 	// A tag that === cannot compare is evaluated once, and each case becomes
 	// the condition tag == case.
 	compareCases := tagType != nil && isValueSwitchTagType(tagType)
@@ -696,7 +701,9 @@ func (o *LoweringOwner) lowerSwitchStmt(ctx lowerFileContext, stmt *ast.SwitchSt
 		for _, expr := range clause.List {
 			lowered, exprDiagnostics := o.lowerExpr(ctx, expr)
 			diagnostics = append(diagnostics, exprDiagnostics...)
-			if compareCases {
+			if compareCases && genericTagParam {
+				lowered = o.genericSwitchCaseExpr(ctx, genericTag, expr, compareValue, lowered)
+			} else if compareCases {
 				// Comparisons the typed equality declines, such as case nil,
 				// lower as a binary == does.
 				eq := &ast.BinaryExpr{X: stmt.Tag, OpPos: expr.Pos(), Op: token.EQL, Y: expr}

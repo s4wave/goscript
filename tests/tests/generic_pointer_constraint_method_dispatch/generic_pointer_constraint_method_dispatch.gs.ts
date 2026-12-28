@@ -107,7 +107,7 @@ export function countFlags(__typeArgs: $.GenericTypeArgs | undefined, __goscript
 		}
 	}
 	void (p !== null && (p as any).__isVarRef !== true && ((p as any).__goValue === undefined || (p as any).__goType?.charCodeAt(0) !== 42) ? (p as Exclude<setter, null>) : $.pointerValue<Exclude<setter, null>>(p)).Set(8n)
-	return $.int64Add(n, $.int64(i.value))
+	return $.int64Add(n, $.genericConvertFrom(__typeArgs, "T", "int64", i.value))
 }
 
 export async function main(): globalThis.Promise<void> {

@@ -1,0 +1,101 @@
+int64 add wrap -9223372036854775808
+int64 sub wrap 9223372036854775807
+int64 mul wrap 0
+int64 div -4 -9223372036854775808
+int64 rem -1 0
+int64 bits 4660 1099511627777 -6 240
+int64 shifts 1099511627776 -9223372036854775808 0 -1 -4
+int64 unary -1 -9223372036854775808 -6 7
+int64 compare true true false true false
+int64 literals 1099511627780 -1099511627676 -4611686018427387904 -4611686018427387903 -1 16
+int64 literal compare false false true false
+uint64 add wrap 0
+uint64 sub wrap 18446744073709551615
+uint64 mul wrap 0
+uint64 div 6148914691236517205 0
+uint64 bits 15 9223372036854775809 18446744073709551600 240
+uint64 shifts 9223372036854775808 0 1 9223372036854775807
+uint64 unary 18446744073709551615 0 18446744073709551615
+uint64 compare true 9223372036854775812 true true
+int narrow -16 -32768 -2147483648 0
+int narrow mul -56 0
+int narrow div -128 0 -4
+int narrow shifts -128 0 -8 1099511627776 -4
+int narrow unary -128 -2147483648 -6 -256
+int narrow compare true -125
+uint narrow 4 65535 240
+uint narrow shifts 125 144 1 250
+uint narrow literal 1099511627780
+mixed -9223372036854775808 18446744073709551615 false true
+ordered 3 true true true
+strings ab true
+named 1500
+steps -63 9 5 85 85
+steps down 9223372036854775807 255 2147483647
+convert -5 -9223372036854775808 0 44 255
+convert float true true true
+convert rune A
+convert from T 1099511627776 44
+slice element 6 -16 0
+struct field 1099511627777 2199023255554 x
+zero 0 0 0
+switch zero forty other
+targets int64
+target map: -3 -8 -6 3
+target map missing: 0 1
+target struct map: -6
+target slice map: -8
+target nested map: -5
+target slice: -7 -1
+target field: -2
+target deref: -1
+target paren: -7
+target once: 1 -1
+targets uint64
+utarget map: 18446744073709551614 0
+utarget slice: 18446744073709551614
+utarget field: 6
+targets narrow
+ntarget map: -3 -1 0
+ntarget slice: -22
+ntarget field: -6
+ntarget paren: -8
+ntarget map: -3 -1 0
+ntarget slice: -22
+ntarget field: -6
+ntarget paren: -8
+constants int64
+constant declared: 9223372036854775807 -9223372036854775808 -9223372036854775808 9223372036854775807 -9223372036854775808
+constant map: 9223372036854775807
+constant slice: 9223372036854775807 -9223372036854775808
+constant field: 9223372036854775807
+constant typed: 9223372036854775807 -9223372036854775808
+constant compare: true false true
+constant add: -3 -1
+9223372036854775807
+constants uint64
+uconstant declared: 18446744073709551615 0 18446744073709551615
+uconstant compare: true true true
+uconstant add: 18446744073709551614 18446744073709551613
+18446744073709551615
+constants int64
+iconstant declared: 9223372036854775807 -9223372036854775808 -9223372036854775808 9223372036854775807
+9223372036854775807
+constants small
+201 201 201
+constants narrow
+-128 127
+divide by zero runtime error: integer divide by zero
+divide by zero narrow runtime error: integer divide by zero
+divide by zero uint runtime error: integer divide by zero
+remainder by zero runtime error: integer divide by zero
+1
+negative shift no panic
+-16
+negative shift right no panic
+0
+negative count no panic
+negative signed narrow runtime error: negative shift amount
+negative signed narrow right runtime error: negative shift amount
+negative signed int runtime error: negative shift amount
+negative signed uint64 runtime error: negative shift amount

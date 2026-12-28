@@ -232,8 +232,15 @@ func (o *LoweringOwner) lowerMapGetKey(ctx lowerFileContext, expr *ast.IndexExpr
 		return helper + "(" + target + ", " + key + ", undefined)"
 	}
 	elem := o.tsTypeFor(ctx, mapType.Elem())
+	zero := o.lowerZeroValueExprFor(ctx, mapType.Elem())
+	if typeParam, ok := types.Unalias(mapType.Elem()).(*types.TypeParam); ok && typeParamInScope(ctx, typeParam) {
+		// The zero value of a value of a type parameter is that of its type
+		// argument, which the call passes at run time.
+		zero = o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericZero) +
+			"(__typeArgs, " + strconv.Quote(typeParam.Obj().Name()) + ", " + zeroValueExpr(mapType.Elem()) + ")"
+	}
 	return helper + "<" + o.tsTypeFor(ctx, mapType.Key()) + ", " + elem + ", " + elem + ">(" +
-		target + ", " + key + ", " + o.lowerZeroValueExprFor(ctx, mapType.Elem()) + ")"
+		target + ", " + key + ", " + zero + ")"
 }
 
 // lowerValueForTarget converts value, the lowered expr, to the representation
@@ -292,6 +299,9 @@ func (o *LoweringOwner) lowerValueForTarget(
 		if goName := declaredFuncGoName(ctx, expr); goName != "" {
 			value = o.runtimeOwner.QualifiedHelper(RuntimeHelperGoFunc) + "(" + value + ", " + strconv.Quote(goName) + ")"
 		}
+	}
+	if converted, ok := o.genericValueForTarget(ctx, targetType, sourceType, value); ok {
+		return converted
 	}
 	value = o.lowerValueForTargetTypes(ctx, targetType, sourceType, value, o.shouldCloneStructValue(ctx, expr))
 	if typeParamMayHoldValueType(targetType) && typeParamMayHoldValueType(sourceType) && isStoredValueExpr(ctx, expr) {
