@@ -38,4 +38,6 @@ Stable: 20 true true
 Stable: 21 true true
 Stable: 41 true true
 Stable: 1000 true true
+By length: ["" "a" "z" "\u00e9" "\ue000" "\U00010000"] true <nil>
+Nil less: true true no texts
 test finished

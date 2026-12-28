@@ -280,7 +280,26 @@ export async function main(): globalThis.Promise<void> {
 		fmt.Println("Stable:", $.basicInterfaceValue(n, "int"), ordered, (sort2.IsSorted($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!))!) as boolean))
 	}
 
+	// A function variable can be nil, which only matters when it is called.
+	let [byLength, err] = lessByLength(texts)
+	await sort2.SliceStable($.interfaceValue(texts, "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), byLength)
+	fmt.Printf("By length: %+q %v %v\n", $.interfaceValue(texts, "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), await sort2.SliceIsSorted($.interfaceValue(texts, "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), byLength), (err as any))
+	let __goscriptTuple0: any = lessByLength(null)
+	byLength = __goscriptTuple0[0]
+	err = __goscriptTuple0[1]
+	await sort2.Slice($.interfaceValue($.goSlice(texts, undefined, 1), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), byLength)
+	fmt.Println("Nil less:", byLength == null, await sort2.SliceIsSorted($.interfaceValue($.goSlice(texts, undefined, 1), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), byLength), (err as any))
+
 	await $.println("test finished")
+}
+
+export function lessByLength(texts: $.Slice<string>): [((i: number, j: number) => boolean | globalThis.Promise<boolean>) | null, $.GoError] {
+	if ($.sliceLen(texts) == 0) {
+		return [(null as ((i: number, j: number) => boolean | globalThis.Promise<boolean>) | null), fmt.Errorf("no texts")]
+	}
+	return [$.functionValue((i: number, j: number): boolean => {
+		return $.stringLen($.plainSliceIndex(texts!, i)) < $.stringLen($.plainSliceIndex(texts!, j))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)), null]
 }
 
 export function pairList_Len(p: pairList): number {
