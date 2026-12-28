@@ -4,6 +4,7 @@ import (
 	"go/build"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,6 +16,13 @@ import (
 	"github.com/s4wave/goscript/tests"
 )
 
+// fixtureToolchain is the Go release whose standard library the fixtures
+// compile, the one CI runs. The generated TypeScript depends on the source of
+// the packages a fixture imports: crypto/mlkem runs a self test that may
+// suspend in NewDecapsulationKey768 from a later 1.27 release on, so the call
+// is awaited there and not before.
+const fixtureToolchain = "go1.27.1"
+
 // TestCompliance runs the inherited GoScript compliance fixtures through the
 // v2 compiler pipeline.
 func TestCompliance(t *testing.T) {
@@ -22,6 +30,10 @@ func TestCompliance(t *testing.T) {
 	// its own, which the go command refuses to load under a go.work file
 	// around the checkout that does not list it; the fixtures need none.
 	t.Setenv("GOWORK", "off")
+
+	// The go command loads the packages of fixtureToolchain whatever release
+	// runs the tests, so that every host generates the same files.
+	t.Setenv("GOTOOLCHAIN", fixtureToolchain)
 
 	// Locate the workspace root, which is the compiler package's parent.
 	workspaceDir, err := os.Getwd()
@@ -150,6 +162,25 @@ func TestCompliance(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestFixtureToolchainMatchesCI checks that the fixtures compile with the
+// standard library of the Go release that CI, which commits their generated
+// files, runs.
+func TestFixtureToolchainMatchesCI(t *testing.T) {
+	workflow, err := os.ReadFile(filepath.Join("..", ".github", "workflows", "tests.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	matrices := regexp.MustCompile(`(?m)^\s+go: \['([^']+)'\]`).FindAllStringSubmatch(string(workflow), -1)
+	if len(matrices) == 0 {
+		t.Fatal("no go release in the tests workflow")
+	}
+	for _, matrix := range matrices {
+		if "go"+matrix[1] != fixtureToolchain {
+			t.Errorf("CI runs go%s, but the fixtures compile with %s", matrix[1], fixtureToolchain)
+		}
 	}
 }
 
