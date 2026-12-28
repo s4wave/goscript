@@ -15,14 +15,9 @@ import {
 } from '../type.js'
 import { runtimePanic } from '../panic.js'
 import {
-  varRef,
-  type VarRef,
-} from '../varRef.js'
-import {
   GoSlice,
   TypedSliceHint,
   arrayIndex,
-  arrayViewProxyHandler,
   asArray,
   collectionValue,
   storeStringBytes,
@@ -35,7 +30,6 @@ import {
   stringToBytes,
   typedElements,
   typedSliceConstructor,
-  type ArrayViewTarget,
   type GoSliceObject,
   type Slice,
   type SliceProxy,
@@ -62,49 +56,6 @@ export function sliceToArray<T>(
     )
   }
   return arrayValue(asArray(slice as Slice<T>).slice(0, length))
-}
-
-/**
- * sliceToArrayPointer keeps element and whole-array writes in the slice backing.
- */
-export function sliceToArrayPointer<T>(
-  slice: Slice<T> | Uint8Array,
-  length: number,
-  typeHint: 'byte',
-): VarRef<Uint8Array>
-export function sliceToArrayPointer<T>(
-  slice: Slice<T> | Uint8Array,
-  length: number,
-): VarRef<T[]>
-export function sliceToArrayPointer<T>(
-  slice: Slice<T> | Uint8Array,
-  length: number,
-  _typeHint?: string,
-): VarRef<T[] | Uint8Array> {
-  // The slice holds the whole array.
-  if (len(slice) < length) {
-    runtimePanic(
-      `runtime error: cannot convert slice with length ${len(slice)} to array or pointer to array with length ${length}`,
-    )
-  }
-
-  // A Go array is a JavaScript array, so a window is seen through a proxy
-  // that reads and writes its backing array.
-  let view = goSlice(slice as Slice<T>, 0, length) as T[] | Uint8Array
-  if (view instanceof GoSlice) {
-    const target: ArrayViewTarget<T> = Object.assign([], { __meta__: view })
-    view = new Proxy(target, arrayViewProxyHandler)
-  }
-
-  // The pointer reads the view, and storing an array copies into it.
-  const ref = varRef(view)
-  Object.defineProperty(ref, 'value', {
-    get: () => view,
-    set: (value: T[] | Uint8Array) => {
-      copy(view as Slice<T>, value as Slice<T>)
-    },
-  })
-  return ref
 }
 
 /**

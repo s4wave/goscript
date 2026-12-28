@@ -1,0 +1,16 @@
+nil true
+empty true
+addr true
+addr b 1
+addr s 16
+addr p 12
+eq true
+ne false
+eq gen true
+eq iface true
+eq key 1
+cast 262147
+elem true
+slice [1 20 3 4] 2 2 true
+param [1 3] [2] [1 2 2 4] true
+param b [1 3] [2] [1 2 2 4] true

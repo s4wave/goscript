@@ -132,7 +132,7 @@ func (o *LoweringOwner) lowerConversionExpr(
 
 	// Slice to array and array pointer conversions copy or alias the elements.
 	if array := pointerToArrayType(targetType); array != nil {
-		if slice, ok := types.Unalias(sourceType).Underlying().(*types.Slice); ok && types.Identical(array.Elem(), slice.Elem()) {
+		if slice, ok := coreUnderlying(sourceType).(*types.Slice); ok && types.Identical(array.Elem(), slice.Elem()) {
 			result := o.runtimeOwner.QualifiedHelper(RuntimeHelperSliceToArrayPointer) +
 				"<" + o.tsTypeFor(ctx, array.Elem()) + ">(" +
 				value + ", " + strconv.FormatInt(array.Len(), 10)
@@ -147,7 +147,7 @@ func (o *LoweringOwner) lowerConversionExpr(
 		}
 	}
 	if array, ok := types.Unalias(targetType).Underlying().(*types.Array); ok {
-		if slice, ok := types.Unalias(sourceType).Underlying().(*types.Slice); ok && types.Identical(array.Elem(), slice.Elem()) {
+		if slice, ok := coreUnderlying(sourceType).(*types.Slice); ok && types.Identical(array.Elem(), slice.Elem()) {
 			result := o.runtimeOwner.QualifiedHelper(RuntimeHelperSliceToArray) +
 				"<" + o.tsTypeFor(ctx, array.Elem()) + ">(" +
 				value + ", " + strconv.FormatInt(array.Len(), 10)

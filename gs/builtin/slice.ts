@@ -22,6 +22,7 @@ export {
 import {
   GoSlice,
   addressBases,
+  arrayViewProxyHandler,
   arrayIndex,
   asArray,
   byteAddressBaseAt,
@@ -38,6 +39,7 @@ import {
   sliceRange,
   stringToBytes,
   typedElements,
+  type ArrayViewTarget,
   type ByteAddressSource,
   type Slice,
   type SliceProxy,
@@ -96,7 +98,6 @@ export {
   makeSlice,
   sliceLen,
   sliceToArray,
-  sliceToArrayPointer,
   zeroLike,
 } from './slice/slice-ops.js'
 
@@ -475,6 +476,50 @@ export function arrayPointerFromIndexRef<T>(
   return new ArrayPointer(ref, view as Slice<T> | T[] | Uint8Array)
 }
 
+/**
+ * sliceToArrayPointer keeps element and whole-array writes in the slice backing.
+ */
+export function sliceToArrayPointer<T>(
+  slice: Slice<T> | Uint8Array,
+  length: number,
+  typeHint: 'byte',
+): VarRef<Uint8Array>
+export function sliceToArrayPointer<T>(
+  slice: Slice<T> | Uint8Array,
+  length: number,
+): VarRef<T[]>
+export function sliceToArrayPointer<T>(
+  slice: Slice<T> | Uint8Array,
+  length: number,
+  _typeHint?: string,
+): VarRef<T[] | Uint8Array> {
+  // The slice holds the whole array.
+  if (len(slice) < length) {
+    runtimePanic(
+      `runtime error: cannot convert slice with length ${len(slice)} to array or pointer to array with length ${length}`,
+    )
+  }
+
+  // A nil slice converts to a nil pointer, which the type leaves out, since
+  // only a pointer to an array without elements can be nil.
+  if (slice === null) return null! as VarRef<T[]>
+
+  // A Go array is a JavaScript array, so a window is seen through a proxy
+  // that reads and writes its backing array.
+  let view = goSlice(slice as Slice<T>, 0, length, length) as T[] | Uint8Array
+  if (view instanceof GoSlice) {
+    const target: ArrayViewTarget<T> = Object.assign([], { __meta__: view })
+    view = new Proxy(target, arrayViewProxyHandler)
+  }
+
+  // The pointer reads the view, and storing an array copies into it.
+  return length === 0 ?
+      varRef(view)
+    : (new ArrayPointer(indexRef(slice as Slice<T>, 0), view) as VarRef<
+        T[] | Uint8Array
+      >)
+}
+
 // ArrayPointer is a pointer to an array that is a window on the elements of a
 // slice or array from the one that element refers to on, whose address it has.
 class ArrayPointer<T> implements VarRef<Slice<T> | T[] | Uint8Array> {
@@ -527,8 +572,11 @@ export function indexAddress<T>(
     backingIndex = typed.byteOffset + index * typed.BYTES_PER_ELEMENT
     length = typed.length
   } else if (isComplexSlice(collection)) {
-    backing = collection.__meta__.backing
-    backingIndex = collection.__meta__.offset + index
+    backing = elementBacking(collection.__meta__.backing)
+    backingIndex = elementBackingIndex(
+      collection.__meta__.backing,
+      collection.__meta__.offset + index,
+    )
     length = collection.__meta__.length
   } else if (isArrayOrGoSlice(collection)) {
     backing = collection
