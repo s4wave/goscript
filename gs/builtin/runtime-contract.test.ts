@@ -430,6 +430,21 @@ describe('builtin runtime contract helpers', () => {
     ])
   })
 
+  it('shares the interface fields of a copied anonymous struct value', () => {
+    // An interface field holds a struct value that never changes, whose copy
+    // would lose the type of its box.
+    const boxed = markAsStructValue({ n: 1, clone: () => ({ n: 1 }) })
+    const pair = anonymousStructValue(
+      { err: boxed },
+      {
+        kind: TypeKind.Struct,
+        methods: [],
+        fields: [{ name: 'err', type: 'error' }],
+      },
+    )
+    expect(cloneStructValue(pair).err).toBe(boxed)
+  })
+
   it('forwards the promoted methods of an anonymous struct value', () => {
     const closeInfo: TypeInfo = {
       kind: TypeKind.Interface,
