@@ -45,6 +45,7 @@ import {
   indexString,
 } from './slice/slice-core.js'
 import {
+  cap,
   copy,
   checkSliceBounds,
   goSlice,
@@ -233,6 +234,33 @@ export function indexRef<T>(
     return new ArrayIndexReference(collection, index)
   }
   runtimePanic('runtime error: index on unsupported type')
+}
+
+// emptyData is the pointer to the data of slices without a backing array.
+const emptyData = varRef<unknown>(undefined)
+
+/**
+ * sliceDataRef returns the pointer to the first element of the backing array of
+ * a slice from its start on, also if its length is 0, or null for a nil slice.
+ * A slice without capacity has a pointer that is not nil and leads nowhere. As
+ * in Go, it does not lead behind the backing array.
+ */
+export function sliceDataRef<T>(
+  slice: Slice<T> | TypedSlice,
+): VarRef<T> | null {
+  if (slice === null || slice === undefined) return null
+  if (slice.length > 0) return indexRef(slice as Slice<T>, 0)
+  if (cap(slice) > 0) return indexRef(goSlice(slice as Slice<T>, 0, 1), 0)
+  const typed = typedElements(slice)
+  if (typed !== undefined && typed.buffer.byteLength > 0) {
+    const ctor = typed.constructor as TypedSliceConstructor
+    return indexRef<any>(new ctor(typed.buffer, 0, 1), 0)
+  }
+  if (typed === undefined && isComplexSlice<T>(slice as Slice<T>)) {
+    const { backing } = sliceRange(slice as any)
+    if (backing.length > 0) return indexRef(backing as T[], 0)
+  }
+  return emptyData as VarRef<T>
 }
 
 // ArrayIndexReference is the reference to an element of a JavaScript array or

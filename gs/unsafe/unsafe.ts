@@ -4,33 +4,6 @@
 
 import * as $ from '../builtin/index.js'
 
-const stringDataPointer = Symbol('stringDataPointer')
-const sliceDataPointer = Symbol('sliceDataPointer')
-
-// StringDataPointer is the pointer returned by StringData. Pointer arithmetic
-// and conversions read __goData, a pointer to the first of the string's bytes.
-interface StringDataPointer {
-  [stringDataPointer]: true
-  value: string
-  readonly __goData: $.VarRef<unknown>
-}
-
-// SliceDataPointer is the pointer returned by SliceData, which refers to the
-// whole slice so that Slice can return a view sharing its backing array.
-interface SliceDataPointer {
-  [sliceDataPointer]: true
-  slice: $.Slice<unknown> | $.TypedSlice
-  readonly __goData: $.VarRef<unknown>
-}
-
-function isStringDataPointer(ptr: Pointer): ptr is StringDataPointer {
-  return typeof ptr === 'object' && ptr !== null && stringDataPointer in ptr
-}
-
-function isSliceDataPointer(ptr: Pointer): ptr is SliceDataPointer {
-  return typeof ptr === 'object' && ptr !== null && sliceDataPointer in ptr
-}
-
 // isASCII reports whether s has one byte per character.
 function isASCII(s: string): boolean {
   for (let i = 0; i < s.length; i++) {
@@ -93,8 +66,8 @@ export function Add(
 }
 
 // Slice returns a slice of len elements for a pointer to an element of a
-// slice, from &s[i] or SliceData, sharing its backing array, or the bytes of a
-// pointer produced by StringData. The compiler passes the type hint of the
+// slice, from &s[i] or SliceData, sharing its backing array, or to the bytes of
+// a string, from StringData, or to any other memory. The compiler passes the type hint of the
 // elements when a typed array holds them: a slice held in a typed array of
 // another kind of elements is then viewed as these elements, as
 // unsafe.Slice((*byte)(unsafe.Pointer(&s[0])), n) views the memory of s. It
@@ -105,19 +78,20 @@ export function Slice<T = number>(
   elementHint?: string,
   layout?: $.ByteLayout,
 ): $.Slice<T> {
-  // A pointer into a slice views its backing array from its element on.
+  // Go checks the length, and then that only nil has no elements.
   const n = lengthOf(len)
+  if (n < 0) $.runtimePanic('runtime error: unsafe.Slice: len out of range')
+  if (ptr === null) {
+    if (n === 0) return null
+    $.runtimePanic(
+      'runtime error: unsafe.Slice: ptr is nil and len is not zero',
+    )
+  }
+
+  // A pointer into a slice views its backing array from its element on.
   const element = sliceElementOf(ptr)
   if (element !== undefined) {
     return elementsAt(ptr, element, n, elementHint, layout) as $.Slice<T>
-  }
-
-  // A pointer into a string reads its bytes.
-  if (isStringDataPointer(ptr)) {
-    return $.goSlice($.stringToBytes(ptr.value), 0, n) as $.Slice<T>
-  }
-  if (ptr === null && n === 0) {
-    return null
   }
 
   // Any other pointer into memory views the elements there.
@@ -125,6 +99,7 @@ export function Slice<T = number>(
   if (view !== undefined) {
     return view as $.Slice<T>
   }
+  if (n === 0) return $.makeSlice<T>(0, 0, elementHint)
   throw new Error(
     'unsafe.Slice is not supported in JavaScript/TypeScript: direct memory access is not available in JavaScript',
   )
@@ -139,9 +114,6 @@ interface SliceElement {
 // sliceElementOf returns the slice element that ptr points to, for a pointer
 // from SliceData or from &s[i], or undefined for any other pointer.
 function sliceElementOf(ptr: Pointer): SliceElement | undefined {
-  if (isSliceDataPointer(ptr)) {
-    return { slice: ptr.slice, index: 0 }
-  }
   if ($.isVarRef(ptr) && ptr.__goCollection !== undefined) {
     const slice = ptr.__goCollection as $.Slice<unknown> | $.TypedSlice
     return { slice, index: ptr.__goIndex ?? 0 }
@@ -184,39 +156,36 @@ function sliceAt(
   return $.goSlice(slice as $.Slice<unknown>, index, index + n, index + n)
 }
 
-// SliceData returns a pointer to the underlying array of the slice,
-// which Slice and String can read. It returns nil for a nil slice.
-export function SliceData(slice: $.Slice<unknown> | $.TypedSlice): Pointer {
-  if (slice === null) {
-    return null
-  }
-  return {
-    [sliceDataPointer]: true,
-    slice,
-    get __goData() {
-      return $.indexRef(slice as $.Slice<unknown>, 0)
-    },
-  } satisfies SliceDataPointer
+// SliceData returns a pointer to the underlying array of the slice: to its
+// first element where it has capacity, or else to an unspecified place. It
+// returns nil for a nil slice.
+export function SliceData(slice: $.TypedSlice): $.VarRef<number> | null
+export function SliceData<T>(slice: $.Slice<T>): $.VarRef<T> | null
+export function SliceData<T>(
+  slice: $.Slice<T> | $.TypedSlice,
+): $.VarRef<T> | null {
+  return $.sliceDataRef(slice as $.Slice<T>)
 }
 
-// String returns a string of len bytes for a pointer produced by StringData,
-// or by SliceData for a byte slice.
+// String returns a string of the len bytes that ptr points to.
 export function String(ptr: Pointer, len: IntegerType): string {
-  // Only pointers into a string or a slice have memory to read.
+  // Go checks the length, and then that only nil has no bytes.
   const n = lengthOf(len)
-  if (isStringDataPointer(ptr)) {
-    if (n === ptr.value.length && isASCII(ptr.value)) {
-      return ptr.value
-    }
-    return $.bytesToString($.stringToBytes(ptr.value).subarray(0, n))
-  }
-  if (isSliceDataPointer(ptr)) {
-    return $.bytesToString(
-      $.goSlice(ptr.slice as $.Slice<number>, 0, n) as $.Slice<number>,
+  if (n < 0) $.runtimePanic('runtime error: unsafe.String: len out of range')
+  if (n === 0) return ''
+  if (ptr === null) {
+    $.runtimePanic(
+      'runtime error: unsafe.String: ptr is nil and len is not zero',
     )
   }
-  if (ptr === null && n === 0) {
-    return ''
+
+  // The data of a whole string is that string.
+  if (
+    ptr instanceof $.StringDataRef &&
+    n === ptr.text.length &&
+    isASCII(ptr.text)
+  ) {
+    return ptr.text
   }
   const element = sliceElementOf(ptr)
   const bytes =
@@ -231,16 +200,10 @@ export function String(ptr: Pointer, len: IntegerType): string {
   )
 }
 
-// StringData returns a pointer that Slice and String can read as UTF-8 bytes.
-export function StringData(str: string): Pointer {
-  let bytes: $.VarRef<unknown> | undefined
-  return {
-    [stringDataPointer]: true,
-    value: str,
-    get __goData() {
-      return (bytes ??= $.indexRef($.stringToBytes(str) as Uint8Array, 0))
-    },
-  } satisfies StringDataPointer
+// StringData returns a pointer to the bytes of a string, or nil for the empty
+// string. As in Go, they must not be written.
+export function StringData(str: string): $.VarRef<number> | null {
+  return $.stringDataRef(str)
 }
 
 // Pointer converts a value to an unsafe.Pointer for atomic operations

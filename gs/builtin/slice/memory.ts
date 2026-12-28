@@ -946,10 +946,6 @@ export function placeOf(
   const known = placeOfPointer(pointer) ?? byteViews.get(pointer)
   if (known !== undefined) return known
 
-  // The data pointer of a slice or string points to its first element.
-  const data = (pointer as { __goData?: VarRef<unknown> }).__goData
-  if (data !== undefined) return placeOf(data, given)
-
   // An element has a place in its backing array.
   const layout = given ?? pointerLayouts.get(pointer)
   if (!isVarRef(pointer))

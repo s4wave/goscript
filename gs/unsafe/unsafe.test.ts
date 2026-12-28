@@ -56,10 +56,17 @@ describe('unsafe package', () => {
     expect(unsafe.String(unsafe.Add(data, 1), 3)).toBe('ell')
   })
 
-  it('should throw error for Slice', () => {
+  it('checks the pointer and length of Slice', () => {
+    const x = $.varRef(1)
     expect(() => unsafe.Slice(null, 1)).toThrow(
-      'unsafe.Slice is not supported in JavaScript/TypeScript',
+      'unsafe.Slice: ptr is nil and len is not zero',
     )
+    expect(() => unsafe.Slice(null, -1)).toThrow(
+      'unsafe.Slice: len out of range',
+    )
+    expect(() => unsafe.Slice(x, 1)).toThrow('unsafe.Slice is not supported')
+    expect($.len(unsafe.Slice(x, 0))).toBe(0)
+    expect(unsafe.Slice(x, 0)).not.toBe(null)
   })
 
   it('round-trips SliceData through Slice sharing the backing array', () => {
@@ -84,9 +91,51 @@ describe('unsafe package', () => {
     expect(unsafe.String(null, 0)).toBe('')
   })
 
-  it('should throw error for String', () => {
+  it('checks the pointer and length of String', () => {
     expect(() => unsafe.String(null, 1)).toThrow(
-      'unsafe.String is not supported in JavaScript/TypeScript',
+      'unsafe.String: ptr is nil and len is not zero',
+    )
+    expect(() => unsafe.String(null, -1)).toThrow(
+      'unsafe.String: len out of range',
+    )
+  })
+
+  it('returns pointers to the elements of a slice from SliceData', () => {
+    for (const s of [
+      $.makeSlice<number>(3, 4, 'uint16'),
+      $.makeSlice<number>(3, 4, 'byte'),
+      $.makeSlice<number>(3, 4, undefined, () => 0),
+    ]) {
+      const tail = unsafe.SliceData($.goSlice(s, 1))
+      tail!.value = 7
+      expect($.index(s!, 1)).toBe(7)
+      expect($.pointerEqual(tail, $.indexRef(s!, 1))).toBe(true)
+      expect($.pointerEqual(tail, unsafe.SliceData(s))).toBe(false)
+
+      // Elements after the length are in the backing array, too.
+      unsafe.SliceData($.goSlice(s, 3))!.value = 9
+      expect($.index($.goSlice(s, 3, 4)!, 0)).toBe(9)
+    }
+
+    // A slice without capacity has data that is not nil.
+    expect(unsafe.SliceData($.makeSlice<number>(0, 0, 'byte'))).not.toBe(null)
+    const words = $.makeSlice<number>(2, 2, 'uint32')
+    const end = $.goSlice(words, 2)
+    expect($.len(unsafe.Slice(unsafe.SliceData(end), 0))).toBe(0)
+    expect(unsafe.SliceData(end)).not.toBe(null)
+  })
+
+  it('returns pointers to the bytes of a string from StringData', () => {
+    const data = unsafe.StringData('xyz')
+    expect(data!.value).toBe(120)
+    expect(unsafe.StringData('xyz')).toBe(data)
+    expect(unsafe.StringData('')).toBe(null)
+
+    // A slice of the bytes has the same pointers.
+    const bytes = unsafe.Slice<number>(data, 3)
+    expect($.pointerEqual($.indexRef(bytes!, 0), data)).toBe(true)
+    expect($.pointerEqual($.indexRef(bytes!, 1), unsafe.Add(data, 1))).toBe(
+      true,
     )
   })
 

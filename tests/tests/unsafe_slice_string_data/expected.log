@@ -1,0 +1,101 @@
+slicedata eq true
+slicedata eq typed ptr true
+slicedata uptr 4
+slicedata deref 9 [1 9 3]
+slicedata deref str z[z b]
+slicedata deref struct 7 {7 4} [{1 2} {7 4}]
+slicedata add 3
+slicedata add struct {3 4}
+slicedata add str b
+slicedata add i64 18446744073709551614
+slicedata add int -2
+slicedata cast 1065353216
+slicedata cast arr [1 0 0 0 2 0 0 0]
+slicedata cast struct {1 2}
+slicedata struct cast [1 2]
+slicedata nil true
+slicedata empty true
+slicedata empty add true
+slicedata cap [5]
+slicedata cap str [q]
+slicedata cap eq true
+slicedata cap uptr 4
+slicedata end true
+slicedata stable true
+slicedata differs false
+slicedata key 4
+slicedata iface true
+slicedata iface assert true 1
+slicedata printT *uint16
+slicedata ptr param [1 7]
+slicedata struct method 2 [0 3 0 0 0 0]
+slicedata uptr cmp nil 0
+again [1 8 3] [8 3] 2 2
+again str [c b] [c b]
+again nil true
+again empty false
+again struct [{5 2}] [{5 2}]
+data gen 2
+slice over [1 2 3 4]
+slice other [1 0 2 0]
+slice of var 16909061
+slice of var str b1 1
+slice of var struct {1 5} [{1 5}]
+slice of var bytes [4 3 2 1]
+slice of field 6
+slice of field str m
+slice of ptr true
+slice nil 0 true
+slice nil 1 PANIC runtime error: unsafe.Slice: ptr is nil and len is not zero
+slice neg PANIC runtime error: unsafe.Slice: len out of range
+slice neg elem PANIC runtime error: unsafe.Slice: len out of range
+slice 0 false 0
+slice array [1 2 9 4] 2 2
+slice big [1 2]
+slice u8 len [1 2]
+string héllo
+string part hé
+string empty ""
+string nil ""
+string nil 1 PANIC runtime error: unsafe.String: ptr is nil and len is not zero
+string neg PANIC runtime error: unsafe.String: len out of range
+string neg bytes PANIC runtime error: unsafe.String: len out of range
+string gen abc
+string from slice bc
+string from elem bc
+string from arr bc
+string from field bc
+string from u32 abcd
+string from u32s abcde
+string from empty slice true
+string invalid utf8 "\xffa\xc3"
+stringdata bytes [104 195 169 108 108 111]
+stringdata bytes empty 0
+stringdata deref 121
+stringdata add 122
+stringdata u32 1684234849
+stringdata same true
+stringdata ptr var true
+stringdata arr [120 121 122]
+stringdata add string xy
+stringdata slice window xy
+b2s header hdr
+bs named ab
+field L [1 9 3]
+field via view [5 2 3]
+field via add [1 2]
+field E [p q]
+field R flat [[0 0] [0 2]]
+field R slicedata 64
+field B slicedata 26
+field B slicedata empty 26
+field B string ABC
+gen [1 2 3] [4 5] 8
+gen str [2 3] [4] 32
+gen u8 [4 5]
+view then data [1 7] 4
+view struct then data [{1 2} {7 4}] [1 2 7 4]
+view struct slice [{1 2} {3 8}] {1 2}
+view string ab
+ptr array of slicedata [1 7 3]
+ptr array of slicedata str [1 7]
