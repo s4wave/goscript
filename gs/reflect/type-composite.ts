@@ -1324,9 +1324,9 @@ export class StructType implements Type {
   }
 
   public FieldByNameFunc(
-    match: (name: string) => boolean,
+    match: ((name: string) => boolean) | null,
   ): [StructField, boolean] {
-    return typeFieldByNameFunc(this, match)
+    return typeFieldByNameFunc(this, match!)
   }
 
   public Key(): Type {
@@ -1684,9 +1684,9 @@ export class ChannelType implements Type {
   }
 
   public FieldByNameFunc(
-    match: (name: string) => boolean,
+    match: ((name: string) => boolean) | null,
   ): [StructField, boolean] {
-    return typeFieldByNameFunc(this, match)
+    return typeFieldByNameFunc(this, match!)
   }
 
   public Key(): Type {
@@ -1865,9 +1865,9 @@ export class InterfaceType implements Type {
   }
 
   public FieldByNameFunc(
-    match: (name: string) => boolean,
+    match: ((name: string) => boolean) | null,
   ): [StructField, boolean] {
-    return typeFieldByNameFunc(this, match)
+    return typeFieldByNameFunc(this, match!)
   }
 
   public Key(): Type {

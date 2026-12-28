@@ -138,7 +138,10 @@ export class Replacer {
   }
 
   // WriteString writes s to w with all replacements performed.
-  public WriteString(w: io.Writer, s: string): io.Awaitable<io.IOResult> {
+  public WriteString(
+    w: io.Writer | null,
+    s: string,
+  ): io.Awaitable<io.IOResult> {
     const r = this
     r.buildOnce()
     return r.r!.WriteString(w, s)
@@ -192,7 +195,7 @@ export class Replacer {
 
 type replacer = null | {
   Replace(s: string): string
-  WriteString(w: io.Writer, s: string): io.Awaitable<io.IOResult>
+  WriteString(w: io.Writer | null, s: string): io.Awaitable<io.IOResult>
 }
 
 $.registerInterfaceType(
@@ -485,7 +488,10 @@ class genericReplacer {
     return result
   }
 
-  public WriteString(w: io.Writer, s: string): io.Awaitable<io.IOResult> {
+  public WriteString(
+    w: io.Writer | null,
+    s: string,
+  ): io.Awaitable<io.IOResult> {
     const self = this
     return io.runIO(
       (function* (): Generator<
@@ -494,7 +500,7 @@ class genericReplacer {
         io.IOResult
       > {
         const r = self
-        let sw = getStringWriter(w)
+        let sw = getStringWriter(w!)
         let last: number = 0
         let n: number = 0
         let prevMatchEmpty: boolean = false
@@ -656,7 +662,10 @@ class singleStringReplacer {
     return buf.String()
   }
 
-  public WriteString(w: io.Writer, s: string): io.Awaitable<io.IOResult> {
+  public WriteString(
+    w: io.Writer | null,
+    s: string,
+  ): io.Awaitable<io.IOResult> {
     const self = this
     return io.runIO(
       (function* (): Generator<
@@ -665,7 +674,7 @@ class singleStringReplacer {
         io.IOResult
       > {
         const r = self
-        let sw = getStringWriter(w)
+        let sw = getStringWriter(w!)
         let i: number = 0
         let n: number = 0
         for (;;) {
@@ -783,7 +792,10 @@ class byteStringReplacer {
     return $.bytesToString(buf)
   }
 
-  public WriteString(w: io.Writer, s: string): io.Awaitable<io.IOResult> {
+  public WriteString(
+    w: io.Writer | null,
+    s: string,
+  ): io.Awaitable<io.IOResult> {
     const self = this
     return io.runIO(
       (function* (): Generator<
@@ -792,7 +804,7 @@ class byteStringReplacer {
         io.IOResult
       > {
         const r = self
-        let sw = getStringWriter(w)
+        let sw = getStringWriter(w!)
         let last = 0
         let n: number = 0
         let err: $.GoError | null = null

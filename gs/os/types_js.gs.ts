@@ -734,7 +734,7 @@ export class File {
 		return [n, err]
 	}
 
-	public async ReadFrom(r: io.Reader): Promise<[bigint, $.GoError]> {
+	public async ReadFrom(r: io.Reader | null): Promise<[bigint, $.GoError]> {
 		// A nil *File is invalid, as Go's checkValid reports.
 		if (this == null) {
 			return [0n, ErrInvalid]
@@ -745,7 +745,7 @@ export class File {
 		const buf = $.makeSlice<number>(32 * 1024, undefined, "byte")
 		let written = 0
 		while (true) {
-			const [nr, er] = await (r.Read(buf) as Promise<[number, $.GoError]> | [number, $.GoError])
+			const [nr, er] = await (r!.Read(buf) as Promise<[number, $.GoError]> | [number, $.GoError])
 			if (nr > 0) {
 				const [nw, ew] = await this.Write($.goSlice(buf, 0, nr))
 				if (nw < 0 || nr < nw) {
@@ -833,7 +833,7 @@ export class File {
 		return this.nodeWriteAt(buf, position)
 	}
 
-	public async WriteTo(w: io.Writer): Promise<[bigint, $.GoError]> {
+	public async WriteTo(w: io.Writer | null): Promise<[bigint, $.GoError]> {
 		// A nil *File is invalid, as Go's checkValid reports.
 		if (this == null) {
 			return [0n, ErrInvalid]
@@ -846,7 +846,7 @@ export class File {
 		while (true) {
 			const [nr, er] = await this.Read(buf)
 			if (nr > 0) {
-				const [nw, ew] = await (w.Write($.goSlice(buf, 0, nr)) as Promise<[number, $.GoError]> | [number, $.GoError])
+				const [nw, ew] = await (w!.Write($.goSlice(buf, 0, nr)) as Promise<[number, $.GoError]> | [number, $.GoError])
 				if (nw < 0 || nr < nw) {
 					return [BigInt(written), ew ?? io.ErrShortWrite]
 				}

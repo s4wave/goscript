@@ -1,0 +1,14 @@
+0
+search PANIC runtime error: invalid memory address or nil pointer dereference
+3
+4 true
+a
+b
+c
+bb
+2 <nil>
+1 2
+go
+go
+m
+zz

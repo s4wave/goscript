@@ -161,7 +161,7 @@ export class Reader {
 	}
 
 	// WriteTo implements the [io.WriterTo] interface.
-	public WriteTo(w: io.Writer): [bigint, $.GoError] {
+	public WriteTo(w: io.Writer | null): [bigint, $.GoError] {
 		const writePromise = (async (): Promise<[bigint, $.GoError]> => {
 			const r = this
 			r.prevRune = -1

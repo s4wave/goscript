@@ -332,7 +332,7 @@ export class Buffer {
 	// the buffer as needed. The return value n is the number of bytes read. Any
 	// error except io.EOF encountered during the read is also returned. If the
 	// buffer becomes too large, ReadFrom will panic with [ErrTooLarge].
-	public ReadFrom(r: io.Reader): [bigint, $.GoError] {
+	public ReadFrom(r: io.Reader | null): [bigint, $.GoError] {
 		return (async (): Promise<[bigint, $.GoError]> => {
 			const b = $.pointerValue<Buffer>(this)
 			b.lastRead = 0
@@ -364,7 +364,7 @@ export class Buffer {
 	// The return value n is the number of bytes written; it always fits into an
 	// int, but it is int64 to match the [io.WriterTo] interface. Any error
 	// encountered during the write is also returned.
-	public WriteTo(w: io.Writer): [bigint, $.GoError] {
+	public WriteTo(w: io.Writer | null): [bigint, $.GoError] {
 		return (async (): Promise<[bigint, $.GoError]> => {
 			const b = $.pointerValue<Buffer>(this)
 			b.lastRead = 0

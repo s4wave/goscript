@@ -51,15 +51,15 @@ import * as $ from '@goscript/builtin/index.js'
 //	}
 export function Search<R extends $.MaybePromise<boolean>>(
 	n: number,
-	f: (i: number) => R,
+	f: ((i: number) => R) | null,
 ): $.CallbackResult<R, number> {
 	let left = 0
 	let right = n
 	while (left < right) {
 		const mid = Math.floor((left + right) / 2)
-		const found = f(mid)
+		const found = f!(mid)
 		if (found instanceof Promise) {
-			return searchFrom(left, right, f, found) as $.CallbackResult<R, number>
+			return searchFrom(left, right, f!, found) as $.CallbackResult<R, number>
 		}
 		if (found) right = mid
 		else left = mid + 1
@@ -85,14 +85,14 @@ async function searchFrom(
 }
 
 // Find uses binary search to find and return the smallest index i in [0, n)
-// at which cmp(i) <= 0. If there is no such index i, Find returns i = n.
-// The found result is true if i < n and cmp(i) == 0.
-// Find calls cmp(i) only for i in the range [0, n).
+// at which cmp!(i) <= 0. If there is no such index i, Find returns i = n.
+// The found result is true if i < n and cmp!(i) == 0.
+// Find calls cmp!(i) only for i in the range [0, n).
 //
-// To permit binary search, Find requires that cmp(i) > 0 for a leading
-// prefix of the range, cmp(i) == 0 in the middle, and cmp(i) < 0 for
+// To permit binary search, Find requires that cmp!(i) > 0 for a leading
+// prefix of the range, cmp!(i) == 0 in the middle, and cmp!(i) < 0 for
 // the final suffix of the range. (Each subrange could be empty.)
-// The usual way to establish this condition is to interpret cmp(i)
+// The usual way to establish this condition is to interpret cmp!(i)
 // as a comparison of a desired target value t against entry i in an
 // underlying indexed data structure x, returning <0, 0, and >0
 // when t < x[i], t == x[i], and t > x[i], respectively.
@@ -110,19 +110,19 @@ async function searchFrom(
 //	}.
 export function Find<R extends $.MaybePromise<number>>(
 	n: number,
-	cmp: (i: number) => R,
+	cmp: ((i: number) => R) | null,
 ): $.CallbackResult<R, [number, boolean]> {
 	const at = Search(n, (i) => {
-		const order: $.MaybePromise<number> = cmp(i)
+		const order: $.MaybePromise<number> = cmp!(i)
 		return order instanceof Promise ? order.then((v) => v <= 0) : order <= 0
 	})
 	if (at instanceof Promise) {
 		return at.then(async (i) => [
 			i,
-			i < n && (await cmp(i)) === 0,
+			i < n && (await cmp!(i)) === 0,
 		]) as $.CallbackResult<R, [number, boolean]>
 	}
-	const order = at < n ? cmp(at) : 1
+	const order = at < n ? cmp!(at) : 1
 	return (
 		order instanceof Promise ?
 			order.then((value) => [at, value === 0])

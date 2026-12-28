@@ -545,13 +545,15 @@ export class FileSet {
     this.files.sort((left, right) => left.Base() - right.Base())
   }
 
-  public RemoveFile(file: File): void {
-    this.files = this.files.filter((candidate) => candidate !== file)
+  public RemoveFile(file: File | $.VarRef<File> | null): void {
+    this.files = this.files.filter(
+      (candidate) => candidate !== $.pointerValueOrNil(file),
+    )
   }
 
-  public Iterate(yieldFile: (file: File) => boolean): void {
+  public Iterate(yieldFile: ((file: File) => boolean) | null): void {
     for (const file of this.files.slice()) {
-      if (!yieldFile(file)) {
+      if (!yieldFile!(file)) {
         return
       }
     }

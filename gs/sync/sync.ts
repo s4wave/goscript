@@ -224,11 +224,11 @@ export class WaitGroup {
   }
 
   // Go calls f in a new goroutine and adds that task to the WaitGroup.
-  public Go(f: () => void | Promise<void>): void {
+  public Go(f: (() => void | Promise<void>) | null): void {
     this.Add(1)
     queueMicrotask(async () => {
       try {
-        await f()
+        await f!()
       } finally {
         this.Done()
       }
@@ -417,13 +417,13 @@ export class Map {
   // Range calls f sequentially for each key and value present in the map.
   // It returns a promise only when f does.
   public Range(
-    f: (key: any, value: any) => boolean | globalThis.Promise<boolean>,
+    f: ((key: any, value: any) => boolean | globalThis.Promise<boolean>) | null,
   ): void | Promise<void> {
     const entries: [any, any][] = Array.from(this._data)
     for (let i = 0; i < entries.length; i++) {
-      const more = f(entries[i][0], entries[i][1])
+      const more = f!(entries[i][0], entries[i][1])
       if (more instanceof Promise) {
-        return this.rangeAsync(f, entries, i, more)
+        return this.rangeAsync(f!, entries, i, more)
       }
       if (!more) {
         return
