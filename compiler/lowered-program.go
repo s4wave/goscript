@@ -87,6 +87,9 @@ type loweredImport struct {
 	bare       bool
 	sideEffect bool
 	typeOnly   bool
+	// generated is whether the compiler added the import for a package that
+	// the Go file does not import, as for the type of an inferred value.
+	generated bool
 }
 
 type loweredExpr struct {
