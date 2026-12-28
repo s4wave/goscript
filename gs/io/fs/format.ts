@@ -10,12 +10,12 @@ import * as time from '@goscript/time/index.js'
 //
 //	-rw-r--r-- 100 1970-01-01 12:00:00 hello.go.
 export function FormatFileInfo(info: FileInfo): string {
-  let name = info!.Name()
+  let name = $.pointerValue<Exclude<FileInfo, null>>(info).Name()
   let b: string[] = []
-  b.push(fileModeString(info!.Mode()))
+  b.push(fileModeString($.pointerValue<Exclude<FileInfo, null>>(info).Mode()))
   b.push(' ')
 
-  let size = info!.Size()
+  let size = $.pointerValue<Exclude<FileInfo, null>>(info).Size()
   const usize = size >= 0n ? size : -size
   if (size < 0n) {
     b.push('-')
@@ -25,11 +25,15 @@ export function FormatFileInfo(info: FileInfo): string {
   b.push(' ')
 
   // Use a simple date format since time.DateTime is not available
-  b.push(info!.ModTime()!.Format(time.DateTime))
+  b.push(
+    $.pointerValue<Exclude<FileInfo, null>>(info)
+      .ModTime()!
+      .Format(time.DateTime),
+  )
   b.push(' ')
 
   b.push(name)
-  if (info!.IsDir()) {
+  if ($.pointerValue<Exclude<FileInfo, null>>(info).IsDir()) {
     b.push('/')
   }
 
@@ -43,18 +47,18 @@ export function FormatFileInfo(info: FileInfo): string {
 //	d subdir/
 //	- hello.go.
 export function FormatDirEntry(dir: DirEntry): string {
-  let name = dir!.Name()
+  let name = $.pointerValue<Exclude<DirEntry, null>>(dir).Name()
   let b: string[] = []
 
   // The Type method does not return any permission bits,
   // so strip them from the string.
-  let mode = fileModeString(dir!.Type())
+  let mode = fileModeString($.pointerValue<Exclude<DirEntry, null>>(dir).Type())
   mode = $.sliceString(mode, undefined, $.len(mode) - 9)
 
   b.push(mode)
   b.push(' ')
   b.push(name)
-  if (dir!.IsDir()) {
+  if ($.pointerValue<Exclude<DirEntry, null>>(dir).IsDir()) {
     b.push('/')
   }
   return b.join('')

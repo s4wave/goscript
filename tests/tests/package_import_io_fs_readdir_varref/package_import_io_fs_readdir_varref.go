@@ -28,4 +28,14 @@ func main() {
 	for _, entry := range entries {
 		println(entry.Name(), entry.IsDir())
 	}
+	// The file info of the root is a pointer to a field of the open directory.
+	err = fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
+		println(path, d.Name(), d.IsDir(), d.Type().IsDir())
+		return err
+	})
+	println("walk err:", err == nil)
+	info, err := fs.Stat(fsys, "b.txt")
+	println(fs.FormatFileInfo(info), err == nil)
+	matches, err := fs.Glob(fsys, "*.txt")
+	println(len(matches), err == nil)
 }

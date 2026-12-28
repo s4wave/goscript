@@ -1,3 +1,11 @@
 a.txt false
 b.txt false
 dir true
+. . true true
+a.txt a.txt false false
+b.txt b.txt false false
+dir dir true true
+dir/nested.txt nested.txt false false
+walk err: true
+---------- 1 0001-01-01 00:00:00 b.txt true
+2 true
