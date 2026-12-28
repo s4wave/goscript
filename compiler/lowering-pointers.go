@@ -1130,6 +1130,11 @@ func (o *LoweringOwner) lowerIndexExpr(ctx lowerFileContext, expr *ast.IndexExpr
 	index, indexDiagnostics := o.lowerExpr(ctx, expr.Index)
 	diagnostics := append(targetDiagnostics, indexDiagnostics...)
 	targetType := ctx.semPkg.source.TypesInfo.TypeOf(expr.X)
+
+	// The element type of an uninferred generic result is unknown.
+	if genericCallResultUninferred(ctx, expr.X) {
+		target = "(" + target + " as " + o.tsTypeFor(ctx, targetType) + ")"
+	}
 	switch {
 	case isStringType(targetType):
 		// A constant string lookup needs one byte, not a fresh UTF-8 buffer.
