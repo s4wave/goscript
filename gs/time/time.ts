@@ -211,6 +211,16 @@ export class Time {
     return [this._location.abbreviationAt(this.unixMs()), this.zoneOffset()]
   }
 
+  // ZoneBounds returns the bounds of the time zone in effect at the time. The
+  // zone begins at the first and the next one at the second; each is the zero
+  // Time where the zone goes back to the beginning or on forever.
+  public ZoneBounds(): [Time, Time] {
+    const [start, end] = this._location.boundsAt(this.unixMs())
+    const at = (ms: number | undefined) =>
+      ms === undefined ? new Time() : Time.fromUnix(ms, 0, this._location)
+    return [at(start), at(end)]
+  }
+
   // IsDST reports whether the zone in effect at time t is Daylight Saving Time,
   // which has the larger offset of the year.
   public IsDST(): boolean {
@@ -778,32 +788,29 @@ export const November: Month = 11
 export const December: Month = 12
 
 export function Month_String(m: Month): string {
-  return longMonthNames[m - 1] ?? '%!Month(' + String(m) + ')'
+  return longMonthNames[m - 1] ?? invalidName('Month', m)
 }
 
 $.registerTextMethod('time.Month', 'String', Month_String)
 
 // Weekday represents a day of the week.
-export enum Weekday {
-  Sunday = 0,
-  Monday = 1,
-  Tuesday = 2,
-  Wednesday = 3,
-  Thursday = 4,
-  Friday = 5,
-  Saturday = 6,
+export type Weekday = number
+
+export const Sunday: Weekday = 0
+export const Monday: Weekday = 1
+export const Tuesday: Weekday = 2
+export const Wednesday: Weekday = 3
+export const Thursday: Weekday = 4
+export const Friday: Weekday = 5
+export const Saturday: Weekday = 6
+
+// invalidName formats a number that is no Month or Weekday, as its uint64.
+function invalidName(type: string, value: number): string {
+  return '%!' + type + '(' + String(BigInt.asUintN(64, BigInt(value))) + ')'
 }
 
-export const Sunday = Weekday.Sunday
-export const Monday = Weekday.Monday
-export const Tuesday = Weekday.Tuesday
-export const Wednesday = Weekday.Wednesday
-export const Thursday = Weekday.Thursday
-export const Friday = Weekday.Friday
-export const Saturday = Weekday.Saturday
-
 export function Weekday_String(w: Weekday): string {
-  return longDayNames[w] ?? '%!Weekday(' + String(w) + ')'
+  return longDayNames[w] ?? invalidName('Weekday', w)
 }
 
 $.registerTextMethod('time.Weekday', 'String', Weekday_String)

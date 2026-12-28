@@ -5,10 +5,13 @@ import {
   FixedZone,
   February,
   LoadLocation,
+  Month_String,
   Parse,
   RFC3339,
   RFC3339Nano,
   UTC,
+  Unix,
+  Weekday_String,
 } from './index.js'
 
 // Every expectation is what go 1.27.5 prints for the same call, read by one
@@ -358,5 +361,42 @@ describe('time loading parity with go 1.27', () => {
       expect(loc, name).toBeNull()
       expect(err?.Error(), name).toBe(want)
     }
+  })
+})
+
+describe('zones', () => {
+  it('abbreviates zones that Intl names by offset', () => {
+    // The names are those of the time zone database that Go uses.
+    const names = (zone: string) => {
+      const [location] = LoadLocation(zone)
+      return [1705276800n, 1720915200n].map(
+        (sec) => Unix(sec, 0n).In(location!).Zone()[0],
+      )
+    }
+    expect(names('Asia/Tokyo')).toEqual(['JST', 'JST'])
+    expect(names('Asia/Kolkata')).toEqual(['IST', 'IST'])
+    expect(names('Asia/Shanghai')).toEqual(['CST', 'CST'])
+    expect(names('Australia/Sydney')).toEqual(['AEDT', 'AEST'])
+    expect(names('Australia/Lord_Howe')).toEqual(['+11', '+1030'])
+    expect(names('Pacific/Auckland')).toEqual(['NZDT', 'NZST'])
+    expect(names('Africa/Johannesburg')).toEqual(['SAST', 'SAST'])
+    expect(names('Asia/Dubai')).toEqual(['+04', '+04'])
+    expect(names('America/New_York')).toEqual(['EST', 'EDT'])
+    expect(names('Europe/Berlin')).toEqual(['CET', 'CEST'])
+  })
+
+  it('finds the bounds of the zone in use', () => {
+    const [location] = LoadLocation('America/New_York')
+    const [start, end] = Unix(1700000000n, 0n).In(location!).ZoneBounds()
+    expect(start.String()).toBe('2023-11-05 01:00:00 -0500 EST')
+    expect(end.String()).toBe('2024-03-10 03:00:00 -0400 EDT')
+    const [first, last] = Unix(0n, 0n).In(UTC).ZoneBounds()
+    expect([first.IsZero(), last.IsZero()]).toEqual([true, true])
+  })
+
+  it('names a month or weekday that there is not', () => {
+    expect(Month_String(13)).toBe('%!Month(13)')
+    expect(Month_String(-1)).toBe('%!Month(18446744073709551615)')
+    expect(Weekday_String(7)).toBe('%!Weekday(7)')
   })
 })

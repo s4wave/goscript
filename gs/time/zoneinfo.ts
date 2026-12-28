@@ -28,21 +28,77 @@ export class Location {
   }
 
   // abbreviationAt returns the abbreviated name of the zone in use at the
-  // Unix time ms in milliseconds, such as "CEST" or "EDT". Intl names many
-  // zones only by offset, as "GMT+9", in which case the name is the offset in
-  // Go's form for zones without an abbreviation, such as "+09" or "+0530".
+  // Unix time ms in milliseconds, such as "CEST" or "JST". A zone without one
+  // is named by its offset, such as "+04" or "+0530", as in Go.
   public abbreviationAt(ms: number): string {
-    // The short name is used when a locale has a real one for the zone.
     if (this._offset !== null) {
       return this._name
     }
-    for (let i = 0; i < shortZoneLocales.length; i++) {
-      const name = zoneName(shortZoneLocales[i], 'short', this.timeZone, ms)
-      if (!isOffsetZoneAbbreviation(name)) {
+
+    // Intl names only some zones, and names others that Go does not.
+    const zone = this.timeZone ?? hostZoneName()
+    const known = zoneAbbreviations().get(zone)
+    if (known !== undefined) {
+      const name = known.get(this.offsetAt(ms) / 3600)
+      if (name !== undefined) {
         return name
+      }
+    } else if (!numberedZones.test(zone)) {
+      for (const locale of shortZoneLocales) {
+        if (locale.zones !== undefined && !zone.startsWith(locale.zones)) {
+          continue
+        }
+        const name = zoneName(locale.name, 'short', this.timeZone, ms)
+        if (!isOffsetZoneAbbreviation(name)) {
+          return name
+        }
       }
     }
     return offsetText(this.offsetAt(ms)).replace(/00$/, '')
+  }
+
+  // boundsAt returns the Unix times in milliseconds at which the zone in use
+  // at ms begins and ends, which are undefined where it has no beginning or
+  // no end. Zones only change at whole seconds.
+  public boundsAt(ms: number): [number | undefined, number | undefined] {
+    if (this._offset !== null) {
+      return [undefined, undefined]
+    }
+    return [this.changeFrom(ms, -1), this.changeFrom(ms, 1)]
+  }
+
+  // changeFrom returns the time of the first change of the zone in use at ms
+  // in the given direction, if there is one between 1800 and 2100. No zone is
+  // in use for less than the length of a step.
+  private changeFrom(ms: number, direction: 1 | -1): number | undefined {
+    // Intl knows the names of zones from 1970 on only.
+    const same = (a: number, b: number) =>
+      this.offsetAt(a) === this.offsetAt(b) &&
+      (a < 0 || b < 0 || this.abbreviationAt(a) === this.abbreviationAt(b))
+    const step = direction * 14 * 86400000
+    let near = ms
+    let far = ms + step
+    while (same(far, ms)) {
+      if (far < -5364662400000 || far > 4102444800000) {
+        return undefined
+      }
+      near = far
+      far += step
+    }
+
+    // The change is after the earlier one of near and far, and not after the
+    // later one, which are brought together.
+    let [before, after] = direction > 0 ? [near, far] : [far, near]
+    const later = after
+    while (after - before > 1) {
+      const middle = Math.floor((before + after) / 2)
+      if (same(middle, later)) {
+        after = middle
+      } else {
+        before = middle
+      }
+    }
+    return after
   }
 
   // offsetOfName returns the offset of the zone abbreviated as name at the
@@ -128,7 +184,83 @@ export function LoadLocationFromTZData(
     : [location, null]
 }
 
-const shortZoneLocales = ['en-US', 'en-GB']
+// shortZoneLocales are the locales whose short zone names are used, for all
+// zones or for those that start with zones.
+const shortZoneLocales: { name: string; zones?: string }[] = [
+  { name: 'en-US' },
+  { name: 'en-GB' },
+  { name: 'en-ZA', zones: 'Africa/' },
+  { name: 'en-AU', zones: 'Australia/' },
+]
+
+// numberedZones matches the zones that Intl names, but whose name in the time
+// zone database is their offset.
+const numberedZones =
+  /^(Asia\/(Bahrain|Dubai|Muscat|Qatar)|Africa\/(Casablanca|El_Aaiun)|Australia\/(Eucla|LHI|Lord_Howe))$/
+
+// zoneAbbreviationTable holds the abbreviations, by their offset in hours, of
+// zones that no locale names as the time zone database does.
+const zoneAbbreviationTable: [string, string][] = [
+  ['GMT 0', 'Etc/GMT GMT'],
+  ['GMT 0 BST 1', 'Europe/Guernsey Europe/Isle_of_Man Europe/Jersey'],
+  ['GMT 0 IST 1', 'Eire Europe/Dublin'],
+  [
+    'MSK 3',
+    'Europe/Kirov Europe/Moscow Europe/Simferopol Europe/Volgograd W-SU',
+  ],
+  ['MET 1 MEST 2', 'MET'],
+  ['EAT 3', 'Indian/Antananarivo Indian/Comoro Indian/Mayotte'],
+  ['IST 2 IDT 3', 'Asia/Jerusalem Asia/Tel_Aviv Israel'],
+  ['PKT 5', 'Asia/Karachi'],
+  ['IST 5.5', 'Asia/Calcutta Asia/Kolkata'],
+  ['WIB 7', 'Asia/Jakarta Asia/Pontianak'],
+  ['WITA 8', 'Asia/Makassar Asia/Ujung_Pandang'],
+  ['WIT 9', 'Asia/Jayapura'],
+  [
+    'CST 8',
+    'Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Macao Asia/Macau Asia/Shanghai Asia/Taipei PRC ROC',
+  ],
+  ['HKT 8', 'Asia/Hong_Kong Hongkong'],
+  ['PST 8', 'Asia/Manila'],
+  ['KST 9', 'Asia/Pyongyang Asia/Seoul ROK'],
+  ['JST 9', 'Asia/Tokyo Japan'],
+  ['AEST 10 AEDT 11', 'Antarctica/Macquarie'],
+  [
+    'NZST 12 NZDT 13',
+    'Antarctica/McMurdo Antarctica/South_Pole NZ Pacific/Auckland',
+  ],
+  ['ChST 10', 'Pacific/Guam Pacific/Saipan'],
+  ['SST -11', 'Pacific/Midway Pacific/Pago_Pago Pacific/Samoa US/Samoa'],
+  ['HST -10 HDT -9', 'America/Adak America/Atka US/Aleutian'],
+  [
+    'MST -7 MDT -6',
+    'America/Ciudad_Juarez America/Dawson America/Hermosillo America/Mazatlan America/Whitehorse Canada/Yukon Mexico/BajaSur',
+  ],
+  ['CST -6', 'America/Chihuahua'],
+  ['CST -5 CDT -4', 'America/Havana Cuba'],
+  ['NST -3.5 NDT -2.5', 'America/St_Johns Canada/Newfoundland'],
+]
+
+let zoneAbbreviationMap: Map<string, Map<number, string>> | undefined
+
+// zoneAbbreviations returns the abbreviations of zoneAbbreviationTable by the
+// name of the zone and the offset in hours.
+function zoneAbbreviations(): Map<string, Map<number, string>> {
+  if (zoneAbbreviationMap === undefined) {
+    zoneAbbreviationMap = new Map()
+    for (const [text, zones] of zoneAbbreviationTable) {
+      const names = new Map<number, string>()
+      const words = text.split(' ')
+      for (let i = 0; i < words.length; i += 2) {
+        names.set(Number(words[i + 1]), words[i])
+      }
+      for (const zone of zones.split(' ')) {
+        zoneAbbreviationMap.set(zone, names)
+      }
+    }
+  }
+  return zoneAbbreviationMap
+}
 
 const twoDigitTable: string[] = Array.from({ length: 100 }, (_, i) =>
   i < 10 ? '0' + i : String(i),
@@ -147,9 +279,7 @@ export function offsetText(offset: number, separator = ''): string {
   const hours = Math.trunc(minutes / 60)
   const mins = minutes - hours * 60
   const hourStr = hours < 100 ? twoDigitTable[hours] : String(hours)
-  return (
-    (offset <= -60 ? '-' : '+') + hourStr + separator + twoDigitTable[mins]
-  )
+  return (offset <= -60 ? '-' : '+') + hourStr + separator + twoDigitTable[mins]
 }
 
 // offsetSeconds returns the offset in a long name such as "GMT-04:56:02".
@@ -240,4 +370,16 @@ function hostZoneProbe(): number {
   const january = new globalThis.Date(2000, 0, 1).getTimezoneOffset()
   const july = new globalThis.Date(2000, 6, 1).getTimezoneOffset()
   return january * 10000 + july
+}
+
+let hostZone: { name: string; probe: number } | undefined
+
+// hostZoneName returns the IANA name of the zone of the host.
+function hostZoneName(): string {
+  const probe = hostZoneProbe()
+  if (hostZone?.probe !== probe) {
+    const { timeZone } = new Intl.DateTimeFormat().resolvedOptions()
+    hostZone = { name: timeZone ?? 'UTC', probe }
+  }
+  return hostZone.name
 }

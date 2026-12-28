@@ -458,7 +458,11 @@ describe('time local zone abbreviation', () => {
     expect(at.Zone()).toEqual(['EDT', -14400])
 
     // A zone without one is named by its offset.
+    process.env.TZ = 'Asia/Dubai'
+    expect(at.Zone()).toEqual(['+04', 14400])
+
+    // The name is known where Intl gives an offset for a named zone.
     process.env.TZ = 'Asia/Kolkata'
-    expect(at.Zone()).toEqual(['+0530', 19800])
+    expect(at.Zone()).toEqual(['IST', 19800])
   })
 })
