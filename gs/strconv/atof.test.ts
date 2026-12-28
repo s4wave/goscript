@@ -118,4 +118,65 @@ describe('strconv.ParseFloat (Go float syntax)', () => {
       expect([s, v, (err as NumError).Err]).toEqual([s, 0, ErrSyntax])
     }
   })
+  it('rounds hexadecimal floats exactly, as Go atofHex does', () => {
+    // Values and bits printed by go 1.27.5 strconv.ParseFloat.
+    const cases: [string, number, string, boolean][] = [
+      // subnormals: the leading one sits below the normal range
+      ['0x1.fffffffffffffp-1023', 64, '0010000000000000', false],
+      ['0xd970E64P-1099', 64, '0000000000000007', false],
+      ['0x10p-1076', 64, '0000000000000004', false],
+      ['0x1p-1074', 64, '0000000000000001', false],
+      ['0x1p-1075', 64, '0000000000000000', false],
+      ['0x2p-1075', 64, '0000000000000001', false],
+      ['0x3p-1074', 64, '0000000000000003', false],
+      // a long mantissa with underscores and a negative sign
+      ['-0x280F5_6B9.7_FE36af3P-751', 64, '92d407ab5cbff1b5', false],
+      // ties round half to even: the dropped bit alone leaves the LSB even
+      ['0x1.00000000000008p0', 64, '3ff0000000000000', false],
+      ['0x1.00000000000018p0', 64, '3ff0000000000002', false],
+      ['0x1.00000000000008000p0', 64, '3ff0000000000000', false],
+      // a dropped digit far below the kept bits is a sticky bit
+      ['0x1.00000000000010000000000001p0', 64, '3ff0000000000001', false],
+      ['0x123456789abcdef0123456789abcdefp-64', 64, '43723456789abcdf', false],
+      // overflow to infinity carries ErrRange, and extreme exponents clamp
+      ['0x1.fffffffffffffp1023', 64, '7fefffffffffffff', false],
+      ['0x1.fffffffffffff8p1023', 64, '7ff0000000000000', true],
+      ['0x1.fffffffffffff000000000001p1023', 64, '7fefffffffffffff', false],
+      ['0x1p1024', 64, '7ff0000000000000', true],
+      ['0x1p+99999999999', 64, '7ff0000000000000', true],
+      ['0x1p-99999999999', 64, '0000000000000000', false],
+      ['0x0p99999', 64, '0000000000000000', false],
+      // float32 subnormals, ties and overflow
+      ['0x1p-150', 32, '00000000', false],
+      ['0x1p-149', 32, '00000001', false],
+      ['0x1p-1074', 32, '00000000', false],
+      ['0x1.000001p0', 32, '3f800000', false],
+      ['0x1.0000018p0', 32, '3f800001', false],
+      ['0x1.000003p0', 32, '3f800002', false],
+      ['0x1.fffffep127', 32, '7f7fffff', false],
+      ['0x1.ffffffp127', 32, '7f800000', true],
+      ['0x1p128', 32, '7f800000', true],
+    ]
+    const view = new DataView(new ArrayBuffer(8))
+    for (const [s, bitSize, wantBits, wantRange] of cases) {
+      const [v, err] = ParseFloat(s, bitSize)
+      const got =
+        bitSize === 32 ?
+          (() => {
+            view.setFloat32(0, v)
+            return view.getUint32(0).toString(16).padStart(8, '0')
+          })()
+        : (() => {
+            view.setFloat64(0, v)
+            return view.getBigUint64(0).toString(16).padStart(16, '0')
+          })()
+      expect([s, got], s).toEqual([s, wantBits])
+      if (wantRange) {
+        expect((err as NumError).Err, s).toBe(ErrRange)
+        expect((err as NumError).Num, s).toBe(s)
+      } else {
+        expect(err, s).toBeNull()
+      }
+    }
+  })
 })
