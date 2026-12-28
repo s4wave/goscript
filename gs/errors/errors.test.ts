@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import * as $ from '@goscript/builtin/index.js'
 
-import { AsType, ErrUnsupported, Is, Join, New } from './errors.js'
+import { As, AsType, ErrUnsupported, Is, Join, New, Unwrap } from './errors.js'
 
 class DNSError {
   public readonly IsNotFound = true
@@ -185,5 +185,54 @@ describe('errors.Is comparable named values', () => {
     const target = pairingError('mismatch')
     const wrapped = new PairingWrapper(pairingError('mismatch'))
     expect(Is(wrapped, target)).toBe(true)
+  })
+})
+
+describe('Join', () => {
+  it('wraps a single error too, in a value with its Go type', () => {
+    const one = New('one')
+    const joined = Join(null, one)!
+    expect(joined).not.toBe(one)
+    expect(joined.Error()).toBe('one')
+    expect(Is(joined, one)).toBe(true)
+    expect(Unwrap(joined)).toBeNull()
+    expect($.dynamicTypeString(joined)).toBe('*errors.joinError')
+
+    // The joined errors are a Go slice of the Unwrap() []error method.
+    const [unwrapper, ok] = $.typeAssertTuple<{ Unwrap(): $.Slice<$.GoError> }>(
+      joined,
+      {
+        kind: $.TypeKind.Interface,
+        methods: [$.methodSignature('Unwrap', [], [$.sliceType('error')])],
+      },
+    )
+    expect(ok).toBe(true)
+    expect($.asArray(unwrapper.Unwrap())).toEqual([one])
+  })
+})
+
+describe('As', () => {
+  const err = New('err')
+  const pointer = (elem: $.TypeInfo | string) =>
+    $.interfaceValue($.varRef(null), '*' + String(elem), $.pointerType(elem))
+
+  it('panics for a target that is not a non-nil pointer', () => {
+    expect(() => As(err, null)).toThrow('errors: target cannot be nil')
+    expect(() => As(err, 5)).toThrow('must be a non-nil pointer')
+    expect(() => As(err, $.basicInterfaceValue(5, 'int'))).toThrow(
+      'must be a non-nil pointer',
+    )
+    expect(As(null, 5)).toBe(false)
+  })
+
+  it('panics for a pointer to a type that is no error', () => {
+    const message = '*target must be interface or implement error'
+    expect(() => As(err, pointer($.basicType('string')))).toThrow(message)
+    expect(() => As(err, pointer($.pointerType($.basicType('int'))))).toThrow(
+      message,
+    )
+
+    // A type of a package may have an Error method that isn't registered.
+    expect(As(err, pointer('nowhere.Type'))).toBe(false)
   })
 })

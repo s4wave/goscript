@@ -181,11 +181,51 @@ export function As(err: $.GoError, target: any): boolean {
     return false
   }
 
-  if (target === null || typeof target !== 'object') {
-    throw new Error('errors: target cannot be nil')
+  if (target === null) {
+    $.panic('errors: target cannot be nil')
   }
+  if (
+    (typeof target !== 'object' && typeof target !== 'function') ||
+    $.isTypedNilValue(target)
+  ) {
+    $.panic('errors: target must be a non-nil pointer')
+  }
+  const targetType = asTargetType(target)
+  if (targetType === undefined && $.isNamedValueBox(target)) {
+    $.panic('errors: target must be a non-nil pointer')
+  }
+  if (targetType !== undefined && isNeverError(targetType)) {
+    $.panic('errors: *target must be interface or implement error')
+  }
+  return asInTree(err, target, targetType)
+}
 
-  if (assignAsTarget(err, target)) {
+// isNeverError reports whether a type is certain to be neither an interface
+// nor a type with an Error method: an unnamed type that can't have methods.
+// The methods of the named types of hand written packages aren't all known,
+// so any other type is given the benefit of the doubt.
+function isNeverError(type: $.TypeInfo | string): boolean {
+  const info = typeof type === 'string' ? $.getTypeByName(type) : type
+  if (info === undefined || info.typeName !== undefined) {
+    return false
+  }
+  if ($.isPointerTypeInfo(info)) {
+    return info.elemType !== undefined && isNeverError(info.elemType)
+  }
+  return (
+    !$.isInterfaceTypeInfo(info) &&
+    !$.isStructTypeInfo(info) &&
+    info.name !== 'error'
+  )
+}
+
+// asInTree walks err's tree for As, whose target points to targetType.
+function asInTree(
+  err: Exclude<$.GoError, null>,
+  target: any,
+  targetType: $.TypeInfo | string | undefined,
+): boolean {
+  if (assignAsTarget(err, target, targetType)) {
     return true
   }
 
@@ -203,20 +243,23 @@ export function As(err: $.GoError, target: any): boolean {
     const result = (err as any).Unwrap()
     if ($.isArrayOrGoSlice(result)) {
       for (const wrappedErr of result) {
-        if (wrappedErr !== null && As(wrappedErr, target)) {
+        if (wrappedErr !== null && asInTree(wrappedErr, target, targetType)) {
           return true
         }
       }
     } else if (result !== null && typeof result?.Error === 'function') {
-      return As(result, target)
+      return asInTree(result, target, targetType)
     }
   }
 
   return false
 }
 
-function assignAsTarget(err: Exclude<$.GoError, null>, target: any): boolean {
-  const targetType = asTargetType(target)
+function assignAsTarget(
+  err: Exclude<$.GoError, null>,
+  target: any,
+  targetType: $.TypeInfo | string | undefined,
+): boolean {
   if (targetType !== undefined) {
     const [matched, ok] = $.typeAssertTuple<any>(err, targetType)
     if (!ok) {
@@ -322,31 +365,36 @@ export function Join(...errs: $.GoError[]): $.GoError {
     return null
   }
 
-  if (nonNilErrs.length === 1) {
-    return nonNilErrs[0]
-  }
-
-  // Each element's Error() may be async, so the joined message resolves the
-  // elements when Error is called instead of interpolating Promises here.
-  const joinedError: Exclude<$.GoError, null> = {
-    Error: (): string | PromiseLike<string> => {
-      const messages = nonNilErrs.map((err) => err!.Error())
-      if (messages.every((message) => typeof message === 'string')) {
-        return (messages as string[]).join('\n')
-      }
-      return Promise.all(
-        messages.map((message) => Promise.resolve(message)),
-      ).then((resolved) => resolved.join('\n'))
-    },
-  }
-
-  // Add Unwrap method that returns the array of errors
-  ;(joinedError as any).Unwrap = $.withUnwrapSignature(
-    function (): $.GoError[] {
-      return nonNilErrs
-    },
-    true,
-  )
-
-  return joinedError
+  return new joinError($.arrayToSlice(nonNilErrs))
 }
+
+// joinError is the error that Join returns.
+class joinError {
+  constructor(public readonly errs: $.Slice<$.GoError>) {}
+
+  // Error joins the texts of the errors with newlines. The Error method of an
+  // element may be async, and the result is a promise then.
+  public Error(): string | PromiseLike<string> {
+    const messages = $.asArray(this.errs).map((err) => err!.Error())
+    if (messages.every((message) => typeof message === 'string')) {
+      return messages.join('\n')
+    }
+    return Promise.all(messages).then((resolved) => resolved.join('\n'))
+  }
+
+  public Unwrap(): $.Slice<$.GoError> {
+    return this.errs
+  }
+}
+
+$.withUnwrapSignature(joinError.prototype.Unwrap, true)
+$.registerErrorType(
+  'errors.joinError',
+  joinError,
+  [
+    $.structField('errs', $.sliceType('error'), [0], 0, false, {
+      pkgPath: 'errors',
+    }),
+  ],
+  [$.methodSignature('Unwrap', [], [$.sliceType('error')])],
+)

@@ -1,0 +1,22 @@
+false false true false false
+"a\nw EOF" true true
+true true <nil>
+true
+2 true
+true m true <nil>
+true x
+true 3 true false
+true true
+false
+asnil PANIC false errors: target cannot be nil
+asnonptr PANIC false errors: target must be a non-nil pointer
+asnilptr PANIC false errors: target must be a non-nil pointer
+asbad PANIC false errors: *target must be interface or implement error
+false
+m true
+*errors.errorString unsupported operation
+true <nil>
+true
+true
+*errors.joinError EOF false "EOF"
+*errors.errorString true
