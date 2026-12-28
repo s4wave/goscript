@@ -251,14 +251,14 @@ export async function afterByte(): globalThis.Promise<void> {
 	}
 	fmt.Println("direct", $.basicInterfaceValue($.wideUintSub(at($.unsafePointer($.fieldRef($.unsafePointer($.pointedPart<Mb>(x), __goscriptStatic8()), "mu"), __goscriptStatic9())), base), "uintptr"), $.basicInterfaceValue(4, "uintptr"), $.basicInterfaceValue($.wideUintSub(at($.unsafePointer($.fieldRef($.unsafePointer($.pointedPart<Mb>(x), __goscriptStatic8()), "t"), __goscriptStatic10())), base), "uintptr"), $.basicInterfaceValue(16, "uintptr"))
 
-	let m = reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic11()))!, $.unsafePointerAt(v.Field(4).Index(1).UnsafeAddr())).Interface()
+	let m = reflect.NewAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic12()))!, $.unsafePointerAt(v.Field(4).Index(1).UnsafeAddr())).Interface()
 	await sync.Mutex.prototype.Lock.call($.pointerValue<sync.Mutex>(((m as any)?.__goType === "*sync.Mutex" && (m as any).__goValue === undefined && (m as any).__isTypedNil !== true ? ((m as any) as sync.Mutex | $.VarRef<sync.Mutex> | null) : $.mustTypeAssert<sync.Mutex | $.VarRef<sync.Mutex> | null>(m, /* @__PURE__ */ $.pointerType("sync.Mutex")))))
-	fmt.Println("array", $.comparableEqual(m, $.interfaceValue($.indexRef($.fieldPart($.unsafePointer($.pointedPart<Mb>(x), __goscriptStatic8()), "ms"), 1), "*sync.Mutex", __goscriptStatic12())), ((x$ as Mb).ms)[1].TryLock(), ((x$ as Mb).ms)[0].TryLock())
+	fmt.Println("array", $.comparableEqual(m, $.interfaceValue($.indexRef($.fieldPart($.unsafePointer($.pointedPart<Mb>(x), __goscriptStatic8()), "ms"), 1), "*sync.Mutex", __goscriptStatic13())), ((x$ as Mb).ms)[1].TryLock(), ((x$ as Mb).ms)[0].TryLock())
 
 	let t = $.unsafeByteView<time.Time | $.VarRef<time.Time> | null>((v.Field(3).UnsafeAddr() as any), __goscriptStatic10())
 	$.assignStruct($.pointerValue<time.Time>(t), time.Unix(7n, 0n))
 	fmt.Println("time", $.basicInterfaceValue($.markAsStructValue($.cloneStructValue((x$ as Mb).t)).Unix(), "int64"), $.pointerEqual(t, $.fieldRef($.unsafePointer($.pointedPart<Mb>(x), __goscriptStatic8()), "t")))
-	bytes.Buffer.prototype.WriteString.call($.pointerValue<bytes.Buffer>($.unsafeByteView<bytes.Buffer | $.VarRef<bytes.Buffer> | null>((v.Field(5).UnsafeAddr() as any), __goscriptStatic13())), "yo")
+	bytes.Buffer.prototype.WriteString.call($.pointerValue<bytes.Buffer>($.unsafeByteView<bytes.Buffer | $.VarRef<bytes.Buffer> | null>((v.Field(5).UnsafeAddr() as any), __goscriptStatic14())), "yo")
 	fmt.Println("buffer", (x$ as Mb).bf.String())
 
 	let s = $.makeSlice<Mb>(3, undefined, undefined, () => new Mb(true))
@@ -272,7 +272,7 @@ export async function first(): globalThis.Promise<void> {
 	let f = reflect.ValueOf($.interfaceValue(x, "*main.First", /* @__PURE__ */ $.pointerType("main.First"))).Elem().Field(0)
 	let p = reflect.NewAt($.pointerValueOrNil(f.Type())!, $.unsafePointerAt(f.UnsafeAddr())).Interface()
 	await sync.Mutex.prototype.Lock.call($.pointerValue<sync.Mutex>(((p as any)?.__goType === "*sync.Mutex" && (p as any).__goValue === undefined && (p as any).__isTypedNil !== true ? ((p as any) as sync.Mutex | $.VarRef<sync.Mutex> | null) : $.mustTypeAssert<sync.Mutex | $.VarRef<sync.Mutex> | null>(p, /* @__PURE__ */ $.pointerType("sync.Mutex")))))
-	fmt.Println("first", $.comparableEqual(p, $.interfaceValue($.fieldRef($.unsafePointer($.pointedPart<First>(x), __goscriptStatic14()), "mu"), "*sync.Mutex", __goscriptStatic12())), (x$ as First).mu.TryLock(), f.UnsafeAddr() == at($.unsafePointer(x, __goscriptStatic14())))
+	fmt.Println("first", $.comparableEqual(p, $.interfaceValue($.fieldRef($.unsafePointer($.pointedPart<First>(x), __goscriptStatic15()), "mu"), "*sync.Mutex", __goscriptStatic13())), (x$ as First).mu.TryLock(), f.UnsafeAddr() == at($.unsafePointer(x, __goscriptStatic15())))
 }
 
 var __goscriptStatic0$value: any
@@ -332,22 +332,27 @@ function __goscriptStatic10(): any {
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "sync.Mutex", zero: () => $.markAsStructValue(new sync.Mutex()) }})
+	return __goscriptStatic11$value ??= ($.overrideTypeMethods("sync.Mutex", "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("sync.Mutex"), "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
+	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: __goscriptStatic11(), zero: () => $.markAsStructValue(new sync.Mutex()) }})
 }
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= ({ size: 40, align: 8, kind: "reference", reference: "bytes.Buffer" })
+	return __goscriptStatic13$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("sync.Mutex"), "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 var __goscriptStatic14$value: any
 function __goscriptStatic14(): any {
-	return __goscriptStatic14$value ??= ({ size: 12, align: 4, kind: "struct", create: () => new First(), fields: [{ key: "mu", offset: 0, layout: { size: 8, align: 4, kind: "reference", reference: "sync.Mutex" } }, { key: "n", offset: 8, layout: { size: 4, align: 4, kind: "scalar", scalar: "int32" } }] })
+	return __goscriptStatic14$value ??= ({ size: 40, align: 8, kind: "reference", reference: "bytes.Buffer" })
+}
+
+var __goscriptStatic15$value: any
+function __goscriptStatic15(): any {
+	return __goscriptStatic15$value ??= ({ size: 12, align: 4, kind: "struct", create: () => new First(), fields: [{ key: "mu", offset: 0, layout: { size: 8, align: 4, kind: "reference", reference: "sync.Mutex" } }, { key: "n", offset: 8, layout: { size: 4, align: 4, kind: "scalar", scalar: "int32" } }] })
 }
 
 var __goscriptAwait: any

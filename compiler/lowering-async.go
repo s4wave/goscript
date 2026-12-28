@@ -503,6 +503,7 @@ func (o *LoweringOwner) genericTypeArgsExpr(ctx lowerFileContext, callee ast.Exp
 	instanceArgs := instantiatedTypeArgs(ctx, callee)
 	entries := make([]string, 0, typeParams.Len())
 	static := true
+	typeFor := calleeIsReflectTypeFor(ctx, callee)
 	for idx := range typeParams.Len() {
 		var typ types.Type
 		if idx < len(typeArgExprs) {
@@ -516,7 +517,11 @@ func (o *LoweringOwner) genericTypeArgsExpr(ctx lowerFileContext, callee ast.Exp
 		if !typeIsHoistable(typ) {
 			static = false
 		}
-		entries = append(entries, typeParams.At(idx).Obj().Name()+": "+o.genericTypeDescriptorExpr(ctx, typ))
+		descriptor := o.genericTypeDescriptorExpr(ctx, typ)
+		if typeFor {
+			descriptor = o.reflectTypeForDescriptorExpr(ctx, typ, descriptor)
+		}
+		entries = append(entries, typeParams.At(idx).Obj().Name()+": "+descriptor)
 	}
 	if len(entries) == 0 {
 		return "undefined"
@@ -528,6 +533,29 @@ func (o *LoweringOwner) genericTypeArgsExpr(ctx lowerFileContext, callee ast.Exp
 		return o.hoistStatic(ctx, o.genericTypeArgsLiteral(entries))
 	}
 	return o.genericTypeArgsLiteral(entries)
+}
+
+// calleeIsReflectTypeFor reports whether callee is reflect.TypeFor, whose type
+// argument reflection describes by its type information alone.
+func calleeIsReflectTypeFor(ctx lowerFileContext, callee ast.Expr) bool {
+	selector, ok := callee.(*ast.SelectorExpr)
+	if !ok || selector.Sel.Name != "TypeFor" || ctx.semPkg == nil || ctx.semPkg.source == nil {
+		return false
+	}
+	function := ctx.semPkg.source.TypesInfo.Uses[selector.Sel]
+	return function != nil && function.Pkg() != nil && function.Pkg().Path() == "reflect"
+}
+
+// reflectTypeForDescriptorExpr returns descriptor, the type descriptor of typ,
+// or one whose type information also gives the methods of typ if it is a type of
+// an override package, as the conversion of a value of typ to an interface does.
+func (o *LoweringOwner) reflectTypeForDescriptorExpr(ctx lowerFileContext, typ types.Type, descriptor string) string {
+	info := o.runtimeTypeInfoExpr(typ)
+	described := o.overrideTypeInfo(ctx, typ, info)
+	if described == info {
+		return descriptor
+	}
+	return "{ type: " + described + ", zero: () => " + o.lowerZeroValueExprFor(ctx, typ) + " }"
 }
 
 // instantiatedTypeArgs resolves the full type argument list the type checker
