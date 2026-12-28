@@ -28,18 +28,25 @@ describe('NaN', () => {
     expect(Number.isNaN(MathNaN())).toBe(true)
   })
 
-  it('should canonicalize NaN bit patterns in float64 and float32 round trips', () => {
+  it('should return the default NaN bits for NaN', () => {
     expect(Float64bits(MathNaN())).toBe(0x7ff8000000000000n)
     expect(Float64bits(Number.NaN)).toBe(0x7ff8000000000000n)
-    const f64 = Float64frombits(0x7ff8000000000001n)
-    expect(Number.isNaN(f64)).toBe(true)
-    expect(Float64bits(f64)).toBe(0x7ff8000000000000n)
-
     expect(Float32bits(MathNaN())).toBe(0x7fc00000)
     expect(Float32bits(Number.NaN)).toBe(0x7fc00000)
+  })
+
+  // ECMAScript lets each engine choose the bits it stores for a NaN. V8 keeps
+  // the payload, as Go does, and JavaScriptCore stores the default NaN.
+  it('should keep a NaN payload or replace it with the default NaN', () => {
+    const f64 = Float64frombits(0x7ff8000000000001n)
+    expect(Number.isNaN(f64)).toBe(true)
+    expect([0x7ff8000000000001n, 0x7ff8000000000000n]).toContain(
+      Float64bits(f64),
+    )
+
     const f32 = Float32frombits(0x7fc00001)
     expect(Number.isNaN(f32)).toBe(true)
-    expect(Float32bits(f32)).toBe(0x7fc00000)
+    expect([0x7fc00001, 0x7fc00000]).toContain(Float32bits(f32))
   })
 })
 
