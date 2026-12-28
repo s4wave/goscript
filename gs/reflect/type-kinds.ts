@@ -45,11 +45,13 @@ import {
   typeInsSeq,
   typeMethodsSeq,
   typeOutsSeq,
+  typeOverflowComplex,
   type Type,
 } from './type-core.js'
 import {
   mergeMethodSignatureList,
   runtimeTypeString,
+  typeAlignment,
   typeAssignableTo,
   typeConvertibleTo,
   typeFieldByName,
@@ -234,6 +236,18 @@ export class BasicType implements Type {
         Kind_String(k) +
         ' Type',
     )
+  }
+
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
   }
 
   public Methods(): iter.Seq<Method> {
@@ -435,6 +449,18 @@ export class SliceType implements Type {
     throw new Error('reflect: call of reflect.Type.OverflowFloat on slice Type')
   }
 
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
+  }
+
   public Methods(): iter.Seq<Method> {
     return typeMethodsSeq(this)
   }
@@ -602,6 +628,18 @@ export class ArrayType implements Type {
     throw new Error('reflect: call of reflect.Type.OverflowFloat on array Type')
   }
 
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
+  }
+
   public Methods(): iter.Seq<Method> {
     return typeMethodsSeq(this)
   }
@@ -761,6 +799,18 @@ export class PointerType implements Type {
     throw new Error(
       'reflect: call of reflect.Type.OverflowFloat on pointer Type',
     )
+  }
+
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
   }
 
   public Methods(): iter.Seq<Method> {
@@ -980,6 +1030,18 @@ export class FunctionType implements Type {
 
   public OverflowFloat(_x: number): boolean {
     throw new Error('reflect: call of reflect.Type.OverflowFloat on func Type')
+  }
+
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
   }
 
   public Methods(): iter.Seq<Method> {
@@ -1575,6 +1637,18 @@ export class MapType implements Type {
 
   public OverflowFloat(_x: number): boolean {
     throw new Error('reflect: call of reflect.Type.OverflowFloat on map Type')
+  }
+
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
   }
 
   public Methods(): iter.Seq<Method> {

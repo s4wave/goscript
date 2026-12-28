@@ -60,6 +60,7 @@ import {
   typeIsNamed,
   typeMethodsSeq,
   typeOutsSeq,
+  typeOverflowComplex,
   typeUnderlyingIdentityKey,
   type Type,
 } from './type-core.js'
@@ -1284,6 +1285,18 @@ export class StructType implements Type {
     )
   }
 
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
+  }
+
   public Methods(): iter.Seq<Method> {
     return typeMethodsSeq(this)
   }
@@ -1633,6 +1646,18 @@ export class ChannelType implements Type {
     throw new Error('reflect: call of reflect.Type.OverflowFloat on chan Type')
   }
 
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
+  }
+
   public Methods(): iter.Seq<Method> {
     return typeMethodsSeq(this)
   }
@@ -1802,6 +1827,18 @@ export class InterfaceType implements Type {
     throw new Error(
       'reflect: call of reflect.Type.OverflowFloat on interface Type',
     )
+  }
+
+  public Align(): number {
+    return typeAlignment(this)
+  }
+
+  public FieldAlign(): number {
+    return typeAlignment(this)
+  }
+
+  public OverflowComplex(x: $.Complex): boolean {
+    return typeOverflowComplex(this, x)
   }
 
   public Methods(): iter.Seq<Method> {

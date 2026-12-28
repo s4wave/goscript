@@ -559,6 +559,18 @@ export interface Type {
   // Panics if the type's Kind is not Float32 or Float64.
   OverflowFloat(x: number): boolean
 
+  // OverflowComplex reports whether the complex128 x cannot be represented by
+  // the type.
+  // Panics if the type's Kind is not Complex64 or Complex128.
+  OverflowComplex(x: $.Complex): boolean
+
+  // Align returns the alignment in bytes of a value of the type in memory.
+  Align(): number
+
+  // FieldAlign returns the alignment in bytes of a value of the type as a field
+  // of a struct.
+  FieldAlign(): number
+
   // NumMethod returns the number of methods in the type's method set
   NumMethod(): number
 
@@ -740,6 +752,19 @@ export function nonStructTypePanic(method: string, t: Type): never {
   throw new Error(`reflect: ${method} of non-struct type ${t.String()}`)
 }
 
+// typeOverflowComplex implements Type.OverflowComplex.
+export function typeOverflowComplex(t: Type, x: $.Complex): boolean {
+  if (t.Kind() === Complex128) return false
+  if (t.Kind() !== Complex64) {
+    throw new Error(
+      `reflect: OverflowComplex of non-complex type ${t.String()}`,
+    )
+  }
+  return [x.real, x.imag].some(
+    (part) => Number.isFinite(part) && !Number.isFinite(Math.fround(part)),
+  )
+}
+
 // typeFieldByIndex implements Type.FieldByIndex as in Go: each index after
 // the first selects a field of the previous field's type, following a
 // pointer to a struct.
@@ -835,6 +860,15 @@ export class InvalidTypeClass implements Type {
   }
   OverflowFloat(_x: number): boolean {
     throw new Error('reflect: OverflowFloat of invalid type')
+  }
+  OverflowComplex(_x: $.Complex): boolean {
+    throw new Error('reflect: OverflowComplex of invalid type')
+  }
+  Align(): number {
+    throw new Error('reflect: Align of invalid type')
+  }
+  FieldAlign(): number {
+    throw new Error('reflect: FieldAlign of invalid type')
   }
   Methods(): iter.Seq<Method> {
     return typeMethodsSeq(this)
