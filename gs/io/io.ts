@@ -310,9 +310,9 @@ function ioMethod(
   returns: string[],
 ): $.MethodSignature {
   const typeInfo = (name: string): $.TypeInfo | string =>
-    name === 'error' || name.startsWith('io.') ?
-      name
-    : { kind: $.TypeKind.Basic, name }
+    name === 'error' || name.startsWith('io.') ? name
+    : name === '[]byte' ? $.sliceType($.basicType('uint8'))
+    : $.basicType(name)
   return {
     name,
     args: args.map((arg) => ({ type: typeInfo(arg) })),
@@ -324,8 +324,8 @@ const ioRead = ioMethod('Read', ['[]byte'], ['int', 'error'])
 const ioWrite = ioMethod('Write', ['[]byte'], ['int', 'error'])
 const ioClose = ioMethod('Close', [], ['error'])
 const ioSeek = ioMethod('Seek', ['int64', 'int'], ['int64', 'error'])
-const ioReadByte = ioMethod('ReadByte', [], ['byte', 'error'])
-const ioReadRune = ioMethod('ReadRune', [], ['rune', 'int', 'error'])
+const ioReadByte = ioMethod('ReadByte', [], ['uint8', 'error'])
+const ioReadRune = ioMethod('ReadRune', [], ['int32', 'int', 'error'])
 
 // Register the io interfaces under the names the compiler emits for them, so
 // type assertions such as x.(io.ReaderAt) check the method set.
@@ -345,7 +345,7 @@ for (const [name, methods] of [
   ['ReaderAt', [ioMethod('ReadAt', ['[]byte', 'int64'], ['int', 'error'])]],
   ['WriterAt', [ioMethod('WriteAt', ['[]byte', 'int64'], ['int', 'error'])]],
   ['ByteReader', [ioReadByte]],
-  ['ByteWriter', [ioMethod('WriteByte', ['byte'], ['error'])]],
+  ['ByteWriter', [ioMethod('WriteByte', ['uint8'], ['error'])]],
   ['ByteScanner', [ioReadByte, ioMethod('UnreadByte', [], ['error'])]],
   ['RuneReader', [ioReadRune]],
   ['RuneScanner', [ioReadRune, ioMethod('UnreadRune', [], ['error'])]],
