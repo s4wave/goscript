@@ -5,6 +5,7 @@ import {
 } from './type.js'
 import { runtimePanic } from './panic.js'
 import {
+  allocateAddress,
   byteLayoutHooks,
   isOwnedPointerHandle,
   isVarRef,
@@ -25,6 +26,7 @@ import {
   arrayIndex,
   asArray,
   byteAddressBases,
+  byteAddressSourceAt,
   byteAddressSources,
   collectionValue,
   goStringBytes,
@@ -96,8 +98,6 @@ export {
   sliceToArrayPointer,
   zeroLike,
 } from './slice/slice-ops.js'
-
-let nextAddressBase = 1
 
 type GoStringBytes = string | Slice<number> | Uint8Array
 
@@ -444,14 +444,33 @@ export function arrayPointerFromIndexRef<T>(
         | Slice<T>
         | T[]
         | Uint8Array)
-  return {
-    get value() {
-      return view as Slice<T> | T[] | Uint8Array
-    },
-    set value(value: Slice<T> | T[] | Uint8Array) {
-      copy(view as any, value as any)
-    },
-    __isVarRef: true,
+  return new ArrayPointer(ref, view as Slice<T> | T[] | Uint8Array)
+}
+
+// ArrayPointer is a pointer to an array that is a window on the elements of a
+// slice or array from the one that element refers to on, whose address it has.
+class ArrayPointer<T> implements VarRef<Slice<T> | T[] | Uint8Array> {
+  readonly __isVarRef = true
+
+  constructor(
+    private readonly element: VarRef<T>,
+    private readonly view: Slice<T> | T[] | Uint8Array,
+  ) {}
+
+  get value(): Slice<T> | T[] | Uint8Array {
+    return this.view
+  }
+
+  set value(value: Slice<T> | T[] | Uint8Array) {
+    copy(this.view as any, value as any)
+  }
+
+  get __goElementBacking(): object | undefined {
+    return (this.element as { __goElementBacking?: object }).__goElementBacking
+  }
+
+  get __goElementIndex(): number | undefined {
+    return (this.element as { __goElementIndex?: number }).__goElementIndex
   }
 }
 
@@ -497,8 +516,7 @@ export function indexAddress<T>(
 
   let base = addressBases.get(backing)
   if (base === undefined) {
-    base = nextAddressBase * addressStride
-    nextAddressBase++
+    base = allocateAddress()
     addressBases.set(backing, base)
   }
   return base + backingIndex
@@ -531,7 +549,7 @@ function knownAddressBase(
 ): number | undefined {
   const base = byteAddressBases.get(backing)
   if (base === undefined) return undefined
-  const source = byteAddressSources.get(base)
+  const source = byteAddressSourceAt(base)
   if (source === undefined || (kind !== undefined && !source.typed)) {
     return undefined
   }
@@ -542,8 +560,7 @@ function knownAddressBase(
 function byteAddressBase(backing: object, source: ByteAddressSource): number {
   let base = byteAddressBases.get(backing)
   if (base === undefined) {
-    base = nextAddressBase * addressStride
-    nextAddressBase++
+    base = allocateAddress()
     byteAddressBases.set(backing, base)
   }
   byteAddressSources.set(base, source)
@@ -555,6 +572,7 @@ function bufferByteSource(buffer: ArrayBufferLike): ByteAddressSource {
   const bytes = new Uint8Array(buffer)
   return {
     typed: true,
+    bytes,
     byteLength: bytes.length,
     getByte(offset: number): number {
       return bytes[offset]
@@ -577,6 +595,9 @@ function numericByteSource(
   if (kind !== undefined) {
     return {
       typed: true,
+      numbers: backing,
+      elementSize: byteSize,
+      kind,
       get byteLength() {
         return backing.length * byteSize
       },
@@ -597,6 +618,8 @@ function numericByteSource(
   }
   return {
     typed: false,
+    numbers: backing,
+    elementSize: byteSize,
     get byteLength() {
       return backing.length * byteSize
     },
@@ -632,6 +655,12 @@ export function indexByteAddress<T>(
   if (typeof collection === 'object' && collection !== null) {
     const view = byteLayoutHooks.pointer?.(collection, index)
     if (view !== undefined) return view.address
+    const part = byteLayoutHooks.partAddress?.(
+      collection,
+      index,
+      elementByteSize,
+    )
+    if (part !== undefined) return part
   }
   if (collection === null || collection === undefined) {
     runtimePanic('runtime error: index on nil or undefined collection')
@@ -724,45 +753,8 @@ export function pointerByteAddress(ref: unknown, kind: NumericKind): number {
     )
   }
 
-  // A variable or field has a base address of its own while it is reachable.
-  const known = byteAddressBases.get(ref)
-  if (known !== undefined) {
-    return known
-  }
-  const base = byteAddressBase(ref, variableByteSource(ref, kind))
-  variableAddressCleanup.register(ref, base)
-  return base
-}
-
-// variableAddressCleanup forgets the address of a variable that nothing refers
-// to any more.
-const variableAddressCleanup = new FinalizationRegistry<number>((base) => {
-  byteAddressSources.delete(base)
-})
-
-// variableByteSource returns the bytes of the variable of a numeric kind that
-// ref refers to, without keeping the variable reachable, as an address does
-// not in Go.
-function variableByteSource(
-  ref: VarRef<unknown>,
-  kind: NumericKind,
-): ByteAddressSource {
-  const size = numericKindSizes[kind]
-  const weak = new WeakRef(ref)
-  const variable = (): VarRef<unknown> =>
-    weak.deref() ??
-    runtimePanic('runtime error: unsafe pointer address out of range')
-  return {
-    typed: true,
-    byteLength: size,
-    getByte(offset: number): number {
-      return numericByte(kind, variable().value, offset)
-    },
-    setByte(offset: number, value: number): void {
-      const target = variable()
-      target.value = withNumericByte(kind, target.value, offset, value)
-    },
-  }
+  // A variable has an address of its own, and a field one in its struct.
+  return byteLayoutHooks.address!(ref, kind)
 }
 
 // numericByte returns the little-endian byte at offset of a value of kind.
@@ -800,16 +792,21 @@ export function unsafePointerRef<T>(
   kind?: NumericKind,
   from?: NumericKind,
 ): VarRef<T> {
-  // A pointer converted to unsafe.Pointer, such as by reflect's
-  // Value.UnsafePointer, is still the variable reference itself.
-  if (isVarRef(address)) {
-    if (kind === undefined || from === undefined) {
-      return address as VarRef<T>
-    }
+  // A pointer to a value of another kind refers to the bits of that value.
+  if (kind !== undefined && from !== undefined && isVarRef(address)) {
     if (numericKindSizes[kind] === numericKindSizes[from]) {
       return unsafeNumericRef(address, from, kind)
     }
     address = pointerByteAddress(address, from)
+  }
+
+  // An unsafe.Pointer is a pointer whose layout the runtime may know, as one
+  // by reflect's Value.UnsafePointer is, or else an address.
+  if (typeof address === 'object' && address !== null) {
+    if (kind !== undefined) {
+      return byteLayoutHooks.view!(address, kind) as VarRef<T>
+    }
+    if (isVarRef(address)) return address as VarRef<T>
   }
   if (address === null) {
     runtimePanic(
@@ -819,7 +816,7 @@ export function unsafePointerRef<T>(
   const size = kind === undefined ? 1 : numericKindSizes[kind]
   const numericAddress = Number(address as number | bigint)
   const base = Math.floor(numericAddress / addressStride) * addressStride
-  const source = byteAddressSources.get(base)
+  const source = byteAddressSourceAt(base)
   if (source === undefined) {
     throw new Error(
       'unsafe pointer dereference is not supported in JavaScript/TypeScript',
@@ -828,6 +825,17 @@ export function unsafePointerRef<T>(
   const offset = numericAddress - base
   if (offset < 0 || offset + size > source.byteLength) {
     runtimePanic('runtime error: unsafe pointer address out of range')
+  }
+  if (kind !== undefined && source.load !== undefined) {
+    return {
+      get value(): T {
+        return source.load!(offset, kind) as T
+      },
+      set value(value: T) {
+        source.store!(offset, kind, value)
+      },
+      __isVarRef: true,
+    }
   }
   if (kind === undefined || kind === 'uint8') {
     return {

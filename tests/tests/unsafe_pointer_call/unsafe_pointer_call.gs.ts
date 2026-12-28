@@ -190,7 +190,7 @@ export async function writes(): globalThis.Promise<void> {
 	await $.println("low half", word.value)
 	$.unsafePointerRef<number>((readings.value.levelPtr() as any), "uint8", "float32").value = 1
 	await $.println("field", $.printNumber(readings.value.level, "float32"))
-	let stored = $.unsafeByteView<$.VarRef<number> | null>((singlePtr() as any), __goscriptStatic8(), "float32")
+	let stored = $.unsafeByteView<$.VarRef<number> | null>((singlePtr() as any), __goscriptStatic8(), __goscriptStatic9())
 	stored!.value = 0x3f800000
 	await $.println("stored", $.pointerValue<number>(stored), $.printNumber(single.value, "float32"))
 	await $.println("calls", calls)
@@ -203,21 +203,21 @@ export async function arithmetic(): globalThis.Promise<void> {
 	await $.println("before", $.uint($.unsafePointerRef<number>(($.wideUintSub($.pointerByteAddress(ptr(__goscriptStatic4(), $.indexRef(words, 2)), "uint32"), 4) as any), "uint32").value, 32))
 	await $.println("byte", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic6(), $.indexRef(bytes, 0)), "uint8"), 3) as any), "uint8").value, 8))
 	await $.println("bytes", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic6(), $.indexRef(bytes, 0)), "uint8"), 1) as any), "uint16").value, 16))
-	await $.println("float32", $.printNumber($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic9(), $.indexRef(singles, 0)), "float32"), 8) as any), "float32").value, "float32"))
-	await $.println("float32 bits", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic9(), $.indexRef(singles, 0)), "float32"), 4) as any), "uint32").value, 32))
+	await $.println("float32", $.printNumber($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic10(), $.indexRef(singles, 0)), "float32"), 8) as any), "float32").value, "float32"))
+	await $.println("float32 bits", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic10(), $.indexRef(singles, 0)), "float32"), 4) as any), "uint32").value, 32))
 	await $.println("float64", $.printNumber($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic3(), $.indexRef(doubles!, 0)), "float64"), 16) as any), "float64").value, "float64"))
-	await $.println("uint16", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic10(), $.indexRef(halves!, 1)), "uint16"), 2) as any), "uint16").value, 16))
+	await $.println("uint16", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(ptr(__goscriptStatic11(), $.indexRef(halves!, 1)), "uint16"), 2) as any), "uint16").value, 16))
 	await $.println("own bytes", $.uint($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(singlePtr(), "float32"), 3) as any), "uint8").value, 8))
 	$.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(wordPtr(), "uint32"), 4) as any), "uint32").value = 77
 	const __goscriptOperand3 = wordPtr()
 	$.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(__goscriptOperand3, "uint32"), 8) as any), "uint32").value = (($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(__goscriptOperand3, "uint32"), 8) as any), "uint32").value + 9) >>> 0)
-	const __goscriptOperand4 = ptr(__goscriptStatic9(), $.indexRef(singles, 0))
+	const __goscriptOperand4 = ptr(__goscriptStatic10(), $.indexRef(singles, 0))
 	$.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(__goscriptOperand4, "float32"), 4) as any), "float32").value = globalThis.Math.fround($.unsafePointerRef<number>(($.wideUintAdd($.pointerByteAddress(__goscriptOperand4, "float32"), 4) as any), "float32").value * 2.5)
 	await $.println("written", words[0], words[1], words[2], words[3], $.printNumber(singles[1], "float32"))
 	await $.println("distance", $.uint($.wideUintSub($.indexByteAddress(words, 3, 4), $.pointerByteAddress(wordPtr(), "uint32")), 64))
 	await $.println("aligned", $.uint(($.wideUintMod($.pointerByteAddress(wordPtr(), "uint32"), 4)), 64) == 0, $.pointerByteAddress(singlePtr(), "float32") != 0)
 	await $.println("same", $.pointerByteAddress(singlePtr(), "float32") == $.pointerByteAddress(single, "float32"))
-	await $.println("nil", $.pointerByteAddress(ptr(__goscriptStatic9(), null), "float32") == 0)
+	await $.println("nil", $.pointerByteAddress(ptr(__goscriptStatic10(), null), "float32") == 0)
 	let address = $.pointerByteAddress(wordPtr(), "uint32")
 	let stored = $.unsafeByteView<$.VarRef<number> | null>(($.wideUintAdd(address, 4) as any), __goscriptStatic8())
 	stored!.value = ((stored!.value + 1) >>> 0)
@@ -248,7 +248,7 @@ export async function main(): globalThis.Promise<void> {
 			const __goscriptPanic = $.recovering()
 			await $.println("recovered", $.recover(__goscriptPanic) != null, calls)
 		})() })
-		await $.println($.uint($.unsafePointerRef<number>((ptr(__goscriptStatic9(), null) as any), "uint32", "float32").value, 32))
+		await $.println($.uint($.unsafePointerRef<number>((ptr(__goscriptStatic10(), null) as any), "uint32", "float32").value, 32))
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
@@ -306,12 +306,17 @@ function __goscriptStatic8(): any {
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float32"), zero: () => 0 }})
+	return __goscriptStatic9$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint16"), zero: () => 0 }})
+	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float32"), zero: () => 0 }})
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint16"), zero: () => 0 }})
 }
 
 var __goscriptAwait: any

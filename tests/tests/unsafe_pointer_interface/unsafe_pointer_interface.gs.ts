@@ -108,7 +108,7 @@ export async function main(): globalThis.Promise<void> {
 	await desc("any up x", b)
 	await $.println($.comparableEqual(b, $.basicInterfaceValue<any>((x as any), "unsafe.Pointer")), $.comparableEqual(b, $.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))), $.comparableEqual(b, a), sw(b))
 	let q = $.mustTypeAssert<any>(b, /* @__PURE__ */ $.basicType("unsafe.Pointer"))
-	await $.println($.unsafePointerRef<number>(q).value)
+	await $.println($.unsafeByteView<$.VarRef<number> | null>(q, __goscriptStatic1())!.value)
 	let __goscriptTuple1: any = $.typeAssertTuple<$.VarRef<number> | null>(b, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))
 	ok = __goscriptTuple1[1]
 	await $.println("as *int", ok)
@@ -116,7 +116,7 @@ export async function main(): globalThis.Promise<void> {
 	let c: any = $.basicInterfaceValue<any>((st as any), "unsafe.Pointer")
 	await desc("any up st", c)
 	let cp = $.mustTypeAssert<any>(c, /* @__PURE__ */ $.basicType("unsafe.Pointer"))
-	await $.println($.pointerEqual($.unsafeByteView<S | $.VarRef<S> | null>(cp, __goscriptStatic1()), st), $.comparableEqual(c, $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), sw($.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), sw(c))
+	await $.println($.pointerEqual($.unsafeByteView<S | $.VarRef<S> | null>(cp, S), st), $.comparableEqual(c, $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), sw($.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), sw(c))
 	await desc("st after", $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S")))
 	let m = $.makeMap<any, number>([[a, 1], [b, 2], [c, 3]])
 	await $.println($.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((null as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((x as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.basicInterfaceValue<any>((st as any), "unsafe.Pointer"), 0)[0], $.mapGet<any, number, number>(m, $.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S")), 0)[0], $.len(m))
@@ -145,7 +145,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "struct", create: () => new S(), fields: [{ key: "N", offset: 0, layout: { size: 8, align: 8, kind: "scalar", scalar: "int" } }] })
+	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
 }
 
 var __goscriptStatic2$value: any

@@ -71,7 +71,7 @@ export function noescape(p: any): any {
 }
 
 export function inlineSlice(values: $.Slice<number>): $.Slice<number> {
-	return $.goSlice($.pointerValue<number[]>($.unsafeByteView<$.VarRef<number[]> | null>(noescape(($.indexRef(values!, 0) as any)), __goscriptStatic0(), undefined, 8)), undefined, undefined)
+	return $.goSlice($.pointerValue<number[]>($.unsafeByteView<$.VarRef<number[]> | null>(noescape(($.indexRef(values!, 0) as any)), __goscriptStatic0(), __goscriptStatic1())), undefined, undefined)
 }
 
 export function markThroughView(src: sourceStruct | $.VarRef<sourceStruct> | null): boolean {
@@ -95,18 +95,18 @@ export async function main(): globalThis.Promise<void> {
 
 	// Target-sized words retain their number representation over byte storage.
 	let bytes: Uint8Array = $.arrayValue(new Uint8Array(16))
-	let words = $.unsafeByteView<$.VarRef<number[]> | null>(($.indexRef(bytes, 0) as any), __goscriptStatic0())
+	let words = $.unsafeByteView<$.VarRef<number[]> | null>(($.indexRef(bytes, 0) as any), __goscriptStatic0(), __goscriptStatic2())
 	$.pointerValue<number[]>(words)[0] = 7
 	bytes[8] = 9
 	await $.println("byte words:", $.arrayIndex($.pointerValue<number[]>(words), 0), $.arrayIndex($.pointerValue<number[]>(words), 1), bytes[0])
 
 	// Signed words preserve their two's-complement bytes and number value.
-	let signed = $.unsafeByteView<$.VarRef<number> | null>(($.indexRef(bytes, 0) as any), __goscriptStatic1())
+	let signed = $.unsafeByteView<$.VarRef<number> | null>(($.indexRef(bytes, 0) as any), __goscriptStatic3(), __goscriptStatic2())
 	signed!.value = -3
 	await $.println("signed word:", $.pointerValue<number>(signed), bytes[0])
 
 	// Address-sized values share the unsigned word's original storage.
-	let address = $.unsafeByteView<$.VarRef<number> | null>(($.indexRef(bytes, 8) as any), __goscriptStatic2())
+	let address = $.unsafeByteView<$.VarRef<number> | null>(($.indexRef(bytes, 8) as any), __goscriptStatic4(), __goscriptStatic2())
 	address!.value = 10
 	await $.println("address word:", $.pointerValue<number>(address), $.arrayIndex($.pointerValue<number[]>(words), 1))
 
@@ -122,12 +122,22 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "uint" })
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "uintptr" })
+	return __goscriptStatic2$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "uintptr" })
 }
 
 if ($.isMainScript(import.meta)) {

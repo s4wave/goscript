@@ -1,4 +1,5 @@
 import { runtimePanic } from './panic.js'
+import type { NumericKind } from './slice.js'
 
 export type ByteLayoutPointerResult = {
   backing: object
@@ -14,6 +15,14 @@ export const byteLayoutHooks: {
     value: object,
     key: PropertyKey,
   ) => ByteLayoutPointerResult | undefined
+  samePlace?: (a: unknown, b: unknown) => boolean
+  partAddress?: (
+    part: object,
+    index: number,
+    size: number,
+  ) => number | undefined
+  address?: (ref: object, kind: NumericKind) => number
+  view?: (pointer: object, kind: NumericKind) => VarRef<unknown>
 } = {}
 
 export interface OwnedPointerHandle<T = unknown> {
@@ -59,13 +68,18 @@ let nextPointerAddress = 1
 export function pointerAddress(value: object): number {
   let address = pointerAddresses.get(value)
   if (address === undefined) {
-    address = nextPointerAddress * pointerAddressStride
-    nextPointerAddress++
+    address = allocateAddress()
     pointerAddresses.set(value, address)
     addressObjects.set(address, new WeakRef(value))
     addressCleanup.register(value, address)
   }
   return address
+}
+
+// allocateAddress returns the first of a range of synthetic addresses that no
+// other storage has.
+export function allocateAddress(): number {
+  return nextPointerAddress++ * pointerAddressStride
 }
 
 // objectAtAddress returns the live object a synthetic address was assigned
@@ -109,16 +123,16 @@ class FieldReference<T extends object, K extends keyof T> implements VarRef<
   private pointer?: OwnedPointerHandle<T[K]>
 
   constructor(
-    private readonly target: T,
-    private readonly key: K,
+    readonly __goFieldTarget: T,
+    readonly __goFieldKey: K,
   ) {}
 
   get value(): T[K] {
-    return this.target[this.key]
+    return this.__goFieldTarget[this.__goFieldKey]
   }
 
   set value(value: T[K]) {
-    this.target[this.key] = value
+    this.__goFieldTarget[this.__goFieldKey] = value
   }
 
   get __goPointer(): OwnedPointerHandle<T[K]> {

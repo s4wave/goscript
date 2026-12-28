@@ -165,8 +165,8 @@ func (o *LoweringOwner) lowerPointerValueExpr(ctx lowerFileContext, expr ast.Exp
 	if ref, diagnostics, ok := o.lowerUnsafeArrayPointerRefExpr(ctx, expr); ok {
 		return ref + "!.value", diagnostics
 	}
-	if ref, diagnostics, ok := o.lowerUnsafePointerRefExpr(ctx, expr); ok {
-		return ref + ".value", diagnostics
+	if value, diagnostics, ok := o.lowerUnsafePointerValueExpr(ctx, expr); ok {
+		return value, diagnostics
 	}
 	if ident, ok := ast.Unparen(expr).(*ast.Ident); ok && ctx.pointerTargets != nil {
 		obj := ctx.semPkg.source.TypesInfo.Uses[ident]
@@ -604,6 +604,14 @@ func (o *LoweringOwner) lowerUnsafeArrayPointerConversion(
 		return "", nil, false
 	}
 
+	// Elements of the array's own type have a window on them, and those of any
+	// numeric type have bytes. Other conversions view their storage.
+	from, _ := fixedSizeNumericKind(sourceType)
+	to, _ := fixedSizeNumericKind(array.Elem())
+	if !types.Identical(sourceType, array.Elem()) && (from == "" || from != to && to != "uint8") {
+		return "", nil, false
+	}
+
 	// Preserve the source element widths when constructing its array view.
 	sourceElementSize := goScriptElementByteSize(ctx, sourceType)
 	targetElementSize := goScriptElementByteSize(ctx, array.Elem())
@@ -649,18 +657,12 @@ func (o *LoweringOwner) lowerUnsafeArrayPointerAddressSourceRef(
 	if !ok || address.Op != token.AND {
 		return "", nil, nil, false
 	}
-	if index, ok := unwrapParenExpr(address.X).(*ast.IndexExpr); ok {
-		ref, diagnostics := o.lowerAddressExpr(ctx, index)
-		return ref, indexElementType(ctx.semPkg.source.TypesInfo.TypeOf(index.X)), diagnostics, true
+	index, ok := unwrapParenExpr(address.X).(*ast.IndexExpr)
+	if !ok {
+		return "", nil, nil, false
 	}
-	sourceType := ctx.semPkg.source.TypesInfo.TypeOf(address.X)
-	if isNumericType(sourceType) || isStringType(sourceType) || isComplexType(sourceType) {
-		value, diagnostics := o.lowerExpr(ctx, address.X)
-		ref := o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexRef) + "([" + value + "], 0)"
-		return ref, sourceType, diagnostics, true
-	}
-	ref, diagnostics := o.lowerAddressExpr(ctx, address.X)
-	return ref, sourceType, diagnostics, true
+	ref, diagnostics := o.lowerAddressExpr(ctx, index)
+	return ref, indexElementType(ctx.semPkg.source.TypesInfo.TypeOf(index.X)), diagnostics, true
 }
 
 func unsafePointerIdentityCallArg(ctx lowerFileContext, call *ast.CallExpr) (ast.Expr, bool) {
@@ -881,8 +883,8 @@ func (o *LoweringOwner) lowerPointerStorageExpr(ctx lowerFileContext, expr ast.E
 	if ref, diagnostics, ok := o.lowerUnsafeArrayPointerRefExpr(ctx, expr); ok {
 		return ref + "!.value", diagnostics
 	}
-	if ref, diagnostics, ok := o.lowerUnsafePointerRefExpr(ctx, expr); ok {
-		return ref + ".value", diagnostics
+	if value, diagnostics, ok := o.lowerUnsafePointerValueExpr(ctx, expr); ok {
+		return value, diagnostics
 	}
 	if ref, diagnostics, ok := o.lowerUnsafePointerStorageExpr(ctx, expr); ok {
 		return ref, diagnostics
@@ -923,7 +925,10 @@ func (o *LoweringOwner) lowerUnsafeArrayPointerRefExpr(
 	return o.lowerUnsafeArrayPointerConversion(ctx, targetType, call.Args[0])
 }
 
-func (o *LoweringOwner) lowerUnsafePointerRefExpr(
+// lowerUnsafePointerValueExpr lowers the value that expr, the conversion of an
+// unsafe.Pointer to a pointer type, points to, as an expression that can also
+// be assigned to.
+func (o *LoweringOwner) lowerUnsafePointerValueExpr(
 	ctx lowerFileContext,
 	expr ast.Expr,
 ) (string, []Diagnostic, bool) {
@@ -940,20 +945,30 @@ func (o *LoweringOwner) lowerUnsafePointerRefExpr(
 		return "", nil, false
 	}
 	if ref, diagnostics, ok := o.lowerUnsafeNumericRefExpr(ctx, pointer.Elem(), call.Args[0]); ok {
-		return ref, diagnostics, true
+		return ref + ".value", diagnostics, true
 	}
-	value, diagnostics := o.lowerExpr(ctx, call.Args[0])
-	// A fixed-size numeric target reads and writes all of its bytes, and
-	// those of a pointer to another numeric type hold the bits of that type.
-	kind := ""
-	if name, size := fixedSizeNumericKind(pointer.Elem()); size != 0 {
-		kind = ", " + strconv.Quote(name)
-		if _, from := unsafeNumericPointerSource(ctx, call.Args[0]); from != "" && from != name {
-			kind += ", " + strconv.Quote(from)
+	value, diagnostics := o.lowerUnsafePointerOperand(ctx, call.Args[0])
+
+	// A fixed-size numeric value at an address or where an unsafe.Pointer or a
+	// pointer to a number points is read from and written to all of its bytes.
+	name, size := fixedSizeNumericKind(pointer.Elem())
+	_, from := unsafeNumericPointerSource(ctx, call.Args[0])
+	if size != 0 && (from != "" || convertedPointerElem(ctx, call.Args[0]) == nil) {
+		value += ", " + strconv.Quote(name)
+		if from != "" && from != name {
+			value += ", " + strconv.Quote(from)
 		}
+	} else if view, ok := o.lowerUnsafeByteView(ctx, targetType, call.Args[0], value); ok && !typeContainsTypeParam(pointer.Elem()) {
+		// Any other value is where the pointer leads. A pointer to a struct
+		// may be the struct itself.
+		if _, ok := types.Unalias(pointer.Elem()).Underlying().(*types.Struct); ok {
+			return o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
+				"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + view + ")", diagnostics, true
+		}
+		return view + "!.value", diagnostics, true
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerRef) +
-		"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + value + kind + ")", diagnostics, true
+		"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + value + ").value", diagnostics, true
 }
 
 // lowerUnsafeNumericRefExpr lowers the unsafe.Pointer(&x) argument of a

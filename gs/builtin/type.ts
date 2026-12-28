@@ -117,6 +117,7 @@ export {
   isMarkedAsStructValue,
   isStructObject,
   markAsStructValue,
+  enablePointerAliases,
   markPointerAlias,
   mustTypeAssert,
   namedStructConversion,

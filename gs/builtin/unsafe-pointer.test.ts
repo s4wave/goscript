@@ -7,8 +7,11 @@ import {
   indexRef,
   makeSlice,
   pointerByteAddress,
+  pointerEqual,
+  unsafeByteView,
   unsafePointerRef,
   varRef,
+  type ByteLayout,
 } from './index.js'
 
 // The expected values are what Go 1.27.5 reads for the same bits.
@@ -100,5 +103,61 @@ describe('synthetic byte addresses', () => {
     const words = [1, 2]
     const word = indexByteAddress(words, 1, 4)
     expect(unsafePointerRef(word, 'uint32').value).toBe(2)
+  })
+})
+
+const float32: ByteLayout = {
+  size: 4,
+  align: 4,
+  kind: 'scalar',
+  scalar: 'float32',
+}
+const uint32: ByteLayout = { ...float32, scalar: 'uint32' }
+const uint8: ByteLayout = { size: 1, align: 1, kind: 'scalar', scalar: 'uint8' }
+const text: ByteLayout = {
+  size: 16,
+  align: 8,
+  kind: 'reference',
+  reference: 'string',
+}
+
+function arrayOf(element: ByteLayout, length: number): ByteLayout {
+  const size = element.size * length
+  return { size, align: element.align, kind: 'array', length, element }
+}
+
+describe('views of values as other data', () => {
+  it('share the little-endian bytes of a variable', () => {
+    const single = varRef(1.5)
+    const view = unsafeByteView<{ value: number[] }>(
+      single,
+      arrayOf(uint8, 4),
+      float32,
+    )
+    expect([...view.value]).toEqual([0, 0, 0xc0, 0x3f])
+    view.value[3] = 0x40
+    expect(single.value).toBe(6)
+    single.value = 2
+    expect(view.value[3]).toBe(0x40)
+    view.value = [0, 0, 0x80, 0xbf]
+    expect(single.value).toBe(-1)
+  })
+
+  it('lead back to the variable', () => {
+    const single = varRef(1.5)
+    const bits = unsafeByteView(single, uint32, float32)
+    expect(unsafeByteView(bits, float32)).toBe(single)
+    expect(unsafeByteView(single, float32, float32)).toBe(single)
+    expect(pointerEqual(bits, single)).toBe(true)
+  })
+
+  it('panic on the bytes of a reference and outside of the variable', () => {
+    const name = varRef('name')
+    const bytes = unsafeByteView<{ value: number }>(name, uint8, text)
+    expect(() => bytes.value).toThrow('managed reference')
+    const small = varRef(1)
+    const wide = unsafeByteView<{ value: number }>(small, uint32, uint8)
+    expect(() => wide.value).toThrow('out of range')
+    expect(() => (wide.value = 1)).toThrow('out of range')
   })
 })

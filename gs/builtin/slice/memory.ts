@@ -1,0 +1,921 @@
+import { runtimePanic } from '../panic.js'
+import {
+  byteLayoutHooks,
+  fieldRef,
+  isVarRef,
+  pointerAddress,
+  type OwnedPointerHandle,
+  type VarRef,
+} from '../varRef.js'
+import {
+  arrayPointerFromIndexRef,
+  GoSlice,
+  indexByteAddress,
+  indexRef,
+  isSliceProxy,
+  sliceRange,
+  stringToBytes,
+  typedElements,
+  type NumericKind,
+  type Slice,
+} from '../slice.js'
+import {
+  addressStride,
+  byteAddressBases,
+  byteAddressSourceAt,
+  byteAddressSources,
+  type ByteAddressSource,
+} from './slice-core.js'
+import { TypeKind } from '../type.js'
+import {
+  duplicateTypeRegistry,
+  typeRegistry,
+  typeRegistryVersion,
+} from '../type/type-registry.js'
+import type { TypeInfo } from '../type.js'
+
+/**
+ * ByteLayout describes the Go layout of data. A reference is a value that
+ * JavaScript manages, such as a string or a pointer, which has a size and an
+ * offset but no bytes to read.
+ */
+export type ByteLayout = { size: number; align: number } & (
+  | {
+      kind: 'scalar'
+      scalar: NumericKind | 'bool' | 'int' | 'uint' | 'uintptr'
+    }
+  | { kind: 'reference'; reference: string }
+  | { kind: 'array'; length: number; element: ByteLayout }
+  | {
+      kind: 'struct'
+      create?: () => object
+      fields: { key: string; offset: number; layout: ByteLayout }[]
+    }
+)
+
+/** ScalarLayout is the layout of a number or a bool. */
+export type ScalarLayout = Extract<ByteLayout, { kind: 'scalar' }>
+
+type StructLayout = Extract<ByteLayout, { kind: 'struct' }>
+
+/** StructClass is a generated struct class, which describes its own layout. */
+export type StructClass = abstract new (...args: any[]) => object
+
+/**
+ * MemoryBytes is storage with byte offsets: the bytes of an ArrayBuffer, or a
+ * variable, struct or array that JavaScript holds as values.
+ */
+export type MemoryBytes = Uint8Array | ValueMemory
+
+/** Place is where an unsafe pointer points: an offset into storage. */
+export interface Place {
+  bytes: MemoryBytes
+  offset: number
+}
+
+/** ByteMemory is the storage and layout that a view reads and writes. */
+export interface ByteMemory extends Place {
+  layout: ByteLayout
+}
+
+/** byteViews keeps view metadata without retaining unreachable views. */
+export const byteViews = new WeakMap<object, ByteMemory>()
+
+// scalarBits holds the bytes of the scalar that is being converted, and
+// leafBits those of the stored value that one byte is read from or written to.
+const scalarBits = new DataView(new ArrayBuffer(8))
+const leafBits = new DataView(new ArrayBuffer(8))
+
+/** decodeScalar returns the scalar of layout whose bytes bits holds. */
+function decodeScalar(layout: ScalarLayout, bits: DataView): unknown {
+  switch (layout.scalar) {
+    case 'bool':
+      return bits.getUint8(0) !== 0
+    case 'int':
+      return layout.size === 4 ?
+          bits.getInt32(0, true)
+        : Number(bits.getBigInt64(0, true))
+    case 'uint':
+    case 'uintptr': {
+      if (layout.size === 4) return bits.getUint32(0, true)
+      // A value beyond the safe integers keeps all of its bits as a bigint.
+      const value = bits.getBigUint64(0, true)
+      return value > BigInt(Number.MAX_SAFE_INTEGER) ? value : Number(value)
+    }
+    case 'int8':
+      return bits.getInt8(0)
+    case 'uint8':
+      return bits.getUint8(0)
+    case 'int16':
+      return bits.getInt16(0, true)
+    case 'uint16':
+      return bits.getUint16(0, true)
+    case 'int32':
+      return bits.getInt32(0, true)
+    case 'uint32':
+      return bits.getUint32(0, true)
+    case 'int64':
+      return bits.getBigInt64(0, true)
+    case 'uint64':
+      return bits.getBigUint64(0, true)
+    case 'float32':
+      return bits.getFloat32(0, true)
+    case 'float64':
+      return bits.getFloat64(0, true)
+  }
+}
+
+/** encodeScalar writes the bytes of a scalar of layout into bits. */
+function encodeScalar(layout: ScalarLayout, value: any, bits: DataView): void {
+  switch (layout.scalar) {
+    case 'bool':
+      bits.setUint8(0, value ? 1 : 0)
+      return
+    case 'int':
+    case 'uint':
+    case 'uintptr':
+      if (layout.size === 4) bits.setUint32(0, Number(value), true)
+      else bits.setBigUint64(0, BigInt(value ?? 0), true)
+      return
+    case 'int8':
+    case 'uint8':
+      bits.setUint8(0, value)
+      return
+    case 'int16':
+    case 'uint16':
+      bits.setUint16(0, value, true)
+      return
+    case 'int32':
+    case 'uint32':
+      bits.setUint32(0, value, true)
+      return
+    case 'int64':
+    case 'uint64':
+      bits.setBigUint64(0, BigInt(value ?? 0), true)
+      return
+    case 'float32':
+      bits.setFloat32(0, value ?? 0, true)
+      return
+    case 'float64':
+      bits.setFloat64(0, value ?? 0, true)
+      return
+  }
+}
+
+/** loadScalar reads the little-endian scalar of layout at offset. */
+export function loadScalar(
+  bytes: MemoryBytes,
+  offset: number,
+  layout: ScalarLayout,
+): unknown {
+  checkRange(bytes, offset, layout.size)
+  if (bytes instanceof ValueMemory) return bytes.loadScalar(offset, layout)
+  switch (layout.scalar) {
+    case 'bool':
+      return bytes[offset] !== 0
+    case 'uint8':
+      return bytes[offset]
+    case 'uint32':
+      return (
+        (bytes[offset] |
+          (bytes[offset + 1] << 8) |
+          (bytes[offset + 2] << 16) |
+          (bytes[offset + 3] << 24)) >>>
+        0
+      )
+  }
+  for (let i = 0; i < layout.size; i++)
+    scalarBits.setUint8(i, bytes[offset + i])
+  return decodeScalar(layout, scalarBits)
+}
+
+/** storeScalar writes the little-endian scalar of layout at offset. */
+export function storeScalar(
+  bytes: MemoryBytes,
+  offset: number,
+  layout: ScalarLayout,
+  value: unknown,
+): void {
+  checkRange(bytes, offset, layout.size)
+  if (bytes instanceof ValueMemory) {
+    bytes.storeScalar(offset, layout, value)
+    return
+  }
+  encodeScalar(layout, value, scalarBits)
+  for (let i = 0; i < layout.size; i++)
+    bytes[offset + i] = scalarBits.getUint8(i)
+}
+
+// checkRange panics unless size bytes from offset lie in the storage, as a
+// load or store outside of the memory of the pointer it came from must.
+function checkRange(bytes: MemoryBytes, offset: number, size: number): void {
+  if (!inRange(bytes, offset, size))
+    runtimePanic('runtime error: unsafe pointer address out of range')
+}
+
+/** inRange reports whether size bytes from offset lie in the storage. */
+export function inRange(
+  bytes: MemoryBytes,
+  offset: number,
+  size: number,
+): boolean {
+  return offset >= 0 && offset + size <= bytes.byteLength
+}
+
+/** sameLayout reports whether two layouts hold the same values in the same places. */
+export function sameLayout(a: ByteLayout, b: ByteLayout): boolean {
+  if (a === b) return true
+  if (a.size !== b.size || a.kind !== b.kind) return false
+  if (a.kind === 'scalar') return a.scalar === (b as ScalarLayout).scalar
+  if (a.kind === 'reference')
+    return b.kind === 'reference' && a.reference === b.reference
+  if (a.kind === 'array')
+    return (
+      b.kind === 'array' &&
+      a.length === b.length &&
+      sameLayout(a.element, b.element)
+    )
+  if (b.kind !== 'struct' || a.fields.length !== b.fields.length) return false
+  return a.fields.every((field, i) => {
+    const other = b.fields[i]
+    return (
+      field.key === other.key &&
+      field.offset === other.offset &&
+      sameLayout(field.layout, other.layout)
+    )
+  })
+}
+
+/** hasReferences reports whether data of layout holds a managed reference. */
+export function hasReferences(layout: ByteLayout): boolean {
+  switch (layout.kind) {
+    case 'scalar':
+      return false
+    case 'reference':
+      return true
+    case 'array':
+      return layout.length > 0 && hasReferences(layout.element)
+    case 'struct':
+      return layout.fields.some((field) => hasReferences(field.layout))
+  }
+}
+
+// Slot is the value at an offset in storage: the field or element key of
+// container, or the whole of the storage without a container. The offset that
+// led to it is offset bytes into it.
+interface Slot {
+  container?: any
+  key: PropertyKey
+  layout: ByteLayout
+  offset: number
+  value: any
+}
+
+/**
+ * ValueMemory is storage that JavaScript holds as values: a struct object, the
+ * backing array of a slice or array, or a variable. It finds the values that
+ * the bytes at an offset belong to by the Go layout of the storage, so that
+ * reads and writes of any kind go to the live values. Storage without a known
+ * layout has an address but no bytes.
+ */
+export class ValueMemory implements ByteAddressSource {
+  readonly typed = true
+
+  constructor(
+    readonly root: object,
+    readonly storage: 'struct' | 'array' | 'variable',
+    readonly layout?: ByteLayout,
+  ) {}
+
+  // The backing array of a slice holds a run of elements of layout.
+  get byteLength(): number {
+    if (this.layout === undefined) return 0
+    return this.storage === 'array' ?
+        (this.root as unknown[]).length * this.layout.size
+      : this.layout.size
+  }
+
+  // slotAt returns the value that covers offset: one of the layout target that
+  // starts there, or else the scalar or reference there. Padding has none.
+  private slotAt(offset: number, target?: ByteLayout): Slot | undefined {
+    // Start from the element of a backing array, or the storage itself.
+    if (this.layout === undefined || !inRange(this, offset, 1)) return undefined
+    let layout = this.layout
+    let container: any
+    let key: PropertyKey = 'value'
+    let value: any
+    if (this.storage === 'array') {
+      const index = Math.floor(offset / layout.size)
+      container = this.root
+      key = index
+      value = container[index]
+      offset -= index * layout.size
+    } else
+      value =
+        this.storage === 'struct' ?
+          this.root
+        : (this.root as VarRef<unknown>).value
+
+    // Descend into the field or element that covers the offset.
+    for (;;) {
+      const found =
+        target !== undefined && offset === 0 && sameLayout(layout, target)
+      if (found || layout.kind === 'scalar' || layout.kind === 'reference')
+        return { container, key, layout, offset, value }
+      container = value
+      if (layout.kind === 'array') {
+        const index = Math.floor(offset / layout.element.size)
+        key = index
+        offset -= index * layout.element.size
+        layout = layout.element
+      } else {
+        const at: number = offset
+        const field = layout.fields.find(
+          (field) =>
+            at >= field.offset && at < field.offset + field.layout.size,
+        )
+        if (field === undefined) return undefined
+        key = field.key
+        offset -= field.offset
+        layout = field.layout
+      }
+      value = container?.[key]
+    }
+  }
+
+  // put replaces the value of a slot.
+  private put(slot: Slot, value: unknown): void {
+    if (slot.container === undefined)
+      (this.root as VarRef<unknown>).value = value
+    else slot.container[slot.key] = value
+  }
+
+  // leafAt returns the scalar that covers offset, with its bytes in leafBits.
+  private leafAt(
+    offset: number,
+  ): (Slot & { layout: ScalarLayout }) | undefined {
+    const slot = this.slotAt(offset)
+    if (slot === undefined) return undefined
+    const layout = slot.layout
+    if (layout.kind !== 'scalar')
+      runtimePanic(
+        'unsafe pointer reads or writes the bytes of a managed reference',
+      )
+    encodeScalar(layout, slot.value, leafBits)
+    return { ...slot, layout }
+  }
+
+  getByte(offset: number): number {
+    const leaf = this.leafAt(offset)
+    return leaf === undefined ? 0 : leafBits.getUint8(leaf.offset)
+  }
+
+  setByte(offset: number, byte: number): void {
+    const leaf = this.leafAt(offset)
+    if (leaf === undefined) return
+    leafBits.setUint8(leaf.offset, byte)
+    this.put(leaf, decodeScalar(leaf.layout, leafBits))
+  }
+
+  load(offset: number, kind: NumericKind): unknown {
+    return this.loadScalar(offset, numericLayout(kind))
+  }
+
+  store(offset: number, kind: NumericKind, value: unknown): void {
+    this.storeScalar(offset, numericLayout(kind), value)
+  }
+
+  // loadScalar reads the scalar at offset, whose range the caller has checked.
+  loadScalar(offset: number, layout: ScalarLayout): unknown {
+    const slot = this.slotAt(offset)
+    if (
+      slot?.offset === 0 &&
+      slot.layout.kind === 'scalar' &&
+      slot.layout.size === layout.size
+    ) {
+      if (slot.layout.scalar === layout.scalar) return slot.value
+      encodeScalar(slot.layout, slot.value, scalarBits)
+      return decodeScalar(layout, scalarBits)
+    }
+    for (let i = 0; i < layout.size; i++)
+      scalarBits.setUint8(i, this.getByte(offset + i))
+    return decodeScalar(layout, scalarBits)
+  }
+
+  // storeScalar writes the scalar at offset, whose range the caller has checked.
+  storeScalar(offset: number, layout: ScalarLayout, value: unknown): void {
+    encodeScalar(layout, value, scalarBits)
+    const slot = this.slotAt(offset)
+    if (
+      slot?.offset === 0 &&
+      slot.layout.kind === 'scalar' &&
+      slot.layout.size === layout.size
+    ) {
+      this.put(slot, decodeScalar(slot.layout, scalarBits))
+      return
+    }
+    for (let i = 0; i < layout.size; i++)
+      this.setByte(offset + i, scalarBits.getUint8(i))
+  }
+
+  // pointerTo returns the pointer that taking the address of the value of
+  // layout at offset gives, or undefined if no value of layout starts there.
+  pointerTo(offset: number, layout: ByteLayout): object | undefined {
+    // A value of the layout has a pointer of its own.
+    const slot = this.slotAt(offset, layout)
+    if (slot?.offset === 0 && sameLayout(slot.layout, layout)) {
+      if (slot.container === undefined) return this.root
+      return typeof slot.key === 'number' ?
+          indexRef(slot.container, slot.key)
+        : fieldRef(slot.container, slot.key)
+    }
+
+    // An array of the same elements as those there is a window on them.
+    if (layout.kind !== 'array' || layout.length === 0) return undefined
+    const first = this.slotAt(offset, layout.element)
+    if (
+      first?.offset !== 0 ||
+      typeof first.key !== 'number' ||
+      first.key + layout.length > first.container.length ||
+      !sameLayout(first.layout, layout.element)
+    )
+      return undefined
+    const element = indexRef(first.container, first.key)
+    return arrayPointerFromIndexRef(element, layout.length, layout.element.size)
+  }
+}
+
+// valueMemories holds the storage of each struct object, backing array and
+// variable whose bytes an unsafe pointer has reached.
+const valueMemories = new WeakMap<object, ValueMemory>()
+
+// valueMemory returns the storage of root, of the layout given when it is
+// first needed.
+function valueMemory(
+  root: object,
+  storage: 'struct' | 'array' | 'variable',
+  layout?: ByteLayout,
+): ValueMemory {
+  const known = valueMemories.get(root)
+  if (known !== undefined && (known.byteLength > 0 || layout === undefined))
+    return known
+  const memory = new ValueMemory(root, storage, layout)
+  valueMemories.set(root, memory)
+  const base = byteAddressBases.get(root)
+  if (known !== undefined && base !== undefined)
+    byteAddressSources.set(base, new WeakRef(memory))
+  if (storage === 'struct' && layout?.kind === 'struct')
+    recordParts(root, layout, { bytes: memory, offset: 0 })
+  return memory
+}
+
+// parts holds the place of each struct and array inside of a struct object
+// that has a place, so that pointers to them and to their elements and fields
+// share its addresses.
+const parts = new WeakMap<object, Place>()
+let partsRecorded = false
+
+byteLayoutHooks.partAddress = (part, index, size) => {
+  const place = partsRecorded ? parts.get(part) : undefined
+  if (place === undefined) return undefined
+  return placeAddress(place) + index * size
+}
+
+function recordParts(value: any, layout: StructLayout, place: Place): void {
+  partsRecorded = true
+  for (const field of layout.fields) {
+    const part = value[field.key]
+    if (typeof part !== 'object' || part === null) continue
+    const at = { bytes: place.bytes, offset: place.offset + field.offset }
+    if (field.layout.kind === 'struct') {
+      parts.set(part, at)
+      recordParts(part, field.layout, at)
+    } else if (field.layout.kind === 'array') parts.set(part, at)
+  }
+}
+
+// memoryCleanup forgets the address of storage that nothing refers to any more.
+const memoryCleanup = new FinalizationRegistry<number>((base) => {
+  byteAddressSources.delete(base)
+})
+
+/** placeAddress returns the synthetic address of a place. */
+export function placeAddress(place: Place): number {
+  // The bytes of an ArrayBuffer have the address that its elements have.
+  const { bytes, offset } = place
+  if (!(bytes instanceof ValueMemory)) {
+    if (bytes.length === 0) return pointerAddress(bytes.buffer) + offset
+    return indexByteAddress(bytes, 0, 1) + offset
+  }
+
+  // The address does not keep the storage reachable, as in Go.
+  const root = bytes.root
+  let base = byteAddressBases.get(root)
+  if (base === undefined) {
+    base = pointerAddress(root)
+    byteAddressBases.set(root, base)
+    memoryCleanup.register(root, base)
+  }
+  if (byteAddressSourceAt(base)?.typed !== true)
+    byteAddressSources.set(base, new WeakRef(bytes))
+  return base + offset
+}
+
+// addressPlace returns the place that a synthetic address refers to, or
+// undefined for an integer that is no address of live storage.
+function addressPlace(address: number): Place | undefined {
+  // Each storage has addresses of its own from a multiple of the stride on.
+  const base = Math.floor(address / addressStride) * addressStride
+  const source = byteAddressSourceAt(base)
+  if (source === undefined) return undefined
+  const offset = address - base
+  if (source instanceof ValueMemory) return { bytes: source, offset }
+  if (source.bytes !== undefined) return { bytes: source.bytes, offset }
+
+  // An array of numbers holds values of their kind.
+  const { numbers, elementSize: size, kind } = source
+  if (numbers === undefined || size === undefined) return undefined
+  const layout = numericLayout(kind ?? (`uint${size * 8}` as NumericKind))
+  return { bytes: valueMemory(numbers, 'array', layout), offset }
+}
+
+/**
+ * UnsafePointer is an unsafe.Pointer that arithmetic made, to any byte in or
+ * next to the storage that it keeps reachable. Converting it to a pointer type
+ * gives a pointer to the value there.
+ */
+export class UnsafePointer implements VarRef<unknown> {
+  readonly __isVarRef = true
+
+  constructor(readonly __goPlace: Place) {}
+
+  get value(): unknown {
+    return runtimePanic('unsafe.Pointer cannot be dereferenced')
+  }
+
+  set value(_value: unknown) {
+    runtimePanic('unsafe.Pointer cannot be dereferenced')
+  }
+
+  get __goAddress(): () => number {
+    return () => placeAddress(this.__goPlace)
+  }
+
+  get __goPointer(): OwnedPointerHandle {
+    return {
+      __goOwnedPointer: true,
+      __goAddress: this.__goAddress,
+      __goRef: () => this,
+    }
+  }
+}
+
+// placeOfPointer returns the place that a pointer made for one refers to.
+function placeOfPointer(pointer: object): Place | undefined {
+  return (pointer as { __goPlace?: Place }).__goPlace
+}
+
+// pointerLayouts holds the layout of the data that a typed pointer refers to,
+// recorded when it became an unsafe.Pointer that does not tell its type.
+const pointerLayouts = new WeakMap<object, ByteLayout>()
+
+/** recordedKind returns the kind of the number that a pointer was recorded for. */
+export function recordedKind(pointer: object): string | undefined {
+  const layout = pointerLayouts.get(pointer)
+  return layout?.kind === 'scalar' ? layout.scalar : undefined
+}
+
+/** layoutOfPointer returns the layout of the data a pointer refers to, if known. */
+export function layoutOfPointer(pointer: unknown): ByteLayout | undefined {
+  if (typeof pointer !== 'object' || pointer === null) return undefined
+  if (pointer instanceof UnsafePointer) return undefined
+  const layout = byteViews.get(pointer)?.layout ?? pointerLayouts.get(pointer)
+  if (layout !== undefined) return layout
+  const value = isVarRef(pointer) ? pointer.value : pointer
+  if (typeof value !== 'object' || value === null) return undefined
+  if (value !== pointer && !isStructValue(value)) return undefined
+  return classLayout(value.constructor)
+}
+
+/**
+ * unsafeAddress returns the synthetic address that uintptr(p) gives for an
+ * unsafe.Pointer or typed pointer p. The layout of the data that it points to
+ * is needed where a pointer does not tell it.
+ */
+export function unsafeAddress(pointer: unknown, layout?: ByteLayout): any {
+  if (pointer === null || pointer === undefined) return 0
+  if (typeof pointer === 'number' || typeof pointer === 'bigint') return pointer
+  return placeAddress(placeOf(pointer, layout) ?? opaquePlace(pointer))
+}
+
+byteLayoutHooks.address = (ref, kind) =>
+  unsafeAddress(ref, numericLayout(kind)) as number
+
+// opaquePlace returns the place of a pointer to data without a known layout,
+// which has an address and leads back to the pointer, but has no bytes.
+function opaquePlace(pointer: unknown): Place {
+  return { bytes: valueMemory(pointer as object, 'variable'), offset: 0 }
+}
+
+/**
+ * placeOf returns the storage and offset that a pointer refers to, given the
+ * layout of the data there where the pointer does not tell it, or undefined for
+ * a pointer to data without a known layout.
+ */
+export function placeOf(
+  pointer: unknown,
+  given?: ByteLayout,
+): Place | undefined {
+  // An integer is a synthetic address, and a view has a place of its own.
+  if (typeof pointer === 'number' || typeof pointer === 'bigint')
+    return addressPlace(Number(pointer))
+  if (typeof pointer === 'string')
+    return { bytes: stringToBytes(pointer), offset: 0 }
+  if (typeof pointer !== 'object' || pointer === null) return undefined
+  const known = placeOfPointer(pointer) ?? byteViews.get(pointer)
+  if (known !== undefined) return known
+
+  // The data pointer of a slice or string points to its first element.
+  const data = (pointer as { __goData?: VarRef<unknown> }).__goData
+  if (data !== undefined) return placeOf(data, given)
+
+  // An element has a place in its backing array.
+  const layout = given ?? pointerLayouts.get(pointer)
+  if (!isVarRef(pointer))
+    return typedElements(pointer) === undefined ?
+        structPlace(pointer, layout)
+      : elementPlace(pointer, 0)
+  if (pointer.__goCollection !== undefined)
+    return elementPlace(
+      pointer.__goCollection as object,
+      pointer.__goIndex ?? 0,
+      layout,
+    )
+
+  // A field has a place in its struct.
+  const { __goFieldTarget: target, __goFieldKey: key } = pointer as {
+    __goFieldTarget?: object
+    __goFieldKey?: PropertyKey
+  }
+  if (target !== undefined) {
+    const shape =
+      valueMemories.get(target)?.layout ??
+      pointerLayouts.get(target) ??
+      classLayout(target.constructor)
+    const place = structPlace(target, shape)
+    if (place !== undefined && shape?.kind === 'struct') {
+      const field = shape.fields.find((field) => field.key === key)
+      if (field !== undefined)
+        return { bytes: place.bytes, offset: place.offset + field.offset }
+    }
+  }
+
+  // The variable of an array or struct is the array or struct itself.
+  const value = pointer.value
+  if (typeof value === 'object' && value !== null) {
+    if (layout?.kind === 'array' && layout.length > 0)
+      return elementPlace(value, 0, layout.element)
+    if (layout?.kind === 'struct') return structPlace(value, layout)
+    if (layout === undefined) {
+      if (typedElements(value) !== undefined) return elementPlace(value, 0)
+      return isStructValue(value) ? structPlace(value) : undefined
+    }
+  }
+  if (layout === undefined) return undefined
+  return { bytes: valueMemory(pointer, 'variable', layout), offset: 0 }
+}
+
+// isStructValue reports whether a variable holds a struct rather than a
+// pointer to one.
+function isStructValue(value: object): boolean {
+  return (value as { __goStructValue?: boolean }).__goStructValue === true
+}
+
+// structPlace returns the place of a struct object.
+function structPlace(value: object, given?: ByteLayout): Place | undefined {
+  const known = byteViews.get(value) ?? parts.get(value)
+  if (known !== undefined) return known
+  const layout =
+    given ?? pointerLayouts.get(value) ?? classLayout(value.constructor)
+  if (layout === undefined) return undefined
+  return { bytes: valueMemory(value, 'struct', layout), offset: 0 }
+}
+
+// elementPlace returns the place of the element of a slice or array at index,
+// whose layout may be needed.
+function elementPlace(
+  collection: object,
+  index: number,
+  given?: ByteLayout,
+): Place | undefined {
+  // Resolve the window of a slice to its backing array.
+  let backing: any = collection
+  if (
+    collection instanceof GoSlice ||
+    isSliceProxy(collection as Slice<unknown>)
+  ) {
+    const window = sliceRange(collection as any)
+    backing = window.backing
+    index += window.offset
+  }
+
+  // An array in a struct or a view has a place there.
+  const view = byteViews.get(backing)
+  if (view !== undefined) {
+    const size = view.layout.kind === 'array' ? view.layout.element.size : 1
+    return { bytes: view.bytes, offset: view.offset + index * size }
+  }
+  const typed = typedElements(backing)
+  const part = parts.get(backing)
+  if (part !== undefined) {
+    const size = typed?.BYTES_PER_ELEMENT ?? given?.size
+    if (size === undefined) return undefined
+    return { bytes: part.bytes, offset: part.offset + index * size }
+  }
+  if (typed !== undefined)
+    return {
+      bytes: new Uint8Array(typed.buffer),
+      offset: typed.byteOffset + index * typed.BYTES_PER_ELEMENT,
+    }
+
+  // A struct element tells its own layout.
+  const element = backing[index]
+  let layout = given
+  if (
+    layout === undefined &&
+    typeof element === 'object' &&
+    element !== null &&
+    isStructValue(element)
+  )
+    layout = classLayout(element.constructor)
+  if (layout === undefined || layout.size === 0) return undefined
+  return {
+    bytes: valueMemory(backing, 'array', layout),
+    offset: index * layout.size,
+  }
+}
+
+/** samePlace reports whether two pointers refer to the same byte. */
+export function samePlace(a: unknown, b: unknown): boolean {
+  if (typeof a === 'number' || typeof b === 'number')
+    return unsafeAddress(a) === unsafeAddress(b)
+  const x = placeOf(a) ?? opaquePlace(a)
+  const y = placeOf(b) ?? opaquePlace(b)
+  return x.offset === y.offset && storageOf(x.bytes) === storageOf(y.bytes)
+}
+
+function storageOf(bytes: MemoryBytes): object {
+  return bytes instanceof ValueMemory ? bytes.root : bytes.buffer
+}
+
+byteLayoutHooks.samePlace = samePlace
+
+// classLayouts holds the layouts of struct classes, or for a class with a field
+// of a type that is not registered the number of registrations without it.
+const classLayouts = new WeakMap<object, ByteLayout | number>()
+
+/** classLayout returns the layout of the structs of a generated class. */
+export function classLayout(
+  structClass: object | undefined,
+): ByteLayout | undefined {
+  // Only generated classes describe their fields.
+  if (structClass === undefined) return undefined
+  const known = classLayouts.get(structClass)
+  if (typeof known === 'object') return known
+  if (known === typeRegistryVersion()) return undefined
+  if (!Object.hasOwn(structClass, '__typeInfo')) return undefined
+
+  // Packages that load later may register more types.
+  const info = (structClass as { __typeInfo?: TypeInfo }).__typeInfo
+  const layout = typeLayout(info)
+  classLayouts.set(structClass, layout ?? typeRegistryVersion())
+  return layout
+}
+
+// scalarSizes holds the sizes of the basic types that are numbers or bools.
+// The Go target js/wasm has 64-bit words.
+const scalarSizes: Record<ScalarLayout['scalar'], number> = {
+  bool: 1,
+  int8: 1,
+  uint8: 1,
+  int16: 2,
+  uint16: 2,
+  int32: 4,
+  uint32: 4,
+  float32: 4,
+  int64: 8,
+  uint64: 8,
+  float64: 8,
+  int: 8,
+  uint: 8,
+  uintptr: 8,
+}
+
+// numericLayouts holds the layouts of the fixed-size numeric kinds.
+const numericLayouts = new globalThis.Map<NumericKind, ScalarLayout>()
+
+/** numericLayout returns the layout of a fixed-size numeric kind. */
+export function numericLayout(kind: NumericKind): ScalarLayout {
+  let layout = numericLayouts.get(kind)
+  if (layout === undefined) {
+    const size = scalarSizes[kind]
+    layout = { size, align: size, kind: 'scalar', scalar: kind }
+    numericLayouts.set(kind, layout)
+  }
+  return layout
+}
+
+function reference(name: string, size: number, align = 8): ByteLayout {
+  return { size, align, kind: 'reference', reference: name }
+}
+
+// typeLayout returns the layout of a type as the compiler describes it, or
+// undefined for a type that is not registered.
+function typeLayout(
+  type: TypeInfo | string | undefined,
+): ByteLayout | undefined {
+  // Find a named type, unless types of different packages share its name.
+  if (type === undefined) return undefined
+  if (typeof type === 'string') {
+    if (type === 'error') return reference('interface', 16)
+    if (duplicateTypeRegistry.has(type)) return undefined
+    return typeLayout(typeRegistry.get(type))
+  }
+
+  // References have the sizes of their headers.
+  switch (type.kind) {
+    case TypeKind.Pointer:
+      return reference('pointer', 8)
+    case TypeKind.Map:
+      return reference('map', 8)
+    case TypeKind.Function:
+      return reference('func', 8)
+    case TypeKind.Channel:
+      return reference('chan', 8)
+    case TypeKind.Interface:
+      return reference('interface', 16)
+    case TypeKind.Slice:
+      return reference('slice', 24)
+    case TypeKind.Basic: {
+      const name =
+        type.name === 'byte' ? 'uint8'
+        : type.name === 'rune' ? 'int32'
+        : type.name
+      switch (name) {
+        case 'string':
+          return reference('string', 16)
+        case 'unsafe.Pointer':
+          return reference('pointer', 8)
+        case 'complex64':
+          return reference('complex64', 8, 4)
+        case 'complex128':
+          return reference('complex128', 16)
+      }
+      if (name === undefined || !Object.hasOwn(scalarSizes, name))
+        return undefined
+      const scalar = name as ScalarLayout['scalar']
+      const size = scalarSizes[scalar]
+      return { size, align: size, kind: 'scalar', scalar }
+    }
+    case TypeKind.Array: {
+      const element = typeLayout(type.elemType)
+      if (element === undefined) return undefined
+      return {
+        size: element.size * type.length,
+        align: element.align,
+        kind: 'array',
+        length: type.length,
+        element,
+      }
+    }
+  }
+  if (type.kind !== TypeKind.Struct) return undefined
+
+  // Fields follow each other at the next multiple of their alignment.
+  let size = 0
+  let align = 1
+  const fields: StructLayout['fields'] = []
+  for (const field of type.fields) {
+    const layout = typeLayout(field.type)
+    if (layout === undefined) return undefined
+    size = alignTo(size, layout.align)
+    fields.push({ key: field.key ?? field.name, offset: size, layout })
+    size += layout.size
+    align = Math.max(align, layout.align)
+  }
+
+  // A pointer to a last field without a size stays inside of the struct.
+  if (size > 0 && fields[fields.length - 1].layout.size === 0) size++
+  const ctor = type.ctor
+  return {
+    size: alignTo(size, align),
+    align,
+    kind: 'struct',
+    create: ctor === undefined ? undefined : () => new ctor(),
+    fields,
+  }
+}
+
+function alignTo(offset: number, align: number): number {
+  return Math.ceil(offset / align) * align
+}

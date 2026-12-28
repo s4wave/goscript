@@ -18,8 +18,12 @@ func (o *LoweringOwner) lowerConversionExpr(
 	if len(expr.Args) != 1 {
 		return "undefined", []Diagnostic{ctx.unsupportedAt(expr, "call", ctx.semPkg.pkgPath, "unsupported conversion arity")}
 	}
-	value, diagnostics := o.lowerExpr(ctx, expr.Args[0])
 	sourceType := ctx.semPkg.source.TypesInfo.TypeOf(expr.Args[0])
+	lowerOperand := o.lowerExpr
+	if isUnsafePointerType(sourceType) {
+		lowerOperand = o.lowerUnsafePointerOperand
+	}
+	value, diagnostics := lowerOperand(ctx, expr.Args[0])
 
 	// Arithmetic on an integer type narrower than 64 bits is computed on
 	// JavaScript numbers without wrapping, so the result wraps to its own

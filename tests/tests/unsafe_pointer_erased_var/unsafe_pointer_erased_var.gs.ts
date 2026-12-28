@@ -110,8 +110,8 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("roots", ((entries as any) === erased || ($.pointerAliasesMade || ((entries as any) as any)?.__goElementBacking !== undefined) && $.pointerEqual((entries as any), erased)))
 
 	// Aliased subviews share writes and addresses; copying a value stays separate.
-	let second = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef(storage.value, 32) as any), __goscriptStatic5())
-	let nested = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef($.pointerValue<entry[]>(entries), 1) as any), __goscriptStatic5())
+	let second = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef(storage.value, 32) as any), entry, __goscriptStatic5())
+	let nested = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef($.pointerValue<entry[]>(entries), 1) as any), entry)
 	storage.value[32] = 11
 	await $.println("alias", $.pointerValue<entry>(second).tag, $.pointerValue<entry>(nested).tag, $.pointerEqual(($.indexRef($.pointerValue<entry[]>(entries), 1) as any), (second as any)), $.pointerEqual(($.indexRef($.arrayIndex($.pointerValue<entry[]>(entries), 1).words, 1) as any), ($.indexRef(storage.value, $.wideUintAdd(40, 8)) as any)))
 	let copy = ($.arrayIndex($.pointerValue<entry[]>(entries), 1)).clone()
@@ -123,31 +123,31 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("named array", $.arrayIndex($.pointerValue<bigint[]>(wordsView), 1) == ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1])
 
 	// Scalar pointers reload their bytes after writes through either alias.
-	let scalar = $.unsafeByteView<$.VarRef<bigint> | null>(($.indexRef(storage.value, $.wideUintAdd(40, 8)) as any), __goscriptStatic6(), "uint8")
+	let scalar = $.unsafeByteView<$.VarRef<bigint> | null>(($.indexRef(storage.value, $.wideUintAdd(40, 8)) as any), __goscriptStatic6(), __goscriptStatic5())
 	await $.println("scalar", $.pointerValue<bigint>(scalar) == ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1])
 	scalar!.value = 1234605616436508569n
 	storage.value[$.wideUintAdd(40, 8)] = 0xaa
 	await $.println("scalar write", $.pointerValue<bigint>(scalar) == 1234605616436508586n, ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1] == $.pointerValue<bigint>(scalar))
 
 	// Recasts of scalar and field references retain the same byte origin.
-	let unsigned = $.unsafeByteView<$.VarRef<number> | null>(($.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "delta") as any), __goscriptStatic7(), "int16")
+	let unsigned = $.unsafeByteView<$.VarRef<number> | null>(($.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "delta") as any), __goscriptStatic7(), __goscriptStatic8())
 	await $.println("field cast", $.pointerValue<number>(unsigned) == 65534)
 	unsigned!.value = 65533
 	await $.println("field write", $.arrayIndex($.pointerValue<entry[]>(entries), 1).delta == -3)
-	let fieldBytes = $.unsafeByteView<$.VarRef<Uint8Array> | null>(($.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "delta") as any), __goscriptStatic8(), undefined, 2)
+	let fieldBytes = $.unsafeByteView<$.VarRef<Uint8Array> | null>(($.fieldRef($.arrayIndex($.pointerValue<entry[]>(entries), 1), "delta") as any), __goscriptStatic9(), __goscriptStatic8())
 	$.pointerValue<Uint8Array>(fieldBytes)[0] = 0xfc
 	await $.println("direct field bytes", $.arrayIndex($.pointerValue<entry[]>(entries), 1).delta == -4, $.arrayIndex($.pointerValue<Uint8Array>(fieldBytes), 1) == 0xff)
-	let back = $.unsafeByteView<$.VarRef<Uint8Array> | null>((scalar as any), __goscriptStatic9())
+	let back = $.unsafeByteView<$.VarRef<Uint8Array> | null>((scalar as any), __goscriptStatic10(), __goscriptStatic6())
 	$.pointerValue<Uint8Array>(back)[0] = 0xbb
 	await $.println("cast back", $.pointerValue<bigint>(scalar) == 1234605616436508603n, ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1] == $.pointerValue<bigint>(scalar))
 
 	// A nonzero byte-slice window retains its backing capacity past its length.
 	let window = $.goSlice(storage.value, 1, $.wideUintAdd(32, 1))
-	let windowEntry = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef(window!, $.wideUintSub(32, 1)) as any), __goscriptStatic5())
+	let windowEntry = $.unsafeByteView<entry | $.VarRef<entry> | null>(($.indexRef(window!, $.wideUintSub(32, 1)) as any), entry, __goscriptStatic5())
 	let windowEntry$: entry = windowEntry == null ? $.pointerTarget<entry>(windowEntry) : (windowEntry as any).__isVarRef === true ? (windowEntry as any).value : (windowEntry as any).__goValue === undefined ? (windowEntry as any) : $.pointerTarget<entry>(windowEntry)
 	await $.println("window", (windowEntry$ as entry).tag == $.arrayIndex($.pointerValue<entry[]>(entries), 1).tag, $.sliceLen(window) == 32, $.cap(window) == 63);
 	;(windowEntry$ as entry).tag = 12
-	let byteView = $.unsafeByteView<$.VarRef<Uint8Array> | null>(($.indexRef(window!, $.wideUintSub(32, 1)) as any), __goscriptStatic10())
+	let byteView = $.unsafeByteView<$.VarRef<Uint8Array> | null>(($.indexRef(window!, $.wideUintSub(32, 1)) as any), __goscriptStatic11(), __goscriptStatic5())
 	$.pointerValue<Uint8Array>(byteView)[0] = 13
 	await $.println("window write", $.arrayIndex($.pointerValue<entry[]>(entries), 1).tag, $.arrayIndex($.pointerValue<Uint8Array>(byteView), 0))
 }
@@ -179,7 +179,7 @@ function __goscriptStatic4(): any {
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({ size: 32, align: 8, kind: "struct", create: () => new entry(), fields: [{ key: "tag", offset: 0, layout: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } }, { key: "delta", offset: 2, layout: { size: 2, align: 2, kind: "scalar", scalar: "int16" } }, { key: "___proto__", offset: 4, layout: { size: 2, align: 2, kind: "scalar", scalar: "uint16" } }, { key: "words", offset: 8, layout: { size: 16, align: 8, kind: "array", length: 2, element: { size: 8, align: 8, kind: "scalar", scalar: "uint64" } } }, { key: "weight", offset: 24, layout: { size: 4, align: 4, kind: "scalar", scalar: "float32" } }, { key: "live", offset: 28, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }] })
+	return __goscriptStatic5$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
 }
 
 var __goscriptStatic6$value: any
@@ -194,17 +194,22 @@ function __goscriptStatic7(): any {
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({ size: 2, align: 1, kind: "array", length: 2, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
+	return __goscriptStatic8$value ??= ({ size: 2, align: 2, kind: "scalar", scalar: "int16" })
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({ size: 8, align: 1, kind: "array", length: 8, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
+	return __goscriptStatic9$value ??= ({ size: 2, align: 1, kind: "array", length: 2, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({ size: 3, align: 1, kind: "array", length: 3, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
+	return __goscriptStatic10$value ??= ({ size: 8, align: 1, kind: "array", length: 8, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ({ size: 3, align: 1, kind: "array", length: 3, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
 }
 
 if ($.isMainScript(import.meta)) {

@@ -1,47 +1,45 @@
 import { runtimePanic } from '../panic.js'
-import { byteLayoutHooks, isVarRef, type VarRef } from '../varRef.js'
+import { byteLayoutHooks, type VarRef } from '../varRef.js'
 import {
-  indexByteAddress,
-  sliceLen,
   arrayIndex,
-  indexRef,
-  GoSlice,
-  isSliceProxy,
-  sliceRange,
-  typedElements,
-  stringToBytes,
-  unsafePointerRef,
   arrayPointerFromIndexRef,
+  goSlice,
+  indexRef,
+  stringToBytes,
+  typedElements,
+  typedSliceConstructor,
   type NumericKind,
+  type Slice,
 } from '../slice.js'
-import { markPointerAlias } from '../type.js'
+import {
+  enablePointerAliases,
+  markPointerAlias,
+  type TypedSlice,
+  type TypedSliceConstructor,
+} from '../type.js'
+import {
+  byteViews,
+  classLayout,
+  hasReferences,
+  inRange,
+  layoutOfPointer,
+  loadScalar,
+  numericLayout,
+  placeAddress,
+  placeOf,
+  recordedKind,
+  sameLayout,
+  storeScalar,
+  UnsafePointer,
+  ValueMemory,
+  type ByteLayout,
+  type ByteMemory,
+  type MemoryBytes,
+  type Place,
+  type StructClass,
+} from './memory.js'
 
-/** ByteLayout describes the Go layout of data with no managed references. */
-export type ByteLayout = { size: number; align: number } & (
-  | {
-      kind: 'scalar'
-      scalar: NumericKind | 'bool' | 'int' | 'uint' | 'uintptr'
-    }
-  | { kind: 'array'; length: number; element: ByteLayout }
-  | {
-      kind: 'struct'
-      create?: () => object
-      fields: { key: string; offset: number; layout: ByteLayout }[]
-    }
-)
-
-// ByteMemory keeps the original bytes; every view and pointer uses this storage.
-interface ByteMemory {
-  bytes: Uint8Array
-  offset: number
-  layout: ByteLayout
-}
-
-// byteViews keeps view metadata without retaining otherwise unreachable views.
-const byteViews = new WeakMap<object, ByteMemory>()
-
-// byteScratch holds a scalar's bytes only during a synchronous load or store.
-const byteScratch = new DataView(new ArrayBuffer(8))
+export type { ByteLayout } from './memory.js'
 
 /** byteLayoutPointer resolves a view element or field to its original byte address. */
 export function byteLayoutPointer(
@@ -61,15 +59,17 @@ export function byteLayoutPointer(
     if (field === undefined) return undefined
     offset = memory.offset + field.offset
   } else return undefined
-  const ref = indexRef(memory.bytes, offset) as VarRef<unknown> & {
-    __goElementBacking: object
-    __goElementIndex: number
-  }
-  return {
-    backing: ref.__goElementBacking,
-    index: ref.__goElementIndex,
-    address: indexByteAddress(memory.bytes, offset, 1),
-  }
+  const place = { bytes: memory.bytes, offset }
+  return { ...elementOf(place), address: placeAddress(place) }
+}
+
+// elementOf returns the storage and index there that identify a place, which
+// for the bytes of an ArrayBuffer are those of references to its elements.
+function elementOf(place: Place): { backing: object; index: number } {
+  const { bytes, offset } = place
+  return bytes instanceof ValueMemory ?
+      { backing: bytes, index: offset }
+    : { backing: bytes.buffer, index: bytes.byteOffset + offset }
 }
 
 /** byteLayoutFieldRef retains the byte origin of a view's addressable field. */
@@ -90,230 +90,230 @@ export function byteLayoutFieldRef(
 
 byteLayoutHooks.fieldRef = byteLayoutFieldRef
 byteLayoutHooks.pointer = byteLayoutPointer
+byteLayoutHooks.view = (pointer, kind) =>
+  recordedKind(pointer) === kind ?
+    (pointer as VarRef<unknown>)
+  : unsafeByteView(pointer, numericLayout(kind))
 
-// isNumericScalar reports whether layout is of a fixed-size numeric kind.
-function isNumericScalar(
-  layout: ByteLayout | null,
-): layout is ByteLayout & { kind: 'scalar'; scalar: NumericKind } {
-  return (
-    layout?.kind === 'scalar' &&
-    layout.scalar !== 'bool' &&
-    layout.scalar !== 'int' &&
-    layout.scalar !== 'uint' &&
-    layout.scalar !== 'uintptr'
-  )
-}
-
-/** unsafeByteView reinterprets bytes while preserving their storage and aliases.
- * Array strides and field offsets come from the compiler's Go layout. Reads are
- * lazy and writes update the same bytes; a view never copies the backing table.
- * Non-byte pointers retain their existing numeric or identity conversion paths.
+/** unsafeByteView converts an unsafe.Pointer to a pointer to data of another
+ * layout, which shares its storage: writes through either pointer are seen
+ * through the other. Array strides and field offsets come from Go's layout of
+ * the data, and reads are lazy. The layout of the data that the pointer was
+ * made for is source where the compiler knows it. A pointer to data without a
+ * known layout, or of the same layout, is returned as it is.
  */
 export function unsafeByteView<T>(
   pointer: unknown,
-  layout: ByteLayout | null,
-  sourceScalar?: NumericKind,
-  sourceElementByteSize?: number,
+  target: ByteLayout | StructClass | null,
+  source?: ByteLayout,
 ): T {
-  // Resolve an erased pointer while retaining its element offset.
-  if (pointer === null) return pointer as T
-  if (typeof pointer === 'number' && isNumericScalar(layout)) {
-    return unsafePointerRef(pointer, layout.scalar) as T
-  }
-  const origin =
-    typeof pointer === 'object' ? byteViews.get(pointer) : undefined
-  let value: any = pointer
-  let offset = 0
-  if (isVarRef(value)) {
-    if (value.__goCollection !== undefined) {
-      offset = value.__goIndex ?? 0
-      value = value.__goCollection
-    } else value = value.value
-  }
-
-  // Slice element references keep a window; normalize its backing and offset.
-  if (value instanceof GoSlice || isSliceProxy(value)) {
-    const window = sliceRange(value)
-    offset += window.offset
-    value = window.backing
+  // A pointer to data of the same layout stays as it is, or becomes a pointer
+  // to an array of the elements that it points to.
+  if (pointer === null || pointer === undefined) return null as T
+  const typed =
+    typeof pointer === 'object' && !(pointer instanceof UnsafePointer)
+  if (typed && typeof target === 'function' && pointer instanceof target)
+    return pointer as T
+  const layout =
+    target === null ? undefined
+    : typeof target === 'function' ? classLayout(target)
+    : target
+  const from = typed ? (source ?? layoutOfPointer(pointer)) : undefined
+  if (typed && layout !== undefined) {
+    if (from !== undefined && sameLayout(from, layout)) return pointer as T
+    const elements = elementReference(pointer, layout)
+    if (elements !== undefined) return elements as T
   }
 
-  // A view of an existing view keeps the original bytes and scales its offset.
-  const prior =
-    origin ??
-    (typeof value === 'object' && value !== null ?
-      byteViews.get(value)
-    : undefined)
-  let bytes: Uint8Array
-  if (prior !== undefined) {
-    bytes = prior.bytes
-    offset =
-      prior.offset +
-      (origin === undefined && prior.layout.kind === 'array' ?
-        offset * prior.layout.element.size
-      : 0)
-  } else if (typeof value === 'string') {
-    // A string's data pointer, read through its header, views its bytes.
-    // Strings are immutable, so a copy of the bytes the layout covers reads
-    // the same as the string's storage. Every UTF-16 code unit encodes to at
-    // least one byte, so the prefix of offset+size code units covers the
-    // layout; one more unit keeps a surrogate pair at the cut whole.
-    bytes = stringToBytes(value.slice(0, offset + (layout?.size ?? 0) + 1))
-  } else {
-    const typed = typedElements(value)
-    if (typed instanceof Uint8Array) {
-      bytes = new Uint8Array(typed.buffer)
-      offset += typed.byteOffset
-    } else {
-      // Numeric arrays without byte origins retain their existing representation.
-      if (
-        sourceElementByteSize !== undefined &&
-        layout?.kind === 'array' &&
-        isVarRef(pointer)
-      ) {
-        const ref =
-          pointer.__goCollection !== undefined ?
-            pointer
-          : indexRef([pointer.value], 0)
-        return arrayPointerFromIndexRef(
-          ref,
-          layout.length,
-          sourceElementByteSize,
-          layout.element.size,
-        ) as T
-      }
-      if (
-        sourceScalar !== undefined &&
-        isNumericScalar(layout) &&
-        isVarRef(pointer)
-      ) {
-        return unsafePointerRef(pointer, layout.scalar, sourceScalar) as T
-      }
+  // Find the storage that the pointer refers to. The pointer to data without a
+  // known layout stays as it is, too.
+  const place = stringPlace(pointer, layout) ?? placeOf(pointer, source)
+  if (place === undefined) {
+    if (typeof pointer !== 'number' && typeof pointer !== 'bigint')
       return pointer as T
-    }
+    return Number(pointer) === 0 ? (null as T) : (noMemory as T)
   }
+  const { bytes, offset } = place
+  if (typed && layout === undefined && bytes instanceof ValueMemory)
+    return pointer as T
 
   // Reference-bearing layouts cannot be manufactured from byte storage.
-  if (layout === null)
+  if (
+    layout === undefined ||
+    (bytes instanceof Uint8Array && hasReferences(layout))
+  )
     runtimePanic(
       'unsafe byte view contains a managed reference or unsupported scalar',
     )
-  if (offset < 0 || offset + layout.size > sliceLen(bytes))
+
+  // Data of the layout that is stored as such has a pointer of its own. A
+  // pointer between other data with references, whose bytes JavaScript does not
+  // have, stays as it is.
+  if (bytes instanceof ValueMemory) {
+    const stored = bytes.pointerTo(offset, layout)
+    if (stored !== undefined) return stored as T
+    if (from !== undefined && hasReferences(from) && hasReferences(layout))
+      return pointer as T
+  }
+
+  // A pointer may be next to the storage as long as it is not used.
+  if (!inRange(bytes, offset, layout.size)) {
+    if (layout.kind === 'scalar' || !typed) {
+      enablePointerAliases()
+      return new OutOfRange(place) as T
+    }
     runtimePanic('unsafe byte view exceeds backing storage')
+  }
+
+  // Aligned elements of typed arrays are a typed array on the same bytes.
+  if (bytes instanceof Uint8Array) {
+    const elements = alignedReference(bytes, offset, layout)
+    if (elements !== undefined) return elements as T
+  }
 
   // Expose storage lazily and give its pointer aliases one byte address.
   const reference = byteReference({ bytes, offset, layout })
-  if (typeof pointer === 'object' && pointer !== null)
-    markPointerAlias(reference, pointer)
+  if (typed) markPointerAlias(reference, pointer)
   return reference as T
 }
+
+// stringPlace returns the bytes of a string for its data pointer, which reads
+// through a string header as the string itself. Strings are immutable, so a
+// copy of the bytes that the layout covers reads the same as their storage.
+// Every UTF-16 code unit encodes to at least one byte, so the first size code
+// units cover the layout; one more unit keeps a surrogate pair at the cut whole.
+function stringPlace(
+  pointer: unknown,
+  layout: ByteLayout | undefined,
+): Place | undefined {
+  if (typeof pointer !== 'string' || layout === undefined) return undefined
+  return { bytes: stringToBytes(pointer.slice(0, layout.size + 1)), offset: 0 }
+}
+
+// elementConstructor returns the typed array that holds elements of a layout.
+function elementConstructor(
+  layout: ByteLayout,
+): TypedSliceConstructor | undefined {
+  if (layout.kind !== 'scalar') return undefined
+  return typedSliceConstructor(
+    layout.scalar === 'uint8' ? 'byte' : layout.scalar,
+  )
+}
+
+// elementReference converts a pointer to an element of a slice or array that a
+// typed array holds to one to an element, or an array of elements, of the same
+// kind, or returns undefined for any other conversion.
+function elementReference(pointer: object, layout: ByteLayout): unknown {
+  const collection = (pointer as Partial<VarRef<unknown>>).__goCollection
+  if (collection === undefined) return undefined
+  const element = layout.kind === 'array' ? layout.element : layout
+  const ctor = elementConstructor(element)
+  if (ctor === undefined || !(typedElements(collection) instanceof ctor))
+    return undefined
+  if (layout.kind !== 'array') return pointer
+  return arrayPointerFromIndexRef(
+    pointer as VarRef<unknown>,
+    layout.length,
+    element.size,
+  )
+}
+
+// alignedReference returns a pointer to an array of elements in the bytes of a
+// slice of another kind as a typed array on the same bytes, or undefined for
+// elements that typed arrays do not hold there.
+function alignedReference(
+  bytes: Uint8Array,
+  offset: number,
+  layout: ByteLayout,
+): unknown {
+  if (layout.kind !== 'array') return undefined
+  const ctor = elementConstructor(layout.element)
+  const start = bytes.byteOffset + offset
+  if (ctor === undefined || start % ctor.BYTES_PER_ELEMENT !== 0)
+    return undefined
+  const elements = new ctor(bytes.buffer, start, layout.length)
+  return arrayPointerFromIndexRef(
+    indexRef(elements as any, 0),
+    layout.length,
+    layout.element.size,
+  )
+}
+
+// OutOfRange is a reference to a place outside of its storage, such as the end
+// of an array, which can be compared but not read or written.
+class OutOfRange implements VarRef<unknown> {
+  readonly __isVarRef = true
+  readonly __goElementBacking?: object
+  readonly __goElementIndex?: number
+
+  constructor(readonly __goPlace?: Place) {
+    if (__goPlace === undefined) return
+    const { backing, index } = elementOf(__goPlace)
+    this.__goElementBacking = backing
+    this.__goElementIndex = index
+  }
+
+  get value(): unknown {
+    return runtimePanic('runtime error: unsafe pointer address out of range')
+  }
+
+  set value(_value: unknown) {
+    runtimePanic('runtime error: unsafe pointer address out of range')
+  }
+}
+
+// noMemory is the reference to an address that no storage has.
+const noMemory = new OutOfRange()
 
 // byteReference keeps pointer casts tied to their original bytes, even for scalars.
 function byteReference(memory: ByteMemory): VarRef<unknown> {
   const { bytes, offset, layout } = memory
   const view =
     layout.kind === 'scalar' ? undefined : readByteValue(bytes, offset, layout)
-  const base = indexRef(bytes, offset) as VarRef<unknown> & {
-    __goElementBacking: object
-    __goElementIndex: number
-  }
+  const { backing, index } = elementOf(memory)
   const reference = {
     __isVarRef: true as const,
-    __goElementBacking: base.__goElementBacking,
-    __goElementIndex: base.__goElementIndex,
-    __goAddress: () => indexByteAddress(bytes, offset, 1),
+    __goElementBacking: backing,
+    __goElementIndex: index,
+    __goAddress: () => placeAddress(memory),
     get value() {
-      return layout.kind === 'scalar' ?
-          readByteValue(bytes, offset, layout)
-        : view
+      return layout.kind === 'scalar' ? loadScalar(bytes, offset, layout) : view
     },
     set value(value: unknown) {
       writeByteValue(bytes, offset, layout, value)
     },
   }
   byteViews.set(reference, memory)
-  markPointerAlias(base, reference)
+  shareIdentity(memory, reference)
   return reference
 }
 
-// readByteValue returns a scalar or a lazy composite view at its byte offset.
-function readByteValue(bytes: any, offset: number, layout: ByteLayout): any {
-  // The js/wasm Go target stores fixed-width numeric values little endian.
-  if (layout.kind === 'scalar') {
-    if (bytes instanceof Uint8Array) {
-      switch (layout.scalar) {
-        case 'bool':
-          return bytes[offset] !== 0
-        case 'uint8':
-          return bytes[offset]
-        case 'int8':
-          return (bytes[offset] << 24) >> 24
-        case 'uint16':
-          return bytes[offset] | (bytes[offset + 1] << 8)
-        case 'int16':
-          return ((bytes[offset] | (bytes[offset + 1] << 8)) << 16) >> 16
-        case 'uint32':
-          return (
-            (bytes[offset] |
-              (bytes[offset + 1] << 8) |
-              (bytes[offset + 2] << 16) |
-              (bytes[offset + 3] << 24)) >>>
-            0
-          )
-        case 'int32':
-          return (
-            bytes[offset] |
-            (bytes[offset + 1] << 8) |
-            (bytes[offset + 2] << 16) |
-            (bytes[offset + 3] << 24)
-          )
-      }
-      for (let i = 0; i < layout.size; i++)
-        byteScratch.setUint8(i, bytes[offset + i])
-    } else {
-      for (let i = 0; i < layout.size; i++)
-        byteScratch.setUint8(i, arrayIndex(bytes, offset + i))
-    }
-    switch (layout.scalar) {
-      case 'int':
-        return layout.size === 4 ?
-            byteScratch.getInt32(0, true)
-          : Number(byteScratch.getBigInt64(0, true))
-      case 'uint':
-      case 'uintptr':
-        return layout.size === 4 ?
-            byteScratch.getUint32(0, true)
-          : Number(byteScratch.getBigUint64(0, true))
-      case 'bool':
-        return byteScratch.getUint8(0) !== 0
-      case 'int8':
-        return byteScratch.getInt8(0)
-      case 'uint8':
-        return byteScratch.getUint8(0)
-      case 'int16':
-        return byteScratch.getInt16(0, true)
-      case 'uint16':
-        return byteScratch.getUint16(0, true)
-      case 'int32':
-        return byteScratch.getInt32(0, true)
-      case 'uint32':
-        return byteScratch.getUint32(0, true)
-      case 'int64':
-        return byteScratch.getBigInt64(0, true)
-      case 'uint64':
-        return byteScratch.getBigUint64(0, true)
-      case 'float32':
-        return byteScratch.getFloat32(0, true)
-      case 'float64':
-        return byteScratch.getFloat64(0, true)
-      default:
-        runtimePanic('unsupported unsafe byte scalar')
-    }
+// shareIdentity makes a view equal to the other pointers to its first byte.
+function shareIdentity(memory: ByteMemory, view: object): void {
+  if (memory.bytes instanceof Uint8Array) {
+    markPointerAlias(indexRef(memory.bytes, memory.offset), view)
+    return
   }
+  Object.defineProperty(view, '__goPlace', { value: memory })
+  enablePointerAliases()
+}
+
+// readByteValue returns a scalar or a lazy composite view at its byte offset.
+function readByteValue(
+  bytes: MemoryBytes,
+  offset: number,
+  layout: ByteLayout,
+): any {
+  // Only stored values hold references, and structs and arrays with them.
+  if (layout.kind === 'scalar') return loadScalar(bytes, offset, layout)
+  if (layout.kind === 'reference')
+    return storedReference(bytes, offset, layout).value
+
   // Allocate composite children only when a field or index first reads them.
   const cache = new Map<PropertyKey, unknown>()
   const child = (key: PropertyKey, at: number, shape: ByteLayout): unknown => {
-    if (shape.kind === 'scalar') return readByteValue(bytes, at, shape)
+    if (shape.kind === 'scalar' || shape.kind === 'reference')
+      return readByteValue(bytes, at, shape)
     if (!cache.has(key)) cache.set(key, readByteValue(bytes, at, shape))
     return cache.get(key)
   }
@@ -361,94 +361,108 @@ function readByteValue(bytes: any, offset: number, layout: ByteLayout): any {
       })
   }
   // Fields and elements retain their canonical backing byte addresses.
-  byteViews.set(view, { bytes, offset, layout })
-  markPointerAlias(indexRef(bytes, offset), view)
+  const memory = { bytes, offset, layout }
+  byteViews.set(view, memory)
+  shareIdentity(memory, view)
   return view
+}
+
+// storedReference returns the pointer to the reference, such as a string, that
+// is stored at an offset.
+function storedReference(
+  bytes: MemoryBytes,
+  offset: number,
+  layout: ByteLayout,
+): VarRef<unknown> {
+  const stored =
+    bytes instanceof ValueMemory ? bytes.pointerTo(offset, layout) : undefined
+  return (
+    (stored as VarRef<unknown> | undefined) ??
+    runtimePanic(
+      'unsafe byte view contains a managed reference or unsupported scalar',
+    )
+  )
 }
 
 // writeByteValue stores fields and elements without changing shared storage.
 function writeByteValue(
-  bytes: any,
+  bytes: MemoryBytes,
   offset: number,
   layout: ByteLayout,
   value: any,
 ): void {
   // Composite assignments copy their values into the same field storage.
-  if (layout.kind === 'array') {
-    for (let i = 0; i < layout.length; i++)
-      writeByteValue(
-        bytes,
-        offset + i * layout.element.size,
-        layout.element,
-        arrayIndex(value, i),
-      )
-    return
+  switch (layout.kind) {
+    case 'scalar':
+      storeScalar(bytes, offset, layout, value)
+      return
+    case 'reference':
+      storedReference(bytes, offset, layout).value = value
+      return
+    case 'array':
+      for (let i = 0; i < layout.length; i++)
+        writeByteValue(
+          bytes,
+          offset + i * layout.element.size,
+          layout.element,
+          arrayIndex(value, i),
+        )
+      return
+    case 'struct':
+      for (const field of layout.fields)
+        writeByteValue(
+          bytes,
+          offset + field.offset,
+          field.layout,
+          value[field.key],
+        )
   }
-  if (layout.kind === 'struct') {
-    for (const field of layout.fields)
-      writeByteValue(
-        bytes,
-        offset + field.offset,
-        field.layout,
-        value[field.key],
-      )
-    return
+}
+
+/**
+ * unsafeSliceView returns a slice of the length elements from pointer on in its
+ * storage, for a pointer that conversions or arithmetic made, or undefined for
+ * any other pointer. elementHint names the elements that typed arrays hold.
+ */
+export function unsafeSliceView(
+  pointer: unknown,
+  length: number,
+  elementHint?: string,
+): Slice<unknown> | TypedSlice | undefined {
+  // The pointer tells its place and the layout of the elements.
+  const place = placeOf(pointer)
+  if (place === undefined) return undefined
+  const { bytes, offset } = place
+  const element = layoutOfPointer(pointer) ?? hintLayout(elementHint)
+  if (element === undefined) return undefined
+  if (length < 0 || !inRange(bytes, offset, length * element.size))
+    runtimePanic('runtime error: unsafe slice outside of the memory it views')
+
+  // Aligned elements of typed arrays are a typed array on the same bytes.
+  const ctor = typedSliceConstructor(elementHint)
+  if (bytes instanceof Uint8Array && ctor !== undefined) {
+    const start = bytes.byteOffset + offset
+    if (start % ctor.BYTES_PER_ELEMENT === 0)
+      return new ctor(bytes.buffer, start, length)
   }
-  // Encode a scalar without allocating a temporary buffer for every field.
-  switch (layout.scalar) {
-    case 'int':
-      if (layout.size === 4) byteScratch.setInt32(0, value, true)
-      else byteScratch.setBigInt64(0, BigInt(value), true)
-      break
-    case 'uint':
-    case 'uintptr':
-      if (layout.size === 4) byteScratch.setUint32(0, value, true)
-      else byteScratch.setBigUint64(0, BigInt(value), true)
-      break
-    case 'bool':
-      byteScratch.setUint8(0, value ? 1 : 0)
-      break
-    case 'int8':
-      byteScratch.setInt8(0, value)
-      break
-    case 'uint8':
-      byteScratch.setUint8(0, value)
-      break
-    case 'int16':
-      byteScratch.setInt16(0, value, true)
-      break
-    case 'uint16':
-      byteScratch.setUint16(0, value, true)
-      break
-    case 'int32':
-      byteScratch.setInt32(0, value, true)
-      break
-    case 'uint32':
-      byteScratch.setUint32(0, value, true)
-      break
-    case 'int64':
-      byteScratch.setBigInt64(0, value, true)
-      break
-    case 'uint64':
-      byteScratch.setBigUint64(0, value, true)
-      break
-    case 'float32':
-      byteScratch.setFloat32(0, value, true)
-      break
-    case 'float64':
-      byteScratch.setFloat64(0, value, true)
-      break
-    default:
-      runtimePanic('unsupported unsafe byte scalar')
+  const size = length * element.size
+  const layout = {
+    size,
+    align: element.align,
+    kind: 'array' as const,
+    length,
+    element,
   }
-  // Commit its bytes directly for Uint8Array, or through element references.
-  if (bytes instanceof Uint8Array) {
-    for (let i = 0; i < layout.size; i++)
-      bytes[offset + i] = byteScratch.getUint8(i)
-  } else {
-    for (let i = 0; i < layout.size; i++)
-      indexRef(bytes, offset + i).value = byteScratch.getUint8(i)
-  }
+  const view: unknown[] = readByteValue(bytes, offset, layout)
+  return goSlice(view, 0, length)
+}
+
+// hintLayout returns the layout of the elements that a type hint names.
+function hintLayout(hint: string | undefined): ByteLayout | undefined {
+  const size = typedSliceConstructor(hint)?.BYTES_PER_ELEMENT
+  if (hint === undefined || size === undefined) return undefined
+  const scalar = (hint === 'byte' ? 'uint8' : hint) as NumericKind
+  return { size, align: size, kind: 'scalar', scalar }
 }
 
 function parseArrayIndex(key: PropertyKey): number {

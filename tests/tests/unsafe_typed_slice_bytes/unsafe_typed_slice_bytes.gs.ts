@@ -9,11 +9,11 @@ export function floatBytes(s: $.Slice<number>): $.Slice<number> {
 	if ($.sliceLen(s) == 0) {
 		return null
 	}
-	return (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>(($.indexRef(s!, 0) as any), __goscriptStatic0()), $.sliceLen(s) * $.int(4), "byte") as $.Slice<number>)
+	return (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>(($.indexRef(s!, 0) as any), __goscriptStatic0(), __goscriptStatic1()), $.sliceLen(s) * $.int(4), "byte") as $.Slice<number>)
 }
 
 export function uintBytes(s: $.Slice<number>): $.Slice<number> {
-	return (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>((unsafe.SliceData!(s) as any), __goscriptStatic0(), "uint32"), $.sliceLen(s) * 4, "byte") as $.Slice<number>)
+	return (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>((unsafe.SliceData!(s) as any), __goscriptStatic0(), __goscriptStatic2()), $.sliceLen(s) * 4, "byte") as $.Slice<number>)
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -41,7 +41,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// The bytes of an int16 slice, and back from bytes to elements.
 	let i = ($.typedSliceOf(Int16Array, [-1, 256]) as $.Slice<number>)
-	let ib = (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>(($.indexRef(i!, 0) as any), __goscriptStatic0()), 4, "byte") as $.Slice<number>)
+	let ib = (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>(($.indexRef(i!, 0) as any), __goscriptStatic0(), __goscriptStatic3()), 4, "byte") as $.Slice<number>)
 	await $.println("int16 bytes:", $.typedSliceIndex(ib!, 0), $.typedSliceIndex(ib!, 1), $.typedSliceIndex(ib!, 2), $.typedSliceIndex(ib!, 3))
 	await $.println("nil:", floatBytes(null) == null)
 }
@@ -49,6 +49,21 @@ export async function main(): globalThis.Promise<void> {
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "uint32" })
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({ size: 2, align: 2, kind: "scalar", scalar: "int16" })
 }
 
 if ($.isMainScript(import.meta)) {

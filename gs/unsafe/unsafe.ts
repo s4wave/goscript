@@ -7,9 +7,12 @@ import * as $ from '../builtin/index.js'
 const stringDataPointer = Symbol('stringDataPointer')
 const sliceDataPointer = Symbol('sliceDataPointer')
 
+// StringDataPointer is the pointer returned by StringData. Pointer arithmetic
+// and conversions read __goData, a pointer to the first of the string's bytes.
 interface StringDataPointer {
   [stringDataPointer]: true
   value: string
+  readonly __goData: $.VarRef<unknown>
 }
 
 // SliceDataPointer is the pointer returned by SliceData, which refers to the
@@ -17,6 +20,7 @@ interface StringDataPointer {
 interface SliceDataPointer {
   [sliceDataPointer]: true
   slice: $.Slice<unknown> | $.TypedSlice
+  readonly __goData: $.VarRef<unknown>
 }
 
 function isStringDataPointer(ptr: Pointer): ptr is StringDataPointer {
@@ -110,6 +114,12 @@ export function Slice<T = number>(
   if (ptr === null && n === 0) {
     return null
   }
+
+  // Any other pointer into memory views the elements there.
+  const view = $.unsafeSliceView(ptr, n, elementHint)
+  if (view !== undefined) {
+    return view as $.Slice<T>
+  }
   throw new Error(
     'unsafe.Slice is not supported in JavaScript/TypeScript: direct memory access is not available in JavaScript',
   )
@@ -157,7 +167,13 @@ export function SliceData(slice: $.Slice<unknown> | $.TypedSlice): Pointer {
   if (slice === null) {
     return null
   }
-  return { [sliceDataPointer]: true, slice } satisfies SliceDataPointer
+  return {
+    [sliceDataPointer]: true,
+    slice,
+    get __goData() {
+      return $.indexRef(slice as $.Slice<unknown>, 0)
+    },
+  } satisfies SliceDataPointer
 }
 
 // String returns a string of len bytes for a pointer produced by StringData,
@@ -179,6 +195,14 @@ export function String(ptr: Pointer, len: IntegerType): string {
   if (ptr === null && n === 0) {
     return ''
   }
+  const element = sliceElementOf(ptr)
+  const bytes =
+    element === undefined ?
+      $.unsafeSliceView(ptr, n, 'byte')
+    : sliceAt(element.slice, element.index, n, 'byte')
+  if (bytes !== undefined) {
+    return $.bytesToString(bytes as $.Slice<number>)
+  }
   throw new Error(
     'unsafe.String is not supported in JavaScript/TypeScript: direct memory access is not available in JavaScript',
   )
@@ -186,7 +210,14 @@ export function String(ptr: Pointer, len: IntegerType): string {
 
 // StringData returns a pointer that Slice and String can read as UTF-8 bytes.
 export function StringData(str: string): Pointer {
-  return { [stringDataPointer]: true, value: str } satisfies StringDataPointer
+  let bytes: $.VarRef<unknown> | undefined
+  return {
+    [stringDataPointer]: true,
+    value: str,
+    get __goData() {
+      return (bytes ??= $.indexRef($.stringToBytes(str) as Uint8Array, 0))
+    },
+  } satisfies StringDataPointer
 }
 
 // Pointer converts a value to an unsafe.Pointer for atomic operations

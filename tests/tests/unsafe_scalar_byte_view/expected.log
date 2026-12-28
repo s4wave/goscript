@@ -1,0 +1,21 @@
+float32 0 0 192 63
+call 0 0 192 63
+calls 1
+float64 0 0 0 0 0 0 4 192
+int 254 255 255 255 255 255 255 255
+uint64 8 7 6 5 4 3 2 1
+prefix 8 7
+bool 1
+write true
+copy true
+assign true
+live 0 0 0 64
+increment true
+halves 772 258
+word 4294902532
+slice 4 4 4294902537
+field true
+array 0 0 128 63 0 0 0 64
+struct 8
+from bytes true
+rows 4 50 6

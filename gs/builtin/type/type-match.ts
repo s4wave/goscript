@@ -1,5 +1,5 @@
 import { GoPanic, runtimePanic, TypeAssertionError } from '../panic.js'
-import { isVarRef } from '../varRef.js'
+import { byteLayoutHooks, isVarRef } from '../varRef.js'
 import {
   TypeKind,
   areTypeInfosIdentical,
@@ -763,6 +763,12 @@ export function canonicalPointerIdentity(value: object): object {
 // to an element, which has a __goElementBacking.
 export let pointerAliasesMade = false
 
+// enablePointerAliases makes comparisons of pointers look for pointers that
+// share storage, once one is made.
+export function enablePointerAliases(): void {
+  pointerAliasesMade = true
+}
+
 // markPointerAlias gives a byte or method-set view its source's pointer identity.
 export function markPointerAlias(source: object, view: object): void {
   // The view shares the identity of the storage of its source.
@@ -801,7 +807,15 @@ export function pointerBackingIdentityEqual(a: object, b: object): boolean {
     return false
   }
   const aIdentity = aliasIdentity(a)
-  return aIdentity !== undefined && aIdentity === aliasIdentity(b)
+  if (aIdentity !== undefined && aIdentity === aliasIdentity(b)) {
+    return true
+  }
+
+  // Pointers that unsafe arithmetic made are equal to those to the same byte.
+  return (
+    ('__goPlace' in a || '__goPlace' in b) &&
+    byteLayoutHooks.samePlace?.(a, b) === true
+  )
 }
 
 /** pointerIdentityEqual reports alias equality for interface pointer values. */
@@ -829,6 +843,11 @@ export function pointerEqual(a: unknown, b: unknown): boolean {
   }
   if (a === null || a === undefined) {
     return b === null || b === undefined
+  }
+
+  // An unsafe.Pointer made from an address may be the address.
+  if (typeof a === 'number' || typeof b === 'number') {
+    return byteLayoutHooks.samePlace?.(a, b) === true
   }
 
   // Other pointers are equal if they share storage.

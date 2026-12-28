@@ -8,6 +8,7 @@ import {
   type TypedSliceConstructor,
 } from '../type.js'
 import { runtimePanic } from '../panic.js'
+import type { NumericKind } from '../slice.js'
 import { isVarRef } from '../varRef.js'
 
 // sliceMeta returns the window of a slice proxy, or of an array with one, or
@@ -102,7 +103,7 @@ export const addressBases = new WeakMap<object, number>()
 export const byteAddressBases = new WeakMap<object, number>()
 export const byteAddressSources = new globalThis.Map<
   number,
-  ByteAddressSource
+  ByteAddressSource | WeakRef<ByteAddressSource>
 >()
 
 /** ByteAddressSource reads and writes the bytes of storage with an address. */
@@ -113,6 +114,27 @@ export interface ByteAddressSource {
   readonly byteLength: number
   getByte(offset: number): number
   setByte(offset: number, value: number): void
+  // load and store read and write a value of a numeric kind as a whole.
+  load?(offset: number, kind: NumericKind): unknown
+  store?(offset: number, kind: NumericKind, value: unknown): void
+  // bytes is the storage of a source that is an ArrayBuffer.
+  readonly bytes?: Uint8Array
+  // numbers is the array of numbers of a source that is one, with their size
+  // and kind.
+  readonly numbers?: unknown[]
+  readonly elementSize?: number
+  readonly kind?: NumericKind
+}
+
+/**
+ * byteAddressSourceAt returns the source whose addresses start at base, or
+ * undefined for a base of no storage that is still reachable.
+ */
+export function byteAddressSourceAt(
+  base: number,
+): ByteAddressSource | undefined {
+  const source = byteAddressSources.get(base)
+  return source instanceof WeakRef ? source.deref() : source
 }
 
 /**

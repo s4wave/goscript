@@ -39,13 +39,18 @@ export class config {
 export async function main(): globalThis.Promise<void> {
 	let c = new config(false, "x")
 	let f = reflect.ValueOf($.interfaceValue(c, "*main.config", /* @__PURE__ */ $.pointerType("main.config"))).Elem().FieldByName("UsesCgo")
-	$.unsafePointerRef<boolean>(f.Addr().UnsafePointer()).value = true
+	$.unsafeByteView<$.VarRef<boolean> | null>(f.Addr().UnsafePointer(), __goscriptStatic0())!.value = true
 	await $.println($.pointerValue<config>(c).UsesCgo)
 
 	let b = $.varRef(false)
 	let p = (b as any)
-	$.unsafePointerRef<boolean>(p).value = true
+	$.unsafeByteView<$.VarRef<boolean> | null>(p, __goscriptStatic0())!.value = true
 	await $.println(b.value)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "bool" })
 }
 
 if ($.isMainScript(import.meta)) {
