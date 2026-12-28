@@ -176,7 +176,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.point",
 			() => new point(),
 			[],
@@ -273,6 +273,8 @@ export async function main(): globalThis.Promise<void> {
 export function hold(fn: (() => void) | null): void {
 	fn!()
 }
+
+var __goscriptType0: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

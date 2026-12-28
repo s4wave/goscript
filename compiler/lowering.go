@@ -885,6 +885,28 @@ func (o *LoweringOwner) hoistStatic(ctx lowerFileContext, expr string) string {
 	return name + "()"
 }
 
+// hoistRegistration returns the module variable that holds the type info of
+// the struct type declared in a function, whose class is created each time the
+// function runs. Its classes share the type info of the first one: with one
+// registration for each of them, the runtime would keep them all, and what
+// their functions refer to. It returns "" for a type of the package, and for
+// one in generic code, whose type arguments differ between calls.
+func (o *LoweringOwner) hoistRegistration(ctx lowerFileContext, named *types.Named) string {
+	if ctx.topLevel || ctx.statics == nil || len(ctx.typeParams) != 0 {
+		return ""
+	}
+
+	// The position tells apart types of the same name.
+	key := "type " + strconv.Itoa(int(named.Obj().Pos()))
+	name, ok := ctx.statics.names[key]
+	if !ok {
+		name = "__goscriptType" + strconv.Itoa(len(ctx.statics.decls))
+		ctx.statics.names[key] = name
+		ctx.statics.decls = append(ctx.statics.decls, "var "+name+": any")
+	}
+	return name
+}
+
 func (o *LoweringOwner) addGeneratedTypeImports(
 	model *SemanticModel,
 	semPkg *semanticPackage,

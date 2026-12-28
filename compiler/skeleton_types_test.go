@@ -1439,3 +1439,44 @@ func TestCompilePackagesEmitsGenericMethodsAliasesAndDictionaries(t *testing.T) 
 		}
 	}
 }
+
+// TestCompilePackagesRegistersLocalStructTypeOnce checks that a struct type
+// declared in a function, whose class is created each time the function runs,
+// is registered with the runtime once. The registry keeps what is registered
+// with it, so one registration for each call used memory without limit.
+func TestCompilePackagesRegistersLocalStructTypeOnce(t *testing.T) {
+	// Compile a function that declares a struct type and is called repeatedly.
+	moduleDir := writePackageGraphFixture(t, map[string]string{
+		"go.mod": "module example.test/localstruct\n\ngo 1.25.3\n",
+		"main.go": strings.Join([]string{
+			"package main",
+			"type Shared struct { N int }",
+			"func add(n int) int {",
+			"  type item struct { N int }",
+			"  it := &item{N: n}",
+			"  return it.N + 1",
+			"}",
+			"func main() {",
+			"  total := Shared{}",
+			"  for range 3 { total.N = add(total.N) }",
+			"  println(total.N)",
+			"}",
+			"",
+		}, "\n"),
+	})
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "localstruct", "main.gs.ts")
+
+	// The local type keeps its registration in a variable of the module, and
+	// the type of the package, whose class is created once, needs none.
+	const once = "static __typeInfo = __goscriptType0 ??= $.registerStructType("
+	if !strings.Contains(text, "\nvar __goscriptType0: any") {
+		t.Fatalf("missing the module variable of the registration:\n%s", text)
+	}
+	if got := strings.Count(text, once); got != 1 {
+		t.Fatalf("got %d struct types registered once, want 1:\n%s", got, text)
+	}
+	if got := strings.Count(text, "static __typeInfo = $.registerStructType("); got != 1 {
+		t.Fatalf("got %d struct types registered with their class, want 1:\n%s", got, text)
+	}
+}

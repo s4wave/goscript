@@ -130,7 +130,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType2 ??= $.registerStructType(
 			"main.holder",
 			() => new holder(),
 			[],
@@ -143,7 +143,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("newat-field:", h.Count)
 
 	let buf = new Uint8Array([1, 2, 3, 4]) as $.Slice<number>
-	let bytes = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic2()))!, $.unsafePointer($.indexRef(buf!, 1), __goscriptStatic3()), 2)
+	let bytes = reflect.SliceAt($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic3()))!, $.unsafePointer($.indexRef(buf!, 1), __goscriptStatic4()), 2)
 	await $.println("bytes:", bytes.Len(), bytes.Cap(), bytes.Index(0).Uint(), bytes.Index(1).Uint())
 	bytes.Index(0).SetUint(9n)
 	bytes.Index(1).SetUint(8n)
@@ -172,14 +172,16 @@ function __goscriptStatic1(): any {
 	return __goscriptStatic1$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
 }
 
-var __goscriptStatic2$value: any
-function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
-}
+var __goscriptType2: any
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
 }
 
 var __goscriptAwait: any

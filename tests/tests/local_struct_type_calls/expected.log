@@ -1,0 +1,10 @@
+0 false false *main.spanning
+1 false true main.spanning
+2 true false *main.spanning
+3 false true main.spanning
+4 true false *main.spanning
+true false
+2 2
+depth 1 3
+depth 2 6
+depth 3 10

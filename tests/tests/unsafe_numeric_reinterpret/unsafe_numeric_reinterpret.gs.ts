@@ -57,7 +57,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.pair",
 			() => new pair(),
 			[],
@@ -68,6 +68,8 @@ export async function main(): globalThis.Promise<void> {
 	let p = $.markAsStructValue(new pair({f: 0.5}))
 	await $.println($.unsafeNumericRef<bigint>($.fieldRef(p, "f"), "float64", "uint64").value == math.Float64bits(0.5))
 }
+
+var __goscriptType0: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

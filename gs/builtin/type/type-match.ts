@@ -32,6 +32,7 @@ import {
   type FunctionTypeInfo,
   type MethodSignature,
   type StructFieldInfo,
+  type StructTypeInfo,
   type TypeAssertResult,
   type TypeInfo,
   type TypedSlice,
@@ -69,6 +70,13 @@ export function matchesBasicType(value: any, info: TypeInfo): boolean {
   return false
 }
 
+// isInstanceOfStruct reports whether value is an object of a struct type with
+// the given description. The classes that a function creates for a type
+// declared in it, one each time it runs, share the description of the first.
+function isInstanceOfStruct(value: any, info: StructTypeInfo): boolean {
+  return value instanceof info.ctor! || value?.constructor?.__typeInfo === info
+}
+
 /**
  * Checks if a value matches a struct type info.
  *
@@ -79,14 +87,14 @@ export function matchesBasicType(value: any, info: TypeInfo): boolean {
 export function matchesStructType(value: any, info: TypeInfo): boolean {
   if (!isStructTypeInfo(info)) return false
 
-  // For named struct types with constructors, use instanceof (nominal matching)
-  if (info.ctor && value instanceof info.ctor) {
+  // For named struct types with constructors, use the class (nominal matching)
+  if (info.ctor && isInstanceOfStruct(value, info)) {
     // With inversion: struct value assertions should ONLY match structs marked as values
     // In Go: j.(MyStruct) should only succeed if j contains a struct value (not pointer)
     return isMarkedAsStructValue(value)
   }
 
-  // For named struct types with constructors, if instanceof fails, return false
+  // For named struct types with constructors, if the class differs, return false
   // This ensures named struct types use exact type matching
   if (info.ctor) {
     return false
@@ -1180,7 +1188,9 @@ export function matchesPointerType(value: any, info: TypeInfo): boolean {
     }
 
     // Direct struct instance - with inversion, only match if NOT marked as value (i.e., is a pointer)
-    return value instanceof registered.ctor && !isMarkedAsStructValue(value)
+    return (
+      isInstanceOfStruct(value, registered) && !isMarkedAsStructValue(value)
+    )
   } else {
     // For non-struct types, only VarRef objects should match
     if (!('value' in value)) {

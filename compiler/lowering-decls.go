@@ -688,6 +688,7 @@ func (o *LoweringOwner) lowerStructType(ctx lowerFileContext, semType *semanticT
 		typeName:             runtimeNamedTypeName(semType.named),
 		cloneMethod:          "clone",
 		generic:              semType.named.TypeParams().Len() != 0,
+		registration:         o.hoistRegistration(ctx, semType.named),
 		fields:               make([]loweredStructField, 0, len(semType.fields)),
 	}
 	for idx, field := range semType.fields {

@@ -78,7 +78,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.pair",
 			() => new pair(),
 			[],
@@ -97,6 +97,8 @@ export async function main(): globalThis.Promise<void> {
 	let z: slot = new slot(true)
 	await $.println("zero:", z.ref.IsValid(), reflect.Kind_String(z.ref.Kind()))
 }
+
+var __goscriptType0: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

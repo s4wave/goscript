@@ -88,7 +88,7 @@ export function LocalType(): reflect.Type | null {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"dep.local",
 			() => new local(),
 			[],
@@ -98,3 +98,5 @@ export function LocalType(): reflect.Type | null {
 	}
 	return reflect.TypeOf($.structInterfaceValue($.markAsStructValue(new local()), "dep.local", "dep.local"))
 }
+
+var __goscriptType0: any

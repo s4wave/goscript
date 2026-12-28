@@ -143,8 +143,12 @@ type loweredStruct struct {
 	// instances carry the methods of their instantiated types (see
 	// lowerGenericInstance), which its clone method copies.
 	generic bool
-	fields  []loweredStructField
-	methods []loweredFunction
+	// registration is the module variable that holds the type info of a type
+	// declared in a function, so that it is registered once (see
+	// hoistRegistration), or "" for a type whose class is created once.
+	registration string
+	fields       []loweredStructField
+	methods      []loweredFunction
 }
 
 type loweredStructField struct {

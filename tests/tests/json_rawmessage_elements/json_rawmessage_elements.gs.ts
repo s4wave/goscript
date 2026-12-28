@@ -52,7 +52,7 @@ export async function marshalElements(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.item",
 			() => new item(),
 			[],
@@ -65,6 +65,8 @@ export async function marshalElements(): globalThis.Promise<void> {
 	err = __goscriptTuple2[1]
 	await $.println("marshal nested:", err == null, $.bytesToString(out))
 }
+
+var __goscriptType0: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

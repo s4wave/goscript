@@ -463,7 +463,7 @@ export async function floats(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType10 ??= $.registerStructType(
 			"main.point",
 			() => new point(),
 			[],
@@ -509,10 +509,10 @@ export async function composites(): globalThis.Promise<void> {
 	await $.println("pairs mutated:", mutated, $.mapGet<pair[], number, number>(pairs, $.arrayValue([new pair(true, 9, "x"), new pair(true, 8, "y")], __goscriptStatic6()), 0)[0])
 
 	let anon = $.makeMap<{"A": number, "B": string}[], number>([])
-	$.mapSet(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 2, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic10()), 1)
-	$.mapSet(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 2, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic10()), 2)
-	$.mapSet(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 3, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic10()), 3)
-	await $.println("anon:", $.len(anon), $.mapGet<{"A": number, "B": string}[], number, number>(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 2, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic10()), 0)[0])
+	$.mapSet(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 2, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic11()), 1)
+	$.mapSet(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 2, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic11()), 2)
+	$.mapSet(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 3, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic11()), 3)
+	await $.println("anon:", $.len(anon), $.mapGet<{"A": number, "B": string}[], number, number>(anon, $.arrayValue([$.anonymousStructValue({A: 1, B: "a"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }), $.anonymousStructValue({A: 2, B: "b"}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] })], __goscriptStatic11()), 0)[0])
 
 	let mixed = $.makeMap<mixedKey, number>([])
 	let key = new mixedKey(true, "n", $.arrayValue(["x", "y"]), $.arrayValue([$.arrayValue([1, 2]), $.arrayValue([3, 4])], __goscriptStatic5()), $.arrayValue([new pair(true, 1, "p"), new pair(true, 2, "q")], __goscriptStatic6()))
@@ -646,9 +646,11 @@ function __goscriptStatic9(): any {
 	return __goscriptStatic9$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
 }
 
-var __goscriptStatic10$value: any
-function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }, 2))
+var __goscriptType10: any
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= (/* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.basicType("string"), [1], 8, true)] }, 2))
 }
 
 if ($.isMainScript(import.meta)) {

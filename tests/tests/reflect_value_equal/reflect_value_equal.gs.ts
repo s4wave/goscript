@@ -85,7 +85,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = $.registerStructType(
+		static __typeInfo = __goscriptType0 ??= $.registerStructType(
 			"main.Z",
 			() => new Z(),
 			[],
@@ -101,6 +101,8 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(zv.IsZero(), reflect.ValueOf($.structInterfaceValue($.markAsStructValue(new Z({T: "x"})), "main.Z", "main.Z")).IsZero())
 	await $.println(reflect.ValueOf($.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))).IsZero(), reflect.ValueOf($.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))).IsZero())
 }
+
+var __goscriptType0: any
 
 var __goscriptAwait: any
 
