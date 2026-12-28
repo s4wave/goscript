@@ -1512,6 +1512,15 @@ func (o *LoweringOwner) lowerCompositeLit(
 	if value, diagnostics, ok := o.lowerPromotedStructCompositeLit(ctx, lit, markStruct); ok {
 		return value, diagnostics
 	}
+
+	// An empty literal of a type parameter that is a slice or a map, as in M{}
+	// for M ~map[K]V, is not its zero value, which is nil.
+	switch core := coreUnderlying(ctx.semPkg.source.TypesInfo.TypeOf(lit)).(type) {
+	case *types.Slice, *types.Map:
+		if value, diagnostics, ok := o.lowerUnnamedCompositeLit(ctx, lit, core); ok {
+			return value, diagnostics
+		}
+	}
 	if len(lit.Elts) == 0 {
 		if typeParam, ok := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(lit)).(*types.TypeParam); ok {
 			if typeParamInScope(ctx, typeParam) {

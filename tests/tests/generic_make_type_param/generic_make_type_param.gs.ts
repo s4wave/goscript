@@ -58,6 +58,23 @@ export function Buffered(__typeArgs: $.GenericTypeArgs | undefined, n: number): 
 	return $.makeChannel<any>(n, $.genericZero(__typeArgs, "E", null), "both")
 }
 
+export function Changed(__typeArgs: $.GenericTypeArgs | undefined, m: any, _from: any): any {
+	let changed: any = $.genericZero(__typeArgs, "M", null)
+	for (const [k, v] of m?.entries() ?? []) {
+		if (!$.comparableEqual($.mapGet<any, any, any>(_from, k, $.genericZero(__typeArgs, "V", null))[0], v)) {
+			if ((changed as any) == null) {
+				changed = $.makeMap<any, any>([], __typeArgs?.["K"]?.type ?? { kind: $.TypeKind.Interface, methods: [] })
+			}
+			$.mapSet(changed, k, v)
+		}
+	}
+	return changed
+}
+
+export function Literals(__typeArgs: $.GenericTypeArgs | undefined, key: any, val: any): [any, any, any] {
+	return [$.arrayToSlice<any>([]), $.arrayToSlice<any>([$.copyElement(val), $.copyElement(val)]), $.makeMap<any, any>([[key, $.copyElement(val)]], __typeArgs?.["K"]?.type ?? { kind: $.TypeKind.Interface, methods: [] })]
+}
+
 export async function main(): globalThis.Promise<void> {
 	let evens = (Filter(__goscriptStatic0(), $.arrayToSlice<number>([1, 2, 3, 4, 5, 6]), $.functionValue((v: number): boolean => {
 		return (v % 2) == 0
@@ -73,7 +90,16 @@ export async function main(): globalThis.Promise<void> {
 	let counts = (Index(__goscriptStatic2(), $.arrayToSlice<string>(["p", "q"]), 7) as Counts)
 	await $.println($.len(counts), $.mapGet<string, number, number>(counts, "p", 0)[0], $.mapGet<string, number, number>(counts, "q", 0)[0])
 
-	let ch = (Buffered(__goscriptStatic3(), 2) as $.Channel<number> | null)
+	let changed = (Changed(__goscriptStatic2(), counts, $.makeMap<string, number>([["p", 7]])) as Counts)
+	await $.println($.len(changed), $.mapGet<string, number, number>(changed, "q", 0)[0], Changed(__goscriptStatic2(), counts, counts) == null)
+
+	let __goscriptTuple0: any = Literals(__goscriptStatic3(), "k", 5)
+	let empty: $.Slice<number> = (__goscriptTuple0[0] as $.Slice<number>)
+	let pair: $.Slice<number> = (__goscriptTuple0[1] as $.Slice<number>)
+	let single: Counts = (__goscriptTuple0[2] as Counts)
+	await $.println(empty == null, $.sliceLen(empty), $.sliceLen(pair), $.plainSliceIndex(pair!, 1), $.mapGet<string, number, number>(single, "k", 0)[0])
+
+	let ch = (Buffered(__goscriptStatic4(), 2) as $.Channel<number> | null)
 	await $.chanSend(ch, 4)
 	await $.println($.len(ch), $.cap(ch), await $.chanRecv(ch))
 }
@@ -95,7 +121,12 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, C: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.Counts", zero: () => null }, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, C: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 if ($.isMainScript(import.meta)) {
