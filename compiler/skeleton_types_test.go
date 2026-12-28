@@ -281,7 +281,7 @@ func TestCompilePackagesLowersUnsafeBytePointerArithmetic(t *testing.T) {
 	})
 	outputDir := compileModuleOutput(t, moduleDir)
 	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "unsafeaddr", "main.gs.ts")
-	if !strings.Contains(text, "$.indexByteAddress(bits!, $.uint64ToNumber($.uint64Shr(idx, 6)), 8)") {
+	if !strings.Contains(text, "$.indexByteAddress(bits!, $.uint64ToNumber($.uint64Shr(idx, 6)), 8, \"uint64\")") {
 		t.Fatalf("missing byte-addressed unsafe pointer root:\n%s", text)
 	}
 	if !strings.Contains(text, "$.unsafePointerRef<number>(ptr, \"uint8\").value |=") {

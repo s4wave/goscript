@@ -413,6 +413,7 @@ export function arrayPointerFromIndexRef<T>(
   length: number,
   sourceElementByteSize = 1,
   targetElementByteSize = sourceElementByteSize,
+  sourceElementKind?: NumericKind,
 ): VarRef<Slice<T> | T[] | Uint8Array> {
   const collection = ref.__goCollection as
     | Slice<T>
@@ -431,7 +432,12 @@ export function arrayPointerFromIndexRef<T>(
       typedMemoryView(typed, index, length, Uint8Array)
     : targetElementByteSize === 1 && sourceElementByteSize > 1 ?
       byteArrayFromAddress(
-        indexByteAddress(collection, index, sourceElementByteSize),
+        indexByteAddress(
+          collection,
+          index,
+          sourceElementByteSize,
+          sourceElementKind,
+        ),
         length,
       )
     : (goSlice(collection as any, index, index + length) as
@@ -517,6 +523,22 @@ function uintElementResult(value: bigint, byteSize: number): number | bigint {
   return normalized
 }
 
+// knownAddressBase returns the address that backing has already, unless the
+// kind of its values is given and its source does not know it.
+function knownAddressBase(
+  backing: object,
+  kind?: NumericKind,
+): number | undefined {
+  const base = byteAddressBases.get(backing)
+  if (base === undefined) return undefined
+  const source = byteAddressSources.get(base)
+  if (source === undefined || (kind !== undefined && !source.typed)) {
+    return undefined
+  }
+  return base
+}
+
+// byteAddressBase gives backing an address with the bytes of source.
 function byteAddressBase(backing: object, source: ByteAddressSource): number {
   let base = byteAddressBases.get(backing)
   if (base === undefined) {
@@ -528,6 +550,24 @@ function byteAddressBase(backing: object, source: ByteAddressSource): number {
   return base
 }
 
+// bufferByteSource returns the bytes of an ArrayBuffer.
+function bufferByteSource(buffer: ArrayBufferLike): ByteAddressSource {
+  const bytes = new Uint8Array(buffer)
+  return {
+    typed: true,
+    byteLength: bytes.length,
+    getByte(offset: number): number {
+      return bytes[offset]
+    },
+    setByte(offset: number, value: number): void {
+      bytes[offset] = value
+    },
+  }
+}
+
+// numericByteSource returns the bytes of an array of numbers. Without their
+// kind they are taken for unsigned integers, which lose the bits of others, so
+// an address that knows the kind of its values keeps that source.
 function numericByteSource(
   backing: unknown[],
   elementByteSize: number,
@@ -536,7 +576,10 @@ function numericByteSource(
   const byteSize = Math.max(1, Math.trunc(elementByteSize))
   if (kind !== undefined) {
     return {
-      byteLength: backing.length * byteSize,
+      typed: true,
+      get byteLength() {
+        return backing.length * byteSize
+      },
       getByte(offset: number): number {
         const element = backing[Math.trunc(offset / byteSize)]
         return numericByte(kind, element, offset % byteSize)
@@ -553,7 +596,10 @@ function numericByteSource(
     }
   }
   return {
-    byteLength: backing.length * byteSize,
+    typed: false,
+    get byteLength() {
+      return backing.length * byteSize
+    },
     getByte(offset: number): number {
       const elementIndex = Math.trunc(offset / byteSize)
       const byteOffset = offset % byteSize
@@ -596,16 +642,9 @@ export function indexByteAddress<T>(
     if (index < 0 || index >= typed.length) {
       outOfRangeIndex(index, typed.length)
     }
-    const view = new Uint8Array(typed.buffer)
-    const base = byteAddressBase(typed.buffer, {
-      byteLength: view.length,
-      getByte(offset: number): number {
-        return view[offset]
-      },
-      setByte(offset: number, value: number): void {
-        view[offset] = value
-      },
-    })
+    const base =
+      knownAddressBase(typed.buffer) ??
+      byteAddressBase(typed.buffer, bufferByteSource(typed.buffer))
     return base + typed.byteOffset + index * typed.BYTES_PER_ELEMENT
   }
 
@@ -615,10 +654,12 @@ export function indexByteAddress<T>(
     }
     const backing = collection.__meta__.backing
     const byteSize = Math.max(1, Math.trunc(elementByteSize))
-    const base = byteAddressBase(
-      backing,
-      numericByteSource(backing, byteSize, elementKind),
-    )
+    const base =
+      knownAddressBase(backing, elementKind) ??
+      byteAddressBase(
+        backing,
+        numericByteSource(backing, byteSize, elementKind),
+      )
     return base + (collection.__meta__.offset + index) * byteSize
   }
 
@@ -627,10 +668,12 @@ export function indexByteAddress<T>(
       outOfRangeIndex(index, collection.length)
     }
     const byteSize = Math.max(1, Math.trunc(elementByteSize))
-    const base = byteAddressBase(
-      collection,
-      numericByteSource(collection, byteSize, elementKind),
-    )
+    const base =
+      knownAddressBase(collection, elementKind) ??
+      byteAddressBase(
+        collection,
+        numericByteSource(collection, byteSize, elementKind),
+      )
     return base + index * byteSize
   }
 
@@ -646,11 +689,12 @@ export function indexByteAddress<T>(
 export function arrayPointerByteAddress<T>(
   ref: VarRef<T[] | Uint8Array> | null,
   elementByteSize: number,
+  elementKind?: NumericKind,
 ): number {
   if (ref === null) {
     return 0
   }
-  return indexByteAddress(ref.value, 0, elementByteSize)
+  return indexByteAddress(ref.value, 0, elementByteSize, elementKind)
 }
 
 /**
@@ -709,6 +753,7 @@ function variableByteSource(
     weak.deref() ??
     runtimePanic('runtime error: unsafe pointer address out of range')
   return {
+    typed: true,
     byteLength: size,
     getByte(offset: number): number {
       return numericByte(kind, variable().value, offset)

@@ -63,7 +63,19 @@ func (o *LoweringOwner) lowerArrayPointerByteAddressExpr(
 	value, diagnostics := o.lowerExpr(ctx, expr)
 	elementSize := goScriptElementByteSize(ctx, array.Elem())
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperArrayPointerByteAddress) +
-		"(" + value + ", " + strconv.FormatInt(elementSize, 10) + ")", diagnostics, true
+		"(" + value + ", " + strconv.FormatInt(elementSize, 10) + addressKindArg(array.Elem()) + ")", diagnostics, true
+}
+
+// addressKindArg returns the argument that tells the runtime the numeric kind
+// of the elements around an address, unless they are what it takes elements
+// for: unsigned integers of at most 32 bits.
+func addressKindArg(elem types.Type) string {
+	switch kind, _ := fixedSizeNumericKind(elem); kind {
+	case "", "uint8", "uint16", "uint32":
+		return ""
+	default:
+		return ", " + strconv.Quote(kind)
+	}
 }
 
 func (o *LoweringOwner) lowerUnsafePointerIdentityExpr(
@@ -137,9 +149,10 @@ func (o *LoweringOwner) lowerIndexByteAddressIntegerExpr(
 	if isStringType(targetType) || isMapType(targetType) {
 		return "", diagnostics, false
 	}
-	elementSize := goScriptElementByteSize(ctx, indexElementType(targetType))
+	element := indexElementType(targetType)
+	elementSize := goScriptElementByteSize(ctx, element)
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperIndexByteAddress) +
-		"(" + o.lowerIndexTarget(ctx, target, targetType) + ", " + o.lowerNumberIndexValue(ctx, indexExpr.Index, index) + ", " + strconv.FormatInt(elementSize, 10) + ")", diagnostics, true
+		"(" + o.lowerIndexTarget(ctx, target, targetType) + ", " + o.lowerNumberIndexValue(ctx, indexExpr.Index, index) + ", " + strconv.FormatInt(elementSize, 10) + addressKindArg(element) + ")", diagnostics, true
 }
 
 func (o *LoweringOwner) lowerPointerValueExpr(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {
@@ -602,7 +615,7 @@ func (o *LoweringOwner) lowerUnsafeArrayPointerConversion(
 		"<" + sourceTypeArg + ">(" + ref + ", " +
 		strconv.FormatInt(array.Len(), 10) + ", " +
 		strconv.FormatInt(sourceElementSize, 10) + ", " +
-		strconv.FormatInt(targetElementSize, 10) + ")"
+		strconv.FormatInt(targetElementSize, 10) + addressKindArg(sourceType) + ")"
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerCast) + "<" + o.tsTypeFor(ctx, targetType) + ">(" + helper + ")", diagnostics, true
 }
 

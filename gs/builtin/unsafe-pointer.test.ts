@@ -81,3 +81,24 @@ describe('unsafe pointers to numeric values', () => {
     )
   })
 })
+
+describe('synthetic byte addresses', () => {
+  it('keep the kind of the elements of a plain array', () => {
+    // The kind is known to the first address, to the second, or to neither.
+    const floats = [0.5, 1.5, 2.5]
+    const first = pointerByteAddress(indexRef(floats, 0), 'float64')
+    expect(indexByteAddress(floats, 1, 8)).toBe(first + 8)
+    expect(unsafePointerRef(first + 8, 'float64').value).toBe(1.5)
+    unsafePointerRef<number>(first + 16, 'float64').value = 0.25
+    expect(floats).toEqual([0.5, 1.5, 0.25])
+
+    const singles = [0.5, 1.5]
+    const plain = indexByteAddress(singles, 0, 4)
+    expect(indexByteAddress(singles, 1, 4, 'float32')).toBe(plain + 4)
+    expect(unsafePointerRef(plain + 4, 'float32').value).toBe(1.5)
+
+    const words = [1, 2]
+    const word = indexByteAddress(words, 1, 4)
+    expect(unsafePointerRef(word, 'uint32').value).toBe(2)
+  })
+})

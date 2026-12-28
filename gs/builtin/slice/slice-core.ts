@@ -8,9 +8,7 @@ import {
   type TypedSliceConstructor,
 } from '../type.js'
 import { runtimePanic } from '../panic.js'
-import {
-  isVarRef,
-} from '../varRef.js'
+import { isVarRef } from '../varRef.js'
 
 // sliceMeta returns the window of a slice proxy, or of an array with one, or
 // undefined for a plain array.
@@ -26,7 +24,11 @@ export interface SliceRange<T> {
   length: number
 }
 
-export const emptySliceRange: SliceRange<any> = { backing: [], offset: 0, length: 0 }
+export const emptySliceRange: SliceRange<any> = {
+  backing: [],
+  offset: 0,
+  length: 0,
+}
 
 /**
  * sliceRange returns the backing array, offset and length of a slice or
@@ -98,10 +100,17 @@ export const addressStride = 0x100000000
 
 export const addressBases = new WeakMap<object, number>()
 export const byteAddressBases = new WeakMap<object, number>()
-export const byteAddressSources = new globalThis.Map<number, ByteAddressSource>()
+export const byteAddressSources = new globalThis.Map<
+  number,
+  ByteAddressSource
+>()
 
+/** ByteAddressSource reads and writes the bytes of storage with an address. */
 export interface ByteAddressSource {
-  byteLength: number
+  // typed reports whether the source knows the kind of the values it holds,
+  // rather than taking them for integers.
+  readonly typed: boolean
+  readonly byteLength: number
   getByte(offset: number): number
   setByte(offset: number, value: number): void
 }
@@ -613,7 +622,6 @@ export function asArray<T>(slice: Slice<T>): T[] {
 
   return slice
 }
-
 
 /**
  * checkArrayIndex returns the index of an element of an array of the given
