@@ -43,9 +43,14 @@ func (o *LoweringOwner) lowerNarrowShiftExpr(ctx lowerFileContext, expr *ast.Bin
 		return "", false
 	}
 
+	// The forms below that shift all bits out skip the value, which Go
+	// evaluates for every count, so a value that calls or may panic goes
+	// through a helper.
+	skipsValue := expr.Op == token.SHL && !below32 && shiftValueHasEffects(ctx, expr.X)
+
 	// A constant count of 32 or more has a constant result for a left shift
 	// and the sign of the value for a right shift.
-	if constantAmount {
+	if constantAmount && !skipsValue {
 		if expr.Op == token.SHL {
 			return "0", true
 		}
@@ -53,7 +58,7 @@ func (o *LoweringOwner) lowerNarrowShiftExpr(ctx lowerFileContext, expr *ast.Bin
 	}
 
 	// A count with side effects is evaluated once, by a helper.
-	if exprHasSideEffects(ctx, expr.Y) {
+	if skipsValue || exprHasSideEffects(ctx, expr.Y) {
 		helper := RuntimeHelperNarrowShr
 		if expr.Op == token.SHL {
 			helper = RuntimeHelperNarrowShl
@@ -86,6 +91,46 @@ func (o *LoweringOwner) lowerNarrowShiftExpr(ctx lowerFileContext, expr *ast.Bin
 		return shifted, true
 	}
 	return "(" + right + " < 32 ? " + shifted + " : 0)", true
+}
+
+// shiftValueHasEffects reports whether skipping the evaluation of expr, the
+// value of a shift, could be seen: it calls a function or receives, or it may
+// panic, as an index, a dereference, a type assertion or a division may.
+func shiftValueHasEffects(ctx lowerFileContext, expr ast.Expr) bool {
+	info := ctx.semPkg.source.TypesInfo
+	found := false
+	ast.Inspect(expr, func(node ast.Node) bool {
+		// A constant evaluates nothing at run time.
+		value, ok := node.(ast.Expr)
+		if found || ok && info.Types[value].Value != nil {
+			return false
+		}
+		switch typed := node.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.CallExpr:
+			// A conversion of a value of a basic type has no effect, and
+			// neither do len and cap, whose operand decides.
+			found = !info.Types[unwrapParenExpr(typed.Fun)].IsType() && !isLenOrCapCall(info, typed)
+		case *ast.UnaryExpr:
+			found = typed.Op == token.ARROW
+		case *ast.IndexExpr, *ast.SliceExpr, *ast.StarExpr, *ast.TypeAssertExpr:
+			found = true
+		case *ast.SelectorExpr:
+			// A field through a pointer dereferences it.
+			selection := info.Selections[typed]
+			found = selection != nil && selection.Indirect()
+		case *ast.BinaryExpr:
+			switch typed.Op {
+			case token.QUO, token.REM:
+				found = info.Types[typed.Y].Value == nil
+			case token.SHL, token.SHR:
+				found = info.Types[typed.Y].Value == nil && shiftCountMayBeNegative(ctx, typed.Y)
+			}
+		}
+		return !found
+	})
+	return found
 }
 
 // isMaskedBelow32 reports whether expr is an & with a constant below 32,

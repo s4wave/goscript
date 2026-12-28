@@ -1,0 +1,155 @@
+shift by 0
+int8 1 -1 2
+int16 1 -1 4
+int32 1 -1 6
+uint8 1 200 8
+uint16 1 200 10
+uint32 1 200 12
+int 1 -9 14
+int64 1 -9 16
+uint64 1 9 18
+signed count 3 3 20
+expression 4 3 -5 23
+nested 1 2 25
+method 5 5 2
+function value 7 1 4
+receive 1 1
+field 5 0 2
+count variable after 5 calls
+count again after 6 calls
+order 1 8
+assign 1 1 2 8
+shift by 3
+int8 8 -1 2
+int16 8 -1 4
+int32 8 -1 6
+uint8 8 25 8
+uint16 8 25 10
+uint32 8 25 12
+int 8 -2 14
+int64 8 -2 16
+uint64 8 1 18
+signed count 24 24 20
+expression 32 24 -40 23
+nested 64 144 25
+method 40 40 2
+function value 56 8 4
+receive 8 1
+field 40 0 16
+count variable after 5 calls
+count again after 6 calls
+order 8 8
+assign 8 1 16 8
+shift by 31
+int8 0 -1 2
+int16 0 -1 4
+int32 -2147483648 -1 6
+uint8 0 0 8
+uint16 0 0 10
+uint32 2147483648 0 12
+int 2147483648 -1 14
+int64 2147483648 -1 16
+uint64 2147483648 0 18
+signed count 0 2147483648 20
+expression 0 0 -2147483648 23
+nested 0 0 25
+method 2147483648 2147483648 2
+function value 0 0 4
+receive 2147483648 1
+field 2147483648 0 0
+count variable after 5 calls
+count again after 6 calls
+order 2147483648 8
+assign 0 1 0 8
+shift by 32
+int8 0 -1 2
+int16 0 -1 4
+int32 0 -1 6
+uint8 0 0 8
+uint16 0 0 10
+uint32 0 0 12
+int 1 -1 14
+int64 4294967296 -1 16
+uint64 4294967296 0 18
+signed count 0 0 20
+expression 0 0 0 23
+nested 0 0 25
+method 0 0 2
+function value 0 0 4
+receive 0 1
+field 0 0 0
+count variable after 5 calls
+count again after 6 calls
+order 0 8
+assign 0 1 0 8
+shift by 33
+int8 0 -1 2
+int16 0 -1 4
+int32 0 -1 6
+uint8 0 0 8
+uint16 0 0 10
+uint32 0 0 12
+int 2 -1 14
+int64 8589934592 -1 16
+uint64 8589934592 0 18
+signed count 0 0 20
+expression 0 0 0 23
+nested 0 0 25
+method 0 0 2
+function value 0 0 4
+receive 0 1
+field 0 0 0
+count variable after 5 calls
+count again after 6 calls
+order 0 8
+assign 0 1 0 8
+shift by 64
+int8 0 -1 2
+int16 0 -1 4
+int32 0 -1 6
+uint8 0 0 8
+uint16 0 0 10
+uint32 0 0 12
+int 1 -1 14
+int64 0 -1 16
+uint64 0 0 18
+signed count 0 0 20
+expression 0 0 0 23
+nested 0 0 25
+method 0 0 2
+function value 0 0 4
+receive 0 1
+field 0 0 0
+count variable after 5 calls
+count again after 6 calls
+order 0 8
+assign 0 1 0 8
+int8 0 -1 2
+uint32 0 0 4
+int64 0 -1 6
+small 16 240 8
+wide 0 0 10
+index panics: runtime error: index out of range [1] with length 1
+field panics: runtime error: invalid memory address or nil pointer dereference
+dereference panics: runtime error: invalid memory address or nil pointer dereference
+division panics: runtime error: integer divide by zero
+shift panics: runtime error: negative shift amount
+recovered true
+assertion returns
+constant count panics: runtime error: index out of range [1] with length 1
+index panics: runtime error: index out of range [1] with length 1
+field panics: runtime error: invalid memory address or nil pointer dereference
+dereference panics: runtime error: invalid memory address or nil pointer dereference
+division panics: runtime error: integer divide by zero
+shift panics: runtime error: negative shift amount
+recovered true
+assertion returns
+constant count panics: runtime error: index out of range [1] with length 1
+index panics: runtime error: index out of range [1] with length 1
+field panics: runtime error: invalid memory address or nil pointer dereference
+dereference panics: runtime error: invalid memory address or nil pointer dereference
+division panics: runtime error: integer divide by zero
+shift panics: runtime error: negative shift amount
+recovered true
+assertion returns
+constant count panics: runtime error: index out of range [1] with length 1
