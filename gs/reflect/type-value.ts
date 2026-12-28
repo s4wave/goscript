@@ -89,6 +89,10 @@ export class Value {
   private _parentStruct?: Record<string, unknown>
   private _fieldName?: string
   private _interfaceValue?: ReflectValue
+  // _container is the struct or array that v is a field or element of, the
+  // pointer that it was reached through, or for a pointer the value that Addr
+  // was called on, which lead to the storage around v.
+  private _container?: Value
   // _addressable is whether the value is addressable, as in Go: an element
   // of a pointer or slice, or a field or array element of an addressable value.
   private _addressable = false
@@ -132,6 +136,7 @@ export class Value {
     cloned._parentStruct = this._parentStruct
     cloned._fieldName = this._fieldName
     cloned._interfaceValue = this._interfaceValue
+    cloned._container = this._container
     cloned._addressable = this._addressable
     cloned._readOnly = this._readOnly
     cloned._embedded = this._embedded
@@ -149,6 +154,29 @@ export class Value {
     this._readOnly = readOnly
     this._embedded = embedded
     return this
+  }
+
+  // within sets the container of v, and returns v.
+  private within(container: Value): Value {
+    this._container = container
+    return this
+  }
+
+  // recordParts records which structs and arrays v is in, so that pointers to it
+  // and to what is around it in memory have consistent places.
+  private recordParts(): void {
+    this._container?.recordParts()
+    const kind = this.Kind()
+    if (kind !== Struct && kind !== Array) return
+
+    // The class of an unnamed or generic struct does not tell its layout.
+    if (kind === Struct) {
+      const info = reflectInternalHooks.typeInfoFromReflectType!(this._type)
+      $.unsafePointer(this.currentValue(), $.typeStoredLayout(info))
+    }
+    if (this._parentStruct && this._fieldName !== undefined)
+      $.fieldPart(this._parentStruct, this._fieldName)
+    else if (this._parentVarRef) $.pointedPart(this._parentVarRef)
   }
 
   // derive returns v, a new Value read from this one, as read only if this one
@@ -219,7 +247,11 @@ export class Value {
     // A struct is copied into its existing storage.
     if (this.Kind() === Struct) {
       const target = this.currentValue()
-      $.assignStruct(target, value, reflectInternalHooks.typeInfoFromReflectType!(this._type))
+      $.assignStruct(
+        target,
+        value,
+        reflectInternalHooks.typeInfoFromReflectType!(this._type),
+      )
       this._value = target
       return
     }
@@ -400,10 +432,9 @@ export class Value {
         this.currentValue() as any,
         i,
       ) as $.VarRef<ReflectValue>
-      return new Value(ref.value, this._type.Elem(), ref).withAccess(
-        this.Kind() === Slice || this._addressable,
-        this._readOnly,
-      )
+      return new Value(ref.value, this._type.Elem(), ref)
+        .withAccess(this.Kind() === Slice || this._addressable, this._readOnly)
+        .within(this)
     }
     // A byte of a string has no storage.
     if (this.Kind() === String) {
@@ -470,7 +501,7 @@ export class Value {
     // element type.
     const typ =
       isArray ? reflectInternalHooks.SliceOf!(this._type.Elem()) : this._type
-    return this.derive(new Value($.goSlice(value, i, j, k), typ))
+    return this.derive(new Value($.goSlice(value, i, j, k), typ)).within(this)
   }
 
   // Recv receives and returns a value from the channel v. It blocks until a
@@ -523,11 +554,9 @@ export class Value {
     if (this._type.Kind() === Ptr && $.isVarRef(value)) {
       const varRef = value as $.VarRef<ReflectValue>
       const elemType = this._type.Elem()
-      return new Value(varRef.value, elemType, varRef).withAccess(
-        true,
-        this._readOnly,
-        this._embedded,
-      )
+      return new Value(varRef.value, elemType, varRef)
+        .withAccess(true, this._readOnly, this._embedded)
+        .within(this)
     }
     if (
       this._type.Kind() === Ptr &&
@@ -537,11 +566,9 @@ export class Value {
       $.isVarRef((value as { __goValue: unknown }).__goValue)
     ) {
       const varRef = (value as { __goValue: $.VarRef<ReflectValue> }).__goValue
-      return new Value(varRef.value, this._type.Elem(), varRef).withAccess(
-        true,
-        this._readOnly,
-        this._embedded,
-      )
+      return new Value(varRef.value, this._type.Elem(), varRef)
+        .withAccess(true, this._readOnly, this._embedded)
+        .within(this)
     }
     if (this._type.Kind() === Interface) {
       // The element of a nil interface is the zero Value, as in Go.
@@ -557,11 +584,9 @@ export class Value {
       if (this.IsNil()) {
         return new Value()
       }
-      return new Value(value, this._type.Elem()).withAccess(
-        true,
-        this._readOnly,
-        this._embedded,
-      )
+      return new Value(value, this._type.Elem())
+        .withAccess(true, this._readOnly, this._embedded)
+        .within(this)
     }
     return new Value(value, this._type, this._parentVarRef)
   }
@@ -610,17 +635,13 @@ export class Value {
     const sticky = this._readOnly && !this._embedded
 
     // Pass parent struct and field name so Set() can update the struct
-    return new Value(
-      fieldVal,
-      fieldType,
-      undefined,
-      parentObj,
-      fieldKey,
-    ).withAccess(
-      this._addressable,
-      sticky || !exported,
-      !sticky && !exported && embedded,
-    )
+    return new Value(fieldVal, fieldType, undefined, parentObj, fieldKey)
+      .withAccess(
+        this._addressable,
+        sticky || !exported,
+        !sticky && !exported && embedded,
+      )
+      .within(this)
   }
 
   public FieldByIndex(index: $.Slice<number>): Value {
@@ -680,10 +701,50 @@ export class Value {
     return this.FieldByIndex(field.Index)
   }
 
-  // Additional methods needed by various parts of the codebase
+  // UnsafePointer returns v's value as an unsafe.Pointer, which keeps the layout
+  // of the data that it points to: that of a pointer's element, or the elements
+  // of a slice or string.
   public UnsafePointer(): unknown {
+    // Only these kinds hold a pointer.
+    const kind = this.Kind()
+    switch (kind) {
+      case Chan:
+      case Func:
+      case Map:
+      case Ptr:
+      case Slice:
+      case String:
+      case UnsafePointer:
+        break
+      default:
+        throw new ValueError({ Kind: kind, Method: 'UnsafePointer' })
+    }
     const value = this.currentValue()
-    return this.IsNil() ? null : value
+    if (this.IsNil()) return null
+
+    // The data of a string is its bytes, and that of a slice its elements, also
+    // those beyond its length.
+    if (kind === String) {
+      const bytes = $.stringToBytes(value as string)
+      return $.len(bytes) === 0 ? null : $.indexRef(bytes, 0)
+    }
+    if (kind !== Ptr && kind !== Slice) return value
+    let pointer: unknown = value
+    if (kind === Slice) {
+      const capacity = $.cap(value as $.Slice<unknown>)
+      if (capacity === 0) return value
+      const all = $.goSlice(value as $.Slice<unknown>, 0, capacity)
+      pointer = $.indexRef(all as $.Slice<unknown>, 0)
+    } else if (!$.isVarRef(value)) {
+      // A pointer of a named type is boxed with it.
+      const boxed = (value as { __goValue?: unknown }).__goValue
+      if (boxed !== undefined) pointer = boxed
+    }
+    this.recordParts()
+    const info = reflectInternalHooks.typeInfoFromReflectType!(
+      this._type.Elem(),
+    )
+    return $.unsafePointer(pointer, $.typeStoredLayout(info))
   }
 
   public Pointer(): number {
@@ -785,7 +846,7 @@ export class Value {
     }
     return this.derive(
       new Value(convertValue(this.currentValue(), this.Type(), t), t),
-    )
+    ).within(this)
   }
 
   // CanConvert reports whether the value is convertible to type t. The
@@ -841,11 +902,9 @@ export class Value {
 
     // The pointer keeps the access of an embedded field, so that Addr().Elem()
     // is as v is.
-    return new Value(pointer, ptrType).withAccess(
-      false,
-      this._readOnly,
-      this._embedded,
-    )
+    return new Value(pointer, ptrType)
+      .withAccess(false, this._readOnly, this._embedded)
+      .within(this)
   }
 
   // CanSet reports whether v can be set: whether it is addressable and was not
@@ -936,7 +995,10 @@ export class Value {
       // A pointer to a named struct converted to a pointer to an unnamed
       // struct type, such as one made by StructOf, has none of the methods
       // of the named type, so it is a view of the struct without them.
-      if (elemType.Name() === '' && reflectInternalHooks.isNamedStructObject!(target)) {
+      if (
+        elemType.Name() === '' &&
+        reflectInternalHooks.isNamedStructObject!(target)
+      ) {
         target = reflectInternalHooks.unnamedStructView!(target)
       }
       return $.interfaceValue<ReflectValue>(
@@ -1716,4 +1778,3 @@ export class Value {
     throw new ValueError({ Kind: this.Kind(), Method: 'OverflowFloat' })
   }
 }
-

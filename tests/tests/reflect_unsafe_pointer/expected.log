@@ -1,0 +1,22 @@
+bits: 1069547520 1069547520
+same: true true
+written: true
+new: 4612811918334230528
+field: 1056964608
+string field: sheet
+back: true
+slice: 1077936128 1073741824
+strings: b
+slice view: 2 1
+capacity: 3
+array: 4294901760
+nested: 26 51
+slice of an array: 12 12 14
+converted slice: 12
+unnamed struct: 24
+generic struct: 32
+around it: 7 6
+around a generic one: 8 9
+string: 101
+nil: true true
+panic: reflect: call of reflect.Value.UnsafePointer on int Value
