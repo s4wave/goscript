@@ -293,6 +293,7 @@ const (
 	RuntimeHelperCallReflectTwin                RuntimeHelper = "type.callReflectTwin"
 	RuntimeHelperGenericZero                    RuntimeHelper = "type.genericZero"
 	RuntimeHelperGenericSliceTypeHint           RuntimeHelper = "type.genericSliceTypeHint"
+	RuntimeHelperGenericArrayValue              RuntimeHelper = "type.genericArrayValue"
 	RuntimeHelperGenericNew                     RuntimeHelper = "type.genericNew"
 	RuntimeHelperGenericTypeArgsMarker          RuntimeHelper = "type.genericTypeArgsMarker"
 	RuntimeHelperGenericTypeArgsBrand           RuntimeHelper = "type.genericTypeArgsBrand"
@@ -660,6 +661,7 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperCallReflectTwin, "callReflectTwin", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperGenericZero, "genericZero", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperGenericSliceTypeHint, "genericSliceTypeHint", RuntimeHelperCategoryType),
+		runtimeHelper(RuntimeHelperGenericArrayValue, "genericArrayValue", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperGenericNew, "genericNew", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperGenericTypeArgsMarker, "genericTypeArgsMarker", RuntimeHelperCategoryType),
 		runtimeHelper(RuntimeHelperGenericTypeArgsBrand, "genericTypeArgsBrand", RuntimeHelperCategoryType),

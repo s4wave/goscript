@@ -421,6 +421,10 @@ func (o *LoweringOwner) tsTypeFor(ctx lowerFileContext, typ types.Type) string {
 		if isByteType(typed.Elem()) {
 			return "Uint8Array"
 		}
+		if isTypeParamType(typed.Elem()) {
+			// The type argument decides between a byte array and any other.
+			return "any"
+		}
 		return tsArrayType(o.tsTypeFor(ctx, typed.Elem()))
 	case *types.Slice:
 		return "$.Slice<" + o.tsSliceElemTypeFor(ctx, typed.Elem()) + ">"

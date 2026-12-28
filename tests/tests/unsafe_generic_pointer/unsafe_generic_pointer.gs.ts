@@ -42,9 +42,9 @@ export class entry {
 
 	public declare value: any
 
-	public declare more: any[]
+	public declare more: any
 
-	constructor(__goscriptValue?: boolean, key$?: number, value$?: any, more$?: any[]) {
+	constructor(__goscriptValue?: boolean, key$?: number, value$?: any, more$?: any) {
 		this.key = key$ ?? 0
 		this.value = value$ ?? (null! as any)
 		this.more = more$ ?? $.arrayValue(new globalThis.Array<any>(2).fill(null))
@@ -123,8 +123,8 @@ export function cast(__typeArgs: $.GenericTypeArgs | undefined, _from: any): any
 	return $.copyElement($.genericPointerRef($.unsafeByteView<any>((_from as any), $.typeTargetLayout(__typeArgs?.["To"]?.type), $.typeStoredLayout(__typeArgs?.["From"]?.type))).value)
 }
 
-export function pair(__typeArgs: $.GenericTypeArgs | undefined, p: any): any[] {
-	return $.cloneArrayValue($.unsafeByteView<$.VarRef<any[]> | null>(p, $.typeTargetLayout($.typeArgInfo(__typeArgs, "[2]T", () => (/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))))!.value, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+export function pair(__typeArgs: $.GenericTypeArgs | undefined, p: any): any {
+	return $.cloneArrayValue($.unsafeByteView<$.VarRef<any> | null>(p, $.typeTargetLayout($.typeArgInfo(__typeArgs, "[2]T", () => (/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))))!.value, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 }
 
 export function second(__typeArgs: $.GenericTypeArgs | undefined, p: any): any {
@@ -144,7 +144,7 @@ export function views<To, From>(__typeArgs: $.GenericTypeArgs | undefined, value
 }
 
 export function bits(__typeArgs: $.GenericTypeArgs | undefined, value: any): number {
-	let copies = $.arrayValue([value, value])
+	let copies = $.genericArrayValue(__typeArgs, "T", [value, value])
 	return $.uint($.unsafeByteView<$.VarRef<number> | null>(($.indexRef(copies, 1) as any), __goscriptStatic0(), $.typeStoredLayout(__typeArgs?.["T"]?.type))!.value, 32)
 }
 

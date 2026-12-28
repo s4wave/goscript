@@ -3,7 +3,7 @@
 
 import * as $ from "@goscript/builtin/index.js"
 
-export type Arr = any[]
+export type Arr = any
 
 export class S {
 	public declare N: number
@@ -32,9 +32,9 @@ export class S {
 }
 
 export class Box {
-	public declare A: any[]
+	public declare A: any
 
-	constructor(__goscriptValue?: boolean, A$?: any[]) {
+	constructor(__goscriptValue?: boolean, A$?: any) {
 		this.A = A$ ?? $.arrayValue(new globalThis.Array<any>(2).fill(null))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
@@ -58,9 +58,9 @@ export class Box {
 }
 
 export class Deep {
-	public declare A: any[][]
+	public declare A: any[]
 
-	constructor(__goscriptValue?: boolean, A$?: any[][]) {
+	constructor(__goscriptValue?: boolean, A$?: any[]) {
 		this.A = A$ ?? $.arrayValue(globalThis.Array.from({ length: 1 }, () => $.arrayValue(new globalThis.Array<any>(2).fill(null))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2), 1))
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
@@ -117,7 +117,7 @@ export function Arr__set(__goscriptReceiver0: Arr, __typeArgs: $.GenericTypeArgs
 }
 
 export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w: any, f: ((_p0: any) => void) | null, _get: ((_p0: any) => number | globalThis.Promise<number>) | null): globalThis.Promise<void> {
-	let a: any[] = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+	let a: any = $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	await $.println("zero", (_get!($.copyElement(a[0])) as number), (_get!($.copyElement(a[1])) as number))
 	let __goscriptAssign0_0: any = $.copyElement(v)
 	let __goscriptAssign0_1: any = $.copyElement(w)
@@ -126,21 +126,21 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 	let b = $.cloneArrayValue(a, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(b, 0))
 	await $.println("var", (_get!($.copyElement(a[0])) as number), (_get!($.copyElement(b[0])) as number))
-	let c = $.arrayValue([$.copyElement(v), $.copyElement(w)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+	let c = $.genericArrayValue(__typeArgs, "T", [$.copyElement(v), $.copyElement(w)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	let d = $.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(d, 0))
 	await $.println("lit", (_get!($.copyElement(c[0])) as number), (_get!($.copyElement(d[0])) as number), (_get!($.copyElement(v)) as number))
-	let e: any[] = $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+	let e: any = $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	let pe = $.indexRef(e, 0)
 	e = $.assignFieldValue(e, $.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(e, 0))
 	await $.println("assign", (_get!($.copyElement(c[0])) as number), (_get!($.copyElement(e[0])) as number), (_get!($.copyElement($.pointerValue<any>(pe))) as number))
-	let k = $.arrayValue([$.genericZero(__typeArgs, "T", null), $.copyElement(v), $.genericZero(__typeArgs, "T", null)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 3))
+	let k = $.genericArrayValue(__typeArgs, "T", [$.genericZero(__typeArgs, "T", null), $.copyElement(v), $.genericZero(__typeArgs, "T", null)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 3))
 	let k2 = $.cloneArrayValue(k, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 3))
 	f!($.indexRef(k2, 1))
 	f!($.indexRef(k2, 0))
 	await $.println("keyed", (_get!($.copyElement(k[0])) as number), (_get!($.copyElement(k[1])) as number), (_get!($.copyElement(k2[0])) as number), (_get!($.copyElement(k2[1])) as number))
-	void ((g: any[]) => {
+	void ((g: any) => {
 		f!($.indexRef(g, 0))
 	})($.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
 	await $.println("arg", (_get!($.copyElement(c[0])) as number))
@@ -148,7 +148,7 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 	let y = (x).clone()
 	f!($.indexRef(y.A, 0))
 	await $.println("box", (_get!($.copyElement(c[0])) as number), (_get!($.copyElement(x.A[0])) as number), (_get!($.copyElement(y.A[0])) as number))
-	let z: Box = new Box(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
+	let z: Box = new Box(true, $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
 	z.A[0] = $.copyElement(v)
 	let z2 = (z).clone()
 	f!($.indexRef(z2.A, 0))
@@ -158,16 +158,16 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 	await $.println("assign box", (_get!($.copyElement($.pointerValue<any>(pz))) as number))
 	f!($.indexRef(z.A, 1))
 	await $.println("assign box", (_get!($.copyElement(x.A[1])) as number), (_get!($.copyElement($.pointerValue<any>(pz))) as number))
-	let q = new Box(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
+	let q = new Box(true, $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
 	let q2 = (q).clone()
 	f!($.indexRef(q2.A, 0))
 	await $.println("empty box", (_get!($.copyElement(q.A[0])) as number), (_get!($.copyElement(q2.A[0])) as number))
-	let dd: Deep = new Deep(true, $.arrayValue(globalThis.Array.from({ length: 1 }, () => $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2), 1)))
+	let dd: Deep = new Deep(true, $.arrayValue(globalThis.Array.from({ length: 1 }, () => $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2), 1)))
 	dd.A[0][0] = $.copyElement(v)
 	let dd2 = (dd).clone()
 	f!($.indexRef(dd2.A[0], 0))
 	await $.println("deep", (_get!($.copyElement((dd.A[0])[0])) as number), (_get!($.copyElement((dd2.A[0])[0])) as number))
-	let n = $.arrayValue([$.copyElement(v), $.copyElement(w)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+	let n = $.genericArrayValue(__typeArgs, "T", [$.copyElement(v), $.copyElement(w)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	Arr__set(n, {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, f)
 	let n2 = $.cloneArrayValue(n, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(n2, 1))
@@ -176,7 +176,7 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 	let na2 = $.cloneArrayValue(na, /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2, "main.Arr"), 1))
 	f!($.indexRef(na2[0], 0))
 	await $.println("nested named", (_get!($.copyElement((na[0])[0])) as number), (_get!($.copyElement((na2[0])[0])) as number))
-	let ba: BoxArr = new BoxArr(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
+	let ba: BoxArr = new BoxArr(true, $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 2 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))
 	ba.A[0] = $.copyElement(v)
 	let ba2 = (ba).clone()
 	f!($.indexRef(ba2.A, 0))
@@ -187,10 +187,10 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 	await $.println("nested", (_get!($.copyElement((m[0])[0])) as number), (_get!($.copyElement((o[0])[0])) as number), (_get!($.copyElement(c[0])) as number))
 	let i: any = $.genericInterfaceValue($.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)), "[2]T", /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 	f!($.indexRef(c, 0))
-	await $.println("any", (_get!($.copyElement(($.mustTypeAssert<any[]>(i, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))[0])) as number), (_get!($.copyElement(c[0])) as number))
-	let s = $.arrayToSlice<any[]>([$.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))])
+	await $.println("any", (_get!($.copyElement(($.mustTypeAssert<any>(i, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2)))[0])) as number), (_get!($.copyElement(c[0])) as number))
+	let s = $.arrayToSlice<any>([$.cloneArrayValue(c, /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))])
 	for (let __goscriptRangeTarget0 = s, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
-		let r = $.cloneArrayValue((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any[]), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+		let r = $.cloneArrayValue((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as any), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 		f!($.indexRef(r, 1))
 	}
 	await $.println("range", (_get!($.copyElement(($.arrayIndex(s!, 0))[1])) as number))

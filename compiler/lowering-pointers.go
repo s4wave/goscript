@@ -1472,7 +1472,16 @@ func (o *LoweringOwner) lowerSliceExpr(ctx lowerFileContext, expr *ast.SliceExpr
 	if expr.Slice3 {
 		args = append(args, max)
 	}
+	array, _ := types.Unalias(derefPointerType(targetType)).Underlying().(*types.Array)
+	ofTypeParam := array != nil && isTypeParamType(array.Elem())
+	if ofTypeParam {
+		args[0] = "(" + target + " as any[])"
+	}
 	slice := o.runtimeOwner.QualifiedHelper(helper) + "(" + strings.Join(args, ", ") + ")"
+	if ofTypeParam {
+		// An array of a type parameter has no TypeScript type of its own.
+		slice = "(" + slice + " as " + o.tsTypeFor(ctx, types.NewSlice(array.Elem())) + ")"
+	}
 
 	// A constant slice of a read-only table is the same whenever it is
 	// taken, so it is made once, on first use, which also panics where Go
@@ -1872,11 +1881,17 @@ func (o *LoweringOwner) lowerArrayValue(storage string, array *types.Array) stri
 // lowerArrayLiteralValue marks the storage of an array composite literal as
 // lowerArrayValue does, with a descriptor created once for the file, since
 // the literal makes a new array each time the code runs. An array of a type
-// parameter in scope carries the descriptor of its type argument.
+// parameter in scope carries the descriptor of its type argument, and is a byte
+// array where that is a byte.
 func (o *LoweringOwner) lowerArrayLiteralValue(ctx lowerFileContext, storage string, array *types.Array) string {
 	helper := o.runtimeOwner.QualifiedHelper(RuntimeHelperArrayValue)
 	typeParam, ok := types.Unalias(array.Elem()).(*types.TypeParam)
-	ofTypeParam := ok && typeParamInScope(ctx, typeParam) && typeParamMayHoldValueType(typeParam)
+	inScope := ok && typeParamInScope(ctx, typeParam)
+	if inScope {
+		helper = o.runtimeOwner.QualifiedHelper(RuntimeHelperGenericArrayValue)
+		storage = "__typeArgs, " + strconv.Quote(typeParam.Obj().Name()) + ", " + storage
+	}
+	ofTypeParam := inScope && typeParamMayHoldValueType(typeParam)
 	if !ofTypeParam && !arrayValueCarriesType(array) {
 		return helper + "(" + storage + ")"
 	}

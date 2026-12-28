@@ -154,8 +154,8 @@ export function setTwo(__typeArgs: $.GenericTypeArgs | undefined, m: globalThis.
 	$.mapSet(m, "b", $.copyElement(v))
 }
 
-export function pair(__typeArgs: $.GenericTypeArgs | undefined, v: any): any[] {
-	return $.arrayValue([$.copyElement(v), $.copyElement(v)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
+export function pair(__typeArgs: $.GenericTypeArgs | undefined, v: any): any {
+	return $.genericArrayValue(__typeArgs, "T", [$.copyElement(v), $.copyElement(v)], /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 2))
 }
 
 export function makeBox(__typeArgs: $.GenericTypeArgs | undefined, v: any): box {

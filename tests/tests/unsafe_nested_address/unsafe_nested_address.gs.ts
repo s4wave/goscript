@@ -134,9 +134,9 @@ export class box {
 
 	public declare value: any
 
-	public declare values: any[]
+	public declare values: any
 
-	constructor(__goscriptValue?: boolean, key$?: number, value$?: any, values$?: any[]) {
+	constructor(__goscriptValue?: boolean, key$?: number, value$?: any, values$?: any) {
 		this.key = key$ ?? 0
 		this.value = value$ ?? (null! as any)
 		this.values = values$ ?? $.arrayValue(new globalThis.Array<any>(2).fill(null))

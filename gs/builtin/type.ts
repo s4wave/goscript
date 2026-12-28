@@ -25,6 +25,7 @@ import {
   type TypeInfo,
 } from './type/type-registry.js'
 import {
+  arrayValue,
   isMarkedAsStructValue,
   markPointerAlias,
   structValueMarker,
@@ -1129,6 +1130,20 @@ export function genericSliceTypeHint(
     : info?.kind === TypeKind.Basic ? info.name
     : undefined
   return typedSliceHintOfBasic(basic)
+}
+
+// genericArrayValue returns values as an array of the type argument of the type
+// parameter name: a byte array for bytes, as code outside of generic functions
+// makes it, or else values marked as arrayValue does.
+export function genericArrayValue(
+  typeArgs: GenericTypeArgs | undefined,
+  name: string,
+  values: unknown[],
+  typeInfo?: TypeInfo,
+): any {
+  return genericSliceTypeHint(typeArgs, name) === 'byte' ?
+      arrayValue(Uint8Array.from(values as number[]))
+    : arrayValue(values, typeInfo)
 }
 
 // genericNew returns new(T) for the type parameter name. A pointer to a
