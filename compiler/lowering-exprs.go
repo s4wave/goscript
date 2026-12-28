@@ -293,6 +293,11 @@ func lowerBasicLit(lit *ast.BasicLit) string {
 		}
 		return "0o" + digits
 	}
+	if lit.Kind == token.INT && len(lit.Value) > 2 && lit.Value[2] == '_' && lit.Value[0] == '0' {
+		// Go allows a separator right after a base prefix (0x_ff) and
+		// TypeScript does not.
+		return lit.Value[:2] + lit.Value[3:]
+	}
 	if lit.Kind == token.FLOAT {
 		return lowerFloatLiteral(lit.Value)
 	}
@@ -301,17 +306,14 @@ func lowerBasicLit(lit *ast.BasicLit) string {
 
 // lowerFloatLiteral returns the TypeScript form of the given Go floating-point
 // literal. Hexadecimal floats (0x1p-52) and decimal floats with leading zeros
-// (01.5) are not valid TypeScript, so they are written as decimal numbers.
+// (01.5, 0_1.5) are not valid TypeScript, so they are written as decimal numbers.
 func lowerFloatLiteral(value string) string {
 	hex := len(value) > 1 && value[0] == '0' && (value[1] == 'x' || value[1] == 'X')
-	leadingZero := len(value) > 1 && value[0] == '0' && value[1] >= '0' && value[1] <= '9'
+	leadingZero := len(value) > 1 && value[0] == '0' && (value[1] == '_' || value[1] >= '0' && value[1] <= '9')
 	if !hex && !leadingZero {
 		return value
 	}
-	number, err := strconv.ParseFloat(value, 64)
-	if err != nil {
-		return value
-	}
+	number, _ := constant.Float64Val(constant.MakeFromLiteral(value, token.FLOAT, 0))
 	return strconv.FormatFloat(number, 'g', -1, 64)
 }
 
