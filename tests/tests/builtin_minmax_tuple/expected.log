@@ -1,0 +1,9 @@
+method: 3 5
+calls: 2
+three: 2 9
+int64: 9223372036854775806 9223372036854775807
+strings: aardvark zebra
+nan: true true
+zero: true
+sum: 11 0
+slow: 3 7

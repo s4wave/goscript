@@ -1538,6 +1538,12 @@ func (o *LoweringOwner) lowerMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallE
 	if len(args) == 0 {
 		return "undefined"
 	}
+	// The results of a call that returns several values are the arguments.
+	if len(expr.Args) == 1 {
+		if results := tupleResultTypes(ctx, expr.Args[0]); results != nil && results.Len() > 1 {
+			return o.lowerTupleMinMaxBuiltin(ctx, expr, results.Len(), strings.TrimPrefix(args[0], "..."), maxValue)
+		}
+	}
 	if len(args) == 1 {
 		return args[0]
 	}
@@ -1561,6 +1567,28 @@ func (o *LoweringOwner) lowerMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallE
 		helper = RuntimeHelperMax
 	}
 	return o.lowerNumericMinMaxBuiltin(ctx, args, helper)
+}
+
+// lowerTupleMinMaxBuiltin lowers a min or max call whose only argument is a
+// call returning count values, as in min(m.Dims()). The lowered call is value.
+func (o *LoweringOwner) lowerTupleMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallExpr, count int, value string, maxValue bool) string {
+	// A temporary holds the results, so that the call runs once.
+	temp := ctx.tempName("TupleArg")
+	args := make([]string, count)
+	for idx := range args {
+		args[idx] = temp + "[" + strconv.Itoa(idx) + "]"
+	}
+	body := []string{"const " + temp + " = " + value}
+
+	// The results have one type, and compare as separate arguments do.
+	if isStringType(ctx.semPkg.source.TypesInfo.TypeOf(expr)) {
+		return minMaxIIFE(append(body, "return "+o.lowerStringMinMaxBuiltin(ctx, args, maxValue)))
+	}
+	helper := RuntimeHelperMin
+	if maxValue {
+		helper = RuntimeHelperMax
+	}
+	return minMaxIIFE(append(body, "return "+o.lowerNumericMinMaxBuiltin(ctx, args, helper)))
 }
 
 func (o *LoweringOwner) lowerNumericMinMaxBuiltin(ctx lowerFileContext, args []string, helper RuntimeHelper) string {
