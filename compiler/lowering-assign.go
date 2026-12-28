@@ -1388,6 +1388,35 @@ func genericCallResultUsesTypeParam(ctx lowerFileContext, expr ast.Expr) bool {
 	return typeContainsTypeParam(signature.Results().At(0).Type())
 }
 
+// genericCallResultUninferred reports whether expr calls a generic function
+// whose one result uses a type parameter that none of its parameters use.
+// TypeScript infers such a type parameter as unknown, since the call passes
+// its type arguments as values.
+func genericCallResultUninferred(ctx lowerFileContext, expr ast.Expr) bool {
+	// Only a call of a generic function has type parameters to infer.
+	call, ok := ast.Unparen(expr).(*ast.CallExpr)
+	if !ok {
+		return false
+	}
+	signature := genericFunctionSignatureForCall(ctx, call.Fun)
+	if signature == nil || signature.Results().Len() != 1 {
+		return false
+	}
+
+	// Each one that the result uses must be in a parameter.
+	for param := range signature.TypeParams().TypeParams() {
+		matches := func(typ types.Type) bool { return typ == param }
+		inferred := !typeRefersTo(signature.Results().At(0).Type(), matches)
+		for v := range signature.Params().Variables() {
+			inferred = inferred || typeRefersTo(v.Type(), matches)
+		}
+		if !inferred {
+			return true
+		}
+	}
+	return false
+}
+
 func genericCallTupleResultTypeParamIndexes(ctx lowerFileContext, expr ast.Expr) map[int]bool {
 	call, ok := ast.Unparen(expr).(*ast.CallExpr)
 	if !ok {
