@@ -1,8 +1,11 @@
 //nolint:shallow-module // Go stdlib syscall filesystem API
 import * as $ from '@goscript/builtin/index.js'
 import { RWMutex } from '@goscript/sync/index.js'
-import { ENOSYS } from './errors.js'
+import { ENOSYS, errnoError } from './errors.js'
 import type { Iovec, Sockaddr } from './types.js'
+
+// errENOSYS is the error of a system call that the host doesn't have.
+const errENOSYS = /* @__PURE__ */ errnoError(ENOSYS)
 
 // Dirent structure with Reclen field.
 export class Dirent {
@@ -50,18 +53,18 @@ export function Open(
   _flag: number,
   _perm: number,
 ): [number, $.GoError] {
-  return [-1, ENOSYS]
+  return [-1, errENOSYS]
 }
 
 export function Sysctl(_name: string): [string, $.GoError] {
-  return ['', ENOSYS]
+  return ['', errENOSYS]
 }
 
 export function Unlink(_path: string): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 export function Kill(_pid: number, _sig: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export const ForkLock = new RWMutex()
@@ -77,41 +80,41 @@ export function SetNonblock(_fd: number, _nonblocking: boolean): $.GoError {
 }
 
 export function Fchdir(_fd: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Fchmod(_fd: number, _mode: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Fchown(_fd: number, _uid: number, _gid: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Fstat(
   _fd: number,
   _stat: Stat_t | $.VarRef<Stat_t> | null,
 ): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Fsync(_fd: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Ftruncate(_fd: number, _length: bigint): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Read(_fd: number, _b: $.Bytes | null): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function ReadDirent(
   _fd: number,
   _buf: $.Bytes | null,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function Pread(
@@ -119,7 +122,7 @@ export function Pread(
   _b: $.Bytes | null,
   _offset: bigint,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function Pwrite(
@@ -127,7 +130,7 @@ export function Pwrite(
   _b: $.Bytes | null,
   _offset: bigint,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function Seek(
@@ -135,15 +138,15 @@ export function Seek(
   _offset: bigint,
   _whence: number,
 ): [bigint, $.GoError] {
-  return [0n, ENOSYS]
+  return [0n, errENOSYS]
 }
 
 export function Write(_fd: number, _b: $.Bytes | null): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function Dup(_fd: number): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 // Getpagesize returns the underlying system's memory page size.
@@ -158,27 +161,27 @@ export function Socket(
   _typ: number,
   _proto: number,
 ): [number, $.GoError] {
-  return [-1, ENOSYS]
+  return [-1, errENOSYS]
 }
 
 export function Connect(_fd: number, _sa: Sockaddr | null): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Listen(_fd: number, _backlog: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Bind(_fd: number, _sa: Sockaddr | null): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function StopIO(_fd: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Accept(_fd: number): [number, Sockaddr | null, $.GoError] {
-  return [0, null, ENOSYS]
+  return [0, null, errENOSYS]
 }
 
 export function Recvfrom(
@@ -186,7 +189,7 @@ export function Recvfrom(
   _p: $.Bytes | null,
   _flags: number,
 ): [number, Sockaddr | null, $.GoError] {
-  return [0, null, ENOSYS]
+  return [0, null, errENOSYS]
 }
 
 export function Sendto(
@@ -195,7 +198,7 @@ export function Sendto(
   _flags: number,
   _to: Sockaddr | null,
 ): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Recvmsg(
@@ -204,7 +207,7 @@ export function Recvmsg(
   _oob: $.Bytes | null,
   _flags: number,
 ): [number, number, number, Sockaddr | null, $.GoError] {
-  return [0, 0, 0, null, ENOSYS]
+  return [0, 0, 0, null, errENOSYS]
 }
 
 export function SendmsgN(
@@ -214,19 +217,19 @@ export function SendmsgN(
   _to: Sockaddr | null,
   _flags: number,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function SetReadDeadline(_fd: number, _t: bigint): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function SetWriteDeadline(_fd: number, _t: bigint): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function Shutdown(_fd: number, _how: number): $.GoError {
-  return ENOSYS
+  return errENOSYS
 }
 
 export function GetsockoptInt(
@@ -234,7 +237,7 @@ export function GetsockoptInt(
   _level: number,
   _opt: number,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function SetsockoptInt(
@@ -250,12 +253,12 @@ export function readv(
   _fd: number,
   _iovecs: $.Slice<Iovec> | null,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }
 
 export function writev(
   _fd: number,
   _iovecs: $.Slice<Iovec> | null,
 ): [number, $.GoError] {
-  return [0, ENOSYS]
+  return [0, errENOSYS]
 }

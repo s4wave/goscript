@@ -28,7 +28,7 @@ let pidUnset: number = 0
 let pidReleased: number = -1
 
 export function convertESRCH(err: $.GoError): $.GoError {
-	if (err == syscall.ESRCH) {
+	if ($.comparableEqual(err, syscall.errnoError(syscall.ESRCH))) {
 		return ErrProcessDone
 	}
 	return err

@@ -3,17 +3,8 @@ import * as $ from '@goscript/builtin/index.js'
 // uintptr Essential type aliases.
 export type uintptr = number
 
-// Errno is a named numeric Go type. Constants use object values so they can
-// satisfy error interfaces, while generated zero values may still be numbers.
-export type Errno = number | ErrnoObject
-
-export interface ErrnoObject {
-  Error(): string
-  Is(target: $.GoError): boolean
-  Temporary?(): boolean
-  Timeout?(): boolean
-  Errno(): number
-}
+// Errno is an error number. errnoError gives it as an error.
+export type Errno = number
 
 // Signal is a number describing a process signal. It implements os.Signal
 // through its Signal and String methods.

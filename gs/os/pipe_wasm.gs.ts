@@ -11,7 +11,7 @@ export function Pipe(): [File | null, File | null, $.GoError] {
 	let err: $.GoError = null
 	{
 		// Neither GOOS=js nor GOOS=wasip1 have pipes.
-		return [null, null, NewSyscallError("pipe", syscall.ENOSYS)]
+		return [null, null, NewSyscallError("pipe", syscall.errnoError(syscall.ENOSYS))]
 	}
 }
 
