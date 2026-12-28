@@ -271,7 +271,7 @@ function __goscriptStatic3(): any {
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({ size: 8, align: 4, kind: "struct", fields: [{ key: "id", offset: 0, layout: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } }, { key: "body", offset: 4, layout: { size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } } }] })
+	return __goscriptStatic4$value ??= ({ size: 8, align: 4, kind: "struct", create: () => $.anonymousStructValue({}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("id", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" }), /* @__PURE__ */ $.structField("body", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" })] }), fields: [{ key: "id", offset: 0, layout: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } }, { key: "body", offset: 4, layout: { size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } } }] })
 }
 
 var __goscriptStatic5$value: any

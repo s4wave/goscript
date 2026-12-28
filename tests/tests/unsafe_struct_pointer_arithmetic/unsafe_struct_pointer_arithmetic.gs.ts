@@ -254,7 +254,7 @@ function __goscriptStatic8(): any {
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({ size: 8, align: 4, kind: "struct", fields: [{ key: "a", offset: 0, layout: { size: 1, align: 1, kind: "scalar", scalar: "int8" } }, { key: "b", offset: 4, layout: { size: 4, align: 4, kind: "scalar", scalar: "float32" } }] })
+	return __goscriptStatic9$value ??= ({ size: 8, align: 4, kind: "struct", create: () => $.anonymousStructValue({}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("a", /* @__PURE__ */ $.basicType("int8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_struct_pointer_arithmetic" }), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("float32"), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_struct_pointer_arithmetic" })] }), fields: [{ key: "a", offset: 0, layout: { size: 1, align: 1, kind: "scalar", scalar: "int8" } }, { key: "b", offset: 4, layout: { size: 4, align: 4, kind: "scalar", scalar: "float32" } }] })
 }
 
 if ($.isMainScript(import.meta)) {

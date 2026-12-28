@@ -28,7 +28,12 @@ import {
   setByteAddressSource,
   type ByteAddressSource,
 } from './slice-core.js'
-import { describeForLayout, enablePointerAliases, TypeKind } from '../type.js'
+import {
+  anonymousStructValue,
+  describeForLayout,
+  enablePointerAliases,
+  TypeKind,
+} from '../type.js'
 import {
   duplicateTypeRegistry,
   typeRegistry,
@@ -1429,7 +1434,10 @@ function describeType(type: TypeInfo): ByteLayout | undefined {
     size: alignTo(size, align),
     align,
     kind: 'struct',
-    create: ctor === undefined ? undefined : () => new ctor(),
+    create:
+      ctor === undefined ?
+        () => anonymousStructValue({}, type)
+      : () => new ctor(),
     fields,
   }
 }

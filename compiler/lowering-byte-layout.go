@@ -336,6 +336,8 @@ func (o *LoweringOwner) byteLayoutExpr(ctx lowerFileContext, typ types.Type) (st
 		create := ""
 		if named := namedStructType(typ); named != nil {
 			create = ", create: () => new " + namedValueExpr(ctx, named) + "()"
+		} else if shape.NumFields() != 0 {
+			create = ", create: () => " + o.lowerAnonymousStructValue("{}", shape)
 		}
 		return prefix + ", kind: \"struct\"" + create + ", fields: [" + strings.Join(entries, ", ") + "] }", true
 	default:

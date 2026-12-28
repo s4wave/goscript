@@ -13,6 +13,7 @@ import {
 } from '../slice.js'
 import {
   enablePointerAliases,
+  markAsStructValue,
   markPointerAlias,
   type TypedSlice,
   type TypedSliceConstructor,
@@ -368,6 +369,7 @@ function readByteValue(
     })
   } else {
     view = layout.create?.() ?? {}
+    markAsStructValue(view)
     for (const field of layout.fields)
       Object.defineProperty(view, field.key, {
         enumerable: true,
