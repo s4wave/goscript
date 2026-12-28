@@ -842,21 +842,29 @@ export class Value {
     if (!this.IsValid()) {
       throw new ValueError({ Kind: Invalid, Method: 'reflect.Value.Convert' })
     }
+    const typ = this.Type()
+    const target = t.Kind()
+    const converted = convertValue(this.currentValue(), typ, t)
+
+    // An interface holds the value with its type, also if it cannot be read.
+    if (target === Interface && this.Kind() !== Interface) {
+      const boxed = this.clone().withAccess(false, false).Interface()
+      return this.derive(new Value(boxed, t))
+    }
     return this.derive(
-      new Value(convertValue(this.currentValue(), this.Type(), t), t),
+      new Value(
+        target === Struct || target === Array ?
+          copyStored(converted, t)
+        : converted,
+        t,
+      ),
     ).within(this)
   }
 
   // CanConvert reports whether the value is convertible to type t. The
   // interface dynamic-type case from Go does not arise here because values
   // are always built from their dynamic type.
-  public CanConvert(t: Type | null): boolean {
-    if (t === null) {
-      return false
-    }
-    if (!this.IsValid()) {
-      return false
-    }
+  public CanConvert(t: Type): boolean {
     if (!this.Type().ConvertibleTo(t)) return false
 
     // A slice converts to an array, or a pointer to one, that it is as long as.
@@ -1477,14 +1485,22 @@ export class Value {
         return false
       case Interface:
         return this.IsNil() || this.Elem().Comparable()
-      case Array:
-      case Struct: {
-        const n = this.Kind() === Array ? this.Len() : this.NumField()
+      case Array: {
+        // Only elements of these kinds can differ in whether they compare.
+        const kind = this.Type().Elem().Kind()
+        if (kind !== Interface && kind !== Array && kind !== Struct) {
+          return this.Type().Comparable()
+        }
+        const n = this.Len()
         for (let i = 0; i < n; i++) {
-          const elem = this.Kind() === Array ? this.Index(i) : this.Field(i)
-          if (!elem.Comparable()) {
-            return false
-          }
+          if (!this.Index(i).Comparable()) return false
+        }
+        return true
+      }
+      case Struct: {
+        const n = this.NumField()
+        for (let i = 0; i < n; i++) {
+          if (!this.Field(i).Comparable()) return false
         }
         return true
       }
@@ -1696,6 +1712,7 @@ export class Value {
         return v.Pointer() === u.Pointer()
       case Array: {
         const n = v.Len()
+        if (n === 0 && !v._type.Elem().Comparable()) break
         for (let i = 0; i < n; i++) {
           if (!v.Index(i).Equal(u.Index(i))) {
             return false
@@ -1721,13 +1738,13 @@ export class Value {
       case Func:
       case Map:
       case Slice:
-        throw new Error(
-          'reflect.Value.Equal: values of type ' +
-            v.Type().String() +
-            ' are not comparable',
-        )
+        break
+      default:
+        return v.currentValue() === u.currentValue()
     }
-    return v.currentValue() === u.currentValue()
+    throw new Error(
+      `reflect.Value.Equal: values of type ${v._type.String()} are not comparable`,
+    )
   }
 
   // CanInterface reports whether Interface can be used without panicking

@@ -405,6 +405,12 @@ function getTypeOf(value: ReflectValue): Type {
         }
       }
 
+      // The value of a struct type without a name can carry the type.
+      const valueInfo = $.structValueTypeInfo(value)
+      if (valueInfo !== undefined && value.constructor === Object) {
+        return typeFromTypeInfo(valueInfo)
+      }
+
       // Check if it has a constructor name we can use (fallback)
       const constructorName = (value as object).constructor?.name
       if (constructorName && constructorName !== 'Object') {
@@ -1207,8 +1213,11 @@ function functionTypeInfoFromType(typ: Type): $.FunctionTypeInfo {
 }
 
 export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
+  // The name of unsafe.Pointer is that of its basic type.
   const typeName =
-    typ.PkgPath() !== '' && typ.Name() !== '' ? runtimeTypeString(typ) : ''
+    typ.PkgPath() !== '' && typ.Name() !== '' && typ.PkgPath() !== 'unsafe' ?
+      runtimeTypeString(typ)
+    : ''
   // A named struct, or another registered named type, is described by its
   // name, as the compiler describes it, so that the types made of it keep
   // its name.

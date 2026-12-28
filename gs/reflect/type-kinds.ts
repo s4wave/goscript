@@ -32,6 +32,7 @@ import {
   Uint64,
   Uint8,
   Uintptr,
+  UnsafePointer,
   nonChanTypePanic,
   nonFunctionTypePanic,
   reflectInternalHooks,
@@ -125,6 +126,7 @@ export class BasicType implements Type {
   }
 
   public PkgPath(): string {
+    if (this._kind === UnsafePointer) return 'unsafe'
     return this._typeName ? $.typePackagePath(this._typeName) : ''
   }
 
@@ -133,7 +135,7 @@ export class BasicType implements Type {
       return typeNameName(this._typeName)
     }
     // Basic types have names like 'int', 'string', etc.
-    return this._name
+    return this._kind === UnsafePointer ? 'Pointer' : this._name
   }
 
   public Field(_i: number): StructField {
@@ -159,12 +161,6 @@ export class BasicType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -415,12 +411,6 @@ export class SliceType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -584,12 +574,6 @@ export class ArrayType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -747,12 +731,6 @@ export class PointerType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -976,12 +954,6 @@ export class FunctionType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -1420,6 +1392,17 @@ export interface BoxingInfo {
   namedElemType: boolean
 }
 
+// boxedTypeString returns the type string that the compiler boxes a value with
+// for a runtime type string of reflect, which writes struct{A int} without the
+// spaces of struct { A int }.
+function boxedTypeString(name: string): string {
+  if (!name.includes('struct {')) return name
+  return name
+    .replaceAll('struct {}', 'struct{}')
+    .replaceAll('struct { ', 'struct{')
+    .replaceAll(' }', '}')
+}
+
 // boxingInfos caches the BoxingInfo of each type, with the version of the
 // type registry it was worked out at: registering a type can name another.
 export const boxingInfos = new WeakMap<Type, [number, BoxingInfo]>()
@@ -1435,13 +1418,15 @@ export function boxingInfo(t: Type): BoxingInfo {
   // The type info is made first: making it can register t, which can
   // change its runtime name.
   const typeInfo = reflectInternalHooks.typeInfoFromReflectType!(t)
-  const typeString = runtimeTypeString(t)
+  const typeString = boxedTypeString(runtimeTypeString(t))
   const elemType = t.Kind() === Ptr ? t.Elem() : null
   const info: BoxingInfo = {
     typeInfo,
     typeString,
     namedType:
-      t.Name() !== '' && (t.PkgPath() !== '' || typeString.includes('.')),
+      t.Name() !== '' &&
+      typeString !== 'unsafe.Pointer' &&
+      (t.PkgPath() !== '' || typeString.includes('.')),
     elemType,
     namedElemType:
       elemType !== null &&
@@ -1564,12 +1549,6 @@ export class MapType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 

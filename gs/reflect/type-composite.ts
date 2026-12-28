@@ -70,8 +70,14 @@ import type {
   Value,
 } from './type-value.js'
 
-// Struct type implementation
-export function typeImplementsInterface(t: Type, interfaceType: Type): boolean {
+// typeImplementsInterface implements Type.Implements.
+export function typeImplementsInterface(
+  t: Type,
+  interfaceType: Type | null,
+): boolean {
+  if (interfaceType === null) {
+    throw new Error('reflect: nil type passed to Type.Implements')
+  }
   if (interfaceType.Kind() !== Interface) {
     throw new Error('reflect: non-interface type passed to Type.Implements')
   }
@@ -175,7 +181,11 @@ export function typeInfoIdentityKey(
       if (info.typeName) {
         return `named:${info.typeName}`
       }
-      return `basic:${info.name ?? 'unknown'}`
+      return `basic:${
+        info.name === 'byte' ? 'uint8'
+        : info.name === 'rune' ? 'int32'
+        : (info.name ?? 'unknown')
+      }`
     case $.TypeKind.Interface:
       if (info.name) {
         return `named:${info.name}`
@@ -526,9 +536,22 @@ export function typeMethodByName(t: Type, name: string): [Method, boolean] {
   return [methodFromSignature(signature, index, t), true]
 }
 
+// sharesChanElem reports whether t is a bidirectional channel type and u any
+// channel type of the same elements, to which it is assignable unless both are
+// named.
+function sharesChanElem(t: Type, u: Type): boolean {
+  return (
+    t.Kind() === Chan &&
+    u.Kind() === Chan &&
+    t.ChanDir() === BothDir &&
+    typeIdentityKey(t.Elem()) === typeIdentityKey(u.Elem())
+  )
+}
+
+// typeAssignableTo implements Type.AssignableTo.
 export function typeAssignableTo(t: Type, u: Type | null): boolean {
   if (u === null) {
-    return false
+    throw new Error('reflect: nil type passed to Type.AssignableTo')
   }
 
   // A type is assignable to itself, which needs no identity keys.
@@ -546,7 +569,8 @@ export function typeAssignableTo(t: Type, u: Type | null): boolean {
   }
   if (
     (!typeIsNamed(t) || !typeIsNamed(u)) &&
-    typeUnderlyingIdentityKey(t) === typeUnderlyingIdentityKey(u)
+    (typeUnderlyingIdentityKey(t) === typeUnderlyingIdentityKey(u) ||
+      sharesChanElem(t, u))
   ) {
     return true
   }
@@ -589,11 +613,8 @@ export function typeConvertibleTo(source: Type, target: Type | null): boolean {
       return true
   }
   if (
-    from === Chan &&
-    to === Chan &&
-    source.ChanDir() === BothDir &&
     (!typeIsNamed(source) || !typeIsNamed(target)) &&
-    typeIdentityKey(source.Elem()) === typeIdentityKey(target.Elem())
+    sharesChanElem(source, target)
   )
     return true
   if (conversionUnderlyingEqual(source, target, new globalThis.Map()))
@@ -938,12 +959,6 @@ export class StructType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -1290,12 +1305,6 @@ export class ChannelType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 
@@ -1465,12 +1474,6 @@ export class InterfaceType implements Type {
   }
 
   public Implements(u: Type | null): boolean {
-    if (!u) {
-      return false
-    }
-    if (u.Kind() !== Interface) {
-      throw new Error('reflect: non-interface type passed to Type.Implements')
-    }
     return typeImplementsInterface(this, u)
   }
 

@@ -268,6 +268,12 @@ function convertSliceToArray(
 // convertValue converts the raw value x of type ft to the representation
 // of type t, for Value.Convert.
 export function convertValue(x: ReflectValue, ft: Type, t: Type): ReflectValue {
+  if (!ft.ConvertibleTo(t)) {
+    throw new Error(
+      `reflect.Value.Convert: value of type ${ft.String()} cannot be converted to type ${t.String()}`,
+    )
+  }
+
   // Numbers change representation and width; an integer becomes a rune.
   const from = ft.Kind()
   const to = t.Kind()
