@@ -53,6 +53,9 @@ import {
   StructType,
   alignOffset,
   channelTypeFromGoTypeName,
+  embeddedMethodSignatures,
+  genericInstanceOf,
+  noteGenericInstance,
   runtimeTypeString,
   structFieldStorageKey,
   structFieldsFromTypeInfo,
@@ -131,6 +134,7 @@ export type {
 } from './type-core.js'
 export {
   StructType,
+  genericInstanceOf,
   runtimeTypeString,
   structFieldStorageKey,
   visibleStructFields,
@@ -487,7 +491,9 @@ let boxedTypesVersion = -1
 function internedTypeOf(i: ReflectValue): Type {
   const key = boxedTypeKey(i)
   if (key === undefined) {
-    return internType(getTypeOf(i))
+    const t = internType(getTypeOf(i))
+    if ($.isNamedValueBox(i)) noteGenericInstance(t, i.__goValue)
+    return t
   }
   const version = $.typeRegistryVersion()
   if (version !== boxedTypesVersion) {
@@ -498,6 +504,7 @@ function internedTypeOf(i: ReflectValue): Type {
   if (typ === undefined) {
     typ = internType(getTypeOf(i))
     boxedTypes.set(key, typ)
+    noteGenericInstance(typ, i)
   }
   return typ
 }
@@ -689,7 +696,9 @@ function validateStructOfField(
 }
 
 function isValidStructFieldName(name: string): boolean {
-  return /^[\p{L}_][\p{L}\p{N}_]*$/u.test(name)
+  // The name is a Go string, which holds UTF-8 bytes.
+  const text = new TextDecoder().decode($.stringToBytes(name))
+  return /^[\p{L}_][\p{L}\p{Nd}_]*$/u.test(text)
 }
 
 function isUnexportedStructFieldName(name: string): boolean {
@@ -797,12 +806,21 @@ export function TypeFor(typeArgs?: $.GenericTypeArgs): Type {
   const descriptor = typeArgs?.T
   const methodSignatures = genericMethodSignatures(descriptor)
   if (descriptor?.type) {
-    return internType(
+    const typ = internType(
       typeWithMethodSignatures(
         typeFromTypeInfo(descriptor.type),
         methodSignatures,
       ),
     )
+    // The zero value of an instance of a generic struct type tells its methods.
+    if (
+      typ.Kind() === Struct &&
+      runtimeTypeString(typ).endsWith(']') &&
+      genericInstanceOf(typ) === undefined
+    ) {
+      noteGenericInstance(typ, descriptor.zero?.())
+    }
+    return typ
   }
   if (methodSignatures.length !== 0) {
     return internType(
@@ -1320,8 +1338,9 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
           })
       return {
         kind: $.TypeKind.Struct,
-        name: typ.Name() === '' ? '' : runtimeTypeString(typ),
-        methods: [],
+        ...(typ.Name() !== '' ? { name: runtimeTypeString(typ) } : {}),
+        methods:
+          typ instanceof StructType ? embeddedMethodSignatures(typ) : [],
         fields: fields.map((field) => ({
           name: field.name,
           key: field.key,

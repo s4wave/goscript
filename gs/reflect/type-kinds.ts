@@ -35,6 +35,7 @@ import {
   UnsafePointer,
   nonChanTypePanic,
   nonFunctionTypePanic,
+  nonStructTypePanic,
   reflectInternalHooks,
   rtype,
   typeCanSeq,
@@ -56,7 +57,7 @@ import {
   typeImplementsInterface,
   typeMethod,
   typeMethodByName,
-  typeMethods,
+  visibleMethods,
   typeNameName,
 } from './type-composite.js'
 import type {
@@ -102,7 +103,7 @@ export class BasicType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -139,7 +140,7 @@ export class BasicType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error(`reflect: Field of non-struct type ${this._name}`)
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -252,7 +253,7 @@ export class BasicType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
   public Method(i: number): Method {
     return typeMethod(this, i)
@@ -356,7 +357,7 @@ export class SliceType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -389,7 +390,7 @@ export class SliceType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -451,7 +452,7 @@ export class SliceType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
   public Method(i: number): Method {
     return typeMethod(this, i)
@@ -516,7 +517,7 @@ export class ArrayType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -552,7 +553,7 @@ export class ArrayType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -618,7 +619,7 @@ export class ArrayType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
   public Method(i: number): Method {
     return typeMethod(this, i)
@@ -677,7 +678,7 @@ export class PointerType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -709,7 +710,7 @@ export class PointerType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -779,7 +780,7 @@ export class PointerType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
   public Method(i: number): Method {
     return typeMethod(this, i)
@@ -887,7 +888,7 @@ export class FunctionType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -932,7 +933,7 @@ export class FunctionType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -998,7 +999,7 @@ export class FunctionType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
   public Method(i: number): Method {
     return typeMethod(this, i)
@@ -1495,7 +1496,7 @@ export class MapType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -1531,7 +1532,7 @@ export class MapType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -1593,7 +1594,7 @@ export class MapType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
   public Method(i: number): Method {
     return typeMethod(this, i)

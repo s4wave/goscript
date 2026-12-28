@@ -51,8 +51,14 @@ import {
 } from './type-core.js'
 import {
   StructType,
+  goName,
+  isExportedName,
   methodSignatureByName,
+  needsPointerReceiver,
+  nilReceiverMethod,
+  promotedMethodPath,
   typeMethods,
+  visibleMethods,
   methodTypeFromSignature,
   runtimeTypeString,
   structFieldStorageKey,
@@ -639,6 +645,7 @@ export class Value {
   }
 
   public NumField(): number {
+    this.mustBe('NumField', Struct)
     return this._type.NumField()
   }
 
@@ -650,6 +657,9 @@ export class Value {
     // A StructType gives the field's type and storage key directly, without
     // making a StructField.
     const typ = this.Type()
+    if (i < 0 || i >= typ.NumField()) {
+      throw new Error('reflect: Field index out of range')
+    }
     let fieldType: Type
     let fieldKey: string
     let exported: boolean
@@ -663,9 +673,6 @@ export class Value {
       } = typ.field(i))
     } else {
       const field = typ.Field(i)
-      if (!field) {
-        throw new Error('reflect: struct field index out of range')
-      }
       fieldType = field.Type!
       fieldKey = structFieldStorageKey(typ, i)
       exported = field.IsExported()
@@ -694,9 +701,14 @@ export class Value {
   public FieldByIndex(index: $.Slice<number>): Value {
     // Step through embedded struct pointers as Go does, panicking on a nil
     // one.
+    const path = $.asArray(index)
+    if (path.length === 1) return this.Field(path[0])
+    this.mustBe('FieldByIndex', Struct)
     const [field, err] = this.FieldByIndexErr(index)
     if (err !== null) {
-      $.panic(err)
+      throw new Error(
+        'reflect: indirection through nil pointer to embedded struct',
+      )
     }
     return field
   }
@@ -705,6 +717,7 @@ export class Value {
   // error if evaluation requires stepping through a nil pointer to an
   // embedded struct.
   public FieldByIndexErr(index: $.Slice<number>): [Value, $.GoError] {
+    if ($.len(index) !== 1) this.mustBe('FieldByIndexErr', Struct)
     let current: Value = this
     let i = 0
     for (const fieldIndex of $.asArray(index)) {
@@ -731,6 +744,7 @@ export class Value {
   }
 
   public FieldByName(name: string): Value {
+    this.mustBe('FieldByName', Struct)
     const [field, ok] = this.Type().FieldByName(name)
     if (!ok) {
       return new Value(null, invalidTypeInstance)
@@ -990,6 +1004,10 @@ export class Value {
         reflectInternalHooks.isNamedStructObject!(target)
       ) {
         target = reflectInternalHooks.unnamedStructView!(target)
+      } else if ($.isVarRef(current)) {
+        // A pointer to an element or a field stays the reference that & makes
+        // of it, so that the two are equal.
+        target = current
       }
       return $.interfaceValue<ReflectValue>(
         target ?? null,
@@ -1039,26 +1057,52 @@ export class Value {
 
   public MethodByName(name: string): Value {
     if (!this.IsValid()) {
+      throw new ValueError({
+        Kind: Invalid,
+        Method: 'reflect.Value.MethodByName',
+      })
+    }
+
+    // Only exported methods in the method set of the type can be found. One of
+    // a hand-written type may be missing from its type information, unless that
+    // tells that it needs a pointer.
+    const typ = this.Type()
+    const [signature] = methodSignatureByName(typ, name)
+    if (
+      signature === undefined &&
+      (!isExportedName(name) || needsPointerReceiver(typ, name))
+    ) {
       return new Value()
     }
-    const bound = this.boundMethod(name)
+    if (typ.Kind() === Interface && this.IsNil()) {
+      if (signature === undefined) return new Value()
+      throw new Error('reflect: Method on nil interface value')
+    }
+    const bound = this.boundMethod(signature?.name ?? name)
     if (bound === undefined) {
       return new Value()
     }
 
     // The method value has the method's signature without the receiver.
-    const [signature] = methodSignatureByName(this.Type(), name)
     const methodType =
       signature ?
         methodTypeFromSignature(signature, this.Type(), false)
       : new FunctionType('func')
-    return this.derive(new Value(bound, methodType))
+    const value = this.derive(new Value(bound, methodType))
+    return isExportedName(name) ? value : value.withAccess(false, true)
   }
 
   // Method returns a function value for the i'th method of the method set of
   // v's type, with v bound as its receiver.
   public Method(i: number): Value {
-    return this.MethodByName(this.Type().Method(i).Name)
+    if (!this.IsValid()) {
+      throw new ValueError({ Kind: Invalid, Method: 'reflect.Value.Method' })
+    }
+    const methods = visibleMethods(this.Type())
+    if (i < 0 || i >= methods.length) {
+      throw new Error('reflect: Method index out of range')
+    }
+    return this.MethodByName(goName(methods[i].name))
   }
 
   // boundMethod returns the method called name bound to the value, or
@@ -1068,8 +1112,12 @@ export class Value {
     const current = this.currentValue()
     const receiver = $.isVarRef(current) ? current.value : current
     if (receiver === null || receiver === undefined) {
-      return undefined
+      return nilReceiverMethod(this.Type(), name)
     }
+
+    // A struct type without a name has the methods of its embedded fields.
+    const path = promotedMethodPath(this.Type(), name)
+    if (path !== undefined) return this.promotedMethod(name, path)
 
     // An instance of a generic struct type has the methods of its
     // instantiated type, which pass its type arguments.
@@ -1101,6 +1149,23 @@ export class Value {
       return undefined
     }
     return (...args: any[]) => named(current, ...args)
+  }
+
+  // promotedMethod returns the method called name of the embedded field at
+  // path, taking the address of a field whose method needs a pointer.
+  private promotedMethod(
+    name: string,
+    path: number[],
+  ): ((...args: any[]) => any) | undefined {
+    let field: Value = this
+    for (const index of path) {
+      if (field.Kind() === Ptr) field = field.Elem()
+      field = field.Field(index)
+    }
+    if (needsPointerReceiver(field.Type(), name) && field._addressable) {
+      field = field.Addr()
+    }
+    return field.boundMethod(name)
   }
 
   public async Call(inArgs: $.Slice<Value>): Promise<$.Slice<Value>> {

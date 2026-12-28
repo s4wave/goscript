@@ -29,6 +29,8 @@ import {
   Uintptr,
   Value,
   Chan,
+  StructType,
+  genericInstanceOf,
   reflectHooks,
   structFieldStorageKey,
   sliceAppendHint,
@@ -104,6 +106,16 @@ function zeroArrayValue(typ: Type): ReflectValue {
 // newStructPointer returns a new zero struct of type typ in its pointer
 // form: an instance not marked as a struct value.
 function newStructPointer(typ: Type): ReflectValue {
+  // An instance of a generic struct type is of the class of the generic type,
+  // with the zero values and the methods of its own type.
+  const instance = genericInstanceOf(typ)
+  if (instance !== undefined) {
+    const Instance = instance.constructor as new () => StructValueInstance
+    const value = new Instance()
+    initStructFields(typ, value)
+    return Object.assign(value, instance) as ReflectValue
+  }
+
   const typeInfo = $.getTypeByName(runtimeTypeString(typ))
   if (typeInfo && $.isStructTypeInfo(typeInfo) && typeInfo.ctor) {
     return new typeInfo.ctor() as ReflectValue
@@ -114,9 +126,25 @@ function newStructPointer(typ: Type): ReflectValue {
 // newStructValue returns a new zero struct of the type typ, which has no
 // registered constructor, such as an anonymous struct type.
 function newStructValue(typ: Type): ReflectValue {
+  // A struct type without a name has plain objects that carry the type, as the
+  // compiler makes them.
+  if (typ.Name() === '') {
+    let info = structValueInfos.get(typ)
+    if (info === undefined) {
+      info = typeInfoFromReflectType(typ)
+      structValueInfos.set(typ, info)
+    }
+    const value: StructValueInstance = {}
+    initStructFields(typ, value)
+    return $.anonymousStructValue(value, info)
+  }
   const StructValue = structValueClass(typ)
   return new StructValue() as ReflectValue
 }
+
+// structValueInfos caches the type information of each struct type without a
+// name.
+const structValueInfos = new WeakMap<Type, string | $.TypeInfo>()
 
 type StructValueInstance = Record<string, ReflectValue>
 
@@ -206,8 +234,9 @@ export function New(typ: Type | null): Value {
     throw new Error('reflect: New(nil)')
   }
   const ptrType = PointerTo(typ)
-  // A pointer to a struct is the struct object itself, as &T{} is.
-  if (typ.Kind() === Struct) {
+  // A pointer to a struct is the struct object itself, as &T{} is, unless the
+  // struct type has no name.
+  if (typ instanceof StructType && typ.isNamed) {
     return new Value(newStructPointer(typ), ptrType)
   }
   return new Value($.varRef(zeroReflectValue(typ)), ptrType)

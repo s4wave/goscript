@@ -735,10 +735,18 @@ export function nonFunctionTypePanic(method: string, t: Type): never {
   throw new Error(`reflect: ${method} of non-func type ${t.String()}`)
 }
 
+// nonStructTypePanic panics for a method of a type that only structs have.
+export function nonStructTypePanic(method: string, t: Type): never {
+  throw new Error(`reflect: ${method} of non-struct type ${t.String()}`)
+}
+
 // typeFieldByIndex implements Type.FieldByIndex as in Go: each index after
 // the first selects a field of the previous field's type, following a
 // pointer to a struct.
 export function typeFieldByIndex(t: Type, index: $.Slice<number>): StructField {
+  if (t.Kind() !== Struct) {
+    throw new Error('reflect: FieldByIndex of non-struct type ' + t.String())
+  }
   let typ = t
   let field = new StructField({ Type: t })
   for (let i = 0; i < $.len(index); i++) {

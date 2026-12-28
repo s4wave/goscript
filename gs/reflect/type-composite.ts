@@ -44,9 +44,11 @@ import {
   Uint8,
   Uintptr,
   UnsafePointer,
+  internType,
   isInterfaceLiteral,
   nonChanTypePanic,
   nonFunctionTypePanic,
+  nonStructTypePanic,
   reflectInternalHooks,
   rtype,
   typeCanSeq,
@@ -250,23 +252,84 @@ export function typeInfoIdentityKey(
   }
 }
 
+// typeFieldByName implements Type.FieldByName.
 export function typeFieldByName(t: Type, name: string): [StructField, boolean] {
+  if (t.Kind() !== Struct) {
+    throw new Error('reflect: FieldByName of non-struct type ' + t.String())
+  }
+
+  // Look for the name among the top level fields, which is all there is to do
+  // unless some are embedded.
+  let embedded = false
+  if (t instanceof StructType) {
+    const fields = t.fields
+    for (let i = 0; i < fields.length; i++) {
+      if (fields[i].name === name) return [t.Field(i), true]
+      if (fields[i].anonymous) embedded = true
+    }
+    if (!embedded) return [new StructField(), false]
+  }
   return typeFieldByNameFunc(t, (fieldName) => fieldName === name)
 }
 
+// typeFieldByNameFunc implements Type.FieldByNameFunc. It searches the struct
+// and then its embedded structs one level at a time, as Go does, and finds
+// nothing if several fields match at the first level with any.
 export function typeFieldByNameFunc(
   t: Type,
   match: (name: string) => boolean,
 ): [StructField, boolean] {
   if (t.Kind() !== Struct) {
-    throw new Error('reflect: FieldByName of non-struct type')
+    throw new Error('reflect: FieldByNameFunc of non-struct type ' + t.String())
   }
-  for (const field of visibleStructFields(t)) {
-    if (match(field.Name)) {
-      return [field, true]
+  let found: StructField | undefined
+  let next: { typ: Type; index: number[] }[] = [{ typ: t, index: [] }]
+  let nextCount = new globalThis.Map<Type, number>()
+  const visited = new Set<Type>()
+  while (next.length > 0 && found === undefined) {
+    const current = next
+    const count = nextCount
+    next = []
+    nextCount = new globalThis.Map()
+    for (const { typ, index } of current) {
+      if (visited.has(typ)) continue
+      visited.add(typ)
+      const repeated = (count.get(typ) ?? 0) > 1
+      for (let i = 0; i < typ.NumField(); i++) {
+        const field = typ.Field(i)
+        if (match(field.Name)) {
+          // Several fields at one level hide each other.
+          if (repeated || found !== undefined) {
+            return [new StructField(), false]
+          }
+          field.Index = $.arrayToSlice([...index, i])
+          found = field
+          continue
+        }
+
+        // Queue an embedded struct for the next level, counting a type that
+        // is embedded more than once but searching it only once.
+        const embedded = found === undefined ? embeddedStruct(field) : undefined
+        if (embedded === undefined) continue
+        if (nextCount.has(embedded)) {
+          nextCount.set(embedded, 2)
+          continue
+        }
+        nextCount.set(embedded, repeated ? 2 : 1)
+        next.push({ typ: embedded, index: [...index, i] })
+      }
     }
   }
-  return [new StructField(), false]
+  return found === undefined ? [new StructField(), false] : [found, true]
+}
+
+// embeddedStruct returns the struct type that field embeds, itself or by a
+// pointer to it, if any.
+function embeddedStruct(field: StructField): Type | undefined {
+  if (!field.Anonymous) return undefined
+  const type = field.Type!
+  const elem = type.Kind() === Ptr ? type.Elem() : type
+  return elem.Kind() === Struct ? elem : undefined
 }
 
 export function visibleStructFields(t: Type): StructField[] {
@@ -324,7 +387,6 @@ export function visibleStructFields(t: Type): StructField[] {
 
 export function zeroMethod(): Method {
   return new Method({
-    Type: new reflectInternalHooks.BasicType!(Invalid, '<invalid>'),
     Func: new reflectInternalHooks.Value!(),
   })
 }
@@ -337,7 +399,9 @@ export function methodFromSignature(
   const iface = receiver.Kind() === Interface
   const type = methodTypeFromSignature(signature, receiver, !iface)
   return new Method({
-    Name: signature.name,
+    Name: goName(signature.name),
+    PkgPath:
+      isExportedName(signature.name) ? '' : receiver.PkgPath() || 'unknown',
     Type: type,
     Func: iface ? new reflectInternalHooks.Value!() : methodFuncValue(signature.name, receiver, type),
     Index: index,
@@ -403,11 +467,14 @@ export function makeMethodType(
   if (includeReceiver) {
     params.unshift(receiver)
   }
-  return new reflectInternalHooks.FunctionType!({
-    params,
-    results: signature.returns.map(methodArgType),
-    variadic: signature.variadic === true,
-  })
+  // The type is the one that TypeOf gives a function of it.
+  return internType(
+    new reflectInternalHooks.FunctionType!({
+      params,
+      results: signature.returns.map(methodArgType),
+      variadic: signature.variadic === true,
+    }),
+  )
 }
 
 export function methodArgType(arg: $.MethodArg): Type {
@@ -435,25 +502,254 @@ export function typeNameName(typeName: string): string {
   )
 }
 
+// MethodViews holds the lists made from one list of the methods of a type.
+interface MethodViews {
+  value?: $.MethodSignature[]
+  visible?: $.MethodSignature[]
+}
+
+// methodViews caches the lists made from each registered list of methods.
+const methodViews = new WeakMap<$.MethodSignature[], MethodViews>()
+
+// viewsOf returns the lists made from methods so far.
+function viewsOf(methods: $.MethodSignature[]): MethodViews {
+  let views = methodViews.get(methods)
+  if (views === undefined) {
+    views = {}
+    methodViews.set(methods, views)
+  }
+  return views
+}
+
 // typeMethods returns the method set of t. A type that is not a pointer has
 // only the methods with value receivers, as in Go, so the methods that need a
 // pointer receiver are left out of its registered methods.
 export function typeMethods(t: Type): $.MethodSignature[] {
   const methods = registeredTypeMethods(t)
-  if (t.Kind() === Ptr || !methods.some((m) => m.pointerReceiver === true)) {
+  if (t.Kind() === Ptr || methods.length === 0) return methods
+  return (viewsOf(methods).value ??=
+    methods.some((m) => m.pointerReceiver === true) ?
+      methods.filter((method) => method.pointerReceiver !== true)
+    : methods)
+}
+
+// visibleMethods returns the methods that reflect shows of the method set of t,
+// in the order of their names: the exported ones, or all of an interface type.
+export function visibleMethods(t: Type): $.MethodSignature[] {
+  const methods = typeMethods(t)
+  if (methods.length === 0) return methods
+  if (t.Kind() === Interface) return sortedMethods(methods)
+  return (viewsOf(methods).visible ??= sortedMethods(
+    methods.filter((method) => isExportedName(method.name)),
+  ))
+}
+
+// sortedMethods returns methods in the order of their names.
+function sortedMethods(methods: $.MethodSignature[]): $.MethodSignature[] {
+  if (methods.every((m, i) => i === 0 || methods[i - 1].name < m.name)) {
     return methods
   }
-  return methods.filter((method) => method.pointerReceiver !== true)
+  return [...methods].sort((a, b) => $.stringCompare(a.name, b.name))
+}
+
+// needsPointerReceiver reports whether t is not a pointer and the method called
+// name is only in the method set of a pointer to it.
+export function needsPointerReceiver(t: Type, name: string): boolean {
+  if (t.Kind() === Ptr) return false
+  const info = builtinGetTypeByName(runtimeTypeString(t))
+  const methods =
+    $.namedValueMethods(runtimeTypeString(t))?.signatures ??
+    (info && isStructTypeInfo(info) ? info.methods : undefined)
+  return (
+    methods?.some((m) => m.name === name && m.pointerReceiver === true) ?? false
+  )
+}
+
+// nilReceiverMethod returns the method called name of the nil pointer type t,
+// bound to nil, or undefined if it has none.
+export function nilReceiverMethod(
+  t: Type,
+  name: string,
+): ((...args: any[]) => any) | undefined {
+  // Look the method up in the class of the struct, or the method table of
+  // another type.
+  if (t.Kind() !== Ptr) return undefined
+  const [signature] = methodSignatureByName(t, name)
+  if (signature === undefined) return undefined
+  if (signature.pointerReceiver !== true) {
+    return () => {
+      throw new Error(
+        `value method ${t.Elem().String()}.${name} called using nil *${t.Elem().Name()} pointer`,
+      )
+    }
+  }
+  const named = $.namedValueMethods(runtimeTypeString(t))?.methods[name]
+  if (named !== undefined) return (...args: any[]) => named(null, ...args)
+  const info = builtinGetTypeByName(runtimeTypeString(t.Elem()))
+  if (!info || !isStructTypeInfo(info)) return undefined
+  const method: unknown = info.ctor?.prototype[name]
+  return typeof method === 'function' ? method.bind(null) : undefined
+}
+
+// PromotedMethod is a method that a struct type without a name has through the
+// embedded field at path.
+interface PromotedMethod {
+  signature: $.MethodSignature
+  path: number[]
+}
+
+// promotedMethods returns the methods that t, a struct type without a name or a
+// pointer to one, has through its embedded fields, or undefined for any other
+// type. A name shows the method at the shallowest level, unless several methods
+// or fields have it there. Named types list these methods themselves.
+function promotedMethods(t: Type): Map<string, PromotedMethod> | undefined {
+  // Most types have a name or embed nothing.
+  const struct = t.Kind() === Ptr ? t.Elem() : t
+  if (
+    !(struct instanceof StructType) ||
+    struct.isNamed ||
+    t.Name() !== '' ||
+    !struct.fields.some((field) => field.anonymous)
+  ) {
+    return undefined
+  }
+
+  // The methods of an embedded field are at the level of its own fields.
+  const names = new Set(struct.fields.map((field) => field.name))
+  const methods = new globalThis.Map<string, PromotedMethod>()
+  const hidden = new Set<string>()
+  struct.fields.forEach((field, i) => {
+    if (!field.anonymous) return
+    for (const signature of addressedMethods(field.type, t.Kind() === Ptr)) {
+      if (names.has(signature.name)) continue
+      if (methods.has(signature.name)) hidden.add(signature.name)
+      methods.set(signature.name, { signature, path: [i] })
+    }
+  })
+  for (const name of hidden) methods.delete(name)
+  return methods
+}
+
+// embeddedMethodSignatures returns the signatures of the methods that struct, a
+// struct type without a name, has through its embedded fields, as its type
+// information gives them.
+export function embeddedMethodSignatures(
+  struct: StructType,
+): $.MethodSignature[] {
+  const methods = promotedMethods(reflectInternalHooks.PointerTo!(struct))
+  if (methods === undefined) return []
+  return [...methods.values()].map(({ signature, path }) =>
+    $.promotedMethod(struct.field(path[0]).key, signature),
+  )
+}
+
+// addressedMethods returns the methods of an embedded field of type t, which
+// are those of a pointer to it when the struct is reached through a pointer,
+// where a method that needs one is marked so.
+function addressedMethods(t: Type, addressed: boolean): $.MethodSignature[] {
+  if (t.Kind() === Ptr || t.Kind() === Interface) {
+    return typeMethods(t).map((m) => ({ ...m, pointerReceiver: false }))
+  }
+  return addressed ? typeMethods(reflectInternalHooks.PointerTo!(t)) : typeMethods(t)
+}
+
+// promotedMethodPath returns the path to the embedded field that gives t, a
+// struct type without a name or a pointer to one, the method called name.
+export function promotedMethodPath(
+  t: Type,
+  name: string,
+): number[] | undefined {
+  return promotedMethods(t)?.get(name)?.path
+}
+
+// isASCII reports whether text has only ASCII characters.
+function isASCII(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    if (text.charCodeAt(i) >= 0x80) return false
+  }
+  return true
+}
+
+// goName returns a name from type information, which holds text, as a Go string,
+// which holds the bytes of its UTF-8 encoding.
+export function goName(name: string): string {
+  return isASCII(name) ? name : $.bytesToString($.bytesFromText(name))
+}
+
+// isExportedName reports whether a Go identifier starts with an upper case
+// letter.
+export function isExportedName(name: string): boolean {
+  return /^\p{Lu}/u.test(name)
+}
+
+// genericInstances holds an instance of each instantiated generic struct type
+// that reflect has seen a value of, stripped to its class and, if it has
+// methods, their description, by the runtime name of the type. The type information of such a
+// type tells neither, since it is that of the generic type.
+const genericInstances = new globalThis.Map<string, object>()
+
+// noteGenericInstance remembers the class and methods of value, whose type is t
+// or, if t is a pointer, the type it points to.
+export function noteGenericInstance(t: Type, value: unknown): void {
+  // The name of such a type ends in its type arguments.
+  const struct = t.Kind() === Ptr ? t.Elem() : t
+  if (struct.Kind() !== Struct) return
+  const name = runtimeTypeString(struct)
+  if (!name.endsWith(']') || genericInstances.has(name)) return
+  const target = $.isVarRef(value) ? value.value : value
+  if (!$.isStructObject(target)) return
+
+  // Keep an empty instance, not the value.
+  const instance: object = Object.create(Object.getPrototypeOf(target))
+  const methods: unknown = Reflect.get(target, $.genericInstanceKey)
+  if (methods !== undefined) {
+    Reflect.set(instance, $.genericInstanceKey, methods)
+  }
+  genericInstances.set(name, instance)
+}
+
+// genericInstanceOf returns the empty instance noted of the generic struct type
+// t, if any.
+export function genericInstanceOf(t: Type): object | undefined {
+  if (genericInstances.size === 0) return undefined
+  return genericInstances.get(runtimeTypeString(t))
 }
 
 // registeredTypeMethods returns the methods registered for t, including those
 // that are only in the method set of a pointer to it.
 export function registeredTypeMethods(t: Type): $.MethodSignature[] {
+  // A named pointer type has no methods, nor has a pointer to a pointer or to
+  // an interface.
+  if (t.Kind() === Ptr) {
+    const elem = t.Elem().Kind()
+    if (t.Name() !== '' || elem === Ptr || elem === Interface) return []
+  }
+
+  // An instance of a generic struct type tells its own methods.
+  const generic = $.genericInstanceMethods(
+    genericInstanceOf(t.Kind() === Ptr ? t.Elem() : t),
+  )
+  if (generic !== undefined) {
+    return (t.Kind() === Ptr ? generic.pointer : generic.value).signatures
+  }
+
+  // A struct type without a name has the methods of its embedded fields.
+  const promoted = promotedMethods(t)
+  if (promoted !== undefined) {
+    return [...promoted.values()].map((method) => method.signature)
+  }
+
   // A named non-struct type, such as a named map, slice or basic type, or a
   // pointer to one, has its method set registered by its type string.
   const named = $.namedValueMethods(runtimeTypeString(t))
   if (named !== undefined) {
-    return named.signatures
+    // A hand-written type can have registered only some of its methods, which
+    // the type arguments of TypeFor tell in full.
+    const own =
+      t instanceof reflectInternalHooks.BasicType! ?
+        (t as BasicType).methodSignatures()
+      : []
+    return own.length > named.signatures.length ? own : named.signatures
   }
 
   // Any other type is looked up by name: its own, its element's if it is a
@@ -497,21 +793,18 @@ export function registeredTypeMethods(t: Type): $.MethodSignature[] {
   if (!isStructTypeInfo(typeInfo)) {
     return []
   }
-  const methods = typeInfo.methods || []
-  if (t.Kind() === Ptr) {
-    return methods
-  }
-
-  // A struct value has only the methods with value receivers.
-  return methods.filter((method) => !method.pointerReceiver)
+  return typeInfo.methods || []
 }
 
 export function methodSignatureByName(
   t: Type,
   name: string,
 ): [$.MethodSignature | undefined, number] {
-  const methods = typeMethods(t)
-  const index = methods.findIndex((method) => method.name === name)
+  const methods = visibleMethods(t)
+  let index = methods.findIndex((method) => method.name === name)
+  if (index === -1 && !isASCII(name)) {
+    index = methods.findIndex((method) => goName(method.name) === name)
+  }
   if (index === -1) {
     return [undefined, -1]
   }
@@ -521,7 +814,7 @@ export function methodSignatureByName(
 // typeMethod returns the i'th method of the method set of t, and panics, as
 // Go does, when i is out of range.
 export function typeMethod(t: Type, i: number): Method {
-  const methods = typeMethods(t)
+  const methods = visibleMethods(t)
   if (i < 0 || i >= methods.length) {
     throw new Error('reflect: Method index out of range')
   }
@@ -863,9 +1156,7 @@ export class StructType implements Type {
 
   public Field(i: number): StructField {
     if (i < 0 || i >= this.NumField()) {
-      throw new Error(
-        `reflect: Field index out of range [${i}] with length ${this.NumField()}`,
-      )
+      throw new Error('reflect: Field index out of bounds')
     }
     const f = this._fields[i]
     return new StructField({
@@ -877,6 +1168,11 @@ export class StructType implements Type {
       Index: [...f.index],
       Anonymous: f.anonymous,
     })
+  }
+
+  // isNamed reports whether the type has a name.
+  public get isNamed(): boolean {
+    return this._name !== ''
   }
 
   // fields describes the fields of the struct in order.
@@ -1005,7 +1301,7 @@ export class StructType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
 
   public Method(i: number): Method {
@@ -1100,7 +1396,7 @@ export function basicTypeFromName(name: string, typeName = ''): BasicType {
       return new reflectInternalHooks.BasicType!(Uint, 'uint', 8, typeName)
     case 'uint8':
     case 'byte':
-      return new reflectInternalHooks.BasicType!(Uint8, name, 1, typeName)
+      return new reflectInternalHooks.BasicType!(Uint8, 'uint8', 1, typeName)
     case 'uint16':
       return new reflectInternalHooks.BasicType!(Uint16, 'uint16', 2, typeName)
     case 'uint32':
@@ -1193,7 +1489,7 @@ export function structFieldsFromTypeInfo(
 ): StructFieldDescriptor[] {
   return (ti.fields || []).map((fieldInfo, index) => {
     return {
-      name: fieldInfo.name,
+      name: goName(fieldInfo.name),
       key: structFieldRuntimeKey(fieldInfo),
       type: reflectInternalHooks.typeFromTypeInfoWithSeen!(fieldInfo.type, seen),
       tag: fieldInfo.tag,
@@ -1229,7 +1525,8 @@ export class ChannelType implements Type {
         return `chan<- ${elem}`
       case BothDir:
       default:
-        return `chan ${elem}`
+        // Parentheses tell chan (<-chan T) from chan<- chan T.
+        return elem.startsWith('<-') ? `chan (${elem})` : `chan ${elem}`
     }
   }
 
@@ -1251,7 +1548,7 @@ export class ChannelType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -1283,7 +1580,7 @@ export class ChannelType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -1413,7 +1710,7 @@ export class InterfaceType implements Type {
   }
 
   public NumField(): number {
-    return 0
+    return nonStructTypePanic('NumField', this)
   }
 
   public NumIn(): number {
@@ -1452,7 +1749,7 @@ export class InterfaceType implements Type {
   }
 
   public Field(_i: number): StructField {
-    throw new Error('reflect: Field of non-struct type')
+    return nonStructTypePanic('Field', this)
   }
 
   public FieldByIndex(index: $.Slice<number>): StructField {
@@ -1524,7 +1821,7 @@ export class InterfaceType implements Type {
   }
 
   public NumMethod(): number {
-    return typeMethods(this).length
+    return visibleMethods(this).length
   }
 
   public Method(i: number): Method {

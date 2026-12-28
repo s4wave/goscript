@@ -75,7 +75,7 @@ export function Kind_String(k: Kind): string {
   if (k >= 0 && k < kindNames.length) {
     return kindNames[k]
   }
-  return 'invalid'
+  return 'kind' + String(BigInt.asIntN(64, BigInt(k)))
 }
 
 $.registerTextMethod('reflect.Kind', 'String', Kind_String)
