@@ -239,6 +239,7 @@ The opt-in `DeferredFunctions` compiler configuration replaces selected function
     -   **Floating-Point Mapping:**
         -   `float32`, `float64`: Map to TypeScript `number` (IEEE 754 64-bit double-precision).
         -   **Divergence:** `float32` will lose precision when mapped to `number`. This is a common trade-off.
+        -   **Divergence (Canonical NaN Bit Pattern):** A JavaScript `number` holds only one canonical NaN value, so storing any NaN into a `Float64Array`, `Float32Array`, or `DataView` and reading the integer view back loses its payload bits. `math.Float64bits` returns `0x7ff8000000000000` for any `float64` NaN, including values produced by `math.NaN()`, `strconv.ParseFloat("nan", 64)`, and `math.Float64frombits(0x7ff8000000000001)` (where Go 1.27.5 preserves the payload `0x7ff8000000000001`). `math.Float32bits` returns `0x7fc00000` for any `float32` NaN, including values produced by `math.Float32frombits(0x7fc00001)` (where Go preserves the custom payload). GoScript keeps the canonical typed-array representation so `math.Float64bits` and `math.Float32bits` agree with `DataView`, `Float64Array`, `Float32Array`, and `unsafe` numeric pointer reads.
     -   **Complex Mapping:**
         -   `complex64`, `complex128`: Map to a GoScript runtime type like `$.Complex` (e.g., `{ real: number, imag: number }`).
         -   **Divergence:** TypeScript has no native complex types. All operations require runtime helper functions.
