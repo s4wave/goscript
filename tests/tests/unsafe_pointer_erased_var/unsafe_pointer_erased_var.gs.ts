@@ -123,7 +123,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("named array", $.arrayIndex($.pointerValue<bigint[]>(wordsView), 1) == ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1])
 
 	// Scalar pointers reload their bytes after writes through either alias.
-	let scalar = $.unsafeByteView<$.VarRef<bigint> | null>(($.indexRef(storage.value, $.wideUintAdd(40, 8)) as any), __goscriptStatic6())
+	let scalar = $.unsafeByteView<$.VarRef<bigint> | null>(($.indexRef(storage.value, $.wideUintAdd(40, 8)) as any), __goscriptStatic6(), "uint8")
 	await $.println("scalar", $.pointerValue<bigint>(scalar) == ($.arrayIndex($.pointerValue<entry[]>(entries), 1).words)[1])
 	scalar!.value = 1234605616436508569n
 	storage.value[$.wideUintAdd(40, 8)] = 0xaa

@@ -72,11 +72,7 @@ export {
   typedSliceOf,
   windowSlot,
 } from './slice/slice-core.js'
-export type {
-  Slice,
-  SliceProxy,
-  SliceRange,
-} from './slice/slice-core.js'
+export type { Slice, SliceProxy, SliceRange } from './slice/slice-core.js'
 export {
   append,
   appendOne,
@@ -102,7 +98,6 @@ export {
 } from './slice/slice-ops.js'
 
 let nextAddressBase = 1
-
 
 type GoStringBytes = string | Slice<number> | Uint8Array
 
@@ -176,7 +171,6 @@ function goStringComparableBytes(value: GoStringBytes): Uint8Array {
   }
   return Uint8Array.from(asArray(value))
 }
-
 
 export function indexRef(collection: TypedSlice, index: number): VarRef<number>
 
@@ -537,8 +531,27 @@ function byteAddressBase(backing: object, source: ByteAddressSource): number {
 function numericByteSource(
   backing: unknown[],
   elementByteSize: number,
+  kind?: NumericKind,
 ): ByteAddressSource {
   const byteSize = Math.max(1, Math.trunc(elementByteSize))
+  if (kind !== undefined) {
+    return {
+      byteLength: backing.length * byteSize,
+      getByte(offset: number): number {
+        const element = backing[Math.trunc(offset / byteSize)]
+        return numericByte(kind, element, offset % byteSize)
+      },
+      setByte(offset: number, value: number): void {
+        const index = Math.trunc(offset / byteSize)
+        backing[index] = withNumericByte(
+          kind,
+          backing[index],
+          offset % byteSize,
+          value,
+        )
+      },
+    }
+  }
   return {
     byteLength: backing.length * byteSize,
     getByte(offset: number): number {
@@ -561,12 +574,14 @@ function numericByteSource(
 
 /**
  * indexByteAddress returns a byte-addressed synthetic address for unsafe
- * uintptr arithmetic rooted at a slice or array element.
+ * uintptr arithmetic rooted at a slice or array element, whose bytes are those
+ * of an integer unless elementKind names its kind.
  */
 export function indexByteAddress<T>(
   collection: Slice<T> | T[] | Uint8Array,
   index: number,
   elementByteSize: number,
+  elementKind?: NumericKind,
 ): number {
   if (typeof collection === 'object' && collection !== null) {
     const view = byteLayoutHooks.pointer?.(collection, index)
@@ -600,7 +615,10 @@ export function indexByteAddress<T>(
     }
     const backing = collection.__meta__.backing
     const byteSize = Math.max(1, Math.trunc(elementByteSize))
-    const base = byteAddressBase(backing, numericByteSource(backing, byteSize))
+    const base = byteAddressBase(
+      backing,
+      numericByteSource(backing, byteSize, elementKind),
+    )
     return base + (collection.__meta__.offset + index) * byteSize
   }
 
@@ -611,7 +629,7 @@ export function indexByteAddress<T>(
     const byteSize = Math.max(1, Math.trunc(elementByteSize))
     const base = byteAddressBase(
       collection,
-      numericByteSource(collection, byteSize),
+      numericByteSource(collection, byteSize, elementKind),
     )
     return base + index * byteSize
   }
@@ -636,20 +654,122 @@ export function arrayPointerByteAddress<T>(
 }
 
 /**
+ * pointerByteAddress returns the byte-addressed synthetic address of the
+ * value of the fixed-size numeric kind that ref refers to, or 0 for a nil
+ * pointer, as uintptr(unsafe.Pointer(p)) is for a pointer p. The address of an
+ * element reaches the other elements of its slice or array, and that of a
+ * variable or field reaches its own bytes.
+ */
+export function pointerByteAddress(ref: unknown, kind: NumericKind): number {
+  // A nil pointer is 0, and an address is the address itself.
+  if (ref === null || ref === undefined) {
+    return 0
+  }
+
+  // Any other token, such as the data pointer of a slice, keeps its identity.
+  if (!isVarRef(ref)) {
+    return ref as number
+  }
+  const size = numericKindSizes[kind]
+  if (ref.__goCollection !== undefined) {
+    return indexByteAddress(
+      ref.__goCollection as Slice<unknown> | unknown[] | Uint8Array,
+      ref.__goIndex ?? 0,
+      size,
+      kind,
+    )
+  }
+
+  // A variable or field has a base address of its own while it is reachable.
+  const known = byteAddressBases.get(ref)
+  if (known !== undefined) {
+    return known
+  }
+  const base = byteAddressBase(ref, variableByteSource(ref, kind))
+  variableAddressCleanup.register(ref, base)
+  return base
+}
+
+// variableAddressCleanup forgets the address of a variable that nothing refers
+// to any more.
+const variableAddressCleanup = new FinalizationRegistry<number>((base) => {
+  byteAddressSources.delete(base)
+})
+
+// variableByteSource returns the bytes of the variable of a numeric kind that
+// ref refers to, without keeping the variable reachable, as an address does
+// not in Go.
+function variableByteSource(
+  ref: VarRef<unknown>,
+  kind: NumericKind,
+): ByteAddressSource {
+  const size = numericKindSizes[kind]
+  const weak = new WeakRef(ref)
+  const variable = (): VarRef<unknown> =>
+    weak.deref() ??
+    runtimePanic('runtime error: unsafe pointer address out of range')
+  return {
+    byteLength: size,
+    getByte(offset: number): number {
+      return numericByte(kind, variable().value, offset)
+    },
+    setByte(offset: number, value: number): void {
+      const target = variable()
+      target.value = withNumericByte(kind, target.value, offset, value)
+    },
+  }
+}
+
+// numericByte returns the little-endian byte at offset of a value of kind.
+function numericByte(
+  kind: NumericKind,
+  value: unknown,
+  offset: number,
+): number {
+  storeNumericBits(kind, value, byteBits)
+  return byteBits.getUint8(numericKindSizes[kind] - 1 - offset)
+}
+
+// withNumericByte returns a value of kind with its byte at offset replaced.
+function withNumericByte(
+  kind: NumericKind,
+  value: unknown,
+  offset: number,
+  byte: number,
+): number | bigint {
+  storeNumericBits(kind, value, byteBits)
+  byteBits.setUint8(numericKindSizes[kind] - 1 - offset, byte)
+  return loadNumericBits(kind, byteBits)
+}
+
+/**
  * unsafePointerRef resolves a byte-addressed synthetic unsafe pointer created
  * by indexByteAddress back to an addressable reference. Without kind, or
  * with uint8, the reference is to one byte. Otherwise it is to a value of the
  * fixed-size numeric kind, stored little-endian in the bytes at the address, as
- * (*uint32)(unsafe.Pointer(addr)) reads and writes in Go.
+ * (*uint32)(unsafe.Pointer(addr)) reads and writes in Go. A reference to a
+ * value of another numeric kind, which from names, reads its bits.
  */
 export function unsafePointerRef<T>(
   address: unknown,
   kind?: NumericKind,
+  from?: NumericKind,
 ): VarRef<T> {
   // A pointer converted to unsafe.Pointer, such as by reflect's
   // Value.UnsafePointer, is still the variable reference itself.
   if (isVarRef(address)) {
-    return address as VarRef<T>
+    if (kind === undefined || from === undefined) {
+      return address as VarRef<T>
+    }
+    if (numericKindSizes[kind] === numericKindSizes[from]) {
+      return unsafeNumericRef(address, from, kind)
+    }
+    address = pointerByteAddress(address, from)
+  }
+  if (address === null) {
+    runtimePanic(
+      'runtime error: invalid memory address or nil pointer dereference',
+    )
   }
   const size = kind === undefined ? 1 : numericKindSizes[kind]
   const numericAddress = Number(address as number | bigint)
@@ -724,65 +844,76 @@ const numericKindSizes: Record<NumericKind, number> = {
 // numericBits holds the bits of one value being reinterpreted.
 const numericBits = new DataView(new ArrayBuffer(8))
 
-// storeNumericBits writes value of the given kind into numericBits.
-function storeNumericBits(kind: NumericKind, value: unknown): void {
+// byteBits holds the bits of the value that one byte is read from or written
+// to, while numericBits collects the bytes of another value.
+const byteBits = new DataView(new ArrayBuffer(8))
+
+// storeNumericBits writes value of the given kind into bits.
+function storeNumericBits(
+  kind: NumericKind,
+  value: unknown,
+  bits = numericBits,
+): void {
   switch (kind) {
     case 'int8':
-      numericBits.setInt8(0, Number(value))
+      bits.setInt8(0, Number(value))
       break
     case 'uint8':
-      numericBits.setUint8(0, Number(value))
+      bits.setUint8(0, Number(value))
       break
     case 'int16':
-      numericBits.setInt16(0, Number(value))
+      bits.setInt16(0, Number(value))
       break
     case 'uint16':
-      numericBits.setUint16(0, Number(value))
+      bits.setUint16(0, Number(value))
       break
     case 'int32':
-      numericBits.setInt32(0, Number(value))
+      bits.setInt32(0, Number(value))
       break
     case 'uint32':
-      numericBits.setUint32(0, Number(value))
+      bits.setUint32(0, Number(value))
       break
     case 'float32':
-      numericBits.setFloat32(0, Number(value))
+      bits.setFloat32(0, Number(value))
       break
     case 'int64':
-      numericBits.setBigInt64(0, BigInt(value as bigint))
+      bits.setBigInt64(0, BigInt(value as bigint))
       break
     case 'uint64':
-      numericBits.setBigUint64(0, BigInt(value as bigint))
+      bits.setBigUint64(0, BigInt(value as bigint))
       break
     case 'float64':
-      numericBits.setFloat64(0, Number(value))
+      bits.setFloat64(0, Number(value))
       break
   }
 }
 
-// loadNumericBits reads numericBits as a value of the given kind.
-function loadNumericBits(kind: NumericKind): number | bigint {
+// loadNumericBits reads bits as a value of the given kind.
+function loadNumericBits(
+  kind: NumericKind,
+  bits = numericBits,
+): number | bigint {
   switch (kind) {
     case 'int8':
-      return numericBits.getInt8(0)
+      return bits.getInt8(0)
     case 'uint8':
-      return numericBits.getUint8(0)
+      return bits.getUint8(0)
     case 'int16':
-      return numericBits.getInt16(0)
+      return bits.getInt16(0)
     case 'uint16':
-      return numericBits.getUint16(0)
+      return bits.getUint16(0)
     case 'int32':
-      return numericBits.getInt32(0)
+      return bits.getInt32(0)
     case 'uint32':
-      return numericBits.getUint32(0)
+      return bits.getUint32(0)
     case 'float32':
-      return numericBits.getFloat32(0)
+      return bits.getFloat32(0)
     case 'int64':
-      return numericBits.getBigInt64(0)
+      return bits.getBigInt64(0)
     case 'uint64':
-      return numericBits.getBigUint64(0)
+      return bits.getBigUint64(0)
     case 'float64':
-      return numericBits.getFloat64(0)
+      return bits.getFloat64(0)
   }
 }
 
@@ -1334,10 +1465,6 @@ function byteStringView(value: GoStringBytes): ByteStringView {
   }
   return { backing: [], offset: 0, length: 0 }
 }
-
-
-
-
 
 export type StringHeaderData = {
   kind: 'string'

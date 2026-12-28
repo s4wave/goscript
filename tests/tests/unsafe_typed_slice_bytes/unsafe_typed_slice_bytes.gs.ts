@@ -13,7 +13,7 @@ export function floatBytes(s: $.Slice<number>): $.Slice<number> {
 }
 
 export function uintBytes(s: $.Slice<number>): $.Slice<number> {
-	return (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>((unsafe.SliceData!(s) as any), __goscriptStatic0()), $.sliceLen(s) * 4, "byte") as $.Slice<number>)
+	return (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>((unsafe.SliceData!(s) as any), __goscriptStatic0(), "uint32"), $.sliceLen(s) * 4, "byte") as $.Slice<number>)
 }
 
 export async function main(): globalThis.Promise<void> {

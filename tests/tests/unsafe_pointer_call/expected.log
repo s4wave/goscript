@@ -1,0 +1,45 @@
+float32 as uint32 1069547520
+float32 as int32 1069547520
+float64 as uint64 13836183955189006336
+uint32 as float32 3.1415927
+int64 as uint64 18446744073709551614
+int64 as float64 NaN
+byte as int8 -1
+uint32 as uint16 4059
+uint32 as byte 219
+uint32 as uint32 1078530011
+bytes as uint32 134678021
+rune as uint32 111
+method 1048576000 1048576000
+channel 1069547520
+calls 15
+write 2
+sign -2
+next -2.0000002
+float64 2.5
+uint32 1065353216
+low half 1065418751
+field 0.25000003
+stored 1065353216 1
+calls 8
+next word 2
+last word 4
+before 2
+byte 4
+bytes 770
+float32 3
+float32 bits 1073741824
+float64 2.5
+uint16 30
+own bytes 63
+written 1 77 12 4 5
+distance 12
+aligned true true
+same true
+nil true
+stored 78 78
+calls 19
+variable bits 1065353216
+variable write 1.0000001
+variable next 4
+recovered true 1

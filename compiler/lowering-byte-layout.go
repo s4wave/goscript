@@ -35,9 +35,11 @@ func (o *LoweringOwner) lowerUnsafeByteView(ctx lowerFileContext, target types.T
 			fallbackArgs = ", undefined, " + strconv.FormatInt(goScriptElementByteSize(ctx, element), 10)
 		}
 		if _, toSize := fixedSizeNumericKind(pointer.Elem()); fromSize != 0 && fromSize == toSize {
-			if from == "rune" {
-				from = "int32"
-			}
+			fallbackArgs = ", " + strconv.Quote(from)
+		}
+	} else if _, from := unsafeNumericPointerSource(ctx, source); from != "" {
+		// The bits of any other pointer to a numeric type hold its value.
+		if to, _ := fixedSizeNumericKind(pointer.Elem()); to != "" && to != from {
 			fallbackArgs = ", " + strconv.Quote(from)
 		}
 	}
@@ -64,11 +66,6 @@ func (o *LoweringOwner) byteLayoutExpr(ctx lowerFileContext, typ types.Type) (st
 
 	// Scalars retain their Go numeric representation rather than their JS width.
 	if kind := byteLayoutScalarKind(typ); kind != "" {
-		if kind == "byte" {
-			kind = "uint8"
-		} else if kind == "rune" {
-			kind = "int32"
-		}
 		return prefix + ", kind: \"scalar\", scalar: " + strconv.Quote(kind) + " }", true
 	}
 	if basicKind(typ, types.Bool) {

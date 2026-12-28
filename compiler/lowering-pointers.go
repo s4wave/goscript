@@ -930,10 +930,14 @@ func (o *LoweringOwner) lowerUnsafePointerRefExpr(
 		return ref, diagnostics, true
 	}
 	value, diagnostics := o.lowerExpr(ctx, call.Args[0])
-	// A fixed-size numeric target reads and writes all of its bytes.
+	// A fixed-size numeric target reads and writes all of its bytes, and
+	// those of a pointer to another numeric type hold the bits of that type.
 	kind := ""
 	if name, size := fixedSizeNumericKind(pointer.Elem()); size != 0 {
 		kind = ", " + strconv.Quote(name)
+		if _, from := unsafeNumericPointerSource(ctx, call.Args[0]); from != "" && from != name {
+			kind += ", " + strconv.Quote(from)
+		}
 	}
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerRef) +
 		"<" + o.tsTypeFor(ctx, pointer.Elem()) + ">(" + value + kind + ")", diagnostics, true
@@ -973,8 +977,38 @@ func (o *LoweringOwner) lowerUnsafeNumericRefExpr(
 		strconv.Quote(fromKind) + ", " + strconv.Quote(toKind) + ")", diagnostics, true
 }
 
+// unsafeNumericPointerSource returns the pointer p that expr converts, as in
+// unsafe.Pointer(p), and the kind of the fixed-size numeric type it points to,
+// or an empty kind for any other expression.
+func unsafeNumericPointerSource(ctx lowerFileContext, expr ast.Expr) (ast.Expr, string) {
+	call, ok := unwrapParenExpr(expr).(*ast.CallExpr)
+	if !ok || len(call.Args) != 1 || !isUnsafePointerType(typeFromExpr(ctx, call.Fun)) {
+		return nil, ""
+	}
+	pointer, _ := types.Unalias(ctx.semPkg.source.TypesInfo.TypeOf(call.Args[0])).Underlying().(*types.Pointer)
+	if pointer == nil {
+		return nil, ""
+	}
+	kind, _ := fixedSizeNumericKind(pointer.Elem())
+	return call.Args[0], kind
+}
+
+// lowerNumericPointerByteAddress lowers expr, the operand unsafe.Pointer(p) of
+// a uintptr conversion, to the synthetic byte address of the fixed-size
+// numeric value that p points to, for any pointer p, such as one a call
+// returns, so that arithmetic on it reaches the elements around the value.
+func (o *LoweringOwner) lowerNumericPointerByteAddress(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic, bool) {
+	pointer, kind := unsafeNumericPointerSource(ctx, expr)
+	if kind == "" {
+		return "", nil, false
+	}
+	value, diagnostics := o.lowerExpr(ctx, pointer)
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerByteAddress) + "(" + value + ", " + strconv.Quote(kind) + ")", diagnostics, true
+}
+
 // fixedSizeNumericKind returns the Go name and byte size of the basic kind of
-// a fixed-size integer or float type, or a size of 0 for any other type.
+// a fixed-size integer or float type, or a size of 0 for any other type. The
+// aliases byte and rune have the names uint8 and int32.
 func fixedSizeNumericKind(typ types.Type) (string, int) {
 	if typ == nil {
 		return "", 0
@@ -983,6 +1017,7 @@ func fixedSizeNumericKind(typ types.Type) (string, int) {
 	if !ok {
 		return "", 0
 	}
+	basic = types.Typ[basic.Kind()]
 	switch basic.Kind() {
 	case types.Int8, types.Uint8:
 		return basic.Name(), 1

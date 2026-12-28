@@ -1,9 +1,5 @@
 import { runtimePanic } from '../panic.js'
-import {
-  byteLayoutHooks,
-  isVarRef,
-  type VarRef,
-} from '../varRef.js'
+import { byteLayoutHooks, isVarRef, type VarRef } from '../varRef.js'
 import {
   indexByteAddress,
   sliceLen,
@@ -14,7 +10,7 @@ import {
   sliceRange,
   typedElements,
   stringToBytes,
-  unsafeNumericRef,
+  unsafePointerRef,
   arrayPointerFromIndexRef,
   type NumericKind,
 } from '../slice.js'
@@ -95,6 +91,19 @@ export function byteLayoutFieldRef(
 byteLayoutHooks.fieldRef = byteLayoutFieldRef
 byteLayoutHooks.pointer = byteLayoutPointer
 
+// isNumericScalar reports whether layout is of a fixed-size numeric kind.
+function isNumericScalar(
+  layout: ByteLayout | null,
+): layout is ByteLayout & { kind: 'scalar'; scalar: NumericKind } {
+  return (
+    layout?.kind === 'scalar' &&
+    layout.scalar !== 'bool' &&
+    layout.scalar !== 'int' &&
+    layout.scalar !== 'uint' &&
+    layout.scalar !== 'uintptr'
+  )
+}
+
 /** unsafeByteView reinterprets bytes while preserving their storage and aliases.
  * Array strides and field offsets come from the compiler's Go layout. Reads are
  * lazy and writes update the same bytes; a view never copies the backing table.
@@ -108,6 +117,9 @@ export function unsafeByteView<T>(
 ): T {
   // Resolve an erased pointer while retaining its element offset.
   if (pointer === null) return pointer as T
+  if (typeof pointer === 'number' && isNumericScalar(layout)) {
+    return unsafePointerRef(pointer, layout.scalar) as T
+  }
   const origin =
     typeof pointer === 'object' ? byteViews.get(pointer) : undefined
   let value: any = pointer
@@ -172,14 +184,10 @@ export function unsafeByteView<T>(
       }
       if (
         sourceScalar !== undefined &&
-        layout?.kind === 'scalar' &&
-        layout.scalar !== 'bool' &&
-        layout.scalar !== 'int' &&
-        layout.scalar !== 'uint' &&
-        layout.scalar !== 'uintptr' &&
+        isNumericScalar(layout) &&
         isVarRef(pointer)
       ) {
-        return unsafeNumericRef(pointer, sourceScalar, layout.scalar) as T
+        return unsafePointerRef(pointer, layout.scalar, sourceScalar) as T
       }
       return pointer as T
     }
