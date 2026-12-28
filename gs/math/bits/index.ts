@@ -1,6 +1,8 @@
 // Minimal stub for math/bits package
 // This replaces the auto-generated version that has TypeScript syntax errors
 
+import * as $ from '@goscript/builtin/index.js'
+
 // UintSize is the size of a uint in bits.
 export const UintSize = 64
 
@@ -331,10 +333,19 @@ export function Div(hi: Word64, lo: Word64, y: Word64): [Word64, Word64] {
   return Div64(hi, lo, y)
 }
 
-export function Div32(hi: number, lo: number, y: number): [number, number] {
-  if (y === 0) {
-    throw new Error('division by zero')
+// checkDivisor panics as the runtime does for a division by zero, or for one
+// whose quotient does not fit into a word.
+function checkDivisor(zero: boolean, overflow: boolean): void {
+  if (zero) {
+    $.runtimePanic('runtime error: integer divide by zero')
   }
+  if (overflow) {
+    $.runtimePanic('runtime error: integer overflow')
+  }
+}
+
+export function Div32(hi: number, lo: number, y: number): [number, number] {
+  checkDivisor(y === 0, y <= hi)
 
   // Combine hi and lo into a 64-bit value using BigInt for precision
   const dividend = (BigInt(hi >>> 0) << 32n) | BigInt(lo >>> 0)
@@ -354,9 +365,7 @@ export function Div64(hi: Word64, lo: Word64, y: Word64): [Word64, Word64] {
   hi = toUint64(hi)
   lo = toUint64(lo)
   y = toUint64(y)
-  if (y === 0n) {
-    throw new Error('division by zero')
-  }
+  checkDivisor(y === 0n, y <= hi)
 
   // Combine hi and lo into a 128-bit value (simulated)
   // For simplicity, we'll use a basic implementation
@@ -368,18 +377,27 @@ export function Div64(hi: Word64, lo: Word64, y: Word64): [Word64, Word64] {
 }
 
 export function Rem(hi: Word64, lo: Word64, y: Word64): Word64 {
-  return Div(hi, lo, y)[1]
+  return Rem64(hi, lo, y)
 }
 
 export function Rem32(hi: number, lo: number, y: number): number {
-  return Div32(hi, lo, y)[1]
+  // The remainder does not change when hi is reduced, so nothing overflows.
+  if (y === 0) {
+    $.runtimePanic('runtime error: integer divide by zero')
+  }
+  return Div32(hi % y, lo, y)[1]
 }
 
 export function Rem64(hi: number, lo: number, y: number): number
 export function Rem64(hi: bigint, lo: bigint, y: bigint): bigint
 export function Rem64(hi: Word64, lo: Word64, y: Word64): number
 export function Rem64(hi: Word64, lo: Word64, y: Word64): Word64 {
-  return Div64(hi, lo, y)[1]
+  const divisor = toUint64(y)
+  if (divisor === 0n) {
+    $.runtimePanic('runtime error: integer divide by zero')
+  }
+  const rem = ((toUint64(hi) << 64n) | toUint64(lo)) % divisor
+  return word64Result(rem, useBigIntResult(hi, lo, y))
 }
 
 // Add --- Add and Sub with carry ---.
