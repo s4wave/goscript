@@ -368,3 +368,66 @@ describe('addresses of structs', () => {
     expect(unsafeAddress(null)).toBe(0)
   })
 })
+
+describe('parts whose container was not known', () => {
+  const uint16: ByteLayout = {
+    size: 2,
+    align: 2,
+    kind: 'scalar',
+    scalar: 'uint16',
+  }
+  const row: ByteLayout = {
+    size: 4,
+    align: 2,
+    kind: 'array',
+    length: 2,
+    element: uint16,
+  }
+  const rows: ByteLayout = {
+    size: 8,
+    align: 2,
+    kind: 'array',
+    length: 2,
+    element: row,
+  }
+  const outer: ByteLayout = {
+    size: 12,
+    align: 4,
+    kind: 'struct',
+    fields: [
+      { key: 'id', offset: 0, layout: { ...uint16, scalar: 'int16' } },
+      { key: 'rows', offset: 4, layout: rows },
+    ],
+  }
+  const make = () => ({
+    id: 1,
+    rows: [arrayValue([1, 2]), arrayValue([3, 4])],
+  })
+
+  it('give the container its address', () => {
+    const value = make()
+    const part = unsafeAddress(indexRef(value.rows[1], 1), uint16)
+    const whole = unsafeAddress(value, outer)
+    expect(part - whole).toBe(10)
+    expect(unsafeAddress(indexRef(value.rows[0], 0), uint16) - whole).toBe(4)
+
+    // Both addresses lead to the storage of the container.
+    expect(unsafePointerRef(part, 'uint16').value).toBe(4)
+    expect(unsafePointerRef(part - 2, 'uint32').value).toBe(0x00040003)
+    expect(unsafePointerRef(whole, 'uint16').value).toBe(1)
+  })
+
+  it('follow from the address of the container', () => {
+    const value = make()
+    const whole = unsafeAddress(value, outer)
+    expect(unsafeAddress(indexRef(value.rows[1], 0), uint16) - whole).toBe(8)
+  })
+
+  it('give the elements of a slice their addresses', () => {
+    const values = [make(), make(), make()]
+    const part = unsafeAddress(indexRef(values[2].rows[0], 1), uint16)
+    const first = unsafeAddress(indexRef(values, 0), outer)
+    expect(part - first).toBe(30)
+    expect(unsafeAddress(indexRef(values, 1), outer) - first).toBe(12)
+  })
+})

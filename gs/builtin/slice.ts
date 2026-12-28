@@ -22,12 +22,12 @@ export {
 import {
   GoSlice,
   addressBases,
-  addressStride,
   arrayIndex,
   asArray,
+  byteAddressBaseAt,
   byteAddressBases,
   byteAddressSourceAt,
-  byteAddressSources,
+  setByteAddressSource,
   collectionValue,
   goStringBytes,
   goStringFromBytes,
@@ -591,7 +591,7 @@ function byteAddressBase(backing: object, source: ByteAddressSource): number {
     base = allocateAddress()
     byteAddressBases.set(backing, base)
   }
-  byteAddressSources.set(base, source)
+  setByteAddressSource(base, source)
   return base
 }
 
@@ -842,14 +842,13 @@ export function unsafePointerRef<T>(
   }
   const size = kind === undefined ? 1 : numericKindSizes[kind]
   const numericAddress = Number(address as number | bigint)
-  const base = Math.floor(numericAddress / addressStride) * addressStride
-  const source = byteAddressSourceAt(base)
+  const source = byteAddressSourceAt(numericAddress)
   if (source === undefined) {
     throw new Error(
       'unsafe pointer dereference is not supported in JavaScript/TypeScript',
     )
   }
-  const offset = numericAddress - base
+  const offset = numericAddress - byteAddressBaseAt(numericAddress)
   if (offset < 0 || offset + size > source.byteLength) {
     runtimePanic('runtime error: unsafe pointer address out of range')
   }

@@ -220,8 +220,7 @@ export function NewAt(typ: Type | null, p: Pointer | unknown): Value {
 // computes it.
 function pointerAtAddress(typ: Type, address: number): Value | undefined {
   // Split the address into the object it was assigned to and an offset.
-  const base =
-    Math.floor(address / $.pointerAddressStride) * $.pointerAddressStride
+  const base = $.allocatedAddressNear(address)
   const offset = address - base
   let target: unknown = $.objectAtAddress(base)
   if (target === undefined) {

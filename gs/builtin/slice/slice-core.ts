@@ -9,7 +9,7 @@ import {
 } from '../type.js'
 import { runtimePanic } from '../panic.js'
 import type { NumericKind } from '../slice.js'
-import { isVarRef } from '../varRef.js'
+import { allocatedAddressNear, isVarRef } from '../varRef.js'
 
 // sliceMeta returns the window of a slice proxy, or of an array with one, or
 // undefined for a plain array.
@@ -97,13 +97,14 @@ export interface GoSliceObject<T> {
   target?: T[] // Materialized proxy target for JS array operations
 }
 
-export const addressStride = 0x100000000
-
 export const addressBases = new WeakMap<object, number>()
 export const byteAddressBases = new WeakMap<object, number>()
-export const byteAddressSources = new globalThis.Map<
+
+// byteAddressSources holds the source of the addresses around each allocated
+// address, with the address of its first byte.
+const byteAddressSources = new globalThis.Map<
   number,
-  ByteAddressSource | WeakRef<ByteAddressSource>
+  { base: number; source: ByteAddressSource | WeakRef<ByteAddressSource> }
 >()
 
 /** ByteAddressSource reads and writes the bytes of storage with an address. */
@@ -126,15 +127,34 @@ export interface ByteAddressSource {
   readonly kind?: NumericKind
 }
 
+/** setByteAddressSource sets the source whose first byte has the address base. */
+export function setByteAddressSource(
+  base: number,
+  source: ByteAddressSource | WeakRef<ByteAddressSource>,
+): void {
+  byteAddressSources.set(allocatedAddressNear(base), { base, source })
+}
+
 /**
- * byteAddressSourceAt returns the source whose addresses start at base, or
- * undefined for a base of no storage that is still reachable.
+ * byteAddressSourceAt returns the source that an address is in or next to, or
+ * undefined for an address of no storage that is still reachable.
  */
 export function byteAddressSourceAt(
-  base: number,
+  address: number,
 ): ByteAddressSource | undefined {
-  const source = byteAddressSources.get(base)
+  const source = byteAddressSources.get(allocatedAddressNear(address))?.source
   return source instanceof WeakRef ? source.deref() : source
+}
+
+/** byteAddressBaseAt returns the address of the first byte of that source. */
+export function byteAddressBaseAt(address: number): number {
+  return byteAddressSources.get(allocatedAddressNear(address))?.base ?? 0
+}
+
+/** forgetByteAddressSource forgets a source that is not reachable any more. */
+export function forgetByteAddressSource(base: number): void {
+  if (byteAddressSourceAt(base) === undefined)
+    byteAddressSources.delete(allocatedAddressNear(base))
 }
 
 /**

@@ -21,10 +21,11 @@ import {
   type Slice,
 } from '../slice.js'
 import {
-  addressStride,
+  byteAddressBaseAt,
   byteAddressBases,
   byteAddressSourceAt,
-  byteAddressSources,
+  forgetByteAddressSource,
+  setByteAddressSource,
   type ByteAddressSource,
 } from './slice-core.js'
 import { describeForLayout, enablePointerAliases, TypeKind } from '../type.js'
@@ -528,10 +529,86 @@ function valueMemory(
   valueMemories.set(root, memory)
   const base = byteAddressBases.get(root)
   if (known !== undefined && base !== undefined)
-    byteAddressSources.set(base, new WeakRef(memory))
-  if (storage === 'struct' && layout?.kind === 'struct')
-    recordParts(root, layout)
+    setByteAddressSource(base, new WeakRef(memory))
+  if (memory.rootLayout !== undefined && holdsParts(memory.rootLayout)) {
+    recordParts(root, memory.rootLayout)
+    if (base === undefined && !containers.has(root)) adoptAddress(memory)
+  }
   return memory
+}
+
+// maxRecordedElements is the length up to which the structs and arrays in a
+// slice or array are recorded all at once, rather than when the address of one
+// is taken in a package that imports unsafe.
+const maxRecordedElements = 1024
+
+// holdsParts reports whether data of layout holds structs or arrays, that are
+// few enough to record.
+function holdsParts(layout: ByteLayout): boolean {
+  if (layout.kind === 'array')
+    return layout.length <= maxRecordedElements && isPart(layout.element)
+  return layout.kind === 'struct' && layout.fields.some(isPartField)
+}
+
+// isPart reports whether data of layout is a struct or array.
+function isPart(layout: ByteLayout): boolean {
+  return layout.kind === 'struct' || layout.kind === 'array'
+}
+
+function isPartField(field: StructLayout['fields'][number]): boolean {
+  return isPart(field.layout)
+}
+
+// forEachPart calls visit for each struct and array that value, data of layout,
+// directly holds, with the key, layout and offset of it.
+function forEachPart(
+  value: any,
+  layout: ByteLayout,
+  visit: (
+    part: object,
+    key: PropertyKey,
+    layout: ByteLayout,
+    offset: number,
+  ) => void,
+): void {
+  if (!holdsParts(layout)) return
+  if (layout.kind === 'array') {
+    const { length, element } = layout
+    for (let i = 0; i < length; i++)
+      if (value[i]) visit(value[i], i, element, i * element.size)
+  } else if (layout.kind === 'struct') {
+    for (const field of layout.fields) {
+      const part = value[field.key]
+      if (part && isPart(field.layout))
+        visit(part, field.key, field.layout, field.offset)
+    }
+  }
+}
+
+// adoptAddress gives storage the address that follows from that of a part of it
+// whose address was taken when it was not known to be one, as happens for a
+// pointer from a package that does not import unsafe. Only the first such part
+// counts: another one keeps an address of its own.
+function adoptAddress(memory: ValueMemory): void {
+  const { root } = memory
+  const adopt = (value: any, layout: ByteLayout, start: number): boolean => {
+    let adopted = false
+    forEachPart(value, layout, (part, _key, inner, offset) => {
+      if (adopted) return
+      const storage = partStorage(part)
+      let base = byteAddressBases.get(storage)
+      if (base === undefined) {
+        adopted = adopt(part, inner, start + offset)
+        return
+      }
+      if (ArrayBuffer.isView(part)) base += part.byteOffset
+      byteAddressBases.delete(storage)
+      setMemoryAddress(memory, base - start - offset)
+      adopted = true
+    })
+    return adopted
+  }
+  adopt(root, memory.rootLayout!, 0)
 }
 
 // Container is what holds a struct or array as a value: the field key of a
@@ -595,15 +672,14 @@ function recordContainer(
   lastKey = key
 }
 
-// recordParts records the structs and arrays in the fields of a struct.
-function recordParts(value: any, layout: StructLayout): void {
-  for (const field of layout.fields) {
-    const part = value[field.key]
-    if (field.layout.kind !== 'struct' && field.layout.kind !== 'array')
-      continue
-    recordContainer(value, field.key, part)
-    if (field.layout.kind === 'struct' && part) recordParts(part, field.layout)
-  }
+// recordParts records the structs and arrays in value, data of layout, and in
+// those, with the layouts that they do not tell themselves.
+function recordParts(value: any, layout: ByteLayout): void {
+  forEachPart(value, layout, (part, key, inner) => {
+    recordContainer(value, key, part)
+    if (!tellsLayout(part, inner)) pointerLayouts.set(part, inner)
+    recordParts(part, inner)
+  })
 }
 
 /**
@@ -677,6 +753,15 @@ function partPlace(storage: object, layout?: ByteLayout): Place | undefined {
   return place
 }
 
+// tellsLayout reports whether a part tells its layout itself: not an array of
+// values, or an instance of a generic struct, whose class lacks its fields.
+function tellsLayout(part: object, layout: ByteLayout): boolean {
+  return (
+    typedElements(part) !== undefined ||
+    classLayout(part.constructor) === layout
+  )
+}
+
 // partLayout returns the layout of a struct or typed array, if known.
 function partLayout(part: object): ByteLayout | undefined {
   const typed = typedElements(part)
@@ -740,9 +825,15 @@ byteLayoutHooks.partAddress = (storage, size, kind) => {
 }
 
 // memoryCleanup forgets the address of storage that nothing refers to any more.
-const memoryCleanup = new FinalizationRegistry<number>((base) => {
-  byteAddressSources.delete(base)
-})
+const memoryCleanup = new FinalizationRegistry<number>(forgetByteAddressSource)
+
+// setMemoryAddress gives storage its address, which does not keep it reachable,
+// as in Go.
+function setMemoryAddress(memory: ValueMemory, base: number): void {
+  byteAddressBases.set(memory.root, base)
+  memoryCleanup.register(memory.root, base)
+  setByteAddressSource(base, new WeakRef(memory))
+}
 
 /** placeAddress returns the synthetic address of a place. */
 export function placeAddress(place: Place): number {
@@ -753,27 +844,22 @@ export function placeAddress(place: Place): number {
     return indexByteAddress(bytes, 0, 1) + offset
   }
 
-  // The address does not keep the storage reachable, as in Go.
-  const root = bytes.root
-  let base = byteAddressBases.get(root)
+  // Storage gets its address when it is first asked for.
+  let base = byteAddressBases.get(bytes.root)
   if (base === undefined) {
-    base = pointerAddress(root)
-    byteAddressBases.set(root, base)
-    memoryCleanup.register(root, base)
-  }
-  if (byteAddressSourceAt(base)?.typed !== true)
-    byteAddressSources.set(base, new WeakRef(bytes))
+    base = pointerAddress(bytes.root)
+    setMemoryAddress(bytes, base)
+  } else if (byteAddressSourceAt(base)?.typed !== true)
+    setByteAddressSource(base, new WeakRef(bytes))
   return base + offset
 }
 
 // addressPlace returns the place that a synthetic address refers to, or
 // undefined for an integer that is no address of live storage.
 function addressPlace(address: number): Place | undefined {
-  // Each storage has addresses of its own from a multiple of the stride on.
-  const base = Math.floor(address / addressStride) * addressStride
-  const source = byteAddressSourceAt(base)
+  const source = byteAddressSourceAt(address)
   if (source === undefined) return undefined
-  const offset = address - base
+  const offset = address - byteAddressBaseAt(address)
   if (source instanceof ValueMemory) return { bytes: source, offset }
   if (source.bytes !== undefined) return { bytes: source.bytes, offset }
 
@@ -866,11 +952,10 @@ export function unsafePointerAt(address: unknown): any {
   if (typeof address !== 'number' && typeof address !== 'bigint') return address
   const value = Number(address)
   if (value === 0) return null
-  const base = Math.floor(value / addressStride) * addressStride
-  const memory = byteAddressSourceAt(base)
+  const memory = byteAddressSourceAt(value)
   enablePointerAliases()
   return memory instanceof ValueMemory ?
-      pointerAt({ bytes: memory, offset: value - base })
+      pointerAt({ bytes: memory, offset: value - byteAddressBaseAt(value) })
     : address
 }
 

@@ -52,6 +52,8 @@ export type VarRef<T> = {
 
 // pointerAddressStride separates synthetic addresses so that an address plus
 // a struct field offset can be traced back to its object (see objectAtAddress).
+// Each address is allocated in the middle of a stride, which leaves room for a
+// struct whose address follows from that of one of its fields.
 export const pointerAddressStride = 0x100000000
 const pointerAddresses = new WeakMap<object, number>()
 const addressObjects = new globalThis.Map<number, WeakRef<object>>()
@@ -77,10 +79,18 @@ export function pointerAddress(value: object): number {
   return address
 }
 
-// allocateAddress returns the first of a range of synthetic addresses that no
-// other storage has.
+// allocateAddress returns a synthetic address around which no other storage has
+// addresses, for half a stride to each side.
 export function allocateAddress(): number {
-  return nextPointerAddress++ * pointerAddressStride
+  return allocatedAddressNear(nextPointerAddress++ * pointerAddressStride)
+}
+
+// allocatedAddressNear returns the address that allocateAddress returned for the
+// range that address is in.
+export function allocatedAddressNear(address: number): number {
+  return (
+    (Math.floor(address / pointerAddressStride) + 0.5) * pointerAddressStride
+  )
 }
 
 // objectAtAddress returns the live object a synthetic address was assigned
