@@ -43,7 +43,10 @@ import {
 export {
   elementPart,
   fieldPart,
+  typeAlign,
   typeArgInfo,
+  typeFieldOffset,
+  typeSize,
   typeStoredLayout,
   typeTargetLayout,
   unsafeAdd,

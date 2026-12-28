@@ -928,6 +928,9 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 			call := receiverExpr + "." + reflectTwinCallName(ctx, fun, fun.Sel.Name) + "(" + strings.Join(args, ", ") + ")"
 			return o.awaitCallIfNeeded(ctx, expr, call), diagnostics
 		}
+		if size, ok := o.lowerUnsafeSize(ctx, expr); ok {
+			return size, nil
+		}
 		selector, selectorDiagnostics := o.lowerSelectorExpr(ctx, fun)
 		selector = reflectTwinCallName(ctx, fun, selector)
 		if genericFunctionSignature(ctx, fun) != nil &&

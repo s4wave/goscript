@@ -463,6 +463,23 @@ export function copyGenericInstance<T>(source: object, target: T): T {
   return target
 }
 
+// describingLayout is whether describeForLayout calls its argument.
+let describingLayout = false
+
+// describeForLayout returns the type information that describe makes of a type
+// whose layout is needed, with the fields of each generic struct in it.
+export function describeForLayout(
+  describe: () => TypeInfo | string,
+): TypeInfo | string {
+  const outer = describingLayout
+  describingLayout = true
+  try {
+    return describe()
+  } finally {
+    describingLayout = outer
+  }
+}
+
 // genericStructType returns the type information of name, an instantiation
 // of the generic struct type registered as baseName, with the given fields,
 // whose types are those of its type arguments. The first use registers it
@@ -473,9 +490,15 @@ export function genericStructType(
   name: string,
   fields: () => StructFieldInfo[],
 ): StructTypeInfo | string {
-  // An instantiation that cannot be named is described by its generic type.
+  // An instantiation that cannot be named is described by its generic type,
+  // except for its layout, which is that of its own fields.
   if (name === baseName) {
-    return baseName
+    const generic = typeRegistry.get(baseName)
+    return (
+        describingLayout && generic !== undefined && isStructTypeInfo(generic)
+      ) ?
+        { ...generic, fields: fields() }
+      : baseName
   }
 
   // An instantiation is registered once.

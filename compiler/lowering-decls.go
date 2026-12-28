@@ -701,8 +701,13 @@ func (o *LoweringOwner) lowerStructType(ctx lowerFileContext, semType *semanticT
 			runtimeName = field.name
 		}
 
-		// Copies of an array field pass its descriptor, made once.
+		// A type declared in a generic function knows its type arguments.
 		runtimeType := o.runtimeTypeInfoExpr(field.typ)
+		if !ctx.topLevel && typeResolvesAtRuntime(ctx, field.typ) {
+			runtimeType = o.runtimeTypeAssertInfoExpr(ctx, field.typ)
+		}
+
+		// Copies of an array field pass its descriptor, made once.
 		copyType := runtimeType
 		if isArrayType(field.typ) {
 			copyType = o.lowerArrayTypeInfo(ctx, field.typ)

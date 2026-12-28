@@ -167,6 +167,12 @@ const (
 	// RuntimeHelperTypeStoredLayout describes the data that a pointer refers to,
 	// for a type that depends on type arguments.
 	RuntimeHelperTypeStoredLayout RuntimeHelper = "value.typeStoredLayout"
+	// RuntimeHelperTypeSize, RuntimeHelperTypeAlign and
+	// RuntimeHelperTypeFieldOffset are unsafe.Sizeof, Alignof and Offsetof of a
+	// type that depends on type arguments.
+	RuntimeHelperTypeSize        RuntimeHelper = "value.typeSize"
+	RuntimeHelperTypeAlign       RuntimeHelper = "value.typeAlign"
+	RuntimeHelperTypeFieldOffset RuntimeHelper = "value.typeFieldOffset"
 	// RuntimeHelperTypeArgInfo keeps the type information of a type made of type
 	// arguments.
 	RuntimeHelperTypeArgInfo RuntimeHelper = "value.typeArgInfo"
@@ -542,6 +548,9 @@ func runtimeHelperContracts() []RuntimeHelperContract {
 		runtimeHelper(RuntimeHelperPointedPart, "pointedPart", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperTypeTargetLayout, "typeTargetLayout", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperTypeStoredLayout, "typeStoredLayout", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperTypeSize, "typeSize", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperTypeAlign, "typeAlign", RuntimeHelperCategoryValue),
+		runtimeHelper(RuntimeHelperTypeFieldOffset, "typeFieldOffset", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperTypeArgInfo, "typeArgInfo", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafePointerAt, "unsafePointerAt", RuntimeHelperCategoryValue),
 		runtimeHelper(RuntimeHelperUnsafeAddress, "unsafeAddress", RuntimeHelperCategoryValue),

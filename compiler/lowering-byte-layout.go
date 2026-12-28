@@ -188,8 +188,62 @@ func typeResolvesAtRuntime(ctx lowerFileContext, typ types.Type) bool {
 // typeArgLayoutExpr returns the layout that helper finds at run time for typ,
 // which depends on type arguments (see typeResolvesAtRuntime).
 func (o *LoweringOwner) typeArgLayoutExpr(ctx lowerFileContext, helper RuntimeHelper, typ types.Type) string {
+	return o.runtimeOwner.QualifiedHelper(helper) + "(" + o.typeArgInfoExpr(ctx, typ) + ")"
+}
+
+// lowerUnsafeSize lowers a call of unsafe.Sizeof, Alignof or Offsetof that is
+// not a constant, since the type of its operand depends on type arguments. Go
+// does not evaluate the operand.
+func (o *LoweringOwner) lowerUnsafeSize(ctx lowerFileContext, call *ast.CallExpr) (string, bool) {
+	var helper RuntimeHelper
+	switch {
+	case unsafePackageFunction(ctx, call.Fun, "Sizeof"):
+		helper = RuntimeHelperTypeSize
+	case unsafePackageFunction(ctx, call.Fun, "Alignof"):
+		helper = RuntimeHelperTypeAlign
+	case unsafePackageFunction(ctx, call.Fun, "Offsetof"):
+		helper = RuntimeHelperTypeFieldOffset
+	default:
+		return "", false
+	}
+
+	// The offset of a field is that in the struct that it is selected from.
+	operand := ast.Unparen(call.Args[0])
+	path := ""
+	info := ctx.semPkg.source.TypesInfo
+	if helper == RuntimeHelperTypeFieldOffset {
+		selector := operand.(*ast.SelectorExpr)
+		for _, index := range info.Selections[selector].Index() {
+			path += ", " + strconv.Itoa(index)
+		}
+		operand = selector.X
+	}
+	typ := info.TypeOf(operand)
+	if path != "" {
+		typ = derefPointerType(typ)
+	}
+	if !typeResolvesAtRuntime(ctx, typ) {
+		return "", false
+	}
+	return o.runtimeOwner.QualifiedHelper(helper) + "(" + o.typeArgInfoExpr(ctx, typ) + path + ")", true
+}
+
+// typeArgInfoExpr returns the type information at run time of typ, which
+// depends on type arguments (see typeResolvesAtRuntime).
+func (o *LoweringOwner) typeArgInfoExpr(ctx lowerFileContext, typ types.Type) string {
 	if typeParam, ok := types.Unalias(typ).(*types.TypeParam); ok {
-		return o.runtimeOwner.QualifiedHelper(helper) + "(__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "]?.type)"
+		return "__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "]?.type"
+	}
+
+	// A struct declared in the function has a class for each call of it, whose
+	// type information has the type arguments of that call.
+	if named := namedStructType(typ); named != nil && localNamedType(named) {
+		return o.tsTypeFor(ctx, named) + ".__typeInfo"
+	}
+	if array, ok := types.Unalias(typ).(*types.Array); ok {
+		if named := namedStructType(array.Elem()); named != nil && localNamedType(named) {
+			return o.runtimeOwner.QualifiedHelper(RuntimeHelperArrayType) + "(" + o.typeArgInfoExpr(ctx, named) + ", " + strconv.FormatInt(array.Len(), 10) + ")"
+		}
 	}
 
 	// A type made of type arguments is described once, unless other types of
@@ -199,11 +253,9 @@ func (o *LoweringOwner) typeArgLayoutExpr(ctx lowerFileContext, helper RuntimeHe
 		named, ok := typ.(*types.Named)
 		return ok && localNamedType(named)
 	}) {
-		info = "__typeArgs && " + info
-	} else {
-		info = o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeArgInfo) + "(__typeArgs, " + strconv.Quote(types.TypeString(typ, nil)) + ", () => " + info + ")"
+		return "__typeArgs && " + info
 	}
-	return o.runtimeOwner.QualifiedHelper(helper) + "(" + info + ")"
+	return o.runtimeOwner.QualifiedHelper(RuntimeHelperTypeArgInfo) + "(__typeArgs, " + strconv.Quote(types.TypeString(typ, nil)) + ", () => " + info + ")"
 }
 
 // describesLayout reports whether the type information of the class of a

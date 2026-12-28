@@ -27,7 +27,7 @@ import {
   byteAddressSources,
   type ByteAddressSource,
 } from './slice-core.js'
-import { enablePointerAliases, TypeKind } from '../type.js'
+import { describeForLayout, enablePointerAliases, TypeKind } from '../type.js'
 import {
   duplicateTypeRegistry,
   typeRegistry,
@@ -1154,6 +1154,43 @@ export function typeStoredLayout(
   return structClassOf(type) === undefined ? typeLayout(type) : undefined
 }
 
+// knownLayout returns the layout of a type whose size the program asks for.
+function knownLayout(type: TypeInfo | string | undefined): ByteLayout {
+  const layout = typeLayout(type)
+  if (layout === undefined)
+    throw new Error('unsafe: the size of a type argument is not known')
+  return layout
+}
+
+/** typeSize returns the size in bytes of a type that depends on type arguments. */
+export function typeSize(type: TypeInfo | string | undefined): number {
+  return knownLayout(type).size
+}
+
+/** typeAlign returns the alignment of a type that depends on type arguments. */
+export function typeAlign(type: TypeInfo | string | undefined): number {
+  return knownLayout(type).align
+}
+
+/**
+ * typeFieldOffset returns the offset in a struct type that depends on type
+ * arguments of the field that path leads to: the index of a field, after those
+ * of the embedded structs that it is promoted from.
+ */
+export function typeFieldOffset(
+  type: TypeInfo | string | undefined,
+  ...path: number[]
+): number {
+  let layout = knownLayout(type)
+  let offset = 0
+  for (const index of path) {
+    const field = (layout as StructLayout).fields[index]
+    offset += field.offset
+    layout = field.layout
+  }
+  return offset
+}
+
 // typeArgInfos holds the type information of the types made of type arguments,
 // for each type by its Go name.
 const typeArgInfos = new WeakMap<
@@ -1178,7 +1215,7 @@ export function typeArgInfo(
   }
   let info = infos.get(name)
   if (info === undefined) {
-    info = describe()
+    info = describeForLayout(describe)
     infos.set(name, info)
   }
   return info
