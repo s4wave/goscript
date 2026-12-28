@@ -30,7 +30,7 @@ export async function main(): globalThis.Promise<void> {
 	// Report errors as values of their types.
 	let [, err] = hex.DecodeString("12g4")
 	let invalid: $.VarRef<hex.InvalidByteError> = $.varRef(0)
-	fmt.Println((err as any), errors.As($.pointerValueOrNil(err)!, $.namedValueInterfaceValue<any>(invalid, "*hex.InvalidByteError", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())), $.basicInterfaceValue(invalid.value, "byte", "uint8"))
+	fmt.Println((err as any), errors.As($.pointerValueOrNil(err)!, $.namedValueInterfaceValue<any>(invalid, "*hex.InvalidByteError", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())), $.basicInterfaceValue(invalid.value, "uint8"))
 	let __goscriptTuple1: any = hex.DecodeString("123")
 	err = __goscriptTuple1[1]
 	fmt.Println((err as any), $.comparableEqual(err, hex.ErrLength))

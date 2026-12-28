@@ -209,7 +209,7 @@ export function count_String(c: count): string {
 export function format_Format(recv: format, f: fmt.State | null, verb: number): void {
 	let [width, hasWidth] = ((f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<fmt.State, null>) : $.pointerValue<Exclude<fmt.State, null>>(f)).Width() as [number, boolean])
 	let [precision, hasPrecision] = ((f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<fmt.State, null>) : $.pointerValue<Exclude<fmt.State, null>>(f)).Precision() as [number, boolean])
-	fmt.Fprintf($.pointerValueOrNil((f as io.Writer | null))!, "[%c %d %v %d %v %v]", $.basicInterfaceValue(verb, "rune", "int32"), $.basicInterfaceValue(width, "int"), hasWidth, $.basicInterfaceValue(precision, "int"), hasPrecision, ((f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<fmt.State, null>) : $.pointerValue<Exclude<fmt.State, null>>(f)).Flag(43) as boolean))
+	fmt.Fprintf($.pointerValueOrNil((f as io.Writer | null))!, "[%c %d %v %d %v %v]", $.basicInterfaceValue(verb, "int32"), $.basicInterfaceValue(width, "int"), hasWidth, $.basicInterfaceValue(precision, "int"), hasPrecision, ((f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<fmt.State, null>) : $.pointerValue<Exclude<fmt.State, null>>(f)).Flag(43) as boolean))
 }
 
 export async function main(): globalThis.Promise<void> {

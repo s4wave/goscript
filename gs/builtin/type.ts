@@ -388,13 +388,12 @@ export function callInterfaceMethod(
 export function basicInterfaceValue<T = any>(
   value: unknown,
   typeName: string,
-  valueTypeName = typeName,
 ): T {
   // The type information of a basic type is made once.
-  let typeInfo = basicBoxTypeInfos.get(valueTypeName)
+  let typeInfo = basicBoxTypeInfos.get(typeName)
   if (typeInfo === undefined) {
-    typeInfo = { kind: TypeKind.Basic, name: valueTypeName }
-    basicBoxTypeInfos.set(valueTypeName, typeInfo)
+    typeInfo = { kind: TypeKind.Basic, name: typeName }
+    basicBoxTypeInfos.set(typeName, typeInfo)
   }
 
   // The box has no methods, so its prototype is shared by all basic boxes.

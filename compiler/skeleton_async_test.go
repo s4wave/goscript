@@ -232,7 +232,7 @@ func TestCompilePackagesBoxesNumericVariadicInterfaceArgs(t *testing.T) {
 	for _, want := range []string{
 		"$.basicInterfaceValue(version, \"int32\")",
 		"$.basicInterfaceValue(3, \"uint32\")",
-		"$.basicInterfaceValue(4, \"rune\", \"int32\")",
+		"$.basicInterfaceValue(4, \"int32\")",
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, text)

@@ -828,14 +828,6 @@ describe('builtin runtime contract helpers', () => {
         name: 'int32',
       }),
     ).toEqual([13, true])
-
-    const rune = basicInterfaceValue(13, 'rune', 'int32')
-    expect(
-      typeAssertTuple<number>(rune, {
-        kind: TypeKind.Basic,
-        name: 'int32',
-      }),
-    ).toEqual([13, true])
   })
 
   it('asserts fixed-width numeric values by runtime type name', () => {

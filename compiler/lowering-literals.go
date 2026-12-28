@@ -868,11 +868,9 @@ func (o *LoweringOwner) lowerNumericInterfaceWrapper(
 	if !ok || basic.Info()&types.IsNumeric == 0 || basic.Info()&types.IsUntyped != 0 {
 		return ""
 	}
-	typeName := goRuntimeTypeString(sourceType)
-	args := value + ", " + strconv.Quote(typeName)
-	if runtimeName := basicRuntimeName(basic); runtimeName != typeName {
-		args += ", " + strconv.Quote(runtimeName)
-	}
+	// The box is named by the basic type itself, since byte and uint8, and rune
+	// and int32, are the same type.
+	args := value + ", " + strconv.Quote(basicRuntimeName(basic))
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperBasicInterfaceValue) + "(" + args + ")"
 }
 

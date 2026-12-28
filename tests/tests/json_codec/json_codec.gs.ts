@@ -661,7 +661,7 @@ export function testEncode(): void {
 	enc($.interfaceValue($.arrayToSlice<time.Duration>([1n, 2n]), "[]time.Duration", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int64", "time.Duration"))))
 	enc($.basicInterfaceValue(-3, "int8"))
 	enc($.basicInterfaceValue(18446744073709551615n, "uint64"))
-	enc($.basicInterfaceValue(97, "rune", "int32"))
+	enc($.basicInterfaceValue(97, "int32"))
 	enc($.interfaceValue($.arrayValue(new Uint8Array([1, 2, 3])), "[3]byte", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 3)))
 	class R {
 		public declare Next: R | $.VarRef<R> | null

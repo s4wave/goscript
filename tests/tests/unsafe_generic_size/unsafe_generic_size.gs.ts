@@ -303,7 +303,7 @@ export function view(__typeArgs: $.GenericTypeArgs | undefined, p: any): string 
 	let v$: loc = v == null ? $.pointerTarget<loc>(v) : (v as any).__isVarRef === true ? (v as any).value : (v as any).__goValue === undefined ? (v as any) : $.pointerTarget<loc>(v)
 	let c = $.markAsStructValue($.cloneStructValue((v$ as loc)))
 	let q = $.unsafeByteView<$.VarRef<loc[]> | null>(p, $.typeTargetLayout($.arrayType(loc.__typeInfo, 2)))
-	return (fmt.Sprintf("%v %v %+v %v", $.basicInterfaceValue((v$ as loc).a, "byte", "uint8"), $.typeParamInterfaceValue<any>((v$ as loc).b, __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }), $.genericInterfaceValue(c, "main.loc·14o3wl", "main.loc·14o3wl"), $.typeParamInterfaceValue<any>($.arrayIndex($.pointerValue<loc[]>(q), 1).b, __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null })) as string)
+	return (fmt.Sprintf("%v %v %+v %v", $.basicInterfaceValue((v$ as loc).a, "uint8"), $.typeParamInterfaceValue<any>((v$ as loc).b, __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }), $.genericInterfaceValue(c, "main.loc·14o3wl", "main.loc·14o3wl"), $.typeParamInterfaceValue<any>($.arrayIndex($.pointerValue<loc[]>(q), 1).b, __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null })) as string)
 }
 
 export function back(__typeArgs: $.GenericTypeArgs | undefined, v: any): string {

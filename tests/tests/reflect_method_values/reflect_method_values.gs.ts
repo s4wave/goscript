@@ -195,7 +195,7 @@ export async function main(): globalThis.Promise<void> {
 	// A new array has its length of zero elements.
 	let arr = reflect.New($.pointerValueOrNil(reflect.ArrayOf(3, $.pointerValueOrNil(reflect.TypeOf(""))!))!).Elem()
 	arr.Index(1).SetString("b")
-	fmt.Println("array", $.basicInterfaceValue(arr.Len(), "int"), $.basicInterfaceValue(reflect.Zero($.pointerValueOrNil(reflect.ArrayOf(4, $.pointerValueOrNil(reflect.TypeOf($.basicInterfaceValue(0, "byte", "uint8")))!))!).Len(), "int"), arr.Index(1).String())
+	fmt.Println("array", $.basicInterfaceValue(arr.Len(), "int"), $.basicInterfaceValue(reflect.Zero($.pointerValueOrNil(reflect.ArrayOf(4, $.pointerValueOrNil(reflect.TypeOf($.basicInterfaceValue(0, "uint8")))!))!).Len(), "int"), arr.Index(1).String())
 
 	// A MakeFunc argument has the type of its parameter.
 	let mf = reflect.MakeFunc($.pointerValueOrNil(reflect.TypeOf($.interfaceValue($.functionValue((_p0: Widget | $.VarRef<Widget> | null): string => {

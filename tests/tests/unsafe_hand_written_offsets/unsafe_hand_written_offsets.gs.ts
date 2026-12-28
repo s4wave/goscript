@@ -575,7 +575,7 @@ export async function main(): globalThis.Promise<void> {
 		let __goscriptAssign0_1: number = 8
 		s.value.D = __goscriptAssign0_0
 		s.value.C = __goscriptAssign0_1
-		p($.arrayToSlice<any>(["A3", $.basicInterfaceValue($.unsafePointerRef<number>(unsafe.Add!((s as any), 40, __goscriptStatic4()), "uint16").value, "uint16"), $.basicInterfaceValue($.unsafePointerRef<number>(unsafe.Add!((s as any), 12, __goscriptStatic4()), "uint8").value, "byte", "uint8")]))
+		p($.arrayToSlice<any>(["A3", $.basicInterfaceValue($.unsafePointerRef<number>(unsafe.Add!((s as any), 40, __goscriptStatic4()), "uint16").value, "uint16"), $.basicInterfaceValue($.unsafePointerRef<number>(unsafe.Add!((s as any), 12, __goscriptStatic4()), "uint8").value, "uint8")]))
 		let m = $.unsafeByteView<sync.Mutex | $.VarRef<sync.Mutex> | null>(unsafe.Add!((s as any), 4, __goscriptStatic4()), __goscriptStatic5())
 		p($.arrayToSlice<any>(["A4", $.pointerEqual(m, $.fieldRef($.unsafePointer(s.value, __goscriptStatic4()), "Mu")), $.pointerEqual($.unsafeByteView<time.Time | $.VarRef<time.Time> | null>(unsafe.Add!((s as any), 16, __goscriptStatic4()), __goscriptStatic7()), $.fieldRef($.unsafePointer(s.value, __goscriptStatic4()), "T"))]))
 		await (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Mutex).Lock() : sync.Mutex.prototype.Lock.call($.pointerValue<sync.Mutex>(m)))

@@ -508,10 +508,10 @@ export async function main(): globalThis.Promise<void> {
 	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
 	_try("stringdata deref", $.functionValue((): any => {
 		let s = "xyz"
-		return $.basicInterfaceValue($.pointerValue<number>(unsafe.StringData!($.sliceStringOrBytes(s, 1, undefined))), "byte", "uint8")
+		return $.basicInterfaceValue($.pointerValue<number>(unsafe.StringData!($.sliceStringOrBytes(s, 1, undefined))), "uint8")
 	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
 	_try("stringdata add", $.functionValue((): any => {
-		return $.basicInterfaceValue($.unsafePointerRef<number>(unsafe.Add!((unsafe.StringData!("xyz") as any), 2, __goscriptStatic10()), "uint8").value, "byte", "uint8")
+		return $.basicInterfaceValue($.unsafePointerRef<number>(unsafe.Add!((unsafe.StringData!("xyz") as any), 2, __goscriptStatic10()), "uint8").value, "uint8")
 	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
 	_try("stringdata u32", $.functionValue((): any => {
 		return $.basicInterfaceValue($.unsafePointerRef<number>((unsafe.StringData!("abcd") as any), "uint32", "uint8").value, "uint32")
