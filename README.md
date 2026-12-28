@@ -249,7 +249,7 @@ GoScript compiles most Go code as written. These are the known gaps:
 
 - **Inputs:** the CLI and APIs take package patterns, not individual `.go` files.
 - **Browser compiler:** compiles a single file without imports. Use the CLI for real packages.
-- **`unsafe` and cgo:** cgo is unsupported, and `unsafe.Sizeof` and pointer conversions throw.
+- **`unsafe` and cgo:** cgo is unsupported. Pointer conversions and `unsafe.Add` view numbers, bools, arrays and structs by their Go layout, but strings, slices, pointers and other references have no bytes to read.
 - **`int`:** a JavaScript number. It loses precision past 2^53 and does not wrap at 64 bits.
 - **Standard library:** a package works when GoScript overrides it or it compiles from Go source.
 - **Host APIs:** sockets, processes, and plugins work only as far as the JavaScript host allows.

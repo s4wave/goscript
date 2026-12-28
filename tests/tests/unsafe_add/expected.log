@@ -1,0 +1,26 @@
+forward 30
+backward 20
+window 20
+unaligned 0 5120
+lengths 10 20
+twice 20
+calls ptr offset value
+calls ptr offset value
+written 25
+sum 105
+end 40 16
+equal true true
+not equal false true
+key third
+array true
+ints -5
+strings b
+structs 44 y true
+fields 44 y
+variable 3
+string 101
+slice data 40
+slice 2 25 31
+text bcd
+nil true false 4
+panics true

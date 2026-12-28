@@ -21,10 +21,39 @@ describe('unsafe package', () => {
     )
   })
 
-  it('should throw error for Add', () => {
-    expect(() => unsafe.Add(null, 1)).toThrow(
-      'unsafe.Add is not supported in JavaScript/TypeScript',
+  it('adds to pointers before, in and after their memory', () => {
+    const words = $.makeSlice<number>(4, 4, 'uint32')
+    $.indexRef(words!, 2).value = 7
+    const first = $.indexRef(words!, 0)
+    const read = (pointer: unknown): number =>
+      $.unsafeByteView<$.VarRef<number>>(pointer, {
+        size: 4,
+        align: 4,
+        kind: 'scalar',
+        scalar: 'uint32',
+      }).value
+    expect(read(unsafe.Add(first, 8))).toBe(7)
+    expect(read(unsafe.Add(unsafe.Add(first, 16n), -8n))).toBe(7)
+    expect(read(unsafe.Add(unsafe.SliceData(words), 8))).toBe(7)
+    expect(unsafe.Add(first, 0)).toBe(first)
+    expect($.pointerEqual(unsafe.Add(first, 4), $.indexRef(words!, 1))).toBe(
+      true,
     )
+
+    // Only reading or writing outside of the memory panics.
+    expect(() => read(unsafe.Add(first, 16))).toThrow('out of range')
+    expect(() => read(unsafe.Add(first, -4))).toThrow('out of range')
+  })
+
+  it('adds to a nil pointer as to the address 0', () => {
+    expect(unsafe.Add(null, 0)).toBe(null)
+    expect(unsafe.Add(null, 4)).toBe(4)
+    expect(unsafe.Add(unsafe.Add(null, 4), -4)).toBe(null)
+  })
+
+  it('adds to the data pointer of a string', () => {
+    const data = unsafe.StringData('hello')
+    expect(unsafe.String(unsafe.Add(data, 1), 3)).toBe('ell')
   })
 
   it('should throw error for Slice', () => {

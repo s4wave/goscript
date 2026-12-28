@@ -1,6 +1,6 @@
 // Package unsafe provides facilities for low-level programming including operations
-// that violate the type system. Most operations are not supported in JavaScript/TypeScript
-// and will throw errors when used.
+// that violate the type system. The compiler replaces Alignof, Offsetof and Sizeof with
+// constants, so their functions here throw errors.
 
 import * as $ from '../builtin/index.js'
 
@@ -81,12 +81,15 @@ export function Sizeof(_variable: ArbitraryType): number {
   )
 }
 
-// Add adds len to ptr and returns the updated pointer
-// Pointer arithmetic is not supported in JavaScript/TypeScript.
-export function Add(_ptr: Pointer, _len: IntegerType): Pointer {
-  throw new Error(
-    'unsafe.Add is not supported in JavaScript/TypeScript: pointer arithmetic is not available in JavaScript',
-  )
+// Add returns the pointer len bytes from ptr. The pointer may be outside of the
+// memory that ptr points into, which only a read or write of it checks. The
+// compiler passes the layout of the data that ptr points to where it knows it.
+export function Add(
+  ptr: Pointer,
+  len: IntegerType,
+  layout?: $.ByteLayout,
+): Pointer {
+  return $.unsafeAdd(ptr, len, layout)
 }
 
 // Slice returns a slice of len elements for a pointer to an element of a

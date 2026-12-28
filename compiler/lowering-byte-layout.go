@@ -121,6 +121,19 @@ func (o *LoweringOwner) lowerUnsafeAddress(ctx lowerFileContext, expr ast.Expr) 
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafeAddress) + "(" + args + ")", diagnostics
 }
 
+// lowerUnsafeAddArgs lowers the arguments of a call of unsafe.Add, with the
+// layout of the data that its pointer points to where the pointer needs it.
+func (o *LoweringOwner) lowerUnsafeAddArgs(ctx lowerFileContext, expr *ast.CallExpr, args []string) ([]string, []Diagnostic) {
+	pointer, diagnostics := o.lowerUnsafePointerOperand(ctx, expr.Args[0])
+	args = append([]string{pointer}, args[1:]...)
+	if from := convertedPointerElem(ctx, expr.Args[0]); from != nil {
+		if layout := o.storedLayoutArg(ctx, from); layout != "" {
+			args = append(args, layout)
+		}
+	}
+	return args, diagnostics
+}
+
 // targetLayoutArg returns the layout of typ, the type that a pointer is
 // converted to point to: the class of a struct that describes itself, a
 // descriptor for any other type, or null for a type parameter.

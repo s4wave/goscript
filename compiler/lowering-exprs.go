@@ -933,6 +933,11 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 			args = append([]string{o.genericTypeArgsExpr(ctx, fun, nil)}, args...)
 		}
 		args = o.appendSlicesGrowZeroFactory(ctx, fun, expr, args)
+		if unsafePackageFunction(ctx, fun, "Add") {
+			addArgs, addDiagnostics := o.lowerUnsafeAddArgs(ctx, expr, args)
+			args = addArgs
+			diagnostics = append(diagnostics, addDiagnostics...)
+		}
 		// unsafe.Slice of typed array elements views the memory that its
 		// pointer points into as those elements, so it is told their kind.
 		if unsafePackageFunction(ctx, fun, "Slice") {

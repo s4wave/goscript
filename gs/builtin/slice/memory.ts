@@ -663,6 +663,24 @@ function opaquePlace(pointer: unknown): Place {
 }
 
 /**
+ * unsafeAdd returns the unsafe.Pointer len bytes from pointer, as unsafe.Add
+ * does. It may point outside of its storage, which only a load or store checks.
+ */
+export function unsafeAdd(
+  pointer: unknown,
+  len: number | bigint,
+  layout?: ByteLayout,
+): any {
+  const n = Number(len)
+  if (n === 0) return pointer
+  if (pointer === null || pointer === undefined) return unsafePointerAt(n)
+  if (typeof pointer === 'number' || typeof pointer === 'bigint')
+    return unsafePointerAt(Number(pointer) + n)
+  const place = placeOf(pointer, layout) ?? opaquePlace(pointer)
+  return pointerAt({ bytes: place.bytes, offset: place.offset + n })
+}
+
+/**
  * placeOf returns the storage and offset that a pointer refers to, given the
  * layout of the data there where the pointer does not tell it, or undefined for
  * a pointer to data without a known layout.

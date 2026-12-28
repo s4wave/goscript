@@ -40,6 +40,7 @@ import {
 } from './memory.js'
 
 export {
+  unsafeAdd,
   unsafeAddress,
   unsafePointer,
   unsafePointerAt,
