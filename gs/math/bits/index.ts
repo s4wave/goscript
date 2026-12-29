@@ -376,8 +376,8 @@ export function Div64(hi: Word64, lo: Word64, y: Word64): [Word64, Word64] {
   return [word64Result(quotient, useBigInt), word64Result(remainder, useBigInt)]
 }
 
-export function Rem(hi: Word64, lo: Word64, y: Word64): Word64 {
-  return Rem64(hi, lo, y)
+export function Rem(hi: Word64, lo: Word64, y: Word64): number {
+  return Rem64(hi, lo, y) as number
 }
 
 export function Rem32(hi: number, lo: number, y: number): number {

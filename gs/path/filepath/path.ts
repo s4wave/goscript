@@ -4,7 +4,7 @@ import * as $ from '@goscript/builtin/index.js'
 import type { DirEntry, FileInfo } from '@goscript/io/fs/fs.js'
 import { ModeSymlink, ValidPath } from '@goscript/io/fs/fs.js'
 import { FileInfoToDirEntry } from '@goscript/io/fs/readdir.js'
-import { SkipAll, SkipDir } from '@goscript/io/fs/walk.js'
+import { SkipAll, SkipDir, type WalkDirFunc } from '@goscript/io/fs/walk.js'
 import { Getwd, Lstat, ReadDir, Readlink } from '@goscript/os/index.js'
 
 type JoinElement = string | $.Slice<string>
@@ -411,11 +411,13 @@ export async function EvalSymlinks(path: string): Promise<[string, $.GoError]> {
 // prefix; that is, if Walk is called with "dir" and finds a file "a"
 // in that directory, the walk function will be called with argument
 // "dir/a". The info argument is the fs.FileInfo for the named path.
-export type WalkFunc = (
-  path: string,
-  info: FileInfo,
-  err: $.GoError,
-) => $.GoError | Promise<$.GoError>
+export type WalkFunc =
+  | ((
+      path: string,
+      info: FileInfo,
+      err: $.GoError,
+    ) => $.GoError | Promise<$.GoError>)
+  | null
 
 // Walk walks the file tree rooted at root, calling fn for each file or
 // directory in lexical order. It reads each entry with Lstat, so it does not
@@ -424,7 +426,7 @@ export async function Walk(root: string, fn: WalkFunc): Promise<$.GoError> {
   const [info, statErr] = await Lstat(root)
   let err: $.GoError
   if (statErr !== null) {
-    err = await fn(root, null, statErr)
+    err = await fn!(root, null, statErr)
   } else {
     err = await walk(root, info, fn)
   }
@@ -441,11 +443,11 @@ async function walk(
   fn: WalkFunc,
 ): Promise<$.GoError> {
   if (!info!.IsDir()) {
-    return await fn(path, info, null)
+    return await fn!(path, info, null)
   }
 
   const [entries, readErr] = await ReadDir(path)
-  let err = await fn(path, info, readErr)
+  let err = await fn!(path, info, readErr)
   // If readErr is set, fn is called twice for path: once before reading the
   // directory and once after the failure, as in Go.
   if (readErr !== null || err !== null) {
@@ -456,7 +458,7 @@ async function walk(
     const filename = Join(path, entry!.Name())
     const [fileInfo, statErr] = await Lstat(filename)
     if (statErr !== null) {
-      err = await fn(filename, fileInfo, statErr)
+      err = await fn!(filename, fileInfo, statErr)
       if (err !== null && err !== SkipDir) {
         return err
       }
@@ -470,11 +472,7 @@ async function walk(
   return null
 }
 
-export type WalkDirFunc = (
-  path: string,
-  d: DirEntry,
-  err: $.GoError,
-) => $.GoError | Promise<$.GoError>
+export type { WalkDirFunc }
 
 // WalkDir walks the file tree rooted at root, calling fn for each file or
 // directory in lexical order. It reads directories with os.ReadDir, whose
@@ -486,7 +484,7 @@ export async function WalkDir(
   const [info, statErr] = await Lstat(root)
   let err: $.GoError
   if (statErr !== null) {
-    err = await fn(root, null, statErr)
+    err = await fn!(root, null!, statErr)
   } else {
     err = await walkDir(root, FileInfoToDirEntry(info), fn)
   }
@@ -502,7 +500,7 @@ async function walkDir(
   d: DirEntry,
   fn: WalkDirFunc,
 ): Promise<$.GoError> {
-  let err = await fn(path, d, null)
+  let err = await fn!(path, d, null)
   if (err !== null || !d!.IsDir()) {
     if (err === SkipDir && d!.IsDir()) {
       // Successfully skipped directory.
@@ -514,7 +512,7 @@ async function walkDir(
   const [entries, readErr] = await ReadDir(path)
   if (readErr !== null) {
     // Second call, to report the ReadDir error.
-    err = await fn(path, d, readErr)
+    err = await fn!(path, d, readErr)
     if (err !== null) {
       if (err === SkipDir && d!.IsDir()) {
         err = null

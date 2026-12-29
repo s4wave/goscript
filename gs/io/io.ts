@@ -33,7 +33,7 @@ export const SeekEnd = 2 // seek relative to the end
 // disguising a Promise as a tuple; concrete synchronous adapters still return
 // their result immediately.
 export type IOResult = [number, $.GoError]
-export type Awaitable<T> = T | PromiseLike<T>
+export type Awaitable<T> = T | Promise<T>
 
 export interface Reader {
   Read(p: $.Bytes): Awaitable<IOResult>
@@ -72,7 +72,7 @@ export interface ReadSeekCloser extends Reader, Seeker, Closer {}
 export interface WriteSeeker extends Writer, Seeker {}
 export interface ReadWriteSeeker extends Reader, Writer, Seeker {}
 
-export function isAsync<T>(value: Awaitable<T>): value is PromiseLike<T> {
+export function isAsync<T>(value: Awaitable<T>): value is Promise<T> {
   // The results of most calls are arrays.
   if (Array.isArray(value)) return false
   return (

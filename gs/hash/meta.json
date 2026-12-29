@@ -1,4 +1,5 @@
 {
+  "dependencies": ["io"],
   "asyncMethods": {
     "Hash.Sum": true
   }

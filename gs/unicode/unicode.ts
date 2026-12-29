@@ -110,8 +110,8 @@ type RangeTableInit = {
 }
 
 export class RangeTable {
-  public R16: Range16[]
-  public R32: Range32[]
+  public R16: Slice<Range16>
+  public R32: Slice<Range32>
   public LatinOffset: number
 
   constructor(init?: RangeTableInit)
@@ -134,8 +134,8 @@ export class RangeTable {
 
   public clone(): RangeTable {
     return new RangeTable(
-      this.R16.map((r) => r.clone()),
-      this.R32.map((r) => r.clone()),
+      sliceToArray(this.R16).map((r) => r.clone()),
+      sliceToArray(this.R32).map((r) => r.clone()),
       this.LatinOffset,
     )
   }
@@ -152,7 +152,7 @@ function isRangeTableInit(
 }
 
 function sliceToArray<T>(value: Slice<T> | undefined): T[] {
-  return asArray(value ?? null)
+  return Array.isArray(value) ? value : asArray(value ?? null)
 }
 
 // CaseRange represents a range of Unicode code points for case mapping.
@@ -161,7 +161,16 @@ export class CaseRange {
   public Hi: number
   public Delta: [number, number, number]
 
-  constructor(lo: number, hi: number, delta: [number, number, number]) {
+  constructor(
+    lo:
+      | number
+      | { Lo?: number; Hi?: number; Delta?: [number, number, number] } = 0,
+    hi = 0,
+    delta: [number, number, number] = [0, 0, 0],
+  ) {
+    if (typeof lo === 'object') {
+      ;({ Lo: lo = 0, Hi: hi = 0, Delta: delta = delta } = lo)
+    }
     this.Lo = lo
     this.Hi = hi
     this.Delta = delta
@@ -359,12 +368,12 @@ type RangeTablePointer = RangeTable | VarRef<RangeTable> | null
 // Is reports whether the rune is in the specified table of ranges.
 export function Is(rangeTab: RangeTablePointer, r: number): boolean {
   const table = pointerValue(rangeTab)
-  const r16 = table.R16
+  const r16 = sliceToArray(table.R16)
   // Compare as unsigned to correctly reject negative runes.
   if (r16.length > 0 && r >>> 0 <= r16[r16.length - 1].Hi >>> 0) {
     return searchRanges(r16, r & 0xffff)
   }
-  const r32 = table.R32
+  const r32 = sliceToArray(table.R32)
   if (r32.length > 0 && r >= r32[0].Lo) {
     return searchRanges(r32, r)
   }

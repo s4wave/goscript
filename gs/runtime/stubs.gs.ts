@@ -32,8 +32,6 @@ export function MemProfile(..._args: any[]): any {
   return $.notImplemented("runtime.MemProfile")
 }
 
-export let MemProfileRate: any = 0
-
 export class MemProfileRecord {
   [field: string]: any
 

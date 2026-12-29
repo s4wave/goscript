@@ -271,11 +271,19 @@ export function ReadTrace(): $.Slice<number> {
 // Frame represents a single call frame.
 export class Frame {
   public PC = 0
-  public Func: Func | null = null
+  public Func: Func | $.VarRef<Func> | null = null
   public Function = ''
   public File = ''
   public Line = 0
   public Entry = 0
+
+  constructor(init?: Partial<Frame>) {
+    Object.assign(this, init)
+  }
+
+  public clone(): Frame {
+    return new Frame(this)
+  }
 }
 
 // Frames iterates over call frames.
@@ -340,56 +348,79 @@ export function Stack(buf: $.Slice<number>, _all: boolean): number {
   return $.copy(buf, new TextEncoder().encode(stack))
 }
 
-// MemStats represents memory allocation statistics.
+// MemStats holds statistics of the memory allocator. The host tells only the
+// size of the heap, so the other fields stay zero.
 export class MemStats {
-  // Simplified memory stats for goscript
-  public Alloc: number = 0 // bytes allocated and not yet freed
-  public TotalAlloc: number = 0 // bytes allocated (even if freed)
-  public Sys: number = 0 // bytes obtained from system
-  public HeapAlloc: number = 0 // bytes allocated and not yet freed on the heap
-  public HeapSys: number = 0 // bytes obtained from system for the heap
-  public HeapInuse: number = 0 // bytes in in-use heap spans
-  public StackInuse: number = 0 // bytes in stack spans
-  public StackSys: number = 0 // bytes obtained from system for stacks
-  public Lookups: number = 0 // number of pointer lookups
-  public Mallocs: number = 0 // number of mallocs
-  public Frees: number = 0 // number of frees
+  public Alloc = 0n
+  public TotalAlloc = 0n
+  public Sys = 0n
+  public Lookups = 0n
+  public Mallocs = 0n
+  public Frees = 0n
+  public HeapAlloc = 0n
+  public HeapSys = 0n
+  public HeapIdle = 0n
+  public HeapInuse = 0n
+  public HeapReleased = 0n
+  public HeapObjects = 0n
+  public StackInuse = 0n
+  public StackSys = 0n
+  public MSpanInuse = 0n
+  public MSpanSys = 0n
+  public MCacheInuse = 0n
+  public MCacheSys = 0n
+  public BuckHashSys = 0n
+  public GCSys = 0n
+  public OtherSys = 0n
+  public NextGC = 0n
+  public LastGC = 0n
+  public PauseTotalNs = 0n
+  public PauseNs: bigint[] = new Array(256).fill(0n)
+  public PauseEnd: bigint[] = new Array(256).fill(0n)
+  public NumGC = 0
+  public NumForcedGC = 0
+  public GCCPUFraction = 0
+  public EnableGC = false
+  public DebugGC = false
+  public BySize: { Size: number; Mallocs: bigint; Frees: bigint }[] =
+    Array.from({ length: 61 }, () => ({ Size: 0, Mallocs: 0n, Frees: 0n }))
 
-  constructor() {
-    // Initialize with some default values
-    // In a real environment, these would be obtained from the JS runtime
-    this.updateMemoryStats()
+  constructor(init?: Partial<MemStats>) {
+    Object.assign(this, init)
   }
 
-  private updateMemoryStats(): void {
-    updateMemoryStats(this)
+  public clone(): MemStats {
+    const copy = new MemStats(this)
+    copy.PauseNs = [...this.PauseNs]
+    copy.PauseEnd = [...this.PauseEnd]
+    copy.BySize = this.BySize.map((size) => ({ ...size }))
+    return copy
   }
 }
 
 // ReadMemStats populates m with memory allocator statistics.
-export function ReadMemStats(m: MemStats | $.VarRef<MemStats> | null): void {
-  m = $.pointerValue<MemStats>(m)
-  updateMemoryStats(m)
-}
-
-function updateMemoryStats(m: MemStats): void {
-  if (typeof performance !== 'undefined' && (performance as any).memory) {
-    const mem = (performance as any).memory
-    m.Alloc = mem.usedJSHeapSize || 0
-    m.Sys = mem.totalJSHeapSize || 0
-    m.TotalAlloc = m.Alloc // Simplified
-  }
+export function ReadMemStats(p: MemStats | $.VarRef<MemStats> | null): void {
+  const m = $.pointerValue<MemStats>(p)
+  const memory =
+    (
+      globalThis.performance as {
+        memory?: { usedJSHeapSize?: number; totalJSHeapSize?: number }
+      }
+    )?.memory ?? {}
+  m.Alloc = BigInt(memory.usedJSHeapSize ?? 0)
+  m.Sys = BigInt(memory.totalJSHeapSize ?? 0)
+  m.TotalAlloc = m.Alloc
   m.HeapAlloc = m.Alloc
   m.HeapSys = m.Sys
   m.HeapInuse = m.Alloc
-  m.StackInuse = 0
-  m.StackSys = 0
+  m.EnableGC = true
 }
 
 // Error interface for runtime errors. Error may be async: a transpiled Go
 // Error() method that awaits returns a Promise, so callers must await.
 export interface Error {
   Error(): string | PromiseLike<string>
+  RuntimeError(): void
 }
 
 // Error is registered with the runtime type system, so type assertions to
@@ -430,6 +461,8 @@ export class PanicError implements Error {
   Error(): string {
     return `panic: ${this.value}`
   }
+
+  RuntimeError(): void {}
 }
 
 // SetFinalizer sets the finalizer associated with obj to the provided finalizer function.
@@ -468,4 +501,12 @@ export function KeepAlive(obj: any): void {
     // Touch the object to keep it alive
     void obj
   }
+}
+
+// MemProfileRate is the rate of a memory profile. Go sets it to zero, too, for a
+// program that takes none.
+export let MemProfileRate = 0
+
+export function __goscript_set_MemProfileRate(value: number): void {
+  MemProfileRate = value
 }

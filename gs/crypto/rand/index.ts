@@ -25,6 +25,10 @@ class WebCryptoReader implements io.Reader {
 
 export let Reader: io.Reader = new WebCryptoReader()
 
+export function __goscript_set_Reader(value: io.Reader | null): void {
+  Reader = value as io.Reader
+}
+
 export function Read(b: $.Bytes): io.Awaitable<io.IOResult> {
   return io.runIO(fill(Reader, b))
 }

@@ -45,6 +45,8 @@ interface SliceMetadata<T> {
 // functions taking the slice as the receiver.
 export type IntSlice = $.Slice<number>
 
+$.registerNamedType('sort.IntSlice', $.sliceType($.basicType('int')))
+
 export function IntSlice_Len(x: IntSlice): number {
   return $.len(x)
 }
@@ -68,6 +70,8 @@ export function IntSlice_Sort(x: IntSlice): void {
 // Float64Slice attaches the methods of Interface to []float64, sorting in
 // increasing order, with not-a-number values ordered before other values.
 export type Float64Slice = $.Slice<number>
+
+$.registerNamedType('sort.Float64Slice', $.sliceType($.basicType('float64')))
 
 export function Float64Slice_Len(x: Float64Slice): number {
   return $.len(x)
@@ -96,6 +100,8 @@ export function Float64Slice_Sort(x: Float64Slice): void {
 // StringSlice attaches the methods of Interface to []string, sorting in
 // increasing order.
 export type StringSlice = $.Slice<string>
+
+$.registerNamedType('sort.StringSlice', $.sliceType($.basicType('string')))
 
 export function StringSlice_Len(x: StringSlice): number {
   return $.len(x)

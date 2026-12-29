@@ -88,7 +88,7 @@ export class Hash {
     return ((BigInt(hi >>> 0) << 32n) | BigInt(lo >>> 0)) & uint64Mask
   }
 
-  public async Sum(b: $.Bytes | null): Promise<$.Bytes> {
+  public Sum(b: $.Bytes | null): $.Bytes {
     const prefix = $.bytesToUint8Array(b)
     const out = new Uint8Array(prefix.length + 8)
     out.set(prefix)

@@ -372,7 +372,7 @@ export interface ScanState {
   SkipSpace(): void
   Token(
     skipSpace: boolean,
-    f: (r: number) => boolean,
+    f: ((r: number) => boolean) | null,
   ): [Uint8Array, $.GoError | null]
   Width(): [number, boolean]
   Read(buf: $.Bytes): [number, $.GoError | null]

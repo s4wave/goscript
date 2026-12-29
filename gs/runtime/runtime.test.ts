@@ -86,8 +86,8 @@ describe('runtime override', () => {
     expect(stats.HeapAlloc).toBe(stats.Alloc)
     expect(stats.HeapSys).toBe(stats.Sys)
     expect(stats.HeapInuse).toBe(stats.Alloc)
-    expect(stats.StackInuse).toBe(0)
-    expect(stats.StackSys).toBe(0)
+    expect(stats.StackInuse).toBe(0n)
+    expect(stats.StackSys).toBe(0n)
   })
 
   it('Gosched yields past an already-pending task boundary', async () => {

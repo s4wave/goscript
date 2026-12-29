@@ -468,11 +468,11 @@ export class Map {
 
 // Pool is a set of temporary objects that may be individually saved and retrieved.
 export class Pool {
-  public New?: () => any
+  public New: (() => any) | null
   private _pool: any[] = []
 
-  constructor(init?: Partial<{ New?: () => any }>) {
-    this.New = init?.New
+  constructor(init?: Partial<{ New: (() => any) | null }>) {
+    this.New = init?.New ?? null
   }
 
   // Get selects an arbitrary item from the Pool, removes it from the Pool,

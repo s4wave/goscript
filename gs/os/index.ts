@@ -97,6 +97,7 @@ export {
 export { Pipe } from './pipe_wasm.gs.js'
 export {
   Args,
+  __goscript_set_Args,
   Exit,
   Getegid,
   Geteuid,

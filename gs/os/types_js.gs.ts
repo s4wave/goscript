@@ -25,6 +25,8 @@ export type HostStatLike = {
 	mtime?: Date | null
 	mtimeMs?: number
 	size?: number
+	dev?: number
+	ino?: number
 }
 
 // newHostError returns the Go error for an error that the host threw: an
@@ -1291,10 +1293,15 @@ export let ModeIrregular: fs.FileMode = fs.ModeIrregular
 export let ModeType: fs.FileMode = fs.ModeType
 export let ModePerm: fs.FileMode = fs.ModePerm
 
-// SameFile reports whether fi1 and fi2 describe the same file.
+// SameFile reports whether fi1 and fi2 describe the same file, which have the
+// same device and number. It only knows the results of the functions here.
 export function SameFile(fi1: fs.FileInfo, fi2: fs.FileInfo): boolean {
-	// In JavaScript environment, always return false as we can't compare files
-	return false
+	const a = fi1 instanceof hostFileInfo ? fi1.sys : null
+	const b = fi2 instanceof hostFileInfo ? fi2.sys : null
+	if (a === null || b === null || a.ino === undefined) {
+		return false
+	}
+	return a.ino === b.ino && a.dev === b.dev
 }
 
 // FileMode_IsDir FileMode wrapper functions - re-export from fs module.

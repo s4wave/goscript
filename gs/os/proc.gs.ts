@@ -19,36 +19,48 @@ export class ProcessExitError extends Error {
 // Args hold the command-line arguments, starting with the program name.
 export let Args: $.Slice<string> = runtime_args()
 
+export function __goscript_set_Args(value: $.Slice<string>): void {
+	Args = value
+}
+
 export function runtime_args(): $.Slice<string> {
 	return hostRuntimeArgs()
+}
+
+// hostId returns the id that a method of the host's process gives, or -1 where
+// it has none, as in a browser.
+function hostId(method: string): number {
+	const process: unknown = Reflect.get(globalThis, 'process')
+	const get: unknown = typeof process === 'object' && process !== null ? Reflect.get(process, method) : undefined
+	return typeof get === 'function' ? (get.call(process) as number) : -1
 }
 
 // Getuid returns the numeric user id of the caller.
 //
 // On Windows, it returns -1.
 export function Getuid(): number {
-	return -1 // Not available in JavaScript
+	return hostId('getuid')
 }
 
 // Geteuid returns the numeric effective user id of the caller.
 //
 // On Windows, it returns -1.
 export function Geteuid(): number {
-	return -1 // Not available in JavaScript
+	return hostId('geteuid')
 }
 
 // Getgid returns the numeric group id of the caller.
 //
 // On Windows, it returns -1.
 export function Getgid(): number {
-	return -1 // Not available in JavaScript
+	return hostId('getgid')
 }
 
 // Getegid returns the numeric effective group id of the caller.
 //
 // On Windows, it returns -1.
 export function Getegid(): number {
-	return -1 // Not available in JavaScript
+	return hostId('getegid')
 }
 
 // Getgroups returns a list of the numeric ids of groups that the caller belongs to.
