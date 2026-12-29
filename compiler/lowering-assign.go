@@ -784,6 +784,7 @@ func allShortAssignTargetsNew(ctx lowerFileContext, exprs []ast.Expr) bool {
 func (o *LoweringOwner) tupleDeclarationNeedsElementStatements(ctx lowerFileContext, stmt *ast.AssignStmt) bool {
 	return tupleDeclarationNeedsElementStatements(ctx, stmt.Lhs) ||
 		tupleDeclarationRHSUsesNewName(ctx, stmt.Lhs, stmt.Rhs[0]) ||
+		o.commaOkCopies(ctx, stmt.Lhs[0], stmt.Rhs[0]) ||
 		o.tupleAssignmentNeedsTargetConversion(ctx, stmt)
 }
 
@@ -844,6 +845,11 @@ func (o *LoweringOwner) lowerTupleAssignmentValueForTarget(
 	targetType := ctx.semPkg.source.TypesInfo.TypeOf(lhs)
 	if targetType == nil {
 		return value
+	}
+
+	// The value of a comma-ok read is copied for a variable that may change.
+	if idx == 0 && o.commaOkCopies(ctx, lhs, stmt.Rhs[0]) {
+		return o.lowerFieldValueCopy(ctx, targetType, value)
 	}
 
 	// Each return wraps an integer result to its width.
@@ -1755,6 +1761,9 @@ func (o *LoweringOwner) lowerForInitStmt(ctx lowerFileContext, stmt ast.Stmt) (s
 		}
 		return "let " + strings.Join(parts, ", "), diagnostics
 	}
+	if commaOkAssignsValue(ctx, assign) {
+		return o.lowerForClauseStmts(ctx, assign)
+	}
 	if len(assign.Rhs) == 1 && len(assign.Lhs) > 1 {
 		right, diagnostics := o.lowerTupleExpr(ctx, assign.Rhs[0])
 		lefts := make([]string, 0, len(assign.Lhs))
@@ -1793,7 +1802,7 @@ func (o *LoweringOwner) lowerForInitStmt(ctx lowerFileContext, stmt ast.Stmt) (s
 }
 
 func (o *LoweringOwner) lowerForPostStmt(ctx lowerFileContext, stmt ast.Stmt) (string, []Diagnostic) {
-	if assign, ok := stmt.(*ast.AssignStmt); ok && len(assign.Rhs) == 1 && len(assign.Lhs) > 1 {
+	if assign, ok := stmt.(*ast.AssignStmt); ok && len(assign.Rhs) == 1 && len(assign.Lhs) > 1 && !commaOkAssignsValue(ctx, assign) {
 		right, diagnostics := o.lowerTupleExpr(ctx, assign.Rhs[0])
 		lefts := make([]string, 0, len(assign.Lhs))
 		for _, lhs := range assign.Lhs {
@@ -1828,7 +1837,28 @@ func (o *LoweringOwner) lowerForPostStmt(ctx lowerFileContext, stmt ast.Stmt) (s
 		return "[" + strings.Join(lefts, ", ") + "] = [" + strings.Join(rights, ", ") + "]", diagnostics
 	}
 
-	// A statement that lowers to one statement is the post expression.
+	return o.lowerForClauseStmts(ctx, stmt)
+}
+
+// commaOkAssignsValue reports whether assign assigns the struct or array value
+// of a comma-ok read to a variable that exists already. In a clause of a for
+// statement it is not lowered to an array pattern, which would make the
+// variable the value that the interface or the map holds.
+func commaOkAssignsValue(ctx lowerFileContext, assign *ast.AssignStmt) bool {
+	if assign.Tok != token.ASSIGN || len(assign.Lhs) != 2 || len(assign.Rhs) != 1 || !isCommaOkRead(ctx, assign.Rhs[0]) {
+		return false
+	}
+	if ident, ok := assign.Lhs[0].(*ast.Ident); ok && ident.Name == "_" {
+		return false
+	}
+	typ := ctx.semPkg.source.TypesInfo.TypeOf(assign.Lhs[0])
+	return typ != nil && holdsCopiedValue(typ)
+}
+
+// lowerForClauseStmts lowers stmt, in a clause of a for statement, which takes
+// one expression.
+func (o *LoweringOwner) lowerForClauseStmts(ctx lowerFileContext, stmt ast.Stmt) (string, []Diagnostic) {
+	// A statement that lowers to one statement is the expression.
 	lowered, diagnostics := o.lowerStmt(ctx, stmt)
 	if len(lowered) == 0 {
 		return "", diagnostics

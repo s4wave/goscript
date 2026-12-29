@@ -93,9 +93,11 @@ func (o *LoweringOwner) withBorrowedResults(ctx lowerFileContext, decl *ast.Func
 		state.paramsReadOnly = semFn.paramsReadOnly
 	}
 
-	// The calls of the body that may borrow results, and the reads of locals
-	// that move their values.
+	// The calls of the body that may borrow results, the locals that share
+	// the values of comma-ok reads, and the reads of locals that move their
+	// values.
 	o.collectBorrowCalls(ctx, decl, state)
+	ctx.commaOkShares = collectCommaOkShares(ctx, decl.Body)
 	collectMoves(ctx, decl, state)
 	ctx.borrow = state
 
@@ -479,9 +481,10 @@ func borrowedReturn(ctx lowerFileContext, results []ast.Expr, idx int, value str
 // return statement with the given results names, is a struct local or
 // parameter that the function owns, which it can return without a copy,
 // since no other reference reaches it and the function ends. It is not a
-// receiver, a parameter that callers may pass without a copy, or a local
-// that holds a borrowed result (see borrowCallFlag). No other result refers
-// to it, no deferred call can run after the return, it has the result's
+// receiver, a parameter that callers may pass without a copy, a local that
+// holds a borrowed result (see borrowCallFlag), or one that shares the value
+// of a comma-ok read (see collectCommaOkShares). No other result refers to
+// it, no deferred call can run after the return, it has the result's
 // type, and it is unaliased (see isUnaliasedLocalValue).
 func ownedReturnLocal(ctx lowerFileContext, results []ast.Expr, idx int, obj *types.Var) bool {
 	// The function defers nothing, and the result has the variable's type.
@@ -491,8 +494,9 @@ func ownedReturnLocal(ctx lowerFileContext, results []ast.Expr, idx int, obj *ty
 		return false
 	}
 
-	// The variable is not a receiver, a shared parameter or a borrowed result.
-	if (signature.Recv() != nil && obj == signature.Recv()) || ctx.borrow.locals[obj] != nil {
+	// The variable is not a receiver, a shared parameter, a borrowed result or
+	// a shared value.
+	if (signature.Recv() != nil && obj == signature.Recv()) || ctx.borrow.locals[obj] != nil || ctx.commaOkShares[obj] {
 		return false
 	}
 	for p := range signature.Params().Len() {

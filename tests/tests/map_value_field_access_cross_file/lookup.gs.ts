@@ -6,5 +6,5 @@ import * as __goscript_types from "./types.gs.ts"
 
 export function lookup(values: globalThis.Map<string, __goscript_types.Foo> | null, key: string): [__goscript_types.Foo, boolean] {
 	let [value, ok] = $.mapGet<string, __goscript_types.Foo, __goscript_types.Foo>(values, key, new __goscript_types.Foo(true))
-	return [value, ok]
+	return [(value).clone(), ok]
 }
