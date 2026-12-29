@@ -1,5 +1,7 @@
 {
-  "nativeDependencies": ["net/url"],
+  "nativeDependencies": [
+    "net/url"
+  ],
   "asyncFunctions": {
     "Error": true,
     "Get": true,
@@ -20,8 +22,12 @@
     "Header_writeSubset": true
   },
   "asyncCallbacks": {
-    "HandleFunc": ["handler"],
-    "ServeMux.HandleFunc": ["handler"]
+    "HandleFunc": [
+      "handler"
+    ],
+    "ServeMux.HandleFunc": [
+      "handler"
+    ]
   },
   "asyncMethods": {
     "Client.Do": true,
@@ -41,6 +47,10 @@
     "maxBytesReader.Close": true,
     "Request.ParseForm": true,
     "cancelOnCloseBody.Read": true,
-    "cancelOnCloseBody.Close": true
+    "cancelOnCloseBody.Close": true,
+    "Request.FormValue": true,
+    "Request.PostFormValue": true,
+    "Request.Write": true,
+    "Request.WriteProxy": true
   }
 }

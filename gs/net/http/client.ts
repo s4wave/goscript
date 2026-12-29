@@ -1,49 +1,68 @@
 import * as $ from '@goscript/builtin/index.js'
 import * as bytes from '@goscript/bytes/index.js'
 import * as context from '@goscript/context/index.js'
+import * as base64 from '@goscript/encoding/base64/index.js'
 import * as errors from '@goscript/errors/index.js'
 import * as io from '@goscript/io/index.js'
+import * as mime from '@goscript/mime/index.js'
 import * as url from '@goscript/net/url/index.js'
+import * as strconv from '@goscript/strconv/index.js'
 import * as time from '@goscript/time/index.js'
 
+import { addCookie, Cookie, readCookies, readSetCookies } from './cookie.js'
 import { cleanPath, type Pattern } from './pattern.js'
 import {
-  Cookie,
+  badStringError,
+  bodyAllowedForStatus,
+  connReader,
+  fixPragmaCacheControl,
+  ParseHTTPVersion,
+  readHeader,
+  readLine,
+  type reader,
+  readTransfer,
+  restReader,
+  shouldClose,
+  transferWriter,
+  writeString,
+} from './transfer.js'
+import {
   type CookieJar,
+  DetectContentType,
+  ErrBodyNotAllowed,
   ErrBodyReadAfterClose,
   ErrNoCookie,
   ErrNoLocation,
   ErrNotSupported,
+  ErrUseLastResponse,
   Header,
+  type HeaderMap,
   Header_Add,
   Header_Clone,
   Header_Del,
   Header_Get,
   Header_Set,
-  Header_Values,
-  Header_Write,
+  Header_has,
+  Header_WriteSubset,
   MaxBytesError,
   MethodGet,
   MethodHead,
   MethodPost,
   NoBody,
-  ParseCookie,
-  ParseHTTPVersion,
-  ParseSetCookie,
-  StatusNoContent,
+  StatusFound,
+  StatusMovedPermanently,
   StatusNotFound,
-  StatusNotModified,
   StatusOK,
+  StatusPermanentRedirect,
+  StatusSeeOther,
+  StatusTemporaryRedirect,
   StatusText,
-  badHTTPMessageError,
+  TimeFormat,
   headerEntries,
   isToken,
-  parseHTTPBody,
-  parseHTTPWire,
   requestBodyInfo,
   responseBody,
-  shouldClose,
-  splitRequestLine,
+  structFields,
   type ResponseWriter,
 } from './wire.js'
 
@@ -100,34 +119,84 @@ export class fetchResponseBody implements io.ReadCloser {
 export class memoryResponseWriter implements ResponseWriter {
   public Code = StatusOK
   public Body = new bytes.Buffer()
-  private headerMap = new Header()
-  private wroteHeader = false
+  private readonly headerMap: HeaderMap = new Header()
+
+  // The header is sent with the first byte, so later changes do not change it.
+  private sentHeader: Header = null
+  private flushed = false
 
   public Header(): Header {
     return this.headerMap
   }
 
   public Write(p: $.Slice<number>): [number, $.GoError] {
-    if (!this.wroteHeader) {
+    if (this.sentHeader === null) {
+      if (
+        !this.headerMap.has('Content-Type') &&
+        !this.headerMap.has('Transfer-Encoding')
+      ) {
+        Header_Set(this.headerMap, 'Content-Type', DetectContentType(p))
+      }
       this.WriteHeader(StatusOK)
     }
-    return this.Body.Write(p)
+    return bodyAllowedForStatus(this.Code) ?
+        this.Body.Write(p)
+      : [0, ErrBodyNotAllowed]
   }
 
   public WriteHeader(statusCode: number): void {
-    if (this.wroteHeader) {
-      return
+    if (this.sentHeader === null) {
+      this.Code = statusCode
+      this.sentHeader = Header_Clone(this.headerMap)
     }
-    this.wroteHeader = true
-    this.Code = statusCode
   }
 
-  public Result(): Response {
-    return new Response({
-      Body: new responseBody(this.Body.Bytes()),
-      Header: this.headerMap,
+  public Flush(): void {
+    this.WriteHeader(StatusOK)
+    this.flushed = true
+  }
+
+  // Result returns the response that the client gets.
+  public Result(request: Request | null = null): Response {
+    const response = new Response({
+      Header: this.sentHeader ?? this.headerMap,
+      Status: `${this.Code} ${StatusText(this.Code)}`,
       StatusCode: this.Code,
+      Proto: 'HTTP/1.1',
+      ProtoMajor: 1,
+      ProtoMinor: 1,
+      ContentLength: -1n,
     })
+    completeResponse(response, this.Body.Bytes(), this.flushed, request)
+    return response
+  }
+}
+
+// completeResponse gives a response its body and the fields that a server adds:
+// the date, and the length of a short body or the chunks.
+function completeResponse(
+  response: Response,
+  data: $.Bytes,
+  flushed: boolean,
+  request: Request | null,
+): void {
+  const length = $.len(data)
+  response.Body = new responseBody(data)
+  response.Request = request
+  const header = (response.Header ??= new Header())
+  if (!header.has('Date')) {
+    Header_Set(header, 'Date', time.Now().UTC().Format(TimeFormat))
+  }
+  const declared = Header_Get(header, 'Content-Length')
+  if (/^[0-9]+$/.test(declared)) {
+    response.ContentLength = BigInt(declared)
+  } else if (!bodyAllowedForStatus(response.StatusCode)) {
+    response.ContentLength = 0n
+  } else if (flushed || length > 2048) {
+    response.TransferEncoding = $.arrayToSlice(['chunked'])
+  } else if (request?.Method !== MethodHead || length > 0) {
+    response.ContentLength = BigInt(length)
+    Header_Set(header, 'Content-Length', String(length))
   }
 }
 
@@ -148,10 +217,6 @@ export function UnregisterInProcessServer(rawURL: string): void {
   }
 }
 
-export function inProcessServerRequest(request: Request): Request {
-  return request.asServerRequest()
-}
-
 export class Request {
   public Method: string
   public Proto: string
@@ -160,7 +225,7 @@ export class Request {
   public Body: io.ReadCloser | null
   // GetBody returns a new copy of Body. The fetch transport sends a body once
   // and never calls it; Request keeps it for code that does.
-  public GetBody: (() => [io.ReadCloser | null, $.GoError]) | null
+  public GetBody: (() => io.Awaitable<[io.ReadCloser | null, $.GoError]>) | null
   public Header: Header
   public ContentLength: bigint
   public TransferEncoding: $.Slice<string>
@@ -203,12 +268,12 @@ export class Request {
   ) {
     this.Method = init?.Method ?? ''
     this.URL = init?.URL ?? null!
-    this.Proto = init?.Proto ?? 'HTTP/1.1'
-    this.ProtoMajor = init?.ProtoMajor ?? 1
-    this.ProtoMinor = init?.ProtoMinor ?? 1
+    this.Proto = init?.Proto ?? ''
+    this.ProtoMajor = init?.ProtoMajor ?? 0
+    this.ProtoMinor = init?.ProtoMinor ?? 0
     this.Body = init?.Body ?? null
     this.GetBody = init?.GetBody ?? null
-    this.Header = init?.Header ?? new Header()
+    this.Header = init?.Header ?? null
     this.ContentLength = init?.ContentLength ?? 0n
     this.TransferEncoding = init?.TransferEncoding ?? null
     this.Close = init?.Close ?? false
@@ -216,7 +281,7 @@ export class Request {
     this.Form = init?.Form ?? null
     this.PostForm = init?.PostForm ?? null
     this.MultipartForm = init?.MultipartForm ?? null
-    this.Trailer = init?.Trailer ?? new Header()
+    this.Trailer = init?.Trailer ?? null
     this.RequestURI = init?.RequestURI ?? ''
     this.RemoteAddr = init?.RemoteAddr ?? ''
     this.TLS = init?.TLS ?? null
@@ -250,7 +315,10 @@ export class Request {
       GetBody: this.GetBody,
       Header: Header_Clone(this.Header),
       ContentLength: this.ContentLength,
-      TransferEncoding: this.TransferEncoding,
+      TransferEncoding:
+        this.TransferEncoding === null ?
+          null
+        : $.arrayToSlice([...$.asArray(this.TransferEncoding)]),
       Close: this.Close,
       Host: this.Host,
       Form: this.Form,
@@ -311,56 +379,125 @@ export class Request {
   }
 
   public Cookie(name: string): [Cookie | null, $.GoError] {
-    for (const cookie of Array.from(this.Cookies() ?? [])) {
-      if (cookie?.Name === name) {
-        return [cookie, null]
-      }
-    }
-    return [null, ErrNoCookie]
+    const first =
+      name === '' ? undefined : $.asArray(this.CookiesNamed(name))[0]
+    return first === undefined ? [null, ErrNoCookie] : [first, null]
   }
 
   public Cookies(): $.Slice<Cookie | null> {
-    const raw = Header_Get(this.Header, 'Cookie')
-    if (raw === '') {
-      return null
-    }
-    const [cookies] = ParseCookie(raw)
-    return cookies
+    return readCookies(this.Header, '')
+  }
+
+  public CookiesNamed(name: string): $.Slice<Cookie | null> {
+    return name === '' ?
+        $.arrayToSlice<Cookie | null>([])
+      : readCookies(this.Header, name)
   }
 
   public AddCookie(cookie: Cookie | $.VarRef<Cookie> | null): void {
-    const c = $.pointerValue<Cookie | null>(cookie)
-    if (c != null) {
-      Header_Add(this.Header, 'Cookie', c.String())
-    }
+    addCookie(this.Header, $.pointerValue<Cookie>(cookie))
   }
 
   public SetBasicAuth(username: string, password: string): void {
-    const encoded = globalThis.btoa(`${username}:${password}`)
+    const encoded = $.pointerValue<base64.Encoding>(
+      base64.StdEncoding,
+    ).EncodeToString($.stringToBytes(`${username}:${password}`))
     Header_Set(this.Header, 'Authorization', `Basic ${encoded}`)
   }
 
   public BasicAuth(): [string, string, boolean] {
     const value = Header_Get(this.Header, 'Authorization')
-    if (!value.startsWith('Basic ')) {
+    if (value.slice(0, 6).toLowerCase() !== 'basic ') {
       return ['', '', false]
     }
-    const decoded = globalThis.atob(value.slice('Basic '.length))
-    const idx = decoded.indexOf(':')
-    if (idx < 0) {
-      return ['', '', false]
-    }
-    return [decoded.slice(0, idx), decoded.slice(idx + 1), true]
+    const [bytes, err] = $.pointerValue<base64.Encoding>(
+      base64.StdEncoding,
+    ).DecodeString(value.slice(6))
+    const decoded = err === null ? $.bytesToString(bytes) : ''
+    const colon = decoded.indexOf(':')
+    return colon < 0 ?
+        ['', '', false]
+      : [decoded.slice(0, colon), decoded.slice(colon + 1), true]
   }
 
-  public FormValue(key: string): string {
-    if (this.Form != null) {
-      return url.Values_Get(this.Form, key)
+  // FormValue returns the first value for key of the parsed form. It parses
+  // the form if that was not done yet, and leaves out any error.
+  public async FormValue(key: string): Promise<string> {
+    if (this.Form === null) {
+      await this.ParseForm()
     }
-    const values = this.URL?.Query()?.get(key)
-    return values == null || values.length === 0 ?
-        ''
-      : String($.arrayIndex(values, 0))
+    return url.Values_Get(this.Form, key)
+  }
+
+  // PostFormValue is FormValue without the URL query.
+  public async PostFormValue(key: string): Promise<string> {
+    if (this.PostForm === null) {
+      await this.ParseForm()
+    }
+    return url.Values_Get(this.PostForm, key)
+  }
+
+  public clone(): Request {
+    return Object.assign(new Request(), this, {
+      matches: [...this.matches],
+    }) as Request
+  }
+
+  static __typeInfo = $.registerStructType(
+    'http.Request',
+    () => new Request(),
+    [],
+    Request,
+    () =>
+      structFields([
+        ['Method', 'string'],
+        ['URL', '*url.URL'],
+        ['Proto', 'string'],
+        ['ProtoMajor', 'int'],
+        ['ProtoMinor', 'int'],
+        ['Header', 'http.Header'],
+        ['Body', 'io.ReadCloser'],
+        [
+          'GetBody',
+          {
+            kind: $.TypeKind.Function,
+            params: [],
+            results: ['io.ReadCloser', 'error'],
+          },
+        ],
+        ['ContentLength', 'int64'],
+        ['TransferEncoding', '[]string'],
+        ['Close', 'bool'],
+        ['Host', 'string'],
+        ['Form', 'url.Values'],
+        ['PostForm', 'url.Values'],
+        ['MultipartForm', '*multipart.Form'],
+        ['Trailer', 'http.Header'],
+        ['RemoteAddr', 'string'],
+        ['RequestURI', 'string'],
+        ['TLS', '*tls.ConnectionState'],
+        [
+          'Cancel',
+          $.channelType(
+            { kind: $.TypeKind.Struct, methods: [], fields: [] },
+            'receive',
+          ),
+        ],
+        ['Response', '*http.Response'],
+        ['Pattern', 'string'],
+        ['ctx', 'context.Context'],
+      ]),
+  )
+
+  // Write writes the request as a client sends it to a server, with the path
+  // alone in its first line. It closes the body.
+  public Write(w: io.Writer | null): Promise<$.GoError> {
+    return writeRequest(this, w!, false)
+  }
+
+  // WriteProxy is Write for a proxy, which needs the whole URL.
+  public WriteProxy(w: io.Writer | null): Promise<$.GoError> {
+    return writeRequest(this, w!, true)
   }
 
   // ParseForm fills PostForm from an application/x-www-form-urlencoded
@@ -397,6 +534,17 @@ export class Request {
     return err
   }
 
+  // isH2Upgrade reports whether this is the first message of an HTTP/2
+  // connection without TLS.
+  public isH2Upgrade(): boolean {
+    return (
+      this.Method === 'PRI' &&
+      (this.Header?.size ?? 0) === 0 &&
+      this.URL?.Path === '*' &&
+      this.Proto === 'HTTP/2.0'
+    )
+  }
+
   public contextErr(): $.GoError {
     return this.Context()?.Err?.() ?? null
   }
@@ -417,23 +565,6 @@ export class Request {
     return req
   }
 
-  public configureTestRequest(
-    contentLength: bigint,
-    target: string,
-    isTLS: boolean,
-  ): void {
-    this.Body ??= NoBody
-    this.ContentLength = contentLength
-    this.RemoteAddr = '192.0.2.1:1234'
-    this.RequestURI = target
-    if (this.Host === '') {
-      this.Host = 'example.com'
-    }
-    if (isTLS) {
-      this.TLS = {}
-    }
-  }
-
   public setPatternMatch(
     pattern: string,
     pat: Pattern | null,
@@ -444,7 +575,7 @@ export class Request {
     this.matches = matches
   }
 
-  public withBodyLimit(w: ResponseWriter | null, n: number): Request {
+  public withBodyLimit(w: ResponseWriter | null, n: bigint): Request {
     if (this.Body == null) {
       return this
     }
@@ -476,24 +607,43 @@ export class Response {
   constructor(init?: Partial<Response>) {
     this.Status = init?.Status ?? ''
     this.StatusCode = init?.StatusCode ?? 0
-    this.Proto = init?.Proto ?? 'HTTP/1.1'
-    this.ProtoMajor = init?.ProtoMajor ?? 1
-    this.ProtoMinor = init?.ProtoMinor ?? 1
+    this.Proto = init?.Proto ?? ''
+    this.ProtoMajor = init?.ProtoMajor ?? 0
+    this.ProtoMinor = init?.ProtoMinor ?? 0
     this.Body = init?.Body ?? null
-    this.Header = init?.Header ?? new Header()
+    this.Header = init?.Header ?? null
     this.ContentLength = init?.ContentLength ?? 0n
     this.TransferEncoding = init?.TransferEncoding ?? null
     this.Close = init?.Close ?? false
     this.Uncompressed = init?.Uncompressed ?? false
-    this.Trailer = init?.Trailer ?? new Header()
+    this.Trailer = init?.Trailer ?? null
     this.Request = init?.Request ?? null
     this.TLS = init?.TLS ?? null
-    if (this.Status === '' && this.StatusCode !== 0) {
-      const text = StatusText(this.StatusCode)
-      this.Status =
-        text === '' ? String(this.StatusCode) : `${this.StatusCode} ${text}`
-    }
   }
+
+  static __typeInfo = $.registerStructType(
+    'http.Response',
+    () => new Response(),
+    [],
+    Response,
+    () =>
+      structFields([
+        ['Status', 'string'],
+        ['StatusCode', 'int'],
+        ['Proto', 'string'],
+        ['ProtoMajor', 'int'],
+        ['ProtoMinor', 'int'],
+        ['Header', 'http.Header'],
+        ['Body', 'io.ReadCloser'],
+        ['ContentLength', 'int64'],
+        ['TransferEncoding', '[]string'],
+        ['Close', 'bool'],
+        ['Uncompressed', 'bool'],
+        ['Trailer', 'http.Header'],
+        ['Request', '*http.Request'],
+        ['TLS', '*tls.ConnectionState'],
+      ]),
+  )
 
   public clearBodyForHead(): void {
     this.Body = NoBody
@@ -519,30 +669,18 @@ export class Response {
   }
 
   public Cookies(): $.Slice<Cookie | null> {
-    const values = Header_Values(this.Header, 'Set-Cookie')
-    if (values == null) {
-      return null
-    }
-    const cookies: Array<Cookie | null> = []
-    for (const value of Array.from(values)) {
-      const [cookie] = ParseSetCookie(String(value))
-      if (cookie != null) {
-        cookies.push(cookie)
-      }
-    }
-    return $.arrayToSlice(cookies)
+    return readSetCookies(this.Header)
   }
 
-  public Location(): [any, $.GoError] {
+  // Location returns the URL of the Location header, relative to that of the
+  // request.
+  public Location(): [url.URL | $.VarRef<url.URL> | null, $.GoError] {
     const location = Header_Get(this.Header, 'Location')
     if (location === '') {
       return [null, ErrNoLocation]
     }
-    try {
-      return [new URL(location), null]
-    } catch (err) {
-      return [null, errors.New(String(err))]
-    }
+    const base = $.pointerValueOrNil(this.Request)?.URL ?? null
+    return base === null ? url.Parse(location) : base.Parse(location)
   }
 
   public ProtoAtLeast(major: number, minor: number): boolean {
@@ -552,69 +690,22 @@ export class Response {
     )
   }
 
-  public Write(w: io.Writer): io.Awaitable<$.GoError> {
-    const write = (data: $.Bytes): io.Awaitable<io.IOResult> =>
-      io.mapResult(w.Write(data), ([n, err]) => {
-        if (err != null) {
-          return [n, err]
-        }
-        return [n, n === $.len(data) ? null : io.ErrShortWrite]
-      })
-    const self = this
-    return io.runIO(
-      (function* (): Generator<
-        io.Awaitable<io.IOResult>,
-        $.GoError,
-        io.IOResult
-      > {
-        let [, err] = yield write(
-          $.stringToBytes(`${self.Proto} ${self.Status}\r\n`),
-        )
-        if (err != null) {
-          return err
-        }
-        ;[, err] = yield io.mapResult(Header_Write(self.Header, w), (err) => [
-          0,
-          err,
-        ])
-        if (err != null) {
-          return err
-        }
-        ;[, err] = yield write($.stringToBytes('\r\n'))
-        if (err != null) {
-          return err
-        }
-        if (self.Body == null) {
-          return null
-        }
-        const buf = $.makeSlice<number>(32 * 1024, undefined, 'byte')
-        while (true) {
-          const [n, readErr] = yield self.Body!.Read(buf)
-          if (n > 0) {
-            ;[, err] = yield write($.goSlice(buf, 0, n))
-            if (err != null) {
-              return err
-            }
-          }
-          if (readErr === io.EOF) {
-            return null
-          }
-          if (readErr != null) {
-            return readErr
-          }
-        }
-      })(),
-    )
+  // Write writes the response as a server sends it. It closes the body.
+  public async Write(w: io.Writer | null): Promise<$.GoError> {
+    return await writeResponse(this, w!)
   }
 }
 
 export class Client {
   public Transport: RoundTripper | null
-  // CheckRedirect must stay nil: this Client never follows redirects
-  // itself (the browser follows them inside fetch), so Do fails with
-  // errCheckRedirectUnsupported instead of ignoring the policy.
+  // CheckRedirect decides whether to follow a redirect. The fetch Transport
+  // follows redirects itself, so Do fails with errCheckRedirectUnsupported
+  // when a policy meets it, instead of ignoring the policy.
   public CheckRedirect:
-    | ((req: Request | null, via: $.Slice<Request | null>) => $.GoError)
+    | ((
+        req: Request | $.VarRef<Request> | null,
+        via: $.Slice<Request | $.VarRef<Request> | null>,
+      ) => io.Awaitable<$.GoError>)
     | null
   // Jar adds its cookies for the request URL to each request and stores
   // the cookies each response sets for that URL. The fetch Transport can
@@ -632,50 +723,203 @@ export class Client {
     this.Timeout = init?.Timeout ?? 0n
   }
 
-  // Do sends req through Transport. With a Timeout it sends a copy of req
-  // under a deadline context and cancels that context when the response
-  // body closes or the exchange fails. With a Jar it sends a copy carrying
-  // the jar's cookies, so the caller's request is never modified.
+  // Do sends req through Transport and follows redirects, as CheckRedirect
+  // allows. The fetch Transport follows those of a host by itself. With a
+  // Timeout, req and the redirects have a deadline, which ends when the body of
+  // the response is closed.
+  //
+  // An error of it is a url.Error with the method and address, as in Go.
   public async Do(
     _req: Request | $.VarRef<Request> | null,
   ): Promise<[Response | null, $.GoError]> {
-    const transport = this.Transport ?? DefaultTransport
-    if (this.CheckRedirect != null) {
-      return [null, errCheckRedirectUnsupported]
+    const first = $.pointerValue<Request>(_req)
+    if (this.Timeout <= 0n || first.URL === null) {
+      return await this.follow(first, first)
     }
-    if (this.Jar != null && transport instanceof Transport) {
-      return [null, errJarUnsupported]
-    }
-    const req = $.pointerValueOrNil(_req)
-    if (req == null || (this.Jar == null && this.Timeout <= 0n)) {
-      return await transport.RoundTrip(_req)
-    }
-    let cancel: context.CancelFunc | null = null
-    let ctx = req.Context()
-    if (this.Timeout > 0n) {
-      ;[ctx, cancel] = context.WithTimeout(ctx, this.Timeout)
-    }
-    const send = req.Clone(ctx)
-    if (this.Jar != null) {
-      for (const cookie of $.asArray(this.Jar.Cookies(send.URL))) {
-        send.AddCookie(cookie)
-      }
-    }
-    const [resp, err] = await transport.RoundTrip(send)
-    if (err != null || resp == null) {
-      cancel?.()
+    const [ctx, cancel] = context.WithTimeout(first.Context(), this.Timeout)
+    const [resp, err] = await this.follow(first, first.Clone(ctx))
+    if (resp === null || err !== null) {
+      cancel!()
       return [resp, err]
     }
-    if (this.Jar != null) {
-      const cookies = resp.Cookies()
-      if ($.asArray(cookies).length !== 0) {
-        this.Jar.SetCookies(send.URL, cookies)
-      }
+    resp.Body = new cancelOnCloseBody(resp.Body ?? NoBody, ctx, cancel)
+    return [resp, null]
+  }
+
+  // follow sends req, a copy of first with the deadline, and then the requests
+  // that the responses redirect to.
+  private async follow(
+    first: Request,
+    req: Request,
+  ): Promise<[Response | null, $.GoError]> {
+    const method = first.Method || MethodGet
+    const fail = (address: string, err: $.GoError): $.GoError => {
+      const wrapped = new url.Error()
+      wrapped.Op = method[0] + method.slice(1).toLowerCase()
+      wrapped.URL = address
+      wrapped.Err = err
+      return $.interfaceValue<$.GoError>(
+        wrapped as unknown as $.GoError,
+        '*url.Error',
+        $.pointerType('url.Error'),
+      )
     }
-    if (cancel != null) {
-      resp.Body = new cancelOnCloseBody(resp.Body ?? NoBody, cancel)
+    if (first.URL === null) {
+      await first.Body?.Close()
+      return [null, fail('', errors.New('http: nil Request.URL'))]
+    }
+
+    const via: Request[] = []
+    let withBody = true
+    let withSecrets = true
+    for (;;) {
+      const [resp, sendErr] = await this.send(req)
+      if (sendErr !== null || resp === null) {
+        const err =
+          (
+            this.Timeout > 0n &&
+            first.contextErr() === null &&
+            req.contextErr() !== null
+          ) ?
+            clientTimeoutError(sendErr)
+          : sendErr
+        return [resp, fail(addressWithoutPassword(req.URL), err)]
+      }
+      via.push(req)
+
+      // Only a request whose body can be read again is sent again with it.
+      const next = redirectMethod(req, resp, first)
+      const location = Header_Get(resp.Header, 'Location')
+      if (next === '') {
+        return [resp, null]
+      }
+      if (next !== req.Method || !isBodyRedirect(resp.StatusCode)) {
+        withBody = false
+      }
+      await req.Body?.Close()
+      if (location === '') {
+        return [resp, null]
+      }
+
+      const [parsed, err] = req.URL.Parse(location)
+      if (err !== null) {
+        await resp.Body?.Close()
+        return [
+          null,
+          fail(
+            addressWithoutPassword(req.URL),
+            errors.New(
+              `failed to parse Location header ${strconv.Quote(location)}: ${err.Error()}`,
+            ),
+          ),
+        ]
+      }
+      const target = $.pointerValue<url.URL>(parsed)
+      const relative = !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(location)
+      withSecrets &&= isSameSite(first.URL, target)
+      const redirected = new Request({
+        Method: next,
+        Response: resp,
+        URL: target,
+        Header: redirectHeader(first, resp, withSecrets, withBody, this.Jar),
+        Host: relative && req.Host !== req.URL.Host ? req.Host : '',
+        Cancel: first.Cancel,
+        ctx: req.Context(),
+      })
+      if (withBody && first.GetBody !== null) {
+        const [body, bodyErr] = await first.GetBody()
+        if (bodyErr !== null) {
+          await resp.Body?.Close()
+          return [null, fail(addressWithoutPassword(req.URL), bodyErr)]
+        }
+        redirected.Body = body
+        redirected.GetBody = first.GetBody
+        redirected.ContentLength = first.ContentLength
+      }
+      if (req.URL.Scheme !== 'https' || target.Scheme !== 'http') {
+        const referer =
+          Header_Get(redirected.Header, 'Referer') ||
+          addressWithoutUser(req.URL)
+        Header_Set(redirected.Header, 'Referer', referer)
+      }
+
+      const redirectErr = await this.checkRedirect(redirected, via)
+      if (redirectErr === ErrUseLastResponse) {
+        return [resp, null]
+      }
+      // Read what is left of a short body, for the connection to be of use.
+      if (resp.ContentLength <= 2048n) {
+        await io.CopyN(io.Discard!, resp.Body!, 2048n)
+      }
+      await resp.Body?.Close()
+      if (redirectErr !== null) {
+        return [resp, fail(location, redirectErr)]
+      }
+      req = redirected
+    }
+  }
+
+  private checkRedirect(req: Request, via: Request[]): io.Awaitable<$.GoError> {
+    if (this.CheckRedirect !== null) {
+      return this.CheckRedirect(
+        req,
+        $.arrayToSlice<Request | $.VarRef<Request> | null>([...via]),
+      )
+    }
+    return via.length >= 10 ? errors.New('stopped after 10 redirects') : null
+  }
+
+  // send sends one request, with the cookies of the Jar. The response always
+  // has a body.
+  private async send(req: Request): Promise<[Response | null, $.GoError]> {
+    const [resp, err] = await this.sendOnce(req)
+    if (err !== null) {
+      await resp?.Body?.Close()
+      return [null, err]
+    }
+    if (resp !== null && resp.Body === null) {
+      if (resp.ContentLength > 0n && req.Method !== MethodHead) {
+        return [
+          null,
+          errors.New(
+            `http: RoundTripper implementation returned a *Response with content length ${resp.ContentLength} but a nil Body`,
+          ),
+        ]
+      }
+      resp.Body = NoBody
     }
     return [resp, null]
+  }
+
+  private async sendOnce(req: Request): Promise<[Response | null, $.GoError]> {
+    const transport = this.Transport ?? DefaultTransport
+    if (transport instanceof Transport && transport.usesFetch(req)) {
+      const err =
+        this.CheckRedirect !== null ? errCheckRedirectUnsupported
+        : this.Jar !== null ? errJarUnsupported
+        : null
+      if (err !== null) {
+        await req.Body?.Close()
+        return [null, err]
+      }
+    }
+    if (this.Jar === null) {
+      return await transport!.RoundTrip(req)
+    }
+
+    // Send a copy, so that the request of the caller is not changed.
+    const copy = req.Clone(req.Context())
+    copy.Header ??= new Header()
+    const cookies = await this.Jar.Cookies(copy.URL)
+    for (const cookie of $.asArray<Cookie | $.VarRef<Cookie> | null>(cookies)) {
+      copy.AddCookie(cookie)
+    }
+    const [resp, err] = await transport!.RoundTrip(copy)
+    const received = resp?.Cookies() ?? null
+    if (err === null && $.len(received) > 0) {
+      await this.Jar.SetCookies(copy.URL, received)
+    }
+    return [resp, err]
   }
 
   public async Get(url: string): Promise<[Response | null, $.GoError]> {
@@ -708,13 +952,13 @@ export class Client {
   }
 
   public async PostForm(
-    url: string,
-    data: any,
+    target: string,
+    data: url.Values,
   ): Promise<[Response | null, $.GoError]> {
     return await this.Post(
-      url,
+      target,
       'application/x-www-form-urlencoded',
-      bytes.NewReader($.stringToBytes(encodeFormData(data))),
+      bytes.NewReader($.stringToBytes(url.Values_Encode(data))),
     )
   }
 
@@ -726,7 +970,13 @@ export class Client {
   }
 }
 
-export const DefaultClient = new Client()
+export let DefaultClient = new Client()
+
+export function __goscript_set_DefaultClient(
+  value: Client | $.VarRef<Client> | null,
+): void {
+  DefaultClient = $.pointerValueOrNil(value) as Client
+}
 
 // errCheckRedirectUnsupported reports a Client.CheckRedirect policy this
 // Client cannot apply, because the browser follows redirects inside fetch.
@@ -740,6 +990,131 @@ const errJarUnsupported = errors.New(
   'net/http: Client.Jar is not supported by the fetch Transport: the browser owns cookies',
 )
 
+// isInProcess reports whether a server of this program answers at address.
+function isInProcess(address: url.URL | null): boolean {
+  return address !== null && inProcessServers.has(address.Host)
+}
+
+// A timeoutError is the error of a request that Client.Timeout ended.
+class timeoutError {
+  constructor(private readonly text: string) {}
+
+  public Error(): string {
+    return this.text
+  }
+
+  public Is(err: $.GoError): boolean {
+    return err === context.DeadlineExceeded
+  }
+
+  public Timeout(): boolean {
+    return true
+  }
+
+  public Temporary(): boolean {
+    return true
+  }
+}
+
+const awaitingHeaders = ' (Client.Timeout exceeded while awaiting headers)'
+const readingBody =
+  ' (Client.Timeout or context cancellation while reading body)'
+
+function clientTimeoutError(err: $.GoError, text = awaitingHeaders): $.GoError {
+  return $.interfaceValue<$.GoError>(
+    new timeoutError(err!.Error() + text),
+    '*http.timeoutError',
+    $.pointerType('http.timeoutError'),
+  )
+}
+
+// isBodyRedirect reports whether a redirect keeps the method and the body.
+function isBodyRedirect(status: number): boolean {
+  return (
+    status === StatusTemporaryRedirect || status === StatusPermanentRedirect
+  )
+}
+
+// redirectMethod returns the method of the request that resp redirects req to,
+// or '' if it does not.
+function redirectMethod(req: Request, resp: Response, first: Request): string {
+  const method = req.Method || MethodGet
+  if (isBodyRedirect(resp.StatusCode)) {
+    const lost =
+      first.GetBody === null && first.Body !== null && first.Body !== NoBody
+    return lost ? '' : method
+  }
+  if (
+    resp.StatusCode !== StatusMovedPermanently &&
+    resp.StatusCode !== StatusFound &&
+    resp.StatusCode !== StatusSeeOther
+  ) {
+    return ''
+  }
+  return method === MethodHead ? method : MethodGet
+}
+
+// isSameSite reports whether target is on the host of first or below it, so
+// that it may get the credentials.
+function isSameSite(first: url.URL, target: url.URL): boolean {
+  if (first.Host === target.Host) {
+    return true
+  }
+  const from = first.Hostname().toLowerCase()
+  const to = target.Hostname().toLowerCase()
+  return from === to || (!/[:%]/.test(to) && to.endsWith('.' + from))
+}
+
+// redirectHeader returns the header for a request that follows first.
+function redirectHeader(
+  first: Request,
+  resp: Response,
+  withSecrets: boolean,
+  withBody: boolean,
+  jar: CookieJar | null,
+): Header {
+  const header = Header_Clone(first.Header) ?? new Header()
+  if (!withSecrets) {
+    for (const key of [
+      'Authorization',
+      'Www-Authenticate',
+      'Cookie',
+      'Cookie2',
+      'Proxy-Authorization',
+      'Proxy-Authenticate',
+    ]) {
+      header.delete(key)
+    }
+  }
+  if (!withBody) {
+    for (const key of [
+      'Content-Encoding',
+      'Content-Language',
+      'Content-Location',
+      'Content-Type',
+    ]) {
+      header.delete(key)
+    }
+  }
+
+  // With a jar, a cookie that the response sets comes from there.
+  if (jar !== null && header.has('Cookie')) {
+    const changed = new Set($.asArray(resp.Cookies()).map((c) => c!.Name))
+    const kept = $.asArray(first.Cookies()).filter((c) => !changed.has(c!.Name))
+    if (kept.length < $.len(first.Cookies())) {
+      const texts = kept.map((c) => `${c!.Name}=${c!.Value}`)
+      Header_Set(header, 'Cookie', texts.sort().join('; '))
+    }
+  }
+  return header
+}
+
+function addressWithoutUser(address: url.URL): string {
+  const copy = address.clone()
+  copy.User = null
+  return copy.String()
+}
+
 // maxFormSize caps the url-encoded body ParseForm reads, as net/http does.
 const maxFormSize = 10n << 20n
 
@@ -749,21 +1124,26 @@ async function parsePostForm(req: Request): Promise<[url.Values, $.GoError]> {
   if (req.Body == null) {
     return [null, errors.New('missing form body')]
   }
-  const contentType = Header_Get(req.Header, 'Content-Type')
-  const mediaType = contentType.split(';', 1)[0].trim().toLowerCase()
+  const contentType =
+    Header_Get(req.Header, 'Content-Type') || 'application/octet-stream'
+  const [mediaType, , typeErr] = mime.ParseMediaType(contentType)
   if (mediaType !== 'application/x-www-form-urlencoded') {
-    return [null, null]
+    return [null, typeErr]
   }
+
+  // A body that MaxBytesReader limits needs no limit of its own.
+  const limited = req.Body instanceof maxBytesReader
   const [body, readErr] = await io.ReadAll(
-    io.LimitReader(req.Body, maxFormSize + 1n),
+    limited ? req.Body : io.LimitReader(req.Body, maxFormSize + 1n),
   )
   if (readErr != null) {
-    return [null, readErr]
+    return [null, typeErr ?? readErr]
   }
-  if (BigInt($.len(body)) > maxFormSize) {
+  if (!limited && BigInt($.len(body)) > maxFormSize) {
     return [null, errors.New('http: POST too large')]
   }
-  return url.ParseQuery($.bytesToString(body))
+  const [values, err] = url.ParseQuery($.bytesToString(body))
+  return [values, typeErr ?? err]
 }
 
 // appendValues adds every value of src to dst in key order of src.
@@ -780,11 +1160,17 @@ function appendValues(dst: url.Values, src: url.Values): void {
 class cancelOnCloseBody implements io.ReadCloser {
   constructor(
     private body: io.ReadCloser,
+    private ctx: context.Context,
     private cancel: context.CancelFunc,
   ) {}
 
   public async Read(p: $.Bytes): Promise<[number, $.GoError]> {
-    return await this.body.Read(p)
+    const [n, err] = await this.body.Read(p)
+    const timedOut =
+      err !== null &&
+      err !== io.EOF &&
+      this.ctx!.Err() === context.DeadlineExceeded
+    return [n, timedOut ? clientTimeoutError(err, readingBody) : err]
   }
 
   public async Close(): Promise<$.GoError> {
@@ -796,60 +1182,40 @@ class cancelOnCloseBody implements io.ReadCloser {
   }
 }
 
-export class ClientConn {}
+// ClientConn is a connection of its own to a server. Transport.NewClientConn
+// makes none here.
+export class ClientConn {
+  public Available(): number {
+    return 0
+  }
 
-export function encodeFormData(data: any): string {
-  if (data == null) {
-    return ''
+  public Close(): $.GoError {
+    return null
   }
-  if (typeof data.Encode === 'function') {
-    return String(data.Encode())
-  }
-  if (data instanceof URLSearchParams) {
-    return data.toString()
-  }
-  const entries =
-    data instanceof Map ? Array.from(data.entries())
-    : typeof data === 'object' ? Object.entries(data)
-    : []
-  entries.sort(([a], [b]) =>
-    String(a) < String(b) ? -1
-    : String(a) > String(b) ? 1
-    : 0,
-  )
-  const params = new URLSearchParams()
-  for (const [key, value] of entries) {
-    appendFormValue(params, String(key), value)
-  }
-  return params.toString()
-}
 
-export function appendFormValue(
-  params: URLSearchParams,
-  key: string,
-  value: unknown,
-): void {
-  const unwrapped = unwrapFormValue(value)
-  if (unwrapped == null) {
-    return
+  public Err(): $.GoError {
+    return ErrNotSupported
   }
-  if ($.isArrayOrGoSlice(unwrapped)) {
-    for (const item of unwrapped) {
-      appendFormValue(params, key, item)
-    }
-    return
-  }
-  params.append(key, String(unwrapped))
-}
 
-export function unwrapFormValue(value: unknown): unknown {
-  if ($.isVarRef(value)) {
-    return value.value
+  public InFlight(): number {
+    return 0
   }
-  if (typeof value === 'object' && value !== null && '__goValue' in value) {
-    return (value as { __goValue: unknown }).__goValue
+
+  public Release(): void {}
+
+  public Reserve(): $.GoError {
+    return ErrNotSupported
   }
-  return value
+
+  public async RoundTrip(
+    _req: Request | $.VarRef<Request> | null,
+  ): Promise<[Response | null, $.GoError]> {
+    return [null, ErrNotSupported]
+  }
+
+  public SetStateHook(
+    _hook: ((conn: ClientConn | $.VarRef<ClientConn> | null) => void) | null,
+  ): void {}
 }
 
 export interface RoundTripper {
@@ -899,6 +1265,12 @@ export class Protocols {
     return `{${names.join(',')}}`
   }
 
+  public clone(): Protocols {
+    const copy = new Protocols()
+    copy.bits = this.bits
+    return copy
+  }
+
   private setBit(bit: number, ok: boolean): void {
     this.bits = ok ? this.bits | bit : this.bits & ~bit
   }
@@ -912,9 +1284,9 @@ export class HTTP2Config {
   public MaxReadFrameSize = 0
   public MaxReceiveBufferPerConnection = 0
   public MaxReceiveBufferPerStream = 0
-  public SendPingTimeout = 0
-  public PingTimeout = 0
-  public WriteByteTimeout = 0
+  public SendPingTimeout: time.Duration = 0n
+  public PingTimeout: time.Duration = 0n
+  public WriteByteTimeout: time.Duration = 0n
   public PermitProhibitedCipherSuites = false
   public CountError: ((errType: string) => void) | null = null
 
@@ -923,47 +1295,57 @@ export class HTTP2Config {
   }
 }
 
+type dial = (network: string, address: string) => io.Awaitable<[any, $.GoError]>
+type dialContext = (
+  ctx: context.Context,
+  network: string,
+  address: string,
+) => io.Awaitable<[any, $.GoError]>
+
 export class Transport implements RoundTripper {
   public Proxy:
-    | ((req: Request | $.VarRef<Request> | null) => [any, $.GoError])
+    | ((
+        req: Request | $.VarRef<Request> | null,
+      ) => io.Awaitable<[url.URL | $.VarRef<url.URL> | null, $.GoError]>)
     | null = null
   public OnProxyConnectResponse:
     | ((
         ctx: context.Context,
-        proxyURL: any,
-        connectReq: Request,
-        connectRes: Response,
-      ) => $.GoError)
+        proxyURL: url.URL | $.VarRef<url.URL> | null,
+        connectReq: Request | $.VarRef<Request> | null,
+        connectRes: Response | $.VarRef<Response> | null,
+      ) => io.Awaitable<$.GoError>)
     | null = null
-  public DialContext: any = null
-  public Dial: any = null
-  public DialTLSContext: any = null
-  public DialTLS: any = null
+  // The functions that connect to a server. Without one, fetch does.
+  public DialContext: dialContext | null = null
+  public Dial: dial | null = null
+  public DialTLSContext: dialContext | null = null
+  public DialTLS: dial | null = null
   public TLSClientConfig: any = null
-  public TLSHandshakeTimeout = 0
+  public TLSHandshakeTimeout: time.Duration = 0n
   public DisableKeepAlives = false
   public DisableCompression = false
   public MaxIdleConns = 0
   public MaxIdleConnsPerHost = 0
   public MaxConnsPerHost = 0
-  public IdleConnTimeout = 0
-  public ResponseHeaderTimeout = 0
-  public ExpectContinueTimeout = 0
+  public IdleConnTimeout: time.Duration = 0n
+  public ResponseHeaderTimeout: time.Duration = 0n
+  public ExpectContinueTimeout: time.Duration = 0n
   public TLSNextProto: Map<string, any> | null = null
-  public ProxyConnectHeader = new Header()
+  public ProxyConnectHeader: Header = null
   public GetProxyConnectHeader:
     | ((
         ctx: context.Context,
-        proxyURL: any,
+        proxyURL: url.URL | $.VarRef<url.URL> | null,
         target: string,
-      ) => [Header | null, $.GoError])
+      ) => io.Awaitable<[Header, $.GoError]>)
     | null = null
-  public MaxResponseHeaderBytes = 0
+  public MaxResponseHeaderBytes = 0n
   public WriteBufferSize = 0
   public ReadBufferSize = 0
   public ForceAttemptHTTP2 = false
-  public HTTP2: HTTP2Config | null = null
-  public Protocols: Protocols | null = null
+  public HTTP2: HTTP2Config | $.VarRef<HTTP2Config> | null = null
+  public Protocols: Protocols | $.VarRef<Protocols> | null = null
 
   constructor(init?: Partial<Transport>) {
     Object.assign(this, init)
@@ -979,29 +1361,35 @@ export class Transport implements RoundTripper {
     const host = request.URL?.Host ?? ''
     const handler = host === '' ? null : inProcessServers.get(host)
     if (handler == null) {
-      return await fetchRoundTrip(request)
+      const connect = this.connect(request)
+      return connect === null ?
+          await fetchRoundTrip(request)
+        : await connRoundTrip(request, connect, this.DisableCompression)
     }
-    const recorder = new memoryResponseWriter()
-    let closeErr: $.GoError | undefined
-    try {
-      const served = handler.ServeHTTP(
-        recorder,
-        inProcessServerRequest(request),
-      )
-      if (served instanceof Promise) {
-        await served
-      }
-    } finally {
-      closeErr = (await request.Body?.Close?.()) ?? null
+    return await handlerRoundTrip(request, handler)
+  }
+
+  // usesFetch reports whether RoundTrip sends req with fetch, which follows
+  // redirects and keeps cookies by itself.
+  public usesFetch(req: Request): boolean {
+    return !isInProcess(req.URL) && this.connect(req) === null
+  }
+
+  // connect returns the function that connects to the server of request, or
+  // null if the transport has none.
+  private connect(
+    request: Request,
+  ): (() => io.Awaitable<[any, $.GoError]>) | null {
+    const tls = request.URL?.Scheme === 'https'
+    const port = request.URL?.Port() || (tls ? '443' : '80')
+    const name = request.URL?.Hostname() ?? ''
+    const address = `${name.includes(':') ? `[${name}]` : name}:${port}`
+    const withContext = tls ? this.DialTLSContext : this.DialContext
+    const without = tls ? this.DialTLS : this.Dial
+    if (withContext !== null) {
+      return () => withContext(request.Context(), 'tcp', address)
     }
-    if (closeErr != null) {
-      return [null, closeErr]
-    }
-    const response = recorder.Result()
-    if (request.Method === MethodHead) {
-      response.clearBodyForHead()
-    }
-    return [response, null]
+    return without === null ? null : () => without('tcp', address)
   }
 
   public CloseIdleConnections(): void {}
@@ -1039,7 +1427,192 @@ export class Transport implements RoundTripper {
   )
 }
 
-export const DefaultTransport: RoundTripper = new Transport()
+export let DefaultTransport: RoundTripper = new Transport()
+
+export function __goscript_set_DefaultTransport(
+  value: RoundTripper | null,
+): void {
+  DefaultTransport = value as RoundTripper
+}
+
+// addressWithoutPassword returns the text of a URL for an error, with *** for
+// its password.
+function addressWithoutPassword(
+  _url: url.URL | $.VarRef<url.URL> | null,
+): string {
+  const address = $.pointerValueOrNil(_url)
+  if (address === null) {
+    return ''
+  }
+  const text = address.String()
+  const user = $.pointerValueOrNil(address.User)
+  if (user === null || !user.Password()[1]) {
+    return text
+  }
+  return text.replace(user.String() + '@', user.Username() + ':***@')
+}
+
+// roundTripError returns the error of a request whose URL no Transport takes,
+// or null.
+function roundTripError(request: Request): $.GoError {
+  const target = $.pointerValueOrNil(request.URL)
+  if (target === null) {
+    return errors.New('http: nil Request.URL')
+  }
+  // Besides those of Go, fetch reads the schemes of data that a page holds.
+  if (!/^(?:https?|data|blob)$/.test(target.Scheme)) {
+    return errors.New(
+      `unsupported protocol scheme ${JSON.stringify(target.Scheme)}`,
+    )
+  }
+  if (target.Scheme.startsWith('http') && target.Host === '') {
+    return errors.New('http: no Host in request URL')
+  }
+  return null
+}
+
+// handlerRoundTrip answers request with a handler of this program, as its server
+// would.
+export async function handlerRoundTrip(
+  request: Request,
+  handler: Exclude<Handler, null>,
+): Promise<[Response | null, $.GoError]> {
+  const requestErr = request.contextErr()
+  if (requestErr !== null) {
+    await request.Body?.Close()
+    return [null, requestErr]
+  }
+
+  // The client does not wait for the handler after the end of the context.
+  let stop = () => true
+  const ended = new Promise<$.GoError>((resolve) => {
+    stop = context.AfterFunc(request.Context(), () =>
+      resolve(request.contextErr()),
+    )
+  })
+  const recorder = new memoryResponseWriter()
+  const serve = async (): Promise<$.GoError> => {
+    try {
+      await handler.ServeHTTP(recorder, request.asServerRequest())
+      return null
+    } finally {
+      await request.Body?.Close()
+    }
+  }
+  try {
+    const err = (await Promise.race([serve(), ended])) ?? request.contextErr()
+    if (err !== null) {
+      return [null, err]
+    }
+  } finally {
+    stop()
+  }
+  const response = recorder.Result(request)
+  if (request.Method === MethodHead) {
+    response.clearBodyForHead()
+  }
+  return [response, null]
+}
+
+// dialUntilDone returns the connection that connect makes. It does not wait for
+// one after the end of ctx, and closes a connection that comes too late.
+async function dialUntilDone(
+  ctx: context.Context,
+  connect: () => io.Awaitable<[any, $.GoError]>,
+): Promise<[any, $.GoError]> {
+  let stop = () => true
+  const ended = new Promise<[any, $.GoError]>((resolve) => {
+    stop = context.AfterFunc(ctx, () => resolve([null, ctx!.Err()]))
+  })
+  const dialing = Promise.resolve(connect())
+  try {
+    return await Promise.race([dialing, ended])
+  } finally {
+    // AfterFunc has run if it cannot be stopped.
+    if (!stop()) {
+      dialing.then(
+        ([conn]) => void $.pointerValueOrNil<io.Closer>(conn)?.Close(),
+        () => {},
+      )
+    }
+  }
+}
+
+// connRoundTrip sends request on a connection of its own, which ends with the
+// body of the response.
+async function connRoundTrip(
+  request: Request,
+  connect: () => io.Awaitable<[any, $.GoError]>,
+  disableCompression: boolean,
+): Promise<[Response | null, $.GoError]> {
+  const requestErr = roundTripError(request) ?? request.contextErr()
+  if (requestErr !== null) {
+    await request.Body?.Close()
+    return [null, requestErr]
+  }
+  const [dialed, err] = await dialUntilDone(request.Context(), connect)
+  if (err !== null) {
+    await request.Body?.Close()
+    return [null, err]
+  }
+  const conn = $.pointerValue<Exclude<io.ReadWriteCloser, null>>(dialed)
+
+  // As in Go, ask for a body that is decoded here, unless the caller does.
+  const header = request.Header
+  const zip =
+    !disableCompression &&
+    request.Method !== MethodHead &&
+    !header?.has('Accept-Encoding') &&
+    !header?.has('Range') &&
+    typeof globalThis.DecompressionStream === 'function'
+  const extra = zip ? 'Accept-Encoding: gzip\r\n' : ''
+
+  // The server can answer before it has read all of the request. An end of the
+  // context closes the connection, which ends both.
+  const stop = context.AfterFunc(request.Context(), () => void conn.Close())
+  const writing = writeRequest(request, conn, false, extra)
+  const [resp, readErr] = await ReadResponse(new connReader(conn), request)
+  if (resp === null) {
+    stop()
+    await conn.Close()
+    const writeErr = await writing
+    return [null, request.contextErr() ?? writeErr ?? readErr]
+  }
+
+  const body = resp.Body!
+  resp.Body = {
+    // The end of the context closes the connection, and is the reason then.
+    Read: async (p) => {
+      const [n, err] = await body.Read(p)
+      return [
+        n,
+        err === null || err === io.EOF ? err : (request.contextErr() ?? err),
+      ]
+    },
+    Close: async () => {
+      stop()
+      const err = await conn.Close()
+      return err
+    },
+  }
+  if (zip && Header_Get(resp.Header, 'Content-Encoding') === 'gzip') {
+    const [data, err] = await io.ReadAll(resp.Body)
+    if (err !== null) {
+      return [null, err]
+    }
+    const stream = new Blob([$.bytesToUint8Array(data) as BlobPart])
+      .stream()
+      .pipeThrough(new globalThis.DecompressionStream('gzip'))
+    const plain = await new globalThis.Response(stream).arrayBuffer()
+    await resp.Body.Close()
+    resp.Body = new responseBody(new Uint8Array(plain))
+    Header_Del(resp.Header, 'Content-Encoding')
+    Header_Del(resp.Header, 'Content-Length')
+    resp.ContentLength = -1n
+    resp.Uncompressed = true
+  }
+  return [resp, null]
+}
 
 export async function fetchRoundTrip(
   request: Request,
@@ -1058,10 +1631,10 @@ export async function fetchRoundTrip(
       errors.New('net/http: Client.Do is not implemented in GoScript'),
     ]
   }
-  const ctxErr = request.contextErr()
-  if (ctxErr != null) {
+  const requestErr = roundTripError(request) ?? request.contextErr()
+  if (requestErr != null) {
     await closeRequestBody()
-    return [null, ctxErr]
+    return [null, requestErr]
   }
   const headers = new globalThis.Headers()
   for (const [key, values] of headerEntries(request.Header)) {
@@ -1132,6 +1705,9 @@ export async function fetchRoundTrip(
       new Response({
         Status: `${fetched.status} ${fetched.statusText}`,
         StatusCode: fetched.status,
+        Proto: 'HTTP/1.1',
+        ProtoMajor: 1,
+        ProtoMinor: 1,
         Body: bodyReader,
         Header: respHeader,
         ContentLength:
@@ -1399,7 +1975,7 @@ export class maxBytesReader implements io.ReadCloser {
         }
         const accepted = self.remaining
         self.remaining = 0
-        self.err = new MaxBytesError({ Limit: self.initialLimit })
+        self.err = new MaxBytesError({ Limit: BigInt(self.initialLimit) })
         return [accepted, self.err]
       })(),
     )
@@ -1413,9 +1989,9 @@ export class maxBytesReader implements io.ReadCloser {
 export function MaxBytesReader(
   _w: ResponseWriter | null,
   r: io.ReadCloser | null,
-  n: number,
+  n: bigint,
 ): io.ReadCloser {
-  return new maxBytesReader(r ?? NoBody, n)
+  return new maxBytesReader(r ?? NoBody, Number(n))
 }
 
 export async function Error(
@@ -1450,38 +2026,71 @@ export async function Redirect(
   if (w == null) {
     return
   }
-  const req = $.pointerValue<Request | null>(r)
+  const req = $.pointerValue<Request>(r)
   url = redirectLocation(req, url)
   const header = await w.Header()
-  const hadContentType = Header_Get(header, 'Content-Type') !== ''
-  if (header != null) {
-    Header_Set(header, 'Location', url)
-    if (!hadContentType && req?.Method === MethodGet) {
-      Header_Set(header, 'Content-Type', 'text/html; charset=utf-8')
-    }
+
+  // A short page tells old clients about the new address, unless the handler
+  // has set the type of a page of its own.
+  const hasContentType = Header_has(header, 'Content-Type')
+  Header_Set(header, 'Location', escapeNonASCII(url))
+  if (
+    !hasContentType &&
+    (req.Method === MethodGet || req.Method === MethodHead)
+  ) {
+    Header_Set(header, 'Content-Type', 'text/html; charset=utf-8')
   }
   await w.WriteHeader(code)
-  if (!hadContentType && req?.Method === MethodGet) {
+  if (!hasContentType && req.Method === MethodGet) {
     await w.Write(
-      $.stringToBytes(`<a href="${url}">${StatusText(code)}</a>.\n\n`),
+      $.stringToBytes(
+        `<a href="${htmlEscape(url)}">${StatusText(code)}</a>.\n\n`,
+      ),
     )
   }
 }
 
-export function redirectLocation(req: Request | null, url: string): string {
+// redirectLocation makes the path of a reference on the same server absolute.
+export function redirectLocation(req: Request, reference: string): string {
+  const [parsed, err] = url.Parse(reference)
+  const target = $.pointerValueOrNil<url.URL>(parsed)
   if (
-    url === '' ||
-    url.startsWith('/') ||
-    url.startsWith('http://') ||
-    url.startsWith('https://') ||
-    url.includes('://')
+    err !== null ||
+    target === null ||
+    target.Scheme !== '' ||
+    target.Host !== ''
   ) {
-    return url
+    return reference
   }
-  const basePath = req?.URL?.Path ?? '/'
-  const slash = basePath.lastIndexOf('/')
-  const prefix = slash >= 0 ? basePath.slice(0, slash + 1) : '/'
-  return cleanPath(prefix + url)
+  const mark = reference.indexOf('?')
+  const name = mark < 0 ? reference : reference.slice(0, mark)
+  const query = reference.slice(name.length)
+  if (name.startsWith('/')) {
+    return cleanPath(name) + query
+  }
+  const base = req.URL.EscapedPath() || '/'
+  return cleanPath(base.slice(0, base.lastIndexOf('/') + 1) + name) + query
+}
+
+function escapeNonASCII(text: string): string {
+  if (/^[\0-\x7f]*$/.test(text)) {
+    return text
+  }
+  return Array.from($.stringToBytes(text) as Uint8Array, (byte) =>
+    byte < 0x80 ? String.fromCharCode(byte) : '%' + byte.toString(16),
+  ).join('')
+}
+
+const htmlEscapes: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&#34;',
+  "'": '&#39;',
+}
+
+export function htmlEscape(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => htmlEscapes[char])
 }
 
 export function NewRequest(
@@ -1504,7 +2113,7 @@ export function NewRequestWithContext(
   if (!isToken(method)) {
     return [
       null,
-      errors.New(`net/http: invalid method ${JSON.stringify(method)}`),
+      errors.New(`net/http: invalid method ${strconv.Quote(method)}`),
     ]
   }
   if (ctx == null) {
@@ -1515,12 +2124,18 @@ export function NewRequestWithContext(
     return [null, err]
   }
   const parsedURL = $.pointerValue(parsed)
+  parsedURL.Host = parsedURL.Host.replace(/:$/, '')
   const bodyInfo = requestBodyInfo(body, 0n)
   return [
     new Request({
       Method: method,
       URL: parsedURL,
+      Proto: 'HTTP/1.1',
+      ProtoMajor: 1,
+      ProtoMinor: 1,
+      Header: new Header(),
       Body: bodyInfo.Body,
+      GetBody: bodyInfo.GetBody,
       ContentLength: bodyInfo.ContentLength,
       Host: parsedURL.Host,
       ctx,
@@ -1562,7 +2177,7 @@ export async function Post(
 
 export async function PostForm(
   _url: string,
-  data: any,
+  data: url.Values,
 ): Promise<[Response | null, $.GoError]> {
   return await DefaultClient.PostForm(_url, data)
 }
@@ -1579,119 +2194,298 @@ export function ProxyFromEnvironment(
   return [null, null]
 }
 
+// ReadRequest reads a request from r, whose body is read from r as needed.
 export async function ReadRequest(
-  reader: any,
+  r: reader | $.VarRef<reader> | null,
 ): Promise<[Request | null, $.GoError]> {
-  const [wire, readErr] = await readHTTPWire(reader)
-  if (readErr != null) {
-    return [null, readErr]
+  const b = $.pointerValue<reader>(r)
+  const [line, err] = await readLine(b)
+  if (err !== null) {
+    return [null, err]
   }
-  const parsed = parseHTTPWire(wire)
-  if (parsed.error != null) {
-    return [null, parsed.error]
-  }
-  const [method, requestURI, proto] = splitRequestLine(parsed.startLine)
-  if (method === '' || requestURI === '' || proto === '') {
-    return [null, badHTTPMessageError('malformed HTTP request')]
+  const [req, readErr] = await readRequestAfter(line, b)
+  return readErr === null ?
+      [req, null]
+    : [null, readErr === io.EOF ? io.ErrUnexpectedEOF : readErr]
+}
+
+// parseRequestLine returns a request with what its first line says.
+export function parseRequestLine(line: string): [Request | null, $.GoError] {
+  const [, method, requestURI, proto] =
+    /^([^ ]*) ([^ ]*) (.*)$/s.exec(line) ?? []
+  if (method === undefined) {
+    return [null, badStringError('malformed HTTP request', line)]
   }
   if (!isToken(method)) {
-    return [null, badHTTPMessageError(`invalid method ${method}`)]
+    return [null, badStringError('invalid method', method)]
   }
-  const [protoMajor, protoMinor, protoOK] = ParseHTTPVersion(proto)
-  if (!protoOK) {
-    return [null, badHTTPMessageError(`malformed HTTP version ${proto}`)]
+  const [major, minor, ok] = ParseHTTPVersion(proto)
+  if (!ok) {
+    return [null, badStringError('malformed HTTP version', proto)]
   }
-  const [requestURL, urlErr] = url.ParseRequestURI(requestURI)
-  if (urlErr != null) {
+
+  // The target of CONNECT is a host and a port, and not a path.
+  const justAuthority = method === 'CONNECT' && !requestURI.startsWith('/')
+  const [parsed, urlErr] = url.ParseRequestURI(
+    justAuthority ? 'http://' + requestURI : requestURI,
+  )
+  if (urlErr !== null) {
     return [null, urlErr]
   }
-  const host = Header_Get(parsed.header, 'Host')
-  Header_Del(parsed.header, 'Host')
-  const bodyInfo = parseHTTPBody(parsed.header, parsed.body)
-  if (bodyInfo.error != null) {
-    return [null, bodyInfo.error]
+  const target = $.pointerValue<url.URL>(parsed)
+  if (justAuthority) {
+    target.Scheme = ''
   }
   return [
     new Request({
       Method: method,
-      URL: $.pointerValue(requestURL),
+      URL: target,
       Proto: proto,
-      ProtoMajor: protoMajor,
-      ProtoMinor: protoMinor,
-      Body: bodyInfo.body,
-      Header: parsed.header,
-      ContentLength: bodyInfo.contentLength,
-      TransferEncoding: bodyInfo.transferEncoding,
-      Close: shouldClose(protoMajor, protoMinor, parsed.header),
-      Host: host,
+      ProtoMajor: major,
+      ProtoMinor: minor,
+      Host: target.Host,
       RequestURI: requestURI,
     }),
     null,
   ]
 }
 
-export async function ReadResponse(
-  reader: any,
-  req: Request | $.VarRef<Request> | null,
-): Promise<[Response | null, $.GoError]> {
-  const [wire, readErr] = await readHTTPWire(reader)
-  if (readErr != null) {
-    return [null, readErr]
+// readRequestAfter reads the rest of the request that starts with line.
+async function readRequestAfter(
+  line: string,
+  r: reader,
+): Promise<[Request | null, $.GoError]> {
+  const [req, lineErr] = parseRequestLine(line)
+  if (req === null) {
+    return [null, lineErr]
   }
-  const parsed = parseHTTPWire(wire)
-  if (parsed.error != null) {
-    return [null, parsed.error]
+  const [header, headerErr] = await readHeader(r)
+  if (headerErr !== null) {
+    return [null, headerErr]
   }
-  const match = /^(HTTP\/\d+\.\d+) ([0-9]{3})(?: (.*))?$/.exec(parsed.startLine)
-  if (match == null) {
-    return [null, badHTTPMessageError('malformed HTTP response')]
+  if ($.len(header.get('Host') ?? null) > 1) {
+    return [null, errors.New('too many Host headers')]
   }
-  const [, proto, statusCodeText, statusText = ''] = match
-  const [protoMajor, protoMinor, protoOK] = ParseHTTPVersion(proto)
-  if (!protoOK) {
-    return [null, badHTTPMessageError(`malformed HTTP version ${proto}`)]
+  req.Host ||= Header_Get(header, 'Host')
+  Header_Del(header, 'Host')
+  fixPragmaCacheControl(header)
+
+  req.Header = header
+  req.Close = shouldClose(req.ProtoMajor, req.ProtoMinor, header)
+  const err = readTransfer(req, r)
+  if (err !== null) {
+    return [null, err]
   }
-  const statusCode = Number(statusCodeText)
-  const noBody =
-    statusCode === StatusNoContent || statusCode === StatusNotModified
-  const bodyInfo =
-    noBody ?
-      {
-        body: NoBody,
-        contentLength: 0n,
-        transferEncoding: null,
-        error: null,
-      }
-    : parseHTTPBody(parsed.header, parsed.body)
-  if (bodyInfo.error != null) {
-    return [null, bodyInfo.error]
+  if (req.isH2Upgrade()) {
+    req.ContentLength = -1n
+    req.Close = true
   }
-  return [
-    new Response({
-      Status: `${statusCodeText}${statusText === '' ? '' : ` ${statusText}`}`,
-      StatusCode: statusCode,
-      Proto: proto,
-      ProtoMajor: protoMajor,
-      ProtoMinor: protoMinor,
-      Body: bodyInfo.body,
-      Header: parsed.header,
-      ContentLength: bodyInfo.contentLength,
-      TransferEncoding: bodyInfo.transferEncoding,
-      Close: shouldClose(protoMajor, protoMinor, parsed.header),
-      Request: req,
-    }),
-    null,
-  ]
+  return [req, null]
 }
 
-export async function readHTTPWire(reader: any): Promise<[string, $.GoError]> {
-  const r = $.pointerValueOrNil<any>(reader)
-  if (r == null || typeof r.Read !== 'function') {
-    return ['', errors.New('malformed HTTP message')]
+// ReadResponse reads the response to req from r, whose body is read from r as
+// needed. Without req, it is that to a GET request.
+export async function ReadResponse(
+  r: reader | $.VarRef<reader> | null,
+  req: Request | $.VarRef<Request> | null,
+): Promise<[Response | null, $.GoError]> {
+  const b = $.pointerValue<reader>(r)
+  const [line, err] = await readLine(b)
+  if (err !== null) {
+    return [null, err === io.EOF ? io.ErrUnexpectedEOF : err]
   }
-  const [data, err] = await io.ReadAll(r)
-  if (err != null) {
-    return ['', err]
+  const space = line.indexOf(' ')
+  if (space < 0) {
+    return [null, badStringError('malformed HTTP response', line)]
   }
-  return [$.bytesToString(data), null]
+  const proto = line.slice(0, space)
+  const status = line.slice(space).replace(/^ +/, '')
+  const code = status.split(' ', 1)[0]
+  if (!/^(\d{3}|\+\d\d)$/.test(code)) {
+    return [null, badStringError('malformed HTTP status code', code)]
+  }
+  const [major, minor, ok] = ParseHTTPVersion(proto)
+  if (!ok) {
+    return [null, badStringError('malformed HTTP version', proto)]
+  }
+
+  const [header, headerErr] = await readHeader(b)
+  if (headerErr !== null) {
+    return [null, headerErr === io.EOF ? io.ErrUnexpectedEOF : headerErr]
+  }
+  fixPragmaCacheControl(header)
+  const resp = new Response({
+    Status: status,
+    StatusCode: Number(code),
+    Proto: proto,
+    ProtoMajor: major,
+    ProtoMinor: minor,
+    Header: header,
+    Request: req,
+  })
+  const transferErr = readTransfer(resp, b)
+  return transferErr === null ? [resp, null] : [null, transferErr]
+}
+
+// writtenByRequest holds the fields that writeRequest writes by itself.
+const writtenByRequest = new Map([
+  ['Host', true],
+  ['User-Agent', true],
+  ['Content-Length', true],
+  ['Transfer-Encoding', true],
+  ['Trailer', true],
+])
+
+// writeRequest writes req and closes its body.
+async function writeRequest(
+  req: Request,
+  w: Exclude<io.Writer, null>,
+  usingProxy: boolean,
+  extraHeader = '',
+): Promise<$.GoError> {
+  const [writer, err] = await writeRequestHeader(
+    req,
+    w,
+    usingProxy,
+    extraHeader,
+  )
+  if (writer === null) {
+    const closeErr = (await req.Body?.Close()) ?? null
+    return err ?? closeErr
+  }
+  return await writer.writeBody(w)
+}
+
+// writeRequestHeader writes all of req but its body, and returns the writer
+// for that.
+async function writeRequestHeader(
+  req: Request,
+  w: Exclude<io.Writer, null>,
+  usingProxy: boolean,
+  extraHeader: string,
+): Promise<[transferWriter | null, $.GoError]> {
+  if (req.Host === '' && req.URL === null) {
+    return [
+      null,
+      errors.New('http: Request.Write on Request with no Host or URL set'),
+    ]
+  }
+  let host = req.Host || req.URL.Host
+  if (!/^[!$%&'()*+,\-.:;=[\]_~0-9A-Za-z]*$/.test(host)) {
+    if (usingProxy) {
+      return [null, errors.New('http: invalid Host header')]
+    }
+    host = ''
+  }
+  host = host.replace(/^(\[[^\]]*)%[^\]]*(\].*)$/, '$1$2')
+
+  let target = req.URL.RequestURI()
+  if (usingProxy && req.URL.Scheme !== '' && req.URL.Opaque === '') {
+    target = `${req.URL.Scheme}://${host}${target}`
+  } else if (req.Method === 'CONNECT' && req.URL.Path === '') {
+    target = req.URL.Opaque || host
+  }
+  // eslint-disable-next-line no-control-regex
+  if (/[\x00-\x1f\x7f]/.test(target)) {
+    return [
+      null,
+      errors.New("net/http: can't write control character in Request.URL"),
+    ]
+  }
+
+  const agent = $.asArray(
+    req.Header?.has('User-Agent') ?
+      (req.Header.get('User-Agent') ?? null)
+    : $.arrayToSlice(['Go-http-client/1.1']),
+  )[0]
+  let text = `${req.Method || MethodGet} ${target} HTTP/1.1\r\nHost: ${host}\r\n`
+  if (agent) {
+    text += `User-Agent: ${agent.replace(/[\r\n]/g, ' ').trim()}\r\n`
+  }
+
+  const [writer, transferErr] = await transferWriter.create(req)
+  if (writer === null) {
+    return [null, transferErr]
+  }
+  const err =
+    (await writeString(w, text)) ??
+    (await writer.writeHeader(w)) ??
+    (await Header_WriteSubset(req.Header, w, writtenByRequest)) ??
+    (await writeString(w, extraHeader + '\r\n'))
+  return err === null ? [writer, null] : [null, err]
+}
+
+// writtenByResponse holds the fields that writeResponse writes by itself.
+const writtenByResponse = new Map([
+  ['Content-Length', true],
+  ['Transfer-Encoding', true],
+  ['Trailer', true],
+])
+
+// writeResponse writes resp and closes its body.
+async function writeResponse(
+  resp: Response,
+  w: Exclude<io.Writer, null>,
+): Promise<$.GoError> {
+  const code = String(resp.StatusCode)
+  const text =
+    resp.Status === '' ? StatusText(resp.StatusCode) || `status code ${code}`
+    : resp.Status.startsWith(code + ' ') ? resp.Status.slice(code.length + 1)
+    : resp.Status
+  let err = await writeString(
+    w,
+    `HTTP/${resp.ProtoMajor}.${resp.ProtoMinor} ${code.padStart(3, '0')} ${text}\r\n`,
+  )
+  if (err !== null) {
+    return err
+  }
+
+  // A length of 0 with a body can mean that it is not known, so read a byte.
+  const sent = resp.clone()
+  if (sent.ContentLength === 0n && sent.Body !== null) {
+    const body = sent.Body
+    const first = new Uint8Array(1)
+    const [n, readErr] = await body.Read(first)
+    if (readErr !== null && readErr !== io.EOF) {
+      return readErr
+    }
+    if (n === 0) {
+      sent.Body = NoBody
+    } else {
+      const rest = new restReader(first, readErr, body)
+      sent.ContentLength = -1n
+      sent.Body = { Read: (p) => rest.Read(p), Close: () => body.Close() }
+    }
+  }
+
+  // Without a length or chunks, the body ends with the connection.
+  const chunked = $.asArray(sent.TransferEncoding)[0] === 'chunked'
+  if (
+    sent.ContentLength === -1n &&
+    !chunked &&
+    !sent.Uncompressed &&
+    sent.ProtoAtLeast(1, 1)
+  ) {
+    sent.Close = true
+  }
+
+  const [writer, transferErr] = await transferWriter.create(sent)
+  if (writer === null) {
+    return transferErr
+  }
+  err =
+    (await writer.writeHeader(w)) ??
+    (await Header_WriteSubset(resp.Header, w, writtenByResponse))
+  if (err !== null) {
+    return err
+  }
+  const empty =
+    sent.ContentLength === 0n &&
+    !chunked &&
+    !writer.sendsLength() &&
+    bodyAllowedForStatus(resp.StatusCode)
+  return (
+    (await writeString(w, empty ? 'Content-Length: 0\r\n\r\n' : '\r\n')) ??
+    (await writer.writeBody(w))
+  )
 }

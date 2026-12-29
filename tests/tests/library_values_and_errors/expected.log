@@ -1,0 +1,30 @@
+[0 1 2]
+26
+read 4 <nil>
+read 4 <nil>
+read 4 <nil>
+891568578 4 1
+018f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4
+0108ba5f07b55ec3da
+01d8932aac
+map[A:[b] C:[]] 2 b
+map[A:[b] C:[]] map[A:[b] C:[]] http.Header http.Header{"A":[]string{"b"}, "C":[]string(nil)}
+map[A:[b] C:[]] http.Header
+true false
+map[a:[1 2]] a=1&a=2
+url.Values url.Values{"a":[]string{"1", "2"}}
+map[A:[b]]
+*strconv.NumError strconv.Atoi: parsing "x": invalid syntax
+*url.Error parse "http://a b/": invalid character " " in host name
+*url.Error parse "%zz": invalid URL escape "%zz"
+*fs.PathError open /nope: no such file or directory
+*errors.errorString net/http: invalid method "BAD M"
+*url.Error Get "nope://x": unsupported protocol scheme "nope"
+*http.ProtocolError feature not supported
+*errors.errorString net/http: abort Handler
+*errors.errorString http: Server closed
+*http.MaxBytesError http: request body too large
+*http.ProtocolError q
+*errors.errorString EOF
+*errors.errorString unsupported operation
+<nil> true

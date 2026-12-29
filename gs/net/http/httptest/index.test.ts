@@ -40,7 +40,7 @@ describe('net/http/httptest override', () => {
     expect(srv.URL).toMatch(/^http:\/\/goscript-httptest-\d+\.invalid$/)
     expect(tlsSrv.URL).toMatch(/^https:\/\/goscript-httptest-\d+\.invalid$/)
     expect(srv.Client()).toBeTruthy()
-    expect(srv.Config().Handler).toBe(handler)
+    expect(srv.Config.Handler).toBe(handler)
     expect(tlsSrv.Client()).toBeTruthy()
     expect(Server_Start(NewUnstartedServer(handler))?.Error()).toBe(
       'net/http/httptest: Server.Start is not implemented in GoScript',

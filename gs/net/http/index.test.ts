@@ -4,8 +4,10 @@ import { varRef } from '../../builtin/varRef.js'
 import * as $ from '../../builtin/index.js'
 import * as bytes from '../../bytes/index.js'
 import * as context from '../../context/index.js'
+import * as fs from '../../io/fs/fs.js'
 import * as io from '../../io/index.js'
 import * as strings from '../../strings/index.js'
+import * as time from '../../time/index.js'
 import * as url from '@goscript/net/url/index.js'
 import {
   AllowQuerySemicolons,
@@ -109,6 +111,7 @@ import {
   Transport,
   UnregisterInProcessServer,
 } from './index.js'
+import { connReader } from './transfer.js'
 
 const originalFetch = globalThis.fetch
 
@@ -122,6 +125,7 @@ class testResponseWriter implements ResponseWriter {
   }
 
   public Write(p: $.Slice<number>): [number, $.GoError] {
+    this.Code ||= StatusOK
     return this.Body.Write(p)
   }
 
@@ -151,9 +155,9 @@ describe('net/http override', () => {
     let closed = 0
     const root: FileSystem = {
       Open(name) {
-        const directory = name === 'docs' || name === 'listing'
-        if (!directory && name !== 'docs/index.html') {
-          return [null, io.EOF]
+        const directory = name === '/docs' || name === '/listing'
+        if (!directory && name !== '/docs/index.html') {
+          return [null, fs.ErrNotExist]
         }
         const data = $.stringToBytes('directory index')
         const reader = bytes.NewReader(data)
@@ -197,13 +201,18 @@ describe('net/http override', () => {
     await handler.ServeHTTP(listWriter, listRequest)
     expect(listWriter.Code).toBe(200)
     expect(listWriter.Body.String()).toContain(
-      '<a href="a%3C%26.txt">a&lt;&amp;.txt</a>\n<a href="z/">z/</a>',
+      '<a href="a%3C&.txt">a&lt;&amp;.txt</a>\n<a href="z/">z/</a>',
     )
     expect(closed).toBe(4)
   })
 
-  it('exports response status helpers', () => {
-    const resp = new Response({ StatusCode: StatusOK })
+  it('exports response status helpers', async () => {
+    const resp = new Response({
+      StatusCode: StatusOK,
+      ProtoMajor: 1,
+      ProtoMinor: 1,
+      Header: new Header(),
+    })
 
     expect(resp.StatusCode).toBe(200)
     expect(StatusText(resp.StatusCode)).toBe('OK')
@@ -225,9 +234,9 @@ describe('net/http override', () => {
     Header_Set(resp.Header, 'X-Test', 'ok')
     resp.Body = io.NopCloser(bytes.NewReader($.stringToBytes('body')))
     const written = new bytes.Buffer()
-    expect(resp.Write(written)).toBeNull()
+    expect(await resp.Write(written)).toBeNull()
     expect(Buffer.from(written.Bytes()).toString('utf8')).toBe(
-      'HTTP/1.1 200 OK\r\nX-Test: ok\r\n\r\nbody',
+      'HTTP/1.1 200 OK\r\nConnection: close\r\nX-Test: ok\r\n\r\nbody',
     )
     expect(MethodGet).toBe('GET')
     expect(MethodHead).toBe('HEAD')
@@ -337,7 +346,9 @@ describe('net/http override', () => {
     ]
 
     for (const { wire, want } of requestCases) {
-      const [req, err] = await ReadRequest(strings.NewReader(wire))
+      const [req, err] = await ReadRequest(
+        new connReader(strings.NewReader(wire)),
+      )
       const [body, bodyErr] = await io.ReadAll(req!.Body!)
 
       expect(err).toBeNull()
@@ -416,7 +427,10 @@ describe('net/http override', () => {
     ]
 
     for (const { wire, want } of responseCases) {
-      const [resp, err] = await ReadResponse(strings.NewReader(wire), null)
+      const [resp, err] = await ReadResponse(
+        new connReader(strings.NewReader(wire)),
+        null,
+      )
       const [body, bodyErr] = await io.ReadAll(resp!.Body!)
 
       expect(err).toBeNull()
@@ -812,7 +826,7 @@ describe('net/http override', () => {
     const [tooLargeN, tooLargeErr] = tooLarge.Read(tooLargeBuf)
     expect(tooLargeN).toBe(2)
     expect(tooLargeErr).toBeInstanceOf(MaxBytesError)
-    expect((tooLargeErr as MaxBytesError).Limit).toBe(2)
+    expect((tooLargeErr as MaxBytesError).Limit).toBe(2n)
     expect(Buffer.from(tooLargeBuf.slice(0, tooLargeN)).toString('utf8')).toBe(
       'to',
     )
@@ -923,7 +937,7 @@ describe('net/http override', () => {
 
     const [resp, err] = await new Client().Do(varRef(req!))
     expect(resp).toBeNull()
-    expect(err?.Error()).toContain('network down')
+    expect(await err?.Error()).toContain('network down')
   })
 
   it('wraps request body readers and keeps response metadata', () => {
@@ -1434,7 +1448,7 @@ describe('net/http override', () => {
     const [req] = NewRequest(MethodGet, 'https://example.invalid/t', null)
 
     const [, err] = await client.Do(req)
-    expect(err).toBe(failed)
+    expect((err as unknown as url.Error).Err).toBe(failed)
     expect(sent!.Err()).toBe(context.Canceled)
   })
 
@@ -1466,6 +1480,68 @@ describe('net/http override', () => {
     expect(Header_Get(req!.Header, 'Cookie')).toBe('')
   })
 
+  it('applies redirects and cookies with a Transport that dials', async () => {
+    // Each connection answers one request, the first with a redirect.
+    const dialed: string[] = []
+    const sent: string[] = []
+    const conn = (address: string) => {
+      const reader = strings.NewReader(
+        dialed.length === 0 ?
+          'HTTP/1.1 302 Found\r\nLocation: /b\r\nSet-Cookie: c=1\r\nContent-Length: 0\r\n\r\n'
+        : 'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok',
+      )
+      dialed.push(address)
+      sent.push('')
+      const at = sent.length - 1
+      return {
+        Read: (p: $.Bytes) => reader.Read(p),
+        Write: (p: $.Bytes) => {
+          sent[at] += $.bytesToString(p)
+          return [$.len(p), null] as [number, $.GoError]
+        },
+        Close: () => null,
+      }
+    }
+    const withContext = (_ctx: unknown, _network: string, address: string) =>
+      [conn(address), null] as [any, $.GoError]
+    const without = (_network: string, address: string) =>
+      [conn(address), null] as [any, $.GoError]
+
+    for (const [scheme, port, dial] of [
+      ['http', 80, { DialContext: withContext }],
+      ['http', 80, { Dial: without }],
+      ['https', 443, { DialTLSContext: withContext }],
+      ['https', 443, { DialTLS: without }],
+    ] as const) {
+      dialed.length = 0
+      sent.length = 0
+      const stored: Cookie[] = []
+      const asked: string[] = []
+      const client = new Client({
+        Transport: new Transport(dial),
+        CheckRedirect: (req, via) => {
+          asked.push($.pointerValue(req).URL.Path + $.len(via))
+          return null
+        },
+        Jar: {
+          Cookies: () => $.arrayToSlice([...stored]),
+          SetCookies: (_u, cookies) => {
+            stored.push(...$.asArray(cookies).map((c) => $.pointerValue(c)))
+          },
+        },
+      })
+
+      const [resp, err] = await client.Get(`${scheme}://dial.invalid/a`)
+      expect(err).toBeNull()
+      const [body] = await io.ReadAll(resp!.Body)
+      expect($.bytesToString(body)).toBe('ok')
+      expect(asked).toEqual(['/b1'])
+      expect(dialed).toEqual(Array(2).fill(`dial.invalid:${port}`))
+      expect(sent[0]).toMatch(/^GET \/a HTTP\/1\.1\r\n/)
+      expect(sent[1]).toContain('\r\nCookie: c=1\r\n')
+    }
+  })
+
   it('refuses a Client policy the browser cannot apply', async () => {
     const [req] = NewRequest(MethodGet, 'https://example.invalid/p', null)
     const jar = {
@@ -1474,14 +1550,11 @@ describe('net/http override', () => {
     }
 
     const [, jarErr] = await new Client({ Jar: jar }).Do(req)
-    expect(jarErr?.Error()).toContain('Client.Jar is not supported')
+    expect(await jarErr?.Error()).toContain('Client.Jar is not supported')
     const [, redirectErr] = await new Client({
       CheckRedirect: () => null,
-      Transport: {
-        RoundTrip: () => [new Response({ StatusCode: StatusOK }), null],
-      },
     }).Do(req)
-    expect(redirectErr?.Error()).toContain('Client.CheckRedirect')
+    expect(await redirectErr?.Error()).toContain('Client.CheckRedirect')
   })
 
   it('parses url-encoded bodies and queries with ParseForm', async () => {
@@ -1500,7 +1573,7 @@ describe('net/http override', () => {
     expect(url.Values_Get(req!.PostForm, 'grant_type')).toBe('refresh_token')
     expect(url.Values_Get(req!.PostForm, 'q')).toBe('')
     expect($.asArray(req!.Form.get('a'))).toEqual(['body', 'query'])
-    expect(req!.FormValue('q')).toBe('1')
+    expect(await req!.FormValue('q')).toBe('1')
 
     const [get] = NewRequest(MethodGet, 'https://example.invalid/?x=1', null)
     expect(await get!.ParseForm()).toBeNull()
@@ -1538,10 +1611,11 @@ describe('net/http override', () => {
     expect(srv.Addr).toBe(':0')
     expect(srv.BaseContext?.(null)).toEqual({})
     expect(srv.ReadHeaderTimeout).toBe(10)
-    expect(srv.Shutdown({} as any)).toBeNull()
     expect(srv.ListenAndServeTLS('cert.pem', 'key.pem')?.Error()).toBe(
       'net/http: Server.ListenAndServeTLS is not implemented in GoScript',
     )
+    expect(srv.Shutdown({} as any)).toBeNull()
+    expect(srv.ListenAndServe()).toBe(ErrServerClosed)
   })
 
   it('supports handler functions and not-found responses for typechecked server tests', async () => {
@@ -1791,13 +1865,14 @@ describe('net/http override', () => {
     expect(Header_Get(directRedirectWriter.Header(), 'Location')).toBe('/abs')
 
     const timeoutWriter = new testResponseWriter()
-    await TimeoutHandler(null, 1, 'timed out').ServeHTTP(
-      timeoutWriter,
-      redirectReq,
-    )
+    await TimeoutHandler(
+      { ServeHTTP: () => new Promise<void>(() => {}) },
+      1000n,
+      'timed out',
+    ).ServeHTTP(timeoutWriter, redirectReq)
 
     expect(timeoutWriter.Code).toBe(StatusServiceUnavailable)
-    expect(timeoutWriter.Body.String()).toBe('timed out\n')
+    expect(timeoutWriter.Body.String()).toBe('timed out')
 
     const makeFSFile = () => {
       const data = $.stringToBytes('fs-body')
@@ -1821,9 +1896,7 @@ describe('net/http override', () => {
     }
     const fsys = {
       Open: (name: string) =>
-        name === 'asset.txt' ?
-          [makeFSFile(), null]
-        : [null, new Error('missing')],
+        name === 'asset.txt' ? [makeFSFile(), null] : [null, fs.ErrNotExist],
     }
     const serveFileWriter = new testResponseWriter()
 
@@ -1924,15 +1997,14 @@ describe('net/http override', () => {
       Stat: () => [null, null],
     }
     const fsys: FileSystem = {
-      Open: (name) =>
-        name === 'ok' ? [file, null] : [null, new Error('missing')],
+      Open: (name) => (name === 'ok' ? [file, null] : [null, fs.ErrNotExist]),
     }
 
     const [okFile] = await fsys.Open('ok')
     const [, missingErr] = await fsys.Open('missing')
 
     expect(okFile).toBe(file)
-    expect(missingErr?.message).toBe('missing')
+    expect(missingErr).toBe(fs.ErrNotExist)
   })
 
   it('serves files and omits HEAD response bodies', async () => {
@@ -1961,9 +2033,7 @@ describe('net/http override', () => {
     const root = FS({
       Open: (name) => {
         opened.push(name)
-        return name === 'file.txt' ?
-            [makeFile(), null]
-          : [null, new Error('missing')]
+        return name === 'file.txt' ? [makeFile(), null] : [null, fs.ErrNotExist]
       },
     })
     const writes: string[] = []
@@ -2033,7 +2103,7 @@ describe('net/http override', () => {
               },
               null,
             ]
-          : [null, new Error('missing')]
+          : [null, fs.ErrNotExist]
       },
     })
     const writes: string[] = []
@@ -2256,15 +2326,15 @@ describe('net/http override', () => {
 
     expect(writes[0]).toBe(`status:${StatusRequestedRangeNotSatisfiable}`)
     expect(Header_Get(header, 'Content-Range')).toBe('bytes */10')
-    expect(Header_Get(header, 'Content-Length')).toBe('0')
+    expect(writes[1]).toBe('invalid range: failed to overlap\n')
   })
 
   it('serves files from async file systems and file methods', async () => {
     const closeCalls: string[] = []
     const root = {
       async Open(name: string) {
-        if (name !== 'async.txt') {
-          return [null, new Error('missing')]
+        if (name !== '/async.txt') {
+          return [null, fs.ErrNotExist]
         }
         let offset = 0
         const file = {
@@ -2326,7 +2396,7 @@ describe('net/http override', () => {
 
     expect(writes).toEqual(['status:200', 'async-body'])
     expect(Header_Get(header, 'Content-Length')).toBe('10')
-    expect(closeCalls).toEqual(['async.txt'])
+    expect(closeCalls).toEqual(['/async.txt'])
   })
 
   it('serves files through FS adapters backed by async io/fs Open', async () => {
@@ -2693,7 +2763,7 @@ describe('net/http override', () => {
 
   it('closes request bodies after file transport requests', async () => {
     const root = FS({
-      Open: () => [null, new Error('missing')],
+      Open: () => [null, fs.ErrNotExist],
     })
     let closed = false
     const [req] = NewRequest(MethodGet, 'file:///missing.txt', {

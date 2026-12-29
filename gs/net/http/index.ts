@@ -1,13 +1,12 @@
 import * as $ from '@goscript/builtin/index.js'
+import * as bytes from '@goscript/bytes/index.js'
 import * as context from '@goscript/context/index.js'
 import * as errors from '@goscript/errors/index.js'
 import * as fs from '@goscript/io/fs/fs.js'
-import * as io from '@goscript/io/index.js'
-import * as mime from '@goscript/mime/index.js'
 import * as url from '@goscript/net/url/index.js'
-import * as path from '@goscript/path/index.js'
 import * as time from '@goscript/time/index.js'
 
+import { FS, FileServer, type FileSystem } from './fileserver.js'
 import {
   cleanPath,
   exactMatch,
@@ -17,30 +16,25 @@ import {
   type Pattern,
 } from './pattern.js'
 import {
-  DetectContentType,
+  ErrHandlerTimeout,
   ErrNotSupported,
+  ErrServerClosed,
   Header,
   Header_Get,
   Header_Set,
-  Header_has,
   MethodConnect,
   MethodGet,
   MethodHead,
   MethodOptions,
   StatusBadRequest,
   StatusForbidden,
-  StatusInternalServerError,
   StatusMethodNotAllowed,
-  StatusMovedPermanently,
   StatusOK,
-  StatusPartialContent,
-  StatusRequestedRangeNotSatisfiable,
   StatusServiceUnavailable,
   StatusTemporaryRedirect,
   StatusText,
   errCrossOriginRequest,
   errCrossOriginRequestFromOldBrowser,
-  parseHTTPRange,
   type ConnState,
   type ResponseWriter,
   urlFromEscaped,
@@ -60,8 +54,19 @@ import {
   type maybePromise,
 } from './client.js'
 export {
+  FS,
+  FileServer,
+  FileServerFS,
+  ServeContent,
+  ServeFile,
+  ServeFileFS,
+} from './fileserver.js'
+export type { File, FileSystem } from './fileserver.js'
+export { Cookie, ParseCookie, ParseSetCookie, SetCookie } from './cookie.js'
+export { bodyAllowedForStatus, ParseHTTPVersion } from './transfer.js'
+export {
+  readCloserForBody,
   CanonicalHeaderKey,
-  Cookie,
   DefaultMaxHeaderBytes,
   DefaultMaxIdleConnsPerHost,
   DetectContentType,
@@ -113,9 +118,6 @@ export {
   MethodPut,
   MethodTrace,
   NoBody,
-  ParseCookie,
-  ParseHTTPVersion,
-  ParseSetCookie,
   ParseTime,
   ProtocolError,
   SameSiteDefaultMode,
@@ -123,7 +125,6 @@ export {
   SameSiteNoneMode,
   SameSiteStrictMode,
   ServerContextKey,
-  SetCookie,
   StateActive,
   StateClosed,
   StateHijacked,
@@ -208,6 +209,8 @@ export {
   ClientConn,
   DefaultClient,
   DefaultTransport,
+  __goscript_set_DefaultClient,
+  __goscript_set_DefaultTransport,
   Error,
   Get,
   HTTP2Config,
@@ -230,6 +233,8 @@ export {
   Response,
   Transport,
   UnregisterInProcessServer,
+  handlerRoundTrip,
+  parseRequestLine,
 } from './client.js'
 export type { Handler, HandlerFunc, RoundTripper } from './client.js'
 
@@ -260,283 +265,6 @@ export function NewFileTransport(root: FileSystem | null): RoundTripper {
 
 export function NewFileTransportFS(fsys: fs.FS): RoundTripper {
   return NewFileTransport(FS(fsys))
-}
-
-export interface FileSystem {
-  Open(name: string): maybePromise<[File | null, $.GoError]>
-}
-
-export interface File extends io.Closer, io.Reader, io.Seeker {
-  Readdir(count: number): maybePromise<[$.Slice<fs.FileInfo> | null, $.GoError]>
-  Stat(): maybePromise<[fs.FileInfo | null, $.GoError]>
-}
-
-interface fileServerFileSystem {
-  Open(name: string): maybePromise<[fileServerFile | null, $.GoError]>
-}
-
-interface fileServerFile {
-  Close(): maybePromise<$.GoError>
-  Read(p: $.Bytes): maybePromise<[number, $.GoError]>
-  Seek(offset: bigint, whence: number): maybePromise<[bigint, $.GoError]>
-  Readdir(count: number): maybePromise<[$.Slice<fs.FileInfo> | null, $.GoError]>
-  Stat(): maybePromise<[fs.FileInfo | null, $.GoError]>
-}
-
-export function FS(fsys: fs.FS): FileSystem {
-  return {
-    async Open(name: string): Promise<[File | null, $.GoError]> {
-      const cleaned = cleanFileServerPath(name)
-      const [file, err] = (await fsys?.Open(cleaned)) ?? [null, fs.ErrInvalid]
-      if (err != null || file == null) {
-        return [null, err]
-      }
-      return [httpFileFromFSFile(file), null]
-    },
-  }
-}
-
-function httpFileFromFSFile(file: Exclude<fs.File, null>): File {
-  const seek = (file as Partial<io.Seeker>).Seek
-  const readdir = (
-    file as { Readdir?: (count: number) => [$.Slice<fs.FileInfo>, $.GoError] }
-  ).Readdir
-  return {
-    Read: (p) =>
-      file.Read(p instanceof Uint8Array ? p : Uint8Array.from(p ?? [])),
-    Close: () => file.Close(),
-    Stat: () => file.Stat(),
-    Seek:
-      seek == null ?
-        () => [0n, errors.New('net/http: file does not support seek')]
-      : seek.bind(file),
-    Readdir: readdir == null ? () => [null, io.EOF] : readdir.bind(file),
-  }
-}
-
-// FileServer serves files and directories with paths relative to its mounted root.
-export function FileServer(root: fileServerFileSystem | null): Handler {
-  return {
-    async ServeHTTP(w, r): Promise<void> {
-      const req = $.pointerValue<Request | null>(r)
-      if (w == null || req == null) {
-        return
-      }
-      if (req.Method !== MethodGet && req.Method !== MethodHead) {
-        await Error(w, 'method not allowed', StatusMethodNotAllowed)
-        return
-      }
-      const requestPath = req.URL?.Path ?? ''
-      if (requestPath.endsWith('/index.html')) {
-        await fileServerRedirect(w, req, './')
-        return
-      }
-      const name = cleanFileServerPath(requestPath)
-      const [file, err] = (await root?.Open(name)) ?? [null, fs.ErrInvalid]
-      if (err != null || file == null) {
-        await NotFound(w, req)
-        return
-      }
-      try {
-        const [info, statErr] = await file.Stat()
-        if (statErr != null) {
-          await Error(w, await statErr.Error(), StatusInternalServerError)
-          return
-        }
-        if (info?.IsDir?.() === true) {
-          if (!requestPath.endsWith('/')) {
-            await fileServerRedirect(w, req, path.Base(requestPath) + '/')
-            return
-          }
-          const [index, indexErr] = (await root?.Open(
-            name.replace(/\/$/, '') + '/index.html',
-          )) ?? [null, fs.ErrInvalid]
-          if (indexErr == null && index != null) {
-            try {
-              const [indexInfo, statErr] = await index.Stat()
-              if (statErr == null && indexInfo != null && !indexInfo.IsDir()) {
-                await serveContent(
-                  w,
-                  req,
-                  indexInfo.Name(),
-                  index as io.Reader,
-                  Number(indexInfo.Size()),
-                )
-                return
-              }
-            } finally {
-              await index.Close()
-            }
-          }
-          await serveDirectory(w, req, file)
-          return
-        }
-        if (requestPath.endsWith('/')) {
-          const base = path.Base(requestPath)
-          if (base === '/' || base === '.') {
-            await Error(
-              w,
-              'http: attempting to traverse a non-directory',
-              StatusInternalServerError,
-            )
-          } else {
-            await fileServerRedirect(w, req, '../' + base)
-          }
-          return
-        }
-        await serveContent(
-          w,
-          req,
-          info?.Name?.() || req.URL?.Path || '',
-          file as io.Reader,
-          typeof info?.Size === 'function' ? Number(info.Size()) : null,
-        )
-      } finally {
-        await file.Close()
-      }
-    },
-  }
-}
-
-// fileServerRedirect preserves relative routing beneath StripPrefix.
-async function fileServerRedirect(
-  w: ResponseWriter,
-  req: Request,
-  target: string,
-): Promise<void> {
-  if (/%2f/i.test(req.URL?.RawPath ?? '')) {
-    await NotFound(w, req)
-    return
-  }
-  const query = req.URL?.RawQuery ?? ''
-  Header_Set(
-    await w.Header(),
-    'Location',
-    target + (query === '' ? '' : '?' + query),
-  )
-  await w.WriteHeader(StatusMovedPermanently)
-}
-
-// serveDirectory lists directory entries in name order with escaped links.
-async function serveDirectory(
-  w: ResponseWriter,
-  req: Request,
-  file: fileServerFile,
-): Promise<void> {
-  const [entries, err] = await file.Readdir(-1)
-  if (err != null) {
-    await Error(w, 'Error reading directory', StatusInternalServerError)
-    return
-  }
-  const names = $.asArray(entries)
-    .map((entry) => ({
-      name: entry!.Name(),
-      directory: entry!.IsDir(),
-    }))
-    .sort((a, b) => $.stringCompare(a.name, b.name))
-  let body =
-    '<!doctype html>\n<meta name="viewport" content="width=device-width">\n<pre>\n'
-  for (const entry of names) {
-    const suffix = entry.directory ? '/' : ''
-    const href = encodeURIComponent(entry.name).replace(/'/g, '%27') + suffix
-    const label = (entry.name + suffix).replace(/[&<>"']/g, (character) => {
-      switch (character) {
-        case '&':
-          return '&amp;'
-        case '<':
-          return '&lt;'
-        case '>':
-          return '&gt;'
-        case '"':
-          return '&#34;'
-        default:
-          return '&#39;'
-      }
-    })
-    body += `<a href="${href}">${label}</a>\n`
-  }
-  body += '</pre>\n'
-  Header_Set(await w.Header(), 'Content-Type', 'text/html; charset=utf-8')
-  await w.WriteHeader(StatusOK)
-  if (req.Method !== MethodHead) {
-    await w.Write($.stringToBytes(body))
-  }
-}
-
-export function FileServerFS(fsys: fs.FS): Handler {
-  return FileServer(FS(fsys))
-}
-
-export async function ServeFile(
-  w: ResponseWriter | null,
-  r: Request | $.VarRef<Request> | null,
-  _name: string,
-): Promise<void> {
-  const req = $.pointerValue<Request | null>(r)
-  if (w == null || req == null) {
-    return
-  }
-  if (req.Method !== MethodGet && req.Method !== MethodHead) {
-    await Error(w, 'method not allowed', StatusMethodNotAllowed)
-    return
-  }
-  await NotFound(w, req)
-}
-
-export async function ServeFileFS(
-  w: ResponseWriter | null,
-  r: Request | $.VarRef<Request> | null,
-  fsys: fs.FS,
-  name: string,
-): Promise<void> {
-  const req = $.pointerValue<Request | null>(r)
-  if (w == null || req == null) {
-    return
-  }
-  if (req.Method !== MethodGet && req.Method !== MethodHead) {
-    await Error(w, 'method not allowed', StatusMethodNotAllowed)
-    return
-  }
-  const [file, err] = (await FS(fsys).Open(name)) ?? [null, fs.ErrInvalid]
-  if (err != null || file == null) {
-    await NotFound(w, req)
-    return
-  }
-  try {
-    const [info, statErr] = await file.Stat()
-    if (statErr != null) {
-      await Error(w, await statErr.Error(), StatusInternalServerError)
-      return
-    }
-    if (info?.IsDir?.() === true) {
-      await NotFound(w, req)
-      return
-    }
-    await serveContent(
-      w,
-      req,
-      info?.Name?.() || name,
-      file as io.Reader,
-      typeof info?.Size === 'function' ? Number(info.Size()) : null,
-    )
-  } finally {
-    await file.Close()
-  }
-}
-
-function cleanFileServerPath(name: string): string {
-  const parts: string[] = []
-  for (const part of name.split('?')[0].split('/')) {
-    if (part === '' || part === '.') {
-      continue
-    }
-    if (part === '..') {
-      parts.pop()
-      continue
-    }
-    parts.push(part)
-  }
-  return parts.length === 0 ? '.' : parts.join('/')
 }
 
 export class CrossOriginProtection {
@@ -685,64 +413,59 @@ function wildcardPatternMatches(pattern: string, path: string): boolean {
 }
 
 export class Server {
-  public Addr: string
-  public BaseContext: ((listener: any) => context.Context) | null
+  public Addr = ''
+  public BaseContext:
+    | ((listener: any) => maybePromise<context.Context>)
+    | null = null
   public ConnContext:
-    | ((ctx: context.Context, conn: any) => context.Context)
-    | null
-  public Handler: Handler | null
-  public DisableGeneralOptionsHandler: boolean
-  public TLSConfig: any
-  public ReadTimeout: bigint
-  public ReadTimeoutHandler: any
-  public ReadHeaderTimeout: bigint
-  public WriteTimeout: bigint
-  public IdleTimeout: bigint
-  public MaxHeaderBytes: number
-  public TLSNextProto: Map<string, any> | null
-  public ConnState: ((conn: any, state: ConnState) => void) | null
-  public ErrorLog: any
-  public HTTP2: HTTP2Config | null
-  public Protocols: Protocols | null
+    | ((ctx: context.Context, conn: any) => maybePromise<context.Context>)
+    | null = null
+  public Handler: Handler | null = null
+  public DisableGeneralOptionsHandler = false
+  public DisableClientPriority = false
+  public TLSConfig: any = null
+  public ReadTimeout: time.Duration = 0n
+  public ReadHeaderTimeout: time.Duration = 0n
+  public WriteTimeout: time.Duration = 0n
+  public IdleTimeout: time.Duration = 0n
+  public MaxHeaderBytes = 0
+  public MaxHeaderValueCount = 0
+  public TLSNextProto: Map<string, any> | null = null
+  public ConnState: ((conn: any, state: ConnState) => void) | null = null
+  public ErrorLog: any = null
+  public HTTP2: HTTP2Config | $.VarRef<HTTP2Config> | null = null
+  public Protocols: Protocols | $.VarRef<Protocols> | null = null
+  private closed = false
 
   constructor(init?: Partial<Server>) {
-    this.Addr = init?.Addr ?? ''
-    this.BaseContext = init?.BaseContext ?? null
-    this.ConnContext = init?.ConnContext ?? null
-    this.Handler = init?.Handler ?? null
-    this.DisableGeneralOptionsHandler =
-      init?.DisableGeneralOptionsHandler ?? false
-    this.TLSConfig = init?.TLSConfig ?? null
-    this.ReadTimeout = init?.ReadTimeout ?? 0n
-    this.ReadTimeoutHandler = (init as any)?.ReadTimeoutHandler ?? null
-    this.ReadHeaderTimeout = init?.ReadHeaderTimeout ?? 0n
-    this.WriteTimeout = init?.WriteTimeout ?? 0n
-    this.IdleTimeout = init?.IdleTimeout ?? 0n
-    this.MaxHeaderBytes = init?.MaxHeaderBytes ?? 0
-    this.TLSNextProto = init?.TLSNextProto ?? null
-    this.ConnState = init?.ConnState ?? null
-    this.ErrorLog = init?.ErrorLog ?? null
-    this.HTTP2 = init?.HTTP2 ?? null
-    this.Protocols = init?.Protocols ?? null
+    Object.assign(this, init)
   }
 
   public ListenAndServe(): $.GoError {
+    if (this.closed) {
+      return ErrServerClosed
+    }
     return errors.New(
       'net/http: Server.ListenAndServe is not implemented in GoScript',
     )
   }
 
   public ListenAndServeTLS(_certFile: string, _keyFile: string): $.GoError {
+    if (this.closed) {
+      return ErrServerClosed
+    }
     return errors.New(
       'net/http: Server.ListenAndServeTLS is not implemented in GoScript',
     )
   }
 
   public Close(): $.GoError {
+    this.closed = true
     return null
   }
 
   public Shutdown(_ctx: context.Context): $.GoError {
+    this.closed = true
     return null
   }
 
@@ -765,7 +488,7 @@ export class Server {
     return (this.Handler ?? DefaultServeMux).ServeHTTP(w, r)
   }
 
-  public RegisterOnShutdown(_f: () => void): void {}
+  public RegisterOnShutdown(_f: (() => void) | null): void {}
 
   public SetKeepAlivesEnabled(_v: boolean): void {}
 }
@@ -800,10 +523,11 @@ export function ServeTLS(
 }
 
 export class PushOptions {
-  public Header: Header
+  public Method = ''
+  public Header: Header = null
 
   constructor(init?: Partial<PushOptions>) {
-    this.Header = init?.Header ?? new Header()
+    Object.assign(this, init)
   }
 }
 
@@ -1074,7 +798,13 @@ function stripHostPort(hostport: string): string {
   return match == null ? hostport : (match[1] ?? match[2] ?? hostport)
 }
 
-export const DefaultServeMux = new ServeMux()
+export let DefaultServeMux = new ServeMux()
+
+export function __goscript_set_DefaultServeMux(
+  value: ServeMux | $.VarRef<ServeMux> | null,
+): void {
+  DefaultServeMux = $.pointerValueOrNil(value) as ServeMux
+}
 
 export function NewServeMux(): ServeMux {
   return new ServeMux()
@@ -1084,7 +814,7 @@ export function Handle(pattern: string, handler: Handler | null): void {
   DefaultServeMux.Handle(pattern, handler)
 }
 
-export function HandleFunc(pattern: string, handler: HandlerFunc): void {
+export function HandleFunc(pattern: string, handler: HandlerFunc | null): void {
   DefaultServeMux.HandleFunc(pattern, handler)
 }
 
@@ -1128,7 +858,7 @@ export function AllowQuerySemicolons(handler: Handler | null): Handler {
   }
 }
 
-export function MaxBytesHandler(handler: Handler | null, n: number): Handler {
+export function MaxBytesHandler(handler: Handler | null, n: bigint): Handler {
   return {
     ServeHTTP(w, r) {
       const req = $.pointerValue<Request | null>(r)
@@ -1150,148 +880,84 @@ export function RedirectHandler(url: string, code: number): Handler {
   }
 }
 
+// TimeoutHandler runs handler for at most dt. It keeps the response until the
+// handler ends, and answers with msg and status 503 if that takes too long.
 export function TimeoutHandler(
   handler: Handler | null,
-  _dt: number,
+  dt: time.Duration,
   msg: string,
 ): Handler {
+  const page =
+    msg !== '' ? msg : (
+      '<html><head><title>Timeout</title></head><body><h1>Timeout</h1></body></html>'
+    )
   return {
     async ServeHTTP(w, r) {
-      if (handler == null) {
-        await Error(w, msg, StatusServiceUnavailable)
-        return
+      const req = $.pointerValue<Request>(r)
+      const [ctx, cancel] = context.WithTimeout(req.Context(), dt)
+      const response = new timeoutWriter()
+      let stop = (): void => {}
+      try {
+        const ended = Promise.resolve(
+          handler!.ServeHTTP(response, req.WithContext(ctx)),
+        ).then(() => true)
+        const late = new Promise<boolean>((resolve) => {
+          stop = context.AfterFunc(ctx, () => resolve(false))
+        })
+        if (await Promise.race([ended, late])) {
+          const header = await w!.Header()
+          for (const [key, values] of $.pointerValue<Map<string, any>>(
+            response.Header() as never,
+          )) {
+            $.mapSet(header as never, key, values)
+          }
+          await w!.WriteHeader(response.code || StatusOK)
+          await w!.Write(response.bytes())
+          return
+        }
+        ended.catch(() => {})
+        await w!.WriteHeader(StatusServiceUnavailable)
+        response.err = ctx!.Err()
+        if (response.err === context.DeadlineExceeded) {
+          response.err = ErrHandlerTimeout
+          await w!.Write($.stringToBytes(page))
+        }
+      } finally {
+        stop()
+        cancel!()
       }
-      return handler.ServeHTTP(w, r)
     },
   }
 }
 
-export async function ServeContent(
-  w: ResponseWriter | null,
-  req: Request | $.VarRef<Request> | null,
-  _name: string,
-  _modtime: time.Time,
-  content: io.Reader | null,
-): Promise<void> {
-  await serveContent(w, $.pointerValueOrNil(req), _name, content, null)
-}
+// timeoutWriter keeps the response of the handler of a TimeoutHandler.
+class timeoutWriter implements ResponseWriter {
+  public code = 0
+  public err: $.GoError = null
+  private readonly header = new Header()
+  private readonly body = new bytes.Buffer()
 
-// sniffLen is the most bytes that DetectContentType considers.
-const sniffLen = 512
+  public Header(): Header {
+    return this.header
+  }
 
-async function serveContent(
-  w: ResponseWriter | null,
-  req: Request | null,
-  name: string,
-  content: io.Reader | null,
-  knownSize: number | null,
-): Promise<void> {
-  // Browser media seeks depend on FileServer and ServeContent sharing byte-range semantics.
-  if (content == null) {
-    await NotFound(w, req as Request | null)
-    return
-  }
-  if (w == null) {
-    return
-  }
-  const header = await w.Header()
-  const seeker = content as io.Reader & Partial<io.Seeker>
-  // A Content-Type entry with no value tells ServeContent to send no type.
-  if (!Header_has(header, 'Content-Type')) {
-    let contentType = mime.TypeByExtension(path.Ext(name))
-    if (contentType === '' && typeof seeker.Seek === 'function') {
-      // Detect the type from the first bytes, as net/http does, then rewind.
-      const sniffed = new Uint8Array(sniffLen)
-      const [n] = await io.ReadFull(content, sniffed)
-      contentType = DetectContentType(sniffed.subarray(0, n))
-      const [, err] = await seeker.Seek(0n, io.SeekStart)
-      if (err != null) {
-        await Error(w, "seeker can't seek", StatusInternalServerError)
-        return
-      }
+  public Write(p: $.Slice<number>): [number, $.GoError] {
+    if (this.err !== null) {
+      return [0, this.err]
     }
-    if (contentType !== '') {
-      Header_Set(header, 'Content-Type', contentType)
+    this.WriteHeader(StatusOK)
+    return this.body.Write(p)
+  }
+
+  public WriteHeader(code: number): void {
+    if (this.err === null && this.code === 0) {
+      this.code = code
     }
   }
-  const rangeHeader = req?.Header == null ? '' : Header_Get(req.Header, 'Range')
-  if (rangeHeader === '' && knownSize != null) {
-    Header_Set(header, 'Content-Length', String(knownSize))
-    await w.WriteHeader(StatusOK)
-    if (req?.Method !== MethodHead) {
-      await io.Copy(w as io.Writer, content)
-    }
-    return
-  }
 
-  if (typeof seeker.Seek !== 'function') {
-    const [data, err] = await io.ReadAll(content)
-    if (err != null) {
-      await Error(w, await err.Error(), StatusInternalServerError)
-      return
-    }
-    const body = data ?? new Uint8Array(0)
-    Header_Set(header, 'Content-Length', String(body.length))
-    await w.WriteHeader(StatusOK)
-    if (req?.Method !== MethodHead) {
-      await w.Write(body)
-    }
-    return
+  public bytes(): $.Bytes {
+    return this.body.Bytes()
   }
-
-  let size = knownSize
-  if (size == null) {
-    const [end, err] = await seeker.Seek(0n, io.SeekEnd)
-    if (err != null) {
-      await Error(w, await err.Error(), StatusInternalServerError)
-      return
-    }
-    size = Number(end)
-  }
-  const [, seekErr] = await seeker.Seek(0n, io.SeekStart)
-  if (seekErr != null) {
-    await Error(w, await seekErr.Error(), StatusInternalServerError)
-    return
-  }
-
-  Header_Set(header, 'Accept-Ranges', 'bytes')
-  const parsedRange =
-    rangeHeader === '' ? null : parseHTTPRange(rangeHeader, size)
-  if (parsedRange?.error === true) {
-    Header_Set(header, 'Content-Range', `bytes */${size}`)
-    Header_Set(header, 'Content-Length', '0')
-    await w.WriteHeader(StatusRequestedRangeNotSatisfiable)
-    return
-  }
-
-  let status = StatusOK
-  let start = 0
-  let length = size
-  if (parsedRange?.range != null) {
-    status = StatusPartialContent
-    start = parsedRange.range.start
-    length = parsedRange.range.length
-    Header_Set(
-      header,
-      'Content-Range',
-      `bytes ${start}-${start + length - 1}/${size}`,
-    )
-  }
-  Header_Set(header, 'Content-Length', String(length))
-
-  const [, rangeSeekErr] = await seeker.Seek(BigInt(start), io.SeekStart)
-  if (rangeSeekErr != null) {
-    await Error(w, await rangeSeekErr.Error(), StatusInternalServerError)
-    return
-  }
-  await w.WriteHeader(status)
-  if (req?.Method === MethodHead) {
-    return
-  }
-  if (length === 0) {
-    return
-  }
-  await io.CopyN(w as io.Writer, seeker, BigInt(length))
 }
 
 export * from './stubs.gs.js'

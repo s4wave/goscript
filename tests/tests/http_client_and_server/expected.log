@@ -1,0 +1,46 @@
+200 OK HTTP/1.1 "GET http://site.test/home?x=1 id=\"a b\" <nil> \"http://site.test/login\" http: named cookie not present" map[Content-Type:[text/plain; charset=utf-8]] <nil> <nil> http://site.test/home?x=1
+[id="a b"]
+302 Found HTTP/1.1 "" map[Content-Type:[text/html; charset=utf-8] Location:[/loop]] Get "/loop": stopped after 10 redirects <nil> http://site.test/loop
+201 Created HTTP/1.1 "POST \"body\" 4 <nil> text/x" map[X-Auth:[]] <nil> <nil> http://site.test/echo
+307 Temporary Redirect HTTP/1.1 "" map[Location:[/echo]] <nil> <nil> http://site.test/again
+200 OK HTTP/1.1 "7/811map[a:[1 é 0] b:[2]] map[a:[1 é]]" map[Content-Type:[text/plain; charset=utf-8]] <nil> <nil> http://site.test/form/7/8?a=0&b=2
+201 Created HTTP/1.1 "HEAD \"\" 0 <nil> " map[X-Auth:[]] <nil> <nil> http://site.test/echo
+404 Not Found HTTP/1.1 "404 page not found\n" map[Content-Type:[text/plain; charset=utf-8] X-Content-Type-Options:[nosniff]] <nil> <nil> http://site.test/nothing
+201 Created HTTP/1.1 "GET \"\" 0 <nil> " map[X-Auth:[]] <nil> <nil> http://other.test/echo
+302 Found HTTP/1.1 "<a href=\"/loop\">Found</a>.\n\n" map[Content-Type:[text/html; charset=utf-8] Location:[/loop]] <nil> <nil> http://site.test/loop
+302 Found HTTP/1.1 "" map[Content-Type:[text/html; charset=utf-8] Location:[/loop]] Get "/loop": stay <nil> http://site.test/loop
+Get "http://site.test/echo": context canceled true true
+parse "http://bad host/": invalid character " " in host name
+<nil>
+"POST /p?q=1 HTTP/1.1\r\nHost: h.test\r\nUser-Agent: Go-http-client/1.1\r\nContent-Length: 5\r\nA: 1\r\nAuthorization: Basic dTpw\r\nB: 2\r\nCookie: c=\"v w\"\r\n\r\nhello"
+POST /p?q=1 h.test /p?q=1 5 hello [c="v w"] <nil>
+<nil>
+"PUT / HTTP/1.1\r\nHost: h.test\r\nUser-Agent: Go-http-client/1.1\r\nTransfer-Encoding: chunked\r\nTrailer: Sum\r\n\r\n5\r\nchunk\r\n2\r\ned\r\n0\r\nSum: 9\r\n\r\n"
+[chunked] chunked map[Sum:[9]] <nil>
+"200 OK" 200 3 false map[] "abc" <nil>
+"200 OK" 200 9 false map[] "abc" unexpected EOF
+"404 Not Found" 404 -1 true map[] "all of it" <nil>
+"204 No Content" 204 0 false map[] "" <nil>
+"200" 200 -1 false map[T:[1]] "abc" <nil>
+http: message cannot contain multiple Content-Length headers; got ["3" "4"]
+malformed HTTP status code "20"
+malformed HTTP response "nothing"
+unexpected EOF
+too many Host headers
+malformed HTTP request "GET /"
+invalid method "G@T"
+malformed MIME header: missing colon: "bad header"
+parse "%": invalid URI for request
+malformed HTTP version "HTTP/9"
+a=b <nil>
+ http: invalid Cookie.Name
+q="x,y z" <nil>
+all=1; Path=/p; Domain=d.test; Max-Age=5; HttpOnly; Secure; SameSite=Strict; Partitioned <nil>
+gone=; Expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0 <nil>
+"a" "b" "/x" 0001-01-01 00:00:00 +0000 UTC -1 true true 2 ["Other=1"] false
+"a" "b c" "" 2006-01-02 15:04:05 +0000 UTC 0 false false 0 [] true
+http: invalid cookie name
+http: '=' not found in cookie
+"a" "b" "" 0001-01-01 00:00:00 +0000 UTC 0 false false 0 ["expires=bad"] false
+[a=1 b=2 c="3"] <nil>
+[] http: '=' not found in cookie

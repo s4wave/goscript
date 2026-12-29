@@ -9,38 +9,55 @@ import * as testing from '@goscript/testing/index.js'
 
 export const DefaultRemoteAddr = '1.2.3.4'
 
-class responseBody implements io.ReadCloser {
-  private reader: bytes.Reader
-
-  constructor(data: $.Bytes) {
-    this.reader = bytes.NewReader(Uint8Array.from(data ?? []))
-  }
-
-  public Read(p: $.Bytes): [number, $.GoError] {
-    return this.reader.Read(p)
-  }
-
-  public Close(): $.GoError {
-    return null
-  }
-}
-
+// A ResponseRecorder keeps what a handler writes to a response, for a test to
+// look at.
 export class ResponseRecorder implements http.ResponseWriter {
-  public Code = 200
-  public Body = new bytes.Buffer()
-  public Flushed = false
-  private headerMap = new http.Header()
+  public Code: number
+  public HeaderMap: http.Header
+  public Body: bytes.Buffer | $.VarRef<bytes.Buffer> | null
+  public Flushed: boolean
+
+  // The header is sent with the first byte, so later changes to HeaderMap do
+  // not change it.
+  private sentHeader: http.Header = null
   private wroteHeader = false
+  private result: http.Response | null = null
+
+  constructor(
+    init?: Partial<
+      Pick<ResponseRecorder, 'Code' | 'HeaderMap' | 'Body' | 'Flushed'>
+    >,
+  ) {
+    this.Code = init?.Code ?? 0
+    this.HeaderMap = init?.HeaderMap ?? null
+    this.Body = init?.Body ?? null
+    this.Flushed = init?.Flushed ?? false
+  }
+
+  public clone(): ResponseRecorder {
+    return Object.assign(new ResponseRecorder(), this)
+  }
 
   public Header(): http.Header {
-    return this.headerMap
+    this.HeaderMap ??= new http.Header()
+    return this.HeaderMap
   }
 
   public Write(p: $.Slice<number>): [number, $.GoError] {
     if (!this.wroteHeader) {
+      const header = this.Header()
+      if (
+        !header!.has('Content-Type') &&
+        http.Header_Get(header, 'Transfer-Encoding') === ''
+      ) {
+        http.Header_Set(header, 'Content-Type', http.DetectContentType(p))
+      }
       this.WriteHeader(http.StatusOK)
     }
-    return this.Body.Write(p)
+    $.pointerValueOrNil(this.Body)?.Write(p)
+    return http.bodyAllowedForStatus(this.Code) ?
+        [$.len(p), null]
+      : [0, http.ErrBodyNotAllowed]
   }
 
   public WriteString(s: string): [number, $.GoError] {
@@ -51,8 +68,12 @@ export class ResponseRecorder implements http.ResponseWriter {
     if (this.wroteHeader) {
       return
     }
+    if (statusCode < 100 || statusCode > 999) {
+      $.panic(`invalid WriteHeader code ${statusCode}`)
+    }
     this.wroteHeader = true
     this.Code = statusCode
+    this.sentHeader = http.Header_Clone(this.Header())
   }
 
   public Flush(): void {
@@ -62,17 +83,72 @@ export class ResponseRecorder implements http.ResponseWriter {
     this.Flushed = true
   }
 
+  // Result returns the response that a client gets. It is made once, so it is
+  // to be called after the handler has ended.
   public Result(): http.Response {
-    return new http.Response({
-      Body: new responseBody(this.Body.Bytes()),
-      Header: this.headerMap,
-      StatusCode: this.Code,
+    if (this.result !== null) {
+      return this.result
+    }
+    const header = this.sentHeader ?? http.Header_Clone(this.HeaderMap)
+    const code = this.Code === 0 ? http.StatusOK : this.Code
+    const body = $.pointerValueOrNil(this.Body)
+    const length = http.Header_Get(header, 'Content-Length').trim()
+    this.result = new http.Response({
+      Status: `${String(code).padStart(3, '0')} ${http.StatusText(code)}`,
+      StatusCode: code,
+      Proto: 'HTTP/1.1',
+      ProtoMajor: 1,
+      ProtoMinor: 1,
+      Header: header,
+      Body:
+        body === null ?
+          http.NoBody
+        : io.NopCloser(bytes.NewReader(body.Bytes())),
+      ContentLength:
+        /^[0-9]+$/.test(length) && BigInt(length) < 1n << 63n ?
+          BigInt(length)
+        : -1n,
+      Trailer: this.trailer(header),
     })
+    return this.result
+  }
+
+  // trailer returns the fields that the header announces, and those whose name
+  // tells that they belong to the trailer.
+  private trailer(header: http.Header): http.Header {
+    const announced = header?.get('Trailer')
+    const trailer: http.Header = new http.Header()
+    for (const key of $.asArray(announced ?? null)
+      .join(',')
+      .split(',')) {
+      const name = http.CanonicalHeaderKey(key.trim())
+      const values = this.HeaderMap?.get(name)
+      if (values !== undefined && !untrailed.test(name)) {
+        trailer!.set(name, $.arrayToSlice([...$.asArray(values)]))
+      }
+    }
+    for (const [key, values] of this.HeaderMap ?? []) {
+      if (key.startsWith(http.TrailerPrefix)) {
+        const name = key.slice(http.TrailerPrefix.length)
+        for (const value of $.asArray(values)) {
+          http.Header_Add(trailer, name, value)
+        }
+      }
+    }
+    return announced === undefined && trailer!.size === 0 ? null : trailer
   }
 }
 
+// untrailed matches the fields that a trailer cannot have.
+const untrailed =
+  /^(If-.*|Authorization|Cache-Control|Connection|Content-(Encoding|Length|Range|Type)|Expect|Host|Keep-Alive|Max-Forwards|Pragma|Proxy-(Authenticate|Authorization|Connection)|Range|Realm|Te|Trailer|Transfer-Encoding|Www-Authenticate)$/
+
 export function NewRecorder(): ResponseRecorder {
-  return new ResponseRecorder()
+  return new ResponseRecorder({
+    Code: http.StatusOK,
+    HeaderMap: new http.Header(),
+    Body: new bytes.Buffer(),
+  })
 }
 
 export function NewRequest(
@@ -92,17 +168,21 @@ export function NewRequestWithContext(
   if (ctx == null) {
     throw errors.New('nil context')
   }
-  const [req, err] = http.NewRequestWithContext(ctx, method, target, body)
-  if (err != null || req == null) {
-    throw (
-      err ?? errors.New('net/http/httptest: NewRequest returned nil request')
-    )
-  }
-  req.configureTestRequest(
-    requestBodyContentLength(body),
-    target,
-    target.startsWith('https://'),
+  const [parsed, err] = http.parseRequestLine(
+    `${method || 'GET'} ${target} HTTP/1.1`,
   )
+  if (parsed === null) {
+    $.panic('invalid NewRequest arguments; ' + err!.Error())
+  }
+  const req = parsed!.WithContext(ctx)
+  req.Header = new http.Header()
+  req.Body = body === null ? http.NoBody : http.readCloserForBody(body)
+  req.ContentLength = requestBodyContentLength(body)
+  req.RemoteAddr = '192.0.2.1:1234'
+  req.Host ||= 'example.com'
+  if (target.startsWith('https://')) {
+    req.TLS = {}
+  }
   return req
 }
 
@@ -125,7 +205,7 @@ function requestBodyContentLength(body: io.Reader | null): bigint {
 }
 
 export class Server {
-  public ConfigValue: http.Server
+  public Config: http.Server
   public Listener: any = null
   public EnableHTTP2 = false
   public TLS: any = null
@@ -134,8 +214,7 @@ export class Server {
 
   constructor(init?: Partial<Server> & { Handler?: http.Handler | null }) {
     this.handler = init?.Handler ?? null
-    this.ConfigValue =
-      init?.ConfigValue ?? new http.Server({ Handler: this.handler })
+    this.Config = init?.Config ?? new http.Server({ Handler: this.handler })
     this.URL = init?.URL ?? http.RegisterInProcessServer(this.handler)
   }
 
@@ -145,10 +224,6 @@ export class Server {
 
   public Close(): void {
     http.UnregisterInProcessServer(this.URL)
-  }
-
-  public Config(): http.Server {
-    return this.ConfigValue
   }
 
   public Start(): void {}
@@ -175,29 +250,8 @@ class serverTransport implements http.RoundTripper {
     if (request == null) {
       return [null, errors.New('net/http: nil Request')]
     }
-    const recorder = NewRecorder()
-    let closeErr: $.GoError | undefined
-    try {
-      const served = this.server.ServeHTTP(recorder, serverRequest(request))
-      if (served instanceof Promise) {
-        await served
-      }
-    } finally {
-      closeErr = (await request.Body?.Close?.()) ?? null
-    }
-    if (closeErr != null) {
-      return [null, closeErr]
-    }
-    const response = recorder.Result()
-    if (request.Method === http.MethodHead) {
-      response.clearBodyForHead()
-    }
-    return [response, null]
+    return await http.handlerRoundTrip(request, this.server)
   }
-}
-
-function serverRequest(request: http.Request): http.Request {
-  return request.asServerRequest()
 }
 
 export function NewServer(handler: http.Handler | null): Server {

@@ -6,8 +6,8 @@ import * as url from '@goscript/net/url/index.js'
 import * as strings from '@goscript/strings/index.js'
 import * as time from '@goscript/time/index.js'
 
+import type { Cookie } from './cookie.js'
 import { pathUnescape } from './pattern.js'
-
 
 export const StatusContinue = 100
 export const StatusSwitchingProtocols = 101
@@ -90,20 +90,33 @@ export const TrailerPrefix = 'Trailer:'
 export class ProtocolError {
   public ErrorString: string
 
-  constructor(errorString: string) {
-    this.ErrorString = errorString
+  constructor(init?: Partial<{ ErrorString: string }>) {
+    this.ErrorString = init?.ErrorString ?? ''
   }
 
   public Error(): string {
     return this.ErrorString
   }
+
+  // Is lets errors.Is match ErrNotSupported to errors.ErrUnsupported.
+  public Is(err: $.GoError): boolean {
+    return this === ErrNotSupported && err === errors.ErrUnsupported
+  }
 }
 
-export class MaxBytesError {
-  public Limit: number
+$.registerErrorType(
+  'http.ProtocolError',
+  ProtocolError,
+  [$.structField('ErrorString', $.basicType('string'), [0], 0, true)],
+  [$.methodSignature('Is', [['err', 'error']], [$.basicType('bool')], true)],
+)
 
-  constructor(init?: Partial<MaxBytesError>) {
-    this.Limit = init?.Limit ?? 0
+// MaxBytesError is the error of a reader of MaxBytesReader past its limit.
+export class MaxBytesError {
+  public Limit: bigint
+
+  constructor(init?: Partial<{ Limit: bigint }>) {
+    this.Limit = init?.Limit ?? 0n
   }
 
   public Error(): string {
@@ -111,21 +124,31 @@ export class MaxBytesError {
   }
 }
 
-export const ErrNotSupported = new ProtocolError('feature not supported')
-export const ErrUnexpectedTrailer = new ProtocolError(
-  'trailer header without chunked transfer encoding',
-)
-export const ErrMissingBoundary = new ProtocolError(
-  'no multipart boundary param in Content-Type',
-)
-export const ErrNotMultipart = new ProtocolError(
-  "request Content-Type isn't multipart/form-data",
-)
-export const ErrHeaderTooLong = new ProtocolError('header too long')
-export const ErrShortBody = new ProtocolError('entity body too short')
-export const ErrMissingContentLength = new ProtocolError(
-  'missing ContentLength in HEAD response',
-)
+$.registerErrorType('http.MaxBytesError', MaxBytesError, [
+  $.structField('Limit', $.basicType('int64'), [0], 0, true),
+])
+
+export const ErrNotSupported = new ProtocolError({
+  ErrorString: 'feature not supported',
+})
+export const ErrUnexpectedTrailer = new ProtocolError({
+  ErrorString: 'trailer header without chunked transfer encoding',
+})
+export const ErrMissingBoundary = new ProtocolError({
+  ErrorString: 'no multipart boundary param in Content-Type',
+})
+export const ErrNotMultipart = new ProtocolError({
+  ErrorString: "request Content-Type isn't multipart/form-data",
+})
+export const ErrHeaderTooLong = new ProtocolError({
+  ErrorString: 'header too long',
+})
+export const ErrShortBody = new ProtocolError({
+  ErrorString: 'entity body too short',
+})
+export const ErrMissingContentLength = new ProtocolError({
+  ErrorString: 'missing ContentLength in HEAD response',
+})
 export const ErrBodyNotAllowed = errors.New(
   'http: request method or response status code does not allow body',
 )
@@ -152,7 +175,9 @@ export const ErrSkipAltProtocol = errors.New(
 export const ErrUseLastResponse = errors.New('net/http: use last response')
 export const ErrWriteAfterFlush = errors.New('unused')
 export const errBlankCookie = errors.New('http: blank cookie')
-export const errEqualNotFoundInCookie = errors.New("http: '=' not found in cookie")
+export const errEqualNotFoundInCookie = errors.New(
+  "http: '=' not found in cookie",
+)
 export const errInvalidCookieName = errors.New('http: invalid cookie name')
 export const errInvalidCookieValue = errors.New('http: invalid cookie value')
 export const errCookieNumLimitExceeded = errors.New(
@@ -260,6 +285,11 @@ export const Header = Map as {
   new (entries?: Iterable<readonly [string, $.Slice<string>]> | null): HeaderMap
 }
 
+$.registerNamedType(
+  'http.Header',
+  $.mapType($.basicType('string'), $.sliceType($.basicType('string'))),
+)
+
 export function CanonicalHeaderKey(s: string): string {
   return canonicalMIMEHeaderKey(s)
 }
@@ -281,7 +311,9 @@ export function headerMap(h: HeaderValue): Header {
 }
 
 // headerEntries iterates a Header's entries; a nil Header has none.
-export function headerEntries(h: HeaderValue): Iterable<[string, $.Slice<string>]> {
+export function headerEntries(
+  h: HeaderValue,
+): Iterable<[string, $.Slice<string>]> {
   return headerMap(h)?.entries() ?? []
 }
 
@@ -339,11 +371,17 @@ export function Header_WriteSubset(
       $.GoError,
       io.IOResult
     > {
-      for (const [key, values] of headerEntries(h)) {
-        if (exclude?.get(key) === true) {
+      // The keys are sorted, and those that are not valid are left out. A value
+      // is on one line.
+      const entries = [...headerEntries(h)].sort(([a], [b]) => (a < b ? -1 : 1))
+      for (const [key, values] of entries) {
+        if (exclude?.get(key) === true || !isToken(key)) {
           continue
         }
-        for (const value of Array.from(values ?? [])) {
+        for (const text of Array.from(values ?? [])) {
+          const value = text
+            .replace(/[\r\n]/g, ' ')
+            .replace(/^[ \t]+|[ \t]+$/g, '')
           const [, err] = yield w.Write($.stringToBytes(`${key}: ${value}\r\n`))
           if (err != null) {
             return err
@@ -405,8 +443,11 @@ export interface ResponseWriter {
 }
 
 export interface CookieJar {
-  SetCookies(u: any, cookies: $.Slice<Cookie | $.VarRef<Cookie> | null>): void
-  Cookies(u: any): $.Slice<Cookie | $.VarRef<Cookie> | null>
+  SetCookies(
+    u: any,
+    cookies: $.Slice<Cookie | $.VarRef<Cookie> | null>,
+  ): io.Awaitable<void>
+  Cookies(u: any): io.Awaitable<$.Slice<Cookie | $.VarRef<Cookie> | null>>
 }
 
 export interface CloseNotifier {
@@ -414,6 +455,10 @@ export interface CloseNotifier {
 }
 
 export function canonicalMIMEHeaderKey(key: string): string {
+  // A key with a byte that it cannot have stays as it is.
+  if (!isToken(key)) {
+    return key
+  }
   let upper = true
   let out = ''
   for (let i = 0; i < key.length; i++) {
@@ -439,22 +484,65 @@ export function urlFromEscaped(escaped: string, rawQuery: string): url.URL {
   return u
 }
 
+// structFields returns the descriptions of the fields of a struct type, each
+// with its name and its type, which is written as in Go or described.
+export function structFields(
+  fields: [string, string | $.TypeInfo][],
+): $.StructFieldInfo[] {
+  let offset = 0
+  return fields.map(([name, type], i) => {
+    let info: string | $.TypeInfo = type
+    let size = 8
+    if (type === 'bool') {
+      size = 1
+    } else if (type === '[]string') {
+      size = 24
+      info = $.sliceType($.basicType('string'))
+    } else if (type === 'string' || type === 'io.ReadCloser') {
+      size = 16
+    } else if (type === 'time.Time') {
+      size = 24
+    } else if (typeof type === 'string' && type.startsWith('*')) {
+      info = $.pointerType(type.slice(1))
+    }
+    if (type === 'http.SameSite') {
+      info = $.basicType('int', type)
+    } else if (
+      typeof type === 'string' &&
+      /^(string|int|int64|bool)$/.test(type)
+    ) {
+      info = $.basicType(type)
+    }
+    offset = size === 1 ? offset : Math.ceil(offset / 8) * 8
+    const exported = /^[A-Z]/.test(name)
+    const field = $.structField(name, info, [i], offset, exported, {
+      ...(exported ? {} : { pkgPath: 'net/http' }),
+    })
+    offset += size
+    return field
+  })
+}
+
+const errClosedBody = errors.New('http: read on closed response body')
+
+// A responseBody is the body of a response that is in memory.
 export class responseBody implements io.ReadCloser {
-  private reader: bytes.Reader
+  private readonly reader: bytes.Reader
+  private closed = false
 
   constructor(data: $.Bytes) {
     this.reader = bytes.NewReader(Uint8Array.from(data ?? []))
   }
 
   public Read(p: $.Bytes): [number, $.GoError] {
-    return this.reader.Read(p)
+    return this.closed ? [0, errClosedBody] : this.reader.Read(p)
   }
 
   public Close(): $.GoError {
+    this.closed = true
     return null
   }
 }
-
 
 export class noBody implements io.ReadCloser {
   public Read(_p: $.Bytes): [number, $.GoError] {
@@ -472,139 +560,9 @@ export class noBody implements io.ReadCloser {
 
 export const NoBody: io.ReadCloser = new noBody()
 
-export class Cookie {
-  public Name: string
-  public Value: string
-  public Quoted: boolean
-  public Path: string
-  public Domain: string
-  public Expires: time.Time
-  public RawExpires: string
-  public MaxAge: number
-  public Secure: boolean
-  public HttpOnly: boolean
-  public SameSite: number
-  public Partitioned: boolean
-  public Raw: string
-  public Unparsed: $.Slice<string>
-
-  constructor(init?: Partial<Cookie>) {
-    this.Name = init?.Name ?? ''
-    this.Value = init?.Value ?? ''
-    this.Quoted = init?.Quoted ?? false
-    this.Path = init?.Path ?? ''
-    this.Domain = init?.Domain ?? ''
-    this.Expires = init?.Expires ?? new time.Time()
-    this.RawExpires = init?.RawExpires ?? ''
-    this.MaxAge = init?.MaxAge ?? 0
-    this.Secure = init?.Secure ?? false
-    this.HttpOnly = init?.HttpOnly ?? false
-    this.SameSite = init?.SameSite ?? 0
-    this.Partitioned = init?.Partitioned ?? false
-    this.Raw = init?.Raw ?? ''
-    this.Unparsed = init?.Unparsed ?? null
-  }
-
-  public String(): string {
-    const parts = [
-      `${this.Name}=${this.Quoted ? quoteCookieValue(this.Value) : this.Value}`,
-    ]
-    if (this.Path !== '') {
-      parts.push(`Path=${this.Path}`)
-    }
-    if (this.Domain !== '') {
-      parts.push(`Domain=${this.Domain}`)
-    }
-    if (this.MaxAge > 0) {
-      parts.push(`Max-Age=${this.MaxAge}`)
-    } else if (this.MaxAge < 0) {
-      parts.push('Max-Age=0')
-    }
-    if (this.HttpOnly) {
-      parts.push('HttpOnly')
-    }
-    if (this.Secure) {
-      parts.push('Secure')
-    }
-    switch (this.SameSite) {
-      case SameSiteLaxMode:
-        parts.push('SameSite=Lax')
-        break
-      case SameSiteStrictMode:
-        parts.push('SameSite=Strict')
-        break
-      case SameSiteNoneMode:
-        parts.push('SameSite=None')
-        break
-    }
-    if (this.Partitioned) {
-      parts.push('Partitioned')
-    }
-    return parts.join('; ')
-  }
-}
-
-export function quoteCookieValue(value: string): string {
-  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
-}
-
 export function isToken(value: string): boolean {
   return /^[!#$%&'*+\-.^_`{}|~0-9A-Za-z]+$/.test(value)
 }
-
-export function validCookieValueByte(code: number): boolean {
-  return (
-    code >= 0x20 &&
-    code < 0x7f &&
-    code !== 0x22 &&
-    code !== 0x3b &&
-    code !== 0x5c
-  )
-}
-
-export function parseCookieValue(
-  raw: string,
-  allowDoubleQuote: boolean,
-): [string, boolean, boolean] {
-  let value = raw
-  let quoted = false
-  if (
-    allowDoubleQuote &&
-    value.length > 1 &&
-    value[0] === '"' &&
-    value[value.length - 1] === '"'
-  ) {
-    value = value.slice(1, -1)
-    quoted = true
-  }
-  for (let i = 0; i < value.length; i++) {
-    if (!validCookieValueByte(value.charCodeAt(i))) {
-      return ['', quoted, false]
-    }
-  }
-  return [value, quoted, true]
-}
-
-export function asciiLower(value: string): [string, boolean] {
-  for (let i = 0; i < value.length; i++) {
-    if (value.charCodeAt(i) > 0x7f) {
-      return ['', false]
-    }
-  }
-  return [value.toLowerCase(), true]
-}
-
-export async function SetCookie(
-  w: ResponseWriter | null,
-  cookie: Cookie | $.VarRef<Cookie> | null,
-): Promise<void> {
-  const c = $.pointerValue<Cookie | null>(cookie)
-  if (w == null || c == null) {
-    return
-  }
-  Header_Add(await w.Header(), 'Set-Cookie', c.String())
-}
-
 
 export function ParseTime(text: string): [time.Time, $.GoError] {
   const date = new globalThis.Date(text)
@@ -860,411 +818,54 @@ export function htmlSig(data: Uint8Array, sig: string): boolean {
   return term === 0x20 || term === 0x3e
 }
 
-export function ParseHTTPVersion(vers: string): [number, number, boolean] {
-  const match = /^HTTP\/(\d+)\.(\d+)$/.exec(vers)
-  if (match == null) {
-    return [0, 0, false]
-  }
-  return [Number(match[1]), Number(match[2]), true]
-}
-
-export function ParseCookie(line: string): [$.Slice<Cookie | null>, $.GoError] {
-  const parts = line.trim().split(';')
-  if (parts.length > 3000) {
-    return [null, errCookieNumLimitExceeded]
-  }
-  if (parts.length === 1 && parts[0] === '') {
-    return [null, errBlankCookie]
-  }
-  const cookies: Array<Cookie | null> = []
-  for (const raw of parts) {
-    const part = raw.trim()
-    const eq = part.indexOf('=')
-    if (eq < 0) {
-      return [null, errEqualNotFoundInCookie]
-    }
-    const name = part.slice(0, eq)
-    if (!isToken(name)) {
-      return [null, errInvalidCookieName]
-    }
-    const [value, quoted, ok] = parseCookieValue(part.slice(eq + 1), true)
-    if (!ok) {
-      return [null, errInvalidCookieValue]
-    }
-    cookies.push(new Cookie({ Name: name, Value: value, Quoted: quoted }))
-  }
-  return [$.arrayToSlice(cookies), null]
-}
-
-export function ParseSetCookie(line: string): [Cookie | null, $.GoError] {
-  const parts = line.trim().split(';')
-  if (parts.length === 1 && parts[0] === '') {
-    return [null, errBlankCookie]
-  }
-  const first = parts[0].trim()
-  const eq = first.indexOf('=')
-  if (eq < 0) {
-    return [null, errEqualNotFoundInCookie]
-  }
-  const name = first.slice(0, eq).trim()
-  if (!isToken(name)) {
-    return [null, errInvalidCookieName]
-  }
-  const [value, quoted, ok] = parseCookieValue(first.slice(eq + 1), true)
-  if (!ok) {
-    return [null, errInvalidCookieValue]
-  }
-  const cookie = new Cookie({
-    Name: name,
-    Value: value,
-    Quoted: quoted,
-    Raw: line,
-  })
-  const unparsed: string[] = []
-  for (const raw of parts.slice(1)) {
-    const part = raw.trim()
-    if (part === '') {
-      continue
-    }
-    const attrEq = part.indexOf('=')
-    const attr = attrEq < 0 ? part : part.slice(0, attrEq)
-    const rawValue = attrEq < 0 ? '' : part.slice(attrEq + 1)
-    const [lowerAttr, ascii] = asciiLower(attr)
-    if (!ascii) {
-      continue
-    }
-    const [attrValue, , attrOK] = parseCookieValue(rawValue, false)
-    if (!attrOK) {
-      unparsed.push(part)
-      continue
-    }
-    switch (lowerAttr) {
-      case 'samesite': {
-        const [lowerValue, valueASCII] = asciiLower(attrValue)
-        if (!valueASCII) {
-          cookie.SameSite = SameSiteDefaultMode
-          continue
-        }
-        switch (lowerValue) {
-          case 'lax':
-            cookie.SameSite = SameSiteLaxMode
-            break
-          case 'strict':
-            cookie.SameSite = SameSiteStrictMode
-            break
-          case 'none':
-            cookie.SameSite = SameSiteNoneMode
-            break
-          default:
-            cookie.SameSite = SameSiteDefaultMode
-            break
-        }
-        continue
-      }
-      case 'secure':
-        cookie.Secure = true
-        continue
-      case 'httponly':
-        cookie.HttpOnly = true
-        continue
-      case 'domain':
-        cookie.Domain = attrValue
-        continue
-      case 'max-age': {
-        if (!/^[+-]?\d+$/.test(attrValue)) {
-          break
-        }
-        let secs = Number.parseInt(attrValue, 10)
-        if (
-          (secs !== 0 && attrValue[0] === '0') ||
-          !Number.isSafeInteger(secs)
-        ) {
-          break
-        }
-        if (secs <= 0) {
-          secs = -1
-        }
-        cookie.MaxAge = secs
-        continue
-      }
-      case 'expires': {
-        cookie.RawExpires = attrValue
-        const parsed = new globalThis.Date(attrValue)
-        if (Number.isNaN(parsed.getTime())) {
-          break
-        }
-        cookie.Expires = time.UnixMilli(BigInt(parsed.getTime()))
-        continue
-      }
-      case 'path':
-        cookie.Path = attrValue
-        continue
-      case 'partitioned':
-        cookie.Partitioned = true
-        continue
-    }
-    unparsed.push(part)
-  }
-  cookie.Unparsed = unparsed.length === 0 ? null : $.arrayToSlice(unparsed)
-  return [cookie, null]
-}
-
-
-export function splitRequestLine(line: string): [string, string, string] {
-  const first = line.indexOf(' ')
-  const last = line.lastIndexOf(' ')
-  if (first <= 0 || last <= first) {
-    return ['', '', '']
-  }
-  return [
-    line.slice(0, first),
-    line.slice(first + 1, last),
-    line.slice(last + 1),
-  ]
-}
-
-export function parseHTTPWire(wire: string): {
-  startLine: string
-  header: Header
-  body: string
-  error: $.GoError
-} {
-  const headerEnd = wire.indexOf('\r\n\r\n')
-  const separatorLength = headerEnd >= 0 ? 4 : 2
-  const fallbackHeaderEnd = headerEnd >= 0 ? headerEnd : wire.indexOf('\n\n')
-  if (fallbackHeaderEnd < 0) {
-    return {
-      startLine: '',
-      header: new Header(),
-      body: '',
-      error: badHTTPMessageError('malformed HTTP message'),
-    }
-  }
-  const head = wire.slice(0, fallbackHeaderEnd).replace(/\r\n/g, '\n')
-  const lines = head.split('\n')
-  const startLine = lines.shift() ?? ''
-  const header = new Header()
-  let lastKey = ''
-  for (const rawLine of lines) {
-    if (rawLine === '') {
-      continue
-    }
-    if ((rawLine[0] === ' ' || rawLine[0] === '\t') && lastKey !== '') {
-      const values = Array.from(header.get(lastKey) ?? [])
-      values[values.length - 1] =
-        `${values[values.length - 1]} ${rawLine.trim()}`
-      header.set(lastKey, $.arrayToSlice(values))
-      continue
-    }
-    const colon = rawLine.indexOf(':')
-    if (colon <= 0) {
-      return {
-        startLine: '',
-        header: new Header(),
-        body: '',
-        error: badHTTPMessageError('malformed MIME header line'),
-      }
-    }
-    lastKey = canonicalMIMEHeaderKey(rawLine.slice(0, colon).trim())
-    Header_Add(header, lastKey, rawLine.slice(colon + 1).trim())
-  }
-  return {
-    startLine,
-    header,
-    body: wire.slice(fallbackHeaderEnd + separatorLength),
-    error: null,
-  }
-}
-
-export function parseHTTPBody(
-  header: Header,
-  rawBody: string,
-): {
-  body: io.ReadCloser
-  contentLength: bigint
-  transferEncoding: $.Slice<string>
-  error: $.GoError
-} {
-  const transferEncoding = Header_Get(header, 'Transfer-Encoding')
-  if (transferEncoding.toLowerCase() === 'chunked') {
-    const chunked = decodeChunkedBody(rawBody)
-    if (chunked.error != null) {
-      return {
-        body: NoBody,
-        contentLength: -1n,
-        transferEncoding: $.arrayToSlice(['chunked']),
-        error: chunked.error,
-      }
-    }
-    return {
-      body: bodyFromString(chunked.body),
-      contentLength: -1n,
-      transferEncoding: $.arrayToSlice(['chunked']),
-      error: null,
-    }
-  }
-  const contentLength = Header_Get(header, 'Content-Length')
-  if (contentLength !== '') {
-    const parsedLength = Number.parseInt(contentLength, 10)
-    if (
-      !/^[0-9]+$/.test(contentLength) ||
-      !Number.isSafeInteger(parsedLength)
-    ) {
-      return {
-        body: NoBody,
-        contentLength: 0n,
-        transferEncoding: null,
-        error: badHTTPMessageError(`bad Content-Length ${contentLength}`),
-      }
-    }
-    return {
-      body: bodyFromString(rawBody.slice(0, parsedLength)),
-      contentLength: BigInt(parsedLength),
-      transferEncoding: null,
-      error: null,
-    }
-  }
-  if (rawBody === '') {
-    return {
-      body: NoBody,
-      contentLength: 0n,
-      transferEncoding: null,
-      error: null,
-    }
-  }
-  return {
-    body: bodyFromString(rawBody),
-    contentLength: -1n,
-    transferEncoding: null,
-    error: null,
-  }
-}
-
-export function decodeChunkedBody(rawBody: string): {
-  body: string
-  error: $.GoError
-} {
-  let offset = 0
-  let body = ''
-  while (true) {
-    const lineEnd = rawBody.indexOf('\r\n', offset)
-    if (lineEnd < 0) {
-      return { body: '', error: io.ErrUnexpectedEOF }
-    }
-    const sizeText = rawBody.slice(offset, lineEnd).split(';', 1)[0].trim()
-    const size = Number.parseInt(sizeText, 16)
-    if (!/^[0-9A-Fa-f]+$/.test(sizeText) || !Number.isSafeInteger(size)) {
-      return { body: '', error: badHTTPMessageError('invalid chunk length') }
-    }
-    offset = lineEnd + 2
-    if (size === 0) {
-      return { body, error: null }
-    }
-    if (offset + size + 2 > rawBody.length) {
-      return { body: '', error: io.ErrUnexpectedEOF }
-    }
-    body += rawBody.slice(offset, offset + size)
-    offset += size
-    if (rawBody.slice(offset, offset + 2) !== '\r\n') {
-      return { body: '', error: badHTTPMessageError('malformed chunk') }
-    }
-    offset += 2
-  }
-}
-
-export function bodyFromString(body: string): io.ReadCloser {
-  return body === '' ? NoBody : new responseBody($.stringToBytes(body))
-}
-
-export function shouldClose(
-  protoMajor: number,
-  protoMinor: number,
-  header: Header,
-): boolean {
-  const connection = Header_Get(header, 'Connection').toLowerCase()
-  if (
-    connection
-      .split(',')
-      .map((part) => part.trim())
-      .includes('close')
-  ) {
-    return true
-  }
-  if (protoMajor < 1 || (protoMajor === 1 && protoMinor === 0)) {
-    return !connection
-      .split(',')
-      .map((part) => part.trim())
-      .includes('keep-alive')
-  }
-  return false
-}
-
-export function badHTTPMessageError(message: string): $.GoError {
-  return errors.New(message)
-}
-
-
 export type httpRange = { start: number; length: number }
 
+// parseHTTPRange returns the parts of size bytes that a Range header asks for,
+// 'no overlap' if it asks only for bytes past the end, and null if it is not
+// valid.
 export function parseHTTPRange(
   header: string,
   size: number,
-): { range: httpRange | null; error: boolean } {
-  if (!header.startsWith('bytes=') || header.includes(',')) {
-    return { range: null, error: true }
+): httpRange[] | 'no overlap' | null {
+  if (header === '') {
+    return []
   }
-  const spec = header.slice('bytes='.length).trim()
-  const dash = spec.indexOf('-')
-  if (dash < 0) {
-    return { range: null, error: true }
-  }
-  const startText = spec.slice(0, dash).trim()
-  const endText = spec.slice(dash + 1).trim()
-  if (startText === '' && endText === '') {
-    return { range: null, error: true }
-  }
-  if (size < 0) {
-    return { range: null, error: true }
-  }
-  if (startText === '') {
-    const suffixLength = parseHTTPRangeNumber(endText)
-    if (suffixLength == null || suffixLength <= 0) {
-      return { range: null, error: true }
-    }
-    if (size === 0) {
-      return { range: null, error: true }
-    }
-    const length = Math.min(suffixLength, size)
-    return { range: { start: size - length, length }, error: false }
-  }
-
-  const start = parseHTTPRangeNumber(startText)
-  if (start == null || start >= size) {
-    return { range: null, error: true }
-  }
-  let end = size - 1
-  if (endText !== '') {
-    const parsedEnd = parseHTTPRangeNumber(endText)
-    if (parsedEnd == null || parsedEnd < start) {
-      return { range: null, error: true }
-    }
-    end = Math.min(parsedEnd, size - 1)
-  }
-  return { range: { start, length: end - start + 1 }, error: false }
-}
-
-export function parseHTTPRangeNumber(value: string): number | null {
-  if (!/^[0-9]+$/.test(value)) {
+  if (!header.startsWith('bytes=')) {
     return null
   }
-  const parsed = Number(value)
-  if (!Number.isSafeInteger(parsed)) {
-    return null
+  const ranges: httpRange[] = []
+  let past = false
+  for (const part of header.slice('bytes='.length).split(',')) {
+    const spec = part.trim()
+    if (spec === '') {
+      continue
+    }
+    const match = /^(\+?[0-9]*)[ \t]*-[ \t]*(\+?[0-9]*)$/.exec(spec)
+    if (match === null || (match[1] === '' && match[2] === '')) {
+      return null
+    }
+    const [first, last] = [match[1], match[2]].map((text) =>
+      text === '' ? null : Number(text),
+    )
+    if (first === null) {
+      // A number alone counts from the end.
+      const length = Math.min(last!, size)
+      ranges.push({ start: size - length, length })
+    } else if (first >= size) {
+      past = true
+    } else if (last !== null && last < first) {
+      return null
+    } else {
+      const end = Math.min(last ?? size - 1, size - 1)
+      ranges.push({ start: first, length: end - first + 1 })
+    }
   }
-  return parsed
+  return past && ranges.length === 0 ? 'no overlap' : ranges
 }
 
-export function readCloserForBody(body: io.Reader | null): io.ReadCloser | null {
+export function readCloserForBody(
+  body: io.Reader | null,
+): io.ReadCloser | null {
   if (body == null) {
     return null
   }
@@ -1275,29 +876,45 @@ export function readCloserForBody(body: io.Reader | null): io.ReadCloser | null 
   return io.NopCloser(body)
 }
 
+// requestBodyInfo returns the body of a request that reads body, its length if
+// it is known, and a function for more copies if it can be read again.
 export function requestBodyInfo(
   body: io.Reader | null,
   unknownLength: bigint,
-): { Body: io.ReadCloser | null; ContentLength: bigint } {
+): {
+  Body: io.ReadCloser | null
+  ContentLength: bigint
+  GetBody: (() => [io.ReadCloser | null, $.GoError]) | null
+} {
   if (body == null) {
-    return { Body: null, ContentLength: 0n }
+    return { Body: null, ContentLength: 0n, GetBody: null }
   }
   const value = $.pointerValueOrNil<io.Reader>(body)
   if (value === NoBody) {
-    return { Body: NoBody, ContentLength: 0n }
+    return { Body: NoBody, ContentLength: 0n, GetBody: null }
   }
-  if (
-    value instanceof bytes.Buffer ||
-    value instanceof bytes.Reader ||
-    value instanceof strings.Reader
-  ) {
-    const length = value.Len()
+  let copy: () => io.Reader
+  if (value instanceof bytes.Buffer) {
+    const data = value.Bytes()
+    copy = () => bytes.NewReader(data)
+  } else if (value instanceof bytes.Reader || value instanceof strings.Reader) {
+    const snapshot = value.clone()
+    copy = () => snapshot.clone()
+  } else {
     return {
-      Body: length === 0 ? NoBody : readCloserForBody(body),
-      ContentLength: BigInt(length),
+      Body: readCloserForBody(body),
+      ContentLength: unknownLength,
+      GetBody: null,
     }
   }
-  return { Body: readCloserForBody(body), ContentLength: unknownLength }
+  const length = value.Len()
+  return length === 0 ?
+      { Body: NoBody, ContentLength: 0n, GetBody: () => [NoBody, null] }
+    : {
+        Body: readCloserForBody(body),
+        ContentLength: BigInt(length),
+        GetBody: () => [io.NopCloser(copy()), null],
+      }
 }
 
 export * from './stubs.gs.js'
