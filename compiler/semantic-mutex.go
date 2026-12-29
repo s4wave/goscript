@@ -173,6 +173,37 @@ type lockSite struct {
 // mutexUnlockOf maps each lock method to the method that releases it.
 var mutexUnlockOf = map[string]string{mutexLock: mutexUnlock, mutexRLock: mutexRUnlock}
 
+// packageReachesSync reports whether pkg is sync or transitively imports sync.
+// A package that never reaches sync cannot reference sync.Mutex or sync.RWMutex.
+func packageReachesSync(pkg *packages.Package) bool {
+	// Return early for missing packages or sync itself.
+	if pkg == nil || pkg.Types == nil {
+		return false
+	}
+	if pkg.Types.Path() == syncPackagePath {
+		return true
+	}
+
+	// Walk transitive imports to check whether sync is reachable.
+	seen := make(map[*types.Package]bool)
+	var walk func(p *types.Package) bool
+	walk = func(p *types.Package) bool {
+		for _, imp := range p.Imports() {
+			if imp.Path() == syncPackagePath {
+				return true
+			}
+			if !seen[imp] {
+				seen[imp] = true
+				if walk(imp) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	return walk(pkg.Types)
+}
+
 // collectLockSites finds the Lock and RLock statements of known mutexes in
 // a function body, outside its function literals, and their critical
 // sections. A mutex that the body unlocks without locking escapes, since its
@@ -180,8 +211,11 @@ var mutexUnlockOf = map[string]string{mutexLock: mutexUnlock, mutexRLock: mutexR
 func collectLockSites(pkg *packages.Package, semPkg *semanticPackage, body *ast.BlockStmt, sites map[*ast.CallExpr]lockSite) {
 	// Find the first call of each method of each mutex, and whether an
 	// Unlock is deferred.
-	calls := make(map[types.Object]map[string]token.Pos)
-	deferred := make(map[types.Object]bool)
+	type mutexBodySummary struct {
+		firstPos map[string]token.Pos
+		deferred bool
+	}
+	var summaries map[types.Object]*mutexBodySummary
 	inspectBody(body, func(node ast.Node) {
 		// Only a method call of a known mutex counts.
 		call, isDefer := stmtCallOf(node)
@@ -192,20 +226,32 @@ func collectLockSites(pkg *packages.Package, semPkg *semanticPackage, body *ast.
 		if mutex == nil {
 			return
 		}
-		if calls[mutex] == nil {
-			calls[mutex] = make(map[string]token.Pos)
+
+		// Record the first call position and any deferred unlock per mutex.
+		if summaries == nil {
+			summaries = make(map[types.Object]*mutexBodySummary)
 		}
-		if _, ok := calls[mutex][name]; !ok {
-			calls[mutex][name] = call.Pos()
+		summary := summaries[mutex]
+		if summary == nil {
+			summary = &mutexBodySummary{firstPos: make(map[string]token.Pos)}
+			summaries[mutex] = summary
 		}
-		deferred[mutex] = deferred[mutex] || isDefer && (name == mutexUnlock || name == mutexRUnlock)
+		if _, ok := summary.firstPos[name]; !ok {
+			summary.firstPos[name] = call.Pos()
+		}
+		if isDefer && (name == mutexUnlock || name == mutexRUnlock) {
+			summary.deferred = true
+		}
 	})
+	if len(summaries) == 0 {
+		return
+	}
 
 	// An Unlock without a Lock in the body releases a lock taken elsewhere.
-	for mutex, names := range calls {
+	for mutex, summary := range summaries {
 		for _, lock := range []string{mutexLock, mutexRLock} {
-			_, locked := names[lock]
-			if pos, unlocked := names[mutexUnlockOf[lock]]; unlocked && !locked {
+			_, locked := summary.firstPos[lock]
+			if pos, unlocked := summary.firstPos[mutexUnlockOf[lock]]; unlocked && !locked {
 				recordPackageMutexEscape(semPkg, mutex, pos)
 			}
 		}
@@ -219,9 +265,10 @@ func collectLockSites(pkg *packages.Package, semPkg *semanticPackage, body *ast.
 				continue
 			}
 			unlock := mutexUnlockOf[name]
-			_, unlocked := calls[mutex][unlock]
+			summary := summaries[mutex]
+			_, unlocked := summary.firstPos[unlock]
 			site := lockSite{mutex: mutex, region: body.List, ok: unlocked}
-			if end := unlockAfter(pkg, node, idx, mutex, unlock); end > idx && !deferred[mutex] {
+			if end := unlockAfter(pkg, node, idx, mutex, unlock); end > idx && !summary.deferred {
 				site.region = statementList(node)[idx+1 : end]
 			}
 			sites[call] = site

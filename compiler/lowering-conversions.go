@@ -1413,7 +1413,7 @@ func fieldReceiverNeedsVarRefValue(ctx lowerFileContext, expr ast.Expr, obj type
 	if ctx.identAliases[obj] != "" {
 		return false
 	}
-	if ctx.localAliases[obj] != "" {
+	if ctx.localAlias(obj) != "" {
 		if varObj, ok := obj.(*types.Var); ok && packageVarReadNeedsPointerValue(varObj.Type()) {
 			return false
 		}
@@ -1742,7 +1742,7 @@ func (o *LoweringOwner) lowerPackageVarAddressExpr(ctx lowerFileContext, expr as
 		// A lazily initialized variable in the same file is initialized by
 		// its getter, which returns its VarRef (other files use an alias,
 		// which lowerIdent already reads through the getter).
-		if ctx.lazyPackageVars[obj] && ctx.localAliases[obj] == "" && ctx.identAliases[obj] == "" {
+		if ctx.lazyPackageVars[obj] && ctx.localAlias(obj) == "" && ctx.identAliases[obj] == "" {
 			return o.lazyPackageVarRead(ctx, "", obj), true
 		}
 		return o.lowerIdent(ctx, typed, true), true

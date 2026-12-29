@@ -4,7 +4,6 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
-	"slices"
 )
 
 // Moves of dead locals.
@@ -30,52 +29,6 @@ import (
 // each iteration has its own. No other reference to the local may be in the
 // statement of the read, which could change it after the read, as in
 // v.X, w = 1, v. A function with defer or goto statements moves nothing.
-
-// collectMoves records in state the reads of locals in decl's body that move
-// their values (see above).
-func collectMoves(ctx lowerFileContext, decl *ast.FuncDecl, state *borrowState) {
-	// A function with defer or goto statements moves nothing.
-	if decl.Body == nil || state.deferred || bodyHasGoto(decl.Body) {
-		return
-	}
-
-	// The last reference to each value variable of the body, and the
-	// parameters and results of its function literals.
-	info := ctx.semPkg.source.TypesInfo
-	last := make(map[*types.Var]*ast.Ident)
-	litParams := make(map[types.Object]bool)
-	ast.Inspect(decl.Body, func(node ast.Node) bool {
-		switch typed := node.(type) {
-		case *ast.FuncLit:
-			fields := typed.Type.Params.List
-			if typed.Type.Results != nil {
-				fields = append(slices.Clip(fields), typed.Type.Results.List...)
-			}
-			for _, field := range fields {
-				for _, name := range field.Names {
-					litParams[info.Defs[name]] = true
-				}
-			}
-		case *ast.Ident:
-			if v, ok := info.Uses[typed].(*types.Var); ok && isValueCopyType(v.Type()) {
-				if prev := last[v]; prev == nil || prev.Pos() < typed.Pos() {
-					last[v] = typed
-				}
-			}
-		}
-		return true
-	})
-
-	// Each last reference of a local that owns its value moves it.
-	for v, ident := range last {
-		if ownsValue(ctx, decl, state, v) && !litParams[v] && lastReadMoves(ctx, decl.Body, v, ident) {
-			if state.moves == nil {
-				state.moves = make(map[*ast.Ident]bool)
-			}
-			state.moves[ident] = true
-		}
-	}
-}
 
 // ownsValue reports whether v, a variable that decl's body refers to, is
 // declared in the body, and is neither boxed nor a local that holds a
@@ -151,18 +104,6 @@ func simpleStmtOf(path []ast.Node) ast.Stmt {
 		}
 	}
 	return nil
-}
-
-// bodyHasGoto reports whether body has a goto statement.
-func bodyHasGoto(body *ast.BlockStmt) bool {
-	found := false
-	ast.Inspect(body, func(node ast.Node) bool {
-		if branch, ok := node.(*ast.BranchStmt); ok && branch.Tok == token.GOTO {
-			found = true
-		}
-		return !found
-	})
-	return found
 }
 
 // movedLocalValue reports whether expr, a local or a field of one, is a read

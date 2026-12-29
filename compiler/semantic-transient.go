@@ -108,16 +108,73 @@ func transientCandidates(pkg *packages.Package, fn *types.Func, decl *ast.FuncDe
 		}
 	}
 
-	// A pointer to a plain value is a candidate when each use may be
-	// transient.
-	var candidates []*transientCandidate
+	// Track all pointer-to-plain-value candidates in a single AST pass over
+	// the body instead of walking the body once per parameter.
+	var ordered []*transientCandidate
+	var orderedObjs []types.Object
+	var active map[types.Object]*transientCandidate
 	for _, v := range vars {
 		if v.obj == nil || !isTransientPointerType(v.obj.Type()) {
 			continue
 		}
-		deps, ok := transientUses(pkg, decl.Body, v.obj, overrideFacts)
-		if ok {
-			candidates = append(candidates, &transientCandidate{transientSlot{fn, v.index}, deps})
+		cand := &transientCandidate{slot: transientSlot{fn, v.index}}
+		ordered = append(ordered, cand)
+		orderedObjs = append(orderedObjs, v.obj)
+		if active == nil {
+			active = make(map[types.Object]*transientCandidate, len(vars))
+		}
+		active[v.obj] = cand
+	}
+	if len(active) == 0 {
+		return nil
+	}
+
+	// Inspect every use of any active candidate with a shared ancestor stack.
+	var stackBuf [32]ast.Node
+	stack := stackBuf[:0]
+	uses := pkg.TypesInfo.Uses
+	ast.Inspect(decl.Body, func(node ast.Node) bool {
+		// Stop once every candidate has been disqualified, and maintain stack.
+		if len(active) == 0 {
+			return false
+		}
+		if node == nil {
+			stack = stack[:len(stack)-1]
+			return true
+		}
+		stack = append(stack, node)
+
+		// Look up whether this identifier uses an active pointer candidate.
+		ident, isIdent := node.(*ast.Ident)
+		if !isIdent {
+			return true
+		}
+		obj := uses[ident]
+		cand := active[obj]
+		if cand == nil {
+			return true
+		}
+
+		// Judge the use against its enclosing nodes and record dependencies.
+		dep, transient := transientUse(pkg, stack, overrideFacts)
+		if !transient {
+			delete(active, obj)
+			return true
+		}
+		if dep != nil {
+			cand.deps = append(cand.deps, *dep)
+		}
+		return true
+	})
+
+	// Return surviving candidates in original parameter order.
+	if len(active) == 0 {
+		return nil
+	}
+	candidates := ordered[:0]
+	for idx, obj := range orderedObjs {
+		if active[obj] != nil {
+			candidates = append(candidates, ordered[idx])
 		}
 	}
 	return candidates
@@ -138,37 +195,6 @@ func isTransientPointerType(typ types.Type) bool {
 	}
 	basic, ok := types.Unalias(pointer.Elem()).Underlying().(*types.Basic)
 	return ok && basic.Kind() != types.UnsafePointer && basic.Kind() != types.Invalid
-}
-
-// transientUses reports whether every use of obj in body may be transient,
-// and the parameters that the uses pass obj to.
-func transientUses(pkg *packages.Package, body *ast.BlockStmt, obj types.Object, overrideFacts *OverrideFacts) ([]transientSlot, bool) {
-	// Each use is judged by the nodes that enclose it.
-	var deps []transientSlot
-	ok := true
-	var stack []ast.Node
-	ast.Inspect(body, func(node ast.Node) bool {
-		// The stack holds the nodes from body to the current one.
-		if !ok {
-			return false
-		}
-		if node == nil {
-			stack = stack[:len(stack)-1]
-			return true
-		}
-		stack = append(stack, node)
-
-		// A use of obj needs its enclosing nodes to be transient.
-		if ident, isIdent := node.(*ast.Ident); isIdent && pkg.TypesInfo.Uses[ident] == obj {
-			dep, useOK := transientUse(pkg, stack, overrideFacts)
-			ok = useOK
-			if useOK && dep != nil {
-				deps = append(deps, *dep)
-			}
-		}
-		return true
-	})
-	return deps, ok
 }
 
 // transientUse judges the use of a pointer at the top of stack. It reports

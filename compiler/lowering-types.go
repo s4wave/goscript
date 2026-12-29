@@ -519,7 +519,7 @@ func (o *LoweringOwner) aliasTypeExpr(ctx lowerFileContext, alias *types.Alias) 
 
 	// Qualify the escaped name by the package it is imported from.
 	baseName := safeIdentifier(alias.Obj().Name())
-	if localAlias := ctx.localAliases[alias.Obj()]; localAlias != "" {
+	if localAlias := ctx.localAlias(alias.Obj()); localAlias != "" {
 		baseName = localAlias + "." + baseName
 	} else if importAlias := ctx.importPaths[alias.Obj().Pkg().Path()]; importAlias != "" {
 		baseName = importAlias + "." + baseName

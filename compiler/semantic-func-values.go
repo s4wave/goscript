@@ -83,6 +83,8 @@ type funcFactsWalker struct {
 	taken map[funcValue]bool
 	// lockSites holds the Lock and RLock statements of known mutexes.
 	lockSites map[*ast.CallExpr]lockSite
+	// hasSync reports whether the package can reference sync mutex types.
+	hasSync bool
 }
 
 // collectFunctionFacts records the calls and direct async causes of the
@@ -107,24 +109,10 @@ func collectFunctionFacts(
 		immediate:     make(map[*ast.FuncLit]bool),
 		taken:         make(map[funcValue]bool),
 		lockSites:     make(map[*ast.CallExpr]lockSite),
+		hasSync:       packageReachesSync(pkg),
 	}
 	semPkg.funcLits = make(map[token.Pos]*semanticFunction)
 	semPkg.lockSections = make(map[token.Pos]*semanticFunction)
-
-	// Find the critical sections of every function and literal body.
-	for _, file := range pkg.Syntax {
-		ast.Inspect(file, func(node ast.Node) bool {
-			switch typed := node.(type) {
-			case *ast.FuncDecl:
-				if typed.Body != nil {
-					collectLockSites(pkg, semPkg, typed.Body, w.lockSites)
-				}
-			case *ast.FuncLit:
-				collectLockSites(pkg, semPkg, typed.Body, w.lockSites)
-			}
-			return true
-		})
-	}
 	semPkg.lazyInits = make(map[types.Object]*semanticFunction)
 	top := &semanticFunction{calls: make(map[*types.Func]bool)}
 
@@ -144,6 +132,12 @@ func collectFunctionFacts(
 
 // walkFuncDecl walks the body of a declared function.
 func (w *funcFactsWalker) walkFuncDecl(decl *ast.FuncDecl) {
+	// Record mutex critical sections before walking the body calls.
+	if w.hasSync && decl.Body != nil {
+		collectLockSites(w.pkg, w.semPkg, decl.Body, w.lockSites)
+	}
+
+	// Walk the body of the declared function when present.
 	fn, _ := w.pkg.TypesInfo.Defs[decl.Name].(*types.Func)
 	semFn := w.model.semanticFunction(fn)
 	if semFn == nil {
@@ -300,6 +294,9 @@ func (w *funcFactsWalker) literal(lit *ast.FuncLit) *semanticFunction {
 	// A literal walked before keeps its node.
 	if node := w.semPkg.funcLits[lit.Pos()]; node != nil {
 		return node
+	}
+	if w.hasSync && lit.Body != nil {
+		collectLockSites(w.pkg, w.semPkg, lit.Body, w.lockSites)
 	}
 	node := newSyntheticNode(lit.Pos(), w.pkg.Types, funcLitNodeName)
 	w.semPkg.funcLits[lit.Pos()] = node

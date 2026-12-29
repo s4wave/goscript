@@ -296,6 +296,7 @@ func (o *LoweringOwner) lowerPackage(
 		outputNames[sourcePath] = binding.outputName
 	}
 	methodIndex := buildPackageMethodIndex(semPkg)
+	refIndex := o.newPackageRefIndex(semPkg, declFiles, outputNames)
 	liveQueries := newLiveQueries(model, semPkg)
 	files := make([]*loweredFile, len(semPkg.source.Syntax))
 	fileDiagnostics := make([][]Diagnostic, len(files))
@@ -315,6 +316,7 @@ func (o *LoweringOwner) lowerPackage(
 			declFiles:                 declFiles,
 			outputNames:               outputNames,
 			methodIndex:               methodIndex,
+			refIndex:                  refIndex,
 			lazyPackageVars:           semPkg.lazyVars,
 			asyncLazy:                 newAsyncLazyState(asyncLazy),
 			liveQueries:               liveQueries,
@@ -582,6 +584,7 @@ type lowerFileRequest struct {
 	declFiles                 map[types.Object]string
 	outputNames               map[string]string
 	methodIndex               packageMethodIndex
+	refIndex                  *packageRefIndex
 	lazyPackageVars           map[types.Object]bool
 	asyncLazy                 *asyncLazyState
 	liveQueries               *liveQueries
@@ -632,7 +635,7 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 	importPaths := make(map[string]string, impCap)
 	importNames := make(map[string]string, impCap)
 	importObjects := make(map[*types.PkgName]string, impCap)
-	localRefs := o.analyzeLocalFileReferences(semPkg, file, sourcePath, associatedMethods, declFiles, outputNames)
+	localRefs := o.analyzeLocalFileReferencesWithIndex(semPkg, file, sourcePath, associatedMethods, declFiles, outputNames, req.refIndex)
 	reservedImportAliases := localRefs.reservedNames
 	seenImport := make(map[string]bool, impCap)
 	namedImportPaths := make(map[string]bool, impCap)
@@ -749,6 +752,7 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 		importObjects:     importObjects,
 		sourcePath:        sourcePath,
 		localAliases:      localRefs.aliases,
+		refIndex:          req.refIndex,
 		runtimeAliases:    make(map[string]bool),
 		lazyPackageVars:   lazyPackageVars,
 		asyncLazy:         asyncLazy,
@@ -833,14 +837,8 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 	}
 
 	// Classify sibling imports from the value references produced by lowering.
-	localImports := make([]loweredImport, 0, len(localRefs.aliases))
-	seenLocalImport := make(map[string]bool)
-	for _, alias := range localRefs.aliases {
-		if seenLocalImport[alias] {
-			continue
-		}
-		seenLocalImport[alias] = true
-		source := localRefs.aliasSources[alias]
+	localImports := make([]loweredImport, 0, len(localRefs.aliasSources))
+	for alias, source := range localRefs.aliasSources {
 		typeOnly := !ctx.runtimeAliases[alias]
 		localImports = append(localImports, loweredImport{
 			alias:      alias,

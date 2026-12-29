@@ -242,15 +242,17 @@ type lowerFileContext struct {
 	model          *SemanticModel
 	// liveQueries records the reachability answers the package's lowering
 	// reads.
-	liveQueries     *liveQueries
-	semPkg          *semanticPackage
-	file            *ast.File
-	importAliases   map[string]string
-	importPaths     map[string]string
-	importNames     map[string]string
-	importObjects   map[*types.PkgName]string
-	sourcePath      string
-	localAliases    map[types.Object]string
+	liveQueries   *liveQueries
+	semPkg        *semanticPackage
+	file          *ast.File
+	importAliases map[string]string
+	importPaths   map[string]string
+	importNames   map[string]string
+	importObjects map[*types.PkgName]string
+	sourcePath    string
+	localAliases  map[types.Object]string
+	// refIndex resolves sibling-file aliases for package-level objects.
+	refIndex        *packageRefIndex
 	lazyPackageVars map[types.Object]bool
 	asyncLazy       *asyncLazyState
 	identAliases    map[types.Object]string
@@ -413,7 +415,7 @@ func (ctx lowerFileContext) canReferenceObjectPackage(obj types.Object) bool {
 	if ctx.importPaths[pkgPath] != "" {
 		return true
 	}
-	if ctx.localAliases[obj] != "" {
+	if ctx.localAlias(obj) != "" {
 		return true
 	}
 	return false

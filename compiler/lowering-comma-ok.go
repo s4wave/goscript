@@ -2,9 +2,7 @@ package compiler
 
 import (
 	"go/ast"
-	"go/token"
 	"go/types"
-	"maps"
 )
 
 // Comma-ok reads.
@@ -31,44 +29,6 @@ func isCommaOkRead(ctx lowerFileContext, expr ast.Expr) bool {
 		return isMapType(ctx.semPkg.source.TypesInfo.TypeOf(typed.X))
 	}
 	return false
-}
-
-// collectCommaOkShares returns the variables that body, the body of a function,
-// and the function literals in it declare from comma-ok reads and never
-// change, which share their values.
-func collectCommaOkShares(ctx lowerFileContext, body *ast.BlockStmt) map[*types.Var]bool {
-	// A declaration without a body shares nothing.
-	if body == nil {
-		return nil
-	}
-
-	// The first variable of each comma-ok declaration holds the value. Those
-	// of a function literal are looked at within its own body, since a use in
-	// a literal that does not declare the variable counts as a change.
-	shares := make(map[*types.Var]bool)
-	ast.Inspect(body, func(node ast.Node) bool {
-		var name, value ast.Expr
-		switch typed := node.(type) {
-		case *ast.FuncLit:
-			maps.Copy(shares, collectCommaOkShares(ctx, typed.Body))
-			return false
-		case *ast.AssignStmt:
-			if typed.Tok == token.DEFINE && len(typed.Lhs) == 2 && len(typed.Rhs) == 1 {
-				name, value = typed.Lhs[0], typed.Rhs[0]
-			}
-		case *ast.ValueSpec:
-			if len(typed.Names) == 2 && len(typed.Values) == 1 {
-				name, value = typed.Names[0], typed.Values[0]
-			}
-		}
-		if name != nil && isCommaOkRead(ctx, value) {
-			if obj := commaOkShare(ctx, body, name); obj != nil {
-				shares[obj] = true
-			}
-		}
-		return true
-	})
-	return shares
 }
 
 // commaOkShare returns the variable that name, the target of the value of a

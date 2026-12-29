@@ -1072,9 +1072,23 @@ func (o *LoweringOwner) namedConstructorExpr(ctx lowerFileContext, named *types.
 	return baseName
 }
 
+// localAlias returns the sibling or linkname module alias for obj, or "".
+func (ctx lowerFileContext) localAlias(obj types.Object) string {
+	if obj == nil {
+		return ""
+	}
+	if alias := ctx.localAliases[obj]; alias != "" {
+		return alias
+	}
+	if ctx.refIndex != nil {
+		return ctx.refIndex.objectAlias(obj, ctx.sourcePath)
+	}
+	return ""
+}
+
 // localValueAlias records and returns the sibling module used to emit obj.
 func (ctx lowerFileContext) localValueAlias(obj types.Object) string {
-	alias := ctx.localAliases[obj]
+	alias := ctx.localAlias(obj)
 	if alias != "" && ctx.runtimeAliases != nil {
 		ctx.runtimeAliases[alias] = true
 	}
@@ -1090,7 +1104,7 @@ func namedTypeName(ctx lowerFileContext, named *types.Named) string {
 
 	// Prefer the namespace of the sibling file declaring the type.
 	baseName := safeIdentifier(named.Obj().Name())
-	if alias := ctx.localAliases[named.Obj()]; alias != "" {
+	if alias := ctx.localAlias(named.Obj()); alias != "" {
 		return alias + "." + baseName
 	}
 

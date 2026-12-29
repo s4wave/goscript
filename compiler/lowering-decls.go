@@ -1379,13 +1379,7 @@ func (o *LoweringOwner) lowerFuncBody(
 	deferState := lowered.deferState
 	bodyCtx := ctx.withAsyncFunction(lowered.async).withProtobufGeneratedSyncFunction(protobufSync).withDeferState(deferState).
 		withSyncDirectiveFunction(ctx.model.syncDirective(fnObj) && ctx.reflectTwin == nil).withCallSiteFunction(ctx.model.isCallSiteFunction(fnObj))
-	bodyCtx = o.withBorrowedResults(bodyCtx, decl, fnObj)
-	targets, targetDecls, prelude := o.pointerTargetLocals(bodyCtx, decl, lowered.receiverAlias)
-	if len(targets) != 0 {
-		bodyCtx.pointerTargets = targets
-		bodyCtx.pointerTargetDecls = targetDecls
-	}
-	bodyCtx, recovering := o.recoveringLocal(bodyCtx, decl.Body)
+	bodyCtx, prelude, recovering := o.analyzeFuncBody(bodyCtx, decl, fnObj, lowered.receiverAlias)
 	body, diagnostics := o.lowerBlock(bodyCtx, decl.Body)
 	lowered.body = slices.Concat(recovering, prelude, body)
 
