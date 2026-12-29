@@ -1,0 +1,35 @@
+23bc54912c1e6e92c4a86825c867e27ffdc555bffbd4244f17a26abfffee965d
+95af202f38949d186b2069a679c390b04b93f917327ada5994dc011b6ef6fc2df057fa9ea28076959ec7c205eeff62470d0c0f3fc5a074bcc0953757cb0f1d0a
+95af202f38949d186b2069a679c390b04b93f917327ada5994dc011b6ef6fc2df057fa9ea28076959ec7c205eeff62470d0c0f3fc5a074bcc0953757cb0f1d0a <nil>
+<nil> true
+ed25519: invalid signature
+ed25519: invalid signature
+c0f3c11526a08c43641be9260fc8a8d4fabeead35d0f9a5d24af4017f89d474d28de7ffc50a258ef782dd512099b6244572729b53a25a1e73226ac4077539206 <nil>
+<nil> false
+ed25519: invalid signature
+ed25519: invalid signature
+daa7744facf296036dbce59023facc21e4254da23aaca4c176fd41980aeb7386e0279c3f970bfe7fc1716a9c62e29951364e460af79d8f93c2db849172faa603 <nil>
+<nil> false
+ed25519: invalid signature
+ed25519: invalid signature
+d7c5d802c378edab0592037d5e1a58b11cfdc4c9c1efb812b257a0bc49c849f6ea07a020f37a76472b7dd9805427a613d399296c474eebf1d968e36aab663e05 <nil>
+<nil> false
+ed25519: invalid signature
+ed25519: invalid signature
+ ed25519: expected opts.HashFunc() zero (unhashed message, for standard Ed25519) or SHA-512 (for Ed25519ph)
+ed25519: expected opts.Hash zero (unhashed message, for standard Ed25519) or SHA-512 (for Ed25519ph)
+ ed25519: bad Ed25519ctx context length: 256
+ed25519: bad Ed25519ctx context length: 256
+ed25519: bad Ed25519ph message hash length: 7
+2ffe325b2a26611bf1911325d4a62b33749b8f350d0e88ba91e316acaae66554 true <nil> <nil>
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+[] crypto/ecdh: bad X25519 remote ECDH input: low order point
+<nil>
+crypto/ecdh: private key and public key curves do not match
+crypto/ecdh: invalid public key
+crypto/ecdh: invalid private key

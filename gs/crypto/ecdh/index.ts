@@ -99,31 +99,42 @@ export class PrivateKey {
 }
 
 export class x25519Curve {
-  public GenerateKey(r: io.Reader | null): io.Awaitable<[PrivateKey | null, $.GoError]> {
+  public GenerateKey(
+    r: io.Reader | null,
+  ): io.Awaitable<[PrivateKey | null, $.GoError]> {
     const self = this
-    return io.runIO((function* (): Generator<io.Awaitable<io.IOResult>, [PrivateKey | null, $.GoError], io.IOResult> {
-      const key = new Uint8Array(x25519PrivateKeySize)
-      if (r == null) {
-        globalThis.crypto.getRandomValues(key)
-        return self.NewPrivateKey(key)
-      }
+    return io.runIO(
+      (function* (): Generator<
+        io.Awaitable<io.IOResult>,
+        [PrivateKey | null, $.GoError],
+        io.IOResult
+      > {
+        const key = new Uint8Array(x25519PrivateKeySize)
+        if (r == null) {
+          globalThis.crypto.getRandomValues(key)
+          return self.NewPrivateKey(key)
+        }
 
-      let offset = 0
-      while (offset < key.length) {
-        const [n, err] = yield r.Read(key.subarray(offset))
-        offset += n
-        if (offset >= key.length) {
-          break
+        let offset = 0
+        while (offset < key.length) {
+          const [n, err] = yield r.Read(key.subarray(offset))
+          offset += n
+          if (offset >= key.length) {
+            break
+          }
+          if (err != null) {
+            return [
+              null,
+              err === io.EOF && offset > 0 ? io.ErrUnexpectedEOF : err,
+            ]
+          }
+          if (n === 0) {
+            return [null, io.ErrUnexpectedEOF]
+          }
         }
-        if (err != null) {
-          return [null, err === io.EOF && offset > 0 ? io.ErrUnexpectedEOF : err]
-        }
-        if (n === 0) {
-          return [null, io.ErrUnexpectedEOF]
-        }
-      }
-      return self.NewPrivateKey(key)
-    })())
+        return self.NewPrivateKey(key)
+      })(),
+    )
   }
 
   public NewPrivateKey(key: $.Bytes): [PrivateKey | null, $.GoError] {
@@ -330,11 +341,16 @@ function mod(value: bigint): bigint {
   return result >= 0n ? result : result + p
 }
 
+// modInverse returns the inverse of value, and 0 for 0. A point of low order
+// ends in a division by 0, whose result has to be the 0 that ECDH refuses.
 function modInverse(value: bigint): bigint {
   let lm = 1n
   let hm = 0n
   let low = mod(value)
   let high = p
+  if (low === 0n) {
+    return 0n
+  }
   while (low > 1n) {
     const r = high / low
     ;[lm, hm] = [hm - lm * r, lm]

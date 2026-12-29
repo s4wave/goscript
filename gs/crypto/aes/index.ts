@@ -1,15 +1,27 @@
 import * as $ from '@goscript/builtin/index.js'
 import type * as cipher from '@goscript/crypto/cipher/index.js'
-import { ecb } from '@noble/ciphers/aes.js'
+import { unsafe } from '@noble/ciphers/aes.js'
 
 export const BlockSize = 16
 
+// KeySizeError is the error for a key of any other length than 16, 24 or 32.
 export type KeySizeError = number
+
+const keySizeErrorType: $.TypeInfo = {
+  kind: $.TypeKind.Basic,
+  name: 'int',
+  typeName: 'aes.KeySizeError',
+}
 
 export class AESBlock implements cipher.Block {
   private keyPromise: Promise<CryptoKey> | null = null
 
   private readonly key: Uint8Array
+
+  // The round keys of the two directions, each made at its first use.
+  private encryptKey: Uint32Array | null = null
+  private decryptKey: Uint32Array | null = null
+  private readonly block = new Uint8Array(BlockSize)
 
   constructor(key: Uint8Array) {
     // Buffer.slice() is a view. Own the key even for direct AESBlock callers.
@@ -21,33 +33,36 @@ export class AESBlock implements cipher.Block {
   }
 
   Encrypt(dst: $.Bytes, src: $.Bytes): void {
-    const srcBytes = $.bytesToUint8Array(src)
-    if (srcBytes.length < BlockSize) {
-      $.panic('crypto/aes: input not full block')
-    }
-    if ($.len(dst) < BlockSize) {
-      $.panic('crypto/aes: output not full block')
-    }
-    checkBlockOverlap(dst, src)
-    const out = ecb(this.key, { disablePadding: true }).encrypt(
-      srcBytes.subarray(0, BlockSize),
-    )
-    $.copy(dst, out)
+    checkBlocks(dst, src)
+    this.encryptKey ??= unsafe.expandKeyLE(this.key)
+    this.crypt(dst, src, unsafe.encryptBlock, this.encryptKey)
   }
 
   Decrypt(dst: $.Bytes, src: $.Bytes): void {
-    const srcBytes = $.bytesToUint8Array(src)
-    if (srcBytes.length < BlockSize) {
-      $.panic('crypto/aes: input not full block')
+    checkBlocks(dst, src)
+    this.decryptKey ??= unsafe.expandKeyDecLE(this.key)
+    this.crypt(dst, src, unsafe.decryptBlock, this.decryptKey)
+  }
+
+  // crypt sets dst to the block of src that one of the ciphers has changed.
+  private crypt(
+    dst: $.Bytes,
+    src: $.Bytes,
+    cipher: typeof unsafe.encryptBlock,
+    key: Uint32Array,
+  ): void {
+    const { block } = this
+    if (src instanceof Uint8Array && src.length === BlockSize) {
+      block.set(src)
+    } else {
+      $.copy(block, $.goSlice(src, 0, BlockSize))
     }
-    if ($.len(dst) < BlockSize) {
-      $.panic('crypto/aes: output not full block')
+    cipher(key, block)
+    if (dst instanceof Uint8Array) {
+      dst.set(block)
+    } else {
+      $.copy(dst, block)
     }
-    checkBlockOverlap(dst, src)
-    const out = ecb(this.key, { disablePadding: true }).decrypt(
-      srcBytes.subarray(0, BlockSize),
-    )
-    $.copy(dst, out)
   }
 
   async webCryptoKey(): Promise<CryptoKey> {
@@ -71,15 +86,36 @@ $.registerTextMethod('aes.KeySizeError', 'Error', KeySizeError_Error)
 export function NewCipher(key: $.Bytes): [cipher.Block | null, $.GoError] {
   const k = $.len(key)
   if (k !== 16 && k !== 24 && k !== 32) {
-    return [null, $.newError(KeySizeError_Error(k))]
+    return [
+      null,
+      $.namedValueInterfaceValue<$.GoError>(
+        k,
+        'aes.KeySizeError',
+        { Error: KeySizeError_Error },
+        keySizeErrorType,
+      ),
+    ]
   }
   return [new AESBlock($.bytesToUint8Array(key)), null]
+}
+
+function checkBlocks(dst: $.Bytes, src: $.Bytes): void {
+  if ($.len(src) < BlockSize) {
+    $.panic('crypto/aes: input not full block')
+  }
+  if ($.len(dst) < BlockSize) {
+    $.panic('crypto/aes: output not full block')
+  }
+  checkBlockOverlap(dst, src)
 }
 
 // Check only the block being read/written, not unused source/destination tails.
 // Normalization must preserve storage identity; bytesToUint8Array may copy a
 // number-backed Go slice and thereby hide an invalid overlap.
 function checkBlockOverlap(dst: $.Bytes, src: $.Bytes): void {
+  if (dst === src) {
+    return
+  }
   const [srcBacking, srcOffset] = blockByteRange($.goSlice(src, 0, BlockSize)!)
   const [dstBacking, dstOffset] = blockByteRange($.goSlice(dst, 0, BlockSize)!)
   if (

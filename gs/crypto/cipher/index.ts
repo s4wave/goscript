@@ -1,6 +1,15 @@
 import * as $ from '@goscript/builtin/index.js'
 import * as io from '@goscript/io/index.js'
 
+import { blockGCM, isAESBlock, randomNonceGCM, webCryptoGCM } from './gcm.js'
+import {
+  cbcDecrypter,
+  cbcEncrypter,
+  cfbStream,
+  ctrStream,
+  ofbStream,
+} from './modes.js'
+
 export type Block = {
   BlockSize(): number
   Decrypt(dst: $.Bytes, src: $.Bytes): void
@@ -194,139 +203,17 @@ $.registerInterfaceType('cipher.BlockMode', null, [
   ]),
 ])
 
-type WebCryptoBlock = Block & {
-  webCryptoKey(): Promise<CryptoKey>
-}
-
-class webCryptoGCM implements AEAD {
-  constructor(
-    private readonly block: WebCryptoBlock,
-    private readonly nonceSize: number,
-    private readonly tagSize: number,
-  ) {}
-
-  NonceSize(): number {
-    return this.nonceSize
-  }
-
-  Overhead(): number {
-    return this.tagSize
-  }
-
-  async Seal(
-    dst: $.Bytes,
-    nonce: $.Bytes,
-    plaintext: $.Bytes,
-    additionalData: $.Bytes,
-  ): Promise<$.Bytes> {
-    if ($.len(nonce) !== this.nonceSize) {
-      throw new Error('crypto/cipher: incorrect nonce length given to GCM')
-    }
-    const encrypted = await globalThis.crypto.subtle.encrypt(
-      this.algorithm(nonce, additionalData),
-      await this.block.webCryptoKey(),
-      $.bytesToUint8Array(plaintext) as BufferSource,
-    )
-    return appendBytes(dst, new Uint8Array(encrypted))
-  }
-
-  async Open(
-    dst: $.Bytes,
-    nonce: $.Bytes,
-    ciphertext: $.Bytes,
-    additionalData: $.Bytes,
-  ): Promise<[$.Bytes, $.GoError]> {
-    if ($.len(nonce) !== this.nonceSize) {
-      throw new Error('crypto/cipher: incorrect nonce length given to GCM')
-    }
-    try {
-      const decrypted = await globalThis.crypto.subtle.decrypt(
-        this.algorithm(nonce, additionalData),
-        await this.block.webCryptoKey(),
-        $.bytesToUint8Array(ciphertext) as BufferSource,
-      )
-      return [appendBytes(dst, new Uint8Array(decrypted)), null]
-    } catch {
-      return [null, $.newError('cipher: message authentication failed')]
-    }
-  }
-
-  private algorithm(nonce: $.Bytes, additionalData: $.Bytes): AesGcmParams {
-    const params: AesGcmParams = {
-      name: 'AES-GCM',
-      iv: $.bytesToUint8Array(nonce) as BufferSource,
-      tagLength: this.tagSize * 8,
-    }
-    if ($.len(additionalData) !== 0) {
-      params.additionalData = $.bytesToUint8Array(
-        additionalData,
-      ) as BufferSource
-    }
-    return params
-  }
-}
-
-class webCryptoGCMRandomNonce implements AEAD {
-  constructor(private readonly gcm: webCryptoGCM) {}
-
-  NonceSize(): number {
-    return 0
-  }
-
-  Overhead(): number {
-    return 28
-  }
-
-  async Seal(
-    dst: $.Bytes,
-    nonce: $.Bytes,
-    plaintext: $.Bytes,
-    additionalData: $.Bytes,
-  ): Promise<$.Bytes> {
-    if ($.len(nonce) !== 0) {
-      throw new Error(
-        'crypto/cipher: non-empty nonce passed to GCMWithRandomNonce',
-      )
-    }
-    const randomNonce = globalThis.crypto.getRandomValues(new Uint8Array(12))
-    const ciphertext = await this.gcm.Seal(
-      null,
-      randomNonce,
-      plaintext,
-      additionalData,
-    )
-    return appendBytes(
-      appendBytes(dst, randomNonce),
-      $.bytesToUint8Array(ciphertext),
-    )
-  }
-
-  async Open(
-    dst: $.Bytes,
-    nonce: $.Bytes,
-    ciphertext: $.Bytes,
-    additionalData: $.Bytes,
-  ): Promise<[$.Bytes, $.GoError]> {
-    if ($.len(nonce) !== 0) {
-      throw new Error(
-        'crypto/cipher: non-empty nonce passed to GCMWithRandomNonce',
-      )
-    }
-    if ($.len(ciphertext) < this.Overhead()) {
-      return [null, $.newError('cipher: message authentication failed')]
-    }
-    const bytes = $.bytesToUint8Array(ciphertext)
-    return this.gcm.Open(
-      dst,
-      bytes.subarray(0, 12),
-      bytes.subarray(12),
-      additionalData,
-    )
-  }
+// A block can have faster modes of its own, in methods that these functions
+// call if it has them.
+type modeBlock = {
+  NewCBCEncrypter?(iv: $.Bytes): BlockMode
+  NewCBCDecrypter?(iv: $.Bytes): BlockMode
+  NewCTR?(iv: $.Bytes): Stream
+  NewGCM?(nonceSize: number, tagSize: number): [AEAD | null, $.GoError]
 }
 
 export function NewGCM(block: Block | null): [AEAD | null, $.GoError] {
-  return NewGCMWithNonceSize(block, 12)
+  return newGCM(block, 12, 16)
 }
 
 export function NewGCMWithNonceSize(
@@ -340,183 +227,96 @@ export function NewGCMWithTagSize(
   block: Block | null,
   tagSize: number,
 ): [AEAD | null, $.GoError] {
-  if (tagSize < 12 || tagSize > 16) {
-    return [null, $.newError('crypto/cipher: incorrect GCM tag size')]
-  }
   return newGCM(block, 12, tagSize)
 }
 
 export function NewGCMWithRandomNonce(
   block: Block | null,
 ): [AEAD | null, $.GoError] {
-  if (
-    block == null ||
-    block.BlockSize() !== 16 ||
-    !isWebCryptoBlock(block)
-  ) {
+  if (block === null || !isAESBlock(block)) {
     return [
       null,
       $.newError('cipher: NewGCMWithRandomNonce requires aes.Block'),
     ]
   }
+  return [new randomNonceGCM(block), null]
+}
+
+function newGCM(
+  cipher: Block | null,
+  nonceSize: number,
+  tagSize: number,
+): [AEAD | null, $.GoError] {
+  if (tagSize < 12 || tagSize > 16) {
+    return [null, $.newError('cipher: incorrect tag size given to GCM')]
+  }
+  if (nonceSize <= 0) {
+    return [null, $.newError("cipher: the nonce can't have zero length")]
+  }
+  const block = $.pointerValue<Block & modeBlock>(cipher)
+  if (typeof block.NewGCM === 'function') {
+    return block.NewGCM(nonceSize, tagSize)
+  }
+  if (block.BlockSize() !== 16) {
+    return [null, $.newError('cipher: NewGCM requires 128-bit block cipher')]
+  }
   return [
-    new webCryptoGCMRandomNonce(new webCryptoGCM(block, 12, 16)),
+    isAESBlock(block) ?
+      new webCryptoGCM(block, nonceSize, tagSize)
+    : new blockGCM(block, nonceSize, tagSize),
     null,
   ]
 }
 
-export function NewCBCDecrypter(_b: Block | null, _iv: $.Bytes): BlockMode {
-  throw new Error('crypto/cipher: CBC is not implemented in GoScript')
-}
-
-export function NewCBCEncrypter(_b: Block | null, _iv: $.Bytes): BlockMode {
-  throw new Error('crypto/cipher: CBC is not implemented in GoScript')
-}
-
-export function NewCFBDecrypter(_b: Block | null, _iv: $.Bytes): Stream {
-  throw new Error('crypto/cipher: CFB is not implemented in GoScript')
-}
-
-export function NewCFBEncrypter(_b: Block | null, _iv: $.Bytes): Stream {
-  throw new Error('crypto/cipher: CFB is not implemented in GoScript')
-}
-
-// ctrStream implements CTR over an arbitrary Block, retaining unused keystream
-// across calls. Only the counter and one block of keystream are buffered.
-class ctrStream implements Stream {
-  private readonly counter: Uint8Array
-  private readonly keystream: Uint8Array
-  private keystreamUsed: number
-
-  constructor(
-    private readonly block: Block,
-    iv: Uint8Array,
-  ) {
-    // Buffer.slice() aliases its input, unlike Uint8Array.slice().
-    this.counter = new Uint8Array(iv)
-    this.keystream = new Uint8Array(iv.length)
-    this.keystreamUsed = this.keystream.length
-  }
-
-  XORKeyStream(dst: $.Bytes, src: $.Bytes): void {
-    const n = $.len(src)
-    if ($.len(dst) < n) {
-      $.panic('crypto/cipher: output smaller than input')
-    }
-    if (n === 0) {
-      return
-    }
-
-    // Resolve backing arrays and base offsets once without allocating Go slice
-    // headers. Check the original backing ranges before writing or consuming
-    // any keystream.
-    let srcBacking: object
-    let srcOffset: number
-    let srcArr: Uint8Array | number[]
-    let srcBase: number
-    if (src instanceof Uint8Array) {
-      srcBacking = src.buffer
-      srcOffset = src.byteOffset
-      srcArr = src
-      srcBase = 0
-    } else if ($.isSliceProxy(src)) {
-      const meta = src.__meta__
-      srcBacking = meta.backing
-      srcOffset = meta.offset
-      srcArr = meta.backing as Uint8Array | number[]
-      srcBase = meta.offset
-    } else if (typeof src === 'string') {
-      const bytes = $.bytesToUint8Array(src)
-      srcBacking = bytes.buffer
-      srcOffset = bytes.byteOffset
-      srcArr = bytes
-      srcBase = 0
-    } else {
-      srcBacking = src as number[]
-      srcOffset = 0
-      srcArr = src as number[]
-      srcBase = 0
-    }
-
-    let dstBacking: object
-    let dstOffset: number
-    let dstArr: Uint8Array | number[]
-    let dstBase: number
-    if (dst instanceof Uint8Array) {
-      dstBacking = dst.buffer
-      dstOffset = dst.byteOffset
-      dstArr = dst
-      dstBase = 0
-    } else if ($.isSliceProxy(dst)) {
-      const meta = dst.__meta__
-      dstBacking = meta.backing
-      dstOffset = meta.offset
-      dstArr = meta.backing as Uint8Array | number[]
-      dstBase = meta.offset
-    } else {
-      dstBacking = dst as number[]
-      dstOffset = 0
-      dstArr = dst as number[]
-      dstBase = 0
-    }
-
-    if (
-      srcBacking === dstBacking &&
-      srcOffset !== dstOffset &&
-      srcOffset < dstOffset + n &&
-      dstOffset < srcOffset + n
-    ) {
-      $.panic('crypto/cipher: invalid buffer overlap')
-    }
-
-    const ks = this.keystream
-    const ksLen = ks.length
-    let ksUsed = this.keystreamUsed
-    let done = 0
-    while (done < n) {
-      if (ksUsed === ksLen) {
-        this.block.Encrypt(ks, this.counter)
-        ksUsed = 0
-        this.incrementCounter()
-      }
-      const chunk = Math.min(ksLen - ksUsed, n - done)
-      const sOff = srcBase + done
-      const dOff = dstBase + done
-      for (let i = 0; i < chunk; i++) {
-        dstArr[dOff + i] = srcArr[sOff + i] ^ ks[ksUsed + i]
-      }
-      done += chunk
-      ksUsed += chunk
-    }
-    this.keystreamUsed = ksUsed
-  }
-
-  private incrementCounter(): void {
-    for (let i = this.counter.length - 1; i >= 0; i--) {
-      this.counter[i] = (this.counter[i] + 1) & 0xff
-      if (this.counter[i] !== 0) {
-        break
-      }
-    }
-  }
-}
-
-export function NewCTR(b: Block | null, iv: $.Bytes): Stream {
-  if (b == null) {
-    $.panic('cipher.NewCTR: nil block')
-  }
+// checkIV returns block, once iv is known to be as long as its blocks.
+function checkIV(
+  block: Block | null,
+  iv: $.Bytes,
+  name: string,
+): Block & modeBlock {
+  const b = $.pointerValue<Block & modeBlock>(block)
   const blockSize = b.BlockSize()
   if (!Number.isSafeInteger(blockSize) || blockSize <= 0) {
-    $.panic('cipher.NewCTR: invalid block size')
+    $.panic(name + ': invalid block size')
   }
   if ($.len(iv) !== blockSize) {
-    $.panic('cipher.NewCTR: IV length must equal block size')
+    $.panic(name + ': IV length must equal block size')
   }
-  return new ctrStream(b, $.bytesToUint8Array(iv))
+  return b
 }
 
-export function NewOFB(_b: Block | null, _iv: $.Bytes): Stream {
-  throw new Error('crypto/cipher: OFB is not implemented in GoScript')
+export function NewCBCDecrypter(block: Block | null, iv: $.Bytes): BlockMode {
+  const b = checkIV(block, iv, 'cipher.NewCBCDecrypter')
+  return b.NewCBCDecrypter?.(iv) ?? new cbcDecrypter(b, iv)
+}
+
+export function NewCBCEncrypter(block: Block | null, iv: $.Bytes): BlockMode {
+  const b = checkIV(block, iv, 'cipher.NewCBCEncrypter')
+  return b.NewCBCEncrypter?.(iv) ?? new cbcEncrypter(b, iv)
+}
+
+export function NewCFBDecrypter(block: Block | null, iv: $.Bytes): Stream {
+  return new cfbStream(checkIV(block, iv, 'cipher.newCFB'), iv, true)
+}
+
+export function NewCFBEncrypter(block: Block | null, iv: $.Bytes): Stream {
+  return new cfbStream(checkIV(block, iv, 'cipher.newCFB'), iv, false)
+}
+
+export function NewCTR(block: Block | null, iv: $.Bytes): Stream {
+  const b = $.pointerValue<Block & modeBlock>(block)
+  if (typeof b.NewCTR === 'function') {
+    return b.NewCTR(iv)
+  }
+  const aes = isAESBlock(b)
+  if (aes && $.len(iv) !== b.BlockSize()) {
+    $.panic('bad IV length')
+  }
+  return new ctrStream(checkIV(b, iv, 'cipher.NewCTR'), iv, aes)
+}
+
+export function NewOFB(block: Block | null, iv: $.Bytes): Stream {
+  return new ofbStream(checkIV(block, iv, 'cipher.NewOFB'), iv)
 }
 
 type StreamIOResult = [number, $.GoError]
@@ -527,24 +327,26 @@ type StreamWriterSink = {
   Write(src: $.Bytes): StreamIOResult | PromiseLike<StreamIOResult>
   Close?(): $.GoError | PromiseLike<$.GoError>
 }
-type MappedIOResult<T> = T extends PromiseLike<StreamIOResult> ?
-  Promise<StreamIOResult>
-: StreamIOResult
+type MappedIOResult<T> =
+  T extends PromiseLike<StreamIOResult> ? Promise<StreamIOResult>
+  : StreamIOResult
 
-type StreamCloseResult<W> = W extends { Close(): infer Result } ?
-  Result | null
-: io.Awaitable<$.GoError>
+type StreamCloseResult<W> =
+  W extends { Close(): infer Result } ? Result | null : io.Awaitable<$.GoError>
 
 // A synchronous delegate must remain synchronous for io.MultiReader and other
 // synchronous consumers. Promise-returning delegates are transformed only after
 // settlement. The conditional type preserves that distinction for TS callers.
-function mapStreamIOResult<T extends StreamIOResult | PromiseLike<StreamIOResult>>(
+function mapStreamIOResult<
+  T extends StreamIOResult | PromiseLike<StreamIOResult>,
+>(
   result: T,
   transform: (result: StreamIOResult) => StreamIOResult,
 ): MappedIOResult<T> {
   return (
-    $.isArrayOrGoSlice(result) ? transform(result) : Promise.resolve(result).then(transform)
-  ) as MappedIOResult<T>
+    $.isArrayOrGoSlice(result) ?
+      transform(result)
+    : Promise.resolve(result).then(transform)) as MappedIOResult<T>
 }
 
 export class StreamReader<R extends StreamReaderSource = io.Reader> {
@@ -581,7 +383,9 @@ export class StreamWriter<W extends StreamWriterSink = io.Writer> {
   W: W | null
   Err: $.GoError // Unused; retained for compatibility with Go's public struct.
 
-  constructor(init?: Partial<{ S: Stream | null; W: W | null; Err: $.GoError }>) {
+  constructor(
+    init?: Partial<{ S: Stream | null; W: W | null; Err: $.GoError }>,
+  ) {
     this.S = init?.S ?? null
     this.W = init?.W ?? null
     this.Err = init?.Err ?? null
@@ -612,40 +416,4 @@ export class StreamWriter<W extends StreamWriterSink = io.Writer> {
     }
     return null as StreamCloseResult<W>
   }
-}
-
-function newGCM(
-  block: Block | null,
-  nonceSize: number,
-  tagSize: number,
-): [AEAD | null, $.GoError] {
-  if (block == null || block.BlockSize() !== 16) {
-    return [null, $.newError('cipher: NewGCM requires 128-bit block cipher')]
-  }
-  if (nonceSize <= 0) {
-    return [null, $.newError('crypto/cipher: incorrect GCM nonce size')]
-  }
-  if (!isWebCryptoBlock(block)) {
-    return [
-      null,
-      $.newError(
-        'crypto/cipher: AES-GCM requires a WebCrypto AES block in GoScript',
-      ),
-    ]
-  }
-  return [new webCryptoGCM(block, nonceSize, tagSize), null]
-}
-
-function isWebCryptoBlock(block: Block): block is WebCryptoBlock {
-  return typeof (block as Partial<WebCryptoBlock>).webCryptoKey === 'function'
-}
-
-function appendBytes(dst: $.Bytes, bytes: Uint8Array): $.Bytes {
-  if (bytes.length === 0) {
-    return dst
-  }
-  if (dst === null || $.cap(dst) === 0) {
-    return bytes
-  }
-  return $.appendSlice(dst, bytes, $.byteSliceHint)
 }

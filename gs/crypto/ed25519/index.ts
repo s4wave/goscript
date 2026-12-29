@@ -2,6 +2,8 @@ import * as $ from '@goscript/builtin/index.js'
 import * as io from '@goscript/io/index.js'
 import { ed25519 as pureEd25519 } from '@noble/curves/ed25519.js'
 
+import { isPoint, signVariant, verifyVariant } from './variants.js'
+
 export type PublicKey = $.Bytes
 export type PrivateKey = $.Bytes
 type Hash = number
@@ -13,6 +15,10 @@ export const PublicKeySize = 32
 export const PrivateKeySize = 64
 export const SignatureSize = 64
 export const SeedSize = 32
+
+// The hashes that options can name: none, and crypto.SHA512 for Ed25519ph.
+const hashNone = 0
+const hashSHA512 = 7
 
 const pkcs8Prefix = new Uint8Array([
   0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04,
@@ -84,10 +90,18 @@ export async function PrivateKey_Sign(
   opts: SignerOpts | $.VarRef<SignerOpts> | null,
 ): Promise<[$.Bytes, $.GoError]> {
   const options = $.pointerValueOrNil(opts)
-  if (options != null && options.HashFunc() !== 0) {
-    return [null, new Ed25519Error('ed25519: expected opts.HashFunc() zero')]
+  const hash = options === null ? hashNone : options.HashFunc()
+  if (hash !== hashNone && hash !== hashSHA512) {
+    return [
+      null,
+      $.newError(
+        'ed25519: expected opts.HashFunc() zero (unhashed message, for standard Ed25519) or SHA-512 (for Ed25519ph)',
+      ),
+    ]
   }
-  // An interface box may expose HashFunc without exposing the concrete fields.
+
+  // The options can be a value of their own, or one in an interface box, which
+  // may expose HashFunc without exposing the concrete fields.
   const boxed = options as
     | (SignerOpts & {
         __goType?: string
@@ -95,15 +109,25 @@ export async function PrivateKey_Sign(
       })
     | null
   const concrete =
-    boxed?.__goType === '*ed25519.Options' ?
+    !(options instanceof Options) && boxed?.__goType === '*ed25519.Options' ?
       $.pointerValueOrNil(boxed.__goValue)
     : options
-  if (concrete instanceof Options && concrete.Context !== '') {
-    // The WebCrypto backend only implements pure Ed25519. Silently signing
-    // without Context would remove the caller's requested domain separation.
-    return [null, new Ed25519Error('ed25519: only pure Ed25519 is supported')]
+  const context = concrete instanceof Options ? concrete.Context : ''
+  if (hash === hashNone && context === '') {
+    return [await Sign(priv, message), null]
   }
-  return [await Sign(priv, message), null]
+
+  // WebCrypto only signs with pure Ed25519.
+  const key = $.bytesToUint8Array(priv)
+  if (key.length !== PrivateKeySize) {
+    return [null, $.newError(`ed25519: bad private key length: ${key.length}`)]
+  }
+  return signVariant(
+    key,
+    $.bytesToUint8Array(message),
+    context,
+    hash === hashSHA512,
+  )
 }
 
 export async function GenerateKey(
@@ -116,7 +140,7 @@ export async function GenerateKey(
       return [
         null as PublicKey,
         null as PrivateKey,
-        new Ed25519Error('crypto/ed25519: WebCrypto is unavailable'),
+        $.newError('crypto/ed25519: WebCrypto is unavailable'),
       ]
     }
     globalThis.crypto.getRandomValues(seed)
@@ -133,11 +157,7 @@ export async function GenerateKey(
   } catch (err) {
     // Go's GenerateKey reports failure through its error result. A WebCrypto
     // rejection thrown from here would escape the caller's error handling.
-    return [
-      null as PublicKey,
-      null as PrivateKey,
-      new Ed25519Error(errorText(err)),
-    ]
+    return [null as PublicKey, null as PrivateKey, $.newError(errorText(err))]
   }
   return [
     $.mustTypeAssert<PublicKey>(
@@ -152,7 +172,7 @@ export async function GenerateKey(
 export async function NewKeyFromSeed(seed: $.Bytes): Promise<PrivateKey> {
   const seedBytes = $.bytesToUint8Array(seed)
   if (seedBytes.length !== SeedSize) {
-    throw new Error(`ed25519: bad seed length: ${seedBytes.length}`)
+    $.panic(`ed25519: bad seed length: ${seedBytes.length}`)
   }
 
   const subtle = requireSubtle()
@@ -182,7 +202,9 @@ export async function Sign(
 ): Promise<$.Bytes> {
   const priv = $.bytesToUint8Array(privateKey)
   if (priv.length !== PrivateKeySize) {
-    throw new Error(`ed25519: bad private key length: ${priv.length}`)
+    $.panic(
+      `ed25519: bad private key: ed25519: bad private key length: ${priv.length}`,
+    )
   }
 
   const subtle = requireSubtle()
@@ -214,23 +236,32 @@ export async function VerifyWithOptions(
   sig: $.Bytes,
   opts: Options | $.VarRef<Options> | null,
 ): Promise<$.GoError> {
-  if ($.len(publicKey) !== PublicKeySize) {
-    throw new Error(`ed25519: bad public key length: ${$.len(publicKey)}`)
-  }
-  if ($.len(sig) !== SignatureSize) {
-    return new Ed25519Error('ed25519: bad signature length')
-  }
-
-  const options = $.pointerValueOrNil(opts)
-  if (options != null && (options.Hash !== 0 || options.Context !== '')) {
-    return new Ed25519Error('ed25519: only pure Ed25519 is supported')
-  }
-
-  // Go reports an unusable public key as an invalid signature, so a WebCrypto
-  // rejection here is a verification failure rather than a panic.
-  const subtle = requireSubtle()
   const pub = $.bytesToUint8Array(publicKey)
+  if (pub.length !== PublicKeySize) {
+    $.panic(`ed25519: bad public key length: ${pub.length}`)
+  }
+
+  // WebCrypto only verifies pure Ed25519.
+  const options = $.pointerValueOrNil(opts)
+  const hash = options?.Hash ?? hashNone
+  const context = options?.Context ?? ''
+  if (hash !== hashNone && hash !== hashSHA512) {
+    return $.newError(
+      'ed25519: expected opts.Hash zero (unhashed message, for standard Ed25519) or SHA-512 (for Ed25519ph)',
+    )
+  }
   const msg = $.bytesToUint8Array(message)
+  const signature = $.bytesToUint8Array(sig)
+  if (hash === hashSHA512 || context !== '') {
+    return verifyVariant(pub, msg, signature, context, hash === hashSHA512)
+  }
+  if (signature.length !== SignatureSize) {
+    return $.newError(`ed25519: bad signature length: ${signature.length}`)
+  }
+
+  // Go reports an unusable public key as an error, so a WebCrypto rejection
+  // here is a verification failure rather than a panic.
+  const subtle = requireSubtle()
   let ok: boolean
   try {
     const key = await named('importKey raw', pub.length, () =>
@@ -242,22 +273,22 @@ export async function VerifyWithOptions(
       subtle.verify(
         'Ed25519',
         key,
-        $.bytesToUint8Array(sig) as BufferSource,
+        signature as BufferSource,
         msg as BufferSource,
       ),
     )
   } catch (err) {
-    return new Ed25519Error(`ed25519: invalid signature: ${errorText(err)}`)
+    if (!isPoint(pub)) {
+      return $.newError('ed25519: bad public key')
+    }
+    return $.newError(`ed25519: invalid signature: ${errorText(err)}`)
   }
-  return ok ? null : new Ed25519Error('ed25519: invalid signature')
-}
-
-class Ed25519Error {
-  constructor(private readonly message: string) {}
-
-  Error(): string {
-    return this.message
+  if (ok) {
+    return null
   }
+  return $.newError(
+    isPoint(pub) ? 'ed25519: invalid signature' : 'ed25519: bad public key',
+  )
 }
 
 // importSigningKey imports seed as a WebCrypto Ed25519 signing key, or returns

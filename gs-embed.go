@@ -54,12 +54,16 @@ import "embed"
 //go:embed gs/context/index.ts
 //go:embed gs/context/meta.json
 //go:embed gs/crypto/aes/index.ts
+//go:embed gs/crypto/cipher/bytes.ts
+//go:embed gs/crypto/cipher/gcm.ts
 //go:embed gs/crypto/cipher/index.ts
 //go:embed gs/crypto/cipher/meta.json
+//go:embed gs/crypto/cipher/modes.ts
 //go:embed gs/crypto/ecdh/index.ts
 //go:embed gs/crypto/ecdh/meta.json
 //go:embed gs/crypto/ed25519/index.ts
 //go:embed gs/crypto/ed25519/meta.json
+//go:embed gs/crypto/ed25519/variants.ts
 //go:embed gs/crypto/internal/constanttime/index.ts
 //go:embed gs/crypto/internal/fips140/sha3/index.ts
 //go:embed gs/crypto/internal/fips140/sha3/parity.json

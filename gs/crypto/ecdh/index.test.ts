@@ -35,10 +35,22 @@ describe('crypto/ecdh override', () => {
 
   it('rejects low-order remote points', () => {
     const [priv] = X25519().NewPrivateKey(new Uint8Array(32).fill(7))
-    const [zero] = X25519().NewPublicKey(new Uint8Array(32))
-    const [, err] = priv!.ECDH(zero)
-
-    expect(err?.Error()).toContain('low order point')
+    for (const point of [
+      '00'.repeat(32),
+      '01' + '00'.repeat(31),
+      'e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800',
+      '5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157',
+      'ec' + 'ff'.repeat(30) + '7f',
+      'ed' + 'ff'.repeat(30) + '7f',
+      'ee' + 'ff'.repeat(30) + '7f',
+    ]) {
+      const [remote] = X25519().NewPublicKey(hex(point))
+      const [shared, err] = priv!.ECDH(remote)
+      expect(shared).toBeNull()
+      expect(err?.Error()).toBe(
+        'crypto/ecdh: bad X25519 remote ECDH input: low order point',
+      )
+    }
   })
 
   it('tells apart keys of two curves with the same bytes', () => {

@@ -1,0 +1,52 @@
+aes cbc b29f2a6b5a5f7ebf915daa3ca26b201aed77769f2e43379cd1712db67bf451e3117f801916fed6d968783278644016f3
+true
+0 6e33b712821c06298c00e3b4b3680f4e620a8a19dbc2f5fbcad837d9c0a90349f6df976ea1742c5e2d3dfcf7d86806f0
+1 6e33b712821c06298c00e3b4b3680f4e68eb46630b1f5c908eb9d4096c888a8b692e42d18742855623746303a586a525
+2 6e33b712821c06298c00e3b4b3680f4e189772a26d5cda446a44ab40bd600ca0fdb5523e07453a045bdc561aa971e816
+true
+aes cbc b29f2a6b5a5f7ebf915daa3ca26b201aed77769f2e43379cd1712db67bf451e3117f801916fed6d968783278644016f3
+true
+0 6e33b712821c06298c00e3b4b3680f4e620a8a19dbc2f5fbcad837d9c0a90349f6df976ea1742c5e2d3dfcf7d86806f0
+1 6e33b712821c06298c00e3b4b3680f4e68eb46630b1f5c908eb9d4096c888a8b692e42d18742855623746303a586a525
+2 6e33b712821c06298c00e3b4b3680f4e189772a26d5cda446a44ab40bd600ca0fdb5523e07453a045bdc561aa971e816
+true
+aes cbc b0fe1ceebb85a27a38fedd248b58489fa02344b4b643a8566cce417deccbcd414465a5933f2d2b66e929bbbe2fdbb4b7
+true
+0 6255699297671df202439303456ec7fb4d6f57bd353adee61386bc7234c8ea64ddfce68e27a147f7f692272a40dca6ed
+1 6255699297671df246f8ff1fd6694d436cb67bf3ffcfe6a36f7743c55d47741c33e53fc0d229b8d8bfe27e8b8122f210
+2 6255699297671df2ec9b2558cea57ea2ba57e0d945358167608054734a073860f242b0b7fefb5ca6ddc3261f2881120c
+true
+12 16 68656164dc74cf56b986258768a8676e99f5f9699e9f4436d80b52efff708513f5fdf7371d
+"some text to seal" <nil>
+[] cipher: message authentication failed
+cipher: message authentication failed
+nonce crypto/cipher: incorrect nonce length given to GCM
+12 16 68656164dc74cf56b986258768a8676e99f5f9699e9f4436d80b52efff708513f5fdf7371d
+"some text to seal" <nil>
+[] cipher: message authentication failed
+cipher: message authentication failed
+nonce crypto/cipher: incorrect nonce length given to GCM
+16 16 6865616423a992e697bf062a083c6d7c5f8cc70c2a4fd79dc39d386f3befda3ca8901f9776
+"some text to seal" <nil>
+[] cipher: message authentication failed
+cipher: message authentication failed
+nonce crypto/cipher: incorrect nonce length given to GCM
+12 13 68656164dc74cf56b986258768a8676e99f5f9699e9f4436d80b52efff708513f5fd
+"some text to seal" <nil>
+[] cipher: message authentication failed
+cipher: message authentication failed
+nonce crypto/cipher: incorrect nonce length given to GCM
+cipher: incorrect tag size given to GCM
+cipher: NewGCM requires 128-bit block cipher
+0 28 45 <nil> "some text to seal" <nil>
+iv cbc cipher.NewCBCEncrypter: IV length must equal block size
+iv ctr bad IV length
+iv cfb cipher.newCFB: IV length must equal block size
+blocks crypto/cipher: input not full blocks
+short crypto/cipher: output smaller than input
+overlap crypto/cipher: invalid buffer overlap
+stream crypto/aes: len(dst) < len(src)
+stream overlap crypto/cipher: invalid buffer overlap
+block crypto/aes: input not full block
+crypto/aes: invalid key size 15 true
+crypto/des: invalid key size 7
