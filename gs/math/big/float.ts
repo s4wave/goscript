@@ -132,6 +132,8 @@ export class Float {
   public _mant = 0n
   public _exp = 0
 
+  static __goscriptPointerMethods = true
+
   // __typeInfo registers Float with the runtime type system (see below).
   static __typeInfo = $.registerStructType(
     'big.Float',
@@ -1926,4 +1928,3 @@ export function ParseFloat(
 // float64 power of 5 table: pow5tab[i] == 5**i for the exponents that fit a
 // uint64.
 const pow5tab = Array.from({ length: 28 }, (_, i) => 5n ** BigInt(i))
-

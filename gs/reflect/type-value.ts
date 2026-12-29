@@ -54,6 +54,7 @@ import {
   goName,
   isExportedName,
   methodSignatureByName,
+  isFieldName,
   needsPointerReceiver,
   nilReceiverMethod,
   promotedMethodPath,
@@ -754,8 +755,8 @@ export class Value {
 
   // FieldByNameFunc returns the struct field with a name that satisfies
   // the match function, or the zero Value if no field was found.
-  public FieldByNameFunc(match: (name: string) => boolean): Value {
-    const [field, ok] = this.Type().FieldByNameFunc(match)
+  public FieldByNameFunc(match: ((name: string) => boolean) | null): Value {
+    const [field, ok] = this.Type().FieldByNameFunc(match!)
     if (!ok) {
       return new Value(null, invalidTypeInstance)
     }
@@ -1070,7 +1071,9 @@ export class Value {
     const [signature] = methodSignatureByName(typ, name)
     if (
       signature === undefined &&
-      (!isExportedName(name) || needsPointerReceiver(typ, name))
+      (!isExportedName(name) ||
+        needsPointerReceiver(typ, name) ||
+        isFieldName(typ, name))
     ) {
       return new Value()
     }

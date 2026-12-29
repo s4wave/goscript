@@ -157,6 +157,8 @@ export class Int {
   // _bits.
   private _dirty: boolean = false
 
+  static __goscriptPointerMethods = true
+
   // __typeInfo registers Int with the runtime type system (see below).
   static __typeInfo = $.registerStructType('big.Int', () => new Int(), [], Int)
 

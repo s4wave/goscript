@@ -1,5 +1,9 @@
 import * as $ from '../builtin/index.js'
-import { ChannelRef, makeChannel, makeChannelRef } from '../builtin/channel.js'
+import {
+  type Channel,
+  makeChannel,
+  makeChannelRef,
+} from '../builtin/channel.js'
 import { type Duration, Now, Time } from './time.js'
 
 const maxTimerDelayMilliseconds = 0x7fffffff
@@ -50,14 +54,19 @@ export async function Sleep(d: Duration): Promise<void> {
 // Timer represents a single event. A Timer made without a duration is the
 // zero Timer, which panics when stopped or reset.
 export class Timer {
-  public C: ChannelRef<Time> | null = null
+  public C: Channel<Time> | null = null
   private channel?: TimeChannel
   private fire?: () => void
   // cancel stops the running timer, and is undefined while none runs.
   private cancel?: () => void
 
-  constructor(duration?: Duration, callback?: () => void) {
-    if (duration === undefined) {
+  // A program that builds its own Timer, as a fake clock does, gives its C.
+  constructor(
+    duration?: Duration | { C?: Channel<Time> | null },
+    callback?: () => void,
+  ) {
+    if (typeof duration !== 'bigint') {
+      this.C = duration?.C ?? null
       return
     }
     if (callback === undefined) {
@@ -111,12 +120,14 @@ export class Timer {
 // Ticker holds a channel that delivers ticks at intervals. A Ticker made
 // without a duration is the zero Ticker, which does not tick.
 export class Ticker {
-  public C: ChannelRef<Time> | null = null
+  public C: Channel<Time> | null = null
   private channel?: TimeChannel
   private interval?: ReturnType<typeof setInterval>
 
-  constructor(duration?: Duration) {
-    if (duration !== undefined) {
+  constructor(duration?: Duration | { C?: Channel<Time> | null }) {
+    if (typeof duration !== 'bigint') {
+      this.C = duration?.C ?? null
+    } else {
       this.channel = new TimeChannel()
       this.C = this.channel.ref
       this.Reset(duration)
@@ -146,7 +157,7 @@ export class Ticker {
 
 // After waits for the duration to elapse and then sends the current time on
 // the returned channel.
-export function After(d: Duration): ChannelRef<Time> | null {
+export function After(d: Duration): Channel<Time> | null {
   return new Timer(d).C
 }
 
@@ -179,6 +190,6 @@ export function NewTicker(d: Duration): Ticker {
 }
 
 // Tick returns the channel of a new Ticker, or nil for a d of zero or less.
-export function Tick(d: Duration): ChannelRef<Time> | null {
+export function Tick(d: Duration): Channel<Time> | null {
   return d <= 0 ? null : new Ticker(d).C
 }

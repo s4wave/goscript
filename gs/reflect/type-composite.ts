@@ -64,14 +64,8 @@ import {
   typeUnderlyingIdentityKey,
   type Type,
 } from './type-core.js'
-import type {
-  BasicType,
-  FunctionType,
-  PointerType,
-} from './type-kinds.js'
-import type {
-  Value,
-} from './type-value.js'
+import type { BasicType, FunctionType, PointerType } from './type-kinds.js'
+import type { Value } from './type-value.js'
 
 // typeImplementsInterface implements Type.Implements.
 export function typeImplementsInterface(
@@ -404,7 +398,10 @@ export function methodFromSignature(
     PkgPath:
       isExportedName(signature.name) ? '' : receiver.PkgPath() || 'unknown',
     Type: type,
-    Func: iface ? new reflectInternalHooks.Value!() : methodFuncValue(signature.name, receiver, type),
+    Func:
+      iface ?
+        new reflectInternalHooks.Value!()
+      : methodFuncValue(signature.name, receiver, type),
     Index: index,
   })
 }
@@ -412,9 +409,15 @@ export function methodFromSignature(
 // methodFuncValue returns the method name of the type receiver as a function
 // of type type, which takes the receiver as its first argument, as
 // Method.Func is.
-export function methodFuncValue(name: string, receiver: Type, type: Type): Value {
+export function methodFuncValue(
+  name: string,
+  receiver: Type,
+  type: Type,
+): Value {
   const fn = (recv: ReflectValue, ...args: unknown[]): unknown => {
-    const bound = new reflectInternalHooks.Value!(recv, receiver).MethodByName(name).currentValue()
+    const bound = new reflectInternalHooks.Value!(recv, receiver)
+      .MethodByName(name)
+      .currentValue()
     return (bound as (...args: unknown[]) => unknown)(...args)
   }
   return new reflectInternalHooks.Value!(fn, type)
@@ -566,6 +569,17 @@ export function needsPointerReceiver(t: Type, name: string): boolean {
   )
 }
 
+// isFieldName reports whether t is a struct, or a pointer to one, with a field
+// called name, which can have no method of that name.
+export function isFieldName(t: Type, name: string): boolean {
+  const struct = t.Kind() === Ptr ? t.Elem() : t
+  if (struct.Kind() !== Struct) return false
+  for (let i = 0; i < struct.NumField(); i++) {
+    if (goName(struct.Field(i).Name) === name) return true
+  }
+  return false
+}
+
 // nilReceiverMethod returns the method called name of the nil pointer type t,
 // bound to nil, or undefined if it has none.
 export function nilReceiverMethod(
@@ -636,7 +650,8 @@ function promotedMethods(t: Type): Map<string, PromotedMethod> | undefined {
   const nested = struct.fields.filter((field) => field.anonymous).length > 1
   const methods = new globalThis.Map<string, PromotedMethod>()
   for (const [name, candidates] of found) {
-    const method = nested ? shownMethod(struct, name, candidates) : candidates[0]
+    const method =
+      nested ? shownMethod(struct, name, candidates) : candidates[0]
     if (method === undefined) continue
     if (t.Kind() !== Ptr && method.signature.pointerReceiver === true) continue
     methods.set(name, method)
@@ -659,7 +674,9 @@ function shownMethod(
       ({ path }) => struct.field(path[0]).key === known?.embedded,
     )
     if (shown !== undefined) return shown
-    if (candidates.every(({ path }) => listsMethods(struct.field(path[0]).type))) {
+    if (
+      candidates.every(({ path }) => listsMethods(struct.field(path[0]).type))
+    ) {
       return undefined
     }
   }
@@ -1043,8 +1060,7 @@ export function conversionUnderlyingEqual(
       )
     case Chan:
       return (
-        source.ChanDir() ===
-          target.ChanDir() &&
+        source.ChanDir() === target.ChanDir() &&
         conversionTypeEqual(source.Elem(), target.Elem(), seen)
       )
     case Ptr:
@@ -1275,10 +1291,7 @@ export class StructType implements Type {
     }))
   }
 
-  public populateFromTypeInfo(
-    info: $.StructTypeInfo,
-    seen: Set<string>,
-  ): void {
+  public populateFromTypeInfo(info: $.StructTypeInfo, seen: Set<string>): void {
     this._fields = structFieldsFromTypeInfo(info, seen)
   }
 
@@ -1426,14 +1439,18 @@ export class StructType implements Type {
               StructType.createTypeFromFieldInfo(ti.elemType, seen),
             )
           }
-          return new reflectInternalHooks.SliceType!(new reflectInternalHooks.BasicType!(Invalid, 'unknown', 8))
+          return new reflectInternalHooks.SliceType!(
+            new reflectInternalHooks.BasicType!(Invalid, 'unknown', 8),
+          )
         case 'pointer':
           if (ti.elemType) {
             return new reflectInternalHooks.PointerType!(
               StructType.createTypeFromFieldInfo(ti.elemType, seen),
             )
           }
-          return new reflectInternalHooks.PointerType!(new reflectInternalHooks.BasicType!(Invalid, 'unknown', 8))
+          return new reflectInternalHooks.PointerType!(
+            new reflectInternalHooks.BasicType!(Invalid, 'unknown', 8),
+          )
         case 'interface':
           return reflectInternalHooks.interfaceTypeFromInfo!(ti, seen)
         case 'struct': {
@@ -1443,7 +1460,9 @@ export class StructType implements Type {
             structName,
             fields,
             '',
-            structName === '' ? reflectInternalHooks.structTypeString!(fields) : structName,
+            structName === '' ?
+              reflectInternalHooks.structTypeString!(fields)
+            : structName,
             structName === '' ? ti.methods : undefined,
           )
         }
@@ -1496,17 +1515,47 @@ export function basicTypeFromName(name: string, typeName = ''): BasicType {
     case 'uint64':
       return new reflectInternalHooks.BasicType!(Uint64, 'uint64', 8, typeName)
     case 'uintptr':
-      return new reflectInternalHooks.BasicType!(Uintptr, 'uintptr', 8, typeName)
+      return new reflectInternalHooks.BasicType!(
+        Uintptr,
+        'uintptr',
+        8,
+        typeName,
+      )
     case 'float32':
-      return new reflectInternalHooks.BasicType!(Float32, 'float32', 4, typeName)
+      return new reflectInternalHooks.BasicType!(
+        Float32,
+        'float32',
+        4,
+        typeName,
+      )
     case 'float64':
-      return new reflectInternalHooks.BasicType!(Float64, 'float64', 8, typeName)
+      return new reflectInternalHooks.BasicType!(
+        Float64,
+        'float64',
+        8,
+        typeName,
+      )
     case 'complex64':
-      return new reflectInternalHooks.BasicType!(Complex64, 'complex64', 8, typeName)
+      return new reflectInternalHooks.BasicType!(
+        Complex64,
+        'complex64',
+        8,
+        typeName,
+      )
     case 'complex128':
-      return new reflectInternalHooks.BasicType!(Complex128, 'complex128', 16, typeName)
+      return new reflectInternalHooks.BasicType!(
+        Complex128,
+        'complex128',
+        16,
+        typeName,
+      )
     case 'unsafe.Pointer':
-      return new reflectInternalHooks.BasicType!(UnsafePointer, name, 8, typeName)
+      return new reflectInternalHooks.BasicType!(
+        UnsafePointer,
+        name,
+        8,
+        typeName,
+      )
     default:
       return new reflectInternalHooks.BasicType!(Invalid, name, 8, typeName)
   }
@@ -1535,10 +1584,14 @@ export function typeFromGoTypeName(typeName: string): Type | null {
     )
   }
   if (trimmed.startsWith('[]')) {
-    return new reflectInternalHooks.SliceType!(typeFromGoTypeName(trimmed.slice(2)) ?? anyType())
+    return new reflectInternalHooks.SliceType!(
+      typeFromGoTypeName(trimmed.slice(2)) ?? anyType(),
+    )
   }
   if (trimmed.startsWith('*')) {
-    return new reflectInternalHooks.PointerType!(typeFromGoTypeName(trimmed.slice(1)) ?? anyType())
+    return new reflectInternalHooks.PointerType!(
+      typeFromGoTypeName(trimmed.slice(1)) ?? anyType(),
+    )
   }
   if (trimmed === 'struct{}' || trimmed === 'struct {}') {
     return new StructType('', [], '', 'struct {}')
@@ -1583,7 +1636,10 @@ export function structFieldsFromTypeInfo(
     return {
       name: goName(fieldInfo.name),
       key: structFieldRuntimeKey(fieldInfo),
-      type: reflectInternalHooks.typeFromTypeInfoWithSeen!(fieldInfo.type, seen),
+      type: reflectInternalHooks.typeFromTypeInfoWithSeen!(
+        fieldInfo.type,
+        seen,
+      ),
       tag: fieldInfo.tag,
       pkgPath: fieldInfo.pkgPath ?? '',
       anonymous: fieldInfo.anonymous ?? false,
@@ -1975,4 +2031,3 @@ export class InterfaceType implements Type {
     return typeCanSeq2(this)
   }
 }
-

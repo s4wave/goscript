@@ -75,9 +75,7 @@ import {
   PointerType,
   SliceType,
 } from './type-kinds.js'
-import {
-  Value,
-} from './type-value.js'
+import { Value } from './type-value.js'
 export {
   Kind_String,
   Method,
@@ -129,9 +127,7 @@ export {
   sliceTypeHint,
   typeIdentityKey,
 } from './type-core.js'
-export type {
-  Type,
-} from './type-core.js'
+export type { Type } from './type-core.js'
 export {
   StructType,
   genericInstanceOf,
@@ -139,14 +135,8 @@ export {
   structFieldStorageKey,
   visibleStructFields,
 } from './type-composite.js'
-export {
-  BasicType,
-  MakeFunc,
-  interfaceStoreValue,
-} from './type-kinds.js'
-export {
-  Value,
-} from './type-value.js'
+export { BasicType, MakeFunc, interfaceStoreValue } from './type-kinds.js'
+export { Value } from './type-value.js'
 
 function getTypeOf(value: ReflectValue): Type {
   if ($.isTypedNilValue(value)) {
@@ -1049,6 +1039,8 @@ function typeFromTypeInfo(info: $.TypeInfo | string): Type {
   return typ
 }
 
+$.setReflectTypes(typeFromTypeInfo)
+
 function typeFromTypeInfoWithSeen(
   info: $.TypeInfo | string,
   seen: Set<string>,
@@ -1345,8 +1337,7 @@ export function typeInfoFromReflectType(typ: Type): string | $.TypeInfo {
       return {
         kind: $.TypeKind.Struct,
         ...(typ.Name() !== '' ? { name: runtimeTypeString(typ) } : {}),
-        methods:
-          typ instanceof StructType ? embeddedMethodSignatures(typ) : [],
+        methods: typ instanceof StructType ? embeddedMethodSignatures(typ) : [],
         fields: fields.map((field) => ({
           name: field.name,
           key: field.key,

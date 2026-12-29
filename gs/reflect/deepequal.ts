@@ -243,7 +243,15 @@ function deepValueEqual(
 // type, as far as they tell it: a number that is not boxed does not.
 function sameDynamicType(x: unknown, y: unknown): boolean {
   if (hasGoType(x) && hasGoType(y)) {
-    return $.sameGoType(x, y) && instanceName(x) === instanceName(y)
+    if ($.sameGoType(x, y)) {
+      return instanceName(x) === instanceName(y)
+    }
+    // Reflect names the instance of a generic type in the type of a value, and
+    // compiled code names it in the type information alone.
+    return (
+      (x.__goType.endsWith(']') || y.__goType.endsWith(']')) &&
+      TypeOf(x as ReflectValue) === TypeOf(y as ReflectValue)
+    )
   }
   if ($.isStructObject(x) && $.isStructObject(y)) {
     return TypeOf(x as ReflectValue) === TypeOf(y as ReflectValue)
@@ -258,7 +266,7 @@ function instanceName(value: { __goTypeInfo?: $.TypeInfo | string }): string {
   if (typeof info === 'object' && info.kind === $.TypeKind.Pointer) {
     info = info.elemType
   }
-  const name = typeof info === 'object' ? (info.name ?? '') : ''
+  const name = typeof info === 'object' ? (info.name ?? '') : (info ?? '')
   return name.endsWith(']') ? name : ''
 }
 

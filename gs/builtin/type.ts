@@ -423,6 +423,23 @@ export function registerNamedValueType(
   namedValueMethodRegistry.set(typeName, { methods, signatures })
 }
 
+// reflectTypes makes the reflect.Type of a type, once a program loads reflect.
+let reflectTypes: ((info: TypeInfo | string) => unknown) | undefined
+
+// setReflectTypes sets how reflectTypeOf makes types, for the reflect package.
+export function setReflectTypes(
+  make: (info: TypeInfo | string) => unknown,
+): void {
+  reflectTypes = make
+}
+
+// reflectTypeOf returns the reflect.Type of a type for a handwritten package
+// that has one in its API but does not import reflect, which is large. It is
+// undefined in a program without reflect, which cannot tell.
+export function reflectTypeOf(info: TypeInfo | string): unknown {
+  return reflectTypes?.(info)
+}
+
 // registerTextMethod registers the String or Error method of a named type of
 // a handwritten package, which method implements, as registerNamedValueType
 // does.

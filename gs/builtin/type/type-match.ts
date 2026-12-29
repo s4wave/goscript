@@ -214,12 +214,28 @@ export function pointerReceiverMethods(value: any): Set<string> | undefined {
     return undefined
   }
   // An anonymous struct type is not registered; its value carries its type.
-  const methods = (
+  const type =
     (typeRegistry.get(goType) as any) ??
     (typeof value.__goTypeInfo === 'object' ? value.__goTypeInfo : undefined)
-  )?.methods
+  const methods = type?.methods
   if (!globalThis.Array.isArray(methods)) {
     return undefined
+  }
+
+  // A type of an override package has no signatures unless Go code of the
+  // program gave them, so its class names the methods that need a pointer.
+  if (methods.length === 0) {
+    const names = type.ctor?.__goscriptPointerMethods as
+      | true
+      | readonly string[]
+      | undefined
+    if (names !== undefined) {
+      return new globalThis.Set(
+        names === true ?
+          Object.getOwnPropertyNames(type.ctor.prototype)
+        : names,
+      )
+    }
   }
 
   // The registered method set marks the methods that need a pointer.

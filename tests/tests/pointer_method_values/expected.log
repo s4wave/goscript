@@ -1,0 +1,17 @@
+<item at="2024-02-29T01:02:03Z">
+ <when>2024-02-29T02:02:03Z</when>
+ <next>2024-02-29T01:02:03Z</next>
+ <n>42</n>
+ <list>
+  <t>2024-02-29T01:02:03Z</t>
+  <t>2025-03-01T01:02:03Z</t>
+ </list>
+</item> <nil>
+2024-02-29 01:02:03 +0000 UTC 2024-02-29 02:02:03 +0000 UTC 2024-02-29 01:02:03 +0000 UTC 42 [2024-02-29 01:02:03 +0000 UTC 2025-03-01 01:02:03 +0000 UTC] <nil>
+parsing time "soon" as "2006-01-02T15:04:05Z07:00": cannot parse "soon" as "2006"
+time.Time true false true
+*time.Time true true true
+big.Int false false false
+*big.Int true true true
+true false true
+false

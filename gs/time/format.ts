@@ -166,10 +166,6 @@ export class ParseError {
     this.Message = init?.Message ?? ''
   }
 
-  public clone(): ParseError {
-    return new ParseError(this)
-  }
-
   // Error returns the string representation of a ParseError.
   public Error(): string {
     const text = 'parsing time ' + quote(this.Value)
@@ -186,20 +182,15 @@ export class ParseError {
       quote(this.LayoutElem)
     )
   }
-
-  // ParseError registers with the runtime type system, so that *ParseError
-  // implements error for type assertions and errors.As.
-  static __typeInfo = $.registerStructType(
-    'time.ParseError',
-    () => new ParseError(),
-    [{ name: 'Error', args: [], returns: [{ type: $.basicType('string') }] }],
-    ParseError,
-    () =>
-      ['Layout', 'Value', 'LayoutElem', 'ValueElem', 'Message'].map((name, i) =>
-        $.structField(name, $.basicType('string'), [i], i * 16, true),
-      ),
-  )
 }
+
+$.registerErrorType(
+  'time.ParseError',
+  ParseError,
+  ['Layout', 'Value', 'LayoutElem', 'ValueElem', 'Message'].map((name, i) =>
+    $.structField(name, $.basicType('string'), [i], i * 16, true),
+  ),
+)
 
 // Parse parses a formatted string and returns the time value it represents.
 // In the absence of a time zone indicator, Parse returns a time in UTC.

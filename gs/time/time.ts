@@ -22,6 +22,13 @@ export class Time {
   // unexported state that == compares and map keys hash, as Go compares the
   // wall clock, monotonic reading and location of a Time; the cached Date of
   // the calendar is not one.
+  static __goscriptPointerMethods = [
+    'GobDecode',
+    'UnmarshalBinary',
+    'UnmarshalJSON',
+    'UnmarshalText',
+  ]
+
   static __typeInfo = $.registerStructType(
     'time.Time',
     () => new Time(),

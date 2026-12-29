@@ -5,6 +5,7 @@
 import * as $ from '@goscript/builtin/index.js'
 import type { ScanState, State } from '@goscript/fmt/index.js'
 import { EOF } from '@goscript/io/index.js'
+import { Quote } from '@goscript/strconv/index.js'
 
 import { MaxBase, type Word } from './mode.js'
 
@@ -522,8 +523,7 @@ export function bytesOf(v: bigint): Uint8Array {
   }
   for (; oi < byteLen; oi++, hi += 2) {
     out[oi] =
-      (hexNibble(hex.charCodeAt(hi)) << 4) |
-      hexNibble(hex.charCodeAt(hi + 1))
+      (hexNibble(hex.charCodeAt(hi)) << 4) | hexNibble(hex.charCodeAt(hi + 1))
   }
   return out
 }
@@ -578,7 +578,7 @@ export function valueOfBytes(buf: $.Slice<number>): bigint {
 
 // quoteText returns text as a quoted string, for the %q of an error message.
 export function quoteText(text: $.Slice<number>): string {
-  return JSON.stringify($.bytesToString(text))
+  return Quote($.bytesToString(text))
 }
 
 // writeString writes text to the state of a Format call.

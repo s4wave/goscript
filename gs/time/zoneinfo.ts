@@ -124,8 +124,15 @@ export class Location {
 // UTC is Universal Coordinated Time.
 export const UTC = new Location('UTC')
 
-// Local is the time zone of the host.
-export const Local = new Location('Local', null)
+// Local is the time zone of the host, unless a program sets another.
+export let Local = new Location('Local', null)
+
+// __goscript_set_Local sets Local. A nil Location is UTC, as in Go.
+export function __goscript_set_Local(
+  value: Location | $.VarRef<Location> | null,
+): void {
+  Local = value === null ? UTC : $.pointerValue<Location>(value)
+}
 
 // unnamedZones holds the zones without a name at whole hours, which are the
 // same pointers on every call as in Go, so times parsed with them compare

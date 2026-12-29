@@ -62,9 +62,7 @@ import {
   visibleMethods,
   typeNameName,
 } from './type-composite.js'
-import type {
-  Value,
-} from './type-value.js'
+import type { Value } from './type-value.js'
 
 // BasicType Basic type implementation - exported for compatibility.
 export class BasicType implements Type {
@@ -1193,7 +1191,10 @@ export function reflectCallRawArgs(
   return rawArgs
 }
 
-export function reflectCallSliceRawArgs(fnType: Type, args: Value[]): unknown[] {
+export function reflectCallSliceRawArgs(
+  fnType: Type,
+  args: Value[],
+): unknown[] {
   if (!fnType.IsVariadic()) {
     throw new Error('reflect: CallSlice of non-variadic function')
   }
@@ -1227,13 +1228,20 @@ export function reflectCallValueInterface(
 
   // A hand-written function takes a struct for a pointer to it, not a reference
   // to a variable with one, as an argument whose methods it calls.
-  if ($.isVarRef(arg) && target.Kind() === Interface && target.NumMethod() > 0) {
+  if (
+    $.isVarRef(arg) &&
+    target.Kind() === Interface &&
+    target.NumMethod() > 0
+  ) {
     return $.isStructObject(arg.value) ? arg.value : arg
   }
   return arg
 }
 
-export function validateReflectCallInputCount(fnType: Type, actual: number): void {
+export function validateReflectCallInputCount(
+  fnType: Type,
+  actual: number,
+): void {
   const expected = fnType.NumIn()
   if (actual < expected) {
     throw new Error('reflect: Call with too few input arguments')
@@ -1257,7 +1265,9 @@ export function normalizeReflectCallResults(
     return $.makeSlice<Value>(0)
   }
   if (expected === 1) {
-    return $.arrayToSlice([new reflectInternalHooks.Value!(result as ReflectValue, fnType.Out(0))])
+    return $.arrayToSlice([
+      new reflectInternalHooks.Value!(result as ReflectValue, fnType.Out(0)),
+    ])
   }
   if (!globalThis.Array.isArray(result)) {
     throw new Error(
@@ -1271,7 +1281,11 @@ export function normalizeReflectCallResults(
   }
   return $.arrayToSlice(
     result.map(
-      (value, index) => new reflectInternalHooks.Value!(value as ReflectValue, fnType.Out(index)),
+      (value, index) =>
+        new reflectInternalHooks.Value!(
+          value as ReflectValue,
+          fnType.Out(index),
+        ),
     ),
   )
 }
@@ -1326,7 +1340,10 @@ export function makeFuncArgs(typ: Type, rawArgs: unknown[]): Value[] {
   })
 }
 
-export function validateMakeFuncResults(typ: Type, resultValues: Value[]): void {
+export function validateMakeFuncResults(
+  typ: Type,
+  resultValues: Value[],
+): void {
   const expected = typ.NumOut()
   if (resultValues.length !== expected) {
     throw new Error(
@@ -1369,6 +1386,10 @@ export function valueForTarget(value: Value, target: Type): unknown {
 }
 
 export function unwrapGoInterfaceBox(value: unknown): unknown {
+  // A nil pointer, map, slice, func or chan is null outside an interface.
+  if ($.isTypedNilValue(value)) {
+    return null
+  }
   if (
     value !== null &&
     value !== undefined &&
@@ -1412,7 +1433,10 @@ export function genericMethodCall(
   // Otherwise its arguments are unboxed and its results boxed.
   const box = (value: unknown, i: number): unknown =>
     results[i] ?
-      new reflectInternalHooks.Value!(value as ReflectValue, results[i]!).Interface()
+      new reflectInternalHooks.Value!(
+        value as ReflectValue,
+        results[i]!,
+      ).Interface()
     : value
   const boxResults = (out: unknown): unknown =>
     results.length > 1 ?
@@ -1439,7 +1463,9 @@ export function typeArgumentType(
     return undefined
   }
   const t = reflectInternalHooks.typeFromTypeInfo!(instance.type)
-  if (reflectInternalHooks.typeFromTypeInfo!(declared.type).Kind() !== Interface) {
+  if (
+    reflectInternalHooks.typeFromTypeInfo!(declared.type).Kind() !== Interface
+  ) {
     return undefined
   }
   return t.Kind() !== Interface ? t : undefined
@@ -1697,4 +1723,3 @@ export class MapType implements Type {
     return typeCanSeq2(this)
   }
 }
-

@@ -118,13 +118,10 @@ export class Rat {
   public _a: Int = new Int()
   public _b: Int = new Int()
 
+  static __goscriptPointerMethods = true
+
   // __typeInfo registers Rat with the runtime type system (see below).
-  static __typeInfo = $.registerStructType(
-    'big.Rat',
-    () => new Rat(),
-    [],
-    Rat,
-  )
+  static __typeInfo = $.registerStructType('big.Rat', () => new Rat(), [], Rat)
 
   constructor(_init?: Partial<{}>, _isArrayElement?: boolean) {}
 
