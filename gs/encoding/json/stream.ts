@@ -53,9 +53,16 @@ export class Decoder {
   // buf holds the input read so far and pos is the index of what is next in
   // it, so that each call takes one value and leaves the rest, as in Go.
   private buf = ''
+  // tokenEnd is where the last token or value that it returned ends.
   private pos = 0
+  private tokenEnd = 0
   private eof = false
   private err: $.GoError = null
+  // failed is set when More found an error, peeked when it was called after the
+  // last token, and ended when Token found the end of the input.
+  private failed = false
+  private peeked = false
+  private ended = false
   private chunk = $.makeSlice<number>(decoderReadSize, undefined, 'byte')
   private state = TokenState.TopValue
   private readonly outer: TokenState[] = []
@@ -176,6 +183,12 @@ export class Decoder {
     )
   }
 
+  // returned records the end of a token or value that is returned.
+  private returned(): void {
+    this.tokenEnd = this.pos
+    this.peeked = this.ended = false
+  }
+
   // valueEnded sets the state after a value.
   private valueEnded(): void {
     if (this.state === TokenState.ObjectValue) {
@@ -187,7 +200,7 @@ export class Decoder {
 
   public Decode(v: unknown): io.Awaitable<$.GoError> {
     return this.run(() => {
-      if (this.err !== null && !this.eof) {
+      if (this.err !== null && (this.failed || !this.eof)) {
         return this.err
       }
       try {
@@ -206,6 +219,7 @@ export class Decoder {
           return needMore
         }
         this.valueEnded()
+        this.returned()
         return unmarshal(text, v, this.opts, true)
       } catch (err) {
         return goError(err)
@@ -227,24 +241,48 @@ export class Decoder {
     this.opts.useNumber = true
   }
 
+  // InputOffset returns the end of the last token, or the start of the next one
+  // after a call of More or at the end of the input.
   public InputOffset(): bigint {
-    return BigInt(this.pos)
+    const i = skipSpace(this.buf, this.tokenEnd)
+    if ((!this.peeked && !this.ended) || i === this.buf.length) {
+      return BigInt(this.tokenEnd)
+    }
+    const isSeparator = this.buf[i] === ',' || this.buf[i] === ':'
+    return BigInt(this.ended && isSeparator ? i + 1 : i)
   }
 
   public More(): io.Awaitable<boolean> {
     return this.run(() => {
       const c = this.separatedNext()
-      return c === needMore ? needMore : c !== null && c !== ']' && c !== '}'
+      if (c === needMore) {
+        return needMore
+      }
+      this.peeked = true
+      if (c === null && this.err === null && this.outer.length > 0) {
+        // The input ends in an array or object, which Go reports next.
+        this.err = new SyntaxError({
+          Offset: BigInt(this.buf.length),
+          msg: 'unexpected end of JSON input',
+        })
+        this.failed = true
+      }
+      return this.failed || (c !== null && c !== ']' && c !== '}')
     })
+  }
+
+  // nextTokenPos returns the index after any space and separator at pos.
+  private nextTokenPos(): number {
+    const i = skipSpace(this.buf, this.pos)
+    return this.buf[i] === ',' || this.buf[i] === ':' ?
+        skipSpace(this.buf, i + 1)
+      : i
   }
 
   // separatedNext returns the next character after any space and separator,
   // without moving past them.
   private separatedNext(): string | typeof needMore | null {
-    let i = skipSpace(this.buf, this.pos)
-    if (this.buf[i] === ',' || this.buf[i] === ':') {
-      i = skipSpace(this.buf, i + 1)
-    }
+    const i = this.nextTokenPos()
     if (i < this.buf.length) {
       return this.buf[i]
     }
@@ -255,8 +293,13 @@ export class Decoder {
     return this.run((): [Token, $.GoError] | typeof needMore => {
       try {
         const token = this.token()
-        return token === needMore ? needMore : [token, null]
+        if (token === needMore) {
+          return needMore
+        }
+        this.returned()
+        return [token, null]
       } catch (err) {
+        this.ended ||= err === io.EOF
         return [null, goError(err)]
       }
     })
@@ -264,7 +307,7 @@ export class Decoder {
 
   // token returns the next token and moves past it.
   private token(): Token | typeof needMore {
-    if (this.err !== null && !this.eof) {
+    if (this.err !== null && (this.failed || !this.eof)) {
       throw this.err
     }
     const c = this.separator()
@@ -313,6 +356,10 @@ export class Decoder {
     const isKey =
       this.state === TokenState.ObjectStart ||
       this.state === TokenState.ObjectKey
+    if (isKey && /[-0-9tfn]/.test(c)) {
+      const msg = 'object member name must be a string'
+      throw new SyntaxError({ Offset: BigInt(this.pos), msg })
+    }
     if (isKey ? c !== '"' : !this.valueAllowed()) {
       this.unexpected()
     }

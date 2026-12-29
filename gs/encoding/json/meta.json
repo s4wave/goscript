@@ -4,6 +4,7 @@
     "encoding/json/jsontext",
     "encoding/json/v2",
     "io",
+    "reflect",
     "strconv"
   ],
   "sourceWhenImported": [

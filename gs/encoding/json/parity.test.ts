@@ -225,10 +225,9 @@ describe('encoding/json marshal parity with go 1.27', () => {
       '{"1":1}',
     )
 
-    // A map key with no string form is unsupported by type in this version,
-    // where Go reports the value error "object member name must be a string".
+    // A map key with no string form is an unsupported value.
     expect(text(keyMap($.basicType('bool'), [[true, 1]]))).toContain(
-      'unsupported type: map[bool]int',
+      'unsupported value: jsontext: object member name must be a string',
     )
   })
 

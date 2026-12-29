@@ -2,6 +2,7 @@ import * as $ from '@goscript/builtin/index.js'
 
 import {
   InvalidUnmarshalError,
+  SyntaxError,
   UnmarshalTypeError,
   goError,
   goType,
@@ -9,7 +10,13 @@ import {
 import { ParseFloat } from '@goscript/strconv/index.js'
 
 import { numberBox, numberPattern } from './number.js'
-import { checkValid, scanValue, skipSpace, unquote } from './scan.js'
+import {
+  checkString,
+  checkValid,
+  scanValue,
+  skipSpace,
+  unquote,
+} from './scan.js'
 import {
   type Elements,
   type Field,
@@ -25,6 +32,7 @@ import {
   isInterface,
   isNumber,
   isRawMessage,
+  isTime,
   newPointer,
   pointee,
   structFields,
@@ -130,17 +138,22 @@ class ValueDecoder {
     err: $.GoError = null,
     offset = this.pos,
   ): void {
+    // The errors of a Number, which decodes itself, do not say where it is.
+    if (isNumber(type)) {
+      this.saveError(
+        new UnmarshalTypeError({ Value: value, Type: goType(type!), Err: err }),
+      )
+      return
+    }
     const inField = this.path.length > 0
-    const root = this.root?.typeName || this.root?.name || ''
+    const root =
+      (inField && this.root !== null && $.typeInfoGoString(this.root)) || ''
     this.saveError(
       new UnmarshalTypeError({
         Value: value,
         Type: goType(type ?? 'interface {}'),
         Offset: BigInt(offset),
-        Struct:
-          inField && root.includes('.') ?
-            root.slice(root.indexOf('.') + 1)
-          : '',
+        Struct: /^\w+\.(.*)$/s.exec(root)?.[1] ?? '',
         Field: this.path.join('.'),
         Err: err,
       }),
@@ -210,8 +223,10 @@ class ValueDecoder {
       const elem = typeOf(pointer.elemType)
       const inner = pointee(value)
       if (isInterface(type)) {
+        // An interface that points to itself is decoded into, as in Go.
         if (
           inner === null ||
+          (isInterface(elem) && inner.value === place.value) ||
           (isNull && !(elem !== null && $.isPointerTypeInfo(elem)))
         ) {
           return { place, type }
@@ -237,6 +252,10 @@ class ValueDecoder {
     if (isRawMessage(target.type)) {
       this.pos = scanValue(this.text, start)
       target.place.value = $.stringToBytes(this.text.slice(start, this.pos))
+      return null
+    }
+    if (isTime(target.type)) {
+      this.mismatch(kind, target.type)
       return null
     }
     if (target.unmarshalJSON !== undefined) {
@@ -406,8 +425,9 @@ class ValueDecoder {
     const key = Place.of(zeroValue(type))
     const unmarshalText = findMethod(key, type, 'UnmarshalText', true)
     if (unmarshalText !== null) {
+      // An entry whose key fails to decode is left out.
       this.call(unmarshalText, name)
-      return key
+      return this.err !== null && this.pending === null ? null : key
     }
     if (type?.kind === $.TypeKind.Basic && type.name === 'string') {
       key.value = name
@@ -450,7 +470,7 @@ class ValueDecoder {
     const fields = structFields(type)
     this.members((name) => {
       const field = fields.byName.get(name) ?? fields.byFold.get(foldName(name))
-      const owner = field && this.embedded(struct, field)
+      const owner = field && this.embedded(struct, field, type)
       if (owner) {
         this.decode(new Place(owner, field.key), field.type, field.quoted)
         return
@@ -469,14 +489,15 @@ class ValueDecoder {
   private embedded(
     struct: Record<string, unknown>,
     field: Field,
+    type: Type,
   ): Record<string, unknown> | null {
     for (const { key, elem, exported } of field.embedded) {
       if (elem !== null && pointee(struct[key]) === null) {
         if (!exported) {
-          this.saveError(
-            $.newError(
-              `json: cannot set embedded pointer to unexported struct: ${$.typeInfoGoString(elem)}`,
-            ),
+          this.typeError(
+            literalKind(this.text[skipSpace(this.text, this.pos)]),
+            type,
+            $.newError('cannot set embedded pointer to unexported struct type'),
           )
           return null
         }
@@ -539,18 +560,28 @@ class ValueDecoder {
     declared: Type,
     quoted: boolean,
   ): void {
-    const isNull = literal === 'null'
+    // A null in a string is one too, except for a Number.
+    const isNull =
+      literal === 'null' ||
+      (quoted && literal === '"null"' && !isNumber(pointedTo(declared)))
     const target = this.target(at, declared, isNull)
     const { place, type } = target
     if (isRawMessage(type)) {
       place.value = $.stringToBytes(literal)
       return
     }
-    if (target.unmarshalJSON !== undefined) {
-      this.call(target.unmarshalJSON, literal)
+    const kind = literalKind(literal)
+    if (isTime(type) && kind !== 'string' && !isNull) {
+      this.typeError(kind, type)
       return
     }
-    const kind = literalKind(literal)
+    if (target.unmarshalJSON !== undefined) {
+      // Go passes the text of a time on without its escapes.
+      const text =
+        isTime(type) && kind === 'string' ? `"${unquote(literal)}"` : literal
+      this.call(target.unmarshalJSON, text)
+      return
+    }
     if (target.unmarshalText !== undefined) {
       if (kind === 'string') {
         this.call(target.unmarshalText, unquote(literal))
@@ -622,16 +653,18 @@ class ValueDecoder {
       return
     }
     const inner = unquote(literal)
-    if (inner === 'null') {
+    if (isNumber(type)) {
+      this.basic(literal, kind, place, type)
       return
     }
     if (type.name === 'string') {
       try {
-        checkValid(inner)
-        if (inner[0] !== '"') {
-          throw $.newError('value is not a string')
-        }
+        checkString(inner)
       } catch (err) {
+        // Go leaves the offset out of this error.
+        if (err instanceof SyntaxError) {
+          err.Offset = 0n
+        }
         this.typeError(kind, type, goError(err))
         return
       }
@@ -656,14 +689,8 @@ class ValueDecoder {
   ): void {
     if (isNumber(type) && (kind === 'number' || kind === 'string')) {
       const text = kind === 'string' ? unquote(literal) : literal
-      if (text !== '' && !numberPattern.test(text)) {
-        this.saveError(
-          new UnmarshalTypeError({
-            Value: 'string ' + literal,
-            Type: goType(type),
-            Err: invalidSyntax,
-          }),
-        )
+      if (!numberPattern.test(text)) {
+        this.typeError('string ' + literal, type, invalidSyntax)
         return
       }
       place.value = text
@@ -720,6 +747,15 @@ function isNumeric(name: string): boolean {
   return name.startsWith('float') || integerBits(name) !== null
 }
 
+// pointedTo returns the type that pointers of type lead to.
+function pointedTo(type: Type): Type {
+  while (type !== null && $.isPointerTypeInfo(type)) {
+    type = typeOf(type.elemType)
+  }
+  return type
+}
+
+// literalKind names the kind of the value that starts as literal does.
 function literalKind(literal: string): string {
   switch (literal[0]) {
     case '"':
@@ -729,6 +765,10 @@ function literalKind(literal: string): string {
       return 'bool'
     case 'n':
       return 'null'
+    case '{':
+      return 'object'
+    case '[':
+      return 'array'
   }
   return 'number'
 }
@@ -748,6 +788,9 @@ function parseInteger(text: string, name: string): number | bigint | null {
     return null
   }
   const [size, signed] = bits
+  if (!signed && text[0] === '-') {
+    return null
+  }
   const wide = size === 64 && typeof $.basicZeroValue(name) === 'bigint'
   if (size < 64 || text.length < 16) {
     const n = Number(text)

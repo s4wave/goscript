@@ -1,4 +1,5 @@
 import * as $ from '@goscript/builtin/index.js'
+import { QuoteRune } from '@goscript/strconv/index.js'
 
 // Value is a raw JSON value: the raw textual representation of a JSON value.
 export type Value = $.Bytes
@@ -36,6 +37,29 @@ export function Value_String(v: Value): string {
   }
   return $.bytesToString(v)
 }
+
+$.registerTextMethod('jsontext.Value', 'String', Value_String)
+
+// kindNames holds the names of the kinds of tokens and values.
+const kindNames: Record<string, string> = {
+  '\0': 'invalid',
+  n: 'null',
+  f: 'false',
+  t: 'true',
+  '"': 'string',
+  '0': 'number',
+}
+
+// Kind_String returns the name of k, or the delimiter it is.
+export function Kind_String(k: number): string {
+  const c = String.fromCharCode(k)
+  return (
+    kindNames[c] ??
+    (/^[{}[\]]$/.test(c) ? c : `<invalid jsontext.Kind: ${QuoteRune(k)}>`)
+  )
+}
+
+$.registerTextMethod('jsontext.Kind', 'String', Kind_String)
 
 // Value_Clone returns a copy of v.
 export function Value_Clone(v: Value): Value {

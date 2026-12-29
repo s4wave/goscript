@@ -1,0 +1,154 @@
+zero: {"I":"0","pi":null,"f":"0","Bl":"false","S":"\"\"","n":0,"ns":"0","by":null,"ar":[0,0,0],"mi":null,"mc":null,"any":null,"raw":null,"d":0,"p":null,"v":{"X":0},"sl":null,"-":0,"u64":0,"i64":0,"f32":0,"pt":{},"ppt":null} | <nil> | <nil>
+zerop: {"I":"0","pi":null,"f":"0","Bl":"false","S":"\"\"","n":0,"ns":"0","by":null,"ar":[0,0,0],"mi":null,"mc":null,"any":null,"raw":null,"d":0,"p":null,"v":[0],"sl":null,"-":0,"u64":0,"i64":0,"f32":0,"pt":"","ppt":null} | <nil> | <nil>
+all: {"b":"x","C":2,"I":"5","pi":"7","f":"1.5","Bl":"true","S":"\"q\\\"\"","n":1e3,"ns":"46","by":"aGV5","ar":[1,2,3],"m":{"a":2,"z":1},"mi":{"10":"a","9":"b"},"mc":{"c3":"c4"},"any":[1,"a",null,1.5,{"x":1}],"raw":{"a":[1,2]},"t":"2020-01-02T03:04:05.0000006Z","d":1000000000,"p":[1],"v":{"X":2},"sl":[[1],[2]],"-":2,"u64":9223372036854775808,"i64":-9223372036854775808,"f32":3.4,"pt":{},"ppt":"ppt"} | <nil> | <nil>
+allp: {"b":"x","C":2,"I":"5","pi":"7","f":"1.5","Bl":"true","S":"\"q\\\"\"","n":1e3,"ns":"46","by":"aGV5","ar":[1,2,3],"m":{"a":2,"z":1},"mi":{"10":"a","9":"b"},"mc":{"c3":"c4"},"any":[1,"a",null,1.5,{"x":1}],"raw":{"a":[1,2]},"t":"2020-01-02T03:04:05.0000006Z","d":1000000000,"p":[1],"v":[2],"sl":[[1],[2]],"-":2,"u64":9223372036854775808,"i64":-9223372036854775808,"f32":3.4,"pt":"pt","ppt":"ppt"} | <nil> | <nil>
+json: cannot unmarshal string into Go struct field All.pt of type main.PText {0 x} &{2 0} 5 1.5 true q" 1e3 46 [104 101 121] [1 2 3] map[a:2 z:1] map[9:b 10:a] map[3:4] [1 a <nil> 1.5 map[x:1]] {"a":[1,2]} 2020-01-02 03:04:05.0000006 +0000 UTC 1s {3} {3} [{3} {3}] 2 9223372036854775808 -9223372036854775808 3.4
+f: 0 | <nil> | <nil>
+f32: 0 | <nil> | <nil>
+f: -0 | <nil> | <nil>
+f32: -0 | <nil> | <nil>
+f: 1 | <nil> | <nil>
+f32: 1 | <nil> | <nil>
+f: 100000000000000000000 | <nil> | <nil>
+f32: 100000000000000000000 | <nil> | <nil>
+f: 1e+21 | <nil> | <nil>
+f32: 1e+21 | <nil> | <nil>
+f: 1.5e+21 | <nil> | <nil>
+f32: 1.5e+21 | <nil> | <nil>
+f: 123456789012345680000 | <nil> | <nil>
+f32: 123456790000000000000 | <nil> | <nil>
+f: 0.000001 | <nil> | <nil>
+f32: 0.000001 | <nil> | <nil>
+f: 1e-7 | <nil> | <nil>
+f32: 1e-7 | <nil> | <nil>
+f: 1.234e-9 | <nil> | <nil>
+f32: 1.234e-9 | <nil> | <nil>
+f: 1e+100 | <nil> | <nil>
+f32:  | json: unsupported value: +Inf | *json.UnsupportedValueError
+  uv +Inf
+f: 5e-324 | <nil> | <nil>
+f32: 0 | <nil> | <nil>
+f: 1.7976931348623157e+308 | <nil> | <nil>
+f32:  | json: unsupported value: +Inf | *json.UnsupportedValueError
+  uv +Inf
+f: 0.1 | <nil> | <nil>
+f32: 0.1 | <nil> | <nil>
+f: 100 | <nil> | <nil>
+f32: 100 | <nil> | <nil>
+f: 100000 | <nil> | <nil>
+f32: 100000 | <nil> | <nil>
+f: -1e-10 | <nil> | <nil>
+f32: -1e-10 | <nil> | <nil>
+f: 1e-10 | <nil> | <nil>
+f32: 1e-10 | <nil> | <nil>
+nan:  | json: unsupported value: NaN | *json.UnsupportedValueError
+  uv NaN
+inf:  | json: unsupported value: +Inf | *json.UnsupportedValueError
+  uv +Inf
+inf32:  | json: unsupported value: -Inf | *json.UnsupportedValueError
+  uv -Inf
+<nil>: null | <nil> | <nil>
+bool: true | <nil> | <nil>
+string: "a\u003cb\u003e\u0026c\u2028\u2029\u0000\u001f\"\\/\b\f\n\r\t" | <nil> | <nil>
+string: "��abc" | <nil> | <nil>
+string: "é世😀" | <nil> | <nil>
+[]uint8: null | <nil> | <nil>
+[]uint8: "" | <nil> | <nil>
+[]int: null | <nil> | <nil>
+[]int: [] | <nil> | <nil>
+map[string]int: null | <nil> | <nil>
+map[string]int: {} | <nil> | <nil>
+[0]int: [] | <nil> | <nil>
+[2][]int: [[1],null] | <nil> | <nil>
+*int: null | <nil> | <nil>
+*int: 7 | <nil> | <nil>
+*interface {}: null | <nil> | <nil>
+main.Color: "c4" | <nil> | <nil>
+[]main.Color: ["c1"] | <nil> | <nil>
+map[main.Color]int: {"c1":1} | <nil> | <nil>
+map[float64]int: {"1.5":1} | <nil> | <nil>
+map[bool]int:  | json: unsupported value: jsontext: object member name must be a string after offset 2 | *json.UnsupportedValueError
+  uv jsontext: object member name must be a string after offset 2
+map[interface {}]int: {"a":1} | <nil> | <nil>
+map[interface {}]int: {"1":1} | <nil> | <nil>
+map[int8]int: {"-1":1,"10":4,"2":3} | <nil> | <nil>
+map[uint8]int: {"1":1,"10":4,"200":3} | <nil> | <nil>
+chan int:  | json: unsupported type: chan int | *json.UnsupportedTypeError
+  ut chan int chan
+func():  | json: unsupported type: func() | *json.UnsupportedTypeError
+  ut func() func
+complex128:  | json: unsupported type: complex128 | *json.UnsupportedTypeError
+  ut complex128 complex128
+struct { C chan int }:  | json: unsupported type: chan int | *json.UnsupportedTypeError
+  ut chan int chan
+struct { F func() }:  | json: unsupported type: func() | *json.UnsupportedTypeError
+  ut func() func
+main.VJ: {"a":"\u003c\u003e"} | <nil> | <nil>
+main.VJ:  | json: error calling MarshalJSON for type *main.VJ: invalid character 'b' looking for beginning of object key string | *json.MarshalerError
+  me *main.VJ invalid character 'b' looking for beginning of object key string invalid character 'b' looking for beginning of object key string
+main.VJ:  | json: error calling MarshalJSON for type *main.VJ: neg | *json.MarshalerError
+  me *main.VJ neg neg
+*main.VJ: {"a":"\u003c\u003e"} | <nil> | <nil>
+[]main.VJ: [{"a":"\u003c\u003e"}] | <nil> | <nil>
+map[string]main.VJ:  | json: error calling MarshalJSON for type *main.VJ: neg | *json.MarshalerError
+  me *main.VJ neg neg
+main.PJ: {"X":1} | <nil> | <nil>
+*main.PJ: [1] | <nil> | <nil>
+[]main.PJ: [[1]] | <nil> | <nil>
+[]*main.PJ: [null,[1]] | <nil> | <nil>
+map[string]main.PJ: {"a":{"X":1}} | <nil> | <nil>
+[1]main.PJ: [{"X":1}] | <nil> | <nil>
+*[1]main.PJ: [[1]] | <nil> | <nil>
+*main.PJ: null | <nil> | <nil>
+struct { P main.PJ }: {"P":{"X":1}} | <nil> | <nil>
+*struct { P main.PJ }: {"P":[1]} | <nil> | <nil>
+main.PText: {} | <nil> | <nil>
+*main.PText: "a" | <nil> | <nil>
+*main.PText: null | <nil> | <nil>
+[]*main.PText: [null] | <nil> | <nil>
+json.Number: 0 | <nil> | <nil>
+json.Number: 1.0 | <nil> | <nil>
+json.Number:  | json: error calling MarshalJSONTo for type *json.Number: cannot parse "abc" as JSON number: invalid syntax | *json.MarshalerError
+  me *json.Number cannot parse "abc" as JSON number: invalid syntax cannot parse "abc" as JSON number: invalid syntax
+jsontext.Value: null | <nil> | <nil>
+jsontext.Value: null | <nil> | <nil>
+jsontext.Value:  | json: error calling MarshalJSON for type *jsontext.Value: unexpected end of JSON input | *json.MarshalerError
+  me *jsontext.Value unexpected end of JSON input unexpected end of JSON input
+jsontext.Value:  | json: error calling MarshalJSON for type *jsontext.Value: unexpected end of JSON input | *json.MarshalerError
+  me *jsontext.Value unexpected end of JSON input unexpected end of JSON input
+struct { E error }: {"E":{}} | <nil> | <nil>
+struct { E error }: {"E":null} | <nil> | <nil>
+*big.Int: 123 | <nil> | <nil>
+*big.Float: "1.5" | <nil> | <nil>
+big.Int: {} | <nil> | <nil>
+time.Duration: 1000000000 | <nil> | <nil>
+time.Time: "2020-01-01T00:00:00+01:00" | <nil> | <nil>
+time.Time:  | json: error calling MarshalJSON for type *time.Time: year outside of range [0,9999] | *json.MarshalerError
+  me *time.Time year outside of range [0,9999] year outside of range [0,9999]
+map[main.badKey]int:  | json: unsupported value: jsontext: object member name must be a string after offset 2 | *json.UnsupportedValueError
+  uv jsontext: object member name must be a string after offset 2
+map[main.tm]int: {"1-2":1} | <nil> | <nil>
+map[main.tm]main.tm: {} | <nil> | <nil>
+netip.Addr: "1.2.3.4" | <nil> | <nil>
+url.URL: {"Scheme":"","Opaque":"","User":null,"Host":"x","Path":"/a","Fragment":"","RawQuery":"","RawPath":"","RawFragment":"","ForceQuery":false,"OmitHost":false} | <nil> | <nil>
+struct { A interface {} "json:\"a,omitempty\""; B *int "json:\",omitempty\""; C []int "json:\",omitempty\""; D string "json:\",omitempty\""; E [0]int "json:\",omitempty\""; F struct {} "json:\",omitempty\""; G time.Time "json:\",omitzero\""; H int "json:\"we ird$%\""; I int "json:\"bad\\\"q\""; J int "json:\"日本\""; K int; L int }: {"F":{},"we ird$%":0,"bad":0,"日本":0,"K":0,"L":0} | <nil> | <nil>
+struct { A int; a int }: {"A":1} | <nil> | <nil>
+struct { X int "json:\"x\""; Y int "json:\"x\"" }: {} | <nil> | <nil>
+uint64: 18446744073709551615 | <nil> | <nil>
+int64: -9223372036854775808 | <nil> | <nil>
+uintptr: 3 | <nil> | <nil>
+int32: 97 | <nil> | <nil>
+uint8: 3 | <nil> | <nil>
+[]int32: [97,98] | <nil> | <nil>
+[3]uint8: [1,2,3] | <nil> | <nil>
+[]int8: [1] | <nil> | <nil>
+[]uint16: [1] | <nil> | <nil>
+reflect.Value: {} | <nil> | <nil>
+struct { interface {} }: {} | <nil> | <nil>
+struct { error }: {} | <nil> | <nil>
+struct { *main.Emb }: {} | <nil> | <nil>
+struct { *main.Emb }: {"A":1} | <nil> | <nil>
+rec: {"V":1,"N":{"V":2,"N":null,"L":null,"M":null},"L":[{"V":3,"N":null,"L":null,"M":null}],"M":{"k":{"V":4,"N":null,"L":null,"M":null},"n":null}} | <nil> | <nil>
+json: unsupported value: encountered a cycle via *main.Rec
+json: unsupported value: encountered a cycle via map[string]interface {}
+json: unsupported value: encountered a cycle via []interface {}

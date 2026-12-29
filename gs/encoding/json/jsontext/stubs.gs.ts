@@ -70,10 +70,6 @@ export let Internal: any = null
 
 export type Kind = any
 
-export function Kind_String(..._args: any[]): any {
-  return $.notImplemented("encoding/json/jsontext.Kind.String")
-}
-
 export function Kind_normalize(..._args: any[]): any {
   return $.notImplemented("encoding/json/jsontext.Kind.normalize")
 }

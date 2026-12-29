@@ -1,0 +1,87 @@
+json.Delim { <nil> 1 true <nil>
+string a <nil> 4 true <nil>
+json.Delim [ <nil> 6 true <nil>
+float64 1 <nil> 7 true <nil>
+string x <nil> 11 true <nil>
+<nil> <nil> <nil> 16 true <nil>
+bool true <nil> 21 true <nil>
+json.Delim { <nil> 23 true <nil>
+string b <nil> 26 true <nil>
+float64 1.5 <nil> 30 true <nil>
+json.Delim } <nil> 31 false <nil>
+json.Delim ] <nil> 32 false <nil>
+json.Delim } <nil> 33 false <nil>
+float64 5 <nil> 35 true <nil>
+string z <nil> 39 true <nil>
+<nil> <nil> EOF 39 false *errors.errorString
+map[string]interface {} map[a:[1 x <nil> true map[b:1.5]]] <nil> " 5 \"z\"" 33
+json.Number 5 <nil> " \"z\"" 35
+string z <nil> "" 39
+<nil> <nil> EOF "" 39
+json.Delim [ <nil> 1 true <nil>
+float64 1 <nil> 2 true <nil>
+<nil> <nil> invalid character '2' after array element 3 true *json.SyntaxError
+<nil> <nil> invalid character '2' after array element "[1 2]" 0
+json.Delim { <nil> 1 true <nil>
+string a <nil> 4 true <nil>
+<nil> <nil> invalid character '1' after object key 5 true *json.SyntaxError
+<nil> <nil> invalid character '1' after object key "{\"a\" 1}" 0
+json.Delim [ <nil> 1 true <nil>
+float64 1 <nil> 2 true <nil>
+<nil> <nil> unexpected end of JSON input 2 true *json.SyntaxError
+<nil> <nil> unexpected EOF "[1," 0
+json.Delim { <nil> 1 true <nil>
+string a <nil> 4 true <nil>
+float64 1 <nil> 6 true <nil>
+<nil> <nil> invalid character ']' after object key:value pair 6 false *json.SyntaxError
+<nil> <nil> invalid character ']' after object key:value pair "{\"a\":1]" 0
+<nil> <nil> EOF 0 false *errors.errorString
+<nil> <nil> EOF "" 0
+json.Delim { <nil> 1 true <nil>
+<nil> <nil> object member name must be a string 1 true *json.SyntaxError
+<nil> <nil> invalid character '1' looking for beginning of object key string "{1:2}" 0
+<nil> <nil> invalid character ']' looking for beginning of value 0 false *json.SyntaxError
+<nil> <nil> invalid character ']' looking for beginning of value "]" 0
+json.Delim [ <nil> 1 true <nil>
+<nil> <nil> invalid character ',' looking for beginning of value 1 true *json.SyntaxError
+<nil> <nil> invalid character ',' looking for beginning of value "[,1]" 0
+<nil> <nil> invalid character 'x' in literal null (expecting 'l') 0 true *json.SyntaxError
+<nil> <nil> invalid character 'x' in literal null (expecting 'l') "nulx" 0
+json.Delim { <nil> 1 true <nil>
+string a <nil> 4 true <nil>
+<nil> <nil> invalid character ',' looking for beginning of value 4 true *json.SyntaxError
+<nil> <nil> invalid character ',' looking for beginning of value "{\"a\":,}" 0
+float64 1 <nil> 1 true <nil>
+<nil> <nil> invalid character ',' looking for beginning of value 1 true *json.SyntaxError
+json.Number 1 <nil> ",2" 1
+<nil> <nil> invalid character ',' looking for beginning of value ",2" 1
+<nil> <nil> unexpected EOF 0 true *errors.errorString
+<nil> <nil> unexpected EOF "\"abc" 0
+json.Delim [ <nil> 1 true <nil>
+<nil> <nil> invalid character ']' in literal true (expecting 'e') 1 true *json.SyntaxError
+<nil> <nil> invalid character ']' in literal true (expecting 'e') "[tru]" 0
+json: unknown field "Zed" {1 }
+<nil> {3 }
+unexpected EOF {0 }
+unexpected EOF {0 }
+[ <nil>
+<nil> {1 } 8
+json: cannot unmarshal string into Go struct field Emb.A of type int {0 } 18
+8 A Emb
+<nil> {3 } 26
+] <nil>
+<nil> EOF
+<nil> <nil> <nil> json: unsupported value: NaN
+<nil> <nil>
+<nil>
+"<a>"
+{"<":"&"}
+{"a":"<>"}
+[
+ 1
+]
+{}
+[1]
+12 <nil> 12 <nil> 12
+strconv.ParseInt: parsing "1.5": invalid syntax
+json: Unmarshal(nil) json: cannot unmarshal x into Go value of type int json: cannot unmarshal x into Go struct field S.f of type string json: unsupported type: int 3

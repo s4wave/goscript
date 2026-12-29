@@ -136,8 +136,14 @@ function scanLiteral(text: string, start: number, literal: string): number {
 }
 
 // scanValue checks the value that starts at i, after any space, and returns
-// its end. It throws a SyntaxError if it is malformed.
-export function scanValue(text: string, i: number, depth = 0): number {
+// its end. It throws a SyntaxError if it is malformed. The functions of Go
+// word the error for what follows an element of an array in two ways.
+export function scanValue(
+  text: string,
+  i: number,
+  depth = 0,
+  afterElement = 'after array element',
+): number {
   i = skipSpace(text, i)
   const c = text[i]
   switch (c) {
@@ -179,7 +185,7 @@ export function scanValue(text: string, i: number, depth = 0): number {
       }
       i++
     }
-    i = skipSpace(text, scanValue(text, i, depth + 1))
+    i = skipSpace(text, scanValue(text, i, depth + 1, afterElement))
     if (text[i] === close) {
       return i + 1
     }
@@ -187,7 +193,7 @@ export function scanValue(text: string, i: number, depth = 0): number {
       invalidCharacter(
         text,
         i,
-        c === '{' ? 'after object key:value pair' : 'after array element',
+        c === '{' ? 'after object key:value pair' : afterElement,
       )
     }
     i = skipSpace(text, i + 1)
@@ -195,10 +201,21 @@ export function scanValue(text: string, i: number, depth = 0): number {
 }
 
 // checkValid throws a SyntaxError unless text is one value.
-export function checkValid(text: string): void {
-  const end = skipSpace(text, scanValue(text, 0))
+export function checkValid(text: string, afterElement?: string): void {
+  const end = skipSpace(text, scanValue(text, 0, 0, afterElement))
   if (end < text.length) {
     invalidCharacter(text, end, 'after top-level value')
+  }
+}
+
+// checkString throws a SyntaxError unless text is one string literal.
+export function checkString(text: string): void {
+  if (text !== '' && text[0] !== '"') {
+    invalidCharacter(text, 0, 'looking for beginning of object key string')
+  }
+  const end = scanString(text, 0)
+  if (end < text.length) {
+    invalidCharacter(text, end, 'after string value')
   }
 }
 

@@ -1,0 +1,1359 @@
+int: null => 0 | <nil> | <nil>
+int8: null => 3 | <nil> | <nil>
+uint: null => 0 | <nil> | <nil>
+float: null => 0 | <nil> | <nil>
+f32: null => 0 | <nil> | <nil>
+string: null => old | <nil> | <nil>
+bool: null => false | <nil> | <nil>
+any: null => <nil> | <nil> | <nil>
+slice: null => [] | <nil> | <nil>
+array: null => [9 8] | <nil> | <nil>
+map: null => map[] | <nil> | <nil>
+mapi: null => map[] | <nil> | <nil>
+struct: null => {A:5 B:k} | <nil> | <nil>
+ptr true <nil>
+bytes: null => [] | <nil> | <nil>
+number: null =>  | <nil> | <nil>
+raw: null => null | <nil> | <nil>
+color: null => 0 | <nil> | <nil>
+pj: null => {X:4} | <nil> | <nil>
+time: null => 0001-01-01 00:00:00 +0000 UTC | <nil> | <nil>
+ifc: null => <nil> | <nil> | <nil>
+big 0 <nil>
+structs: null => [] | <nil> | <nil>
+valid true
+compact null <nil>
+indent null <nil>
+int: true => 0 | json: cannot unmarshal bool into Go value of type int | *json.UnmarshalTypeError
+  te "bool" int 4 "" "" <nil>
+  k int
+int8: true => 3 | json: cannot unmarshal bool into Go value of type int8 | *json.UnmarshalTypeError
+  te "bool" int8 4 "" "" <nil>
+  k int8
+uint: true => 0 | json: cannot unmarshal bool into Go value of type uint | *json.UnmarshalTypeError
+  te "bool" uint 4 "" "" <nil>
+  k uint
+float: true => 0 | json: cannot unmarshal bool into Go value of type float64 | *json.UnmarshalTypeError
+  te "bool" float64 4 "" "" <nil>
+  k float64
+f32: true => 0 | json: cannot unmarshal bool into Go value of type float32 | *json.UnmarshalTypeError
+  te "bool" float32 4 "" "" <nil>
+  k float32
+string: true => old | json: cannot unmarshal bool into Go value of type string | *json.UnmarshalTypeError
+  te "bool" string 4 "" "" <nil>
+  k string
+bool: true => true | <nil> | <nil>
+any: true => true | <nil> | <nil>
+slice: true => [9 8 7] | json: cannot unmarshal bool into Go value of type []int | *json.UnmarshalTypeError
+  te "bool" []int 4 "" "" <nil>
+  k slice
+array: true => [9 8] | json: cannot unmarshal bool into Go value of type [2]int | *json.UnmarshalTypeError
+  te "bool" [2]int 4 "" "" <nil>
+  k array
+map: true => map[z:1] | json: cannot unmarshal bool into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "bool" map[string]int 4 "" "" <nil>
+  k map
+mapi: true => map[] | json: cannot unmarshal bool into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "bool" map[int]int 4 "" "" <nil>
+  k map
+struct: true => {A:5 B:k} | json: cannot unmarshal bool into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "bool" main.Emb 4 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal bool into Go value of type int
+bytes: true => [122 122] | json: cannot unmarshal bool into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "bool" []uint8 4 "" "" <nil>
+  k slice
+number: true =>  | json: cannot unmarshal bool into Go value of type json.Number | *json.UnmarshalTypeError
+  te "bool" json.Number 0 "" "" <nil>
+  k string
+raw: true => true | <nil> | <nil>
+color: true => 0 | json: cannot unmarshal bool into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "bool" main.Color 4 "" "" JSON value must be string type
+  k int
+pj: true => {X:4} | <nil> | <nil>
+time: true => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal bool into Go value of type time.Time | *json.UnmarshalTypeError
+  te "bool" time.Time 4 "" "" <nil>
+  k struct
+ifc: true => <nil> | json: cannot unmarshal bool into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "bool" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "true" into a *big.Int
+structs: true => [{A:1 B:q}] | json: cannot unmarshal bool into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "bool" []main.Emb 4 "" "" <nil>
+  k slice
+valid true
+compact true <nil>
+indent true <nil>
+int: 1 => 1 | <nil> | <nil>
+int8: 1 => 1 | <nil> | <nil>
+uint: 1 => 1 | <nil> | <nil>
+float: 1 => 1 | <nil> | <nil>
+f32: 1 => 1 | <nil> | <nil>
+string: 1 => old | json: cannot unmarshal number into Go value of type string | *json.UnmarshalTypeError
+  te "number" string 1 "" "" <nil>
+  k string
+bool: 1 => false | json: cannot unmarshal number into Go value of type bool | *json.UnmarshalTypeError
+  te "number" bool 1 "" "" <nil>
+  k bool
+any: 1 => 1 | <nil> | <nil>
+slice: 1 => [9 8 7] | json: cannot unmarshal number into Go value of type []int | *json.UnmarshalTypeError
+  te "number" []int 1 "" "" <nil>
+  k slice
+array: 1 => [9 8] | json: cannot unmarshal number into Go value of type [2]int | *json.UnmarshalTypeError
+  te "number" [2]int 1 "" "" <nil>
+  k array
+map: 1 => map[z:1] | json: cannot unmarshal number into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "number" map[string]int 1 "" "" <nil>
+  k map
+mapi: 1 => map[] | json: cannot unmarshal number into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "number" map[int]int 1 "" "" <nil>
+  k map
+struct: 1 => {A:5 B:k} | json: cannot unmarshal number into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "number" main.Emb 1 "" "" <nil>
+  k struct
+ptr false <nil>
+bytes: 1 => [122 122] | json: cannot unmarshal number into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "number" []uint8 1 "" "" <nil>
+  k slice
+number: 1 => 1 | <nil> | <nil>
+raw: 1 => 1 | <nil> | <nil>
+color: 1 => 0 | json: cannot unmarshal number into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "number" main.Color 1 "" "" JSON value must be string type
+  k int
+pj: 1 => {X:1} | <nil> | <nil>
+time: 1 => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal number into Go value of type time.Time | *json.UnmarshalTypeError
+  te "number" time.Time 1 "" "" <nil>
+  k struct
+ifc: 1 => <nil> | json: cannot unmarshal number into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "number" main.ifc 0 "" "" <nil>
+  k interface
+big 1 <nil>
+structs: 1 => [{A:1 B:q}] | json: cannot unmarshal number into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "number" []main.Emb 1 "" "" <nil>
+  k slice
+valid true
+compact 1 <nil>
+indent 1 <nil>
+int: -1.5 => 0 | json: cannot unmarshal number -1.5 into Go value of type int | *json.UnmarshalTypeError
+  te "number -1.5" int 4 "" "" <nil>
+  k int
+int8: -1.5 => 3 | json: cannot unmarshal number -1.5 into Go value of type int8 | *json.UnmarshalTypeError
+  te "number -1.5" int8 4 "" "" <nil>
+  k int8
+uint: -1.5 => 0 | json: cannot unmarshal number -1.5 into Go value of type uint | *json.UnmarshalTypeError
+  te "number -1.5" uint 4 "" "" <nil>
+  k uint
+float: -1.5 => -1.5 | <nil> | <nil>
+f32: -1.5 => -1.5 | <nil> | <nil>
+string: -1.5 => old | json: cannot unmarshal number into Go value of type string | *json.UnmarshalTypeError
+  te "number" string 4 "" "" <nil>
+  k string
+bool: -1.5 => false | json: cannot unmarshal number into Go value of type bool | *json.UnmarshalTypeError
+  te "number" bool 4 "" "" <nil>
+  k bool
+any: -1.5 => -1.5 | <nil> | <nil>
+slice: -1.5 => [9 8 7] | json: cannot unmarshal number into Go value of type []int | *json.UnmarshalTypeError
+  te "number" []int 4 "" "" <nil>
+  k slice
+array: -1.5 => [9 8] | json: cannot unmarshal number into Go value of type [2]int | *json.UnmarshalTypeError
+  te "number" [2]int 4 "" "" <nil>
+  k array
+map: -1.5 => map[z:1] | json: cannot unmarshal number into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "number" map[string]int 4 "" "" <nil>
+  k map
+mapi: -1.5 => map[] | json: cannot unmarshal number into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "number" map[int]int 4 "" "" <nil>
+  k map
+struct: -1.5 => {A:5 B:k} | json: cannot unmarshal number into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "number" main.Emb 4 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal number -1.5 into Go value of type int
+bytes: -1.5 => [122 122] | json: cannot unmarshal number into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "number" []uint8 4 "" "" <nil>
+  k slice
+number: -1.5 => -1.5 | <nil> | <nil>
+raw: -1.5 => -1.5 | <nil> | <nil>
+color: -1.5 => 0 | json: cannot unmarshal number into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "number" main.Color 4 "" "" JSON value must be string type
+  k int
+pj: -1.5 => {X:4} | <nil> | <nil>
+time: -1.5 => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal number into Go value of type time.Time | *json.UnmarshalTypeError
+  te "number" time.Time 4 "" "" <nil>
+  k struct
+ifc: -1.5 => <nil> | json: cannot unmarshal number into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "number" main.ifc 0 "" "" <nil>
+  k interface
+big -1 math/big: cannot unmarshal "-1.5" into a *big.Int
+structs: -1.5 => [{A:1 B:q}] | json: cannot unmarshal number into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "number" []main.Emb 4 "" "" <nil>
+  k slice
+valid true
+compact -1.5 <nil>
+indent -1.5 <nil>
+int: 300 => 300 | <nil> | <nil>
+int8: 300 => 3 | json: cannot unmarshal number 300 into Go value of type int8 | *json.UnmarshalTypeError
+  te "number 300" int8 3 "" "" <nil>
+  k int8
+uint: 300 => 300 | <nil> | <nil>
+float: 300 => 300 | <nil> | <nil>
+f32: 300 => 300 | <nil> | <nil>
+string: 300 => old | json: cannot unmarshal number into Go value of type string | *json.UnmarshalTypeError
+  te "number" string 3 "" "" <nil>
+  k string
+bool: 300 => false | json: cannot unmarshal number into Go value of type bool | *json.UnmarshalTypeError
+  te "number" bool 3 "" "" <nil>
+  k bool
+any: 300 => 300 | <nil> | <nil>
+slice: 300 => [9 8 7] | json: cannot unmarshal number into Go value of type []int | *json.UnmarshalTypeError
+  te "number" []int 3 "" "" <nil>
+  k slice
+array: 300 => [9 8] | json: cannot unmarshal number into Go value of type [2]int | *json.UnmarshalTypeError
+  te "number" [2]int 3 "" "" <nil>
+  k array
+map: 300 => map[z:1] | json: cannot unmarshal number into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "number" map[string]int 3 "" "" <nil>
+  k map
+mapi: 300 => map[] | json: cannot unmarshal number into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "number" map[int]int 3 "" "" <nil>
+  k map
+struct: 300 => {A:5 B:k} | json: cannot unmarshal number into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "number" main.Emb 3 "" "" <nil>
+  k struct
+ptr false <nil>
+bytes: 300 => [122 122] | json: cannot unmarshal number into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "number" []uint8 3 "" "" <nil>
+  k slice
+number: 300 => 300 | <nil> | <nil>
+raw: 300 => 300 | <nil> | <nil>
+color: 300 => 0 | json: cannot unmarshal number into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "number" main.Color 3 "" "" JSON value must be string type
+  k int
+pj: 300 => {X:3} | <nil> | <nil>
+time: 300 => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal number into Go value of type time.Time | *json.UnmarshalTypeError
+  te "number" time.Time 3 "" "" <nil>
+  k struct
+ifc: 300 => <nil> | json: cannot unmarshal number into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "number" main.ifc 0 "" "" <nil>
+  k interface
+big 300 <nil>
+structs: 300 => [{A:1 B:q}] | json: cannot unmarshal number into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "number" []main.Emb 3 "" "" <nil>
+  k slice
+valid true
+compact 300 <nil>
+indent 300 <nil>
+int: "a" => 0 | json: cannot unmarshal string into Go value of type int | *json.UnmarshalTypeError
+  te "string" int 3 "" "" <nil>
+  k int
+int8: "a" => 3 | json: cannot unmarshal string into Go value of type int8 | *json.UnmarshalTypeError
+  te "string" int8 3 "" "" <nil>
+  k int8
+uint: "a" => 0 | json: cannot unmarshal string into Go value of type uint | *json.UnmarshalTypeError
+  te "string" uint 3 "" "" <nil>
+  k uint
+float: "a" => 0 | json: cannot unmarshal string into Go value of type float64 | *json.UnmarshalTypeError
+  te "string" float64 3 "" "" <nil>
+  k float64
+f32: "a" => 0 | json: cannot unmarshal string into Go value of type float32 | *json.UnmarshalTypeError
+  te "string" float32 3 "" "" <nil>
+  k float32
+string: "a" => a | <nil> | <nil>
+bool: "a" => false | json: cannot unmarshal string into Go value of type bool | *json.UnmarshalTypeError
+  te "string" bool 3 "" "" <nil>
+  k bool
+any: "a" => a | <nil> | <nil>
+slice: "a" => [9 8 7] | json: cannot unmarshal string into Go value of type []int | *json.UnmarshalTypeError
+  te "string" []int 3 "" "" <nil>
+  k slice
+array: "a" => [9 8] | json: cannot unmarshal string into Go value of type [2]int | *json.UnmarshalTypeError
+  te "string" [2]int 3 "" "" <nil>
+  k array
+map: "a" => map[z:1] | json: cannot unmarshal string into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "string" map[string]int 3 "" "" <nil>
+  k map
+mapi: "a" => map[] | json: cannot unmarshal string into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "string" map[int]int 3 "" "" <nil>
+  k map
+struct: "a" => {A:5 B:k} | json: cannot unmarshal string into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "string" main.Emb 3 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal string into Go value of type int
+bytes: "a" => [122 122] | json: cannot unmarshal string into Go value of type []uint8: illegal base64 data at input byte 0 | *json.UnmarshalTypeError
+  te "string" []uint8 3 "" "" illegal base64 data at input byte 0
+  k slice
+number: "a" =>  | json: cannot unmarshal string "a" into Go value of type json.Number: invalid syntax | *json.UnmarshalTypeError
+  te "string \"a\"" json.Number 0 "" "" invalid syntax
+  k string
+raw: "a" => "a" | <nil> | <nil>
+color: "a" => 0 | input does not match format | *errors.errorString
+pj: "a" => {X:3} | <nil> | <nil>
+time: "a" => 0001-01-01 00:00:00 +0000 UTC | parsing time "a" as "2006-01-02T15:04:05Z07:00": cannot parse "a" as "2006" | *time.ParseError
+ifc: "a" => <nil> | json: cannot unmarshal string into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "string" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "\"a\"" into a *big.Int
+structs: "a" => [{A:1 B:q}] | json: cannot unmarshal string into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "string" []main.Emb 3 "" "" <nil>
+  k slice
+valid true
+compact "a" <nil>
+indent "a" <nil>
+int: "12" => 0 | json: cannot unmarshal string into Go value of type int | *json.UnmarshalTypeError
+  te "string" int 4 "" "" <nil>
+  k int
+int8: "12" => 3 | json: cannot unmarshal string into Go value of type int8 | *json.UnmarshalTypeError
+  te "string" int8 4 "" "" <nil>
+  k int8
+uint: "12" => 0 | json: cannot unmarshal string into Go value of type uint | *json.UnmarshalTypeError
+  te "string" uint 4 "" "" <nil>
+  k uint
+float: "12" => 0 | json: cannot unmarshal string into Go value of type float64 | *json.UnmarshalTypeError
+  te "string" float64 4 "" "" <nil>
+  k float64
+f32: "12" => 0 | json: cannot unmarshal string into Go value of type float32 | *json.UnmarshalTypeError
+  te "string" float32 4 "" "" <nil>
+  k float32
+string: "12" => 12 | <nil> | <nil>
+bool: "12" => false | json: cannot unmarshal string into Go value of type bool | *json.UnmarshalTypeError
+  te "string" bool 4 "" "" <nil>
+  k bool
+any: "12" => 12 | <nil> | <nil>
+slice: "12" => [9 8 7] | json: cannot unmarshal string into Go value of type []int | *json.UnmarshalTypeError
+  te "string" []int 4 "" "" <nil>
+  k slice
+array: "12" => [9 8] | json: cannot unmarshal string into Go value of type [2]int | *json.UnmarshalTypeError
+  te "string" [2]int 4 "" "" <nil>
+  k array
+map: "12" => map[z:1] | json: cannot unmarshal string into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "string" map[string]int 4 "" "" <nil>
+  k map
+mapi: "12" => map[] | json: cannot unmarshal string into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "string" map[int]int 4 "" "" <nil>
+  k map
+struct: "12" => {A:5 B:k} | json: cannot unmarshal string into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "string" main.Emb 4 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal string into Go value of type int
+bytes: "12" => [122 122] | json: cannot unmarshal string into Go value of type []uint8: illegal base64 data at input byte 0 | *json.UnmarshalTypeError
+  te "string" []uint8 4 "" "" illegal base64 data at input byte 0
+  k slice
+number: "12" => 12 | <nil> | <nil>
+raw: "12" => "12" | <nil> | <nil>
+color: "12" => 0 | input does not match format | *errors.errorString
+pj: "12" => {X:4} | <nil> | <nil>
+time: "12" => 0001-01-01 00:00:00 +0000 UTC | parsing time "12" as "2006-01-02T15:04:05Z07:00": cannot parse "12" as "2006" | *time.ParseError
+ifc: "12" => <nil> | json: cannot unmarshal string into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "string" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "\"12\"" into a *big.Int
+structs: "12" => [{A:1 B:q}] | json: cannot unmarshal string into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "string" []main.Emb 4 "" "" <nil>
+  k slice
+valid true
+compact "12" <nil>
+indent "12" <nil>
+int: "c5" => 0 | json: cannot unmarshal string into Go value of type int | *json.UnmarshalTypeError
+  te "string" int 4 "" "" <nil>
+  k int
+int8: "c5" => 3 | json: cannot unmarshal string into Go value of type int8 | *json.UnmarshalTypeError
+  te "string" int8 4 "" "" <nil>
+  k int8
+uint: "c5" => 0 | json: cannot unmarshal string into Go value of type uint | *json.UnmarshalTypeError
+  te "string" uint 4 "" "" <nil>
+  k uint
+float: "c5" => 0 | json: cannot unmarshal string into Go value of type float64 | *json.UnmarshalTypeError
+  te "string" float64 4 "" "" <nil>
+  k float64
+f32: "c5" => 0 | json: cannot unmarshal string into Go value of type float32 | *json.UnmarshalTypeError
+  te "string" float32 4 "" "" <nil>
+  k float32
+string: "c5" => c5 | <nil> | <nil>
+bool: "c5" => false | json: cannot unmarshal string into Go value of type bool | *json.UnmarshalTypeError
+  te "string" bool 4 "" "" <nil>
+  k bool
+any: "c5" => c5 | <nil> | <nil>
+slice: "c5" => [9 8 7] | json: cannot unmarshal string into Go value of type []int | *json.UnmarshalTypeError
+  te "string" []int 4 "" "" <nil>
+  k slice
+array: "c5" => [9 8] | json: cannot unmarshal string into Go value of type [2]int | *json.UnmarshalTypeError
+  te "string" [2]int 4 "" "" <nil>
+  k array
+map: "c5" => map[z:1] | json: cannot unmarshal string into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "string" map[string]int 4 "" "" <nil>
+  k map
+mapi: "c5" => map[] | json: cannot unmarshal string into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "string" map[int]int 4 "" "" <nil>
+  k map
+struct: "c5" => {A:5 B:k} | json: cannot unmarshal string into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "string" main.Emb 4 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal string into Go value of type int
+bytes: "c5" => [122 122] | json: cannot unmarshal string into Go value of type []uint8: illegal base64 data at input byte 0 | *json.UnmarshalTypeError
+  te "string" []uint8 4 "" "" illegal base64 data at input byte 0
+  k slice
+number: "c5" =>  | json: cannot unmarshal string "c5" into Go value of type json.Number: invalid syntax | *json.UnmarshalTypeError
+  te "string \"c5\"" json.Number 0 "" "" invalid syntax
+  k string
+raw: "c5" => "c5" | <nil> | <nil>
+color: "c5" => 5 | <nil> | <nil>
+pj: "c5" => {X:4} | <nil> | <nil>
+time: "c5" => 0001-01-01 00:00:00 +0000 UTC | parsing time "c5" as "2006-01-02T15:04:05Z07:00": cannot parse "c5" as "2006" | *time.ParseError
+ifc: "c5" => <nil> | json: cannot unmarshal string into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "string" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "\"c5\"" into a *big.Int
+structs: "c5" => [{A:1 B:q}] | json: cannot unmarshal string into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "string" []main.Emb 4 "" "" <nil>
+  k slice
+valid true
+compact "c5" <nil>
+indent "c5" <nil>
+int: [1,2] => 0 | json: cannot unmarshal array into Go value of type int | *json.UnmarshalTypeError
+  te "array" int 1 "" "" <nil>
+  k int
+int8: [1,2] => 3 | json: cannot unmarshal array into Go value of type int8 | *json.UnmarshalTypeError
+  te "array" int8 1 "" "" <nil>
+  k int8
+uint: [1,2] => 0 | json: cannot unmarshal array into Go value of type uint | *json.UnmarshalTypeError
+  te "array" uint 1 "" "" <nil>
+  k uint
+float: [1,2] => 0 | json: cannot unmarshal array into Go value of type float64 | *json.UnmarshalTypeError
+  te "array" float64 1 "" "" <nil>
+  k float64
+f32: [1,2] => 0 | json: cannot unmarshal array into Go value of type float32 | *json.UnmarshalTypeError
+  te "array" float32 1 "" "" <nil>
+  k float32
+string: [1,2] => old | json: cannot unmarshal array into Go value of type string | *json.UnmarshalTypeError
+  te "array" string 1 "" "" <nil>
+  k string
+bool: [1,2] => false | json: cannot unmarshal array into Go value of type bool | *json.UnmarshalTypeError
+  te "array" bool 1 "" "" <nil>
+  k bool
+any: [1,2] => [1 2] | <nil> | <nil>
+slice: [1,2] => [1 2] | <nil> | <nil>
+array: [1,2] => [1 2] | <nil> | <nil>
+map: [1,2] => map[z:1] | json: cannot unmarshal array into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "array" map[string]int 1 "" "" <nil>
+  k map
+mapi: [1,2] => map[] | json: cannot unmarshal array into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "array" map[int]int 1 "" "" <nil>
+  k map
+struct: [1,2] => {A:5 B:k} | json: cannot unmarshal array into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "array" main.Emb 1 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal array into Go value of type int
+bytes: [1,2] => [1 2] | <nil> | <nil>
+number: [1,2] =>  | json: cannot unmarshal array into Go value of type json.Number | *json.UnmarshalTypeError
+  te "array" json.Number 0 "" "" <nil>
+  k string
+raw: [1,2] => [1,2] | <nil> | <nil>
+color: [1,2] => 0 | json: cannot unmarshal array into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "array" main.Color 1 "" "" JSON value must be string type
+  k int
+pj: [1,2] => {X:5} | <nil> | <nil>
+time: [1,2] => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal array into Go value of type time.Time | *json.UnmarshalTypeError
+  te "array" time.Time 1 "" "" <nil>
+  k struct
+ifc: [1,2] => <nil> | json: cannot unmarshal array into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "array" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "[1,2]" into a *big.Int
+structs: [1,2] => [{A:1 B:q} {A:0 B:}] | json: cannot unmarshal number into .0 of type main.Emb | *json.UnmarshalTypeError
+  te "number" main.Emb 2 "" "0" <nil>
+  k struct
+valid true
+compact [1,2] <nil>
+indent [
+>  1,
+>  2
+>] <nil>
+int: [1,"a",3] => 0 | json: cannot unmarshal array into Go value of type int | *json.UnmarshalTypeError
+  te "array" int 1 "" "" <nil>
+  k int
+int8: [1,"a",3] => 3 | json: cannot unmarshal array into Go value of type int8 | *json.UnmarshalTypeError
+  te "array" int8 1 "" "" <nil>
+  k int8
+uint: [1,"a",3] => 0 | json: cannot unmarshal array into Go value of type uint | *json.UnmarshalTypeError
+  te "array" uint 1 "" "" <nil>
+  k uint
+float: [1,"a",3] => 0 | json: cannot unmarshal array into Go value of type float64 | *json.UnmarshalTypeError
+  te "array" float64 1 "" "" <nil>
+  k float64
+f32: [1,"a",3] => 0 | json: cannot unmarshal array into Go value of type float32 | *json.UnmarshalTypeError
+  te "array" float32 1 "" "" <nil>
+  k float32
+string: [1,"a",3] => old | json: cannot unmarshal array into Go value of type string | *json.UnmarshalTypeError
+  te "array" string 1 "" "" <nil>
+  k string
+bool: [1,"a",3] => false | json: cannot unmarshal array into Go value of type bool | *json.UnmarshalTypeError
+  te "array" bool 1 "" "" <nil>
+  k bool
+any: [1,"a",3] => [1 a 3] | <nil> | <nil>
+slice: [1,"a",3] => [1 8 3] | json: cannot unmarshal string into .1 of type int | *json.UnmarshalTypeError
+  te "string" int 6 "" "1" <nil>
+  k int
+array: [1,"a",3] => [1 8] | json: cannot unmarshal string into .1 of type int | *json.UnmarshalTypeError
+  te "string" int 6 "" "1" <nil>
+  k int
+map: [1,"a",3] => map[z:1] | json: cannot unmarshal array into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "array" map[string]int 1 "" "" <nil>
+  k map
+mapi: [1,"a",3] => map[] | json: cannot unmarshal array into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "array" map[int]int 1 "" "" <nil>
+  k map
+struct: [1,"a",3] => {A:5 B:k} | json: cannot unmarshal array into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "array" main.Emb 1 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal array into Go value of type int
+bytes: [1,"a",3] => [1 122 3] | json: cannot unmarshal string into .1 of type uint8 | *json.UnmarshalTypeError
+  te "string" uint8 6 "" "1" <nil>
+  k uint8
+number: [1,"a",3] =>  | json: cannot unmarshal array into Go value of type json.Number | *json.UnmarshalTypeError
+  te "array" json.Number 0 "" "" <nil>
+  k string
+raw: [1,"a",3] => [1,"a",3] | <nil> | <nil>
+color: [1,"a",3] => 0 | json: cannot unmarshal array into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "array" main.Color 1 "" "" JSON value must be string type
+  k int
+pj: [1,"a",3] => {X:9} | <nil> | <nil>
+time: [1,"a",3] => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal array into Go value of type time.Time | *json.UnmarshalTypeError
+  te "array" time.Time 1 "" "" <nil>
+  k struct
+ifc: [1,"a",3] => <nil> | json: cannot unmarshal array into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "array" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "[1,\"a\",3]" into a *big.Int
+structs: [1,"a",3] => [{A:1 B:q} {A:0 B:} {A:0 B:}] | json: cannot unmarshal number into .0 of type main.Emb | *json.UnmarshalTypeError
+  te "number" main.Emb 2 "" "0" <nil>
+  k struct
+valid true
+compact [1,"a",3] <nil>
+indent [
+>  1,
+>  "a",
+>  3
+>] <nil>
+int: {} => 0 | json: cannot unmarshal object into Go value of type int | *json.UnmarshalTypeError
+  te "object" int 1 "" "" <nil>
+  k int
+int8: {} => 3 | json: cannot unmarshal object into Go value of type int8 | *json.UnmarshalTypeError
+  te "object" int8 1 "" "" <nil>
+  k int8
+uint: {} => 0 | json: cannot unmarshal object into Go value of type uint | *json.UnmarshalTypeError
+  te "object" uint 1 "" "" <nil>
+  k uint
+float: {} => 0 | json: cannot unmarshal object into Go value of type float64 | *json.UnmarshalTypeError
+  te "object" float64 1 "" "" <nil>
+  k float64
+f32: {} => 0 | json: cannot unmarshal object into Go value of type float32 | *json.UnmarshalTypeError
+  te "object" float32 1 "" "" <nil>
+  k float32
+string: {} => old | json: cannot unmarshal object into Go value of type string | *json.UnmarshalTypeError
+  te "object" string 1 "" "" <nil>
+  k string
+bool: {} => false | json: cannot unmarshal object into Go value of type bool | *json.UnmarshalTypeError
+  te "object" bool 1 "" "" <nil>
+  k bool
+any: {} => map[] | <nil> | <nil>
+slice: {} => [9 8 7] | json: cannot unmarshal object into Go value of type []int | *json.UnmarshalTypeError
+  te "object" []int 1 "" "" <nil>
+  k slice
+array: {} => [9 8] | json: cannot unmarshal object into Go value of type [2]int | *json.UnmarshalTypeError
+  te "object" [2]int 1 "" "" <nil>
+  k array
+map: {} => map[z:1] | <nil> | <nil>
+mapi: {} => map[] | <nil> | <nil>
+struct: {} => {A:5 B:k} | <nil> | <nil>
+ptr false json: cannot unmarshal object into Go value of type int
+bytes: {} => [122 122] | json: cannot unmarshal object into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "object" []uint8 1 "" "" <nil>
+  k slice
+number: {} =>  | json: cannot unmarshal object into Go value of type json.Number | *json.UnmarshalTypeError
+  te "object" json.Number 0 "" "" <nil>
+  k string
+raw: {} => {} | <nil> | <nil>
+color: {} => 0 | json: cannot unmarshal object into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "object" main.Color 1 "" "" JSON value must be string type
+  k int
+pj: {} => {X:2} | <nil> | <nil>
+time: {} => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal object into Go value of type time.Time | *json.UnmarshalTypeError
+  te "object" time.Time 1 "" "" <nil>
+  k struct
+ifc: {} => <nil> | json: cannot unmarshal object into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "object" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "{}" into a *big.Int
+structs: {} => [{A:1 B:q}] | json: cannot unmarshal object into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "object" []main.Emb 1 "" "" <nil>
+  k slice
+valid true
+compact {} <nil>
+indent {} <nil>
+int: {"A":1,"b":"x"} => 0 | json: cannot unmarshal object into Go value of type int | *json.UnmarshalTypeError
+  te "object" int 1 "" "" <nil>
+  k int
+int8: {"A":1,"b":"x"} => 3 | json: cannot unmarshal object into Go value of type int8 | *json.UnmarshalTypeError
+  te "object" int8 1 "" "" <nil>
+  k int8
+uint: {"A":1,"b":"x"} => 0 | json: cannot unmarshal object into Go value of type uint | *json.UnmarshalTypeError
+  te "object" uint 1 "" "" <nil>
+  k uint
+float: {"A":1,"b":"x"} => 0 | json: cannot unmarshal object into Go value of type float64 | *json.UnmarshalTypeError
+  te "object" float64 1 "" "" <nil>
+  k float64
+f32: {"A":1,"b":"x"} => 0 | json: cannot unmarshal object into Go value of type float32 | *json.UnmarshalTypeError
+  te "object" float32 1 "" "" <nil>
+  k float32
+string: {"A":1,"b":"x"} => old | json: cannot unmarshal object into Go value of type string | *json.UnmarshalTypeError
+  te "object" string 1 "" "" <nil>
+  k string
+bool: {"A":1,"b":"x"} => false | json: cannot unmarshal object into Go value of type bool | *json.UnmarshalTypeError
+  te "object" bool 1 "" "" <nil>
+  k bool
+any: {"A":1,"b":"x"} => map[A:1 b:x] | <nil> | <nil>
+slice: {"A":1,"b":"x"} => [9 8 7] | json: cannot unmarshal object into Go value of type []int | *json.UnmarshalTypeError
+  te "object" []int 1 "" "" <nil>
+  k slice
+array: {"A":1,"b":"x"} => [9 8] | json: cannot unmarshal object into Go value of type [2]int | *json.UnmarshalTypeError
+  te "object" [2]int 1 "" "" <nil>
+  k array
+map: {"A":1,"b":"x"} => map[A:1 b:0 z:1] | json: cannot unmarshal string into Go struct field .b of type int | *json.UnmarshalTypeError
+  te "string" int 14 "" "b" <nil>
+  k int
+mapi: {"A":1,"b":"x"} => map[] | json: cannot unmarshal number A into Go struct field .A of type int | *json.UnmarshalTypeError
+  te "number A" int 4 "" "A" <nil>
+  k int
+struct: {"A":1,"b":"x"} => {A:1 B:x} | <nil> | <nil>
+ptr false json: cannot unmarshal object into Go value of type int
+bytes: {"A":1,"b":"x"} => [122 122] | json: cannot unmarshal object into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "object" []uint8 1 "" "" <nil>
+  k slice
+number: {"A":1,"b":"x"} =>  | json: cannot unmarshal object into Go value of type json.Number | *json.UnmarshalTypeError
+  te "object" json.Number 0 "" "" <nil>
+  k string
+raw: {"A":1,"b":"x"} => {"A":1,"b":"x"} | <nil> | <nil>
+color: {"A":1,"b":"x"} => 0 | json: cannot unmarshal object into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "object" main.Color 1 "" "" JSON value must be string type
+  k int
+pj: {"A":1,"b":"x"} => {X:15} | <nil> | <nil>
+time: {"A":1,"b":"x"} => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal object into Go value of type time.Time | *json.UnmarshalTypeError
+  te "object" time.Time 1 "" "" <nil>
+  k struct
+ifc: {"A":1,"b":"x"} => <nil> | json: cannot unmarshal object into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "object" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "{\"A\":1,\"b\":\"x\"}" into a *big.Int
+structs: {"A":1,"b":"x"} => [{A:1 B:q}] | json: cannot unmarshal object into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "object" []main.Emb 1 "" "" <nil>
+  k slice
+valid true
+compact {"A":1,"b":"x"} <nil>
+indent {
+>  "A": 1,
+>  "b": "x"
+>} <nil>
+int: {"A":"x"} => 0 | json: cannot unmarshal object into Go value of type int | *json.UnmarshalTypeError
+  te "object" int 1 "" "" <nil>
+  k int
+int8: {"A":"x"} => 3 | json: cannot unmarshal object into Go value of type int8 | *json.UnmarshalTypeError
+  te "object" int8 1 "" "" <nil>
+  k int8
+uint: {"A":"x"} => 0 | json: cannot unmarshal object into Go value of type uint | *json.UnmarshalTypeError
+  te "object" uint 1 "" "" <nil>
+  k uint
+float: {"A":"x"} => 0 | json: cannot unmarshal object into Go value of type float64 | *json.UnmarshalTypeError
+  te "object" float64 1 "" "" <nil>
+  k float64
+f32: {"A":"x"} => 0 | json: cannot unmarshal object into Go value of type float32 | *json.UnmarshalTypeError
+  te "object" float32 1 "" "" <nil>
+  k float32
+string: {"A":"x"} => old | json: cannot unmarshal object into Go value of type string | *json.UnmarshalTypeError
+  te "object" string 1 "" "" <nil>
+  k string
+bool: {"A":"x"} => false | json: cannot unmarshal object into Go value of type bool | *json.UnmarshalTypeError
+  te "object" bool 1 "" "" <nil>
+  k bool
+any: {"A":"x"} => map[A:x] | <nil> | <nil>
+slice: {"A":"x"} => [9 8 7] | json: cannot unmarshal object into Go value of type []int | *json.UnmarshalTypeError
+  te "object" []int 1 "" "" <nil>
+  k slice
+array: {"A":"x"} => [9 8] | json: cannot unmarshal object into Go value of type [2]int | *json.UnmarshalTypeError
+  te "object" [2]int 1 "" "" <nil>
+  k array
+map: {"A":"x"} => map[A:0 z:1] | json: cannot unmarshal string into Go struct field .A of type int | *json.UnmarshalTypeError
+  te "string" int 8 "" "A" <nil>
+  k int
+mapi: {"A":"x"} => map[] | json: cannot unmarshal number A into Go struct field .A of type int | *json.UnmarshalTypeError
+  te "number A" int 4 "" "A" <nil>
+  k int
+struct: {"A":"x"} => {A:5 B:k} | json: cannot unmarshal string into Go struct field Emb.A of type int | *json.UnmarshalTypeError
+  te "string" int 8 "Emb" "A" <nil>
+  k int
+ptr false json: cannot unmarshal object into Go value of type int
+bytes: {"A":"x"} => [122 122] | json: cannot unmarshal object into Go value of type []uint8 | *json.UnmarshalTypeError
+  te "object" []uint8 1 "" "" <nil>
+  k slice
+number: {"A":"x"} =>  | json: cannot unmarshal object into Go value of type json.Number | *json.UnmarshalTypeError
+  te "object" json.Number 0 "" "" <nil>
+  k string
+raw: {"A":"x"} => {"A":"x"} | <nil> | <nil>
+color: {"A":"x"} => 0 | json: cannot unmarshal object into Go value of type main.Color: JSON value must be string type | *json.UnmarshalTypeError
+  te "object" main.Color 1 "" "" JSON value must be string type
+  k int
+pj: {"A":"x"} => {X:9} | <nil> | <nil>
+time: {"A":"x"} => 0001-01-01 00:00:00 +0000 UTC | json: cannot unmarshal object into Go value of type time.Time | *json.UnmarshalTypeError
+  te "object" time.Time 1 "" "" <nil>
+  k struct
+ifc: {"A":"x"} => <nil> | json: cannot unmarshal object into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "object" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "{\"A\":\"x\"}" into a *big.Int
+structs: {"A":"x"} => [{A:1 B:q}] | json: cannot unmarshal object into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "object" []main.Emb 1 "" "" <nil>
+  k slice
+valid true
+compact {"A":"x"} <nil>
+indent {
+>  "A": "x"
+>} <nil>
+int:  => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 0
+int8:  => 3 | unexpected end of JSON input | *json.SyntaxError
+  se 0
+uint:  => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 0
+float:  => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 0
+f32:  => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 0
+string:  => old | unexpected end of JSON input | *json.SyntaxError
+  se 0
+bool:  => false | unexpected end of JSON input | *json.SyntaxError
+  se 0
+any:  => <nil> | unexpected end of JSON input | *json.SyntaxError
+  se 0
+slice:  => [9 8 7] | unexpected end of JSON input | *json.SyntaxError
+  se 0
+array:  => [9 8] | unexpected end of JSON input | *json.SyntaxError
+  se 0
+map:  => map[z:1] | unexpected end of JSON input | *json.SyntaxError
+  se 0
+mapi:  => map[] | unexpected end of JSON input | *json.SyntaxError
+  se 0
+struct:  => {A:5 B:k} | unexpected end of JSON input | *json.SyntaxError
+  se 0
+ptr true unexpected end of JSON input
+bytes:  => [122 122] | unexpected end of JSON input | *json.SyntaxError
+  se 0
+number:  =>  | unexpected end of JSON input | *json.SyntaxError
+  se 0
+raw:  => null | unexpected end of JSON input | *json.SyntaxError
+  se 0
+color:  => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 0
+pj:  => {X:0} | unexpected end of JSON input | *json.SyntaxError
+  se 0
+time:  => 0001-01-01 00:00:00 +0000 UTC | unexpected end of JSON input | *json.SyntaxError
+  se 0
+ifc:  => <nil> | unexpected end of JSON input | *json.SyntaxError
+  se 0
+big 0 unexpected end of JSON input
+structs:  => [{A:1 B:q}] | unexpected end of JSON input | *json.SyntaxError
+  se 0
+valid false
+compact  unexpected end of JSON input
+indent  unexpected end of JSON input
+int: [1, => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 3
+int8: [1, => 3 | unexpected end of JSON input | *json.SyntaxError
+  se 3
+uint: [1, => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 3
+float: [1, => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 3
+f32: [1, => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 3
+string: [1, => old | unexpected end of JSON input | *json.SyntaxError
+  se 3
+bool: [1, => false | unexpected end of JSON input | *json.SyntaxError
+  se 3
+any: [1, => <nil> | unexpected end of JSON input | *json.SyntaxError
+  se 3
+slice: [1, => [9 8 7] | unexpected end of JSON input | *json.SyntaxError
+  se 3
+array: [1, => [9 8] | unexpected end of JSON input | *json.SyntaxError
+  se 3
+map: [1, => map[z:1] | unexpected end of JSON input | *json.SyntaxError
+  se 3
+mapi: [1, => map[] | unexpected end of JSON input | *json.SyntaxError
+  se 3
+struct: [1, => {A:5 B:k} | unexpected end of JSON input | *json.SyntaxError
+  se 3
+ptr true unexpected end of JSON input
+bytes: [1, => [122 122] | unexpected end of JSON input | *json.SyntaxError
+  se 3
+number: [1, =>  | unexpected end of JSON input | *json.SyntaxError
+  se 3
+raw: [1, => null | unexpected end of JSON input | *json.SyntaxError
+  se 3
+color: [1, => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 3
+pj: [1, => {X:0} | unexpected end of JSON input | *json.SyntaxError
+  se 3
+time: [1, => 0001-01-01 00:00:00 +0000 UTC | unexpected end of JSON input | *json.SyntaxError
+  se 3
+ifc: [1, => <nil> | unexpected end of JSON input | *json.SyntaxError
+  se 3
+big 0 unexpected end of JSON input
+structs: [1, => [{A:1 B:q}] | unexpected end of JSON input | *json.SyntaxError
+  se 3
+valid false
+compact  unexpected end of JSON input
+indent  unexpected end of JSON input
+int: {"a": => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 5
+int8: {"a": => 3 | unexpected end of JSON input | *json.SyntaxError
+  se 5
+uint: {"a": => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 5
+float: {"a": => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 5
+f32: {"a": => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 5
+string: {"a": => old | unexpected end of JSON input | *json.SyntaxError
+  se 5
+bool: {"a": => false | unexpected end of JSON input | *json.SyntaxError
+  se 5
+any: {"a": => <nil> | unexpected end of JSON input | *json.SyntaxError
+  se 5
+slice: {"a": => [9 8 7] | unexpected end of JSON input | *json.SyntaxError
+  se 5
+array: {"a": => [9 8] | unexpected end of JSON input | *json.SyntaxError
+  se 5
+map: {"a": => map[z:1] | unexpected end of JSON input | *json.SyntaxError
+  se 5
+mapi: {"a": => map[] | unexpected end of JSON input | *json.SyntaxError
+  se 5
+struct: {"a": => {A:5 B:k} | unexpected end of JSON input | *json.SyntaxError
+  se 5
+ptr true unexpected end of JSON input
+bytes: {"a": => [122 122] | unexpected end of JSON input | *json.SyntaxError
+  se 5
+number: {"a": =>  | unexpected end of JSON input | *json.SyntaxError
+  se 5
+raw: {"a": => null | unexpected end of JSON input | *json.SyntaxError
+  se 5
+color: {"a": => 0 | unexpected end of JSON input | *json.SyntaxError
+  se 5
+pj: {"a": => {X:0} | unexpected end of JSON input | *json.SyntaxError
+  se 5
+time: {"a": => 0001-01-01 00:00:00 +0000 UTC | unexpected end of JSON input | *json.SyntaxError
+  se 5
+ifc: {"a": => <nil> | unexpected end of JSON input | *json.SyntaxError
+  se 5
+big 0 unexpected end of JSON input
+structs: {"a": => [{A:1 B:q}] | unexpected end of JSON input | *json.SyntaxError
+  se 5
+valid false
+compact  unexpected end of JSON input
+indent  unexpected end of JSON input
+int: {"a":1,} => 0 | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+int8: {"a":1,} => 3 | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+uint: {"a":1,} => 0 | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+float: {"a":1,} => 0 | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+f32: {"a":1,} => 0 | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+string: {"a":1,} => old | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+bool: {"a":1,} => false | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+any: {"a":1,} => <nil> | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+slice: {"a":1,} => [9 8 7] | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+array: {"a":1,} => [9 8] | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+map: {"a":1,} => map[z:1] | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+mapi: {"a":1,} => map[] | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+struct: {"a":1,} => {A:5 B:k} | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+ptr true invalid character '}' looking for beginning of object key string
+bytes: {"a":1,} => [122 122] | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+number: {"a":1,} =>  | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+raw: {"a":1,} => null | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+color: {"a":1,} => 0 | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+pj: {"a":1,} => {X:0} | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+time: {"a":1,} => 0001-01-01 00:00:00 +0000 UTC | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+ifc: {"a":1,} => <nil> | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+big 0 invalid character '}' looking for beginning of object key string
+structs: {"a":1,} => [{A:1 B:q}] | invalid character '}' looking for beginning of object key string | *json.SyntaxError
+  se 8
+valid false
+compact  invalid character '}' looking for beginning of object key string
+indent  invalid character '}' looking for beginning of object key string
+int: trux => 0 | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+int8: trux => 3 | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+uint: trux => 0 | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+float: trux => 0 | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+f32: trux => 0 | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+string: trux => old | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+bool: trux => false | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+any: trux => <nil> | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+slice: trux => [9 8 7] | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+array: trux => [9 8] | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+map: trux => map[z:1] | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+mapi: trux => map[] | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+struct: trux => {A:5 B:k} | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+ptr true invalid character 'x' in literal true (expecting 'e')
+bytes: trux => [122 122] | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+number: trux =>  | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+raw: trux => null | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+color: trux => 0 | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+pj: trux => {X:0} | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+time: trux => 0001-01-01 00:00:00 +0000 UTC | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+ifc: trux => <nil> | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+big 0 invalid character 'x' in literal true (expecting 'e')
+structs: trux => [{A:1 B:q}] | invalid character 'x' in literal true (expecting 'e') | *json.SyntaxError
+  se 4
+valid false
+compact  invalid character 'x' in literal true (expecting 'e')
+indent  invalid character 'x' in literal true (expecting 'e')
+int: 1 2 => 0 | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+int8: 1 2 => 3 | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+uint: 1 2 => 0 | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+float: 1 2 => 0 | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+f32: 1 2 => 0 | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+string: 1 2 => old | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+bool: 1 2 => false | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+any: 1 2 => <nil> | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+slice: 1 2 => [9 8 7] | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+array: 1 2 => [9 8] | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+map: 1 2 => map[z:1] | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+mapi: 1 2 => map[] | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+struct: 1 2 => {A:5 B:k} | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+ptr true invalid character '2' after top-level value
+bytes: 1 2 => [122 122] | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+number: 1 2 =>  | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+raw: 1 2 => null | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+color: 1 2 => 0 | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+pj: 1 2 => {X:0} | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+time: 1 2 => 0001-01-01 00:00:00 +0000 UTC | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+ifc: 1 2 => <nil> | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+big 0 invalid character '2' after top-level value
+structs: 1 2 => [{A:1 B:q}] | invalid character '2' after top-level value | *json.SyntaxError
+  se 3
+valid false
+compact  invalid character '2' after top-level value
+indent  invalid character '2' after top-level value
+int: 01 => 0 | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+int8: 01 => 3 | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+uint: 01 => 0 | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+float: 01 => 0 | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+f32: 01 => 0 | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+string: 01 => old | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+bool: 01 => false | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+any: 01 => <nil> | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+slice: 01 => [9 8 7] | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+array: 01 => [9 8] | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+map: 01 => map[z:1] | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+mapi: 01 => map[] | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+struct: 01 => {A:5 B:k} | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+ptr true invalid character '1' after top-level value
+bytes: 01 => [122 122] | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+number: 01 =>  | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+raw: 01 => null | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+color: 01 => 0 | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+pj: 01 => {X:0} | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+time: 01 => 0001-01-01 00:00:00 +0000 UTC | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+ifc: 01 => <nil> | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+big 0 invalid character '1' after top-level value
+structs: 01 => [{A:1 B:q}] | invalid character '1' after top-level value | *json.SyntaxError
+  se 2
+valid false
+compact  invalid character '1' after top-level value
+indent  invalid character '1' after top-level value
+int: "\x" => 0 | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+int8: "\x" => 3 | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+uint: "\x" => 0 | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+float: "\x" => 0 | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+f32: "\x" => 0 | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+string: "\x" => old | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+bool: "\x" => false | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+any: "\x" => <nil> | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+slice: "\x" => [9 8 7] | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+array: "\x" => [9 8] | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+map: "\x" => map[z:1] | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+mapi: "\x" => map[] | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+struct: "\x" => {A:5 B:k} | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+ptr true invalid escape sequence `\x` in string
+bytes: "\x" => [122 122] | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+number: "\x" =>  | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+raw: "\x" => null | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+color: "\x" => 0 | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+pj: "\x" => {X:0} | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+time: "\x" => 0001-01-01 00:00:00 +0000 UTC | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+ifc: "\x" => <nil> | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+big 0 invalid escape sequence `\x` in string
+structs: "\x" => [{A:1 B:q}] | invalid escape sequence `\x` in string | *json.SyntaxError
+  se 3
+valid false
+compact  invalid escape sequence `\x` in string
+indent  invalid escape sequence `\x` in string
+int: "\ud800" => 0 | json: cannot unmarshal string into Go value of type int | *json.UnmarshalTypeError
+  te "string" int 8 "" "" <nil>
+  k int
+int8: "\ud800" => 3 | json: cannot unmarshal string into Go value of type int8 | *json.UnmarshalTypeError
+  te "string" int8 8 "" "" <nil>
+  k int8
+uint: "\ud800" => 0 | json: cannot unmarshal string into Go value of type uint | *json.UnmarshalTypeError
+  te "string" uint 8 "" "" <nil>
+  k uint
+float: "\ud800" => 0 | json: cannot unmarshal string into Go value of type float64 | *json.UnmarshalTypeError
+  te "string" float64 8 "" "" <nil>
+  k float64
+f32: "\ud800" => 0 | json: cannot unmarshal string into Go value of type float32 | *json.UnmarshalTypeError
+  te "string" float32 8 "" "" <nil>
+  k float32
+string: "\ud800" => � | <nil> | <nil>
+bool: "\ud800" => false | json: cannot unmarshal string into Go value of type bool | *json.UnmarshalTypeError
+  te "string" bool 8 "" "" <nil>
+  k bool
+any: "\ud800" => � | <nil> | <nil>
+slice: "\ud800" => [9 8 7] | json: cannot unmarshal string into Go value of type []int | *json.UnmarshalTypeError
+  te "string" []int 8 "" "" <nil>
+  k slice
+array: "\ud800" => [9 8] | json: cannot unmarshal string into Go value of type [2]int | *json.UnmarshalTypeError
+  te "string" [2]int 8 "" "" <nil>
+  k array
+map: "\ud800" => map[z:1] | json: cannot unmarshal string into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "string" map[string]int 8 "" "" <nil>
+  k map
+mapi: "\ud800" => map[] | json: cannot unmarshal string into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "string" map[int]int 8 "" "" <nil>
+  k map
+struct: "\ud800" => {A:5 B:k} | json: cannot unmarshal string into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "string" main.Emb 8 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal string into Go value of type int
+bytes: "\ud800" => [122 122] | json: cannot unmarshal string into Go value of type []uint8: illegal base64 data at input byte 0 | *json.UnmarshalTypeError
+  te "string" []uint8 8 "" "" illegal base64 data at input byte 0
+  k slice
+number: "\ud800" =>  | json: cannot unmarshal string "\ud800" into Go value of type json.Number: invalid syntax | *json.UnmarshalTypeError
+  te "string \"\\ud800\"" json.Number 0 "" "" invalid syntax
+  k string
+raw: "\ud800" => "\ud800" | <nil> | <nil>
+color: "\ud800" => 0 | input does not match format | *errors.errorString
+pj: "\ud800" => {X:8} | <nil> | <nil>
+time: "\ud800" => 0001-01-01 00:00:00 +0000 UTC | parsing time "\xef\xbf\xbd" as "2006-01-02T15:04:05Z07:00": cannot parse "\xef\xbf\xbd" as "2006" | *time.ParseError
+ifc: "\ud800" => <nil> | json: cannot unmarshal string into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "string" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "\"\\ud800\"" into a *big.Int
+structs: "\ud800" => [{A:1 B:q}] | json: cannot unmarshal string into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "string" []main.Emb 8 "" "" <nil>
+  k slice
+valid true
+compact "\ud800" <nil>
+indent "\ud800" <nil>
+int: [1} => 0 | invalid character '}' after array element | *json.SyntaxError
+  se 3
+int8: [1} => 3 | invalid character '}' after array element | *json.SyntaxError
+  se 3
+uint: [1} => 0 | invalid character '}' after array element | *json.SyntaxError
+  se 3
+float: [1} => 0 | invalid character '}' after array element | *json.SyntaxError
+  se 3
+f32: [1} => 0 | invalid character '}' after array element | *json.SyntaxError
+  se 3
+string: [1} => old | invalid character '}' after array element | *json.SyntaxError
+  se 3
+bool: [1} => false | invalid character '}' after array element | *json.SyntaxError
+  se 3
+any: [1} => <nil> | invalid character '}' after array element | *json.SyntaxError
+  se 3
+slice: [1} => [9 8 7] | invalid character '}' after array element | *json.SyntaxError
+  se 3
+array: [1} => [9 8] | invalid character '}' after array element | *json.SyntaxError
+  se 3
+map: [1} => map[z:1] | invalid character '}' after array element | *json.SyntaxError
+  se 3
+mapi: [1} => map[] | invalid character '}' after array element | *json.SyntaxError
+  se 3
+struct: [1} => {A:5 B:k} | invalid character '}' after array element | *json.SyntaxError
+  se 3
+ptr true invalid character '}' after array element
+bytes: [1} => [122 122] | invalid character '}' after array element | *json.SyntaxError
+  se 3
+number: [1} =>  | invalid character '}' after array element | *json.SyntaxError
+  se 3
+raw: [1} => null | invalid character '}' after array element | *json.SyntaxError
+  se 3
+color: [1} => 0 | invalid character '}' after array element | *json.SyntaxError
+  se 3
+pj: [1} => {X:0} | invalid character '}' after array element | *json.SyntaxError
+  se 3
+time: [1} => 0001-01-01 00:00:00 +0000 UTC | invalid character '}' after array element | *json.SyntaxError
+  se 3
+ifc: [1} => <nil> | invalid character '}' after array element | *json.SyntaxError
+  se 3
+big 0 invalid character '}' after array element
+structs: [1} => [{A:1 B:q}] | invalid character '}' after array element | *json.SyntaxError
+  se 3
+valid false
+compact  invalid character '}' after array value
+indent  invalid character '}' after array value
+int: "aGV5" => 0 | json: cannot unmarshal string into Go value of type int | *json.UnmarshalTypeError
+  te "string" int 6 "" "" <nil>
+  k int
+int8: "aGV5" => 3 | json: cannot unmarshal string into Go value of type int8 | *json.UnmarshalTypeError
+  te "string" int8 6 "" "" <nil>
+  k int8
+uint: "aGV5" => 0 | json: cannot unmarshal string into Go value of type uint | *json.UnmarshalTypeError
+  te "string" uint 6 "" "" <nil>
+  k uint
+float: "aGV5" => 0 | json: cannot unmarshal string into Go value of type float64 | *json.UnmarshalTypeError
+  te "string" float64 6 "" "" <nil>
+  k float64
+f32: "aGV5" => 0 | json: cannot unmarshal string into Go value of type float32 | *json.UnmarshalTypeError
+  te "string" float32 6 "" "" <nil>
+  k float32
+string: "aGV5" => aGV5 | <nil> | <nil>
+bool: "aGV5" => false | json: cannot unmarshal string into Go value of type bool | *json.UnmarshalTypeError
+  te "string" bool 6 "" "" <nil>
+  k bool
+any: "aGV5" => aGV5 | <nil> | <nil>
+slice: "aGV5" => [9 8 7] | json: cannot unmarshal string into Go value of type []int | *json.UnmarshalTypeError
+  te "string" []int 6 "" "" <nil>
+  k slice
+array: "aGV5" => [9 8] | json: cannot unmarshal string into Go value of type [2]int | *json.UnmarshalTypeError
+  te "string" [2]int 6 "" "" <nil>
+  k array
+map: "aGV5" => map[z:1] | json: cannot unmarshal string into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "string" map[string]int 6 "" "" <nil>
+  k map
+mapi: "aGV5" => map[] | json: cannot unmarshal string into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "string" map[int]int 6 "" "" <nil>
+  k map
+struct: "aGV5" => {A:5 B:k} | json: cannot unmarshal string into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "string" main.Emb 6 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal string into Go value of type int
+bytes: "aGV5" => [104 101 121] | <nil> | <nil>
+number: "aGV5" =>  | json: cannot unmarshal string "aGV5" into Go value of type json.Number: invalid syntax | *json.UnmarshalTypeError
+  te "string \"aGV5\"" json.Number 0 "" "" invalid syntax
+  k string
+raw: "aGV5" => "aGV5" | <nil> | <nil>
+color: "aGV5" => 0 | input does not match format | *errors.errorString
+pj: "aGV5" => {X:6} | <nil> | <nil>
+time: "aGV5" => 0001-01-01 00:00:00 +0000 UTC | parsing time "aGV5" as "2006-01-02T15:04:05Z07:00": cannot parse "aGV5" as "2006" | *time.ParseError
+ifc: "aGV5" => <nil> | json: cannot unmarshal string into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "string" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "\"aGV5\"" into a *big.Int
+structs: "aGV5" => [{A:1 B:q}] | json: cannot unmarshal string into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "string" []main.Emb 6 "" "" <nil>
+  k slice
+valid true
+compact "aGV5" <nil>
+indent "aGV5" <nil>
+int: "2020-01-02T03:04:05Z" => 0 | json: cannot unmarshal string into Go value of type int | *json.UnmarshalTypeError
+  te "string" int 22 "" "" <nil>
+  k int
+int8: "2020-01-02T03:04:05Z" => 3 | json: cannot unmarshal string into Go value of type int8 | *json.UnmarshalTypeError
+  te "string" int8 22 "" "" <nil>
+  k int8
+uint: "2020-01-02T03:04:05Z" => 0 | json: cannot unmarshal string into Go value of type uint | *json.UnmarshalTypeError
+  te "string" uint 22 "" "" <nil>
+  k uint
+float: "2020-01-02T03:04:05Z" => 0 | json: cannot unmarshal string into Go value of type float64 | *json.UnmarshalTypeError
+  te "string" float64 22 "" "" <nil>
+  k float64
+f32: "2020-01-02T03:04:05Z" => 0 | json: cannot unmarshal string into Go value of type float32 | *json.UnmarshalTypeError
+  te "string" float32 22 "" "" <nil>
+  k float32
+string: "2020-01-02T03:04:05Z" => 2020-01-02T03:04:05Z | <nil> | <nil>
+bool: "2020-01-02T03:04:05Z" => false | json: cannot unmarshal string into Go value of type bool | *json.UnmarshalTypeError
+  te "string" bool 22 "" "" <nil>
+  k bool
+any: "2020-01-02T03:04:05Z" => 2020-01-02T03:04:05Z | <nil> | <nil>
+slice: "2020-01-02T03:04:05Z" => [9 8 7] | json: cannot unmarshal string into Go value of type []int | *json.UnmarshalTypeError
+  te "string" []int 22 "" "" <nil>
+  k slice
+array: "2020-01-02T03:04:05Z" => [9 8] | json: cannot unmarshal string into Go value of type [2]int | *json.UnmarshalTypeError
+  te "string" [2]int 22 "" "" <nil>
+  k array
+map: "2020-01-02T03:04:05Z" => map[z:1] | json: cannot unmarshal string into Go value of type map[string]int | *json.UnmarshalTypeError
+  te "string" map[string]int 22 "" "" <nil>
+  k map
+mapi: "2020-01-02T03:04:05Z" => map[] | json: cannot unmarshal string into Go value of type map[int]int | *json.UnmarshalTypeError
+  te "string" map[int]int 22 "" "" <nil>
+  k map
+struct: "2020-01-02T03:04:05Z" => {A:5 B:k} | json: cannot unmarshal string into Go value of type main.Emb | *json.UnmarshalTypeError
+  te "string" main.Emb 22 "" "" <nil>
+  k struct
+ptr false json: cannot unmarshal string into Go value of type int
+bytes: "2020-01-02T03:04:05Z" => [122 122] | json: cannot unmarshal string into Go value of type []uint8: illegal base64 data at input byte 4 | *json.UnmarshalTypeError
+  te "string" []uint8 22 "" "" illegal base64 data at input byte 4
+  k slice
+number: "2020-01-02T03:04:05Z" =>  | json: cannot unmarshal string "2020-01-02T03:04:05Z" into Go value of type json.Number: invalid syntax | *json.UnmarshalTypeError
+  te "string \"2020-01-02T03:04:05Z\"" json.Number 0 "" "" invalid syntax
+  k string
+raw: "2020-01-02T03:04:05Z" => "2020-01-02T03:04:05Z" | <nil> | <nil>
+color: "2020-01-02T03:04:05Z" => 0 | input does not match format | *errors.errorString
+pj: "2020-01-02T03:04:05Z" => {X:22} | <nil> | <nil>
+time: "2020-01-02T03:04:05Z" => 2020-01-02 03:04:05 +0000 UTC | <nil> | <nil>
+ifc: "2020-01-02T03:04:05Z" => <nil> | json: cannot unmarshal string into Go value of type main.ifc | *json.UnmarshalTypeError
+  te "string" main.ifc 0 "" "" <nil>
+  k interface
+big 0 math/big: cannot unmarshal "\"2020-01-02T03:04:05Z\"" into a *big.Int
+structs: "2020-01-02T03:04:05Z" => [{A:1 B:q}] | json: cannot unmarshal string into Go value of type []main.Emb | *json.UnmarshalTypeError
+  te "string" []main.Emb 22 "" "" <nil>
+  k slice
+valid true
+compact "2020-01-02T03:04:05Z" <nil>
+indent "2020-01-02T03:04:05Z" <nil>
+nested: {"In":{"X":[{"Y":1},{"Y":"a"}]},"Q":{"k":{"A":true}}} => {In:{X:[{Y:1} {Y:0}]} Q:map[k:{A:0 B:}]} | json: cannot unmarshal string into Go struct field nested.In.X.1.Y of type int | *json.UnmarshalTypeError
+  te "string" int 28 "nested" "In.X.1.Y" <nil>
+  k int
+nested2: {"Q":{"k":{"A":true}}} => {In:{X:[]} Q:map[k:{A:0 B:}]} | json: cannot unmarshal bool into Go struct field nested.Q.k.A of type int | *json.UnmarshalTypeError
+  te "bool" int 19 "nested" "Q.k.A" <nil>
+  k int
+nested3: {"In":[1]} => {In:{X:[]} Q:map[]} | json: cannot unmarshal array into Go struct field nested.In of type struct { X []struct { Y int } } | *json.UnmarshalTypeError
+  te "array" struct { X []struct { Y int } } 7 "nested" "In" <nil>
+  k struct
+nested4: {"in":{"x":[{"y":4}]}} => {In:{X:[{Y:4}]} Q:map[]} | <nil> | <nil>
+nocolon: {"In" 1} => {In:{X:[]} Q:map[]} | invalid character '1' after object key | *json.SyntaxError
+  se 7
+rec: {"V":1,"N":{"V":2,"L":[{"V":3}]},"M":{"a":{"V":4},"b":null}} => {V:1} | <nil> | <nil>
+tm: {"1-2":3,"4-5":6} => map[{A:1 B:2}:3 {A:4 B:5}:6] | <nil> | <nil>
+tmbad: {"x":3} => map[] | expected integer | *errors.errorString
+mb: {"true":3} => map[] | json: cannot unmarshal string into Go struct field .true of type bool | *json.UnmarshalTypeError
+  te "string" bool 7 "" "true" <nil>
+  k bool
+mi8: {"300":3} => map[] | json: cannot unmarshal number 300 into .300 of type int8 | *json.UnmarshalTypeError
+  te "number 300" int8 6 "" "300" <nil>
+  k int8
+dup: {"A":1,"A":2,"a":3} => {A:3 B:} | <nil> | <nil>
+caseless: {"a":3,"B":"up"} => {A:3 B:up} | <nil> | <nil>
+numstr: {"I":"12x"} => {I:0} | json: cannot unmarshal number 12x into Go struct field .I of type int | *json.UnmarshalTypeError
+  te "number 12x" int 10 "" "I" <nil>
+  k int
+numstr2: {"I":12} => {I:0} | json: cannot unmarshal number into Go struct field .I of type int | *json.UnmarshalTypeError
+  te "number" int 7 "" "I" <nil>
+  k int
+numstr3: {"I":null,"S":"\"a\"","B":"true","F":"1.5","P":"3"} => {I:0 S:a B:true F:1.5} | <nil> | <nil>
+strbad: {"S":"a"} => {S:} | json: cannot unmarshal string into Go struct field .S of type string: invalid character 'a' looking for beginning of object key string | *json.UnmarshalTypeError
+  te "string" string 8 "" "S" invalid character 'a' looking for beginning of object key string
+  k string
+  se 0
+json: Unmarshal(nil) json: Unmarshal(non-pointer int) json: Unmarshal(nil *int) json: Unmarshal(non-pointer struct {})
+<nil> z 1
+<nil> map[b:z]
+<nil> map[a:{2 }]
+<nil> {2 }
+exceeded max depth
+{"a":"\u003cb\u003e\u0026\u2028"}
+{
+p	"a": [],
+p	"b": [
+p		1,
+p		2
+p	],
+p	"c": {},
+p	"d": {
+p		"e": null
+p	}
+p} <nil>

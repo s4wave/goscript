@@ -1,7 +1,8 @@
 import * as $ from '@goscript/builtin/index.js'
+import type * as reflect from '@goscript/reflect/index.js'
 
-// GoType names a Go type in the Type field of an error, where Go has a
-// reflect.Type.
+// GoType names a Go type in the Type field of an error in a program without
+// reflect, where nothing but Error can use it.
 export class GoType {
   constructor(private readonly name: string) {}
 
@@ -17,9 +18,10 @@ $.registerStructType(
   GoType,
 )
 
-// goType returns the GoType of a type descriptor.
-export function goType(info: $.TypeInfo | string): GoType {
-  return new GoType($.typeInfoGoString(info) ?? 'unknown')
+// goType returns the reflect.Type of a type descriptor.
+export function goType(info: $.TypeInfo | string): reflect.Type {
+  return ($.reflectTypeOf(info) ??
+    new GoType($.typeInfoGoString(info) ?? 'unknown')) as reflect.Type
 }
 
 const string = $.basicType('string')
@@ -78,9 +80,9 @@ $.registerErrorType('json.InvalidUTF8Error', InvalidUTF8Error, [
 
 // InvalidUnmarshalError is an Unmarshal into something other than a pointer.
 export class InvalidUnmarshalError {
-  public Type: GoType | null
+  public Type: reflect.Type | null
 
-  constructor(init?: Partial<{ Type: GoType | null }>) {
+  constructor(init?: Partial<{ Type: reflect.Type | null }>) {
     this.Type = init?.Type ?? null
   }
 
@@ -99,12 +101,16 @@ $.registerErrorType('json.InvalidUnmarshalError', InvalidUnmarshalError, [
 
 // MarshalerError is an error from a MarshalJSON or MarshalText method.
 export class MarshalerError {
-  public Type: GoType | null
+  public Type: reflect.Type | null
   public Err: $.GoError
   private readonly sourceFunc: string
 
   constructor(
-    init?: Partial<{ Type: GoType | null; Err: $.GoError; sourceFunc: string }>,
+    init?: Partial<{
+      Type: reflect.Type | null
+      Err: $.GoError
+      sourceFunc: string
+    }>,
   ) {
     this.Type = init?.Type ?? null
     this.Err = init?.Err ?? null
@@ -129,13 +135,13 @@ $.registerErrorType(
 
 export class UnmarshalFieldError {
   public Key: string
-  public Type: GoType | null
+  public Type: reflect.Type | null
   public Field: { Name: string } | null
 
   constructor(
     init?: Partial<{
       Key: string
-      Type: GoType | null
+      Type: reflect.Type | null
       Field: { Name: string } | null
     }>,
   ) {
@@ -158,7 +164,7 @@ $.registerErrorType('json.UnmarshalFieldError', UnmarshalFieldError, [
 // UnmarshalTypeError is a JSON value that does not fit its Go type.
 export class UnmarshalTypeError {
   public Value: string
-  public Type: GoType | null
+  public Type: reflect.Type | null
   public Offset: bigint
   public Struct: string
   public Field: string
@@ -167,7 +173,7 @@ export class UnmarshalTypeError {
   constructor(
     init?: Partial<{
       Value: string
-      Type: GoType | null
+      Type: reflect.Type | null
       Offset: bigint
       Struct: string
       Field: string
@@ -213,9 +219,9 @@ $.registerErrorType(
 )
 
 export class UnsupportedTypeError {
-  public Type: GoType | null
+  public Type: reflect.Type | null
 
-  constructor(init?: Partial<{ Type: GoType | null }>) {
+  constructor(init?: Partial<{ Type: reflect.Type | null }>) {
     this.Type = init?.Type ?? null
   }
 

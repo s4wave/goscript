@@ -663,7 +663,7 @@ describe('encoding/json override', () => {
     )
     const [, boxedErr] = Marshal(boxed)
     expect(boxedErr?.Error()).toContain(
-      'unsupported type: map[interface {}]int',
+      'unsupported value: jsontext: object member name must be a string',
     )
 
     // Decoding reads number text, and NaN and Inf by name.
@@ -675,7 +675,10 @@ describe('encoding/json override', () => {
       $.pointerType(targetType),
     )
     expect(
-      Unmarshal($.stringToBytes('{"1.5":2,"-2":3,"1e2":4,"NaN":5}'), boxedTarget),
+      Unmarshal(
+        $.stringToBytes('{"1.5":2,"-2":3,"1e2":4,"NaN":5}'),
+        boxedTarget,
+      ),
     ).toBeNull()
     const decoded = target.value!
     expect(decoded.get(1.5)).toBe(2)

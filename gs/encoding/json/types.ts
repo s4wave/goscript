@@ -24,6 +24,12 @@ export function isRawMessage(type: Type): boolean {
   return name === 'json.RawMessage' || name === 'jsontext.Value'
 }
 
+// isTime reports whether type is time.Time, which Go encodes and decodes as a
+// string itself.
+export function isTime(type: Type): boolean {
+  return type?.name === 'time.Time' || type?.typeName === 'time.Time'
+}
+
 export function isNumber(type: Type): boolean {
   return type?.typeName === 'json.Number'
 }
@@ -278,6 +284,25 @@ export function findMethod(
     )
 }
 
+// nilPointerMethod returns a method with a pointer receiver of type, bound to
+// a nil pointer, or null if type has none.
+export function nilPointerMethod(type: Type, name: string): Method | null {
+  if (type === null) {
+    return null
+  }
+  if (!$.isStructTypeInfo(type)) {
+    const method = $.namedValueMethods('*' + type.typeName)?.methods[name]
+    return method === undefined ? null : (...args) => method(null, ...args)
+  }
+  const isPointerMethod = type.methods.some(
+    (m) => m.name === name && m.pointerReceiver,
+  )
+  const method: unknown = type.ctor?.prototype[name]
+  return isPointerMethod && typeof method === 'function' ?
+      method.bind(null)
+    : null
+}
+
 // Field is a field of a struct as JSON has it: an exported field of the
 // struct or of the structs embedded in it.
 export interface Field {
@@ -395,12 +420,13 @@ function structField(
     return null
   }
   const [tagName, ...options] = (tag ?? '').split(',')
-  const name = /^[^"'`\\]+$/.test(tagName) ? tagName : ''
+  const name = memberName(tagName)
 
   // An embedded struct can be unexported and yet have exported fields.
   const key = $.structFieldRuntimeKey(info)
   const type = typeOf(info.type)
   const exported = isExported(info)
+  let isStruct = false
   if (info.anonymous) {
     const elem =
       type !== null && $.isPointerTypeInfo(type) ? typeOf(type.elemType) : null
@@ -409,9 +435,10 @@ function structField(
       if (name === '') {
         return { struct, through: { key, elem, exported } }
       }
+      isStruct = true
     }
   }
-  if (!exported) {
+  if (!exported && !isStruct) {
     return null
   }
   const elem =
@@ -431,6 +458,18 @@ function structField(
     omitEmpty: options.includes('omitempty'),
     omitZero: options.includes('omitzero'),
   }
+}
+
+// memberName returns the object member name that a tag gives a field, or an
+// empty one. A quote or backslash cannot be in it: Go then takes the letters
+// and digits that it starts with, if it starts with a letter.
+function memberName(name: string): string {
+  if (!/["'`\\]/.test(name)) {
+    return name
+  }
+  const text = $.jsString(name)
+  const [prefix] = /^(?:[\p{L}_][\p{L}\p{Nd}]*)?/u.exec(text)!
+  return $.goString(prefix)
 }
 
 // jsonTag returns the value of the json key of a struct tag, as

@@ -21,9 +21,12 @@ import {
   isInterface,
   isNumber,
   isRawMessage,
+  isTime,
+  nilPointerMethod,
   pointee,
   structFields,
   typeOf,
+  zeroValue,
 } from './types.js'
 
 // marshal returns the JSON text of v, or a promise of it if a method that it
@@ -84,6 +87,9 @@ class ValueEncoder {
         return
       }
       const held = dynamicValue(place.value)
+      if (this.nilMethod(held.value, held.type, type)) {
+        return
+      }
       type = held.type
       place = Place.of(held.value)
       addressable = false
@@ -98,7 +104,7 @@ class ValueEncoder {
       this.nest(inner.value, type, () => this.encode(inner, elem, true, quoted))
       return
     }
-    if (this.special(place, type, addressable)) {
+    if (this.special(place, type, addressable, quoted)) {
       return
     }
 
@@ -142,8 +148,39 @@ class ValueEncoder {
     this.out += 'null'
   }
 
+  // nilMethod calls the method of an interface that encodes values for the nil
+  // pointer in it, and reports whether the interface has one. Go writes null
+  // for a nil pointer in any other interface.
+  private nilMethod(value: unknown, type: Type, declared: Type): boolean {
+    if (
+      declared === null ||
+      !$.isInterfaceTypeInfo(declared) ||
+      type === null ||
+      !$.isPointerTypeInfo(type) ||
+      pointee(value) !== null
+    ) {
+      return false
+    }
+    for (const name of ['MarshalJSON', 'MarshalText']) {
+      if (declared.methods.some((m) => m.name === name)) {
+        const elem = typeOf(type.elemType)
+        const method = nilPointerMethod(elem, name)
+        if (method !== null) {
+          this.append(method() as MarshalResult, elem, name)
+          return true
+        }
+      }
+    }
+    return false
+  }
+
   // special writes a value that encodes itself and reports whether it did.
-  private special(place: Place, type: Type, addressable: boolean): boolean {
+  private special(
+    place: Place,
+    type: Type,
+    addressable: boolean,
+    quoted: boolean,
+  ): boolean {
     if (isRawMessage(type)) {
       const raw = $.bytesToString(place.value as $.Bytes)
       const isNil = place.value === null
@@ -161,7 +198,7 @@ class ValueEncoder {
           sourceFunc: 'MarshalJSONTo',
         })
       }
-      this.out += text
+      this.out += quoted ? quote(text, this.html) : text
       return true
     }
     for (const name of ['MarshalJSON', 'MarshalText']) {
@@ -169,19 +206,27 @@ class ValueEncoder {
       if (method === null) {
         continue
       }
-      const result = method() as MarshalResult | Promise<MarshalResult>
-      if (result instanceof Promise) {
-        const text = result.then((r) => this.marshaled(r, type, name))
-        // The rejection is reported when result awaits all of the parts.
-        text.catch(() => {})
-        this.parts.push(this.out, text)
-        this.out = ''
-      } else {
-        this.out += this.marshaled(result, type, name)
-      }
+      this.append(method() as MarshalResult, type, name)
       return true
     }
     return false
+  }
+
+  // append writes the result of a method, which may have suspended.
+  private append(
+    result: MarshalResult | Promise<MarshalResult>,
+    type: Type,
+    name: string,
+  ): void {
+    if (result instanceof Promise) {
+      const text = result.then((r) => this.marshaled(r, type, name))
+      // The rejection is reported when result awaits all of the parts.
+      text.catch(() => {})
+      this.parts.push(this.out, text)
+      this.out = ''
+    } else {
+      this.out += this.marshaled(result, type, name)
+    }
   }
 
   // marshaled returns the text for the result of a method.
@@ -191,7 +236,7 @@ class ValueEncoder {
     name: string,
   ): string {
     if (err !== null) {
-      throw marshalerError(err, type, name)
+      throw marshalerError(isTime(type) ? timeError(err) : err, type, name)
     }
     const text = $.bytesToString(data)
     return name === 'MarshalText' ?
@@ -263,8 +308,9 @@ class ValueEncoder {
   private map(map: Map<unknown, unknown>, type: $.MapTypeInfo): void {
     const keyType = typeOf(type.keyType)
     const elem = typeOf(type.elemType)
+    const start = this.out.length
     const entries = [...map].map(([key, value]): [string, unknown] => [
-      this.mapKey(key, keyType, type),
+      this.mapKey(key, keyType, start),
       value,
     ])
     entries.sort(([a], [b]) => (a < b ? -1 : Number(a > b)))
@@ -277,7 +323,7 @@ class ValueEncoder {
     this.out += separator === '{' ? '{}' : '}'
   }
 
-  private mapKey(key: unknown, type: Type, map: Type): string {
+  private mapKey(key: unknown, type: Type, start: number): string {
     // An interface key formats as the value it holds.
     const declared = type
     if (isInterface(type) && key !== null) {
@@ -287,8 +333,24 @@ class ValueEncoder {
     if (isBasic && type?.name === 'string') {
       return key as string
     }
-    const place = Place.of(key)
-    const method = findMethod(place, type, 'MarshalText', false)
+    // A key that is a pointer has the methods of what it points to.
+    let place = Place.of(key)
+    let addressable = false
+    if (type !== null && $.isPointerTypeInfo(type)) {
+      const inner = pointee(key)
+      const elem = typeOf(type.elemType)
+      if (inner === null) {
+        const zero = Place.of(zeroValue(elem))
+        if (findMethod(zero, elem, 'MarshalText', true) !== null) {
+          return ''
+        }
+      } else {
+        place = inner
+        type = elem
+        addressable = true
+      }
+    }
+    const method = findMethod(place, type, 'MarshalText', addressable)
     if (method !== null) {
       const result = method() as MarshalResult | Promise<MarshalResult>
       if (result instanceof Promise) {
@@ -311,7 +373,10 @@ class ValueEncoder {
     ) {
       return numberText(key as number, type)
     }
-    throw new UnsupportedTypeError({ Type: goType(map!) })
+    throw new UnsupportedValueError({
+      Value: key,
+      Str: `jsontext: object member name must be a string after offset ${start + 2}`,
+    })
   }
 
   private struct(
@@ -328,7 +393,7 @@ class ValueEncoder {
       const place = new Place(owner, field.key)
       if (
         (field.omitEmpty && isEmpty(place.value, field.type)) ||
-        (field.omitZero && isZeroField(place, field.type, addressable))
+        (field.omitZero && isZeroField(place, field.type))
       ) {
         continue
       }
@@ -338,6 +403,12 @@ class ValueEncoder {
     }
     this.out += separator === '{' ? '{}' : '}'
   }
+}
+
+// timeError returns an error of time.Time without the name of its method,
+// since Go encodes times without calling it.
+function timeError(err: $.GoError): $.GoError {
+  return $.newError(String(err!.Error()).replace('Time.MarshalJSON: ', ''))
 }
 
 function marshalerError(
@@ -417,15 +488,28 @@ function isEmpty(value: unknown, type: Type): boolean {
 }
 
 // isZeroField reports whether omitzero leaves out a field, which its IsZero
-// method decides if it has one.
-function isZeroField(place: Place, type: Type, addressable: boolean): boolean {
-  const isPointer = type !== null && $.isPointerTypeInfo(type)
-  const target = isPointer ? pointee(place.value) : place
+// method decides if it has one, also with a pointer receiver.
+function isZeroField(place: Place, type: Type): boolean {
+  // An interface with the method calls that of its value, unless it is nil.
+  if (
+    type !== null &&
+    $.isInterfaceTypeInfo(type) &&
+    type.methods.some((m) => m.name === 'IsZero')
+  ) {
+    if (place.value === null || place.value === undefined) {
+      return true
+    }
+    const held = dynamicValue(place.value)
+    place = Place.of(held.value)
+    type = held.type
+  }
+  const pointer = type !== null && $.isPointerTypeInfo(type) ? type : null
+  const target = pointer !== null ? pointee(place.value) : place
   if (target === null) {
     return true
   }
-  const elem = isPointer ? typeOf(type.elemType) : type
-  const method = findMethod(target, elem, 'IsZero', isPointer || addressable)
+  const elem = pointer !== null ? typeOf(pointer.elemType) : type
+  const method = findMethod(target, elem, 'IsZero', true)
   return method !== null ? method() === true : isZero(place.value, type)
 }
 

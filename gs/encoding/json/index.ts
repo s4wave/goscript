@@ -127,11 +127,13 @@ function rewrite(
   fn: (text: string) => string,
 ): $.GoError {
   const text = $.bytesToString(src)
-  const err = syntaxError(text)
-  if (err === null) {
-    $.pointerValue(dst).Write($.stringToBytes(fn(text)))
+  try {
+    checkValid(text, 'after array value')
+  } catch (err) {
+    return goError(err)
   }
-  return err
+  $.pointerValue(dst).Write($.stringToBytes(fn(text)))
+  return null
 }
 
 export function HTMLEscape(dst: Buffer, src: $.Slice<number>): void {
