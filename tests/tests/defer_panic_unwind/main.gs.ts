@@ -52,7 +52,7 @@ export function multi(): void {
 	using __defer = new $.DisposableStack()
 	__defer.defer(() => { cleanup("1") })
 	__defer.defer(() => { cleanup("2") })
-	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Close())($.markAsStructValue($.cloneStructValue(new c1(true, "x")))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.c1.Close-fm")
+	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Close())($.markAsStructValue($.cloneStructValue(new c1(true, "x")))), __goscriptStatic0(), "main.c1.Close-fm")
 	__defer.defer(() => { __goscriptDeferCallee0() })
 	__defer.defer(() => { cleanup("3") })
 }
@@ -60,7 +60,7 @@ export function multi(): void {
 export function multiPanic(): void {
 	using __defer = new $.DisposableStack()
 	__defer.defer(() => { cleanup("1") })
-	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Close())($.markAsStructValue($.cloneStructValue(new c1(true, "y")))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.c1.Close-fm")
+	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Close())($.markAsStructValue($.cloneStructValue(new c1(true, "y")))), __goscriptStatic0(), "main.c1.Close-fm")
 	__defer.defer(() => { __goscriptDeferCallee1() })
 	__defer.defer(() => { cleanup("3") })
 	$.panic("body")
@@ -165,18 +165,18 @@ export async function main(): globalThis.Promise<void> {
 		} finally {
 			__defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	await run("multi", multi)
 	await run("multiPanic", multiPanic)
 	await run("cross", crossPkg)
 	await run("awaited", $.functionValue(async () => {
 		fmt.Println(await awaited())
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await run("helper", helperInDefer)
 	await run("method", $.functionValue(() => {
 		const __defer = new $.DisposableStack()
 		try {
-			const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => __receiver.Recover())($.markAsStructValue($.cloneStructValue(new c1(true, "z")))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.c1.Recover-fm")
+			const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => __receiver.Recover())($.markAsStructValue($.cloneStructValue(new c1(true, "z")))), __goscriptStatic0(), "main.c1.Recover-fm")
 			__defer.defer(() => { __goscriptDeferCallee2() })
 			$.panic("mm")
 		} catch (e) {
@@ -187,11 +187,11 @@ export async function main(): globalThis.Promise<void> {
 		} finally {
 			__defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await run("methodvalue", $.functionValue(async () => {
 		const __defer = new $.AsyncDisposableStack()
 		try {
-			let f: (() => void) | null = $.functionValue(((__receiver) => () => __receiver.Recover())($.markAsStructValue($.cloneStructValue(new c1(true, "z")))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.c1.Recover-fm")
+			let f: (() => void) | null = $.functionValue(((__receiver) => () => __receiver.Recover())($.markAsStructValue($.cloneStructValue(new c1(true, "z")))), __goscriptStatic0(), "main.c1.Recover-fm")
 			const __goscriptDeferCallee3 = f
 			__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee3!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 			$.panic("mv")
@@ -203,7 +203,7 @@ export async function main(): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await run("goexit", $.functionValue(async () => {
 		let done = $.makeChannel<number>(0, 0, "both")
 		$.go(() => {
@@ -228,7 +228,7 @@ export async function main(): globalThis.Promise<void> {
 			}
 		})
 		await $.chanRecv(done)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await run("loop", $.functionValue(() => {
 		for (let i = 0; i < 3; i++) {
 			void (() => {
@@ -256,7 +256,17 @@ export async function main(): globalThis.Promise<void> {
 				}
 			})()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -8,11 +8,16 @@ import * as __goscript_package_init from "./__goscript_package_init.gs.ts"
 function __goscriptInit0(): void {
 	__goscript_a.__goscript_set_hook($.functionValue((): number => {
 		return 2
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function main(): globalThis.Promise<void> {
 	await $.println(__goscript_a.read())
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 export { __goscriptInit0 }

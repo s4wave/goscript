@@ -22,10 +22,10 @@ export async function main(): globalThis.Promise<void> {
 	fmt.Println($.interfaceValue(a, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), slices.Contains(a, 2), $.basicInterfaceValue(slices.Index(a, 3), "int"), $.basicInterfaceValue(slices.Max(a), "int"), $.interfaceValue(Reversed(__goscriptStatic0(), a), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
 	slices.SortFunc(a, $.functionValue((x: number, y: number): number => {
 		return y - x
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	fmt.Println($.interfaceValue(a, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.basicInterfaceValue(slices.IndexFunc(a, $.functionValue((x: number): boolean => {
 		return x < 3
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))), "int"))
+	}, __goscriptStatic2())), "int"))
 	let g = (slices.Grow(null, 4, () => (0 as number)) as $.Slice<number>)
 	fmt.Println($.basicInterfaceValue($.sliceLen(g), "int"), $.cap(g) >= 4)
 
@@ -33,7 +33,7 @@ export async function main(): globalThis.Promise<void> {
 	let n = ((slices.Clone(($.arrayToSlice<string>(["b", "a"]) as names)) as names) as names)
 	slices.Sort((n as names))
 	fmt.Println($.interfaceValue(n, "main.names", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.names")), slices.Equal((n as names), ($.arrayToSlice<string>(["a", "b"]) as names)))
-	let m = (Copied(__goscriptStatic1(), $.makeMap<string, number>([["a", 1]])) as counts)
+	let m = (Copied(__goscriptStatic3(), $.makeMap<string, number>([["a", 1]])) as counts)
 	fmt.Println($.interfaceValue(m, "main.counts", "main.counts"), $.basicInterfaceValue($.sliceLen(slices.Sorted(maps.Keys(m))), "int"))
 	let max: ((x: $.Slice<number>) => number | globalThis.Promise<number>) | null = slices.Max
 	let eq: ((s1: $.Slice<string>, s2: $.Slice<string>) => boolean | globalThis.Promise<boolean>) | null = slices.Equal
@@ -59,7 +59,17 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.counts", zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.counts", zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 if ($.isMainScript(import.meta)) {

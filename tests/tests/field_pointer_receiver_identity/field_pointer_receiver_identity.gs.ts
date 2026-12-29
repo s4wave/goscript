@@ -306,28 +306,28 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("any:", $.comparableEqual(a, b))
 
 	// A method value is bound to the field's address.
-	let _is: ((p: Node | $.VarRef<Node> | null) => boolean | globalThis.Promise<boolean>) | null = $.functionValue(((__receiver) => (p: Node | $.VarRef<Node> | null) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Node).Is(p) : Node.prototype.Is.call(__receiver, p)))($.fieldRef(item.value, "Child")), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo), "main.(*Node).Is-fm")
+	let _is: ((p: Node | $.VarRef<Node> | null) => boolean | globalThis.Promise<boolean>) | null = $.functionValue(((__receiver) => (p: Node | $.VarRef<Node> | null) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Node).Is(p) : Node.prototype.Is.call(__receiver, p)))($.fieldRef(item.value, "Child")), __goscriptStatic1(), "main.(*Node).Is-fm")
 	await $.println("method value:", (_is!($.fieldRef(item.value, "Child")) as boolean))
 
 	// Generic code and slices keep the pointers rather than copies.
-	let box: $.VarRef<Box> = $.varRef($.genericInstance(new Box(true), __goscriptStatic2))
-	box.value.Add(__goscriptStatic1(), item.value.Child.self)
-	$.pointerValue<Node>(box.value.Get(__goscriptStatic1(), 0)).name = "boxed"
+	let box: $.VarRef<Box> = $.varRef($.genericInstance(new Box(true), __goscriptStatic3))
+	box.value.Add(__goscriptStatic2(), item.value.Child.self)
+	$.pointerValue<Node>(box.value.Get(__goscriptStatic2(), 0)).name = "boxed"
 	let clone = (slices.Clone(registry) as $.Slice<Node | $.VarRef<Node> | null>)
 	$.pointerValue<Node>($.plainSliceIndex(clone!, 0)).name += "+cloned"
-	await $.println("generic:", item.value.Child.name, $.pointerEqual(box.value.Get(__goscriptStatic1(), 0), $.fieldRef(item.value, "Child")))
+	await $.println("generic:", item.value.Child.name, $.pointerEqual(box.value.Get(__goscriptStatic2(), 0), $.fieldRef(item.value, "Child")))
 
 	// Methods promoted from two levels down, called directly and as a value.
 	let outer: $.VarRef<Outer> = $.varRef(new Outer(true))
 	Node.prototype.Register.call($.fieldRef(outer.value.Item, "Node"))
 	await $.println("two levels:", $.pointerEqual(outer.value.Item.Node.self, $.fieldRef(outer.value.Item, "Node")), $.pointerEqual($.plainSliceIndex(registry!, $.sliceLen(registry) - 1), $.fieldRef(outer.value.Item, "Node")))
-	let register: (() => void) | null = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Node).Register() : Node.prototype.Register.call(__receiver)))($.fieldRef(outer.value.Item, "Node")), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.(*Node).Register-fm")
+	let register: (() => void) | null = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Node).Register() : Node.prototype.Register.call(__receiver)))($.fieldRef(outer.value.Item, "Node")), __goscriptStatic4(), "main.(*Node).Register-fm")
 	register!()
 	await $.println("promoted method value:", $.pointerEqual($.plainSliceIndex(registry!, $.sliceLen(registry) - 1), $.fieldRef(outer.value.Item, "Node")), $.mapGet<Node | $.VarRef<Node> | null, number, number>(counts, $.fieldRef(outer.value.Item, "Node"), 0)[0])
 
 	// A generic struct field and an async method keep the field's address.
-	let holder: {"B": Self} = $.anonymousStructValue({"B": $.genericInstance(new Self(true, undefined, 0), __goscriptStatic4)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.genericStructType("main.Self", "main.Self[int]", () => [/* @__PURE__ */ $.structField("self", /* @__PURE__ */ $.pointerType("main.Self[int]"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/field_pointer_receiver_identity" }), /* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/field_pointer_receiver_identity" })]), [0], 0, true)] })
-	Self.prototype.Keep.call($.fieldRef(holder, "B"), __goscriptStatic3(), 5)
+	let holder: {"B": Self} = $.anonymousStructValue({"B": $.genericInstance(new Self(true, undefined, 0), __goscriptStatic6)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("B", /* @__PURE__ */ $.genericStructType("main.Self", "main.Self[int]", () => [/* @__PURE__ */ $.structField("self", /* @__PURE__ */ $.pointerType("main.Self[int]"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/field_pointer_receiver_identity" }), /* @__PURE__ */ $.structField("v", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/field_pointer_receiver_identity" })]), [0], 0, true)] })
+	Self.prototype.Keep.call($.fieldRef(holder, "B"), __goscriptStatic5(), 5)
 	await $.println("generic field:", $.pointerEqual(holder.B.self, $.fieldRef(holder, "B")), holder.B.v)
 	let ch = $.makeChannel<boolean>(1, false, "both")
 	await $.chanSend(ch, true)
@@ -341,22 +341,32 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => (Node.prototype.Is as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Register: (receiver: any) => (Node.prototype.Register as any).call($.pointerValueOrNil(receiver)), Rename: (receiver: any, ...args: any[]) => (Node.prototype.Rename as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => (Node.prototype.Wait as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ([{Add: (receiver: any, ...args: any[]) => (Box.prototype.Add as any).call($.pointerValueOrNil(receiver), __goscriptStatic1(), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (Box.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic1(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Add", [/* @__PURE__ */ $.pointerType("main.Node")], [], true, false), $.methodSignature("Get", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.pointerType("main.Node")], true, false)]])
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Is: (receiver: any, ...args: any[]) => (Node.prototype.Is as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Register: (receiver: any) => (Node.prototype.Register as any).call($.pointerValueOrNil(receiver)), Rename: (receiver: any, ...args: any[]) => (Node.prototype.Rename as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Wait: (receiver: any, ...args: any[]) => (Node.prototype.Wait as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic3$value ??= ([{Add: (receiver: any, ...args: any[]) => (Box.prototype.Add as any).call($.pointerValueOrNil(receiver), __goscriptStatic2(), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (Box.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic2(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Add", [/* @__PURE__ */ $.pointerType("main.Node")], [], true, false), $.methodSignature("Get", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.pointerType("main.Node")], true, false)]])
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([{Keep: (receiver: any, ...args: any[]) => (Self.prototype.Keep as any).call($.pointerValueOrNil(receiver), __goscriptStatic3(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Keep", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ([{Keep: (receiver: any, ...args: any[]) => (Self.prototype.Keep as any).call($.pointerValueOrNil(receiver), __goscriptStatic5(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Keep", [/* @__PURE__ */ $.basicType("int")], [], true, false)]])
 }
 
 var __goscriptAwait: any

@@ -36,7 +36,7 @@ export async function caseMapping(): globalThis.Promise<void> {
 				}
 			}
 			return r
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo)), text)))
+		}, __goscriptStatic0()), text)))
 	}
 }
 
@@ -93,6 +93,11 @@ export async function printBuilderPointer(builder: strings.Builder | $.VarRef<st
 	await $.println("Pointer Len Before:", (builder !== null && (builder as any).__isVarRef !== true && (builder as any).__goValue === undefined ? ((builder as any) as strings.Builder).Len() : strings.Builder.prototype.Len.call($.pointerValue<strings.Builder>(builder))))
 	void (builder !== null && (builder as any).__isVarRef !== true && (builder as any).__goValue === undefined ? ((builder as any) as strings.Builder).WriteString(" Pointer") : strings.Builder.prototype.WriteString.call($.pointerValue<strings.Builder>(builder), " Pointer"))
 	await $.println("Pointer Len After:", (builder !== null && (builder as any).__isVarRef !== true && (builder as any).__goValue === undefined ? ((builder as any) as strings.Builder).Len() : strings.Builder.prototype.Len.call($.pointerValue<strings.Builder>(builder))))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -852,37 +852,37 @@ export async function main(): globalThis.Promise<void> {
 	await $.println($.int(((c8 + 1) << 24 >> 24), 8), $.int(((cmin - 1) << 24 >> 24), 8))
 	await $.println("divide by zero", await _catch($.functionValue(async () => {
 		await $.println(quo(__goscriptStatic0(), 1n, zi))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("divide by zero narrow", await _catch($.functionValue(async () => {
 		await $.println(iquo(__goscriptStatic2(), 1, z8))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("divide by zero uint", await _catch($.functionValue(async () => {
 		await $.println(uquo(__goscriptStatic1(), 1n, zu))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("remainder by zero", await _catch($.functionValue(async () => {
 		await $.println(rem(__goscriptStatic0(), 1n, zi))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative shift", await _catch($.functionValue(async () => {
 		await $.println(ishl(__goscriptStatic5(), 1, 0))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative shift right", await _catch($.functionValue(async () => {
 		await $.println(ishr(__goscriptStatic5(), -16, 0))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative count", await _catch($.functionValue(async () => {
 		await $.println(ishl(__goscriptStatic5(), 1, $.uint(n, 64)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative signed narrow", await _catch($.functionValue(async () => {
 		await $.println(ishlN(__goscriptStatic2(), 1, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative signed narrow right", await _catch($.functionValue(async () => {
 		await $.println(ishrN(__goscriptStatic2(), -16, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative signed int", await _catch($.functionValue(async () => {
 		await $.println(ishlN(__goscriptStatic5(), 1, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 	await $.println("negative signed uint64", await _catch($.functionValue(async () => {
 		await $.println(ushrN(__goscriptStatic1(), 1n, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic14())))
 
 	// A value of the type parameter that a length, capacity, index or bound
 	// consumes as a number converts for a bigint type argument.
@@ -972,6 +972,11 @@ function __goscriptStatic12(): any {
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
 	return __goscriptStatic13$value ??= ([{Add: (receiver: any, ...args: any[]) => (Box.prototype.Add as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Add", [/* @__PURE__ */ $.basicType("int64")], [/* @__PURE__ */ $.basicType("int64")], true, false)]])
+}
+
+var __goscriptStatic14$value: any
+function __goscriptStatic14(): any {
+	return __goscriptStatic14$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -51,7 +51,7 @@ export class State {
 export function getProcessor(): ((_p0: State | $.VarRef<State> | null) => void) | null {
 	return $.functionValue((s: State | $.VarRef<State> | null) => {
 		$.pointerValue<State>(s).value = 42
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.State")], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -63,6 +63,11 @@ export async function main(): globalThis.Promise<void> {
 	;(state$ as State).index = index
 	void (state !== null && (state as any).__isVarRef !== true && (state as any).__goValue === undefined ? ((state as any) as State).markIndex() : State.prototype.markIndex.call(state))
 	await $.println("index:", index.value)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.State")], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

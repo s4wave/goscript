@@ -94,7 +94,7 @@ export async function main(): globalThis.Promise<void> {
 		let shrink: $.Slice<number> = $.arrayToSlice<number>([5, 6, 7])
 		let cut = $.functionValue(() => {
 			shrink = $.goSlice(shrink, 1, undefined)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		let n = 0
 		while ($.sliceLen(shrink) > 0) {
 			n += $.plainSliceIndex(shrink!, 0)
@@ -150,7 +150,7 @@ export async function main(): globalThis.Promise<void> {
 				t += $.plainSliceIndex(shared!, i)
 			}
 			return t
-		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+		}, __goscriptStatic1())
 		let first = read()
 		shared = $.arrayToSlice<number>([10, 20, 30])
 		await $.println(first, read())
@@ -173,6 +173,16 @@ export async function main(): globalThis.Promise<void> {
 	} finally {
 		await __defer.dispose()
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

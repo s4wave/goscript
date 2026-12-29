@@ -287,7 +287,7 @@ export async function main(): globalThis.Promise<void> {
 	let bump = $.functionValue(() => {
 		const __goscriptOperand18 = idx()
 		$.sliceElems(captured!)[$.sliceSlot(captured!, __goscriptOperand18)] += 100
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	calls = 0
 	bump()
 	await $.println("closure +=", $.plainSliceIndex(captured!, 0), $.plainSliceIndex(captured!, 1), $.plainSliceIndex(captured!, 2), calls)
@@ -309,6 +309,11 @@ export async function main(): globalThis.Promise<void> {
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

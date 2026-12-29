@@ -88,18 +88,23 @@ export function NewBlockType(__typeArgs: $.GenericTypeArgs | undefined, typeID: 
 }
 
 export async function main(): globalThis.Promise<void> {
-	let bt = (NewBlockType(__goscriptStatic0(), "sample", $.functionValue((): sampleBlock | $.VarRef<sampleBlock> | null => {
+	let bt = (NewBlockType(__goscriptStatic1(), "sample", $.functionValue((): sampleBlock | $.VarRef<sampleBlock> | null => {
 		return new sampleBlock()
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType("main.sampleBlock")] } as $.FunctionTypeInfo))) as blockType | $.VarRef<blockType> | null)
-	let blk = (bt !== null && (bt as any).__isVarRef !== true && (bt as any).__goValue === undefined ? ((bt as any) as blockType).Constructor(__goscriptStatic0()) : blockType.prototype.Constructor.call(bt, __goscriptStatic0()))
+	}, __goscriptStatic0())) as blockType | $.VarRef<blockType> | null)
+	let blk = (bt !== null && (bt as any).__isVarRef !== true && (bt as any).__goValue === undefined ? ((bt as any) as blockType).Constructor(__goscriptStatic1()) : blockType.prototype.Constructor.call(bt, __goscriptStatic1()))
 	let __goscriptTuple0: any = ((__goscriptAwait = (blk !== null && (blk as any).__isVarRef !== true && ((blk as any).__goValue === undefined || (blk as any).__goType?.charCodeAt(0) !== 42) ? (blk as Exclude<Block, null>) : $.pointerValue<Exclude<Block, null>>(blk)).MarshalBlock(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [$.Slice<number>, $.GoError])
 	let data: $.Slice<number> = __goscriptTuple0[0]
-	await $.println((bt !== null && (bt as any).__isVarRef !== true && (bt as any).__goValue === undefined ? ((bt as any) as blockType).GetBlockTypeID(__goscriptStatic0()) : blockType.prototype.GetBlockTypeID.call(bt, __goscriptStatic0())), $.sliceLen(data))
+	await $.println((bt !== null && (bt as any).__isVarRef !== true && (bt as any).__goValue === undefined ? ((bt as any) as blockType).GetBlockTypeID(__goscriptStatic1()) : blockType.prototype.GetBlockTypeID.call(bt, __goscriptStatic1())), $.sliceLen(data))
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.sampleBlock"), zero: () => null, methods: {MarshalBlock: (receiver: any) => (sampleBlock.prototype.MarshalBlock as any).call($.pointerValueOrNil(receiver)), UnmarshalBlock: (receiver: any, ...args: any[]) => (sampleBlock.prototype.UnmarshalBlock as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType("main.sampleBlock")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.sampleBlock"), zero: () => null, methods: {MarshalBlock: (receiver: any) => (sampleBlock.prototype.MarshalBlock as any).call($.pointerValueOrNil(receiver)), UnmarshalBlock: (receiver: any, ...args: any[]) => (sampleBlock.prototype.UnmarshalBlock as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptAwait: any

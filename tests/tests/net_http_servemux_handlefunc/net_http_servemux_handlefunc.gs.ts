@@ -28,7 +28,7 @@ export async function main(): globalThis.Promise<void> {
 				await $.println("write error:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 			}
 		}
-	}, ({ kind: $.TypeKind.Function, params: ["http.ResponseWriter", /* @__PURE__ */ $.pointerType("http.Request")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	http.HandleFunc("/default", $.functionValue(async (w: http.ResponseWriter | null, r: http.Request | $.VarRef<http.Request> | null) => {
 		http.Header_Set(((__goscriptAwait = (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).Header(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as http.Header), "X-Route", "default")
 		{
@@ -37,11 +37,11 @@ export async function main(): globalThis.Promise<void> {
 				await $.println("write error:", (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 			}
 		}
-	}, ({ kind: $.TypeKind.Function, params: ["http.ResponseWriter", /* @__PURE__ */ $.pointerType("http.Request")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 
-	await serve($.interfaceValue<http.Handler | null>(mux, "*http.ServeMux", __goscriptStatic1()), "/mux")
-	await serve($.interfaceValue<http.Handler | null>(mux, "*http.ServeMux", __goscriptStatic1()), "/missing")
-	await serve($.interfaceValue<http.Handler | null>(http.DefaultServeMux, "*http.ServeMux", __goscriptStatic1()), "/default")
+	await serve($.interfaceValue<http.Handler | null>(mux, "*http.ServeMux", __goscriptStatic2()), "/mux")
+	await serve($.interfaceValue<http.Handler | null>(mux, "*http.ServeMux", __goscriptStatic2()), "/missing")
+	await serve($.interfaceValue<http.Handler | null>(http.DefaultServeMux, "*http.ServeMux", __goscriptStatic2()), "/default")
 }
 
 var __goscriptStatic0$value: any
@@ -51,7 +51,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("http.ServeMux"), "http.ServeMux", () => [$.methodSignature("Handle", [["pattern", /* @__PURE__ */ $.basicType("string")], ["handler", "http.Handler"]], [], true), $.methodSignature("HandleFunc", [["pattern", /* @__PURE__ */ $.basicType("string")], ["handler", ({ kind: $.TypeKind.Function, params: ["http.ResponseWriter", /* @__PURE__ */ $.pointerType("http.Request")], results: [] } as $.FunctionTypeInfo)]], [], true), $.methodSignature("Handler", [["r", /* @__PURE__ */ $.pointerType("http.Request")]], [["h", "http.Handler"], ["pattern", /* @__PURE__ */ $.basicType("string")]], true), $.methodSignature("ServeHTTP", [["w", "http.ResponseWriter"], ["r", /* @__PURE__ */ $.pointerType("http.Request")]], [], true)]))
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["http.ResponseWriter", /* @__PURE__ */ $.pointerType("http.Request")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("http.ServeMux"), "http.ServeMux", () => [$.methodSignature("Handle", [["pattern", /* @__PURE__ */ $.basicType("string")], ["handler", "http.Handler"]], [], true), $.methodSignature("HandleFunc", [["pattern", /* @__PURE__ */ $.basicType("string")], ["handler", ({ kind: $.TypeKind.Function, params: ["http.ResponseWriter", /* @__PURE__ */ $.pointerType("http.Request")], results: [] } as $.FunctionTypeInfo)]], [], true), $.methodSignature("Handler", [["r", /* @__PURE__ */ $.pointerType("http.Request")]], [["h", "http.Handler"], ["pattern", /* @__PURE__ */ $.basicType("string")]], true), $.methodSignature("ServeHTTP", [["w", "http.ResponseWriter"], ["r", /* @__PURE__ */ $.pointerType("http.Request")]], [], true)]))
 }
 
 var __goscriptAwait: any

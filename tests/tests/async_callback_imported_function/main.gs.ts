@@ -11,7 +11,12 @@ export async function main(): globalThis.Promise<void> {
 	await subpkg.Run("async callback", $.functionValue(async (): globalThis.Promise<$.GoError> => {
 		await $.println("value:", await $.chanRecv(ch))
 		return null
-	}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

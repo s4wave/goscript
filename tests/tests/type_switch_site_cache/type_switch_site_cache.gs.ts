@@ -166,7 +166,7 @@ export async function main(): globalThis.Promise<void> {
 	let sq = new Square(false, 2)
 	let values = $.arrayToSlice<any>([null, $.basicInterfaceValue(1, "int"), "a", __goscriptStatic4(), $.namedValueInterfaceValue<any>(4, "main.Count", {}, /* @__PURE__ */ $.basicType("int", "main.Count")), $.structInterfaceValue(new Square(true, 2), "main.Square", "main.Square"), $.interfaceValue(sq, "*main.Square", /* @__PURE__ */ $.pointerType("main.Square")), $.interfaceValue(nilSquare, "*main.Square", /* @__PURE__ */ $.pointerType("main.Square")), $.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.functionValue((): number => {
 		return 1
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), "func() int", ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.basicInterfaceValue(2.5, "float64"), localA(), localB(), $.structInterfaceValue(new Square(true, 3), "main.Square", "main.Square"), $.interfaceValue(new Square(false, 5), "*main.Square", /* @__PURE__ */ $.pointerType("main.Square")), __goscriptStatic5(), $.namedValueInterfaceValue<any>(7, "main.Count", {}, /* @__PURE__ */ $.basicType("int", "main.Count")), "b", $.basicInterfaceValue(8, "int")])
+	}, __goscriptStatic5()), "func() int", ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.basicInterfaceValue(2.5, "float64"), localA(), localB(), $.structInterfaceValue(new Square(true, 3), "main.Square", "main.Square"), $.interfaceValue(new Square(false, 5), "*main.Square", /* @__PURE__ */ $.pointerType("main.Square")), __goscriptStatic6(), $.namedValueInterfaceValue<any>(7, "main.Count", {}, /* @__PURE__ */ $.basicType("int", "main.Count")), "b", $.basicInterfaceValue(8, "int")])
 
 	// Each value takes the same case the first time and again, when the
 	// switch has seen its type.
@@ -205,7 +205,12 @@ function __goscriptStatic4(): any {
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ($.namedValueInterfaceValue<any>(6, "main.Celsius", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ($.namedValueInterfaceValue<any>(6, "main.Celsius", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))
 }
 
 if ($.isMainScript(import.meta)) {

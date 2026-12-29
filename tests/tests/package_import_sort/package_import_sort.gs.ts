@@ -165,7 +165,7 @@ export async function main(): globalThis.Promise<void> {
 	// Test generic Search function
 	let searchResult = sort2.Search($.sliceLen(ints), $.functionValue((i: number): boolean => {
 		return $.plainSliceIndex(ints!, i) >= 5
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	await $.println("First index where value >= 5:", searchResult)
 
 	// A predicate that receives from a channel makes Search suspend.
@@ -175,11 +175,11 @@ export async function main(): globalThis.Promise<void> {
 	}
 	let asyncSearch = await sort2.Search($.sliceLen(ints), $.functionValue(async (i: number): globalThis.Promise<boolean> => {
 		return ($.plainSliceIndex(ints!, i) + await $.chanRecv(gate)) >= 4
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	await $.println("First index where value >= 4:", asyncSearch)
 	let [findIndex, found] = sort2.Find($.sliceLen(ints), $.functionValue((i: number): number => {
 		return 5 - $.plainSliceIndex(ints!, i)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic4()))
 	await $.println("Find 5:", findIndex, found)
 	await $.println("Sorted pair:", sortedPair(2, 1))
 
@@ -194,13 +194,13 @@ export async function main(): globalThis.Promise<void> {
 	await sort2.Slice($.interfaceValue(asyncSlice, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.functionValue(async (i: number, j: number): globalThis.Promise<boolean> => {
 		await $.chanRecv(ready)
 		return $.plainSliceIndex(asyncSlice!, i) < $.plainSliceIndex(asyncSlice!, j)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	await $.println("Async sorted slice:", $.plainSliceIndex(asyncSlice!, 0), $.plainSliceIndex(asyncSlice!, 1))
 
 	// Test SliceIsSorted
 	let isSliceSorted = sort2.SliceIsSorted($.interfaceValue(testSlice, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.functionValue((i: number, j: number): boolean => {
 		return $.plainSliceIndex(testSlice!, i) < $.plainSliceIndex(testSlice!, j)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	await $.println("Custom slice is sorted:", isSliceSorted)
 
 	// Test custom sort.Interface values.
@@ -217,17 +217,17 @@ export async function main(): globalThis.Promise<void> {
 	let anySlice = $.arrayToSlice<number>([3, 1, 2])
 	sort2.Slice(reflect.ValueOf($.interfaceValue(anySlice, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))).Interface(), $.functionValue((i: number, j: number): boolean => {
 		return $.plainSliceIndex(anySlice!, i) < $.plainSliceIndex(anySlice!, j)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	await $.println("Any slice sort:", $.plainSliceIndex(anySlice!, 0), $.plainSliceIndex(anySlice!, 1), $.plainSliceIndex(anySlice!, 2))
 	await $.println("Any slice sorted:", sort2.SliceIsSorted(reflect.ValueOf($.interfaceValue(anySlice, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))).Interface(), $.functionValue((i: number, j: number): boolean => {
 		return $.plainSliceIndex(anySlice!, i) < $.plainSliceIndex(anySlice!, j)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic5())))
 
 	// a named slice type with methods passed as an any
 	let names = ($.arrayToSlice<string>(["c", "a", "b"]) as nameList)
-	sort2.Slice($.namedValueInterfaceValue<any>(names, "main.nameList", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.functionValue((i: number, j: number): boolean => {
+	sort2.Slice($.namedValueInterfaceValue<any>(names, "main.nameList", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic8()), $.functionValue((i: number, j: number): boolean => {
 		return $.stringCompare($.plainSliceIndex(names!, i), $.plainSliceIndex(names!, j)) < 0
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	await $.println("Named slice any sort:", nameList_First(names), $.plainSliceIndex(names!, 1), $.plainSliceIndex(names!, 2))
 
 	// Test the named slice types and their methods.
@@ -237,11 +237,11 @@ export async function main(): globalThis.Promise<void> {
 	let floatSlice = (($.typedSliceOf(Float64Array, [2.5, 1.5]) as $.Slice<number>) as sort2.Float64Slice)
 	sort2.Float64Slice_Sort(floatSlice)
 	await $.println("Float64Slice sort:", sort2.Float64Slice_Len(floatSlice), sort2.Float64Slice_Less(floatSlice, 0, 1), sort2.Float64Slice_Search(floatSlice, 2.5))
-	let sorter: sort2.Interface | null = $.namedValueInterfaceValue<sort2.Interface | null>(($.arrayToSlice<number>([3, 1, 2]) as sort2.IntSlice), "sort.IntSlice", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic8())
+	let sorter: sort2.Interface | null = $.namedValueInterfaceValue<sort2.Interface | null>(($.arrayToSlice<number>([3, 1, 2]) as sort2.IntSlice), "sort.IntSlice", __goscriptStatic9(), __goscriptStatic10(), __goscriptStatic11())
 	sort2.Sort($.pointerValueOrNil(sorter)!)
 	let intSlice = ($.mustTypeAssert<sort2.IntSlice>(sorter, /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "sort.IntSlice")) as sort2.IntSlice)
 	await $.println("IntSlice interface sort:", $.plainSliceIndex(intSlice!, 0), $.plainSliceIndex(intSlice!, 1), $.plainSliceIndex(intSlice!, 2), (__goscriptAwait = (sorter !== null && (sorter as any).__isVarRef !== true && ((sorter as any).__goValue === undefined || (sorter as any).__goType?.charCodeAt(0) !== 42) ? (sorter as Exclude<sort2.Interface, null>) : $.pointerValue<Exclude<sort2.Interface, null>>(sorter)).Len(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	sort2.Sort($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(intSlice, "sort.IntSlice", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic8()))!))!)
+	sort2.Sort($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(intSlice, "sort.IntSlice", __goscriptStatic9(), __goscriptStatic10(), __goscriptStatic11()))!))!)
 	sort2.IntSlice_Swap(intSlice, 0, 2)
 	await $.println("IntSlice reverse and swap:", $.plainSliceIndex(intSlice!, 0), $.plainSliceIndex(intSlice!, 1), $.plainSliceIndex(intSlice!, 2))
 
@@ -270,14 +270,14 @@ export async function main(): globalThis.Promise<void> {
 		let n = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number)
 		let pairs = ($.makeSlice<number[]>(n, undefined, undefined, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))) as pairList)
 		for (let __goscriptRangeTarget0 = pairs, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow1.length; i++) {
-			$.assignFieldValue((__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i], $.arrayValue([(i * 7919) % 13, i]), __goscriptStatic9())
+			$.assignFieldValue((__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i], $.arrayValue([(i * 7919) % 13, i]), __goscriptStatic12())
 		}
-		sort2.Stable($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!)
+		sort2.Stable($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic13(), __goscriptStatic14(), __goscriptStatic15()))!)
 		let ordered = slices.IsSortedFunc((pairs as pairList), $.functionValue((a: number[], b: number[]): number => {
 			return slices.Compare($.goSlice(a, undefined, undefined), $.goSlice(b, undefined, undefined))
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
-		sort2.Sort($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!))!)
-		fmt.Println("Stable:", $.basicInterfaceValue(n, "int"), ordered, (sort2.IsSorted($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic10(), __goscriptStatic11(), __goscriptStatic12()))!))!) as boolean))
+		}, __goscriptStatic16()))
+		sort2.Sort($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic13(), __goscriptStatic14(), __goscriptStatic15()))!))!)
+		fmt.Println("Stable:", $.basicInterfaceValue(n, "int"), ordered, (sort2.IsSorted($.pointerValueOrNil(sort2.Reverse($.pointerValueOrNil($.namedValueInterfaceValue<sort2.Interface | null>(pairs, "main.pairList", __goscriptStatic13(), __goscriptStatic14(), __goscriptStatic15()))!))!) as boolean))
 	}
 
 	// A function variable can be nil, which only matters when it is called.
@@ -299,7 +299,7 @@ export function lessByLength(texts: $.Slice<string>): [((i: number, j: number) =
 	}
 	return [$.functionValue((i: number, j: number): boolean => {
 		return $.stringLen($.plainSliceIndex(texts!, i)) < $.stringLen($.plainSliceIndex(texts!, j))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)), null]
+	}, __goscriptStatic5()), null]
 }
 
 export function pairList_Len(p: pairList): number {
@@ -313,8 +313,8 @@ export function pairList_Less(p: pairList, i: number, j: number): boolean {
 export function pairList_Swap(p: pairList, i: number, j: number): void {
 	let __goscriptAssign2_0: number[] = $.cloneArrayValue($.plainSliceIndex(p!, j))
 	let __goscriptAssign2_1: number[] = $.cloneArrayValue($.plainSliceIndex(p!, i))
-	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, i)], __goscriptAssign2_0, __goscriptStatic9())
-	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, j)], __goscriptAssign2_1, __goscriptStatic9())
+	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, i)], __goscriptAssign2_0, __goscriptStatic12())
+	$.assignFieldValue($.sliceElems(p!)[$.sliceSlot(p!, j)], __goscriptAssign2_1, __goscriptStatic12())
 }
 
 export function nameList_First(n: nameList): string {
@@ -325,7 +325,7 @@ export function sortedPair(a: number, b: number): number {
 	let pair = $.arrayToSlice<number>([a, b])
 	sort2.Slice($.interfaceValue(pair, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.functionValue((i: number, j: number): boolean => {
 		return $.plainSliceIndex(pair!, i) < $.plainSliceIndex(pair!, j)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	return ($.plainSliceIndex(pair!, 0) * 10) + $.plainSliceIndex(pair!, 1)
 }
 
@@ -346,52 +346,72 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({First: (receiver: any) => (nameList_First as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.nameList"))
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ([$.methodSignature("First", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({Len: (receiver: any) => (sort2.IntSlice_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (sort2.IntSlice_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Search: (receiver: any, ...args: any[]) => (sort2.IntSlice_Search as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Sort: (receiver: any) => (sort2.IntSlice_Sort as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Swap: (receiver: any, ...args: any[]) => (sort2.IntSlice_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic6$value ??= ({First: (receiver: any) => (nameList_First as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "sort.IntSlice"))
+	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.nameList"))
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Search", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Sort"), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
+	return __goscriptStatic8$value ??= ([$.methodSignature("First", [], [/* @__PURE__ */ $.basicType("string")])])
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+	return __goscriptStatic9$value ??= ({Len: (receiver: any) => (sort2.IntSlice_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (sort2.IntSlice_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Search: (receiver: any, ...args: any[]) => (sort2.IntSlice_Search as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Sort: (receiver: any) => (sort2.IntSlice_Sort as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Swap: (receiver: any, ...args: any[]) => (sort2.IntSlice_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({Len: (receiver: any) => (pairList_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (pairList_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (pairList_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "sort.IntSlice"))
 }
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), "main.pairList"))
+	return __goscriptStatic11$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Search", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Sort"), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
+	return __goscriptStatic12$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+}
+
+var __goscriptStatic13$value: any
+function __goscriptStatic13(): any {
+	return __goscriptStatic13$value ??= ({Len: (receiver: any) => (pairList_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (pairList_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (pairList_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+}
+
+var __goscriptStatic14$value: any
+function __goscriptStatic14(): any {
+	return __goscriptStatic14$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), "main.pairList"))
+}
+
+var __goscriptStatic15$value: any
+function __goscriptStatic15(): any {
+	return __goscriptStatic15$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
+}
+
+var __goscriptStatic16$value: any
+function __goscriptStatic16(): any {
+	return __goscriptStatic16$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

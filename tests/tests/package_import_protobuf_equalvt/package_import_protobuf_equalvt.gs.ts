@@ -114,30 +114,35 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("equal:", protobuf_go_lite.IsEqualVT(original, new msg(false, 7)))
 	await $.println("equal-slice-implicit:", protobuf_go_lite.EqualVTSliceImplicit($.arrayToSlice<msg | $.VarRef<msg> | null>([null, original]), $.arrayToSlice<msg | $.VarRef<msg> | null>([new msg(), new msg(false, 7)]), $.functionValue((): msg | $.VarRef<msg> | null => {
 		return new msg()
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType("main.msg")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	let sb: $.VarRef<protobuf_go_lite.TextBuilder> = $.varRef($.markAsStructValue(new strings.Builder()))
-	protobuf_go_lite.TextWriteStringer(sb, __goscriptStatic3()!)
+	protobuf_go_lite.TextWriteStringer(sb, __goscriptStatic4()!)
 	await $.println("stringer:", sb.value.String())
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({String: (receiver: any) => (state_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType("main.msg")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.basicType("int32", "main.state"))
+	return __goscriptStatic1$value ??= ({String: (receiver: any) => (state_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ([$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.basicType("int32", "main.state"))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ($.namedValueInterfaceValue<any>(1, "main.state", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+	return __goscriptStatic3$value ??= ([$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ($.namedValueInterfaceValue<any>(1, "main.state", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -339,14 +339,14 @@ export function desc(v: reflect.Value): string {
 
 export function full(): S | $.VarRef<S> | null {
 	return (() => { const __goscriptLiteralField0 = fmt.Errorf("e"); return new S(false, true, 1, 2, 3n, 4, 5n, 1.5, 2.5, $.complex(1, 2), "s", new Uint8Array([97, 98]), $.arrayToSlice<number>([1, 2, 3]), $.arrayValue([1, 2, 3]), $.makeMap<string, number>([["a", 1]]), new P(false, 1, 2), new P(true, 3, 4), $.basicInterfaceValue(7, "int"), __goscriptLiteralField0, $.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), $.makeChannel<number>(0, 0, "both"), 9, $.arrayToSlice<number>([4]), $.makeMap<string, number>([["z", 26]]), new In(true, 5, "b")) })()
+	}, __goscriptStatic4()), $.makeChannel<number>(0, 0, "both"), 9, $.arrayToSlice<number>([4]), $.makeMap<string, number>([["z", 26]]), new In(true, 5, "b")) })()
 }
 
 export function keys(m: reflect.Value): string {
 	let r: $.Slice<string> = null! as $.Slice<string>
 	let it = m.MapRange()
 	while ((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))) {
-		r = $.appendOne(r, (fmt.Sprint($.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4()), "=", $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4())) as string))
+		r = $.appendOne(r, (fmt.Sprint($.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5()), "=", $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5())) as string))
 	}
 	sort.Strings(r)
 	return strings.Join(r, ",")
@@ -354,169 +354,169 @@ export function keys(m: reflect.Value): string {
 
 export function testMaps(): void {
 	_try("mk", $.functionValue((): any => {
-		return desc(reflect.MakeMap($.pointerValueOrNil(T(__goscriptStatic5()))!))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return desc(reflect.MakeMap($.pointerValueOrNil(T(__goscriptStatic6()))!))
+	}, __goscriptStatic7()))
 	_try("mk size", $.functionValue((): any => {
-		return desc(reflect.MakeMapWithSize($.pointerValueOrNil(T(__goscriptStatic6()))!, 10))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return desc(reflect.MakeMapWithSize($.pointerValueOrNil(T(__goscriptStatic8()))!, 10))
+	}, __goscriptStatic7()))
 	_try("mk size neg", $.functionValue((): any => {
-		return desc(reflect.MakeMapWithSize($.pointerValueOrNil(T(__goscriptStatic6()))!, -10))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return desc(reflect.MakeMapWithSize($.pointerValueOrNil(T(__goscriptStatic8()))!, -10))
+	}, __goscriptStatic7()))
 	_try("mk bad", $.functionValue((): any => {
-		return desc(reflect.MakeMap($.pointerValueOrNil(T(__goscriptStatic7()))!))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return desc(reflect.MakeMap($.pointerValueOrNil(T(__goscriptStatic9()))!))
+	}, __goscriptStatic7()))
 	_try("set", $.functionValue((): any => {
-		let m = reflect.MakeMap($.pointerValueOrNil(T(__goscriptStatic8()))!)
+		let m = reflect.MakeMap($.pointerValueOrNil(T(__goscriptStatic10()))!)
 		m.SetMapIndex((V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value), (V!("a") as reflect.Value))
 		m.SetMapIndex((V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value), (V!("b") as reflect.Value))
 		m.SetMapIndex((V!($.structInterfaceValue(new P(true, 1, 3), "main.P", "main.P")) as reflect.Value), (V!("c") as reflect.Value))
 		return (fmt.Sprint(keys(m), $.mapGet<P, string, string>($.mustTypeAssert<globalThis.Map<P, string> | null>(m.Interface(), /* @__PURE__ */ $.mapType("main.P", /* @__PURE__ */ $.basicType("string"))), new P(true, 1, 2), "")[0]) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("del", $.functionValue((): any => {
 		let m = $.makeMap<P, string>([[new P(true, 1, 2), "x"], [new P(true, 3, 4), "y"]])
 		void (V!($.interfaceValue(m, "map[main.P]string", /* @__PURE__ */ $.mapType("main.P", /* @__PURE__ */ $.basicType("string")))) as reflect.Value).SetMapIndex((V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value), $.markAsStructValue(new reflect.Value()))
 		void (V!($.interfaceValue(m, "map[main.P]string", /* @__PURE__ */ $.mapType("main.P", /* @__PURE__ */ $.basicType("string")))) as reflect.Value).SetMapIndex((V!($.structInterfaceValue(new P(true, 9, 2), "main.P", "main.P")) as reflect.Value), $.markAsStructValue(new reflect.Value()))
 		return $.interfaceValue(m, "map[main.P]string", /* @__PURE__ */ $.mapType("main.P", /* @__PURE__ */ $.basicType("string")))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("del arr", $.functionValue((): any => {
 		let m = $.makeMap<number[], string>([[$.arrayValue([1, 2]), "x"], [$.arrayValue([3, 4]), "y"]])
 		void (V!($.interfaceValue(m, "map[[2]int]string", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), /* @__PURE__ */ $.basicType("string")))) as reflect.Value).SetMapIndex((V!($.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))) as reflect.Value), $.markAsStructValue(new reflect.Value()))
 		return $.interfaceValue(m, "map[[2]int]string", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2), /* @__PURE__ */ $.basicType("string")))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("del iface", $.functionValue((): any => {
 		let m = $.makeMap<any, string>([[$.basicInterfaceValue(1, "int"), "x"], ["1", "y"], [$.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P"), "z"], [$.namedValueInterfaceValue<any>(1, "main.MyInt", {}, /* @__PURE__ */ $.basicType("int", "main.MyInt")), "w"]])
 		void (V!($.interfaceValue(m, "map[interface{}]string", /* @__PURE__ */ $.mapType({ kind: $.TypeKind.Interface, methods: [] }, /* @__PURE__ */ $.basicType("string")))) as reflect.Value).SetMapIndex((V!($.basicInterfaceValue(1, "int")) as reflect.Value), $.markAsStructValue(new reflect.Value()))
 		void (V!($.interfaceValue(m, "map[interface{}]string", /* @__PURE__ */ $.mapType({ kind: $.TypeKind.Interface, methods: [] }, /* @__PURE__ */ $.basicType("string")))) as reflect.Value).SetMapIndex((V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value), $.markAsStructValue(new reflect.Value()))
 		return (fmt.Sprint($.basicInterfaceValue($.len(m), "int"), $.mapGet<any, string, string>(m, "1", "")[0], $.mapGet<any, string, string>(m, $.namedValueInterfaceValue<any>(1, "main.MyInt", {}, /* @__PURE__ */ $.basicType("int", "main.MyInt")), "")[0]) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("nil set", $.functionValue((): any => {
 		let m: globalThis.Map<string, number> | null = null! as globalThis.Map<string, number> | null
 		void (V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!("a") as reflect.Value), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("nil del", $.functionValue((): any => {
 		let m: globalThis.Map<string, number> | null = null! as globalThis.Map<string, number> | null
 		void (V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!("a") as reflect.Value), $.markAsStructValue(new reflect.Value()))
 		return m == null
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("nil idx", $.functionValue((): any => {
 		let m: globalThis.Map<string, number> | null = null! as globalThis.Map<string, number> | null
 		return desc((V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapIndex((V!("a") as reflect.Value)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("nil range", $.functionValue((): any => {
 		let m: globalThis.Map<string, number> | null = null! as globalThis.Map<string, number> | null
 		return keys((V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("nil keys", $.functionValue((): any => {
 		let m: globalThis.Map<string, number> | null = null! as globalThis.Map<string, number> | null
 		return (V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapKeys() == null
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("empty keys", $.functionValue((): any => {
 		let m = $.makeMap<string, number>([])
 		return (V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapKeys() == null
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("bad key", $.functionValue((): any => {
 		let m = $.makeMap<string, number>([])
 		void (V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!($.basicInterfaceValue(1, "int")) as reflect.Value), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("bad val", $.functionValue((): any => {
 		let m = $.makeMap<string, number>([])
 		void (V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!("a") as reflect.Value), (V!("b") as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("bad idx", $.functionValue((): any => {
 		let m = $.makeMap<string, number>([])
 		return desc((V!($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapIndex((V!($.basicInterfaceValue(1, "int")) as reflect.Value)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("named key", $.functionValue((): any => {
 		let m = $.makeMap<MyStr, number>([["a", 1]])
 		return desc((V!($.interfaceValue(m, "map[main.MyStr]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string", "main.MyStr"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapIndex((V!("a") as reflect.Value)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("named key2", $.functionValue((): any => {
 		let m = $.makeMap<MyStr, number>([["a", 1]])
 		return desc((V!($.interfaceValue(m, "map[main.MyStr]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string", "main.MyStr"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapIndex((V!($.namedValueInterfaceValue<any>("a", "main.MyStr", {}, /* @__PURE__ */ $.basicType("string", "main.MyStr"))) as reflect.Value)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("iface val", $.functionValue((): any => {
 		let m = $.makeMap<string, any>([])
 		void (V!($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).SetMapIndex((V!("a") as reflect.Value), (V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value))
 		void (V!($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).SetMapIndex((V!("b") as reflect.Value), (V!($.basicInterfaceValue(3, "int")) as reflect.Value))
-		void (V!($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).SetMapIndex((V!("n") as reflect.Value), reflect.Zero($.pointerValueOrNil(T(__goscriptStatic9()))!))
+		void (V!($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).SetMapIndex((V!("n") as reflect.Value), reflect.Zero($.pointerValueOrNil(T(__goscriptStatic11()))!))
 		let x = (V!($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).MapIndex((V!("a") as reflect.Value))
 		let n = (V!($.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).MapIndex((V!("n") as reflect.Value))
 		return (fmt.Sprintf("%v %s %s %s", $.interfaceValue(m, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), desc(x), desc(x.Elem()), desc(n)) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("struct val copy", $.functionValue((): any => {
 		let m = $.makeMap<string, P>([["a", new P(true, 1, 2)]])
 		let v = (V!($.interfaceValue(m, "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))) as reflect.Value).MapIndex((V!("a") as reflect.Value))
 		let p = ($.mustTypeAssert<P>(v.Interface(), "main.P")).clone()
 		p.X = 5
 		return (fmt.Sprint($.interfaceValue(m, "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P")), v.CanSet(), v.Field(0).CanSet()) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("struct set copy", $.functionValue((): any => {
 		let m = $.makeMap<string, P>([])
 		let p = $.varRef(new P(true, 1, 2))
 		void (V!($.interfaceValue(m, "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))) as reflect.Value).SetMapIndex((V!("a") as reflect.Value), (V!($.interfaceValue(p, "*main.P", /* @__PURE__ */ $.pointerType("main.P"))) as reflect.Value).Elem())
 		p.value.X = 7
 		return $.interfaceValue(m, "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("unhash", $.functionValue((): any => {
 		let m = $.makeMap<any, number>([])
 		void (V!($.interfaceValue(m, "map[interface{}]int", /* @__PURE__ */ $.mapType({ kind: $.TypeKind.Interface, methods: [] }, /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!($.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))) as reflect.Value), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("unhash idx", $.functionValue((): any => {
 		let m = $.makeMap<any, number>([[$.basicInterfaceValue(1, "int"), 1]])
 		return desc((V!($.interfaceValue(m, "map[interface{}]int", /* @__PURE__ */ $.mapType({ kind: $.TypeKind.Interface, methods: [] }, /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapIndex((V!($.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))) as reflect.Value)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("range val", $.functionValue((): any => {
 		let m = $.makeMap<MyStr, MyInt>([["a", 1]])
 		let it = (V!($.interfaceValue(m, "map[main.MyStr]main.MyInt", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string", "main.MyStr"), /* @__PURE__ */ $.basicType("int", "main.MyInt")))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		return desc((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it)))) + desc((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("range before", $.functionValue((): any => {
-		return $.structInterfaceValue(reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>((V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange())), "reflect.Value", __goscriptStatic4())
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return $.structInterfaceValue(reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>((V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange())), "reflect.Value", __goscriptStatic5())
+	}, __goscriptStatic7()))
 	_try("range before v", $.functionValue((): any => {
-		return $.structInterfaceValue(reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>((V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange())), "reflect.Value", __goscriptStatic4())
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return $.structInterfaceValue(reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>((V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange())), "reflect.Value", __goscriptStatic5())
+	}, __goscriptStatic7()))
 	_try("range after", $.functionValue((): any => {
 		let it = (V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
-		return $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4())
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5())
+	}, __goscriptStatic7()))
 	_try("range after v", $.functionValue((): any => {
 		let it = (V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
-		return $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4())
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5())
+	}, __goscriptStatic7()))
 	_try("range after n", $.functionValue((): any => {
 		let it = (V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		return (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("range zero", $.functionValue((): any => {
 		let it = new reflect.MapIter()
 		return (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("range reset", $.functionValue((): any => {
 		let it = (V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		reflect.MapIter.prototype.Reset.call($.pointerValue<reflect.MapIter>(it), (V!($.interfaceValue($.makeMap<number, number>([[2, 3]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value))
 		let a = (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
-		let r = (fmt.Sprint(a, $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4()), $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4())) as string)
+		let r = (fmt.Sprint(a, $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5()), $.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5())) as string)
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Reset($.markAsStructValue(new reflect.Value())) : reflect.MapIter.prototype.Reset.call($.pointerValue<reflect.MapIter>(it), $.markAsStructValue(new reflect.Value())))
 		return r
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("range reset bad", $.functionValue((): any => {
 		let it = (V!($.interfaceValue($.makeMap<number, number>([[1, 1]]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Reset((V!($.basicInterfaceValue(1, "int")) as reflect.Value)) : reflect.MapIter.prototype.Reset.call($.pointerValue<reflect.MapIter>(it), (V!($.basicInterfaceValue(1, "int")) as reflect.Value)))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("range del", $.functionValue((): any => {
 		let m = $.makeMap<number, number>([[1, 1], [2, 2], [3, 3]])
 		let n = 0
@@ -525,7 +525,7 @@ export function testMaps(): void {
 			$.clear(m)
 		}
 		return $.basicInterfaceValue(n, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("iterkey", $.functionValue((): any => {
 		let m = $.makeMap<string, P>([["a", new P(true, 1, 2)]])
 		let k = $.varRef("")
@@ -536,7 +536,7 @@ export function testMaps(): void {
 		void (V!($.interfaceValue(p, "*main.P", /* @__PURE__ */ $.pointerType("main.P"))) as reflect.Value).Elem().SetIterValue(it)
 		p.value.X = 6
 		return (fmt.Sprint(k.value, $.structInterfaceValue((p.value).clone(), "main.P", "main.P"), $.interfaceValue(m, "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("iterkey iface", $.functionValue((): any => {
 		let m = $.makeMap<string, P>([["a", new P(true, 1, 2)]])
 		let k: $.VarRef<any> = $.varRef(null! as any)
@@ -546,77 +546,77 @@ export function testMaps(): void {
 		void (V!($.interfaceValue(k, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).Elem().SetIterKey(it)
 		void (V!($.interfaceValue(v, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).Elem().SetIterValue(it)
 		return (fmt.Sprintf("%#v %#v", k.value, v.value) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("iterkey bad", $.functionValue((): any => {
 		let k = $.varRef(0)
 		let it = (V!($.interfaceValue($.makeMap<string, P>([["a", new P(true, 1, 2)]]), "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))) as reflect.Value).MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
 		void (V!($.interfaceValue(k, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))) as reflect.Value).Elem().SetIterKey(it)
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("iterkey before", $.functionValue((): any => {
 		let k = $.varRef("")
 		let it = (V!($.interfaceValue($.makeMap<string, P>([["a", new P(true, 1, 2)]]), "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))) as reflect.Value).MapRange()
 		void (V!($.interfaceValue(k, "*string", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("string")))) as reflect.Value).Elem().SetIterKey(it)
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("iterval before", $.functionValue((): any => {
 		let k: $.VarRef<P> = $.varRef(new P(true))
 		let it = (V!($.interfaceValue($.makeMap<string, P>([["a", new P(true, 1, 2)]]), "map[string]main.P", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.P"))) as reflect.Value).MapRange()
 		void (V!($.interfaceValue(k, "*main.P", /* @__PURE__ */ $.pointerType("main.P"))) as reflect.Value).Elem().SetIterValue(it)
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	let s = full()
 	_try("unexp map get", $.functionValue((): any => {
 		let v = (V!($.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as reflect.Value).Elem().FieldByName("pm").MapIndex((V!("z") as reflect.Value))
-		return (fmt.Sprint($.structInterfaceValue(v, "reflect.Value", __goscriptStatic4()), v.CanInterface()) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return (fmt.Sprint($.structInterfaceValue(v, "reflect.Value", __goscriptStatic5()), v.CanInterface()) as string)
+	}, __goscriptStatic7()))
 	_try("unexp map set", $.functionValue((): any => {
 		void (V!($.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as reflect.Value).Elem().FieldByName("pm").SetMapIndex((V!("z") as reflect.Value), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("unexp map range", $.functionValue((): any => {
 		let it = (V!($.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as reflect.Value).Elem().FieldByName("pm").MapRange()
 		void (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Next() : reflect.MapIter.prototype.Next.call($.pointerValue<reflect.MapIter>(it)))
-		return (fmt.Sprint($.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic4()), (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))).CanInterface()) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return (fmt.Sprint($.structInterfaceValue((it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Key() : reflect.MapIter.prototype.Key.call($.pointerValue<reflect.MapIter>(it))), "reflect.Value", __goscriptStatic5()), (it !== null && (it as any).__isVarRef !== true && (it as any).__goValue === undefined ? ((it as any) as reflect.MapIter).Value() : reflect.MapIter.prototype.Value.call($.pointerValue<reflect.MapIter>(it))).CanInterface()) as string)
+	}, __goscriptStatic7()))
 	_try("unexp key", $.functionValue((): any => {
 		void (V!($.interfaceValue($.makeMap<number, number>([]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!($.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as reflect.Value).Elem().FieldByName("priv"), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("unexp val", $.functionValue((): any => {
 		void (V!($.interfaceValue($.makeMap<number, number>([]), "map[int]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!($.basicInterfaceValue(1, "int")) as reflect.Value), (V!($.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as reflect.Value).Elem().FieldByName("priv"))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("nan", $.functionValue((): any => {
 		let m = $.makeMap<number, number>([])
 		let n = 0.0
 		void (V!($.interfaceValue(m, "map[float64]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("float64"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!($.basicInterfaceValue(n / n, "float64")) as reflect.Value), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		void (V!($.interfaceValue(m, "map[float64]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("float64"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).SetMapIndex((V!($.basicInterfaceValue(n / n, "float64")) as reflect.Value), (V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return (fmt.Sprint($.basicInterfaceValue($.len(m), "int"), (V!($.interfaceValue(m, "map[float64]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("float64"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapIndex((V!($.basicInterfaceValue(n / n, "float64")) as reflect.Value)).IsValid(), $.basicInterfaceValue($.sliceLen((V!($.interfaceValue(m, "map[float64]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("float64"), /* @__PURE__ */ $.basicType("int")))) as reflect.Value).MapKeys()), "int")) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("generic bad", $.functionValue((): any => {
 		let g = new G(false, "", undefined, undefined, "")
 		void (V!($.interfaceValue(g, "*main.G", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.G", "main.G[main.MyStr]", () => [/* @__PURE__ */ $.structField("V", /* @__PURE__ */ $.basicType("string", "main.MyStr"), [0], 0, true), /* @__PURE__ */ $.structField("S", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string", "main.MyStr")), [1], 16, true), /* @__PURE__ */ $.structField("M", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string", "main.MyStr")), [2], 40, true), /* @__PURE__ */ $.structField("pv", /* @__PURE__ */ $.basicType("string", "main.MyStr"), [3], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_map_ops" })])))) as reflect.Value).Elem().Field(0).Set((V!("x") as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("generic unexp", $.functionValue((): any => {
 		let g = new G(false, "", undefined, undefined, "")
 		void (V!($.interfaceValue(g, "*main.G", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.G", "main.G[main.MyStr]", () => [/* @__PURE__ */ $.structField("V", /* @__PURE__ */ $.basicType("string", "main.MyStr"), [0], 0, true), /* @__PURE__ */ $.structField("S", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string", "main.MyStr")), [1], 16, true), /* @__PURE__ */ $.structField("M", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string", "main.MyStr")), [2], 40, true), /* @__PURE__ */ $.structField("pv", /* @__PURE__ */ $.basicType("string", "main.MyStr"), [3], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_map_ops" })])))) as reflect.Value).Elem().Field(3).SetString("x")
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set iface", $.functionValue((): any => {
 		let e: $.VarRef<any> = $.varRef(null! as any)
 		void (V!($.interfaceValue(e, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))) as reflect.Value).Elem().Set((V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value))
 		let er: $.VarRef<$.GoError> = $.varRef(null! as $.GoError)
 		void (V!($.interfaceValue(er, "*error", /* @__PURE__ */ $.pointerType("error"))) as reflect.Value).Elem().Set((V!((fmt.Errorf("q") as any)) as reflect.Value))
 		return (fmt.Sprintf("%#v %v", e.value, (er.value as any)) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set iface bad", $.functionValue((): any => {
 		let er: $.VarRef<$.GoError> = $.varRef(null! as $.GoError)
 		void (V!($.interfaceValue(er, "*error", /* @__PURE__ */ $.pointerType("error"))) as reflect.Value).Elem().Set((V!($.basicInterfaceValue(1, "int")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set struct", $.functionValue((): any => {
 		let a = $.varRef(new P(true, 1, 2))
 		let b = new P(true, 3, 4)
@@ -624,7 +624,7 @@ export function testMaps(): void {
 		void (V!($.interfaceValue(a, "*main.P", /* @__PURE__ */ $.pointerType("main.P"))) as reflect.Value).Elem().Set((V!($.structInterfaceValue((b).clone(), "main.P", "main.P")) as reflect.Value))
 		b.X = 9
 		return (fmt.Sprint($.structInterfaceValue((a.value).clone(), "main.P", "main.P"), $.structInterfaceValue(($.pointerValue<P>(q)).clone(), "main.P", "main.P"), $.structInterfaceValue((b).clone(), "main.P", "main.P")) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set arr", $.functionValue((): any => {
 		let a = $.varRef($.arrayValue([1, 2]))
 		let b = $.arrayValue([3, 4])
@@ -632,22 +632,22 @@ export function testMaps(): void {
 		void (V!($.interfaceValue(a, "*[2]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)))) as reflect.Value).Elem().Set((V!($.interfaceValue($.cloneArrayValue(b), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))) as reflect.Value))
 		b[0] = 9
 		return (fmt.Sprint($.interfaceValue($.cloneArrayValue(a.value), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), $.interfaceValue(q, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.cloneArrayValue(b), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set anon", $.functionValue((): any => {
 		let a = $.varRef($.anonymousStructValue({X: (0 as number), Y: (0 as number)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int32"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("int32"), [1], 4, true)] }))
 		void (V!($.interfaceValue(a, "*struct{X int32; Y int32}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int32"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("int32"), [1], 4, true)] }))) as reflect.Value).Elem().Set((V!($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P")) as reflect.Value))
 		return $.interfaceValue($.markAsStructValue($.cloneStructValue(a.value)), "struct{X int32; Y int32}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int32"), [0], 0, true), /* @__PURE__ */ $.structField("Y", /* @__PURE__ */ $.basicType("int32"), [1], 4, true)] })
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set named slice", $.functionValue((): any => {
 		let a: $.VarRef<MySl> = $.varRef(null! as MySl)
 		void (V!($.interfaceValue(a, "*main.MySl", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int", "main.MyInt"), "main.MySl")))) as reflect.Value).Elem().Set((V!($.interfaceValue($.arrayToSlice<MyInt>([1]), "[]main.MyInt", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int", "main.MyInt")))) as reflect.Value))
 		return (fmt.Sprintf("%#v", $.interfaceValue(a.value, "main.MySl", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int", "main.MyInt"), "main.MySl"))) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 	_try("set unexp src", $.functionValue((): any => {
 		let x = $.varRef(0)
 		void (V!($.interfaceValue(x, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))) as reflect.Value).Elem().Set((V!($.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as reflect.Value).Elem().FieldByName("priv"))
 		return $.basicInterfaceValue(0, "int")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic7()))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -676,32 +676,42 @@ function __goscriptStatic3(): any {
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ($.overrideTypeMethods("reflect.Value", "reflect.Value", () => [$.methodSignature("Addr", [], ["reflect.Value"]), $.methodSignature("Bool", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("Call", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CallSlice", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CanAddr", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanComplex", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanConvert", [["t", "reflect.Type"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanFloat", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInt", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInterface", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanSet", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanUint", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Clear"), $.methodSignature("Close"), $.methodSignature("Comparable", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Complex", [], [/* @__PURE__ */ $.basicType("complex128")]), $.methodSignature("Convert", [["t", "reflect.Type"]], ["reflect.Value"]), $.methodSignature("Elem", [], ["reflect.Value"]), $.methodSignature("Equal", [["u", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Field", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("FieldByIndex", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value"]), $.methodSignature("FieldByIndexErr", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value", "error"]), $.methodSignature("FieldByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("FieldByNameFunc", [["match", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)]], ["reflect.Value"]), $.methodSignature("Fields", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.StructField", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Float", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Index", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Int", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Interface", [], [["i", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("InterfaceData", [], [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uintptr"), 2)]), $.methodSignature("IsNil", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsValid", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsZero", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")]), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("MapIndex", [["key", "reflect.Value"]], ["reflect.Value"]), $.methodSignature("MapKeys", [], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("MapRange", [], [/* @__PURE__ */ $.pointerType("reflect.MapIter")]), $.methodSignature("Method", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("MethodByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("Methods", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Method", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("NumField", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("NumMethod", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("OverflowComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowFloat", [["x", /* @__PURE__ */ $.basicType("float64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowInt", [["x", /* @__PURE__ */ $.basicType("int64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowUint", [["x", /* @__PURE__ */ $.basicType("uint64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Pointer", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("Recv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Send", [["x", "reflect.Value"]]), $.methodSignature("Seq", [], [({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Seq2", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Set", [["x", "reflect.Value"]]), $.methodSignature("SetBool", [["x", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("SetBytes", [["x", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]]), $.methodSignature("SetCap", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]]), $.methodSignature("SetFloat", [["x", /* @__PURE__ */ $.basicType("float64")]]), $.methodSignature("SetInt", [["x", /* @__PURE__ */ $.basicType("int64")]]), $.methodSignature("SetIterKey", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetIterValue", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetLen", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetMapIndex", [["key", "reflect.Value"], ["elem", "reflect.Value"]]), $.methodSignature("SetPointer", [["x", /* @__PURE__ */ $.basicType("unsafe.Pointer")]]), $.methodSignature("SetString", [["x", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("SetUint", [["x", /* @__PURE__ */ $.basicType("uint64")]]), $.methodSignature("SetZero"), $.methodSignature("Slice", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Slice3", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")], ["k", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("TryRecv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("TrySend", [["x", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Type", [], ["reflect.Type"]), $.methodSignature("Uint", [], [/* @__PURE__ */ $.basicType("uint64")]), $.methodSignature("UnsafeAddr", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("UnsafePointer", [], [/* @__PURE__ */ $.basicType("unsafe.Pointer")])]))
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
+	return __goscriptStatic5$value ??= ($.overrideTypeMethods("reflect.Value", "reflect.Value", () => [$.methodSignature("Addr", [], ["reflect.Value"]), $.methodSignature("Bool", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("Call", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CallSlice", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CanAddr", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanComplex", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanConvert", [["t", "reflect.Type"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanFloat", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInt", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInterface", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanSet", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanUint", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Clear"), $.methodSignature("Close"), $.methodSignature("Comparable", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Complex", [], [/* @__PURE__ */ $.basicType("complex128")]), $.methodSignature("Convert", [["t", "reflect.Type"]], ["reflect.Value"]), $.methodSignature("Elem", [], ["reflect.Value"]), $.methodSignature("Equal", [["u", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Field", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("FieldByIndex", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value"]), $.methodSignature("FieldByIndexErr", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value", "error"]), $.methodSignature("FieldByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("FieldByNameFunc", [["match", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)]], ["reflect.Value"]), $.methodSignature("Fields", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.StructField", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Float", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Index", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Int", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Interface", [], [["i", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("InterfaceData", [], [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uintptr"), 2)]), $.methodSignature("IsNil", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsValid", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsZero", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")]), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("MapIndex", [["key", "reflect.Value"]], ["reflect.Value"]), $.methodSignature("MapKeys", [], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("MapRange", [], [/* @__PURE__ */ $.pointerType("reflect.MapIter")]), $.methodSignature("Method", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("MethodByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("Methods", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Method", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("NumField", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("NumMethod", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("OverflowComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowFloat", [["x", /* @__PURE__ */ $.basicType("float64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowInt", [["x", /* @__PURE__ */ $.basicType("int64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowUint", [["x", /* @__PURE__ */ $.basicType("uint64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Pointer", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("Recv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Send", [["x", "reflect.Value"]]), $.methodSignature("Seq", [], [({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Seq2", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Set", [["x", "reflect.Value"]]), $.methodSignature("SetBool", [["x", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("SetBytes", [["x", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]]), $.methodSignature("SetCap", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]]), $.methodSignature("SetFloat", [["x", /* @__PURE__ */ $.basicType("float64")]]), $.methodSignature("SetInt", [["x", /* @__PURE__ */ $.basicType("int64")]]), $.methodSignature("SetIterKey", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetIterValue", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetLen", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetMapIndex", [["key", "reflect.Value"], ["elem", "reflect.Value"]]), $.methodSignature("SetPointer", [["x", /* @__PURE__ */ $.basicType("unsafe.Pointer")]]), $.methodSignature("SetString", [["x", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("SetUint", [["x", /* @__PURE__ */ $.basicType("uint64")]]), $.methodSignature("SetZero"), $.methodSignature("Slice", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Slice3", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")], ["k", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("TryRecv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("TrySend", [["x", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Type", [], ["reflect.Type"]), $.methodSignature("Uint", [], [/* @__PURE__ */ $.basicType("uint64")]), $.methodSignature("UnsafeAddr", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("UnsafePointer", [], [/* @__PURE__ */ $.basicType("unsafe.Pointer")])]))
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.MyMap", zero: () => null }})
+	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.mapType("main.P", /* @__PURE__ */ $.basicType("string")), zero: () => null }})
+	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.MyMap", zero: () => null }})
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.mapType("main.P", /* @__PURE__ */ $.basicType("string")), zero: () => null }})
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
 }
 
 if ($.isMainScript(import.meta)) {

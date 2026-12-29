@@ -373,10 +373,10 @@ export async function main(): globalThis.Promise<void> {
 	fmt.Println($.structInterfaceValue($.plainSliceIndex((await reflect.ValueOf($.interfaceValue(d, "*main.Dog", /* @__PURE__ */ $.pointerType("main.Dog"))).MethodByName("Ping").Call(null))!, 0), "reflect.Value", __goscriptStatic0()))
 
 	let c = new Counter()
-	let inc: (() => void) | null = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Counter).Inc() : Counter.prototype.Inc.call(__receiver)))(c), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.(*Counter).Inc-fm")
+	let inc: (() => void) | null = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Counter).Inc() : Counter.prototype.Inc.call(__receiver)))(c), __goscriptStatic1(), "main.(*Counter).Inc-fm")
 	inc!()
 	inc!()
-	$.functionValue((c: Counter | $.VarRef<Counter> | null): void => (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as Counter).Dec() : Counter.prototype.Dec.call(c)), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Counter")], results: [] } as $.FunctionTypeInfo))(c)
+	$.functionValue((c: Counter | $.VarRef<Counter> | null): void => (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as Counter).Dec() : Counter.prototype.Dec.call(c)), __goscriptStatic2())(c)
 	fmt.Println("counter:", $.basicInterfaceValue((c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as Counter).Value() : Counter.prototype.Value.call(c)), "int"))
 
 	let o = $.varRef(new Outer(true, new Inner(), $.interfaceValue<Speaker | null>(new Dog(false, "max"), "*main.Dog", /* @__PURE__ */ $.pointerType("main.Dog"))))
@@ -385,16 +385,16 @@ export async function main(): globalThis.Promise<void> {
 	fmt.Println((__goscriptAwait = (l !== null && (l as any).__isVarRef !== true && ((l as any).__goValue === undefined || (l as any).__goType?.charCodeAt(0) !== 42) ? (l as Exclude<Labeler, null>) : $.pointerValue<Exclude<Labeler, null>>(l)).Label(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.pointerValue<Exclude<Speaker, null>>(o.value.Speaker).Speak())
 
 	let t = 21.5
-	fmt.Println($.namedValueInterfaceValue<any>(t, "main.Celsius", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()), $.basicInterfaceValue(Celsius_Kelvin(t), "float64"))
+	fmt.Println($.namedValueInterfaceValue<any>(t, "main.Celsius", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.basicInterfaceValue(Celsius_Kelvin(t), "float64"))
 
-	fmt.Println($.interfaceValue(names(__goscriptStatic4(), $.arrayToSlice<Cat>([new Cat(true), new Cat(true)])), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))))
+	fmt.Println($.interfaceValue(names(__goscriptStatic6(), $.arrayToSlice<Cat>([new Cat(true), new Cat(true)])), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))))
 
-	let b = $.genericInstance(new Box(false, 7), __goscriptStatic6)
-	fmt.Println($.basicInterfaceValue((b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as Box).Get(__goscriptStatic5()) : Box.prototype.Get.call(b, __goscriptStatic5())), "int"))
+	let b = $.genericInstance(new Box(false, 7), __goscriptStatic8)
+	fmt.Println($.basicInterfaceValue((b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as Box).Get(__goscriptStatic7()) : Box.prototype.Get.call(b, __goscriptStatic7())), "int"))
 
 	let words = ($.arrayToSlice<string>(["ccc", "a", "bb"]) as byLen)
-	sort.Sort($.pointerValueOrNil($.namedValueInterfaceValue<sort.Interface | null>(words, "main.byLen", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9()))!)
-	fmt.Println($.namedValueInterfaceValue<any>(words, "main.byLen", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9()))
+	sort.Sort($.pointerValueOrNil($.namedValueInterfaceValue<sort.Interface | null>(words, "main.byLen", __goscriptStatic9(), __goscriptStatic10(), __goscriptStatic11()))!)
+	fmt.Println($.namedValueInterfaceValue<any>(words, "main.byLen", __goscriptStatic9(), __goscriptStatic10(), __goscriptStatic11()))
 
 	let err: $.GoError = $.interfaceValue<$.GoError>(new myErr(false, 3), "*main.myErr", /* @__PURE__ */ $.pointerType("main.myErr"))
 	fmt.Println((err as any))
@@ -409,47 +409,57 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({Kelvin: (receiver: any) => (Celsius_Kelvin as any)(($.isVarRef(receiver) ? receiver.value : receiver)), String: (receiver: any) => (Celsius_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.basicType("float64", "main.Celsius"))
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Counter")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ([$.methodSignature("Kelvin", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Unused", [], [/* @__PURE__ */ $.basicType("int")])])
+	return __goscriptStatic3$value ??= ({Kelvin: (receiver: any) => (Celsius_Kelvin as any)(($.isVarRef(receiver) ? receiver.value : receiver)), String: (receiver: any) => (Celsius_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.Cat", zero: () => new Cat(true), methods: {Name: (receiver: any) => $.pointerValue(receiver).Name(), Other: (receiver: any) => $.pointerValue(receiver).Other()} }})
+	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.basicType("float64", "main.Celsius"))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic5$value ??= ([$.methodSignature("Kelvin", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Unused", [], [/* @__PURE__ */ $.basicType("int")])])
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([{Get: (receiver: any) => (Box.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic5())}, [$.methodSignature("Drop", [], [/* @__PURE__ */ $.basicType("int")], true, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
+	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.Cat", zero: () => new Cat(true), methods: {Name: (receiver: any) => $.pointerValue(receiver).Name(), Other: (receiver: any) => $.pointerValue(receiver).Other()} }})
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({Len: (receiver: any) => (byLen_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (byLen_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (byLen_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.byLen"))
+	return __goscriptStatic8$value ??= ([{Get: (receiver: any) => (Box.prototype.Get as any).call($.pointerValueOrNil(receiver), __goscriptStatic7())}, [$.methodSignature("Drop", [], [/* @__PURE__ */ $.basicType("int")], true, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], true, false)]])
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
+	return __goscriptStatic9$value ??= ({Len: (receiver: any) => (byLen_Len as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Less: (receiver: any, ...args: any[]) => (byLen_Less as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Swap: (receiver: any, ...args: any[]) => (byLen_Swap as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.byLen"))
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ([$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Less", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Swap", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]])])
 }
 
 var __goscriptAwait: any

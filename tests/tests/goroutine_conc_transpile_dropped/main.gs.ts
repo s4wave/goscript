@@ -26,7 +26,7 @@ export async function main(): globalThis.Promise<void> {
 		await mu.value.Lock()
 		completed++
 		mu.value.Unlock()
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	let child = $.functionValue(async () => {
 		let jobs: $.Slice<(() => void) | null> = $.makeSlice<(() => void) | null>(0, 8)
@@ -34,7 +34,7 @@ export async function main(): globalThis.Promise<void> {
 			jobs = $.appendOne(jobs, leaf, $.appendZeros.nil)
 		}
 		await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as conc.ConcurrentQueue).Enqueue(jobs) : conc.ConcurrentQueue.prototype.Enqueue.call(q, jobs))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	let root = $.functionValue(async () => {
 		let jobs: $.Slice<(() => void) | null> = $.makeSlice<(() => void) | null>(0, 16)
@@ -42,7 +42,7 @@ export async function main(): globalThis.Promise<void> {
 			jobs = $.appendOne(jobs, child, $.appendZeros.nil)
 		}
 		await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as conc.ConcurrentQueue).Enqueue(jobs) : conc.ConcurrentQueue.prototype.Enqueue.call(q, jobs))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as conc.ConcurrentQueue).Enqueue($.arrayToSlice<(() => void) | null>([root])) : conc.ConcurrentQueue.prototype.Enqueue.call(q, $.arrayToSlice<(() => void) | null>([root])))
 
@@ -59,6 +59,11 @@ export async function main(): globalThis.Promise<void> {
 	} else {
 		await $.println("INCOMPLETE")
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

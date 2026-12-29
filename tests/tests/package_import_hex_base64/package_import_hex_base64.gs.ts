@@ -75,7 +75,7 @@ export async function main(): globalThis.Promise<void> {
 	// A copy of an encoding is a value of its own.
 	let std = $.markAsStructValue($.cloneStructValue($.pointerValue<base64.Encoding>(base64.StdEncoding)))
 	fmt.Println($.structEqual(std, $.pointerValue<base64.Encoding>(base64.StdEncoding)), $.structEqual(std, $.pointerValue<base64.Encoding>(base64.URLEncoding)))
-	let encode: ((src: $.Slice<number>) => string | globalThis.Promise<string>) | null = $.functionValue(((__receiver) => (src: $.Slice<number>) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as base64.Encoding).EncodeToString(src) : base64.Encoding.prototype.EncodeToString.call($.pointerValue<base64.Encoding>(__receiver), src)))(base64.RawURLEncoding), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo), "encoding/base64.(*Encoding).EncodeToString-fm")
+	let encode: ((src: $.Slice<number>) => string | globalThis.Promise<string>) | null = $.functionValue(((__receiver) => (src: $.Slice<number>) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as base64.Encoding).EncodeToString(src) : base64.Encoding.prototype.EncodeToString.call($.pointerValue<base64.Encoding>(__receiver), src)))(base64.RawURLEncoding), __goscriptStatic7(), "encoding/base64.(*Encoding).EncodeToString-fm")
 	fmt.Println((encode!(new Uint8Array([251, 255]) as $.Slice<number>) as string))
 }
 
@@ -112,6 +112,11 @@ function __goscriptStatic5(): any {
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
 	return __goscriptStatic6$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

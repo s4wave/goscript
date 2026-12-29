@@ -13,7 +13,7 @@ export function makeLookup(): ((_p0: boolean) => [number, string] | globalThis.P
 		value = 7
 		label = "set"
 		return [value, label]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -28,6 +28,11 @@ export async function main(): globalThis.Promise<void> {
 	label = __goscriptTuple0[1]
 	await $.println(value)
 	await $.println(label)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

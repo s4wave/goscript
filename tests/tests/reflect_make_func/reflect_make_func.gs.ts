@@ -12,7 +12,7 @@ export async function main(): globalThis.Promise<void> {
 	let unaryType = reflect.FuncOf($.arrayToSlice<reflect.Type | null>([intType]), $.arrayToSlice<reflect.Type | null>([stringType]), false)
 	let unaryValue = reflect.MakeFunc($.pointerValueOrNil(unaryType)!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf("value-" + $.runeToString($.intFromWide($.int64Add(48n, $.plainSliceIndex(args!, 0).Int()), 32)))])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	let unary: ((_p0: number) => string | globalThis.Promise<string>) | null = $.mustTypeAssert<((_p0: number) => string | globalThis.Promise<string>) | null>(unaryValue.Interface(), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
 	await $.println("direct:", (__goscriptAwait = unary!(7), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	let reflectedUnary = await unaryValue.Call($.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue(8, "int"))]))
@@ -25,14 +25,14 @@ export async function main(): globalThis.Promise<void> {
 	let zeroValue = reflect.MakeFunc($.pointerValueOrNil(zeroType)!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		zeroCalled = true
 		return null
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	void (__goscriptAwait = $.mustTypeAssert<(() => void) | null>(zeroValue.Interface(), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.println("zero:", zeroCalled)
 
 	let tupleType = reflect.FuncOf(null, $.arrayToSlice<reflect.Type | null>([intType, boolType]), false)
 	let tupleValue = reflect.MakeFunc($.pointerValueOrNil(tupleType)!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue(3, "int")), reflect.ValueOf(true)])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	let tuple: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = $.mustTypeAssert<(() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null>(tupleValue.Interface(), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 	let [_number, ok] = ((__goscriptAwait = tuple!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
 	await $.println("tuple direct:", _number, ok)
@@ -42,7 +42,7 @@ export async function main(): globalThis.Promise<void> {
 	let variadicType = reflect.FuncOf($.arrayToSlice<reflect.Type | null>([intType, reflect.SliceOf($.pointerValueOrNil(stringType)!)]), $.arrayToSlice<reflect.Type | null>([intType]), true)
 	let variadicValue = reflect.MakeFunc($.pointerValueOrNil(variadicType)!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue($.int64ToNumber($.plainSliceIndex(args!, 0).Int()) + $.plainSliceIndex(args!, 1).Len(), "int"))])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	let variadic: ((_p0: number, _p1: $.Slice<string>) => number | globalThis.Promise<number>) | null = $.mustTypeAssert<((_p0: number, _p1: $.Slice<string>) => number | globalThis.Promise<number>) | null>(variadicValue.Interface(), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("int")], isVariadic: true } as $.FunctionTypeInfo))
 	await $.println("variadic direct:", (__goscriptAwait = variadic!(10, $.arrayToSlice<string>(["a", "b"])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	let reflectedVariadic = await variadicValue.Call($.arrayToSlice<reflect.Value>([reflect.ValueOf($.basicInterfaceValue(20, "int")), reflect.ValueOf("a"), reflect.ValueOf("b"), reflect.ValueOf("c")]))
@@ -54,12 +54,12 @@ export async function main(): globalThis.Promise<void> {
 	let ch = $.makeChannel<number>(0, 0, "both")
 	let receive = $.functionValue(async (): globalThis.Promise<number> => {
 		return await $.chanRecv(ch)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic4())
 	let waitingValue = reflect.MakeFunc($.pointerValueOrNil(unaryType)!, $.functionValue(async (args: $.Slice<reflect.Value>): globalThis.Promise<$.Slice<reflect.Value>> => {
 		let wait: (() => number | globalThis.Promise<number>) | null = receive
 		let got = (__goscriptAwait = wait!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf("waited-" + $.runeToString($.int((48 + got) + $.int64ToNumber($.plainSliceIndex(args!, 0).Int()), 32)))])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	$.go(async () => {
 		await $.chanSend(ch, 4)
 	})
@@ -81,6 +81,16 @@ function __goscriptStatic1(): any {
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
 	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("bool"), zero: () => false }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

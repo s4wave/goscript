@@ -41,9 +41,14 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("strings.Fields:", strings.Fields("hello world"))
 	await $.println("strings.FieldsFunc:", strings.FieldsFunc("hello world", $.functionValue((r: number): boolean => {
 		return r == 32
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("strings.HasPrefix:", strings.HasPrefix("hello", "he"))
 	await $.println("strings.HasSuffix:", strings.HasSuffix("hello", "lo"))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

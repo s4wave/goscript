@@ -68,7 +68,7 @@ export async function main(): globalThis.Promise<void> {
 			return -1
 		}
 		return r
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo)), "banana"))
+	}, __goscriptStatic0()), "banana"))
 
 	// a binary key keeps its text prefix and orders by its bytes
 	let key = "block:\x01\xff\x80"
@@ -94,6 +94,11 @@ export async function main(): globalThis.Promise<void> {
 	r = __goscriptTuple2[0]
 	size = __goscriptTuple2[1]
 	await $.println(r, size)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

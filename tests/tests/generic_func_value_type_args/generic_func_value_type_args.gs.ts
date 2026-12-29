@@ -80,13 +80,13 @@ export async function main(): globalThis.Promise<void> {
 	// A generic function instantiated with several type arguments keeps them
 	// when it is used as a value, as in a call.
 	await embed(__goscriptStatic0(), "call")
-	let f: ((label: string) => void) | null = $.functionValue(async (label: string): globalThis.Promise<void> => await embed(__goscriptStatic0(), label), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+	let f: ((label: string) => void) | null = $.functionValue(async (label: string): globalThis.Promise<void> => await embed(__goscriptStatic0(), label), __goscriptStatic1())
 	void (__goscriptAwait = f!("variable"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	let sims = $.makeMap<string, ((_p0: string) => void) | null>([["neuron", $.functionValue(async (label: string): globalThis.Promise<void> => await embed(__goscriptStatic0(), label), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))]])
+	let sims = $.makeMap<string, ((_p0: string) => void) | null>([["neuron", $.functionValue(async (label: string): globalThis.Promise<void> => await embed(__goscriptStatic0(), label), __goscriptStatic1())]])
 	void (__goscriptAwait = $.mapGet<string, ((_p0: string) => void) | null, ((_p0: string) => void) | null>(sims, "neuron", null)[0]!("map"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 
 	// So does one with a single type argument.
-	let g: ((v: string) => string | globalThis.Promise<string>) | null = $.functionValue((v: any): any => first(__goscriptStatic1(), v), ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	let g: ((v: string) => string | globalThis.Promise<string>) | null = $.functionValue((v: any): any => first(__goscriptStatic2(), v), ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 	await $.println("single", (g!("x") as string))
 
 	// A function of the slices override, which takes no type arguments.
@@ -101,7 +101,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptAwait: any

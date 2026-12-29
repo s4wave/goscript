@@ -108,9 +108,9 @@ export async function main(): globalThis.Promise<void> {
 	let plainPlain: IntWaiter | null = $.interfaceValue<IntWaiter | null>(new intBox(), "*main.intBox", /* @__PURE__ */ $.pointerType("main.intBox"))
 	let retypedPlainGeneric: GenericWaiter | null = (plainPlain as GenericWaiter | null)
 	await $.println("retyped-plain-generic", (__goscriptAwait = $.callInterfaceMethod((retypedPlainGeneric !== null && (retypedPlainGeneric as any).__isVarRef !== true && ((retypedPlainGeneric as any).__goValue === undefined || (retypedPlainGeneric as any).__goType?.charCodeAt(0) !== 42) ? (retypedPlainGeneric as Exclude<GenericWaiter, null>) : $.pointerValue<Exclude<GenericWaiter, null>>(retypedPlainGeneric)), "Wait", __goscriptStatic0(), ctx, 12), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.callInterfaceMethod((retypedPlainGeneric !== null && (retypedPlainGeneric as any).__isVarRef !== true && ((retypedPlainGeneric as any).__goValue === undefined || (retypedPlainGeneric as any).__goType?.charCodeAt(0) !== 42) ? (retypedPlainGeneric as Exclude<GenericWaiter, null>) : $.pointerValue<Exclude<GenericWaiter, null>>(retypedPlainGeneric)), "Count", __goscriptStatic0(), ctx, $.arrayToSlice<number>([1, 2, 3, 4, 5, 6, 7])), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	let methodValue: ((ctx: context.Context | null, old: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (ctx: context.Context | null, old: number) => $.callInterfaceMethod(__receiver, "Wait", __goscriptStatic0(), ctx, old))((retypedPlainGeneric !== null && (retypedPlainGeneric as any).__isVarRef !== true && ((retypedPlainGeneric as any).__goValue === undefined || (retypedPlainGeneric as any).__goType?.charCodeAt(0) !== 42) ? (retypedPlainGeneric as Exclude<GenericWaiter, null>) : $.pointerValue<Exclude<GenericWaiter, null>>(retypedPlainGeneric))), ({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.GenericWaiter[...].Wait-fm")
+	let methodValue: ((ctx: context.Context | null, old: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (ctx: context.Context | null, old: number) => $.callInterfaceMethod(__receiver, "Wait", __goscriptStatic0(), ctx, old))((retypedPlainGeneric !== null && (retypedPlainGeneric as any).__isVarRef !== true && ((retypedPlainGeneric as any).__goValue === undefined || (retypedPlainGeneric as any).__goType?.charCodeAt(0) !== 42) ? (retypedPlainGeneric as Exclude<GenericWaiter, null>) : $.pointerValue<Exclude<GenericWaiter, null>>(retypedPlainGeneric))), __goscriptStatic7(), "main.GenericWaiter[...].Wait-fm")
 	await $.println("method-value", (__goscriptAwait = methodValue!(ctx, 14), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	let methodExpression: ((_p0: GenericWaiter | null, ctx: context.Context | null, old: number) => number | globalThis.Promise<number>) | null = $.functionValue(async (_p0: GenericWaiter | null, ctx: context.Context | null, old: number): globalThis.Promise<number> => await $.callInterfaceMethod(_p0, "Wait", __goscriptStatic0(), ctx, old), ({ kind: $.TypeKind.Function, params: ["main.GenericWaiter", "context.Context", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	let methodExpression: ((_p0: GenericWaiter | null, ctx: context.Context | null, old: number) => number | globalThis.Promise<number>) | null = $.functionValue(async (_p0: GenericWaiter | null, ctx: context.Context | null, old: number): globalThis.Promise<number> => await $.callInterfaceMethod(_p0, "Wait", __goscriptStatic0(), ctx, old), __goscriptStatic8())
 	await $.println("method-expression", (__goscriptAwait = methodExpression!(retypedPlainGeneric, ctx, 15), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	let samePointer = new intBox()
 	let samePointerA: IntWaiter | null = $.interfaceValue<IntWaiter | null>(samePointer, "*main.intBox", /* @__PURE__ */ $.pointerType("main.intBox"))
@@ -164,6 +164,16 @@ function __goscriptStatic5(): any {
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
 	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.pointerType("main.intBox"))
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: ["main.GenericWaiter", "context.Context", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -162,28 +162,28 @@ export async function nested(): globalThis.Promise<void> {
 	// A slice of an array is in the struct around it.
 	await $.println("slice of an array:", offset($.functionValue((v: reflect.Value): any => {
 		return v.Field(1).Index(1).Slice(1, 3).UnsafePointer()
-	}, ({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))), offset($.functionValue((v: reflect.Value): any => {
+	}, __goscriptStatic4())), offset($.functionValue((v: reflect.Value): any => {
 		return v.Field(1).Index(1).Slice3(0, 2, 3).Slice(1, 2).UnsafePointer()
-	}, ({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))), offset($.functionValue((v: reflect.Value): any => {
+	}, __goscriptStatic4())), offset($.functionValue((v: reflect.Value): any => {
 		return v.Field(1).Slice(1, 2).Index(0).Index(2).Addr().UnsafePointer()
-	}, ({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic4())))
 	await $.println("converted slice:", offset($.functionValue((v: reflect.Value): any => {
 		return v.Field(1).Index(1).Slice(1, 3).Convert($.pointerValueOrNil(reflect.TypeOf($.interfaceValue((null as numbers), "main.numbers", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint16"), "main.numbers"))))!).UnsafePointer()
-	}, ({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic4())))
 
 	// So are the parts of unnamed and generic structs.
 	await $.println("unnamed struct:", offset($.functionValue((v: reflect.Value): any => {
 		return v.Field(2).Field(1).Index(1).Addr().UnsafePointer()
-	}, ({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic4())))
 	await $.println("generic struct:", offset($.functionValue((v: reflect.Value): any => {
 		return v.Field(3).Field(1).Index(2).Addr().UnsafePointer()
-	}, ({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic4())))
 	let x = $.varRef($.anonymousStructValue({id: 7, body: ($.arrayValue(new Uint8Array(4)) as Uint8Array)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("id", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" }), /* @__PURE__ */ $.structField("body", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" })] }))
 	let body = reflect.ValueOf($.interfaceValue(x, "*struct{id uint32; body [4]byte}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("id", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" }), /* @__PURE__ */ $.structField("body", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" })] }))).Elem().Field(1).Index(2).Addr().UnsafePointer()
-	await $.println("around it:", $.uint($.unsafePointerRef<number>(unsafe.Add!(body, -6), "uint32").value, 32), $.uint($.wideUintSub($.unsafeAddress(body), $.unsafeAddress((x as any), __goscriptStatic4())), 64))
+	await $.println("around it:", $.uint($.unsafePointerRef<number>(unsafe.Add!(body, -6), "uint32").value, 32), $.uint($.wideUintSub($.unsafeAddress(body), $.unsafeAddress((x as any), __goscriptStatic5())), 64))
 	let y = new packet(false, 8n)
 	body = reflect.ValueOf($.interfaceValue(y, "*main.packet", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.packet", "main.packet[int64]", () => [/* @__PURE__ */ $.structField("id", /* @__PURE__ */ $.basicType("int64"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" }), /* @__PURE__ */ $.structField("body", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" })])))).Elem().Field(1).Slice(1, 3).UnsafePointer()
-	await $.println("around a generic one:", $.unsafePointerRef<bigint>(unsafe.Add!(body, -9), "int64").value, $.uint($.wideUintSub($.unsafeAddress(body), $.unsafeAddress((y as any), __goscriptStatic5())), 64))
+	await $.println("around a generic one:", $.unsafePointerRef<bigint>(unsafe.Add!(body, -9), "int64").value, $.uint($.wideUintSub($.unsafeAddress(body), $.unsafeAddress((y as any), __goscriptStatic6())), 64))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -193,7 +193,7 @@ export async function main(): globalThis.Promise<void> {
 		let f = $.varRef(1.5)
 		let p = reflect.ValueOf($.interfaceValue(f, "*float32", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float32")))).UnsafePointer()
 		await $.println("bits:", $.uint($.unsafePointerRef<number>(p, "uint32").value, 32), $.uint($.unsafePointerRef<number>(reflect.ValueOf($.namedValueInterfaceValue<any>(f, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float32"), "main.handle"))).UnsafePointer(), "uint32").value, 32))
-		await $.println("same:", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic6()), f), $.unsafePointerEqual(p, $.unsafePointer(f, __goscriptStatic6())))
+		await $.println("same:", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic7()), f), $.unsafePointerEqual(p, $.unsafePointer(f, __goscriptStatic7())))
 		$.unsafePointerRef<number>(p, "uint32").value = 0x40000000
 		await $.println("written:", f.value == 2)
 		let fresh = reflect.New($.pointerValueOrNil(reflect.TypeOf($.basicInterfaceValue(0, "float64")))!)
@@ -205,15 +205,15 @@ export async function main(): globalThis.Promise<void> {
 		let s$: sheet = s == null ? $.pointerTarget<sheet>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<sheet>(s)
 		let v = reflect.ValueOf($.interfaceValue(s, "*main.sheet", /* @__PURE__ */ $.pointerType("main.sheet")))
 		await $.println("field:", $.uint($.unsafePointerRef<number>(unsafe.Add!(v.UnsafePointer(), 4), "uint32").value, 32))
-		await $.println("string field:", $.unsafeByteView<$.VarRef<string> | null>(unsafe.Add!(v.UnsafePointer(), 32), __goscriptStatic7())!.value)
+		await $.println("string field:", $.unsafeByteView<$.VarRef<string> | null>(unsafe.Add!(v.UnsafePointer(), 32), __goscriptStatic8())!.value)
 		await $.println("back:", $.pointerEqual($.unsafeByteView<sheet | $.VarRef<sheet> | null>(unsafe.Add!(v.Elem().Field(1).Addr().UnsafePointer(), -4), sheet), s))
 
 		// The elements of slices and arrays follow each other.
 		let floats = reflect.ValueOf($.interfaceValue(($.typedSliceOf(Float32Array, [1, 2, 3]) as $.Slice<number>), "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))))
 		await $.println("slice:", $.uint($.unsafePointerRef<number>(unsafe.Add!(floats.UnsafePointer(), 8), "uint32").value, 32), $.uint($.unsafePointerRef<number>(floats.Index(1).Addr().UnsafePointer(), "uint32").value, 32))
 		let names = reflect.ValueOf($.interfaceValue($.arrayToSlice<string>(["a", "b"]), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))))
-		await $.println("strings:", $.unsafeByteView<$.VarRef<string> | null>(unsafe.Add!(names.UnsafePointer(), 16), __goscriptStatic7())!.value)
-		let words = (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>(reflect.ValueOf($.interfaceValue(($.typedSliceOf(Uint32Array, [0x10002]) as $.Slice<number>), "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")))).UnsafePointer(), __goscriptStatic8()), 2, "uint16") as $.Slice<number>)
+		await $.println("strings:", $.unsafeByteView<$.VarRef<string> | null>(unsafe.Add!(names.UnsafePointer(), 16), __goscriptStatic8())!.value)
+		let words = (unsafe.Slice!($.unsafeByteView<$.VarRef<number> | null>(reflect.ValueOf($.interfaceValue(($.typedSliceOf(Uint32Array, [0x10002]) as $.Slice<number>), "[]uint32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint32")))).UnsafePointer(), __goscriptStatic9()), 2, "uint16") as $.Slice<number>)
 		await $.println("slice view:", $.typedSliceIndex(words!, 0), $.typedSliceIndex(words!, 1))
 		let empty = reflect.MakeSlice($.pointerValueOrNil(reflect.TypeOf($.interfaceValue(null, "[]uint16", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint16")))))!, 0, 2)
 		$.unsafePointerRef<number>(empty.UnsafePointer(), "uint32").value = 0x30004
@@ -271,27 +271,32 @@ function __goscriptStatic3(): any {
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({ size: 8, align: 4, kind: "struct", create: () => $.anonymousStructValue({}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("id", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" }), /* @__PURE__ */ $.structField("body", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" })] }), fields: [{ key: "id", offset: 0, layout: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } }, { key: "body", offset: 4, layout: { size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } } }] })
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("unsafe.Pointer")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({ size: 16, align: 8, kind: "struct", create: () => new packet(), fields: [{ key: "id", offset: 0, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "body", offset: 8, layout: { size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } } }] })
+	return __goscriptStatic5$value ??= ({ size: 8, align: 4, kind: "struct", create: () => $.anonymousStructValue({}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("id", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" }), /* @__PURE__ */ $.structField("body", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 4), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_unsafe_pointer" })] }), fields: [{ key: "id", offset: 0, layout: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } }, { key: "body", offset: 4, layout: { size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } } }] })
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
+	return __goscriptStatic6$value ??= ({ size: 16, align: 8, kind: "struct", create: () => new packet(), fields: [{ key: "id", offset: 0, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "body", offset: 8, layout: { size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } } }] })
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({ size: 16, align: 8, kind: "reference", reference: "string" })
+	return __goscriptStatic7$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({ size: 2, align: 2, kind: "scalar", scalar: "uint16" })
+	return __goscriptStatic8$value ??= ({ size: 16, align: 8, kind: "reference", reference: "string" })
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ({ size: 2, align: 2, kind: "scalar", scalar: "uint16" })
 }
 
 var __goscriptAwait: any

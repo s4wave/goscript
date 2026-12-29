@@ -143,49 +143,49 @@ export async function bounds(): globalThis.Promise<void> {
 	let minus = -1
 	await $.println(_catch($.functionValue(() => {
 		utf8.DecodeRune(buf, five)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		utf8.DecodeRune(buf, minus)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		utf8.DecodeRuneInString(text, five)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		utf8.DecodeLastRuneInString(text, undefined, five)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		utf8.DecodeLastRuneInString(text, minus)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		strings.Index(text, "", five)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		strings.HasPrefix(text, "", 3, 2 + minus)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		strings.IndexByte(text, 1, minus)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		$.pointerValue<any>(binary.LittleEndian).Uint32(buf, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		$.pointerValue<any>(binary.LittleEndian).Uint32(buf, 2, 6)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		$.pointerValue<any>(binary.LittleEndian).Uint32(buf, 2, seven)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		$.pointerValue<any>(binary.BigEndian).PutUint32(buf, 1, five)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println(_catch($.functionValue(() => {
 		$.pointerValue<any>(binary.BigEndian).PutUint64(buf, 1n, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println($.typedSliceIndex(buf!, 0), $.typedSliceIndex(buf!, 1), $.typedSliceIndex(buf!, 2), $.typedSliceIndex(buf!, 3))
 	let none: $.Slice<number> = null! as $.Slice<number>
 	let [r, size] = utf8.DecodeRune(none, 0)
 	await $.println(r, size, bytes.IndexByte(none, 1, undefined, 0), _catch($.functionValue(() => {
 		$.pointerValue<any>(binary.BigEndian).Uint16(none, 0)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 }
 
 export async function effects(): globalThis.Promise<void> {
@@ -195,11 +195,11 @@ export async function effects(): globalThis.Promise<void> {
 	let next = $.functionValue((): number => {
 		at += 2
 		return $.uint(at, 16)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	let take = $.functionValue((n: number): number => {
 		at -= n
 		return at
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic2())
 	$.pointerValue<any>(binary.LittleEndian).PutUint16($.goSlice(buf, (at + 2) - at, undefined), next())
 	$.pointerValue<any>(binary.LittleEndian).PutUint16($.goSlice(buf, take(1), undefined), $.uint(at, 16))
 	await $.println(at, $.typedSliceIndex(buf!, 1), $.typedSliceIndex(buf!, 2), $.typedSliceIndex(buf!, 3))
@@ -212,6 +212,21 @@ export async function main(): globalThis.Promise<void> {
 	await order()
 	await bounds()
 	await effects()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

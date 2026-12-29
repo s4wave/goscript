@@ -123,7 +123,7 @@ export async function operands(n: number): globalThis.Promise<void> {
 	let fn = $.functionValue((): number => {
 		calls++
 		return 7
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic10())
 	await $.println("function value", $.uint((($.narrowShl(fn(), n)) & 0xffff), 16), $.int((($.narrowShl(((): number => {
 		calls++
 		return 1
@@ -135,7 +135,7 @@ export async function operands(n: number): globalThis.Promise<void> {
 	await $.println("field", $.uint((($.narrowShl((h$ as holder).bits, n)) >>> 0), 32), $.uint((($.narrowShl(((h$ as holder).array)[1], n)) & 0xff), 8), $.uint((n < 32 ? (($.uint(2, 32) << n) >>> 0) : 0), 32))
 	await $.println("order", $.uint((($.narrowShl(next(__goscriptStatic6(), 1), await count("variable", n))) >>> 0), 32), $.uint((($.narrowShl(next(__goscriptStatic6(), 1), await count("again", 3))) >>> 0), 32))
 	let u8 = 1
-	u8 = (($.narrowShl(u8, ((next(__goscriptStatic10(), n) as number)))) & 0xff)
+	u8 = (($.narrowShl(u8, ((next(__goscriptStatic11(), n) as number)))) & 0xff)
 	let bits = $.arrayToSlice<number>([1, 2])
 	const __goscriptOperand0 = next(__goscriptStatic7(), 1)
 	$.sliceElems(bits!)[$.sliceSlot(bits!, __goscriptOperand0)] = (($.narrowShl($.sliceElems(bits!)[$.sliceSlot(bits!, __goscriptOperand0)], (n))) & 0xffff)
@@ -152,19 +152,19 @@ export async function panics(n: number): globalThis.Promise<void> {
 	let negative = -1
 	await _try("index", $.functionValue(async () => {
 		await $.println($.uint((($.narrowShl($.typedSliceIndex(values!, idx), n)) >>> 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 	await _try("field", $.functionValue(async () => {
 		await $.println($.uint((($.narrowShl($.pointerValue<holder>(h).bits, n)) >>> 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 	await _try("dereference", $.functionValue(async () => {
 		await $.println($.int((($.narrowShl($.pointerValue<number>(p), n)) << 16 >> 16), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 	await _try("division", $.functionValue(async () => {
 		await $.println($.uint((($.narrowShl(($.intQuo(8, zero)), n)) >>> 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 	await _try("shift", $.functionValue(async () => {
 		await $.println($.uint((($.narrowShl(((negative < 32 ? ((zero << (negative < 0 ? $.shiftCount(negative) : negative)) >>> 0) : 0)), n)) >>> 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 	await _try("assertion", $.functionValue(async () => {
 		const __defer = new $.AsyncDisposableStack()
 		try {
@@ -181,10 +181,10 @@ export async function panics(n: number): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 	await _try("constant count", $.functionValue(async () => {
 		await $.println($.uint((($.narrowShl($.typedSliceIndex(values!, idx), 32)) >>> 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic12()))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -252,7 +252,17 @@ function __goscriptStatic9(): any {
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint"), zero: () => 0 }})
+	return __goscriptStatic10$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint"), zero: () => 0 }})
+}
+
+var __goscriptStatic12$value: any
+function __goscriptStatic12(): any {
+	return __goscriptStatic12$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

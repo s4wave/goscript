@@ -10,7 +10,7 @@ export async function main(): globalThis.Promise<void> {
 	let done = $.makeChannel<{}>(0, {}, "both")
 	time.AfterFunc(1000000n, $.functionValue(() => {
 		done.close()
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 
 	// Gosched crosses a host task boundary rather than merely a microtask.
 	while (true) {
@@ -29,6 +29,11 @@ export async function main(): globalThis.Promise<void> {
 			}
 		}
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

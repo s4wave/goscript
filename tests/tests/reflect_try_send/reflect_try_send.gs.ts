@@ -101,7 +101,7 @@ export async function testSend(): globalThis.Promise<void> {
 			let x = $.markAsStructValue($.cloneStructValue((__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as {"n": string, "v": reflect.Value})))
 			await _try(c.n + " " + x.n, $.functionValue(async () => {
 				fmt.Println(await reflect.ValueOf(c.c).TrySend(x.v))
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic0()))
 		}
 	}
 }
@@ -112,6 +112,11 @@ export function Num_M(recv: Num): string {
 
 export async function main(): globalThis.Promise<void> {
 	await testSend()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -115,7 +115,7 @@ export async function fixedWidth(): globalThis.Promise<void> {
 
 	// The byte orders are values of a struct without fields.
 	let little = $.varRef($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))))
-	let bound: ((b: $.Slice<number>) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (b: $.Slice<number>) => __receiver.Uint16(b))(little.value), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo), "encoding/binary.littleEndian.Uint16-fm")
+	let bound: ((b: $.Slice<number>) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (b: $.Slice<number>) => __receiver.Uint16(b))(little.value), __goscriptStatic3(), "encoding/binary.littleEndian.Uint16-fm")
 	await $.println((bound!(new Uint8Array([1, 2]) as $.Slice<number>) as number), $.pointerValue<any>((little)).Uint16(new Uint8Array([3, 4]) as $.Slice<number>))
 }
 
@@ -133,7 +133,7 @@ export function byteOrderName(bo: binary.ByteOrder | null): string {
 				return "big"
 				break
 			}
-			case $.comparableEqual(__goscriptSwitch0, $.structInterfaceValue<binary.ByteOrder | null>($.pointerValue<any>(binary.NativeEndian), "binary.nativeEndian", __goscriptStatic3())):
+			case $.comparableEqual(__goscriptSwitch0, $.structInterfaceValue<binary.ByteOrder | null>($.pointerValue<any>(binary.NativeEndian), "binary.nativeEndian", __goscriptStatic4())):
 			{
 				return "native"
 				break
@@ -146,7 +146,7 @@ export function byteOrderName(bo: binary.ByteOrder | null): string {
 async function __goscriptInit0(): globalThis.Promise<void> {
 	await $.println(byteOrderName($.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic2())))
 	await $.println(byteOrderName($.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.BigEndian))), "binary.bigEndian", __goscriptStatic1())))
-	await $.println(byteOrderName($.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.NativeEndian))), "binary.nativeEndian", __goscriptStatic3())))
+	await $.println(byteOrderName($.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.NativeEndian))), "binary.nativeEndian", __goscriptStatic4())))
 	let bo: binary.ByteOrder | null = $.structInterfaceValue<binary.ByteOrder | null>($.markAsStructValue($.cloneStructValue($.pointerValue<any>(binary.LittleEndian))), "binary.littleEndian", __goscriptStatic2())
 	await $.println($.comparableEqual(bo, $.structInterfaceValue<binary.ByteOrder | null>($.pointerValue<any>(binary.LittleEndian), "binary.littleEndian", __goscriptStatic2())), $.comparableEqual(bo, $.structInterfaceValue<binary.ByteOrder | null>($.pointerValue<any>(binary.BigEndian), "binary.bigEndian", __goscriptStatic1())))
 	let [, ok] = $.typeAssertTuple<binary.AppendByteOrder | null>(bo, "binary.AppendByteOrder")
@@ -170,7 +170,12 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ($.overrideTypeMethods("binary.nativeEndian", "binary.nativeEndian", () => [$.methodSignature("AppendUint16", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint16")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("AppendUint32", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint32")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("AppendUint64", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint64")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("GoString", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("PutUint16", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint16")]]), $.methodSignature("PutUint32", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint32")]]), $.methodSignature("PutUint64", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint64")]]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Uint16", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("uint16")]), $.methodSignature("Uint32", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("uint32")]), $.methodSignature("Uint64", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("uint64")])]))
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], results: [/* @__PURE__ */ $.basicType("uint16")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ($.overrideTypeMethods("binary.nativeEndian", "binary.nativeEndian", () => [$.methodSignature("AppendUint16", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint16")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("AppendUint32", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint32")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("AppendUint64", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint64")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("GoString", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("PutUint16", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint16")]]), $.methodSignature("PutUint32", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint32")]]), $.methodSignature("PutUint64", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["v", /* @__PURE__ */ $.basicType("uint64")]]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Uint16", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("uint16")]), $.methodSignature("Uint32", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("uint32")]), $.methodSignature("Uint64", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("uint64")])]))
 }
 
 var __goscriptAwait: any

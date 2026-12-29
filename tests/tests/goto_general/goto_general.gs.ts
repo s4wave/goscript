@@ -231,7 +231,7 @@ export async function closures(): globalThis.Promise<number> {
 				let v = n * 10
 				fns = $.appendOne(fns, $.functionValue((): number => {
 					return v
-				}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.appendZeros.nil)
+				}, __goscriptStatic0()), $.appendZeros.nil)
 			}
 
 			n++
@@ -247,7 +247,7 @@ export async function closures(): globalThis.Promise<number> {
 
 				fns = $.appendOne(fns, $.functionValue((): number => {
 					return w
-				}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.appendZeros.nil)
+				}, __goscriptStatic0()), $.appendZeros.nil)
 				if (w < 150) {
 					w += 30
 					continue inner
@@ -462,7 +462,7 @@ export async function stateClosures(): globalThis.Promise<number> {
 					let v = n
 					fns = $.appendOne(fns, $.functionValue((): number => {
 						return (v * 10) + n
-					}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.appendZeros.nil)
+					}, __goscriptStatic0()), $.appendZeros.nil)
 				}
 				k = n * 2
 				n++
@@ -477,7 +477,7 @@ export async function stateClosures(): globalThis.Promise<number> {
 			{
 				fns = $.appendOne(fns, $.functionValue((): number => {
 					return k
-				}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.appendZeros.nil)
+				}, __goscriptStatic0()), $.appendZeros.nil)
 				let total = 0
 				for (let __goscriptRangeTarget1 = fns, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
 					let fn = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as (() => number | globalThis.Promise<number>) | null)
@@ -528,6 +528,11 @@ export function dispatchInLoop(n: number): number {
 		}
 	}
 	return total
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

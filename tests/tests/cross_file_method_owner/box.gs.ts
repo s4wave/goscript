@@ -41,9 +41,11 @@ export class pile {
 		let sum = 0
 		pile.prototype.each.call(p, $.functionValue(() => {
 			let stack: $.Slice<number> = $.arrayToSlice<number>([])
-			pile.prototype.each.call(p, $.functionValue(() => {
+			void (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as pile).each($.functionValue(() => {
 				stack = $.appendSlice(stack, items)
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic0())) : pile.prototype.each.call(p, $.functionValue(() => {
+				stack = $.appendSlice(stack, items)
+			}, __goscriptStatic0())))
 			while ($.sliceLen(stack) != 0) {
 				let chunk: $.Slice<number> = $.goSlice(stack, $.max(0, $.sliceLen(stack) - $.pointerValue<pile>(p).step), undefined)
 				for (let __goscriptRangeTarget0 = chunk, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
@@ -52,7 +54,7 @@ export class pile {
 				}
 				stack = $.goSlice(stack, undefined, $.sliceLen(stack) - $.sliceLen(chunk))
 			}
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic0()))
 		return sum
 	}
 
@@ -72,4 +74,9 @@ export class pile {
 
 export function box_base(b: box): number {
 	return b
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }

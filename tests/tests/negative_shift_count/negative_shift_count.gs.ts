@@ -72,34 +72,34 @@ export async function signedCounts(n: number): globalThis.Promise<void> {
 	let i = 1
 	await _try("int8 <<", $.functionValue(async () => {
 		await $.println($.int((n < 32 ? ((i8 << (n < 0 ? $.shiftCount(n) : n)) << 24 >> 24) : 0), 8))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int8 >>", $.functionValue(async () => {
 		await $.println($.int((i8 >> (n < 32 ? (n < 0 ? $.shiftCount(n) : n) : 31)), 8))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int16 <<", $.functionValue(async () => {
 		await $.println($.int((n < 32 ? ((i16 << (n < 0 ? $.shiftCount(n) : n)) << 16 >> 16) : 0), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int16 >>", $.functionValue(async () => {
 		await $.println($.int((i16 >> (n < 32 ? (n < 0 ? $.shiftCount(n) : n) : 31)), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int32 <<", $.functionValue(async () => {
 		await $.println($.int((n < 32 ? (i32 << (n < 0 ? $.shiftCount(n) : n)) : 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int32 >>", $.functionValue(async () => {
 		await $.println($.int((i32 >> (n < 32 ? (n < 0 ? $.shiftCount(n) : n) : 31)), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int64 <<", $.functionValue(async () => {
 		await $.println($.int64Shl(i64, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int64 >>", $.functionValue(async () => {
 		await $.println($.int64Shr(i64, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int <<", $.functionValue(async () => {
 		await $.println($.intShl(i, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int >>", $.functionValue(async () => {
 		await $.println($.intShr(i, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function unsignedValues(n: number): globalThis.Promise<void> {
@@ -111,68 +111,68 @@ export async function unsignedValues(n: number): globalThis.Promise<void> {
 	let p = 1
 	await _try("uint8 <<", $.functionValue(async () => {
 		await $.println($.uint((n < 32 ? ((u8 << (n < 0 ? $.shiftCount(n) : n)) & 0xff) : 0), 8))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint8 >>", $.functionValue(async () => {
 		await $.println($.uint($.uintShr(u8, n, 8), 8))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint16 <<", $.functionValue(async () => {
 		await $.println($.uint((n < 32 ? ((u16 << (n < 0 ? $.shiftCount(n) : n)) & 0xffff) : 0), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint16 >>", $.functionValue(async () => {
 		await $.println($.uint($.uintShr(u16, n, 16), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint32 <<", $.functionValue(async () => {
 		await $.println($.uint((n < 32 ? ((u32 << (n < 0 ? $.shiftCount(n) : n)) >>> 0) : 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint32 >>", $.functionValue(async () => {
 		await $.println($.uint($.uintShr(u32, n, 32), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint64 <<", $.functionValue(async () => {
 		await $.println($.uint64Shl(u64, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint64 >>", $.functionValue(async () => {
 		await $.println($.uint64Shr(u64, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint <<", $.functionValue(async () => {
 		await $.println($.wideUintShl(u, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint >>", $.functionValue(async () => {
 		await $.println($.wideUintShr(u, n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uintptr <<", $.functionValue(async () => {
 		await $.println($.uint($.wideUintShl(p, n), 64))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uintptr >>", $.functionValue(async () => {
 		await $.println($.uint($.wideUintShr(p, n), 64))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("one", $.functionValue(async () => {
 		await $.println($.int64Bit(n), $.uint64Bit(n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function countTypes(a: number, b: number, c: number, d: bigint): globalThis.Promise<void> {
 	let x = 3
 	await _try("int8 count", $.functionValue(async () => {
 		await $.println($.int((a < 32 ? (x << (a < 0 ? $.shiftCount(a) : a)) : 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int16 count", $.functionValue(async () => {
 		await $.println($.int((x >> (b < 32 ? (b < 0 ? $.shiftCount(b) : b) : 31)), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int32 count", $.functionValue(async () => {
 		await $.println($.int((c < 32 ? (x << (c < 0 ? $.shiftCount(c) : c)) : 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int64 count", $.functionValue(async () => {
 		await $.println($.int((x >> ($.int64ToNumber(d) < 32 ? ($.int64ToNumber(d) < 0 ? $.shiftCount($.int64ToNumber(d)) : $.int64ToNumber(d)) : 31)), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("count expression", $.functionValue(async () => {
 		await $.println($.int(((((a - 1) << 24 >> 24)) < 32 ? (x << ((((a - 1) << 24 >> 24)) < 0 ? $.shiftCount((((a - 1) << 24 >> 24))) : (((a - 1) << 24 >> 24)))) : 0), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("count remainder", $.functionValue(async () => {
 		await $.println($.int((x << ((c % 8) < 0 ? $.shiftCount((c % 8)) : (c % 8))), 32), $.int((x >> ((c % 8) < 0 ? $.shiftCount((c % 8)) : (c % 8))), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("count mask", $.functionValue(async () => {
 		await $.println($.int(x << (c & 7), 32), $.int(x >> (c & 7), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function assigns(n: number): globalThis.Promise<void> {
@@ -185,47 +185,47 @@ export async function assigns(n: number): globalThis.Promise<void> {
 	await _try("uint8 <<=", $.functionValue(async () => {
 		u8 = (($.narrowShl(u8, (n))) & 0xff)
 		await $.println(u8)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint8 >>=", $.functionValue(async () => {
 		u8 = $.uintShr(u8, (n), 8)
 		await $.println(u8)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int16 <<=", $.functionValue(async () => {
 		i16 = (($.narrowShl(i16, (n))) << 16 >> 16)
 		await $.println(i16)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int16 >>=", $.functionValue(async () => {
 		i16 = $.narrowShr(i16, (n))
 		await $.println(i16)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint32 <<=", $.functionValue(async () => {
 		u32 = (($.narrowShl(u32, (n))) >>> 0)
 		await $.println(u32)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint32 >>=", $.functionValue(async () => {
 		u32 = $.uintShr(u32, (n), 32)
 		await $.println(u32)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int64 <<=", $.functionValue(async () => {
 		i64 = $.int64Shl(i64, n)
 		await $.println(i64)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("int64 >>=", $.functionValue(async () => {
 		i64 = $.int64Shr(i64, n)
 		await $.println(i64)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint64 <<=", $.functionValue(async () => {
 		u64 = $.uint64Shl(u64, n)
 		await $.println(u64)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint64 >>=", $.functionValue(async () => {
 		u64 = $.uint64Shr(u64, n)
 		await $.println(u64)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("uint <<=", $.functionValue(async () => {
 		u = $.wideUintShl(u, n)
 		await $.println(u)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 
 	// Elements, map entries, fields and pointers shift the same way.
 	let values = new Uint8Array([1]) as $.Slice<number>
@@ -236,25 +236,25 @@ export async function assigns(n: number): globalThis.Promise<void> {
 	await _try("element <<=", $.functionValue(async () => {
 		$.sliceElems(values!)[$.sliceSlot(values!, 0)] = (($.narrowShl($.sliceElems(values!)[$.sliceSlot(values!, 0)], (n))) & 0xff)
 		await $.println($.typedSliceIndex(values!, 0))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("map <<=", $.functionValue(async () => {
 		const __goscriptMap0 = entries
 		const __goscriptMapKey0 = "k"
 		$.mapSet(__goscriptMap0, __goscriptMapKey0, (($.narrowShl($.mapGet<string, number, number>(__goscriptMap0, __goscriptMapKey0, 0)[0], (n))) & 0xff))
 		await $.println($.mapGet<string, number, number>(entries, "k", 0)[0])
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("field <<=", $.functionValue(async () => {
 		;(f$ as flags).bits = (($.narrowShl((f$ as flags).bits, (n))) & 0xff)
 		await $.println((f$ as flags).bits)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("pointer <<=", $.functionValue(async () => {
 		target!.value = (($.narrowShl(target!.value, (n))) & 0xff)
 		await $.println($.pointerValue<number>(target))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("call <<=", $.functionValue(async () => {
 		u8 = (($.narrowShl(u8, (count(n)))) & 0xff)
 		await $.println(u8)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -273,11 +273,16 @@ export async function main(): globalThis.Promise<void> {
 	calls = 0
 	await _try("call count", $.functionValue(async () => {
 		await $.println($.int((($.narrowShl(x, count(-1))) << 16 >> 16), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("call count", $.functionValue(async () => {
 		await $.println($.int((($.narrowShl(x, count(3))) << 16 >> 16), 16))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("calls", calls)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

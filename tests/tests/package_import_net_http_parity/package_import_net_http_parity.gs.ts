@@ -43,7 +43,7 @@ export async function main(): globalThis.Promise<void> {
 	// A cloned request preserves the callback that opens another body reader.
 	;(req$ as http.Request).GetBody = $.functionValue((): [io.ReadCloser | null, $.GoError] => {
 		return [io.NopCloser($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("again"), "*strings.Reader", __goscriptStatic1()))!), null]
-	}, ({ kind: $.TypeKind.Function, params: [], results: ["io.ReadCloser", "error"] } as $.FunctionTypeInfo))
+	}, __goscriptStatic2())
 	let __goscriptTuple1: any = ($.pointerValue<http.Request>(http.Request.prototype.Clone.call($.pointerValue<http.Request>(req), $.pointerValueOrNil((req !== null && (req as any).__isVarRef !== true && (req as any).__goValue === undefined ? ((req as any) as http.Request).Context() : http.Request.prototype.Context.call($.pointerValue<http.Request>(req))))!)).GetBody!() as [io.ReadCloser | null, $.GoError])
 	let body: io.ReadCloser | null = __goscriptTuple1[0]
 	err = __goscriptTuple1[1]
@@ -58,12 +58,12 @@ export async function main(): globalThis.Promise<void> {
 
 	// Record an error response with the corresponding status and body.
 	let rec: httptest.ResponseRecorder | $.VarRef<httptest.ResponseRecorder> | null = httptest.NewRecorder()
-	await http.Error($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic2()))!, http.ProtocolError.prototype.Error.call($.pointerValue<http.ProtocolError>(http.ErrNotSupported)), 403)
+	await http.Error($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic3()))!, http.ProtocolError.prototype.Error.call($.pointerValue<http.ProtocolError>(http.ErrNotSupported)), 403)
 	await $.println("recorder:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, bytes.Buffer.prototype.String.call($.pointerValueOrNil($.pointerValue<httptest.ResponseRecorder>(rec).Body)))
 
 	// Serve the requested content through the ordinary response writer.
 	rec = httptest.NewRecorder()
-	await http.ServeContent($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic2()))!, req, "content.txt", $.markAsStructValue(new time.Time()), $.pointerValueOrNil($.interfaceValue<io.ReadSeeker | null>(strings.NewReader("served"), "*strings.Reader", __goscriptStatic1()))!)
+	await http.ServeContent($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic3()))!, req, "content.txt", $.markAsStructValue(new time.Time()), $.pointerValueOrNil($.interfaceValue<io.ReadSeeker | null>(strings.NewReader("served"), "*strings.Reader", __goscriptStatic1()))!)
 	await $.println("servecontent:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, bytes.Buffer.prototype.String.call($.pointerValueOrNil($.pointerValue<httptest.ResponseRecorder>(rec).Body)))
 
 	// A HEAD response keeps the successful status without sending its body.
@@ -75,7 +75,7 @@ export async function main(): globalThis.Promise<void> {
 		return
 	}
 	rec = httptest.NewRecorder()
-	await http.ServeContent($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic2()))!, headReq, "content.txt", $.markAsStructValue(new time.Time()), $.pointerValueOrNil($.interfaceValue<io.ReadSeeker | null>(strings.NewReader("hidden"), "*strings.Reader", __goscriptStatic1()))!)
+	await http.ServeContent($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(rec, "*httptest.ResponseRecorder", __goscriptStatic3()))!, headReq, "content.txt", $.markAsStructValue(new time.Time()), $.pointerValueOrNil($.interfaceValue<io.ReadSeeker | null>(strings.NewReader("hidden"), "*strings.Reader", __goscriptStatic1()))!)
 	await $.println("servecontent head:", $.pointerValue<httptest.ResponseRecorder>(rec).Code, $.pointerValue<bytes.Buffer>($.pointerValue<httptest.ResponseRecorder>(rec).Body).Len())
 
 	// The TLS test server supplies a client and its configured endpoint.
@@ -95,7 +95,7 @@ export async function transfer(network: string, address: string): globalThis.Pro
 	if (err != null) {
 		return false
 	}
-	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Close())((listener !== null && (listener as any).__isVarRef !== true && ((listener as any).__goValue === undefined || (listener as any).__goType?.charCodeAt(0) !== 42) ? (listener as Exclude<net.Listener, null>) : $.pointerValue<Exclude<net.Listener, null>>(listener))), ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo), "net.Listener.Close-fm")
+	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Close())((listener !== null && (listener as any).__isVarRef !== true && ((listener as any).__goValue === undefined || (listener as any).__goType?.charCodeAt(0) !== 42) ? (listener as Exclude<net.Listener, null>) : $.pointerValue<Exclude<net.Listener, null>>(listener))), __goscriptStatic4(), "net.Listener.Close-fm")
 	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 
 	// Read one payload through the accepted connection.
@@ -108,7 +108,7 @@ export async function transfer(network: string, address: string): globalThis.Pro
 			await $.chanSend(done, false)
 			return
 		}
-		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Close())((conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn))), ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo), "net.Conn.Close-fm")
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Close())((conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn))), __goscriptStatic4(), "net.Conn.Close-fm")
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) });
 
 		// Bound the real I/O and check the bytes rather than only dial success.
@@ -126,7 +126,7 @@ export async function transfer(network: string, address: string): globalThis.Pro
 	if (err != null) {
 		return false
 	}
-	const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => __receiver.Close())((conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn))), ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo), "net.Conn.Close-fm")
+	const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => __receiver.Close())((conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn))), __goscriptStatic4(), "net.Conn.Close-fm")
 	__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) });
 	;(__goscriptAwait = (conn !== null && (conn as any).__isVarRef !== true && ((conn as any).__goValue === undefined || (conn as any).__goType?.charCodeAt(0) !== 42) ? (conn as Exclude<net.Conn, null>) : $.pointerValue<Exclude<net.Conn, null>>(conn)).SetWriteDeadline($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(time.Now())).Add(5000000000n)))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	{
@@ -151,7 +151,17 @@ function __goscriptStatic1(): any {
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("httptest.ResponseRecorder"), "httptest.ResponseRecorder", () => [$.methodSignature("Flush", [], [], true), $.methodSignature("Header", [], ["http.Header"], true), $.methodSignature("Result", [], [/* @__PURE__ */ $.pointerType("http.Response")], true), $.methodSignature("Write", [["buf", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteHeader", [["code", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("WriteString", [["str", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["io.ReadCloser", "error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("httptest.ResponseRecorder"), "httptest.ResponseRecorder", () => [$.methodSignature("Flush", [], [], true), $.methodSignature("Header", [], ["http.Header"], true), $.methodSignature("Result", [], [/* @__PURE__ */ $.pointerType("http.Response")], true), $.methodSignature("Write", [["buf", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteHeader", [["code", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("WriteString", [["str", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -53,7 +53,7 @@ export async function main(): globalThis.Promise<void> {
 	let t = new trimmer(true, ((__goscriptFn: typeof strings.TrimRightFunc) => (__goscriptArg0: string, __goscriptArg1: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => __goscriptFn(__goscriptArg0, $.syncFunction(__goscriptArg1)))(strings.TrimRightFunc))
 	fmt.Printf("%q\n", (t.trim!("ab12", $.functionValue((r: number): boolean => {
 		return r < 97
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))) as string))
+	}, __goscriptStatic0())) as string))
 
 	// So do functions on bytes and generic ones.
 	let fields: ((s: $.Slice<number>, f: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => $.Slice<$.Slice<number>> | globalThis.Promise<$.Slice<$.Slice<number>>>) | null = ((__goscriptFn: typeof bytes.FieldsFunc) => (__goscriptArg0: $.Slice<number>, __goscriptArg1: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => __goscriptFn(__goscriptArg0, $.syncFunction(__goscriptArg1)))(bytes.FieldsFunc)
@@ -62,8 +62,18 @@ export async function main(): globalThis.Promise<void> {
 	let s = $.arrayToSlice<number>([1, 3, 2])
 	void (__goscriptAwait = sort!(s, $.functionValue((a: number, b: number): number => {
 		return b - a
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+	}, __goscriptStatic1())), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	fmt.Println($.interfaceValue(s, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

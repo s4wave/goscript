@@ -87,7 +87,7 @@ export class Program {
 					return
 				}
 			}
-		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), "main.Instr"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -152,7 +152,7 @@ export class VM {
 	constructor(__goscriptValue?: boolean, pc$?: number, steps$?: number, stack$?: Stack) {
 		this.pc = pc$ ?? 0
 		this.steps = steps$ ?? 0
-		this.stack = stack$ ?? $.genericInstance(new Stack(true), __goscriptStatic1)
+		this.stack = stack$ ?? $.genericInstance(new Stack(true), __goscriptStatic2)
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
@@ -177,56 +177,56 @@ export class VM {
 		switch (_in.Op) {
 			case 0:
 			{
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), _in.Arg) : Stack.prototype.Push.call(s, __goscriptStatic0(), _in.Arg))
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), _in.Arg) : Stack.prototype.Push.call(s, __goscriptStatic1(), _in.Arg))
 				break
 			}
 			case 1:
 			{
-				let v = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())) as bigint)
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), v) : Stack.prototype.Push.call(s, __goscriptStatic0(), v))
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), v) : Stack.prototype.Push.call(s, __goscriptStatic0(), v))
+				let v = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())) as bigint)
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), v) : Stack.prototype.Push.call(s, __goscriptStatic1(), v))
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), v) : Stack.prototype.Push.call(s, __goscriptStatic1(), v))
 				break
 			}
 			case 2:
 			{
-				let b = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())) as bigint)
-				let a = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())) as bigint)
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), a) : Stack.prototype.Push.call(s, __goscriptStatic0(), a))
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), b) : Stack.prototype.Push.call(s, __goscriptStatic0(), b))
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), a) : Stack.prototype.Push.call(s, __goscriptStatic0(), a))
+				let b = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())) as bigint)
+				let a = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())) as bigint)
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), a) : Stack.prototype.Push.call(s, __goscriptStatic1(), a))
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), b) : Stack.prototype.Push.call(s, __goscriptStatic1(), b))
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), a) : Stack.prototype.Push.call(s, __goscriptStatic1(), a))
 				break
 			}
 			case 3:
 			{
-				let b = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())) as bigint)
-				let a = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())) as bigint)
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), b) : Stack.prototype.Push.call(s, __goscriptStatic0(), b))
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic0(), a) : Stack.prototype.Push.call(s, __goscriptStatic0(), a))
+				let b = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())) as bigint)
+				let a = ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())) as bigint)
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), b) : Stack.prototype.Push.call(s, __goscriptStatic1(), b))
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Push(__goscriptStatic1(), a) : Stack.prototype.Push.call(s, __goscriptStatic1(), a))
 				break
 			}
 			case 4:
 			{
-				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0()))
+				void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1()))
 				break
 			}
 			case 5:
 			{
-				Stack.prototype.Push.call(s, __goscriptStatic0(), $.int64Sub((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())), 1n))
+				Stack.prototype.Push.call(s, __goscriptStatic1(), $.int64Sub((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())), 1n))
 				break
 			}
 			case 6:
 			{
-				Stack.prototype.Push.call(s, __goscriptStatic0(), $.int64Add((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())), (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0()))))
+				Stack.prototype.Push.call(s, __goscriptStatic1(), $.int64Add((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())), (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1()))))
 				break
 			}
 			case 7:
 			{
-				Stack.prototype.Push.call(s, __goscriptStatic0(), $.int64Mul((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())), (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0()))))
+				Stack.prototype.Push.call(s, __goscriptStatic1(), $.int64Mul((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())), (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1()))))
 				break
 			}
 			case 8:
 			{
-				if ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic0()) : Stack.prototype.Pop.call(s, __goscriptStatic0())) != 0n) {
+				if ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Stack).Pop(__goscriptStatic1()) : Stack.prototype.Pop.call(s, __goscriptStatic1())) != 0n) {
 					;(vm$ as VM).pc = $.int64ToNumber(_in.Arg)
 				}
 				break
@@ -369,7 +369,7 @@ export async function run(p: Program, answers: $.Channel<Answer> | null, faults:
 		let vm$: VM = vm == null ? $.pointerTarget<VM>(vm) : (vm as any).__isVarRef === true ? (vm as any).value : (vm as any).__goValue === undefined ? (vm as any) : $.pointerTarget<VM>(vm)
 		while (!(vm !== null && (vm as any).__isVarRef !== true && (vm as any).__goValue === undefined ? ((vm as any) as VM).Step(p.Code) : VM.prototype.Step.call(vm, p.Code))) {
 		}
-		await $.chanSend(answers, (() => { const __goscriptLiteralField0 = (vm$ as VM).stack.Pop(__goscriptStatic0()); return new Answer(true, p.Name, __goscriptLiteralField0, (vm$ as VM).steps) })())
+		await $.chanSend(answers, (() => { const __goscriptLiteralField0 = (vm$ as VM).stack.Pop(__goscriptStatic1()); return new Answer(true, p.Name, __goscriptLiteralField0, (vm$ as VM).steps) })())
 	} catch (e) {
 		await __defer.disposePanic(e)
 		if (!$.recovered(e)) {
@@ -437,7 +437,7 @@ export async function main(): globalThis.Promise<void> {
 		let p = ((__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as Program)).clone()
 		{
 			const __goscriptTypeSwitchValue: any = $.mapGet<string, Report | null, Report | null>(reports, p.Name, null)[0]
-			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic2())) {
+			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic3())) {
 				case 0:
 					{
 						let r: Answer = $.markAsStructValue($.cloneStructValue($.typeAssert<Answer>(__goscriptTypeSwitchValue, "main.Answer").value))
@@ -459,17 +459,22 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64"), zero: () => 0n }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), "main.Instr"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{Pop: (receiver: any) => (Stack.prototype.Pop as any).call($.pointerValueOrNil(receiver), __goscriptStatic0()), Push: (receiver: any, ...args: any[]) => (Stack.prototype.Push as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Pop", [], [/* @__PURE__ */ $.basicType("int64")], true, false), $.methodSignature("Push", [/* @__PURE__ */ $.basicType("int64")], [], true, false)]])
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64"), zero: () => 0n }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ($.typeSwitchSite(["main.Answer", /* @__PURE__ */ $.pointerType("main.Fault")]))
+	return __goscriptStatic2$value ??= ([{Pop: (receiver: any) => (Stack.prototype.Pop as any).call($.pointerValueOrNil(receiver), __goscriptStatic1()), Push: (receiver: any, ...args: any[]) => (Stack.prototype.Push as any).call($.pointerValueOrNil(receiver), __goscriptStatic1(), ...$.stripGenericTypeArgs(args))}, [$.methodSignature("Pop", [], [/* @__PURE__ */ $.basicType("int64")], true, false), $.methodSignature("Push", [/* @__PURE__ */ $.basicType("int64")], [], true, false)]])
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ($.typeSwitchSite(["main.Answer", /* @__PURE__ */ $.pointerType("main.Fault")]))
 }
 
 var __goscriptAwait: any

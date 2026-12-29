@@ -38,13 +38,18 @@ export async function main(): globalThis.Promise<void> {
 		let values = new Uint8Array([1, 2]) as $.Slice<number>
 		let arr = $.cloneArrayValue(($.sliceToArray<number>(values, 4, "byte") as Uint8Array))
 		await $.println(arr[0])
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await recoverMsg("pointer:", $.functionValue(async () => {
 		let values = new Uint8Array([1, 2]) as $.Slice<number>
 		let arr = ($.sliceToArrayPointer<number>(values, 4, "byte") as $.VarRef<Uint8Array> | null)
 		await $.println($.arrayIndex($.pointerValue<Uint8Array>(arr), 0))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("done")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -114,7 +114,7 @@ export async function main(): globalThis.Promise<void> {
 	hold($.functionValue(() => {
 		data = new Uint8Array([120])
 		rejected = true
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("\nSwitch on conditions set in a callback:")
 	switch ((true as boolean)) {
 		case (data == null) && rejected:
@@ -176,7 +176,7 @@ export async function main(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = __goscriptType0 ??= $.registerStructType(
+		static __typeInfo = __goscriptType1 ??= $.registerStructType(
 			"main.point",
 			() => new point(),
 			[],
@@ -274,7 +274,12 @@ export function hold(fn: (() => void) | null): void {
 	fn!()
 }
 
-var __goscriptType0: any
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptType1: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

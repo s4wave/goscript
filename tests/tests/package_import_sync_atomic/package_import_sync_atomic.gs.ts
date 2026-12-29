@@ -33,7 +33,7 @@ export class pointerNode {
 export function makeAtomicCallback(): [(() => void) | null, $.GoError] {
 	return [$.functionValue(async () => {
 		await $.println("Pointer function callback called")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), null]
+	}, __goscriptStatic0()), null]
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -183,42 +183,52 @@ export async function typedValue(): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic4())
 	await $.println("Value empty:", v.value.Load() == null, v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int")), v.value.CompareAndSwap(null, $.basicInterfaceValue(1, "int")))
 	await _try("store nil:", $.functionValue(() => {
 		v.value.Store(null)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("store other:", $.functionValue(() => {
 		v.value.Store("s")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("swap other:", $.functionValue(() => {
 		v.value.Swap($.basicInterfaceValue(2n, "int64"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("cas other old:", $.functionValue(() => {
 		v.value.CompareAndSwap("x", $.basicInterfaceValue(3, "int"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("cas other new:", $.functionValue(() => {
 		v.value.CompareAndSwap(null, "x")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await _try("cas nil:", $.functionValue(() => {
 		v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), null)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("Value CAS:", v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(3, "int")), v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(4, "int")), $.mustTypeAssert<number>(v.value.Load(), /* @__PURE__ */ $.basicType("int")))
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), zero: () => null }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.pointerNode", zero: () => new pointerNode(true) }})
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), zero: () => null }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.pointerNode", zero: () => new pointerNode(true) }})
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

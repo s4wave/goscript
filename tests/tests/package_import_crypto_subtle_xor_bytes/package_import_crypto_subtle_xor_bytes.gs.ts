@@ -42,7 +42,7 @@ export async function main(): globalThis.Promise<void> {
 	let short = new Uint8Array([7]) as $.Slice<number>
 	await $.println("short panics", panics($.functionValue(() => {
 		subtle.XORBytes(short, new Uint8Array([1, 2]) as $.Slice<number>, new Uint8Array([3, 4]) as $.Slice<number>)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("short unchanged", bytes.Equal(short, new Uint8Array([7]) as $.Slice<number>))
 
 	let exact = new Uint8Array([1, 2, 3, 4]) as $.Slice<number>
@@ -53,8 +53,13 @@ export async function main(): globalThis.Promise<void> {
 	let inexact = new Uint8Array([1, 2, 3, 4]) as $.Slice<number>
 	await $.println("inexact panics", panics($.functionValue(() => {
 		subtle.XORBytes($.goSlice(inexact, 1, undefined), $.goSlice(inexact, undefined, 3), new Uint8Array([4, 5, 6]) as $.Slice<number>)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("inexact unchanged", bytes.Equal(inexact, new Uint8Array([1, 2, 3, 4]) as $.Slice<number>))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

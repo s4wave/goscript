@@ -69,22 +69,22 @@ export function testBits(): void {
 				let lo = (__goscriptRangeWindow4.backing[__goscriptRangeWindow4.offset + __rangeIndex] as bigint)
 				_try("div", $.functionValue(() => {
 					fmt.Println(...(() => { const __goscriptTupleArg9 = bits.Div(d, $.uint(lo, 64), e); return [$.basicInterfaceValue(__goscriptTupleArg9[0], "uint"), $.basicInterfaceValue(__goscriptTupleArg9[1], "uint")] as [any, any] })())
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				}, __goscriptStatic0()))
 				_try("div32", $.functionValue(() => {
 					fmt.Println(...(() => { const __goscriptTupleArg10 = bits.Div32(c, $.uintFromWide(lo, 32), f); return [$.basicInterfaceValue(__goscriptTupleArg10[0], "uint32"), $.basicInterfaceValue(__goscriptTupleArg10[1], "uint32")] as [any, any] })())
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				}, __goscriptStatic0()))
 				_try("div64", $.functionValue(() => {
 					fmt.Println(...(() => { const __goscriptTupleArg11 = bits.Div64(x, lo, y); return [$.basicInterfaceValue(__goscriptTupleArg11[0], "uint64"), $.basicInterfaceValue(__goscriptTupleArg11[1], "uint64")] as [any, any] })())
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				}, __goscriptStatic0()))
 				_try("rem", $.functionValue(() => {
 					fmt.Println($.basicInterfaceValue(bits.Rem(d, $.uint(lo, 64), e), "uint"))
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				}, __goscriptStatic0()))
 				_try("rem32", $.functionValue(() => {
 					fmt.Println($.basicInterfaceValue(bits.Rem32(c, $.uintFromWide(lo, 32), f), "uint32"))
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				}, __goscriptStatic0()))
 				_try("rem64", $.functionValue(() => {
 					fmt.Println($.basicInterfaceValue(bits.Rem64(x, lo, y), "uint64"))
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				}, __goscriptStatic0()))
 			}
 		}
 	}
@@ -98,6 +98,11 @@ export function testBits(): void {
 
 export async function main(): globalThis.Promise<void> {
 	testBits()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

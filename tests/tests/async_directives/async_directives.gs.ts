@@ -241,23 +241,33 @@ export async function main(): globalThis.Promise<void> {
 		let c = $.makeChannel<number>(1, 0, "both")
 		await $.chanSend(c, n)
 		return await $.chanRecv(c)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	await $.println("recv:", await recv(5))
 	let double = $.functionValue((n: number): number => {
 		return n * 2
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
-	await $.println("apply:", applyAll($.arrayToSlice<Transform | null>([double, $.namedFunction(double, "main.Transform", ({ kind: $.TypeKind.Function, name: "main.Transform", params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))]), 3))
+	}, __goscriptStatic0())
+	await $.println("apply:", applyAll($.arrayToSlice<Transform | null>([double, $.namedFunction(double, "main.Transform", __goscriptStatic1())]), 3))
 
 	let b = new Button(false, $.functionValue((clicks: number): number => {
 		return clicks + 1
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), $.functionValue((clicks: number): number => {
+	}, __goscriptStatic0()), $.functionValue((clicks: number): number => {
 		return clicks + 2
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("click:", await click(b, 1))
 
 	await $.println("count:", countAll(double, 4))
 	let s = new summer(false, 2)
 	await $.println("sum:", (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as summer).sum($.arrayToSlice<((_p0: number) => number | globalThis.Promise<number>) | null>([double, double])) : summer.prototype.sum.call(s, $.arrayToSlice<((_p0: number) => number | globalThis.Promise<number>) | null>([double, double]))))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, name: "main.Transform", params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

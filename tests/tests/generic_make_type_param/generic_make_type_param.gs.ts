@@ -76,57 +76,62 @@ export function Literals(__typeArgs: $.GenericTypeArgs | undefined, key: any, va
 }
 
 export async function main(): globalThis.Promise<void> {
-	let evens = (Filter(__goscriptStatic0(), $.arrayToSlice<number>([1, 2, 3, 4, 5, 6]), $.functionValue((v: number): boolean => {
+	let evens = (Filter(__goscriptStatic1(), $.arrayToSlice<number>([1, 2, 3, 4, 5, 6]), $.functionValue((v: number): boolean => {
 		return (v % 2) == 0
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))) as $.Slice<number>)
+	}, __goscriptStatic0())) as $.Slice<number>)
 	await $.println($.sliceLen(evens), $.cap(evens), $.plainSliceIndex(evens!, 0), $.plainSliceIndex(evens!, 1), $.plainSliceIndex(evens!, 2))
 
-	let names = ((Reverse(__goscriptStatic1(), ($.arrayToSlice<string>(["a", "b", "c"]) as Names)) as Names) as Names)
+	let names = ((Reverse(__goscriptStatic2(), ($.arrayToSlice<string>(["a", "b", "c"]) as Names)) as Names) as Names)
 	await $.println($.sliceLen((names as Names)), $.plainSliceIndex(names!, 0), $.plainSliceIndex(names!, 1), $.plainSliceIndex(names!, 2))
 
-	let all = ((Concat(__goscriptStatic1(), $.arrayToSlice<Names>([($.arrayToSlice<string>(["x"]) as Names), ($.arrayToSlice<string>(["y", "z"]) as Names)])) as Names) as Names)
+	let all = ((Concat(__goscriptStatic2(), $.arrayToSlice<Names>([($.arrayToSlice<string>(["x"]) as Names), ($.arrayToSlice<string>(["y", "z"]) as Names)])) as Names) as Names)
 	await $.println($.sliceLen((all as Names)), $.cap((all as Names)), $.plainSliceIndex(all!, 0), $.plainSliceIndex(all!, 2))
 
-	let counts = (Index(__goscriptStatic2(), $.arrayToSlice<string>(["p", "q"]), 7) as Counts)
+	let counts = (Index(__goscriptStatic3(), $.arrayToSlice<string>(["p", "q"]), 7) as Counts)
 	await $.println($.len(counts), $.mapGet<string, number, number>(counts, "p", 0)[0], $.mapGet<string, number, number>(counts, "q", 0)[0])
 
-	let changed = (Changed(__goscriptStatic2(), counts, $.makeMap<string, number>([["p", 7]])) as Counts)
-	await $.println($.len(changed), $.mapGet<string, number, number>(changed, "q", 0)[0], Changed(__goscriptStatic2(), counts, counts) == null)
+	let changed = (Changed(__goscriptStatic3(), counts, $.makeMap<string, number>([["p", 7]])) as Counts)
+	await $.println($.len(changed), $.mapGet<string, number, number>(changed, "q", 0)[0], Changed(__goscriptStatic3(), counts, counts) == null)
 
-	let __goscriptTuple0: any = Literals(__goscriptStatic3(), "k", 5)
+	let __goscriptTuple0: any = Literals(__goscriptStatic4(), "k", 5)
 	let empty: $.Slice<number> = (__goscriptTuple0[0] as $.Slice<number>)
 	let pair: $.Slice<number> = (__goscriptTuple0[1] as $.Slice<number>)
 	let single: Counts = (__goscriptTuple0[2] as Counts)
 	await $.println(empty == null, $.sliceLen(empty), $.sliceLen(pair), $.plainSliceIndex(pair!, 1), $.mapGet<string, number, number>(single, "k", 0)[0])
 
-	let ch = (Buffered(__goscriptStatic4(), 2) as $.Channel<number> | null)
+	let ch = (Buffered(__goscriptStatic5(), 2) as $.Channel<number> | null)
 	await $.chanSend(ch, 4)
 	await $.println($.len(ch), $.cap(ch), await $.chanRecv(ch))
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.Names"), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.Counts", zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.Names"), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.Counts", zero: () => null }, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.Counts", zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, C: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: "main.Counts", zero: () => null }, S: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), zero: () => null }, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, C: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), zero: () => null }, E: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 if ($.isMainScript(import.meta)) {

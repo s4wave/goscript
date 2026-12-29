@@ -261,10 +261,10 @@ export async function main(): globalThis.Promise<void> {
 	let applyInt: ((value: number, fn: ((_p0: number) => number | globalThis.Promise<number>) | null) => number | globalThis.Promise<number>) | null = $.functionValue((value: any, fn: ((_p0: any) => any | globalThis.Promise<any>) | null): any => Apply(__goscriptStatic0(), value, fn), ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 	await $.println("apply:", (applyInt!(21, $.functionValue((n: number): number => {
 		return n * 2
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))) as number))
+	}, __goscriptStatic6())) as number))
 
 	await $.println("=== Generic pair method ===")
-	let pair = $.genericInstance(new Pair(true, "left", "right"), __goscriptStatic6)
+	let pair = $.genericInstance(new Pair(true, "left", "right"), __goscriptStatic7)
 	let swapped = (pair.Swap(__goscriptStatic2()) as Pair)
 	await $.println("pair:", swapped.First, swapped.Second)
 }
@@ -301,7 +301,12 @@ function __goscriptStatic5(): any {
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([{Swap: (receiver: any) => $.pointerValue(receiver).Swap(__goscriptStatic2())}, [$.methodSignature("Swap", [], [/* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[string]", () => [/* @__PURE__ */ $.structField("First", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Second", /* @__PURE__ */ $.basicType("string"), [1], 16, true)])], false, false)]])
+	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= ([{Swap: (receiver: any) => $.pointerValue(receiver).Swap(__goscriptStatic2())}, [$.methodSignature("Swap", [], [/* @__PURE__ */ $.genericStructType("main.Pair", "main.Pair[string]", () => [/* @__PURE__ */ $.structField("First", /* @__PURE__ */ $.basicType("string"), [0], 0, true), /* @__PURE__ */ $.structField("Second", /* @__PURE__ */ $.basicType("string"), [1], 16, true)])], false, false)]])
 }
 
 var __goscriptAwait: any

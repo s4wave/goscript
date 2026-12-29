@@ -100,7 +100,7 @@ export async function show(r: rand.Rand | $.VarRef<rand.Rand> | null): globalThi
 		let __goscriptAssign0_1: number = $.plainSliceIndex(s!, i)
 		$.sliceElems(s!)[$.sliceSlot(s!, i)] = __goscriptAssign0_0
 		$.sliceElems(s!)[$.sliceSlot(s!, j)] = __goscriptAssign0_1
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("shuffle:", ints(s))
 
 	let b = $.makeSlice<number>(13, undefined, "byte")
@@ -135,6 +135,11 @@ export async function main(): globalThis.Promise<void> {
 	// A Source used directly, and as a Source64.
 	let src = rand.NewSource(99n)
 	await $.println("source:", (__goscriptAwait = (src !== null && (src as any).__isVarRef !== true && ((src as any).__goValue === undefined || (src as any).__goType?.charCodeAt(0) !== 42) ? (src as Exclude<rand.Source, null>) : $.pointerValue<Exclude<rand.Source, null>>(src)).Int63(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = $.pointerValue<Exclude<rand.Source64, null>>($.mustTypeAssert<rand.Source64 | null>(src, "rand.Source64")).Uint64(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

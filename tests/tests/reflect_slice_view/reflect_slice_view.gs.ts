@@ -218,34 +218,34 @@ export async function derived(): globalThis.Promise<void> {
 	await $.println(reflect.ValueOf($.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))).Slice(0, 0).IsNil())
 	await $.println(message($.functionValue(() => {
 		items.Slice(1, 6)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		items.Slice3(1, 2, 6)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		items.Slice(-1, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		v.FieldByName("Name").Slice(0, 9)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		reflect.ValueOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(3).fill(0)), "[3]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))).Slice(0, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		reflect.ValueOf($.interfaceValue($.arrayValue(new globalThis.Array<number>(3).fill(0)), "[3]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 3))).Slice3(0, 1, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		reflect.ValueOf("abc").Slice3(0, 1, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		reflect.ValueOf($.basicInterfaceValue(1, "int")).Slice(0, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		v.FieldByName("items").Slice(0, 1).Interface()
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	await $.println(message($.functionValue(() => {
 		v.FieldByName("items").Slice(0, 1).Index(0).SetInt(9n)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -297,6 +297,11 @@ function __goscriptStatic0(): any {
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
 	return __goscriptStatic1$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.basicType("string"), "error"]))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

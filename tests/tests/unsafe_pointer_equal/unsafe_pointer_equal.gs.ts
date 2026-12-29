@@ -125,10 +125,10 @@ export async function main(): globalThis.Promise<void> {
 	let nilp: any = null! as any
 	let f: $.VarRef<(() => number | globalThis.Promise<number>) | null> = $.varRef($.functionValue((): number => {
 		return 1
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	let m: $.VarRef<globalThis.Map<number, number> | null> = $.varRef($.makeMap<number, number>([]))
 	let c: $.VarRef<$.Channel<number> | null> = $.varRef($.makeChannel<number>(0, 0, "both"))
-	let ps = $.arrayToSlice<any>([(s as any), $.unsafePointer($.fieldRef($.pointedPart<S>(s), "A"), __goscriptStatic2()), $.unsafePointer($.fieldRef($.pointedPart<S>(s), "N"), __goscriptStatic3()), $.unsafePointer(a, __goscriptStatic4()), $.unsafePointer($.indexRef(a.value, 0), __goscriptStatic5()), $.unsafePointer($.indexRef(a.value, 1), __goscriptStatic5()), $.unsafePointer(i, __goscriptStatic6()), $.unsafePointer(pi.value, __goscriptStatic6()), $.unsafePointer(pi, __goscriptStatic7()), nilp, null, $.unsafePointerRef<any>((m as any)).value, $.unsafePointer(m, __goscriptStatic8()), $.unsafePointer(c, __goscriptStatic9()), $.unsafePointer(f, __goscriptStatic10()), $.unsafePointer($.fieldRef($.pointedPart<S>(s), "B"), __goscriptStatic11()), $.unsafePointer($.indexRef($.fieldPart($.pointedPart<S>(s), "B"), 0), __goscriptStatic12()), unsafe.Add!(($.fieldRef($.pointedPart<S>(s), "B") as any), 1, __goscriptStatic11()), $.unsafePointer($.indexRef($.fieldPart($.pointedPart<S>(s), "B"), 1), __goscriptStatic12())])
+	let ps = $.arrayToSlice<any>([(s as any), $.unsafePointer($.fieldRef($.pointedPart<S>(s), "A"), __goscriptStatic3()), $.unsafePointer($.fieldRef($.pointedPart<S>(s), "N"), __goscriptStatic4()), $.unsafePointer(a, __goscriptStatic5()), $.unsafePointer($.indexRef(a.value, 0), __goscriptStatic6()), $.unsafePointer($.indexRef(a.value, 1), __goscriptStatic6()), $.unsafePointer(i, __goscriptStatic7()), $.unsafePointer(pi.value, __goscriptStatic7()), $.unsafePointer(pi, __goscriptStatic8()), nilp, null, $.unsafePointerRef<any>((m as any)).value, $.unsafePointer(m, __goscriptStatic9()), $.unsafePointer(c, __goscriptStatic10()), $.unsafePointer(f, __goscriptStatic11()), $.unsafePointer($.fieldRef($.pointedPart<S>(s), "B"), __goscriptStatic12()), $.unsafePointer($.indexRef($.fieldPart($.pointedPart<S>(s), "B"), 0), __goscriptStatic13()), unsafe.Add!(($.fieldRef($.pointedPart<S>(s), "B") as any), 1, __goscriptStatic12()), $.unsafePointer($.indexRef($.fieldPart($.pointedPart<S>(s), "B"), 1), __goscriptStatic13())])
 	for (let __goscriptRangeTarget1 = ps, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget1), x = 0; x < __goscriptRangeWindow0.length; x++) {
 		let p = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + x] as any)
 		let r = ""
@@ -144,28 +144,28 @@ export async function main(): globalThis.Promise<void> {
 		fmt.Println("eq", $.basicInterfaceValue(x, "int"), r)
 	}
 	let x = new hold(true, (s as any), 1)
-	let y = new hold(true, $.unsafePointer($.fieldRef($.pointedPart<S>(s), "A"), __goscriptStatic2()), 1)
-	let z = new hold(true, $.unsafePointer($.fieldRef($.pointedPart<S>(s), "N"), __goscriptStatic3()), 1)
+	let y = new hold(true, $.unsafePointer($.fieldRef($.pointedPart<S>(s), "A"), __goscriptStatic3()), 1)
+	let z = new hold(true, $.unsafePointer($.fieldRef($.pointedPart<S>(s), "N"), __goscriptStatic4()), 1)
 	fmt.Println(($.unsafePointerEqual(x.p, y.p) && x.n === y.n), ($.unsafePointerEqual(x.p, z.p) && x.n === z.n), $.structEqual(x, new hold(true)), !($.unsafePointerEqual(z.p, y.p) && z.n === y.n))
 	fmt.Println("first field eq", ((): any => {
 		let __goscriptShadow0 = new S()
-		return $.unsafePointerEqual((__goscriptShadow0 as any), $.unsafePointer($.fieldRef($.pointedPart<S>(__goscriptShadow0), "A"), __goscriptStatic2()))
+		return $.unsafePointerEqual((__goscriptShadow0 as any), $.unsafePointer($.fieldRef($.pointedPart<S>(__goscriptShadow0), "A"), __goscriptStatic3()))
 	})())
 	fmt.Println("first elem eq", ((): any => {
 		let __goscriptShadow1 = $.varRef($.arrayValue(new globalThis.Array<number>(2).fill(0)))
-		return $.unsafePointerEqual($.unsafePointer(__goscriptShadow1, __goscriptStatic4()), $.unsafePointer($.indexRef(__goscriptShadow1.value, 0), __goscriptStatic5()))
+		return $.unsafePointerEqual($.unsafePointer(__goscriptShadow1, __goscriptStatic5()), $.unsafePointer($.indexRef(__goscriptShadow1.value, 0), __goscriptStatic6()))
 	})())
 	_try("first elem eq row", $.functionValue((): any => {
 		let __goscriptShadow2 = $.varRef($.arrayValue(globalThis.Array.from({ length: 2 }, () => $.arrayValue(new globalThis.Array<number>(2).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint32"), 2), 2)))
-		return ($.unsafePointerEqual($.unsafePointer(__goscriptShadow2, __goscriptStatic13()), $.unsafePointer($.indexRef($.elementPart(__goscriptShadow2.value, 0), 0), __goscriptStatic5()))) && ($.unsafePointerEqual($.unsafePointer($.indexRef(__goscriptShadow2.value, 1), __goscriptStatic4()), $.unsafePointer($.indexRef($.elementPart(__goscriptShadow2.value, 1), 0), __goscriptStatic5())))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return ($.unsafePointerEqual($.unsafePointer(__goscriptShadow2, __goscriptStatic14()), $.unsafePointer($.indexRef($.elementPart(__goscriptShadow2.value, 0), 0), __goscriptStatic6()))) && ($.unsafePointerEqual($.unsafePointer($.indexRef(__goscriptShadow2.value, 1), __goscriptStatic5()), $.unsafePointer($.indexRef($.elementPart(__goscriptShadow2.value, 1), 0), __goscriptStatic6())))
+	}, __goscriptStatic15()))
 	fmt.Println("first elem struct eq", ((): any => {
 		let __goscriptShadow3 = $.arrayToSlice<P>([new P(true)])
-		return $.unsafePointerEqual(($.indexRef(__goscriptShadow3!, 0) as any), $.unsafePointer($.fieldRef($.elementPart(__goscriptShadow3!, 0), "X"), __goscriptStatic2()))
+		return $.unsafePointerEqual(($.indexRef(__goscriptShadow3!, 0) as any), $.unsafePointer($.fieldRef($.elementPart(__goscriptShadow3!, 0), "X"), __goscriptStatic3()))
 	})())
 	fmt.Println("first ne", ((): any => {
 		let __goscriptShadow4 = new S()
-		return $.unsafePointerEqual((__goscriptShadow4 as any), $.unsafePointer($.fieldRef($.pointedPart<S>(__goscriptShadow4), "N"), __goscriptStatic3()))
+		return $.unsafePointerEqual((__goscriptShadow4 as any), $.unsafePointer($.fieldRef($.pointedPart<S>(__goscriptShadow4), "N"), __goscriptStatic4()))
 	})())
 }
 
@@ -181,62 +181,72 @@ function __goscriptStatic1(): any {
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "int32" })
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({ size: 16, align: 8, kind: "reference", reference: "string" })
+	return __goscriptStatic3$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "int32" })
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({ size: 8, align: 4, kind: "array", length: 2, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } })
+	return __goscriptStatic4$value ??= ({ size: 16, align: 8, kind: "reference", reference: "string" })
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "uint32" })
+	return __goscriptStatic5$value ??= ({ size: 8, align: 4, kind: "array", length: 2, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } })
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+	return __goscriptStatic6$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "uint32" })
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({ size: 8, align: 8, kind: "reference", reference: "pointer" })
+	return __goscriptStatic7$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({ size: 8, align: 8, kind: "reference", reference: "map" })
+	return __goscriptStatic8$value ??= ({ size: 8, align: 8, kind: "reference", reference: "pointer" })
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({ size: 8, align: 8, kind: "reference", reference: "chan" })
+	return __goscriptStatic9$value ??= ({ size: 8, align: 8, kind: "reference", reference: "map" })
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({ size: 8, align: 8, kind: "reference", reference: "func" })
+	return __goscriptStatic10$value ??= ({ size: 8, align: 8, kind: "reference", reference: "chan" })
 }
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= ({ size: 6, align: 1, kind: "array", length: 6, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
+	return __goscriptStatic11$value ??= ({ size: 8, align: 8, kind: "reference", reference: "func" })
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
+	return __goscriptStatic12$value ??= ({ size: 6, align: 1, kind: "array", length: 6, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
 }
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= ({ size: 16, align: 4, kind: "array", length: 2, element: { size: 8, align: 4, kind: "array", length: 2, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } } })
+	return __goscriptStatic13$value ??= ({ size: 1, align: 1, kind: "scalar", scalar: "uint8" })
+}
+
+var __goscriptStatic14$value: any
+function __goscriptStatic14(): any {
+	return __goscriptStatic14$value ??= ({ size: 16, align: 4, kind: "array", length: 2, element: { size: 8, align: 4, kind: "array", length: 2, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } } })
+}
+
+var __goscriptStatic15$value: any
+function __goscriptStatic15(): any {
+	return __goscriptStatic15$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

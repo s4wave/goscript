@@ -34,7 +34,7 @@ export class matcher {
 export async function main(): globalThis.Promise<void> {
 	let isX = $.functionValue((r: number): boolean => {
 		return r == 120
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	await $.println(strings.IndexFunc("abxc", $.syncFunction(isX)))
 
 	// A function value in a struct field.
@@ -44,8 +44,18 @@ export async function main(): globalThis.Promise<void> {
 	let env = $.makeMap<string, string>([["A", "1"]])
 	let expand = $.functionValue((s: string): string => {
 		return $.mapGet<string, string, string>(env, s, "")[0]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	await $.println(os.Expand("$A-$B", $.syncFunction(expand)))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

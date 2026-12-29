@@ -189,7 +189,7 @@ export async function main(): globalThis.Promise<void> {
 	fmt.Println("embedded", $.basicInterfaceValue(reflect.ValueOf($.structInterfaceValue(o, "main.Outer", "main.Outer")).FieldByIndex($.arrayToSlice<number>([0, 0])).Int(), "int64"))
 
 	// A sized number keeps its type through Interface.
-	let f32 = (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.ValueOf($.interfaceValue($.functionValue((w: Widget): string => $.pointerValue<Widget>(w).Upper(), ({ kind: $.TypeKind.Function, params: ["main.Widget"], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo)), "func(main.Widget) string", ({ kind: $.TypeKind.Function, params: ["main.Widget"], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))).Type()).NumIn(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+	let f32 = (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.ValueOf($.interfaceValue($.functionValue((w: Widget): string => $.pointerValue<Widget>(w).Upper(), __goscriptStatic6()), "func(main.Widget) string", ({ kind: $.TypeKind.Function, params: ["main.Widget"], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))).Type()).NumIn(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	fmt.Println("float32", reflect.ValueOf($.basicInterfaceValue(1.100000023841858, "float32")).Interface(), reflect.ValueOf($.basicInterfaceValue(-3, "int8")).Interface(), $.basicInterfaceValue(f32, "int"))
 
 	// A new array has its length of zero elements.
@@ -200,9 +200,9 @@ export async function main(): globalThis.Promise<void> {
 	// A MakeFunc argument has the type of its parameter.
 	let mf = reflect.MakeFunc($.pointerValueOrNil(reflect.TypeOf($.interfaceValue($.functionValue((_p0: Widget | $.VarRef<Widget> | null): string => {
 		return ""
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Widget")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo)), "func(*main.Widget) string", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Widget")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))))!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
+	}, __goscriptStatic7()), "func(*main.Widget) string", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Widget")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))))!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf(($.pointerValue<Exclude<reflect.Type, null>>($.plainSliceIndex(args!, 0).Type()).String() as string))])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic8()))
 	fmt.Println("makefunc", $.plainSliceIndex((await mf.Call($.arrayToSlice<reflect.Value>([reflect.ValueOf($.interfaceValue(new Widget(), "*main.Widget", /* @__PURE__ */ $.pointerType("main.Widget")))])))!, 0).String())
 }
 
@@ -234,6 +234,21 @@ function __goscriptStatic4(): any {
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
 	return __goscriptStatic5$value ??= ($.namedValueInterfaceValue<any>(5, "main.Level", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: ["main.Widget"], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Widget")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

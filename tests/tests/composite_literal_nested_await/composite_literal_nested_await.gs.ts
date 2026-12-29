@@ -72,7 +72,7 @@ export function __goscript_set_results(__goscriptValue: $.Channel<number> | null
 export function newCommand(c: config): command | $.VarRef<command> | null {
 	return (() => { const __goscriptLiteralField0 = (c.flags!("--") as $.Slice<string>); return new command(false, "status", __goscriptLiteralField0, $.functionValue(async (): globalThis.Promise<number> => {
 		return await $.chanRecv(results)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))) })()
+	}, __goscriptStatic0())) })()
 }
 
 export let lazyCommand: command = (() => { const __goscriptLiteralField1 = defaultFlags("-"); return new command(true, "lazy", __goscriptLiteralField1, $.functionValue(async (): globalThis.Promise<number> => {
@@ -96,6 +96,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(lazyCommand.name, $.plainSliceIndex(lazyCommand.flags!, 0))
 	await $.chanSend(results, 9)
 	await $.println((__goscriptAwait = lazyCommand.action!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

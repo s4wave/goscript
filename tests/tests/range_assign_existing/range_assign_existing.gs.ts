@@ -106,7 +106,7 @@ export async function main(): globalThis.Promise<void> {
 	let i = 0
 	let f = $.functionValue((): number => {
 		return i
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	for (let __goscriptRangeKey5 = 0; __goscriptRangeKey5 < 5; __goscriptRangeKey5++) {
 		i = __goscriptRangeKey5
 	}
@@ -148,6 +148,11 @@ export async function main(): globalThis.Promise<void> {
 		c.Z = __goscriptRangeKey9
 	}
 	await $.println("channel:", c.Z)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

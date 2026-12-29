@@ -45,12 +45,17 @@ export async function main(): globalThis.Promise<void> {
 			return 1
 		}
 		return 0
-	}, ({ kind: $.TypeKind.Function, params: ["main.Person", "main.Person"], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 
 	for (let __goscriptRangeTarget0 = people, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let p = ((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as Person)).clone()
 		await $.println(p.Name, p.Age)
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: ["main.Person", "main.Person"], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

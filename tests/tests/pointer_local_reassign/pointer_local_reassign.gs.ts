@@ -113,15 +113,15 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("swap:", $.pointerValue<bigint>(a), $.pointerValue<bigint>(b.value))
 	let reset = $.functionValue(() => {
 		a = null
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	reset()
 	await $.println("closure:", a == null)
 	let pointer = b
 	pointer!.value = same(null)
 	await $.println("through a pointer:", b.value == null)
-	await $.println("generic:", $.pointerEqual(last(__goscriptStatic1(), values, same), $.indexRef(values!, 0)), last(__goscriptStatic1(), values, $.functionValue((_p0: $.VarRef<bigint> | null): $.VarRef<bigint> | null => {
+	await $.println("generic:", $.pointerEqual(last(__goscriptStatic2(), values, same), $.indexRef(values!, 0)), last(__goscriptStatic2(), values, $.functionValue((_p0: $.VarRef<bigint> | null): $.VarRef<bigint> | null => {
 		return null
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int64"))], results: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int64"))] } as $.FunctionTypeInfo))) == null)
+	}, __goscriptStatic3())) == null)
 	{
 		let __goscriptShadow3: $.VarRef<bigint> | null = $.indexRef(values!, 0)
 		if (__goscriptShadow3 != null) {
@@ -138,7 +138,17 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64"), zero: () => 0n }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64"), zero: () => 0n }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int64"))], results: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int64"))] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

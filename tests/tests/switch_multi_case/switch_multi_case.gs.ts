@@ -17,7 +17,7 @@ export async function main(): globalThis.Promise<void> {
 			return [12, v + "_processed_flag_true", null]
 		}
 		return [1, v + "_processed_flag_false", null]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string"), "error"] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	let std = 2
 
@@ -73,6 +73,11 @@ export async function main(): globalThis.Promise<void> {
 			break
 		}
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string"), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

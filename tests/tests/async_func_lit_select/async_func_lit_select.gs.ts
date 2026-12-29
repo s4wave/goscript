@@ -15,10 +15,15 @@ export async function main(): globalThis.Promise<void> {
 					break
 				}
 			}
-		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		fn
 	}
 	fmt.Println("select literal ok")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

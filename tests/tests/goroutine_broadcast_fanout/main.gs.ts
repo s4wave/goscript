@@ -24,7 +24,7 @@ export async function main(): globalThis.Promise<void> {
 			await broadcast.Broadcast.prototype.HoldLock.call(bcast, $.functionValue((broadcastFn: (() => void) | null, _p1: (() => $.Channel<{}> | null | globalThis.Promise<$.Channel<{}> | null>) | null) => {
 				completed++
 				broadcastFn!()
-			}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic0()))
 		})(__goscriptDeferArg0) })
 	}
 
@@ -40,7 +40,7 @@ export async function main(): globalThis.Promise<void> {
 			if (!done) {
 				waitCh = (getWaitCh!() as $.Channel<{}> | null)
 			}
-		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic0()))
 		if (done) {
 			break
 		}
@@ -64,6 +64,11 @@ export async function main(): globalThis.Promise<void> {
 	} else {
 		await $.println("INCOMPLETE")
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

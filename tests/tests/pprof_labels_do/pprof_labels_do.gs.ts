@@ -19,12 +19,22 @@ export async function main(): globalThis.Promise<void> {
 		await pprof.ForLabels($.pointerValueOrNil(ctx)!, $.functionValue(async (key: string, value: string): globalThis.Promise<boolean> => {
 			await $.println("label", key, value)
 			return !$.stringEqual(key, "pid")
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
-	}, ({ kind: $.TypeKind.Function, params: ["context.Context"], results: [] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await $.println("value", value)
 
 	let [, ok] = pprof.Label($.pointerValueOrNil(ctx)!, "rpc")
 	await $.println("outer rpc", ok)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context"], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

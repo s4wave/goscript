@@ -173,8 +173,8 @@ export async function main(): globalThis.Promise<void> {
 	let captured = $.arrayValue(new globalThis.Array<number>(2).fill(0))
 	let read = $.functionValue((): number => {
 		return captured[1]
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
-	captured = $.assignFieldValue(captured, $.arrayValue([27, 28]), __goscriptStatic5())
+	}, __goscriptStatic5())
+	captured = $.assignFieldValue(captured, $.arrayValue([27, 28]), __goscriptStatic6())
 	await $.println("captured:", read())
 	let elems = $.arrayValue(globalThis.Array.from({ length: 2 }, () => new T(true)), /* @__PURE__ */ $.arrayType("main.T", 2))
 	T.prototype.keep.call($.indexRef(elems, 1))
@@ -210,7 +210,12 @@ function __goscriptStatic4(): any {
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2))
 }
 
 if ($.isMainScript(import.meta)) {

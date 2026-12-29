@@ -232,7 +232,7 @@ export async function main(): globalThis.Promise<void> {
 	let name = $.functionValue(async (value: string): globalThis.Promise<string> => {
 		await $.println("evaluate", value)
 		return value
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let m = (await (async () => { const __goscriptStructLiteral0: Manager = new Manager(); __goscriptStructLiteral0.Person = new Person(true); __goscriptStructLiteral0.Person.Name = await name("promoted"); __goscriptStructLiteral0.Address = new Address(true); __goscriptStructLiteral0.Address.City = await name("city"); __goscriptStructLiteral0.Person.Age = 42; __goscriptStructLiteral0.Phone = await name("phone"); __goscriptStructLiteral0.Address.Street = await name("street"); return $.markAsStructValue(__goscriptStructLiteral0) })())
 	await $.println(m.Person.Name, m.Person.Age, m.Address.Street, m.Address.City, m.Phone, m.Level)
 
@@ -251,6 +251,11 @@ export async function main(): globalThis.Promise<void> {
 	let text = (() => { const __goscriptStructLiteral4: LiteralContainer = new LiteralContainer(); __goscriptStructLiteral4.LiteralValue = new LiteralValue(true, "", ""); __goscriptStructLiteral4.LiteralValue.Value = "generic"; return $.markAsStructValue(__goscriptStructLiteral4) })()
 	let wide = (() => { const __goscriptStructLiteral5: LiteralContainer = new LiteralContainer(); __goscriptStructLiteral5.LiteralValue = new LiteralValue(true, 0n, 0n); __goscriptStructLiteral5.LiteralValue.Value = 17n; return $.markAsStructValue(__goscriptStructLiteral5) })()
 	await $.println(text.LiteralValue.Value, text.LiteralValue.Zero, wide.LiteralValue.Value, wide.LiteralValue.Zero)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

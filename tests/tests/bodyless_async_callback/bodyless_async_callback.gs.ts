@@ -25,7 +25,7 @@ export class Setting {
 	public Value(): string {
 		const s: Setting | $.VarRef<Setting> | null = this;
 		$.pointerValue<Setting>(s).once.Do($.functionValue(() => {
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic0()))
 		return ""
 	}
 
@@ -46,7 +46,7 @@ export function newCallback(name: string): (() => void) | null {
 	void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Setting).Value() : Setting.prototype.Value.call(s))
 	return $.functionValue(async () => {
 		await $.println("callback:", name)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 function __goscriptInit0(): void {
@@ -55,6 +55,11 @@ function __goscriptInit0(): void {
 
 export async function main(): globalThis.Promise<void> {
 	await $.println("ok")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 __goscriptInit0()

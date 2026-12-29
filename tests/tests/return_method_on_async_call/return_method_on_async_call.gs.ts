@@ -51,7 +51,7 @@ export async function moved(_from: (() => point | globalThis.Promise<point>) | n
 export async function movedFunc(_from: (() => point | globalThis.Promise<point>) | null): globalThis.Promise<(() => point | globalThis.Promise<point>) | null> {
 	return $.functionValue(async (): globalThis.Promise<point> => {
 		return ((__goscriptAwait = _from!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as point).Add(new point(true, 6, 0))
-	}, ({ kind: $.TypeKind.Function, params: [], results: ["main.point"] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -59,6 +59,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("moved:", p.X, p.Y)
 	let q = (((__goscriptAwait = (await movedFunc(at))!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as point)).clone()
 	await $.println("movedFunc:", q.X, q.Y)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["main.point"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

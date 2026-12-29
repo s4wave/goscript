@@ -84,10 +84,10 @@ export async function windows(): globalThis.Promise<void> {
 	let high = 2
 	await expectPanic("bounds", $.functionValue(() => {
 		utf8.RuneCount(b, low, high)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await expectPanic("low", $.functionValue(() => {
 		utf8.DecodeRune($.goSlice(b, $.sliceLen(b) + low, undefined))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function encode(): globalThis.Promise<void> {
@@ -102,7 +102,7 @@ export async function encode(): globalThis.Promise<void> {
 	await $.println("append:", $.sliceLen(extended), $.cap(extended), $.typedSliceIndex($.goSlice(spare, undefined, 3)!, 1), $.typedSliceIndex($.goSlice(spare, undefined, 3)!, 2))
 	await expectPanic("encode", $.functionValue(() => {
 		utf8.EncodeRune($.makeSlice<number>(2, undefined, "byte"), 19990)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function expectPanic(label: string, f: (() => void) | null): globalThis.Promise<void> {
@@ -126,6 +126,11 @@ export async function expectPanic(label: string, f: (() => void) | null): global
 	} finally {
 		await __defer.dispose()
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

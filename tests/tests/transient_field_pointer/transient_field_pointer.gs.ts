@@ -97,7 +97,7 @@ export function ret(p: $.VarRef<number> | null): $.VarRef<number> | null {
 export function through(p: $.VarRef<number> | null): $.VarRef<number> | null {
 	let _get = $.functionValue((): $.VarRef<number> | null => {
 		return p
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	return _get()
 }
 
@@ -136,6 +136,11 @@ export async function main(): globalThis.Promise<void> {
 	flags__set($.transientFieldRef(v, "fl"), 1)
 	incTwice($.transientFieldRef(v, "m"))
 	await $.println(flags_has($.transientFieldRef(v, "fl"), 1), flags_has($.transientFieldRef(v, "fl"), 3), v.m)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

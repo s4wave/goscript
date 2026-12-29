@@ -148,13 +148,13 @@ export async function testIO(): globalThis.Promise<void> {
 	fmt.Println(...(await (async () => { const __goscriptTupleArg11 = await io.CopyBuffer($.pointerValueOrNil($.interfaceValue<io.Writer | null>(w, "*bytes.Buffer", __goscriptStatic1()))!, $.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("hey"), "*strings.Reader", __goscriptStatic0()))!, $.makeSlice<number>(2, undefined, "byte")); return [$.basicInterfaceValue(__goscriptTupleArg11[0], "int64"), (__goscriptTupleArg11[1] as any)] as [any, any] })()))
 	await _try("cb", $.functionValue(async () => {
 		await io.CopyBuffer($.structInterfaceValue<io.Writer | null>(new errW(true, 9), "main.errW", "main.errW")!, $.pointerValueOrNil($.interfaceValue<io.Reader | null>(new dataErr(false, "q"), "*main.dataErr", /* @__PURE__ */ $.pointerType("main.dataErr")))!, new Uint8Array([]) as $.Slice<number>)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	fmt.Println(...(await (async () => { const __goscriptTupleArg12 = await io.Copy($.structInterfaceValue<io.Writer | null>(new errW(true, 2), "main.errW", "main.errW")!, $.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("hello"), "*strings.Reader", __goscriptStatic0()))!); return [$.basicInterfaceValue(__goscriptTupleArg12[0], "int64"), (__goscriptTupleArg12[1] as any)] as [any, any] })()))
 	fmt.Println(...(await (async () => { const __goscriptTupleArg13 = await io.Copy($.structInterfaceValue<io.Writer | null>(new errW(true, 2), "main.errW", "main.errW")!, $.pointerValueOrNil($.interfaceValue<io.Reader | null>(new dataErr(false, "hello"), "*main.dataErr", /* @__PURE__ */ $.pointerType("main.dataErr")))!); return [$.basicInterfaceValue(__goscriptTupleArg13[0], "int64"), (__goscriptTupleArg13[1] as any)] as [any, any] })()))
 	fmt.Println(w.value.String())
 	let l = (() => { const __goscriptLiteralField0 = $.interfaceValue<io.Reader | null>(strings.NewReader("hello"), "*strings.Reader", __goscriptStatic0()); return new io.LimitedReader({R: __goscriptLiteralField0, N: 3n}) })()
 	let l$: io.LimitedReader = l == null ? $.pointerTarget<io.LimitedReader>(l) : (l as any).__isVarRef === true ? (l as any).value : (l as any).__goValue === undefined ? (l as any) : $.pointerTarget<io.LimitedReader>(l)
-	fmt.Println(...(await (async () => { const __goscriptTupleArg14 = await io.ReadAll($.pointerValueOrNil($.interfaceValue<io.Reader | null>(l, "*io.LimitedReader", __goscriptStatic2()))!); return [$.interfaceValue(__goscriptTupleArg14[0], "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (__goscriptTupleArg14[1] as any)] as [any, any] })()))
+	fmt.Println(...(await (async () => { const __goscriptTupleArg14 = await io.ReadAll($.pointerValueOrNil($.interfaceValue<io.Reader | null>(l, "*io.LimitedReader", __goscriptStatic3()))!); return [$.interfaceValue(__goscriptTupleArg14[0], "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (__goscriptTupleArg14[1] as any)] as [any, any] })()))
 	fmt.Println($.basicInterfaceValue((l$ as io.LimitedReader).N, "int64"), (l$ as io.LimitedReader).R != null)
 	let __goscriptTuple0: any = await io.ReadAll($.pointerValueOrNil(io.LimitReader($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("hello"), "*strings.Reader", __goscriptStatic0()))!, -1n))!)
 	let x: $.Slice<number> = __goscriptTuple0[0]
@@ -203,7 +203,7 @@ export async function testIO(): globalThis.Promise<void> {
 		fmt.Println("w", $.basicInterfaceValue(__goscriptShadow0, "int"), (__goscriptShadow1 as any))
 		void (pw !== null && (pw as any).__isVarRef !== true && (pw as any).__goValue === undefined ? ((pw as any) as io.PipeWriter).CloseWithError($.pointerValueOrNil(errors.New("done"))!) : io.PipeWriter.prototype.CloseWithError.call($.pointerValue<io.PipeWriter>(pw), $.pointerValueOrNil(errors.New("done"))!))
 	})
-	let __goscriptTuple3: any = await io.ReadAll($.pointerValueOrNil($.interfaceValue<io.Reader | null>(pr, "*io.PipeReader", __goscriptStatic3()))!)
+	let __goscriptTuple3: any = await io.ReadAll($.pointerValueOrNil($.interfaceValue<io.Reader | null>(pr, "*io.PipeReader", __goscriptStatic4()))!)
 	all = __goscriptTuple3[0]
 	err = __goscriptTuple3[1]
 	fmt.Println($.bytesToString(all), (err as any))
@@ -225,46 +225,46 @@ export async function testIO(): globalThis.Promise<void> {
 export async function testNil(): globalThis.Promise<void> {
 	await _try("copynilr", $.functionValue(async () => {
 		await io.Copy($.pointerValueOrNil(io.Discard)!, null!)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("copynilr2", $.functionValue(async () => {
 		await io.Copy($.pointerValueOrNil($.interfaceValue<io.Writer | null>(new bytes.Buffer(), "*bytes.Buffer", __goscriptStatic1()))!, null!)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("copynilw", $.functionValue(async () => {
 		await io.Copy(null!, $.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("x"), "*strings.Reader", __goscriptStatic0()))!)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("copynilw2", $.functionValue(async () => {
 		await io.Copy(null!, $.pointerValueOrNil(io.LimitReader($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("x"), "*strings.Reader", __goscriptStatic0()))!, 1n))!)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("nopnil", $.functionValue(async () => {
 		await $.pointerValue<Exclude<io.ReadCloser, null>>(io.NopCloser(null!)).Read(null)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("nopnilc", $.functionValue(async () => {
 		fmt.Println((await $.pointerValue<Exclude<io.ReadCloser, null>>(io.NopCloser(null!)).Close() as any))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("limnil", $.functionValue(async () => {
 		await $.pointerValue<Exclude<io.Reader, null>>(io.LimitReader(null!, 1n)).Read($.makeSlice<number>(1, undefined, "byte"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("mrnil", $.functionValue(async () => {
 		await $.pointerValue<Exclude<io.Reader, null>>(io.MultiReader(null!)).Read($.makeSlice<number>(1, undefined, "byte"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("mwnil", $.functionValue(async () => {
 		await $.pointerValue<Exclude<io.Writer, null>>(io.MultiWriter(null!)).Write($.makeSlice<number>(1, undefined, "byte"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("teenil", $.functionValue(async () => {
 		await $.pointerValue<Exclude<io.Reader, null>>(io.TeeReader(null!, null!)).Read($.makeSlice<number>(1, undefined, "byte"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("teenil2", $.functionValue(async () => {
 		await $.pointerValue<Exclude<io.Reader, null>>(io.TeeReader($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("a"), "*strings.Reader", __goscriptStatic0()))!, null!)).Read($.makeSlice<number>(1, undefined, "byte"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("readall", $.functionValue(async () => {
 		await io.ReadAll(null!)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("readfull", $.functionValue(async () => {
 		await io.ReadFull(null!, $.makeSlice<number>(1, undefined, "byte"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	await _try("ws", $.functionValue(async () => {
 		await io.WriteString(null!, "a")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic2()))
 	let n = io.NopCloser($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("a"), "*strings.Reader", __goscriptStatic0()))!)
 	fmt.Println(...(await (async () => { const __goscriptTupleArg37 = await io.Copy($.pointerValueOrNil(io.Discard)!, $.pointerValueOrNil((n as io.Reader | null))!); return [$.basicInterfaceValue(__goscriptTupleArg37[0], "int64"), (__goscriptTupleArg37[1] as any)] as [any, any] })()))
 }
@@ -286,12 +286,17 @@ function __goscriptStatic1(): any {
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("io.LimitedReader"), "io.LimitedReader", () => [$.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true)]))
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("io.PipeReader"), "io.PipeReader", () => [$.methodSignature("Close", [], ["error"], true), $.methodSignature("CloseWithError", [["err", "error"]], ["error"], true), $.methodSignature("Read", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true)]))
+	return __goscriptStatic3$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("io.LimitedReader"), "io.LimitedReader", () => [$.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true)]))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("io.PipeReader"), "io.PipeReader", () => [$.methodSignature("Close", [], ["error"], true), $.methodSignature("CloseWithError", [["err", "error"]], ["error"], true), $.methodSignature("Read", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true)]))
 }
 
 var __goscriptAwait: any
