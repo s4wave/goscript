@@ -213,7 +213,7 @@ func (o *LoweringOwner) lowerConversionExpr(
 		typeName := runtimeNamedTypeName(named)
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperNamedFunction) +
 			"(" + value + ", " + strconv.Quote(typeName) + ", " +
-			o.runtimeFunctionTypeInfo(named.Underlying().(*types.Signature), typeName) + ")", diagnostics
+			o.functionValueTypeInfo(ctx, named, typeName) + ")", diagnostics
 	}
 	if named := namedNonStructType(targetType); named != nil && !isNumericType(named) {
 		if _, ok := named.Underlying().(*types.Slice); ok {
@@ -1309,7 +1309,7 @@ func (o *LoweringOwner) lowerMethodValueClosure(
 
 	// The function value carries its Go type and the name Go gives the
 	// method value.
-	valueInfo := o.runtimeFunctionTypeInfo(signature, "")
+	valueInfo := o.functionValueTypeInfo(ctx, signature, "")
 	if method, ok := selection.Obj().(*types.Func); ok {
 		if name := methodValueGoName(method); name != "" {
 			valueInfo += ", " + strconv.Quote(name)
@@ -1386,7 +1386,7 @@ func (o *LoweringOwner) lowerMethodExpressionClosure(ctx lowerFileContext, selec
 	function := prefix + "(" + o.tsSignatureParamsFor(functionCtx, signature, async) + "): " +
 		asyncResultType(o.tsSignatureResultFor(functionCtx, signature), async) + " => " + call
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperFunctionValue) +
-		"(" + function + ", " + o.runtimeFunctionTypeInfo(signature, "") + ")"
+		"(" + function + ", " + o.functionValueTypeInfo(ctx, signature, "") + ")"
 }
 
 func (o *LoweringOwner) lowerFieldReceiverExpr(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {

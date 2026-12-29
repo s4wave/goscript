@@ -1,0 +1,9 @@
+func(int) int func(int) int 10
+func(int) int func(int) int 11
+func(int) int func(int) int 12
+func(int) int 8
+func(int) int op main.op func(int) int
+true false
+func(...int) int
+func(int) int 2 other
+other 2

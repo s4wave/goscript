@@ -778,7 +778,7 @@ func TestCompilePackagesLowersMethodValuesWithFixedParameters(t *testing.T) {
 	}
 	text := string(content)
 	for _, want := range []string{
-		"$.functionValue(((__receiver) => (n: number) => Counter_Add(__receiver, n))(c), ({ kind: $.TypeKind.Function",
+		"$.functionValue(((__receiver) => (n: number) => Counter_Add(__receiver, n))(c), __goscriptStatic",
 		"$.functionValue(((__receiver) => () => __receiver.Run())(",
 	} {
 		if !strings.Contains(text, want) {
@@ -791,6 +791,51 @@ func TestCompilePackagesLowersMethodValuesWithFixedParameters(t *testing.T) {
 		if strings.Contains(line, "$.functionValue(") && strings.Contains(line, "...args: any[]") {
 			t.Fatalf("method value lowering still uses spread args:\n%s", text)
 		}
+	}
+}
+
+// TestCompilePackagesHoistsFunctionLiteralTypeInfo checks that the function
+// literals of a file with the same signature share their type info, except for
+// one of a generic function, whose types differ between calls, and that a
+// package variable, which is initialized once, has its info in place.
+func TestCompilePackagesHoistsFunctionLiteralTypeInfo(t *testing.T) {
+	// Two literals have the same signature.
+	moduleDir := writePackageGraphFixture(t, map[string]string{
+		"go.mod": "module example.test/funclits\n\ngo 1.25.3\n",
+		"main.go": strings.Join([]string{
+			"package main",
+			"var double = func(n int) int { return 2 * n }",
+			"func adder(by int) func(int) int {",
+			"  return func(n int) int { return n + by }",
+			"}",
+			"func scaler(by int) func(int) int {",
+			"  return func(n int) int { return n * by }",
+			"}",
+			"func constant[T any](v T) func() T {",
+			"  return func() T { return v }",
+			"}",
+			"func main() {",
+			"  println(double(1), adder(2)(3), scaler(2)(3), constant(4)())",
+			"}",
+			"",
+		}, "\n"),
+	})
+	outputDir := compileModuleOutput(t, moduleDir)
+	content, err := os.ReadFile(filepath.Join(outputDir, "@goscript", "example.test", "funclits", "main.gs.ts"))
+	if err != nil {
+		t.Fatal(err.Error())
+	}
+
+	// They share one getter; the other two literals have their own info.
+	text := string(content)
+	if got := strings.Count(text, "$value ??= (({ kind: $.TypeKind.Function"); got != 1 {
+		t.Fatalf("got %d hoisted function types, want 1:\n%s", got, text)
+	}
+	if got := strings.Count(text, "}, __goscriptStatic0())"); got != 2 {
+		t.Fatalf("got %d literals with hoisted type info, want 2:\n%s", got, text)
+	}
+	if got := strings.Count(text, "}, ({ kind: $.TypeKind.Function"); got != 2 {
+		t.Fatalf("got %d literals with type info in place, want 2:\n%s", got, text)
 	}
 }
 
