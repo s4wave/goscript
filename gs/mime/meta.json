@@ -1,0 +1,13 @@
+{
+  "dependencies": [
+    "encoding/base64",
+    "errors",
+    "io",
+    "strconv",
+    "unicode/utf8"
+  ],
+  "asyncMethods": {
+    "WordDecoder.Decode": true,
+    "WordDecoder.DecodeHeader": true
+  }
+}

@@ -1,0 +1,55 @@
+"text/html; charset=utf-8" "text/html" map[charset:utf-8] <nil>
+"TEXT/HTML ; Charset=\"UTF-8\"; a=b" "text/html" map[a:b charset:UTF-8] <nil>
+"text/plain; x=1; x=2" "" map[] mime: duplicate parameter name
+"text/plain; x=1; x=1" "text/plain" map[x:1] <nil>
+"form-data; name=\"a b\"; filename=\"q\\\"x\"" "form-data" map[filename:q"x name:a b] <nil>
+"attachment; filename*=UTF-8''%e2%82%ac%20rates" "attachment" map[filename:€ rates] <nil>
+"attachment; filename*0=\"a\"; filename*1=\"b\"" "attachment" map[filename:ab] <nil>
+"attachment; filename*0*=us-ascii'en'%41; filename*1=B" "attachment" map[filename:AB] <nil>
+"attachment; filename=\"C:\\dir\\f.txt\"" "attachment" map[filename:C:\dir\f.txt] <nil>
+"" "" map[] mime: no media type
+" " "" map[] mime: no media type
+"text" "text" map[] <nil>
+"text/" "" map[] mime: expected token after slash
+"/html" "" map[] mime: no media type
+"a/b/c" "" map[] mime: unexpected content after media subtype
+"text/html;" "text/html" map[] <nil>
+"text/html; =x" "text/html" map[] mime: invalid media parameter
+"text/html; a" "text/html" map[] mime: invalid media parameter
+"text/html; a=" "text/html" map[] mime: invalid media parameter
+"te xt/html" "" map[] mime: expected slash after first token
+"text/plain; a=\"unfinished" "text/plain" map[] mime: invalid media parameter
+"text/plain; a=b c" "text/plain" map[] mime: invalid media parameter
+"text/plain"
+"text/plain; a=\"x y\"; b=1"
+"text/plain; q=\"a\\\"b\\\\c\""
+"text/plain; n*=utf-8''%C3%A9"
+""
+"text/plain; e=\"\""
+"" "attachment; filename=a.txt"
+"plain" "plain"
+true true <nil> <nil>
+"=?utf-8?q?=C3=A9?=" "=?UTF-8?b?w6k=?="
+true true <nil> <nil>
+"=?utf-8?q?a=5Fb=3Dc=3F=C3=A9?=" "=?UTF-8?b?YV9iPWM/w6k=?="
+true true <nil> <nil>
+"=?utf-8?q?=00?=" "=?UTF-8?b?AA==?="
+true true <nil> <nil>
+"=?utf-8?q?long_word_with_=C3=A9_repeated_many_times_over,_=C3=A9_=C3=A9_?= =?utf-8?q?=C3=A9_=C3=A9_=C3=A9_=C3=A9_=C3=A9_=C3=A9_=C3=A9_=C3=A9_=C3=A9_?= =?utf-8?q?=C3=A9_=C3=A9_=C3=A9?=" "=?UTF-8?b?bG9uZyB3b3JkIHdpdGggw6kgcmVwZWF0ZWQgbWFueSB0aW1lcyBvdmVyLCA=?= =?UTF-8?b?w6kgw6kgw6kgw6kgw6kgw6kgw6kgw6kgw6kgw6kgw6kgw6kgw6kgw6k=?="
+true true <nil> <nil>
+"é x éa" <nil> "" mime: invalid RFC 2047 encoded-word
+"=?utf-8?x?a?=" <nil> "" mime: invalid RFC 2047 encoded-word
+"=?utf-8?q?=ZZ?=" <nil> "" mime: invalid hex byte 0x5a
+"" mime: unhandled charset "koi8-r" "" mime: unhandled charset "koi8-r"
+"=?=" <nil> "" mime: invalid RFC 2047 encoded-word
+"a b" <nil> "a b" <nil>
+.html text/html; charset=utf-8
+.HTML text/html; charset=utf-8
+.js text/javascript; charset=utf-8
+.json application/json
+.png image/png
+.nothing 
+ 
+<nil> text/x-goscript; charset=x
+[.goscript] <nil>
+mime: extension "nodot" missing leading dot mime: expected slash after first token

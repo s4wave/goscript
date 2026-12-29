@@ -81,8 +81,8 @@ describe('mime override', () => {
     expect(ParseMediaType('text/plain; filename="unterminated')[2]).toBe(
       ErrInvalidMediaParameter,
     )
-    expect(ParseMediaType('text/plain; x=1; x=2')[2]).toBe(
-      ErrInvalidMediaParameter,
+    expect(ParseMediaType('text/plain; x=1; x=2')[2]?.Error()).toBe(
+      'mime: duplicate parameter name',
     )
     expect(ParseMediaType('text/plain; bad[]=x')[2]).toBe(
       ErrInvalidMediaParameter,

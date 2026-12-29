@@ -273,6 +273,7 @@ import "embed"
 //go:embed gs/math/tanh.gs.ts
 //go:embed gs/math/unsafe.gs.ts
 //go:embed gs/mime/index.ts
+//go:embed gs/mime/meta.json
 //go:embed gs/mime/parity.json
 //go:embed gs/mime/stubs.gs.ts
 //go:embed gs/net/http/client.ts
