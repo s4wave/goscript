@@ -157,6 +157,25 @@ class valueContext implements ContextNonNil {
   }
 }
 
+// afterFuncer is a context that runs functions once it is done.
+type afterFuncer = ContextNonNil & {
+  AfterFunc(f: () => void): () => boolean
+}
+
+// settled calls fn with value, once it is settled if it is a promise: a method
+// of a context of another type that locks a mutex, say, returns one.
+function settled<T>(value: T, fn: (value: Awaited<T>) => void): void {
+  if (value instanceof Promise) {
+    void value.then(fn)
+  } else {
+    fn(value as Awaited<T>)
+  }
+}
+
+function hasAfterFunc(ctx: ContextNonNil): ctx is afterFuncer {
+  return typeof (ctx as Partial<afterFuncer>).AfterFunc === 'function'
+}
+
 // Cancel context that can be canceled
 class cancelContext implements ContextNonNil {
   protected doneChannel: $.Channel<{}>
@@ -220,14 +239,18 @@ class cancelContext implements ContextNonNil {
   // propagateCancel arranges for the parent's cancellation to cancel this
   // context. A parent that can never be canceled needs nothing.
   propagateCancel(): void {
-    const parentDone = this.parent.Done()
-    if (parentDone === null) {
-      return
-    }
+    settled(this.parent.Done(), (parentDone) => {
+      if (parentDone !== null && this.err === null) {
+        this.follow(parentDone)
+      }
+    })
+  }
 
+  // follow cancels this context when parentDone, the parent's channel, closes.
+  private follow(parentDone: $.Channel<{}>): void {
     // A parent that is already done cancels this context at once.
     if (parentDone.trySelectReceive(0) !== undefined) {
-      this.cancel(false, this.parent.Err(), Cause(this.parent))
+      this.cancelByParent()
       return
     }
 
@@ -239,7 +262,23 @@ class cancelContext implements ContextNonNil {
       this.removeFromParent = () => ancestor.children.delete(this)
       return
     }
+
+    // A parent of another type can have an AfterFunc method of its own.
+    if (hasAfterFunc(this.parent)) {
+      const stop = this.parent.AfterFunc(() => this.cancelByParent())
+      this.removeFromParent = () => settled(stop, (stop) => stop())
+      return
+    }
     this.watchParentDone(parentDone)
+  }
+
+  // cancelByParent cancels this context for the reason of its parent.
+  private cancelByParent(): void {
+    settled(this.parent.Err(), (err) => {
+      if (err !== null) {
+        this.cancel(false, err, causeOf(this.parent, err))
+      }
+    })
   }
 
   // watchParentDone cancels this context when parentDone closes. The wait is
@@ -248,12 +287,7 @@ class cancelContext implements ContextNonNil {
   private watchParentDone(parentDone: $.Channel<{}>): void {
     const wait = new $.SelectWait()
     this.removeFromParent = () => wait.cancel()
-    void parentDone.selectReceive(0, wait).then(() => {
-      const parentErr = this.parent.Err()
-      if (parentErr && this.err === null) {
-        this.cancel(false, parentErr, Cause(this.parent))
-      }
-    })
+    void parentDone.selectReceive(0, wait).then(() => this.cancelByParent())
   }
 }
 
@@ -432,10 +466,12 @@ export function WithoutCancel(parent: Context): Context {
 // derives from, or else its Err.
 export function Cause(ctx: Context): $.GoError {
   const err = ctx!.Err()
-  if (err === null) {
-    return null
-  }
-  const ancestor = ctx!.Value(cancelCtxKey)
+  return err === null ? null : causeOf(ctx!, err)
+}
+
+// causeOf returns the cause of ctx, which was canceled with err.
+function causeOf(ctx: ContextNonNil, err: $.GoError): $.GoError {
+  const ancestor = ctx.Value(cancelCtxKey)
   return (ancestor instanceof cancelContext ? ancestor.getCause() : null) ?? err
 }
 
@@ -443,38 +479,50 @@ export function Cause(ctx: Context): $.GoError {
 // the wait from the done channel, so a stopped AfterFunc on a long-lived ctx
 // retains neither f nor its captures.
 export function AfterFunc(ctx: Context, f: (() => void) | null): () => boolean {
-  // A context that can never be done never runs f.
-  let settled = false
-  const done = ctx!.Done()
-  if (done === null) {
-    return () => {
-      if (settled) {
-        return false
-      }
-      settled = true
-      return true
-    }
-  }
-
-  // The wait is claimed synchronously when ctx is done, before f runs.
-  const wait = new $.SelectWait(() => {
-    settled = true
-  })
-  void done.selectReceive(0, wait).then(() => {
+  // The first of the end of ctx and a call of stop takes effect.
+  let ended = false
+  const run = () => {
+    ended = true
     queueMicrotask(() => {
       if (f === null) {
         throw new Error('context: nil AfterFunc callback')
       }
       f()
     })
+  }
+  let withdraw = () => {}
+
+  settled(ctx!.Done(), (done) => {
+    // A context that can never be done never runs f.
+    if (done === null || ended) {
+      return
+    }
+
+    // One of another type can have an AfterFunc method of its own.
+    if (hasAfterFunc(ctx!) && done.trySelectReceive(0) === undefined) {
+      const stop = ctx.AfterFunc(() => {
+        if (!ended) {
+          run()
+        }
+      })
+      withdraw = () => settled(stop, (stop) => stop())
+      return
+    }
+
+    // The wait is claimed synchronously when ctx is done, before f runs.
+    const wait = new $.SelectWait(() => {
+      ended = true
+    })
+    void done.selectReceive(0, wait).then(run)
+    withdraw = () => wait.cancel()
   })
 
   return () => {
-    if (settled) {
+    if (ended) {
       return false
     }
-    settled = true
-    wait.cancel()
+    ended = true
+    withdraw()
     return true
   }
 }

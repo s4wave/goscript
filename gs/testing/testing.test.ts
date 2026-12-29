@@ -315,6 +315,40 @@ describe('testing.T', () => {
     expect(existsSync(second)).toBe(false)
   })
 
+  it('names and reports subtests as go test does', async () => {
+    const messages: string[] = []
+    const originalLog = console.log
+    console.log = (message?: unknown) => {
+      messages.push(String(message))
+    }
+    try {
+      await runTests(
+        'example',
+        [
+          {
+            name: 'TestNames',
+            fn: async (t) => {
+              await t.Run('a b', (sub) => sub.Log('one\ntwo'))
+              await t.Run('a b', async (sub) => {
+                await sub.Run('', (inner) => inner.Skip('later'))
+              })
+              await t.Run('nil', null).catch(() => {})
+            },
+          },
+        ],
+        { verbose: true, count: 1, short: false },
+      )
+    } finally {
+      console.log = originalLog
+    }
+
+    const lines = messages.join('\n').replace(/\d+\.\d+s/g, 'T')
+    expect(lines).toContain('=== RUN   TestNames/a_b\n    one\n        two\n')
+    expect(lines).toContain('=== RUN   TestNames/a_b#01/#00\n    later\n')
+    expect(lines).toContain('    --- PASS: TestNames/a_b (T)\n')
+    expect(lines).toContain('        --- SKIP: TestNames/a_b#01/#00 (T)')
+  })
+
   it('formats log operands with fmt', async () => {
     const t = new T('root')
     const messages: string[] = []

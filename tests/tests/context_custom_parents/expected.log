@@ -1,0 +1,11 @@
+<nil> v
+own end own end own end
+own end
+2
+1 context canceled <nil>
+own end
+true false
+2 false 0
+3
+<nil> true context canceled
+context.Background.WithCancel context.Background.WithCancel.WithoutCancel context.Background.WithCancel.WithValue(main.key, int)

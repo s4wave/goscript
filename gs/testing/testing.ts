@@ -1,6 +1,9 @@
 import * as $ from '@goscript/builtin/index.js'
 import * as context from '@goscript/context/index.js'
 import * as fmt from '@goscript/fmt/index.js'
+import type * as io from '@goscript/io/index.js'
+import * as strconv from '@goscript/strconv/index.js'
+import * as time from '@goscript/time/index.js'
 
 export type TestFunc = (t: T) => void | Promise<void>
 export type TB = T | B | F
@@ -58,17 +61,20 @@ let shortMode = false
 // through an interface (such as the TestingT interface of testify) packs
 // them into a slice, as for any variadic Go method, which arrives as the
 // only argument: an unboxed array, or null when there are none.
-function goArgs(args: unknown[]): unknown[] {
+function goArgs(args: unknown[], format?: string): unknown[] {
   // Several arguments were passed directly.
   if (args.length !== 1) {
     return args
   }
 
-  // A single argument is a packed slice, which is empty when it is nil.
+  // A single null is a nil argument, or a packed slice without arguments. It is
+  // the latter where the format has no verb for it.
   const arg = args[0]
   if (arg === null) {
-    return []
+    return format?.replaceAll('%%', '').includes('%') === false ? [] : args
   }
+
+  // A single slice without a type is a packed one.
   if ($.isArrayOrGoSlice(arg) && !('__goType' in arg)) {
     return $.asArray(arg)
   }
@@ -83,6 +89,13 @@ export class T {
   private pendingLogText: Promise<void>[] = []
   private cleanups: (() => void | Promise<void>)[] = []
   private tempDirs: string[] = []
+  private readonly subtestNames = new Map<string, number>()
+  private context: [context.Context, context.CancelFunc] | null = null
+  private output: testOutput | null = null
+
+  // results holds the result lines of the subtests, which follow that of the
+  // test itself, as in Go.
+  public results: string[] = []
 
   constructor(name: string) {
     this.testName = name
@@ -112,7 +125,7 @@ export class T {
   }
 
   public Errorf(format: string, ...args: unknown[]): void {
-    args = goArgs(args)
+    args = goArgs(args, format)
     this.pushLog(fmt.Sprintf(format, ...args))
     this.Fail()
   }
@@ -124,7 +137,7 @@ export class T {
   }
 
   public Fatalf(format: string, ...args: unknown[]): never {
-    args = goArgs(args)
+    args = goArgs(args, format)
     this.pushLog(fmt.Sprintf(format, ...args))
     this.FailNow()
   }
@@ -137,7 +150,7 @@ export class T {
   }
 
   public Logf(format: string, ...args: unknown[]): void {
-    args = goArgs(args)
+    args = goArgs(args, format)
     this.pushLog(fmt.Sprintf(format, ...args))
   }
 
@@ -167,7 +180,7 @@ export class T {
   }
 
   public Skipf(format: string, ...args: unknown[]): never {
-    args = goArgs(args)
+    args = goArgs(args, format)
     this.pushLog(fmt.Sprintf(format, ...args))
     this.SkipNow()
   }
@@ -192,10 +205,30 @@ export class T {
     })
   }
 
-  public async Run(name: string, fn: TestFunc): Promise<boolean> {
-    const child = new T(this.testName + '/' + name)
+  // subtestName returns the full name of the next subtest called name, with
+  // spaces replaced, and numbered if it is empty or not the first.
+  private subtestName(name: string): string {
+    const base = `${this.testName}/${subtestText(name)}`
+    for (;;) {
+      const n = this.subtestNames.get(base) ?? 0
+      this.subtestNames.set(base, n + 1)
+      const full =
+        n === 0 && name !== '' ? base : `${base}#${String(n).padStart(2, '0')}`
+      if (full === base || !this.subtestNames.has(full)) {
+        this.subtestNames.set(full, this.subtestNames.get(full) ?? 1)
+        return full
+      }
+    }
+  }
+
+  public async Run(name: string, fn: TestFunc | null): Promise<boolean> {
+    const child = new T(this.subtestName(name))
+    if (verboseMode) {
+      console.log('=== RUN   ' + $.jsString(child.testName))
+    }
+    const start = Date.now()
     try {
-      await fn(child)
+      await fn!(child)
     } catch (err) {
       if (isProcessExitError(err)) {
         throw err
@@ -220,9 +253,24 @@ export class T {
         child.logPanic(err)
       }
     }
+
+    // Its result, and those of its own subtests, are printed after this test's.
+    const result =
+      child.Failed() ? 'FAIL'
+      : child.Skipped() ? 'SKIP'
+      : 'PASS'
+    if (child.Failed() || verboseMode) {
+      const elapsed = ((Date.now() - start) / 1000).toFixed(2)
+      this.results.push(
+        ...[
+          `--- ${result}: ${$.jsString(child.testName)} (${elapsed}s)`,
+          ...child.results,
+        ].map((line) => '    ' + line),
+      )
+      await child.flushLogs()
+    }
     if (child.Failed()) {
       this.Fail()
-      await child.flushLogs()
       return false
     }
     return true
@@ -293,29 +341,95 @@ export class T {
 
   public Attr(_key: string, _value: string): void {}
 
+  // Context returns a context that is canceled before the cleanups run.
   public Context(): context.Context {
-    return context.Background()
+    this.context ??= context.WithCancel(context.Background())
+    return this.context[0]
   }
 
-  public Output(): null {
-    return null
+  // Deadline returns the time at which the test binary runs out of time, which
+  // a test here does not know.
+  public Deadline(): [time.Time, boolean] {
+    return [new time.Time(), false]
+  }
+
+  // Output returns a writer of lines to the log of the test.
+  public Output(): io.Writer {
+    this.output ??= new testOutput((line) => this.pushLog(line))
+    return this.output
   }
 
   public private(): void {}
 
+  // runCleanups calls the cleanups, the last one first, with those that they
+  // add. Each is called even if another panics.
   public async runCleanups(): Promise<void> {
-    for (let i = this.cleanups.length - 1; i >= 0; i--) {
-      await this.cleanups[i]()
+    this.context?.[1]?.()
+    let failure: { err: unknown } | null = null
+    for (let fn = this.cleanups.pop(); fn; fn = this.cleanups.pop()) {
+      try {
+        await fn()
+      } catch (err) {
+        failure ??= { err }
+      }
+    }
+    if (failure !== null) {
+      throw failure.err
     }
   }
 
   public async flushLogs(): Promise<void> {
     // Settle every pending entry so the printed log carries the final text.
+    this.output?.flush()
     const pending = this.pendingLogText
     this.pendingLogText = []
     await Promise.all(pending)
-    for (const line of this.logs) {
-      console.log('    ' + line)
+    // The lines of an entry after its first are indented further, as in Go.
+    for (const text of this.logs) {
+      console.log('    ' + $.jsString(text).replace(/\n(?!$)/g, '\n        '))
+    }
+    this.logs = []
+  }
+
+  // printResult prints the result line of a test, and those of its subtests.
+  public printResult(result: string, elapsed: string): void {
+    console.log(`--- ${result}: ${this.testName} (${elapsed}s)`)
+    for (const line of this.results) {
+      console.log(line)
+    }
+    this.results = []
+  }
+}
+
+// subtestText returns a name of a subtest without spaces and characters that
+// cannot be printed.
+function subtestText(name: string): string {
+  const text = [...$.jsString(name)].map((c) =>
+    /\s|\x85/.test(c) ? '_'
+    : strconv.IsPrint(c.codePointAt(0)!) ? c
+    : strconv.QuoteRune(c.codePointAt(0)!).slice(1, -1),
+  )
+  return $.goString(text.join(''))
+}
+
+// testOutput is the writer of T.Output, which logs each line once it ends.
+class testOutput {
+  private rest = ''
+
+  constructor(private readonly log: (line: string) => void) {}
+
+  Write(p: $.Bytes): [number, $.GoError] {
+    const lines = (this.rest + $.bytesToString(p)).split('\n')
+    this.rest = lines.pop()!
+    lines.forEach(this.log)
+    return [$.len(p), null]
+  }
+
+  // flush logs a line that has not ended.
+  flush(): void {
+    if (this.rest !== '') {
+      this.log(this.rest)
+      this.rest = ''
     }
   }
 }
@@ -343,7 +457,7 @@ export class B extends T {
     super(name)
   }
 
-  public async Run(name: string, fn: BenchmarkFunc): Promise<boolean> {
+  public async Run(name: string, fn: BenchmarkFunc | null): Promise<boolean> {
     // A benchmark with sub-benchmarks prints no result of its own.
     this.hasSub = true
 
@@ -411,8 +525,8 @@ export class B extends T {
     this.extra.set(unit, n)
   }
 
-  public RunParallel(fn: (pb: PB) => void): void {
-    fn(new PB(this.N))
+  public RunParallel(fn: ((pb: PB) => void) | null): void {
+    fn!(new PB(this.N))
   }
 
   // Loop reports whether the benchmark should keep running, as in Go: the
@@ -441,7 +555,7 @@ export class B extends T {
   }
 
   // runN runs the benchmark function once with N set to n.
-  public async runN(fn: BenchmarkFunc, n: number): Promise<void> {
+  public async runN(fn: BenchmarkFunc | null, n: number): Promise<void> {
     // Each run starts with a fresh timer.
     this.N = n
     this.duration = 0
@@ -451,7 +565,7 @@ export class B extends T {
 
     // A failure is recorded, and the timer stops however the run ends.
     try {
-      await fn(this)
+      await fn!(this)
     } catch (err) {
       if (isProcessExitError(err)) {
         throw err
@@ -521,7 +635,7 @@ function prettyMetric(x: number, unit: string): string {
 // runBenchmark runs the benchmark function with increasing values of b.N
 // until it takes at least b.benchTime, as go test does, and prints the
 // result. It returns whether the benchmark passed.
-async function runBenchmark(b: B, fn: BenchmarkFunc): Promise<boolean> {
+async function runBenchmark(b: B, fn: BenchmarkFunc | null): Promise<boolean> {
   // One iteration shows whether the benchmark sizes its own loop.
   await b.runN(fn, 1)
 
@@ -660,24 +774,34 @@ export async function runTests(
             }
           }
         }
-        await t.runCleanups()
+        try {
+          await t.runCleanups()
+        } catch (err) {
+          if (isProcessExitError(err)) {
+            throw err
+          }
+          t.Fail()
+          if (!(err instanceof TestControl)) {
+            t.logPanic(err)
+          }
+        }
         const elapsed = ((Date.now() - start) / 1000).toFixed(2)
         if (t.Skipped()) {
           if (options.verbose) {
             await t.flushLogs()
           }
-          console.log('--- SKIP: ' + test.name + ' (' + elapsed + 's)')
+          t.printResult('SKIP', elapsed)
           continue
         }
         if (t.Failed()) {
           failed++
           await t.flushLogs()
-          console.log('--- FAIL: ' + test.name + ' (' + elapsed + 's)')
+          t.printResult('FAIL', elapsed)
           continue
         }
         if (options.verbose) {
           await t.flushLogs()
-          console.log('--- PASS: ' + test.name + ' (' + elapsed + 's)')
+          t.printResult('PASS', elapsed)
         }
       }
     }
