@@ -118,7 +118,7 @@ func newOverrideBoundary(overridePkgs []*types.Package, overrideFacts *OverrideF
 
 	// Override types join by method set, interfaces by method name.
 	sortNamedTypes(concretes)
-	b.methodSets = implementationMethodSets(concretes)
+	b.methodSets = implementationMethodSets(concretes, newMethodSetCache())
 	b.methodSetIndex = indexImplementationMethodSets(b.methodSets)
 	for idx, iface := range b.ifaces {
 		for i := range iface.NumMethods() {

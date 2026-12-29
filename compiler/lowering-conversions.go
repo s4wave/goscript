@@ -716,9 +716,10 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 	// An override method takes its receiver unwrapped, since hand-written
 	// methods do not unwrap a variable reference or a boxed pointer.
 	localReceiver := receiverExpr
+	nilSafeOverride := isNilReceiverOverrideMethod(receiver, method.Name())
 	override := o.receiverUsesOverridePackage(signature.Recv().Type())
 	if override {
-		if nilReceiverOverrideMethods[method.FullName()] {
+		if nilSafeOverride {
 			receiverExpr = o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValueOrNil) + "(" + receiverExpr + ")"
 		} else {
 			receiverExpr = o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
@@ -726,12 +727,13 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 		}
 	}
 
-	// A receiver that lowers to the type's own name is a value of it, whose
-	// method is called on the value.
-	if receiverExpr == o.namedTypeExpr(ctx, receiver) {
+	// Format the argument list once and check for a value-typed receiver match.
+	joinedArgs := joinCallArgs(args)
+	receiverType := o.namedTypeExpr(ctx, receiver)
+	if receiverExpr == receiverType {
 		call := o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
-			"<" + o.namedTypeExpr(ctx, receiver) + ">(" + receiverExpr + ")." +
-			methodMemberName(name) + "(" + strings.Join(args, ", ") + ")"
+			"<" + receiverType + ">(" + receiverExpr + ")." +
+			methodMemberName(name) + "(" + joinedArgs + ")"
 		return call, diagnostics, true
 	}
 
@@ -743,13 +745,12 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 		absent := ctx.importPaths[pkgPath] == "" && !o.hasGeneratedImportPackage(ctx.model, pkgPath)
 		// A nil-safe override method is called through its prototype, since
 		// its receiver may be nil, which has no methods to call.
-		if !absent && nilReceiverOverrideMethods[method.FullName()] {
-			callArgs := append([]string{receiverExpr}, args...)
-			call := namedValueExpr(ctx, receiver) + ".prototype." + name + ".call(" + strings.Join(callArgs, ", ") + ")"
+		if !absent && nilSafeOverride {
+			call := namedValueExpr(ctx, receiver) + ".prototype." + name + ".call(" + joinReceiverCallArgs(receiverExpr, joinedArgs) + ")"
 			return call, diagnostics, true
 		}
 		if absent || o.isOverrideFieldValue(ctx, selector.X) {
-			call := receiverExpr + "." + methodMemberName(name) + "(" + strings.Join(args, ", ") + ")"
+			call := receiverExpr + "." + methodMemberName(name) + "(" + joinedArgs + ")"
 			return call, diagnostics, true
 		}
 	}
@@ -761,7 +762,7 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 	if crossPackageUnexportedNamedType(ctx, receiver) {
 		call := o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue) +
 			"<any>(" + receiverExpr + ")." + methodMemberName(name) +
-			"(" + strings.Join(args, ", ") + ")"
+			"(" + joinedArgs + ")"
 		return call, diagnostics, true
 	}
 
@@ -769,12 +770,29 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 	// through its prototype. The guard reads the local receiver itself, which
 	// an override receiver's $.pointerValue returns unchanged when the guard
 	// holds.
-	callArgs := append([]string{receiverExpr}, args...)
-	call := namedValueExpr(ctx, receiver) + ".prototype." + name + ".call(" + strings.Join(callArgs, ", ") + ")"
+	call := namedValueExpr(ctx, receiver) + ".prototype." + name + ".call(" + joinReceiverCallArgs(receiverExpr, joinedArgs) + ")"
 	if override {
 		receiverExpr = localReceiver
 	}
-	return directPointerMethodCall(receiverExpr, o.namedTypeExpr(ctx, receiver), name, args, call), diagnostics, true
+	return directPointerMethodCall(receiverExpr, receiverType, name, joinedArgs, call), diagnostics, true
+}
+
+func joinCallArgs(args []string) string {
+	switch len(args) {
+	case 0:
+		return ""
+	case 1:
+		return args[0]
+	default:
+		return strings.Join(args, ", ")
+	}
+}
+
+func joinReceiverCallArgs(receiverExpr, joinedArgs string) string {
+	if joinedArgs == "" {
+		return receiverExpr
+	}
+	return receiverExpr + ", " + joinedArgs
 }
 
 // directPointerMethodCall returns a call of the pointer method name on the
@@ -785,9 +803,9 @@ func (o *LoweringOwner) lowerPointerReceiverMethodCall(
 // direct method call, which it can inline. Only one of the two calls runs,
 // so the arguments are evaluated once; long arguments keep the prototype
 // call alone, so as not to double the code.
-func directPointerMethodCall(receiver, receiverType, name string, args []string, call string) string {
+func directPointerMethodCall(receiver, receiverType, name, joinedArgs, call string) string {
 	// Only a plain local receiver can be read more than once.
-	if !isPlainLocalName(receiver) || len(strings.Join(args, ", ")) > maxDirectCallArgsLen {
+	if !isPlainLocalName(receiver) || len(joinedArgs) > maxDirectCallArgsLen {
 		return call
 	}
 
@@ -797,7 +815,7 @@ func directPointerMethodCall(receiver, receiverType, name string, args []string,
 	if !strings.HasPrefix(member, "[") {
 		member = "." + member
 	}
-	direct := "(" + value + " as " + receiverType + ")" + member + "(" + strings.Join(args, ", ") + ")"
+	direct := "(" + value + " as " + receiverType + ")" + member + "(" + joinedArgs + ")"
 	return "(" + receiver + " !== null && " + value + ".__isVarRef !== true && " +
 		value + ".__goValue === undefined ? " + direct + " : " + call + ")"
 }
@@ -1543,41 +1561,51 @@ func (o *LoweringOwner) isOverrideFieldValue(ctx lowerFileContext, expr ast.Expr
 	return selection != nil && selection.Kind() == types.FieldVal && o.receiverUsesOverridePackage(selection.Recv())
 }
 
-// nilReceiverOverrideMethods are the pointer-receiver methods of override
-// package types that Go defines for a nil receiver, keyed by their full
-// name. Their receiver is passed through unchanged when it is nil, so the
-// override method handles it instead of the call panicking.
-var nilReceiverOverrideMethods = map[string]bool{
-	"(*runtime.Func).Name": true,
+// nilReceiverOSFileMethods are the *os.File methods that Go defines for a nil
+// receiver (reporting os.ErrInvalid as Go's checkValid does).
+var nilReceiverOSFileMethods = map[string]bool{
+	"Chdir":            true,
+	"Chmod":            true,
+	"Chown":            true,
+	"Close":            true,
+	"Fd":               true,
+	"Read":             true,
+	"ReadAt":           true,
+	"ReadDir":          true,
+	"ReadFrom":         true,
+	"Readdir":          true,
+	"Readdirnames":     true,
+	"Seek":             true,
+	"SetDeadline":      true,
+	"SetReadDeadline":  true,
+	"SetWriteDeadline": true,
+	"Stat":             true,
+	"Sync":             true,
+	"SyscallConn":      true,
+	"Truncate":         true,
+	"Write":            true,
+	"WriteAt":          true,
+	"WriteString":      true,
+	"WriteTo":          true,
+}
 
-	// The String method of a nil *bytes.Buffer returns "<nil>".
-	"(*bytes.Buffer).String": true,
-
-	// The methods of a nil *os.File report os.ErrInvalid, as Go's
-	// checkValid does, so they take the nil receiver.
-	"(*os.File).Chdir":            true,
-	"(*os.File).Chmod":            true,
-	"(*os.File).Chown":            true,
-	"(*os.File).Close":            true,
-	"(*os.File).Fd":               true,
-	"(*os.File).Read":             true,
-	"(*os.File).ReadAt":           true,
-	"(*os.File).ReadDir":          true,
-	"(*os.File).ReadFrom":         true,
-	"(*os.File).Readdir":          true,
-	"(*os.File).Readdirnames":     true,
-	"(*os.File).Seek":             true,
-	"(*os.File).SetDeadline":      true,
-	"(*os.File).SetReadDeadline":  true,
-	"(*os.File).SetWriteDeadline": true,
-	"(*os.File).Stat":             true,
-	"(*os.File).Sync":             true,
-	"(*os.File).SyscallConn":      true,
-	"(*os.File).Truncate":         true,
-	"(*os.File).Write":            true,
-	"(*os.File).WriteAt":          true,
-	"(*os.File).WriteString":      true,
-	"(*os.File).WriteTo":          true,
+// isNilReceiverOverrideMethod reports whether a pointer-receiver method of an
+// override package type is defined for a nil receiver, without formatting the
+// full method name.
+func isNilReceiverOverrideMethod(receiver *types.Named, methodName string) bool {
+	if receiver == nil || receiver.Obj() == nil || receiver.Obj().Pkg() == nil {
+		return false
+	}
+	switch receiver.Obj().Pkg().Path() {
+	case "runtime":
+		return receiver.Obj().Name() == "Func" && methodName == "Name"
+	case "bytes":
+		return receiver.Obj().Name() == "Buffer" && methodName == "String"
+	case "os":
+		return receiver.Obj().Name() == "File" && nilReceiverOSFileMethods[methodName]
+	default:
+		return false
+	}
 }
 
 func (o *LoweringOwner) receiverUsesOverridePackage(typ types.Type) bool {

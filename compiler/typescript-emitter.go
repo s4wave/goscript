@@ -2,6 +2,7 @@
 package compiler
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"maps"
@@ -11,9 +12,16 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"golang.org/x/sync/errgroup"
 )
+
+// emitBodyBufferPool reuses temporary buffers used to render a file body before
+// scanning imports and assembling the final output string.
+var emitBodyBufferPool = sync.Pool{
+	New: func() any { return new(bytes.Buffer) },
+}
 
 // TypeScriptEmitOwner owns deterministic TypeScript file emission.
 type TypeScriptEmitOwner struct {
@@ -201,12 +209,18 @@ func (o *TypeScriptEmitOwner) EmitToMemory(
 // renderPackage renders the files of one lowered package, its external
 // embedded files and its index, by slash path.
 func (o *TypeScriptEmitOwner) renderPackage(pkg *loweredPackage, trimTypeInfo bool) map[string]string {
+	// Reuse one pooled body buffer across all files in the package.
 	files := make(map[string]string, len(pkg.files)+1)
+	bodyBuf := emitBodyBufferPool.Get().(*bytes.Buffer)
 	for _, file := range pkg.files {
-		files["@goscript/"+pkg.pkgPath+"/"+file.outputName] = o.renderLoweredFile(pkg, file, trimTypeInfo)
+		files["@goscript/"+pkg.pkgPath+"/"+file.outputName] = o.renderLoweredFileWithBuf(bodyBuf, pkg, file, trimTypeInfo)
 		for name, data := range file.assets {
 			files["@goscript/"+pkg.pkgPath+"/"+name] = string(data)
 		}
+	}
+	if bodyBuf.Cap() <= 1<<20 {
+		bodyBuf.Reset()
+		emitBodyBufferPool.Put(bodyBuf)
 	}
 	files["@goscript/"+pkg.pkgPath+"/index.ts"] = renderIndex(pkg)
 	return files
@@ -214,7 +228,20 @@ func (o *TypeScriptEmitOwner) renderPackage(pkg *loweredPackage, trimTypeInfo bo
 
 // renderLoweredFile orders imports, declarations, and the optional main invocation.
 func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *loweredFile, trimTypeInfo bool) string {
-	body := o.renderLoweredFileBody(pkg, file, trimTypeInfo)
+	bodyBuf := emitBodyBufferPool.Get().(*bytes.Buffer)
+	out := o.renderLoweredFileWithBuf(bodyBuf, pkg, file, trimTypeInfo)
+	if bodyBuf.Cap() <= 1<<20 {
+		bodyBuf.Reset()
+		emitBodyBufferPool.Put(bodyBuf)
+	}
+	return out
+}
+
+func (o *TypeScriptEmitOwner) renderLoweredFileWithBuf(bodyBuf *bytes.Buffer, pkg *loweredPackage, file *loweredFile, trimTypeInfo bool) string {
+	// Render the body into bodyBuf first so imports can be filtered against it.
+	bodyBuf.Reset()
+	o.renderLoweredFileBodyInto(bodyBuf, pkg, file, trimTypeInfo)
+	body := bodyBuf.Bytes()
 
 	// The header names the Go source of the file.
 	var b strings.Builder
@@ -233,7 +260,17 @@ func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *lower
 	// Each import binds the namespace of its package. Omit the default
 	// @goscript/builtin namespace import when the file body never references it.
 	builtinImp := o.runtimeOwner.BuiltinImport()
-	usesBuiltin := bodyReferencesIdentifier(body, builtinImp.Alias)
+	hasRemovableBuiltin := false
+	hasSideEffectNamespace := false
+	for _, imp := range file.imports {
+		if !imp.bare && !imp.typeOnly && !imp.sideEffect && imp.alias == builtinImp.Alias && imp.source == builtinImp.Source {
+			hasRemovableBuiltin = true
+		}
+		if !imp.bare && !imp.typeOnly && imp.sideEffect && imp.alias != "" {
+			hasSideEffectNamespace = true
+		}
+	}
+	usesBuiltin := !hasRemovableBuiltin || bodyReferencesIdentifierBytes(body, builtinImp.Alias)
 	wroteImport := false
 	for _, imp := range file.imports {
 		if !imp.bare && !imp.typeOnly && !imp.sideEffect && imp.alias == builtinImp.Alias && imp.source == builtinImp.Source && !usesBuiltin {
@@ -260,22 +297,27 @@ func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *lower
 	// TypeScript drops a namespace import that the file reads only as types,
 	// which would skip the package's initialization. A bare import keeps the
 	// module edge unless the file calls through the namespace.
-	called := calledNamespaces(body, file.imports)
-	sideEffectImports := make(map[string]bool)
-	for _, imp := range file.imports {
-		if imp.bare || imp.typeOnly || !imp.sideEffect || called[imp.alias] || sideEffectImports[imp.source] {
-			continue
+	if hasSideEffectNamespace {
+		called := calledNamespacesBytes(body, file.imports)
+		var sideEffectImports map[string]bool
+		for _, imp := range file.imports {
+			if imp.bare || imp.typeOnly || !imp.sideEffect || called[imp.alias] || sideEffectImports[imp.source] {
+				continue
+			}
+			if sideEffectImports == nil {
+				sideEffectImports = make(map[string]bool)
+			}
+			sideEffectImports[imp.source] = true
+			wroteImport = true
+			b.WriteString("import \"")
+			b.WriteString(imp.source)
+			b.WriteString("\"\n")
 		}
-		sideEffectImports[imp.source] = true
-		wroteImport = true
-		b.WriteString("import \"")
-		b.WriteString(imp.source)
-		b.WriteString("\"\n")
 	}
 	if wroteImport {
 		b.WriteString("\n")
 	}
-	b.WriteString(body)
+	b.Write(body)
 
 	// The file ends in one newline.
 	out := b.String()
@@ -285,10 +327,12 @@ func (o *TypeScriptEmitOwner) renderLoweredFile(pkg *loweredPackage, file *lower
 	return out + "\n"
 }
 
-// renderLoweredFileBody renders the declarations of file after its imports.
-func (o *TypeScriptEmitOwner) renderLoweredFileBody(pkg *loweredPackage, file *loweredFile, trimTypeInfo bool) string {
-	var b strings.Builder
-	b.Grow(estimateLoweredFileSize(file))
+// renderLoweredFileBodyInto renders the declarations of file into b.
+func (o *TypeScriptEmitOwner) renderLoweredFileBodyInto(b *bytes.Buffer, pkg *loweredPackage, file *loweredFile, trimTypeInfo bool) {
+	// Pre-grow the buffer and emit any package-name registrations.
+	if est := estimateLoweredFileSize(file); b.Cap() < est {
+		b.Grow(est)
+	}
 	if len(file.typePackageNames) != 0 {
 		quoted := make([]string, len(file.typePackageNames))
 		for idx, name := range file.typePackageNames {
@@ -309,16 +353,19 @@ func (o *TypeScriptEmitOwner) renderLoweredFileBody(pkg *loweredPackage, file *l
 		}
 		wroteDecl = true
 	}
+
+	// Render each lowered declaration in order with blank-line separation.
 	writeDecl := func(decl loweredDecl) {
+		// Emit structs, functions, and raw text declarations.
 		if decl.structType != nil {
 			writeSeparator()
-			renderStruct(&b, decl.structType, o.runtimeOwner, trimTypeInfo)
+			renderStruct(b, decl.structType, o.runtimeOwner, trimTypeInfo)
 			return
 		}
 		if decl.function != nil {
 			writeSeparator()
-			renderFunction(&b, decl.function)
-			renderFunctionTwin(&b, decl.function.twin)
+			renderFunction(b, decl.function)
+			renderFunctionTwin(b, decl.function.twin)
 			if decl.function.name == "main" {
 				hasMain = true
 			}
@@ -352,57 +399,68 @@ func (o *TypeScriptEmitOwner) renderLoweredFileBody(pkg *loweredPackage, file *l
 		b.WriteString("\tawait " + o.runtimeOwner.QualifiedHelper(RuntimeHelperRunMain) + "(main)\n")
 		b.WriteString("}\n")
 	}
-	return b.String()
 }
 
 // calledNamespaces returns the aliases of the namespace imports that code
 // calls through, as alias.name( outside strings and comments. TypeScript keeps
 // a namespace import that the file calls through.
-func calledNamespaces(code string, imports []loweredImport) map[string]bool {
-	aliases := make(map[string]bool, len(imports))
+func calledNamespacesBytes(code []byte, imports []loweredImport) map[string]bool {
+	// Collect side-effect namespace aliases to watch for member calls.
+	var aliases map[string]bool
 	for _, imp := range imports {
 		if imp.alias != "" && imp.sideEffect {
+			if aliases == nil {
+				aliases = make(map[string]bool, 4)
+			}
 			aliases[imp.alias] = true
 		}
 	}
-	called := make(map[string]bool)
 	if len(aliases) == 0 {
-		return called
+		return nil
 	}
-	identEnd := func(start int) int {
-		end := start
-		for end < len(code) && isTSIdentByte(code[end]) {
-			end++
-		}
-		return end
-	}
-	for idx := 0; idx < len(code); {
-		switch char := code[idx]; {
+	var called map[string]bool
+	n := len(code)
+	for idx := 0; idx < n; {
+		char := code[idx]
+		switch {
 		case char == '"' || char == '\'' || char == '`':
-			idx = skipTSString(code, idx)
-		case strings.HasPrefix(code[idx:], "//"):
-			end := strings.IndexByte(code[idx:], '\n')
+			idx = skipTSStringBytes(code, idx)
+		case char == '/' && idx+1 < n && code[idx+1] == '/':
+			end := bytes.IndexByte(code[idx+2:], '\n')
 			if end < 0 {
 				return called
 			}
-			idx += end
-		case strings.HasPrefix(code[idx:], "/*"):
-			end := strings.Index(code[idx+2:], "*/")
+			idx += end + 2
+		case char == '/' && idx+1 < n && code[idx+1] == '*':
+			end := bytes.Index(code[idx+2:], blockCommentEnd)
 			if end < 0 {
 				return called
 			}
 			idx += end + 4
 		case isTSIdentByte(char):
-			end := identEnd(idx)
+			end := idx + 1
+			for end < n && isTSIdentByte(code[end]) {
+				end++
+			}
 			afterMember := idx > 0 && code[idx-1] == '.'
-			alias := code[idx:end]
-			idx = end
-			if afterMember || !aliases[alias] || end >= len(code) || code[end] != '.' {
+			if afterMember || end >= n || code[end] != '.' {
+				idx = end
 				continue
 			}
-			memberEnd := identEnd(end + 1)
-			if memberEnd > end+1 && memberEnd < len(code) && code[memberEnd] == '(' {
-				called[alias] = true
+			aliasBytes := code[idx:end]
+			idx = end
+			if !aliases[string(aliasBytes)] {
+				continue
+			}
+			memberEnd := end + 1
+			for memberEnd < n && isTSIdentByte(code[memberEnd]) {
+				memberEnd++
+			}
+			if memberEnd > end+1 && memberEnd < n && code[memberEnd] == '(' {
+				if called == nil {
+					called = make(map[string]bool, len(aliases))
+				}
+				called[string(aliasBytes)] = true
 				if len(called) == len(aliases) {
 					return called
 				}
@@ -414,39 +472,47 @@ func calledNamespaces(code string, imports []loweredImport) map[string]bool {
 	return called
 }
 
-// bodyReferencesIdentifier reports whether code contains ident as a standalone
-// non-member identifier outside single/double-quoted strings and comments.
-// Template literals are scanned conservatively so ${...} expressions are never
-// missed.
+var blockCommentEnd = []byte("*/")
+
+// bodyReferencesIdentifierBytes reports whether code contains ident as a
+// standalone non-member identifier outside single/double-quoted strings and
+// comments. Template literals are scanned conservatively so ${...} expressions
+// are never missed.
 func bodyReferencesIdentifier(code, ident string) bool {
+	return bodyReferencesIdentifierBytes([]byte(code), ident)
+}
+
+func bodyReferencesIdentifierBytes(code []byte, ident string) bool {
+	// Scan code bytes for a standalone occurrence of ident.
 	if ident == "" {
 		return false
 	}
-
-	// Scan tokens while skipping quoted strings and comments.
-	for idx := 0; idx < len(code); {
-		switch char := code[idx]; {
+	first := ident[0]
+	identLen := len(ident)
+	n := len(code)
+	for idx := 0; idx < n; {
+		char := code[idx]
+		switch {
 		case char == '"' || char == '\'':
-			idx = skipTSString(code, idx)
-		case strings.HasPrefix(code[idx:], "//"):
-			end := strings.IndexByte(code[idx:], '\n')
+			idx = skipTSStringBytes(code, idx)
+		case char == '/' && idx+1 < n && code[idx+1] == '/':
+			end := bytes.IndexByte(code[idx+2:], '\n')
 			if end < 0 {
 				return false
 			}
-			idx += end
-		case strings.HasPrefix(code[idx:], "/*"):
-			end := strings.Index(code[idx+2:], "*/")
+			idx += end + 2
+		case char == '/' && idx+1 < n && code[idx+1] == '*':
+			end := bytes.Index(code[idx+2:], blockCommentEnd)
 			if end < 0 {
 				return false
 			}
 			idx += end + 4
 		case isTSIdentByte(char):
-			end := idx
-			for end < len(code) && isTSIdentByte(code[end]) {
+			end := idx + 1
+			for end < n && isTSIdentByte(code[end]) {
 				end++
 			}
-			afterMember := idx > 0 && code[idx-1] == '.'
-			if !afterMember && code[idx:end] == ident {
+			if end-idx == identLen && char == first && (idx == 0 || code[idx-1] != '.') && string(code[idx:end]) == ident {
 				return true
 			}
 			idx = end
@@ -457,9 +523,9 @@ func bodyReferencesIdentifier(code, ident string) bool {
 	return false
 }
 
-// skipTSString returns the index after the string or template literal that
+// skipTSStringBytes returns the index after the string or template literal that
 // starts at start. A template's substitutions are skipped with it.
-func skipTSString(code string, start int) int {
+func skipTSStringBytes(code []byte, start int) int {
 	quote := code[start]
 	for idx := start + 1; idx < len(code); idx++ {
 		switch code[idx] {
@@ -640,7 +706,7 @@ func structZeroValueDeps(structType *loweredStruct, names map[string]bool) []str
 // fields of another value of the struct type into this one by literal keys.
 // assignStruct uses it instead of copying the fields by their type info,
 // which is much slower.
-func renderStructAssign(b *strings.Builder, structType *loweredStruct, runtimeOwner *RuntimeContractOwner) {
+func renderStructAssign(b *bytes.Buffer, structType *loweredStruct, runtimeOwner *RuntimeContractOwner) {
 	// The method copies each field of source into the receiver by its kind.
 	b.WriteString("\n\tpublic __goscriptAssign(source: ")
 	b.WriteString(structType.name)
@@ -687,7 +753,7 @@ func renderStructAssign(b *strings.Builder, structType *loweredStruct, runtimeOw
 // in field order. It stores each value as it is: the caller passes values that
 // the new struct owns, such as copies. An omitted value is the field's zero
 // value.
-func renderPositionalStructConstructor(b *strings.Builder, structType *loweredStruct, runtimeOwner *RuntimeContractOwner) {
+func renderPositionalStructConstructor(b *bytes.Buffer, structType *loweredStruct, runtimeOwner *RuntimeContractOwner) {
 	// The parameters are the marker and the fields, whose names end in $,
 	// which no Go identifier does, so that they hide no type of a zero value.
 	b.WriteString("\tconstructor(__goscriptValue?: boolean")
@@ -713,7 +779,7 @@ func renderPositionalStructConstructor(b *strings.Builder, structType *loweredSt
 
 // renderPositionalStructClone emits the clone method of a positional struct
 // class, which passes a copy of each field to the constructor.
-func renderPositionalStructClone(b *strings.Builder, structType *loweredStruct, runtimeOwner *RuntimeContractOwner) {
+func renderPositionalStructClone(b *bytes.Buffer, structType *loweredStruct, runtimeOwner *RuntimeContractOwner) {
 	b.WriteString("\tpublic " + structType.cloneMethod + "(): " + structType.name + " {\n")
 	b.WriteString("\t\treturn " + genericCloneStart(structType, runtimeOwner) + "new " + structType.name + "(true")
 	for _, field := range structType.fields {
@@ -766,7 +832,7 @@ func positionalFieldCopy(field loweredStructField, value string, runtimeOwner *R
 const structFreshInitParam = "__goscriptFresh"
 
 // renderStruct emits field storage, value-copy operations, methods, and metadata.
-func renderStruct(b *strings.Builder, structType *loweredStruct, runtimeOwner *RuntimeContractOwner, trimTypeInfo bool) {
+func renderStruct(b *bytes.Buffer, structType *loweredStruct, runtimeOwner *RuntimeContractOwner, trimTypeInfo bool) {
 	markStructValue := runtimeOwner.QualifiedHelper(RuntimeHelperMarkAsStructValue)
 	cloneStructValue := runtimeOwner.QualifiedHelper(RuntimeHelperCloneStructValue)
 	cloneArrayValue := runtimeOwner.QualifiedHelper(RuntimeHelperCloneArrayValue)
@@ -911,7 +977,7 @@ func renderStruct(b *strings.Builder, structType *loweredStruct, runtimeOwner *R
 // renderStructBody emits the members of a struct class that follow its clone
 // method: the assign method, the methods, the prototype setup and the type
 // info, and closes the class.
-func renderStructBody(b *strings.Builder, structType *loweredStruct, runtimeOwner *RuntimeContractOwner, trimTypeInfo bool) {
+func renderStructBody(b *bytes.Buffer, structType *loweredStruct, runtimeOwner *RuntimeContractOwner, trimTypeInfo bool) {
 	registerStructType := runtimeOwner.QualifiedHelper(RuntimeHelperRegisterStructType)
 
 	// The assign method and the methods follow the clone method.
@@ -1038,7 +1104,7 @@ func trimmedRuntimeStructFieldInfoExpr(
 }
 
 // writeLineComment preserves multiline comment text at the requested indentation.
-func writeLineComment(b *strings.Builder, indent string, comment string) {
+func writeLineComment(b *bytes.Buffer, indent string, comment string) {
 	comment = strings.TrimSpace(comment)
 	if comment == "" {
 		return
@@ -1058,7 +1124,7 @@ func writeLineComment(b *strings.Builder, indent string, comment string) {
 }
 
 // renderFunction emits a declaration with receiver bindings and deferred cleanup.
-func renderFunction(b *strings.Builder, fn *loweredFunction) {
+func renderFunction(b *bytes.Buffer, fn *loweredFunction) {
 	if fn.exported {
 		b.WriteString("export ")
 	}
@@ -1107,7 +1173,7 @@ func renderFunction(b *strings.Builder, fn *loweredFunction) {
 
 // renderFunctionTwin emits the twin of a package function and the statement
 // that links the function to it.
-func renderFunctionTwin(b *strings.Builder, twin *loweredFunction) {
+func renderFunctionTwin(b *bytes.Buffer, twin *loweredFunction) {
 	// A function without a twin emits nothing.
 	if twin == nil {
 		return
@@ -1121,7 +1187,7 @@ func renderFunctionTwin(b *strings.Builder, twin *loweredFunction) {
 }
 
 // renderMethod emits a class method with its lowered receiver and return contract.
-func renderMethod(b *strings.Builder, fn *loweredFunction) {
+func renderMethod(b *bytes.Buffer, fn *loweredFunction) {
 	writeIndent(b, 1)
 	b.WriteString("public ")
 	if fn.prototypeDeclaration {
@@ -1181,7 +1247,7 @@ func renderMethod(b *strings.Builder, fn *loweredFunction) {
 }
 
 // renderUnreachableReturn closes non-void paths that lowering marks unreachable.
-func renderUnreachableReturn(b *strings.Builder, fn *loweredFunction, indent int) {
+func renderUnreachableReturn(b *bytes.Buffer, fn *loweredFunction, indent int) {
 	if fn.result == "void" || fn.result == "globalThis.Promise<void>" {
 		return
 	}
@@ -1203,7 +1269,7 @@ func loweredStmtsEndWithTerminal(stmts []loweredStmt) bool {
 }
 
 // renderFunctionTypeParams omits the generic parameter list when it is empty.
-func renderFunctionTypeParams(b *strings.Builder, fn *loweredFunction) {
+func renderFunctionTypeParams(b *bytes.Buffer, fn *loweredFunction) {
 	if len(fn.typeParams) == 0 {
 		return
 	}
@@ -1226,7 +1292,7 @@ func receiverValue(fn *loweredFunction) string {
 }
 
 // renderNamedResults initializes named return variables before the function body.
-func renderNamedResults(b *strings.Builder, results []loweredNamedResult, indent int) {
+func renderNamedResults(b *bytes.Buffer, results []loweredNamedResult, indent int) {
 	for _, result := range results {
 		writeIndent(b, indent)
 		b.WriteString("let ")
@@ -1242,7 +1308,7 @@ func renderNamedResults(b *strings.Builder, results []loweredNamedResult, indent
 }
 
 // renderDeferStack selects disposal semantics from the lowered defer contract.
-func renderDeferStack(b *strings.Builder, state *loweredDeferState, indent int) {
+func renderDeferStack(b *bytes.Buffer, state *loweredDeferState, indent int) {
 	if state == nil || !state.used {
 		return
 	}
@@ -1269,7 +1335,7 @@ func renderDeferStack(b *strings.Builder, state *loweredDeferState, indent int) 
 // return too, calls dispose() in the finally clause, after the result is
 // evaluated; the stack is empty by then if the body or the catch clause has
 // disposed of it. Other defer stacks keep the plain using-declaration shape.
-func renderBodyWithDefer(b *strings.Builder, fn *loweredFunction, indent int) {
+func renderBodyWithDefer(b *bytes.Buffer, fn *loweredFunction, indent int) {
 	if fn.deferState == nil || !fn.deferState.used || !fn.deferState.recover {
 		renderDeferStack(b, fn.deferState, indent)
 		renderStmts(b, fn.body, indent)
@@ -1311,7 +1377,7 @@ func renderBodyWithDefer(b *strings.Builder, fn *loweredFunction, indent int) {
 }
 
 // renderStmts preserves control-flow nesting and automatic-semicolon boundaries.
-func renderStmts(b *strings.Builder, stmts []loweredStmt, indent int) {
+func renderStmts(b *bytes.Buffer, stmts []loweredStmt, indent int) {
 	for idx, stmt := range stmts {
 		renderLeadingLines(b, stmt.leading, indent)
 		if stmt.rangeFunc != nil {
@@ -1387,7 +1453,7 @@ func needsASIBarrier(current loweredStmt, next loweredStmt) bool {
 }
 
 // renderLeadingLines preserves source comments and blank lines before a statement.
-func renderLeadingLines(b *strings.Builder, lines []string, indent int) {
+func renderLeadingLines(b *bytes.Buffer, lines []string, indent int) {
 	for _, line := range lines {
 		if strings.TrimSpace(line) == "" {
 			b.WriteString("\n")
@@ -1400,7 +1466,7 @@ func renderLeadingLines(b *strings.Builder, lines []string, indent int) {
 }
 
 // writeIndentedText indents continuation lines of already-lowered statement text.
-func writeIndentedText(b *strings.Builder, text string, indent int) {
+func writeIndentedText(b *bytes.Buffer, text string, indent int) {
 	line, rest, more := strings.Cut(text, "\n")
 	b.WriteString(line)
 	for more {
@@ -1414,7 +1480,7 @@ func writeIndentedText(b *strings.Builder, text string, indent int) {
 }
 
 // renderSwitch emits grouped case labels and their lowered bodies.
-func renderSwitch(b *strings.Builder, stmt *loweredSwitch, indent int) {
+func renderSwitch(b *bytes.Buffer, stmt *loweredSwitch, indent int) {
 	writeIndent(b, indent)
 	if stmt.label != "" {
 		b.WriteString(stmt.label + ": ")
@@ -1441,7 +1507,7 @@ func renderSwitch(b *strings.Builder, stmt *loweredSwitch, indent int) {
 }
 
 // renderSwitchBody isolates declarations and preserves explicit fallthrough.
-func renderSwitchBody(b *strings.Builder, body []loweredStmt, fallsThrough bool, indent int) {
+func renderSwitchBody(b *bytes.Buffer, body []loweredStmt, fallsThrough bool, indent int) {
 	writeIndent(b, indent)
 	b.WriteString("{\n")
 	renderStmts(b, body, indent+1)
@@ -1454,7 +1520,7 @@ func renderSwitchBody(b *strings.Builder, body []loweredStmt, fallsThrough bool,
 }
 
 // renderRangeFunc carries returns and labeled branches through yield callbacks.
-func renderRangeFunc(b *strings.Builder, stmt *loweredRangeFunc, indent int) {
+func renderRangeFunc(b *bytes.Buffer, stmt *loweredRangeFunc, indent int) {
 	// Declare pending branches in the scope that resumes them.
 	if stmt.returnBranch != nil {
 		if len(stmt.returnBranch.branches) != 0 {
@@ -1563,7 +1629,7 @@ func renderNamedStructConversion(expr *loweredNamedStructConversionExpr) string 
 // renderTypeSwitch evaluates its operand once before testing runtime types. The
 // operand is declared any, because TypeScript cannot infer the type of one that
 // a case body feeds back into, such as the top of a stack the body appends to.
-func renderTypeSwitch(b *strings.Builder, stmt *loweredTypeSwitch, indent int) {
+func renderTypeSwitch(b *bytes.Buffer, stmt *loweredTypeSwitch, indent int) {
 	writeIndent(b, indent)
 	b.WriteString("{\n")
 	writeIndent(b, indent+1)
@@ -1600,7 +1666,7 @@ func renderTypeSwitch(b *strings.Builder, stmt *loweredTypeSwitch, indent int) {
 }
 
 // renderTypeSwitchCase binds the narrowed value for a matching type alternative.
-func renderTypeSwitchCase(b *strings.Builder, varName string, varRef bool, switchCase loweredTypeSwitchCase, indent int) {
+func renderTypeSwitchCase(b *bytes.Buffer, varName string, varRef bool, switchCase loweredTypeSwitchCase, indent int) {
 	if len(switchCase.types) == 0 {
 		return
 	}
@@ -1630,7 +1696,7 @@ func renderTypeSwitchCase(b *strings.Builder, varName string, varRef bool, switc
 
 // renderTypeSwitchSiteCase renders the clause of a switch with a site, which
 // typeSwitchCase selects by its index, and binds the narrowed value.
-func renderTypeSwitchSiteCase(b *strings.Builder, varName string, varRef bool, idx int, switchCase loweredTypeSwitchCase, indent int) {
+func renderTypeSwitchSiteCase(b *bytes.Buffer, varName string, varRef bool, idx int, switchCase loweredTypeSwitchCase, indent int) {
 	writeIndent(b, indent)
 	b.WriteString("case " + strconv.Itoa(idx) + ":\n")
 	renderTypeSwitchInlineBody(b, varName, varRef || switchCase.varRef, typeSwitchCaseVariableType(switchCase), switchCase.binding, switchCase.body, indent+1)
@@ -1656,7 +1722,7 @@ func typeSwitchCaseVariableType(switchCase loweredTypeSwitchCase) string {
 
 // renderTypeSwitchInlineBody scopes the case variable and its lowered statements.
 func renderTypeSwitchInlineBody(
-	b *strings.Builder,
+	b *bytes.Buffer,
 	varName string,
 	varRef bool,
 	varType string,
@@ -1740,7 +1806,7 @@ func renderIndex(pkg *loweredPackage) string {
 }
 
 // writeIndent emits one tab per nesting level.
-func writeIndent(b *strings.Builder, indent int) {
+func writeIndent(b *bytes.Buffer, indent int) {
 	const tabs = "\t\t\t\t\t\t\t\t"
 	for ; indent > len(tabs); indent -= len(tabs) {
 		b.WriteString(tabs)

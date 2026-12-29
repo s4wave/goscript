@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"bytes"
 	"go/ast"
 	"go/constant"
 	"go/token"
@@ -435,7 +436,7 @@ func (o *LoweringOwner) lowerFuncLitArrowWithAsyncCalls(
 	if deferState.used {
 		litFn.recoverReturn = o.recoverReturnStmt(bodyCtx, signature)
 	}
-	var rendered strings.Builder
+	var rendered bytes.Buffer
 	renderStmts(&rendered, paramBindings, 1)
 	renderNamedResults(&rendered, o.lowerNamedResults(ctx, signature), 1)
 	renderBodyWithDefer(&rendered, litFn, 1)

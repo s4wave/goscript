@@ -50,10 +50,11 @@ var formatAnyMethodNames = []string{"Format", "GoString"}
 // which may be compiled methods, override methods, interface methods or
 // formatAnyMethodKey.
 type formatOperandDeps struct {
-	global  bool
-	methods []*types.Func
-	seen    map[types.Type]bool
-	added   map[*types.Func]bool
+	global     bool
+	methods    []*types.Func
+	seen       map[types.Type]bool
+	added      map[*types.Func]bool
+	methodSets *methodSetCache
 }
 
 // formatCallDeps returns what decides a call of called, an asyncWhenOperands
@@ -62,8 +63,8 @@ type formatOperandDeps struct {
 // sort.Interface, is decided by its static type's methods of that
 // interface, and any other by the methods fmt calls on the values it
 // formats.
-func formatCallDeps(pkg *packages.Package, called *types.Func, args []ast.Expr) ([]*types.Func, bool) {
-	deps := &formatOperandDeps{seen: make(map[types.Type]bool), added: make(map[*types.Func]bool)}
+func formatCallDeps(pkg *packages.Package, called *types.Func, args []ast.Expr, methodSets *methodSetCache) ([]*types.Func, bool) {
+	deps := &formatOperandDeps{seen: make(map[types.Type]bool), added: make(map[*types.Func]bool), methodSets: methodSets}
 	signature, _ := called.Type().(*types.Signature)
 	for idx, arg := range args {
 		if iface := operandInterfaceParam(signature, idx); iface != nil {
@@ -96,8 +97,9 @@ func (d *formatOperandDeps) walkInterfaceArg(typ types.Type, iface *types.Interf
 		d.global = true
 		return
 	}
-	methodSet := types.NewMethodSet(typ)
-	for want := range iface.Methods() {
+	methodSet := d.methodSets.get(typ)
+	for i := range iface.NumMethods() {
+		want := iface.Method(i)
 		method, _ := selectionFunc(methodSet.Lookup(want.Pkg(), want.Name()))
 		if method == nil {
 			d.global = true
@@ -149,16 +151,46 @@ func (d *formatOperandDeps) walk(typ types.Type) {
 		return
 	}
 
-	// A concrete type has its own methods.
-	methodSet := types.NewMethodSet(typ)
-	for _, name := range formatMethodNames {
-		if selection := methodSet.Lookup(nil, name); selection != nil {
-			if method, ok := selection.Obj().(*types.Func); ok {
-				d.add(method)
+	// Only named types, anonymous structs, and pointers to them can have methods.
+	if concreteTypeCanHaveMethods(typ) {
+		methodSet := d.methodSets.get(typ)
+		for _, name := range formatMethodNames {
+			if selection := methodSet.Lookup(nil, name); selection != nil {
+				if method, ok := selection.Obj().(*types.Func); ok {
+					d.add(method)
+				}
 			}
 		}
 	}
 	d.walkElements(typ.Underlying())
+}
+
+// concreteTypeCanHaveMethods reports whether an unaliased non-interface type
+// can have a non-empty Go method set.
+func concreteTypeCanHaveMethods(typ types.Type) bool {
+	switch typed := typ.(type) {
+	case *types.Named:
+		return true
+	case *types.Struct:
+		for i := range typed.NumFields() {
+			if typed.Field(i).Embedded() {
+				return true
+			}
+		}
+		return false
+	case *types.Pointer:
+		switch elem := types.Unalias(typed.Elem()).(type) {
+		case *types.Named:
+			return true
+		case *types.Struct:
+			for i := range elem.NumFields() {
+				if elem.Field(i).Embedded() {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // walkElements walks the types of the values fmt formats inside a value of
@@ -175,8 +207,8 @@ func (d *formatOperandDeps) walkElements(typ types.Type) {
 		d.walk(typed.Key())
 		d.walk(typed.Elem())
 	case *types.Struct:
-		for field := range typed.Fields() {
-			d.walk(field.Type())
+		for i := range typed.NumFields() {
+			d.walk(typed.Field(i).Type())
 		}
 	}
 }
@@ -185,7 +217,7 @@ func (d *formatOperandDeps) walkElements(typ types.Type) {
 // type typ.
 func (d *formatOperandDeps) walkInterface(typ types.Type, iface *types.Interface) {
 	// An error is formatted by its Error method.
-	methodSet := types.NewMethodSet(typ)
+	methodSet := d.methodSets.get(typ)
 	if formatMethodSelection(methodSet, "Error") != nil {
 		d.add(universeError)
 		d.add(formatAnyMethodKey)
@@ -247,7 +279,7 @@ func (m *SemanticModel) formatCallAsync(
 	call *ast.CallExpr,
 ) bool {
 	// An operand that may hold anything leaves the function's own coloring.
-	methods, global := formatCallDeps(pkg, called, call.Args)
+	methods, global := formatCallDeps(pkg, called, call.Args, m.methodSets)
 	if global {
 		return m.functionAsync(called)
 	}

@@ -30,6 +30,9 @@ type LoweringOwner struct {
 	// methodsMu guards methods, the result of pointerMethods for each type.
 	methodsMu sync.Mutex
 	methods   map[*types.Named][]types.Object
+
+	// methodSets caches go/types method sets, shared with SemanticModel when available.
+	methodSets *methodSetCache
 }
 
 // LoweringOptions are request-scoped lowering switches.
@@ -55,7 +58,7 @@ func NewLoweringOwner(runtimeOwner *RuntimeContractOwner) *LoweringOwner {
 	if runtimeOwner == nil {
 		runtimeOwner = NewRuntimeContractOwner()
 	}
-	return &LoweringOwner{runtimeOwner: runtimeOwner}
+	return &LoweringOwner{runtimeOwner: runtimeOwner, methodSets: newMethodSetCache()}
 }
 
 // Build converts the semantic model into the compiler IR, collecting every
@@ -114,7 +117,11 @@ func (o *LoweringOwner) Lower(
 
 	// Lower with the override facts of the model's program, which leave out
 	// the overrides it compiles from source.
-	o = &LoweringOwner{runtimeOwner: o.runtimeOwner, facts: model.overrideFacts}
+	methodSets := model.methodSets
+	if methodSets == nil {
+		methodSets = newMethodSetCache()
+	}
+	o = &LoweringOwner{runtimeOwner: o.runtimeOwner, facts: model.overrideFacts, methodSets: methodSets}
 	defer model.activateRuntimePackageNames()()
 	defer setLocalTypeNames(model)()
 
@@ -739,31 +746,34 @@ func (o *LoweringOwner) lowerFile(req lowerFileRequest) (*loweredFile, []Diagnos
 
 	// Lower declarations while recording the sibling modules used as values.
 	ctx := lowerFileContext{
-		externalEmbeds:    req.externalEmbeds,
-		embedAssets:       loweredFile.assets,
-		model:             model,
-		liveQueries:       req.liveQueries,
-		semPkg:            semPkg,
-		file:              file,
-		tokenFile:         semPkg.source.Fset.File(file.Pos()),
-		importAliases:     importAliases,
-		importPaths:       importPaths,
-		importNames:       importNames,
-		importObjects:     importObjects,
-		sourcePath:        sourcePath,
-		localAliases:      localRefs.aliases,
-		refIndex:          req.refIndex,
-		runtimeAliases:    make(map[string]bool),
-		lazyPackageVars:   lazyPackageVars,
-		asyncLazy:         asyncLazy,
-		tempNames:         newTempNameOwner(),
-		topLevel:          true,
-		protobufTSAdapter: protobufTypeScriptAdapter,
-		trimTypeInfo:      trimTypeInfo,
-		displayRoot:       displayRoot,
-		statics:           &staticPool{names: make(map[string]string)},
-		awaitTemp:         new(bool),
-		funcLitAsync:      make(map[*ast.FuncLit]bool),
+		lowerFileShared: &lowerFileShared{
+			externalEmbeds:    req.externalEmbeds,
+			embedAssets:       loweredFile.assets,
+			model:             model,
+			liveQueries:       req.liveQueries,
+			semPkg:            semPkg,
+			importAliases:     importAliases,
+			importPaths:       importPaths,
+			importNames:       importNames,
+			importObjects:     importObjects,
+			sourcePath:        sourcePath,
+			localAliases:      localRefs.aliases,
+			refIndex:          req.refIndex,
+			methodIndex:       methodIndex,
+			runtimeAliases:    make(map[string]bool),
+			lazyPackageVars:   lazyPackageVars,
+			asyncLazy:         asyncLazy,
+			tempNames:         newTempNameOwner(),
+			protobufTSAdapter: protobufTypeScriptAdapter,
+			trimTypeInfo:      trimTypeInfo,
+			displayRoot:       displayRoot,
+			statics:           &staticPool{names: make(map[string]string)},
+			awaitTemp:         new(bool),
+			funcLitAsync:      make(map[*ast.FuncLit]bool),
+		},
+		file:      file,
+		tokenFile: semPkg.source.Fset.File(file.Pos()),
+		topLevel:  true,
 	}
 	appendDecls := func(decls []loweredDecl) {
 		for _, decl := range decls {
@@ -1006,8 +1016,15 @@ const maxFlowBranches = 1000
 // the checker reports such a function and stops narrowing in the files it
 // checks after it.
 func declTooLargeForFlowAnalysis(decl ast.Decl) bool {
+	// Require a function declaration with a body.
 	fn, ok := decl.(*ast.FuncDecl)
 	if !ok || fn.Body == nil {
+		return false
+	}
+
+	// Every branch token takes at least two bytes (if, &&, ||, case, label:),
+	// so a short body cannot exceed maxFlowBranches.
+	if fn.Body.Pos().IsValid() && fn.Body.End().IsValid() && int(fn.Body.End()-fn.Body.Pos()) <= maxFlowBranches*2 {
 		return false
 	}
 
@@ -1127,25 +1144,46 @@ type localFileReferenceAnalysis struct {
 	implicitRuntime map[string]bool
 }
 
+// methodSet returns the cached go/types method set of typ.
+func (o *LoweringOwner) methodSet(typ types.Type) *types.MethodSet {
+	return o.methodSets.get(typ)
+}
+
+// pointerMethodSet returns the cached go/types method set of *named without
+// allocating a fresh *types.Pointer on cache hits.
+func (o *LoweringOwner) pointerMethodSet(named *types.Named) *types.MethodSet {
+	return o.methodSets.getPointer(named)
+}
+
+// computeMethodSet returns types.NewMethodSet(typ) synchronized through the
+// shared method-set cache without retaining a transient key.
+func (o *LoweringOwner) computeMethodSet(typ types.Type) *types.MethodSet {
+	return o.methodSets.compute(typ)
+}
+
 // pointerMethods returns the methods of the method set of a pointer to named.
 // They depend on the type alone, so packages lowered concurrently share them.
-// go/types resolves a named type lazily, which mutates it, so the lock covers
-// the computation and not just the map.
 func (o *LoweringOwner) pointerMethods(named *types.Named) []types.Object {
+	// Return cached method objects when already materialized.
 	o.methodsMu.Lock()
-	defer o.methodsMu.Unlock()
 	if methods, ok := o.methods[named]; ok {
+		o.methodsMu.Unlock()
 		return methods
 	}
-	methodSet := types.NewMethodSet(types.NewPointer(named))
+	o.methodsMu.Unlock()
+
+	// Build the method slice from the shared pointer method set and cache it.
+	methodSet := o.pointerMethodSet(named)
 	methods := make([]types.Object, 0, methodSet.Len())
 	for i := range methodSet.Len() {
 		methods = append(methods, methodSet.At(i).Obj())
 	}
+	o.methodsMu.Lock()
 	if o.methods == nil {
 		o.methods = make(map[*types.Named][]types.Object)
 	}
 	o.methods[named] = methods
+	o.methodsMu.Unlock()
 	return methods
 }
 
@@ -1687,7 +1725,9 @@ func addValueListDeps(
 	// Each value converts to the target at its position.
 	if len(values) == len(targets) {
 		for idx, value := range values {
-			addValue(targets[idx], info.TypeOf(value))
+			if target := targets[idx]; target != nil && typeIsInterface(target) {
+				addValue(target, info.TypeOf(value))
+			}
 		}
 		return
 	}
@@ -1696,11 +1736,23 @@ func addValueListDeps(
 	if len(values) != 1 {
 		return
 	}
+	hasInterface := false
+	for _, target := range targets {
+		if target != nil && typeIsInterface(target) {
+			hasInterface = true
+			break
+		}
+	}
+	if !hasInterface {
+		return
+	}
 	tuple, ok := info.TypeOf(values[0]).(*types.Tuple)
 	if !ok || tuple.Len() != len(targets) {
 		return
 	}
 	for idx, target := range targets {
-		addValue(target, tuple.At(idx).Type())
+		if target != nil && typeIsInterface(target) {
+			addValue(target, tuple.At(idx).Type())
+		}
 	}
 }

@@ -231,10 +231,9 @@ func safeParamName(param *types.Var, idx int) string {
 	return safeIdentifier(param.Name())
 }
 
-// lowerFileContext carries source and scope facts through lowering.
-type lowerFileContext struct {
-	// tokenFile resolves positions in the current file without a shared FileSet lookup.
-	tokenFile *token.File
+// lowerFileShared holds the file-invariant state shared by every value copy of
+// lowerFileContext while lowering one file, keeping the value struct small.
+type lowerFileShared struct {
 	// externalEmbeds selects the embedded files that are written as separate
 	// files, which are recorded in embedAssets (see [loweredFile.assets]).
 	externalEmbeds *ExternalEmbedPolicy
@@ -244,7 +243,6 @@ type lowerFileContext struct {
 	// reads.
 	liveQueries   *liveQueries
 	semPkg        *semanticPackage
-	file          *ast.File
 	importAliases map[string]string
 	importPaths   map[string]string
 	importNames   map[string]string
@@ -252,40 +250,56 @@ type lowerFileContext struct {
 	sourcePath    string
 	localAliases  map[types.Object]string
 	// refIndex resolves sibling-file aliases for package-level objects.
-	refIndex        *packageRefIndex
+	refIndex *packageRefIndex
+	// methodIndex maps named receiver origins to their package method decls.
+	methodIndex     packageMethodIndex
 	lazyPackageVars map[types.Object]bool
 	asyncLazy       *asyncLazyState
-	identAliases    map[types.Object]string
 	// runtimeAliases records the aliases of sibling modules and imported
 	// packages referenced as values by lowering, including synthesized
 	// constructors and method tables.
 	runtimeAliases map[string]bool
+	tempNames      *tempNameOwner
+	// statics holds the static expressions of the file hoisted out of the
+	// code that would evaluate them each time (see hoistStatic).
+	statics *staticPool
+	// awaitTemp is set when the file uses the temporary variable of
+	// conditional awaits (see conditionalAwait), which is then declared.
+	awaitTemp *bool
+	// funcLitAsync records whether each function literal of the file was
+	// lowered async, for the calls through the local that holds it (see
+	// fixedFuncLocal).
+	funcLitAsync map[*ast.FuncLit]bool
+	// namedTypeNames caches namedTypeName per file (immutable file imports/aliases).
+	namedTypeNames map[*types.Named]string
+	// tsTypes caches tsTypeFor per file when no type parameters or functionTypeDepth apply.
+	tsTypes map[types.Type]string
+	// bodyScanner is reused across sequential function bodies in one file.
+	bodyScanner       *funcBodyScanner
+	displayRoot       string
+	protobufTSAdapter bool
+	trimTypeInfo      bool
+}
+
+// lowerFileContext carries source and scope facts through lowering.
+type lowerFileContext struct {
+	*lowerFileShared
+	// tokenFile resolves positions in the current file without a shared FileSet lookup.
+	tokenFile    *token.File
+	file         *ast.File
+	identAliases map[types.Object]string
 	// pointerTargets names the locals that hold the struct that a pointer
 	// receiver, parameter or local points to (see pointerTargetLocals).
 	pointerTargets map[types.Object]string
 	// pointerTargetDecls lists the pointer locals in pointerTargets that
 	// each statement declares.
-	pointerTargetDecls            map[ast.Stmt][]*ast.Ident
-	identAliasRefs                map[types.Object]bool
-	tempNames                     *tempNameOwner
-	signature                     *types.Signature
-	typeParams                    map[string]bool
-	staticTypeParams              map[string]bool
-	asyncFunction                 bool
-	protobufGeneratedSyncFunction bool
-	// syncDirectiveFunction is set in the body of a function that
-	// //goscript:sync marks, outside its function literals. Its calls that
-	// may suspend are checked to return a value instead of awaited.
-	syncDirectiveFunction bool
-	// callSiteFunction is set in the body of a function that
-	// //goscript:callsite marks, outside its function literals. The call sites
-	// it passes link its own (see lowering-call-sites.go).
-	callSiteFunction  bool
-	functionTypeDepth int
-	deferState        *loweredDeferState
-	// recoveringPanic is set in the body of a function that holds the panic it
-	// may recover in a local (see recoveringLocal).
-	recoveringPanic bool
+	pointerTargetDecls map[ast.Stmt][]*ast.Ident
+	identAliasRefs     map[types.Object]bool
+	signature          *types.Signature
+	typeParams         map[string]bool
+	staticTypeParams   map[string]bool
+	functionTypeDepth  int
+	deferState         *loweredDeferState
 	// reflectTwin holds the callback parameters of the function whose twin
 	// is being lowered, and twinCallee the callee of the call being lowered
 	// when the call passes one of them on to the twin of the callee (see
@@ -298,7 +312,6 @@ type lowerFileContext struct {
 	// temporary too, a Go function value that takes Go-shaped arguments.
 	hoistArgsCall *ast.CallExpr
 	hoistedArgs   *[]string
-	hoistedCallee bool
 	// borrow holds the borrowed results of the function being lowered and
 	// the calls in it that borrow results (see lowering-borrowed-results.go).
 	borrow *borrowState
@@ -309,15 +322,9 @@ type lowerFileContext struct {
 	// being lowered, also those of its function literals, that keep arrays
 	// (see lowering-local-literals.go).
 	localLiterals map[*ast.CompositeLit]bool
-	// copyValues is whether the struct values lowered are read after the
-	// expression that lowers them, as by a method value or a defer or go
-	// statement, so that they are copied even for a method or function that
-	// only reads them.
-	copyValues bool
-	// transientAddress is whether a field address being lowered is passed to
-	// a transient pointer parameter, so that it may be a new reference
-	// rather than the stable one (see markTransientPointers).
-	transientAddress bool
+	// bodyAssigned holds objects reassigned anywhere in the current function
+	// body, letting objectAssignedInBlock skip AST walks when absent.
+	bodyAssigned map[types.Object]bool
 	// exprTemps maps the operands of a compound assignment target that have
 	// side effects to the temporaries that hold their values, which the
 	// target reads instead of evaluating them again (see
@@ -328,48 +335,59 @@ type lowerFileContext struct {
 	// window directly (see rangeWindowElement).
 	rangeElements []rangeElementAccess
 	rangeBranch   *loweredRangeBranch
-	rangeBreak    bool
-	rangeContinue bool
 	// gotoJumps maps the labels that gotos can reach to the statements that
 	// jump to them (see lowerStmtListAfter).
 	gotoJumps map[string]gotoJump
 	// gotoHoist holds the variables of a goto state machine declared ahead
 	// of it (see lowerGotoDispatch).
-	gotoHoist           *gotoHoist
-	functionScopedDecls bool
-	loopLabel           string
-	switchBreak         bool
+	gotoHoist *gotoHoist
+	loopLabel string
 	// switchLabel labels the switch that an unlabeled break leaves, when a
 	// goto loop lies between them.
-	switchLabel       string
-	topLevel          bool
-	protobufTSAdapter bool
-	trimTypeInfo      bool
-	// statics holds the static expressions of the file hoisted out of the
-	// code that would evaluate them each time (see hoistStatic).
-	statics *staticPool
+	switchLabel string
 	// loopWindows are the slices whose windows enclosing loops read once,
 	// whose elements and lengths read the window (see loopSliceWindows).
 	loopWindows []loopSliceWindow
-	// awaitTemp is set when the file uses the temporary variable of
-	// conditional awaits (see conditionalAwait), which is then declared.
-	awaitTemp *bool
-	// funcLitAsync records whether each function literal of the file was
-	// lowered async, for the calls through the local that holds it (see
-	// fixedFuncLocal).
-	funcLitAsync map[*ast.FuncLit]bool
 	// nestedFunctions collects the lowered function literals of the current
 	// literal body, whose awaits do not make that body async.
 	nestedFunctions *[]string
-
 	// rangeLabels maps visible labels to their statements in the current yield.
 	rangeLabels map[string]ast.Stmt
 	// rangeLoop is the range statement whose body runs in the current yield.
 	rangeLoop *ast.RangeStmt
+
+	// Packed scope flags keep lowerFileContext compact on the call stack.
+	asyncFunction                 bool
+	protobufGeneratedSyncFunction bool
+	// syncDirectiveFunction is set in the body of a function that
+	// //goscript:sync marks, outside its function literals. Its calls that
+	// may suspend are checked to return a value instead of awaited.
+	syncDirectiveFunction bool
+	// callSiteFunction is set in the body of a function that
+	// //goscript:callsite marks, outside its function literals. The call sites
+	// it passes link its own (see lowering-call-sites.go).
+	callSiteFunction bool
+	// recoveringPanic is set in the body of a function that holds the panic it
+	// may recover in a local (see recoveringLocal).
+	recoveringPanic bool
+	hoistedCallee   bool
+	// copyValues is whether the struct values lowered are read after the
+	// expression that lowers them, as by a method value or a defer or go
+	// statement, so that they are copied even for a method or function that
+	// only reads them.
+	copyValues bool
+	// transientAddress is whether a field address being lowered is passed to
+	// a transient pointer parameter, so that it may be a new reference
+	// rather than the stable one (see markTransientPointers).
+	transientAddress    bool
+	rangeBreak          bool
+	rangeContinue       bool
+	functionScopedDecls bool
+	switchBreak         bool
+	topLevel            bool
 	// noGoto records that an enclosing statement subtree contains no goto,
 	// including inside function literals, so nested lists need no further scan.
-	noGoto      bool
-	displayRoot string
+	noGoto bool
 }
 
 func (ctx lowerFileContext) diagnosticPosition(pos token.Pos) *DiagnosticPosition {
@@ -940,7 +958,7 @@ func lazyPackageVarsWithDeclFiles(semPkg *semanticPackage, declFiles map[types.O
 					}
 					if funcRefs[obj] &&
 						(valueIdx >= len(valueSpec.Values) ||
-							!initializerMayHaveRuntimeEffects(lowerFileContext{semPkg: semPkg}, valueSpec.Values[valueIdx])) {
+							!initializerMayHaveRuntimeEffects(lowerFileContext{lowerFileShared: &lowerFileShared{semPkg: semPkg}}, valueSpec.Values[valueIdx])) {
 						lazy[obj] = true
 						continue
 					}
@@ -991,8 +1009,11 @@ type packageVarInit struct {
 // stay eager, so they still run at package initialization, as do those of
 // blank variables, which are never read.
 func markLazyReaders(semPkg *semanticPackage, lazy, otherFile map[types.Object]bool, inits []packageVarInit) {
+	if len(otherFile) == 0 || len(inits) == 0 {
+		return
+	}
 	// Each pass marks the readers of the variables marked so far.
-	ctx := lowerFileContext{semPkg: semPkg}
+	var ctx lowerFileContext
 	for changed := true; changed; {
 		changed = false
 		for _, init := range inits {
@@ -1002,6 +1023,9 @@ func markLazyReaders(semPkg *semanticPackage, lazy, otherFile map[types.Object]b
 			}
 
 			// Mark a reader whose initializer has no runtime effects.
+			if ctx.lowerFileShared == nil {
+				ctx = lowerFileContext{lowerFileShared: &lowerFileShared{semPkg: semPkg}}
+			}
 			if initializerMayHaveRuntimeEffects(ctx, init.expr) {
 				continue
 			}
@@ -1168,11 +1192,13 @@ func (o *LoweringOwner) packageVarHasAsyncLazyInit(ctx lowerFileContext, obj typ
 
 	// Find the initializer among the package's var declarations.
 	initCtx := lowerFileContext{
-		model:       ctx.model,
-		liveQueries: ctx.liveQueries,
-		semPkg:      semPkg,
-		asyncLazy:   ctx.asyncLazy,
-		topLevel:    true,
+		lowerFileShared: &lowerFileShared{
+			model:       ctx.model,
+			liveQueries: ctx.liveQueries,
+			semPkg:      semPkg,
+			asyncLazy:   ctx.asyncLazy,
+		},
+		topLevel: true,
 	}
 	for _, file := range semPkg.source.Syntax {
 		for _, decl := range file.Decls {

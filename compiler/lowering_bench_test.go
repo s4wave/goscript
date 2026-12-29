@@ -176,18 +176,21 @@ func newLoweringBenchFixture(tb testing.TB) *loweringBenchFixture {
 		associated := owner.methodDeclsForFileTypes(semPkg, file, methodIndex)
 		localRefs := owner.analyzeLocalFileReferences(semPkg, file, sourcePath, associated, declFiles, outputNames)
 		ctx := lowerFileContext{
-			model:           model,
-			semPkg:          semPkg,
-			file:            file,
-			importAliases:   make(map[string]string),
-			importPaths:     make(map[string]string),
-			importNames:     make(map[string]string),
-			importObjects:   make(map[*types.PkgName]string),
-			sourcePath:      sourcePath,
-			localAliases:    localRefs.aliases,
-			lazyPackageVars: semPkg.lazyVars,
-			tempNames:       newTempNameOwner(),
-			topLevel:        true,
+			lowerFileShared: &lowerFileShared{
+				model:           model,
+				semPkg:          semPkg,
+				importAliases:   make(map[string]string),
+				importPaths:     make(map[string]string),
+				importNames:     make(map[string]string),
+				importObjects:   make(map[*types.PkgName]string),
+				sourcePath:      sourcePath,
+				localAliases:    localRefs.aliases,
+				methodIndex:     methodIndex,
+				lazyPackageVars: semPkg.lazyVars,
+				tempNames:       newTempNameOwner(),
+			},
+			file:     file,
+			topLevel: true,
 		}
 		if filepath.Base(sourcePath) == "bench.go" {
 			benchFile = loweringBenchFile{

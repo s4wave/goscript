@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"bytes"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -190,44 +191,270 @@ func collectLocalAssignments(pkg *packages.Package) *localAssignments {
 		reassigned: make(map[types.Object]bool),
 		values:     make(map[types.Object]ast.Expr),
 	}
-	mark := func(targets ...ast.Expr) {
-		for _, target := range targets {
-			ident, ok := ast.Unparen(target).(*ast.Ident)
-			if !ok {
-				continue
-			}
-			if obj := pkg.TypesInfo.ObjectOf(ident); obj != nil && ident.Pos() != obj.Pos() {
-				assignments.reassigned[obj] = true
-			}
-		}
-	}
+	info := pkg.TypesInfo
 	for _, file := range pkg.Syntax {
-		ast.Inspect(file, func(node ast.Node) bool {
-			switch typed := node.(type) {
-			case *ast.AssignStmt:
-				mark(typed.Lhs...)
-				if typed.Tok == token.DEFINE && len(typed.Lhs) == len(typed.Rhs) {
-					for idx, lhs := range typed.Lhs {
-						ident, ok := lhs.(*ast.Ident)
-						if !ok {
-							continue
-						}
-						if obj := pkg.TypesInfo.Defs[ident]; obj != nil {
-							assignments.values[obj] = ast.Unparen(typed.Rhs[idx])
+		for _, decl := range file.Decls {
+			switch typed := decl.(type) {
+			case *ast.FuncDecl:
+				if typed.Body != nil {
+					collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+				}
+			case *ast.GenDecl:
+				for _, spec := range typed.Specs {
+					if vs, ok := spec.(*ast.ValueSpec); ok {
+						for _, val := range vs.Values {
+							collectLocalAssignmentsInExpr(info, assignments, val)
 						}
 					}
 				}
-			case *ast.IncDecStmt:
-				mark(typed.X)
-			case *ast.RangeStmt:
-				if typed.Tok == token.ASSIGN {
-					mark(typed.Key, typed.Value)
+			}
+		}
+	}
+	return assignments
+}
+
+func markLocalAssigned(info *types.Info, reassigned map[types.Object]bool, target ast.Expr) {
+	if target == nil {
+		return
+	}
+	ident, ok := ast.Unparen(target).(*ast.Ident)
+	if !ok {
+		return
+	}
+	if obj := info.ObjectOf(ident); obj != nil && ident.Pos() != obj.Pos() {
+		reassigned[obj] = true
+	}
+}
+
+func collectLocalAssignmentsInStmts(info *types.Info, assignments *localAssignments, stmts []ast.Stmt) {
+	for _, stmt := range stmts {
+		collectLocalAssignmentsInStmt(info, assignments, stmt)
+	}
+}
+
+func collectLocalAssignmentsInStmt(info *types.Info, assignments *localAssignments, stmt ast.Stmt) {
+	if stmt == nil {
+		return
+	}
+	switch typed := stmt.(type) {
+	case *ast.AssignStmt:
+		for _, lhs := range typed.Lhs {
+			markLocalAssigned(info, assignments.reassigned, lhs)
+			collectLocalAssignmentsInExpr(info, assignments, lhs)
+		}
+		for _, rhs := range typed.Rhs {
+			collectLocalAssignmentsInExpr(info, assignments, rhs)
+		}
+		if typed.Tok == token.DEFINE && len(typed.Lhs) == len(typed.Rhs) {
+			for idx, lhs := range typed.Lhs {
+				ident, ok := lhs.(*ast.Ident)
+				if !ok {
+					continue
+				}
+				if obj := info.Defs[ident]; obj != nil {
+					assignments.values[obj] = ast.Unparen(typed.Rhs[idx])
+				}
+			}
+		}
+	case *ast.IncDecStmt:
+		markLocalAssigned(info, assignments.reassigned, typed.X)
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.RangeStmt:
+		if typed.Tok == token.ASSIGN {
+			markLocalAssigned(info, assignments.reassigned, typed.Key)
+			markLocalAssigned(info, assignments.reassigned, typed.Value)
+		}
+		collectLocalAssignmentsInExpr(info, assignments, typed.Key)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Value)
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+	case *ast.BlockStmt:
+		collectLocalAssignmentsInStmts(info, assignments, typed.List)
+	case *ast.IfStmt:
+		collectLocalAssignmentsInStmt(info, assignments, typed.Init)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Cond)
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+		collectLocalAssignmentsInStmt(info, assignments, typed.Else)
+	case *ast.ForStmt:
+		collectLocalAssignmentsInStmt(info, assignments, typed.Init)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Cond)
+		collectLocalAssignmentsInStmt(info, assignments, typed.Post)
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+	case *ast.SwitchStmt:
+		collectLocalAssignmentsInStmt(info, assignments, typed.Init)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Tag)
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+	case *ast.TypeSwitchStmt:
+		collectLocalAssignmentsInStmt(info, assignments, typed.Init)
+		collectLocalAssignmentsInStmt(info, assignments, typed.Assign)
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+	case *ast.CaseClause:
+		for _, expr := range typed.List {
+			collectLocalAssignmentsInExpr(info, assignments, expr)
+		}
+		collectLocalAssignmentsInStmts(info, assignments, typed.Body)
+	case *ast.SelectStmt:
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+	case *ast.CommClause:
+		collectLocalAssignmentsInStmt(info, assignments, typed.Comm)
+		collectLocalAssignmentsInStmts(info, assignments, typed.Body)
+	case *ast.LabeledStmt:
+		collectLocalAssignmentsInStmt(info, assignments, typed.Stmt)
+	case *ast.ExprStmt:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.ReturnStmt:
+		for _, res := range typed.Results {
+			collectLocalAssignmentsInExpr(info, assignments, res)
+		}
+	case *ast.DeferStmt:
+		collectLocalAssignmentsInExpr(info, assignments, typed.Call)
+	case *ast.GoStmt:
+		collectLocalAssignmentsInExpr(info, assignments, typed.Call)
+	case *ast.SendStmt:
+		collectLocalAssignmentsInExpr(info, assignments, typed.Chan)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Value)
+	case *ast.DeclStmt:
+		if gen, ok := typed.Decl.(*ast.GenDecl); ok {
+			for _, spec := range gen.Specs {
+				if vs, ok := spec.(*ast.ValueSpec); ok {
+					for _, val := range vs.Values {
+						collectLocalAssignmentsInExpr(info, assignments, val)
+					}
+				}
+			}
+		}
+	}
+}
+
+func collectLocalAssignmentsInExpr(info *types.Info, assignments *localAssignments, expr ast.Expr) {
+	if expr == nil {
+		return
+	}
+	switch typed := expr.(type) {
+	case *ast.Ident, *ast.BasicLit:
+		return
+	case *ast.FuncLit:
+		if typed.Body != nil {
+			collectLocalAssignmentsInStmts(info, assignments, typed.Body.List)
+		}
+	case *ast.ParenExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.SelectorExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.UnaryExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.StarExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.BinaryExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Y)
+	case *ast.IndexExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Index)
+	case *ast.IndexListExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+		for _, idx := range typed.Indices {
+			collectLocalAssignmentsInExpr(info, assignments, idx)
+		}
+	case *ast.SliceExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Low)
+		collectLocalAssignmentsInExpr(info, assignments, typed.High)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Max)
+	case *ast.TypeAssertExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.X)
+	case *ast.CallExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.Fun)
+		for _, arg := range typed.Args {
+			collectLocalAssignmentsInExpr(info, assignments, arg)
+		}
+	case *ast.CompositeLit:
+		for _, elt := range typed.Elts {
+			collectLocalAssignmentsInExpr(info, assignments, elt)
+		}
+	case *ast.KeyValueExpr:
+		collectLocalAssignmentsInExpr(info, assignments, typed.Key)
+		collectLocalAssignmentsInExpr(info, assignments, typed.Value)
+	}
+}
+
+func collectReassignedLocalReads(ctx lowerFileContext, info *types.Info, expr ast.Expr, reads *map[types.Object]bool) {
+	if expr == nil {
+		return
+	}
+	switch typed := expr.(type) {
+	case *ast.BasicLit:
+		return
+	case *ast.Ident:
+		if local, ok := info.Uses[typed].(*types.Var); ok && !local.IsField() && local.Parent() != local.Pkg().Scope() && isReassignedLocal(ctx, local) {
+			if *reads == nil {
+				*reads = make(map[types.Object]bool)
+			}
+			(*reads)[local] = true
+		}
+	case *ast.ParenExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+	case *ast.SelectorExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+	case *ast.UnaryExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+	case *ast.StarExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+	case *ast.BinaryExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+		collectReassignedLocalReads(ctx, info, typed.Y, reads)
+	case *ast.IndexExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+		collectReassignedLocalReads(ctx, info, typed.Index, reads)
+	case *ast.IndexListExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+		for _, idx := range typed.Indices {
+			collectReassignedLocalReads(ctx, info, idx, reads)
+		}
+	case *ast.SliceExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+		collectReassignedLocalReads(ctx, info, typed.Low, reads)
+		collectReassignedLocalReads(ctx, info, typed.High, reads)
+		collectReassignedLocalReads(ctx, info, typed.Max, reads)
+	case *ast.TypeAssertExpr:
+		collectReassignedLocalReads(ctx, info, typed.X, reads)
+	case *ast.CallExpr:
+		collectReassignedLocalReads(ctx, info, typed.Fun, reads)
+		for _, arg := range typed.Args {
+			collectReassignedLocalReads(ctx, info, arg, reads)
+		}
+	case *ast.CompositeLit:
+		for _, elt := range typed.Elts {
+			collectReassignedLocalReads(ctx, info, elt, reads)
+		}
+	case *ast.KeyValueExpr:
+		collectReassignedLocalReads(ctx, info, typed.Key, reads)
+		collectReassignedLocalReads(ctx, info, typed.Value, reads)
+	case *ast.FuncLit:
+		ast.Inspect(typed, func(node ast.Node) bool {
+			if ident, ok := node.(*ast.Ident); ok {
+				if local, ok := info.Uses[ident].(*types.Var); ok && !local.IsField() && local.Parent() != local.Pkg().Scope() && isReassignedLocal(ctx, local) {
+					if *reads == nil {
+						*reads = make(map[types.Object]bool)
+					}
+					(*reads)[local] = true
 				}
 			}
 			return true
 		})
 	}
-	return assignments
 }
 
 // shortDeclFeedsOwnInit reports whether obj, declared as obj := init, is read by
@@ -239,21 +466,12 @@ func shortDeclFeedsOwnInit(ctx lowerFileContext, obj types.Object, init ast.Expr
 	// Most initializers read no variable that is assigned again.
 	info := ctx.semPkg.source.TypesInfo
 	var reads map[types.Object]bool
-	ast.Inspect(init, func(node ast.Node) bool {
-		if ident, ok := node.(*ast.Ident); ok {
-			if local, ok := info.Uses[ident].(*types.Var); ok && !local.IsField() && local.Parent() != local.Pkg().Scope() && isReassignedLocal(ctx, local) {
-				if reads == nil {
-					reads = make(map[types.Object]bool)
-				}
-				reads[local] = true
-			}
-		}
-		return true
-	})
+	collectReassignedLocalReads(ctx, info, init, &reads)
 	if len(reads) == 0 {
 		return false
 	}
 
+	// Find the enclosing block that bounds assignments to the read locals.
 	var scope ast.Node
 	for _, node := range enclosingNodes(ctx.file, obj.Pos(), obj.Pos()) {
 		if _, ok := node.(*ast.BlockStmt); ok {
@@ -535,82 +753,152 @@ func (o *LoweringOwner) lowerTupleReassignmentStmt(
 
 // lowerShortDeclShadowAliases saves outer values and renames declarations whose
 // initializers would otherwise refer to the new bindings in TypeScript.
-func (o *LoweringOwner) lowerShortDeclShadowAliases(
-	ctx lowerFileContext,
-	assign *ast.AssignStmt,
-) (map[types.Object]string, map[types.Object]string, []loweredStmt) {
-	// Resolve the new bindings once for both old-value and new-name aliases.
-	defsByName := make(map[string]types.Object)
-	var defs []types.Object
-	for _, expr := range assign.Lhs {
-		ident, ok := expr.(*ast.Ident)
-		if !ok || ident.Name == "_" {
-			continue
-		}
-		if obj := ctx.semPkg.source.TypesInfo.Defs[ident]; obj != nil {
-			defsByName[ident.Name] = obj
-			defs = append(defs, obj)
+type shortDeclShadowScanner struct {
+	owner      *LoweringOwner
+	ctx        lowerFileContext
+	info       *types.Info
+	assign     *ast.AssignStmt
+	defsBuf    [4]types.Object
+	defs       []types.Object
+	defsByName map[string]types.Object
+	oldAliases map[types.Object]string
+	newAliases map[types.Object]string
+	newDefs    []types.Object
+	prelude    []loweredStmt
+}
+
+func (s *shortDeclShadowScanner) lookupDef(name string) types.Object {
+	if s.defsByName != nil {
+		return s.defsByName[name]
+	}
+	for idx := len(s.defs) - 1; idx >= 0; idx-- {
+		if s.defs[idx].Name() == name {
+			return s.defs[idx]
 		}
 	}
-	if len(defs) == 0 {
-		return nil, nil, nil
+	return nil
+}
+
+func (s *shortDeclShadowScanner) reserve(def types.Object) {
+	if _, exists := s.newAliases[def]; exists {
+		return
+	}
+	if s.newAliases == nil {
+		s.newAliases = make(map[types.Object]string)
+	}
+	s.newAliases[def] = ""
+	s.newDefs = append(s.newDefs, def)
+}
+
+func (s *shortDeclShadowScanner) visitUse(ident *ast.Ident, used types.Object) {
+	// Match uses of an outer variable whose name is redeclared on the left.
+	def := s.lookupDef(ident.Name)
+	if def == nil || objectDeclaredInAssignRHS(used, s.assign) {
+		return
 	}
 
-	// Visit each initializer once. Reserve new aliases in encounter order, but
-	// assign their names after all old-value aliases to preserve emitted names.
-	var oldAliases, newAliases map[types.Object]string
-	var newDefs []types.Object
-	var prelude []loweredStmt
-	reserve := func(def types.Object) {
-		if _, exists := newAliases[def]; exists {
+	// A package or builtin function is not a value, so its old value
+	// needs no alias: it is still lowered by name after the new
+	// binding, as in len := len(a).
+	_, isPackage := used.(*types.PkgName)
+	_, isBuiltin := used.(*types.Builtin)
+	if !isPackage && !isBuiltin && s.oldAliases[used] == "" {
+		if s.oldAliases == nil {
+			s.oldAliases = make(map[types.Object]string)
+		}
+		alias := s.ctx.tempName("Shadow")
+		value := s.owner.lowerIdent(s.ctx, ident, false)
+		s.oldAliases[used] = alias
+		s.prelude = append(s.prelude, loweredStmt{text: "let " + alias + " = " + value})
+	}
+	if used != def {
+		s.reserve(def)
+	}
+}
+
+func (s *shortDeclShadowScanner) walkExpr(expr ast.Expr) {
+	if expr == nil {
+		return
+	}
+	switch typed := expr.(type) {
+	case *ast.BasicLit:
+		return
+	case *ast.Ident:
+		if s.lookupDef(typed.Name) == nil {
 			return
 		}
-		if newAliases == nil {
-			newAliases = make(map[types.Object]string)
+		obj := s.info.Uses[typed]
+		if _, isType := obj.(*types.TypeName); obj != nil && !isType {
+			s.visitUse(typed, obj)
 		}
-		newAliases[def] = ""
-		newDefs = append(newDefs, def)
-	}
-	for _, rhs := range assign.Rhs {
-		walkShortDeclValueUses(ctx.semPkg.source.TypesInfo, rhs, func(ident *ast.Ident, used types.Object) {
-			def := defsByName[ident.Name]
-			if def == nil || objectDeclaredInAssignRHS(used, assign) {
-				return
-			}
-
-			// A package or builtin function is not a value, so its old value
-			// needs no alias: it is still lowered by name after the new
-			// binding, as in len := len(a).
-			_, isPackage := used.(*types.PkgName)
-			_, isBuiltin := used.(*types.Builtin)
-			if !isPackage && !isBuiltin && oldAliases[used] == "" {
-				if oldAliases == nil {
-					oldAliases = make(map[types.Object]string)
+	case *ast.ParenExpr:
+		s.walkExpr(typed.X)
+	case *ast.SelectorExpr:
+		s.walkExpr(typed.X)
+	case *ast.UnaryExpr:
+		s.walkExpr(typed.X)
+	case *ast.StarExpr:
+		s.walkExpr(typed.X)
+	case *ast.BinaryExpr:
+		s.walkExpr(typed.X)
+		s.walkExpr(typed.Y)
+	case *ast.IndexExpr:
+		s.walkExpr(typed.X)
+		s.walkExpr(typed.Index)
+	case *ast.IndexListExpr:
+		s.walkExpr(typed.X)
+		for _, idx := range typed.Indices {
+			s.walkExpr(idx)
+		}
+	case *ast.SliceExpr:
+		s.walkExpr(typed.X)
+		s.walkExpr(typed.Low)
+		s.walkExpr(typed.High)
+		s.walkExpr(typed.Max)
+	case *ast.TypeAssertExpr:
+		s.walkExpr(typed.X)
+		s.walkExpr(typed.Type)
+	case *ast.CallExpr:
+		s.walkExpr(typed.Fun)
+		for _, arg := range typed.Args {
+			s.walkExpr(arg)
+		}
+	case *ast.CompositeLit:
+		s.walkExpr(typed.Type)
+		for _, elt := range typed.Elts {
+			s.walkExpr(elt)
+		}
+	case *ast.KeyValueExpr:
+		if _, ok := typed.Key.(*ast.Ident); !ok {
+			s.walkExpr(typed.Key)
+		}
+		s.walkExpr(typed.Value)
+	default:
+		var inspect func(ast.Node) bool
+		inspect = func(node ast.Node) bool {
+			switch sub := node.(type) {
+			case *ast.Ident:
+				if s.lookupDef(sub.Name) == nil {
+					return false
 				}
-				alias := ctx.tempName("Shadow")
-				value := o.lowerIdent(ctx, ident, false)
-				oldAliases[used] = alias
-				prelude = append(prelude, loweredStmt{text: "let " + alias + " = " + value})
+				obj := s.info.Uses[sub]
+				if _, isType := obj.(*types.TypeName); obj != nil && !isType {
+					s.visitUse(sub, obj)
+				}
+				return false
+			case *ast.SelectorExpr:
+				ast.Inspect(sub.X, inspect)
+				return false
+			case *ast.KeyValueExpr:
+				if _, ok := sub.Key.(*ast.Ident); ok {
+					ast.Inspect(sub.Value, inspect)
+					return false
+				}
 			}
-			if used != def {
-				reserve(def)
-			}
-		})
-		for _, def := range defs {
-			if _, exists := newAliases[def]; !exists && o.mapIndexDefaultUsesShortDeclName(ctx, rhs, def.Name()) {
-				reserve(def)
-			}
+			return true
 		}
+		ast.Inspect(expr, inspect)
 	}
-	for _, def := range defs {
-		if _, exists := newAliases[def]; !exists && shortDeclDefShadowsOuterName(ctx, def.Name(), def) {
-			reserve(def)
-		}
-	}
-	for _, def := range newDefs {
-		newAliases[def] = ctx.tempName("Shadow")
-	}
-	return oldAliases, newAliases, prelude
 }
 
 // walkShortDeclValueUses visits initializer uses in source order, excluding type
@@ -636,6 +924,59 @@ func walkShortDeclValueUses(info *types.Info, expr ast.Expr, visit func(*ast.Ide
 		return true
 	}
 	ast.Inspect(expr, inspect)
+}
+
+func (o *LoweringOwner) lowerShortDeclShadowAliases(
+	ctx lowerFileContext,
+	assign *ast.AssignStmt,
+) (map[types.Object]string, map[types.Object]string, []loweredStmt) {
+	// Resolve the new bindings once for both old-value and new-name aliases.
+	// Keep the scanner on the stack so non-shadowing declarations allocate nothing.
+	s := shortDeclShadowScanner{
+		owner:  o,
+		ctx:    ctx,
+		info:   ctx.semPkg.source.TypesInfo,
+		assign: assign,
+	}
+	s.defs = s.defsBuf[:0]
+	for _, expr := range assign.Lhs {
+		ident, ok := expr.(*ast.Ident)
+		if !ok || ident.Name == "_" {
+			continue
+		}
+		if obj := s.info.Defs[ident]; obj != nil {
+			s.defs = append(s.defs, obj)
+		}
+	}
+	if len(s.defs) == 0 {
+		return nil, nil, nil
+	}
+	if len(s.defs) > 4 {
+		s.defsByName = make(map[string]types.Object, len(s.defs))
+		for _, obj := range s.defs {
+			s.defsByName[obj.Name()] = obj
+		}
+	}
+
+	// Visit each initializer once. Reserve new aliases in encounter order, but
+	// assign their names after all old-value aliases to preserve emitted names.
+	for _, rhs := range assign.Rhs {
+		s.walkExpr(rhs)
+		for _, def := range s.defs {
+			if _, exists := s.newAliases[def]; !exists && o.mapIndexDefaultUsesShortDeclName(ctx, rhs, def.Name()) {
+				s.reserve(def)
+			}
+		}
+	}
+	for _, def := range s.defs {
+		if _, exists := s.newAliases[def]; !exists && shortDeclDefShadowsOuterName(ctx, def.Name(), def) {
+			s.reserve(def)
+		}
+	}
+	for _, def := range s.newDefs {
+		s.newAliases[def] = ctx.tempName("Shadow")
+	}
+	return s.oldAliases, s.newAliases, s.prelude
 }
 
 func shortDeclDefShadowsOuterName(ctx lowerFileContext, name string, def types.Object) bool {
@@ -964,34 +1305,73 @@ func newDeferState(body *ast.BlockStmt) *loweredDeferState {
 // jumpsBackOverDefer reports whether a loop or a goto of body may run a defer
 // statement before a return above it, which is lowered first.
 func jumpsBackOverDefer(body *ast.BlockStmt) bool {
-	defers, jumps := false, false
-	var visit func(node ast.Node, loop bool)
-	visit = func(node ast.Node, loop bool) {
-		ast.Inspect(node, func(child ast.Node) bool {
-			switch typed := child.(type) {
-			case *ast.FuncLit:
-				return false
-			case *ast.DeferStmt:
-				defers = true
-				jumps = jumps || loop
-			case *ast.BranchStmt:
-				jumps = jumps || typed.Tok == token.GOTO
-			case *ast.ForStmt:
-				if !loop {
-					visit(typed.Body, true)
-					return false
-				}
-			case *ast.RangeStmt:
-				if !loop {
-					visit(typed.Body, true)
-					return false
-				}
-			}
-			return true
-		})
+	if body == nil {
+		return false
 	}
-	visit(body, false)
+	var defers, jumps bool
+	walkDeferJumpStmts(body.List, false, &defers, &jumps)
 	return defers && jumps
+}
+
+// walkDeferJumpStmts walks statements without descending into expressions or
+// nested function literals, since defer and goto only occur as statements.
+func walkDeferJumpStmts(stmts []ast.Stmt, loop bool, defers, jumps *bool) {
+	for _, stmt := range stmts {
+		if *defers && *jumps {
+			return
+		}
+		walkDeferJumpStmt(stmt, loop, defers, jumps)
+	}
+}
+
+func walkDeferJumpStmt(stmt ast.Stmt, loop bool, defers, jumps *bool) {
+	if stmt == nil || (*defers && *jumps) {
+		return
+	}
+	switch typed := stmt.(type) {
+	case *ast.DeferStmt:
+		*defers = true
+		if loop {
+			*jumps = true
+		}
+	case *ast.BranchStmt:
+		if typed.Tok == token.GOTO {
+			*jumps = true
+		}
+	case *ast.BlockStmt:
+		walkDeferJumpStmts(typed.List, loop, defers, jumps)
+	case *ast.IfStmt:
+		if typed.Body != nil {
+			walkDeferJumpStmts(typed.Body.List, loop, defers, jumps)
+		}
+		walkDeferJumpStmt(typed.Else, loop, defers, jumps)
+	case *ast.ForStmt:
+		if typed.Body != nil {
+			walkDeferJumpStmts(typed.Body.List, true, defers, jumps)
+		}
+	case *ast.RangeStmt:
+		if typed.Body != nil {
+			walkDeferJumpStmts(typed.Body.List, true, defers, jumps)
+		}
+	case *ast.SwitchStmt:
+		if typed.Body != nil {
+			walkDeferJumpStmts(typed.Body.List, loop, defers, jumps)
+		}
+	case *ast.TypeSwitchStmt:
+		if typed.Body != nil {
+			walkDeferJumpStmts(typed.Body.List, loop, defers, jumps)
+		}
+	case *ast.SelectStmt:
+		if typed.Body != nil {
+			walkDeferJumpStmts(typed.Body.List, loop, defers, jumps)
+		}
+	case *ast.CaseClause:
+		walkDeferJumpStmts(typed.Body, loop, defers, jumps)
+	case *ast.CommClause:
+		walkDeferJumpStmts(typed.Body, loop, defers, jumps)
+	case *ast.LabeledStmt:
+		walkDeferJumpStmt(typed.Stmt, loop, defers, jumps)
+	}
 }
 
 func (o *LoweringOwner) returnNeedsNamedResultDefer(ctx lowerFileContext) bool {
@@ -1102,13 +1482,19 @@ func signatureHasUnsetResults(signature *types.Signature) bool {
 // namedResultShadowAliases names the variables that exprs declare and that hide
 // a named result of the enclosing function.
 func namedResultShadowAliases(ctx lowerFileContext, exprs ...ast.Expr) map[types.Object]string {
-	aliases := make(map[types.Object]string)
+	if ctx.signature == nil {
+		return nil
+	}
+	var aliases map[types.Object]string
 	for _, expr := range exprs {
 		ident, ok := expr.(*ast.Ident)
 		if !ok {
 			continue
 		}
 		if def := ctx.semPkg.source.TypesInfo.Defs[ident]; def != nil && shadowsNamedResult(ctx, def) {
+			if aliases == nil {
+				aliases = make(map[types.Object]string)
+			}
 			aliases[def] = ctx.tempName("Shadow")
 		}
 	}
@@ -1869,7 +2255,7 @@ func (o *LoweringOwner) lowerForClauseStmts(ctx lowerFileContext, stmt ast.Stmt)
 
 	// Several statements, such as the temporaries of a compound assignment,
 	// run in a function of their own.
-	var body strings.Builder
+	var body bytes.Buffer
 	renderStmts(&body, lowered, 0)
 	return minMaxIIFE([]string{strings.TrimSpace(body.String())}, o.nodeAwaits(ctx, stmt)), diagnostics
 }

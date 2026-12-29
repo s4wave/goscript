@@ -843,8 +843,9 @@ func (o *LoweringOwner) overrideTypeInfo(ctx lowerFileContext, sourceType types.
 // overrideStructMethodSignatures describes the exported methods of the method
 // set of a pointer to named, marking those not in the value's method set.
 func (o *LoweringOwner) overrideStructMethodSignatures(named *types.Named) []string {
-	methodSet := types.NewMethodSet(types.NewPointer(named))
-	valueMethods := types.NewMethodSet(named)
+	// Collect signatures from the pointer method set and mark pointer-only methods.
+	methodSet := o.pointerMethodSet(named)
+	valueMethods := o.methodSet(named)
 	signatures := make([]string, 0, methodSet.Len())
 	for i := range methodSet.Len() {
 		selection := methodSet.At(i)
@@ -924,9 +925,9 @@ func (o *LoweringOwner) genericInstanceMethodsExpr(ctx lowerFileContext, named *
 	}
 
 	// The signatures mark the methods that only a pointer has.
-	valueMethods := types.NewMethodSet(named)
+	valueMethods := o.methodSet(named)
 	var signatures []string
-	pointerMethods := types.NewMethodSet(pointer)
+	pointerMethods := o.methodSet(pointer)
 	for i := range pointerMethods.Len() {
 		selection := pointerMethods.At(i)
 		if method, _ := selection.Obj().(*types.Func); method != nil {
@@ -1730,11 +1731,10 @@ func runtimeBasicTypeInfoExpr(helper string, basic *types.Basic, typeName string
 	case basic.Kind() == types.UnsafePointer:
 		name = goRuntimeTypeString(basic)
 	}
-	parts := []string{strconv.Quote(name)}
-	if typeName != "" {
-		parts = append(parts, strconv.Quote(typeName))
+	if typeName == "" {
+		return "/* @__PURE__ */ " + helper + "(\"" + name + "\")"
 	}
-	return "/* @__PURE__ */ " + helper + "(" + strings.Join(parts, ", ") + ")"
+	return "/* @__PURE__ */ " + helper + "(\"" + name + "\", " + strconv.Quote(typeName) + ")"
 }
 
 // shallowRuntimeTypeInfoExpr describes a type inside its own description. It
@@ -1775,13 +1775,23 @@ func (o *LoweringOwner) shallowRuntimeTypeInfoExpr(typ types.Type) string {
 // member of the field value that the forwarder can call.
 func (o *LoweringOwner) runtimeAnonymousStructMethodsExpr(structType *types.Struct, seen map[types.Type]bool) string {
 	// A struct without embedded fields has no methods.
-	methodSet := types.NewMethodSet(types.NewPointer(structType))
+	hasEmbedded := false
+	for i := range structType.NumFields() {
+		if structType.Field(i).Embedded() {
+			hasEmbedded = true
+			break
+		}
+	}
+	if !hasEmbedded {
+		return "[]"
+	}
+	methodSet := o.computeMethodSet(types.NewPointer(structType))
 	if methodSet.Len() == 0 {
 		return "[]"
 	}
 
 	// Each method is described with the embedded field it is promoted from.
-	valueMethodSet := types.NewMethodSet(structType)
+	valueMethodSet := o.methodSet(structType)
 	methods := make([]string, 0, methodSet.Len())
 	for i := range methodSet.Len() {
 		selection := methodSet.At(i)

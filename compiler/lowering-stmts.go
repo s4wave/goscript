@@ -1,6 +1,7 @@
 package compiler
 
 import (
+	"bytes"
 	"cmp"
 	"go/ast"
 	"go/constant"
@@ -18,8 +19,12 @@ import (
 // A type's methods may be declared in other files of its package, and the
 // syntax walks that resolve a local's declaration search the current file.
 func (ctx lowerFileContext) withDeclFile(decl ast.Node) lowerFileContext {
+	pos := decl.Pos()
+	if ctx.file != nil && ctx.file.FileStart <= pos && pos < ctx.file.FileEnd {
+		return ctx
+	}
 	for _, file := range ctx.semPkg.source.Syntax {
-		if file.FileStart <= decl.Pos() && decl.Pos() < file.FileEnd {
+		if file.FileStart <= pos && pos < file.FileEnd {
 			ctx.file = file
 			ctx.tokenFile = ctx.semPkg.source.Fset.File(file.Pos())
 			return ctx
@@ -153,7 +158,7 @@ func (o *LoweringOwner) lowerStmtInto(ctx lowerFileContext, stmt ast.Stmt, out [
 				continue
 			}
 			if decl.structType != nil {
-				var b strings.Builder
+				var b bytes.Buffer
 				renderStruct(&b, decl.structType, o.runtimeOwner, ctx.trimTypeInfo)
 				stmts = append(stmts, loweredStmt{text: strings.TrimRight(b.String(), "\n")})
 			}

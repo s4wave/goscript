@@ -195,16 +195,27 @@ func (o *LoweringOwner) callNeedsAwait(ctx lowerFileContext, fun ast.Expr) bool 
 	if generic != nil && signatureForType(pkg.TypesInfo.TypeOf(generic)) != nil {
 		fun = generic
 	}
-	called := calledFunction(pkg, fun)
+	return o.callNeedsAwaitWithCalled(ctx, fun, calledFunction(pkg, fun))
+}
+
+func (o *LoweringOwner) callNeedsAwaitWithCalled(ctx lowerFileContext, fun ast.Expr, called *types.Func) bool {
+	// Check direct function, override, and interface-method async rules first.
+	pkg := ctx.semPkg.source
 	if ctx.protobufGeneratedSyncFunction && called != nil && protobufTypeScriptBindingReplacesMethodName(called.Name()) {
 		return false
 	}
-	return o.functionAsync(ctx, called) ||
-		o.overrideCallNeedsAwait(ctx, fun) ||
-		(!ctx.protobufGeneratedSyncFunction && callUsesFunctionValue(pkg, fun) && o.valueCallAsync(ctx, fun)) ||
-		(ctx.asyncFunction && callUsesInterfaceMethod(pkg, fun)) ||
-		// A package variable initializer can await, as package initialization
-		// is asynchronous, so it awaits a function variable that may suspend.
+	if o.functionAsync(ctx, called) || o.overrideCallNeedsAwaitWithCalled(ctx, fun, called) {
+		return true
+	}
+	if ctx.asyncFunction && callUsesInterfaceMethod(pkg, fun) {
+		return true
+	}
+
+	// Indirect calls through function values or variables consult their shape class.
+	if called != nil {
+		return false
+	}
+	return (!ctx.protobufGeneratedSyncFunction && callUsesFunctionValue(pkg, fun) && o.valueCallAsync(ctx, fun)) ||
 		((ctx.asyncFunction || ctx.topLevel) && callUsesFunctionIdentifier(pkg, fun) && o.valueCallAsync(ctx, fun))
 }
 
@@ -242,11 +253,15 @@ func callUsesInterfaceMethod(pkg *packages.Package, fun ast.Expr) bool {
 }
 
 func (o *LoweringOwner) overrideCallNeedsAwait(ctx lowerFileContext, fun ast.Expr) bool {
-	// Override metadata marks a package function async.
 	if ctx.semPkg == nil || ctx.semPkg.source == nil {
 		return false
 	}
-	if fn := calledFunction(ctx.semPkg.source, fun); fn != nil && fn.Pkg() != nil {
+	return o.overrideCallNeedsAwaitWithCalled(ctx, fun, calledFunction(ctx.semPkg.source, fun))
+}
+
+func (o *LoweringOwner) overrideCallNeedsAwaitWithCalled(ctx lowerFileContext, fun ast.Expr, fn *types.Func) bool {
+	// Override metadata marks a package function async.
+	if fn != nil && fn.Pkg() != nil {
 		if o.protobufGeneratedSyncMethod(ctx, fn) {
 			return false
 		}
@@ -277,22 +292,31 @@ func (o *LoweringOwner) overrideCallNeedsAwait(ctx lowerFileContext, fun ast.Exp
 	if named == nil || named.Obj() == nil || named.Obj().Pkg() == nil {
 		return false
 	}
-	return o.facts.IsMethodAsync(
-		named.Obj().Pkg().Path(),
-		named.Obj().Name()+"."+method.Name(),
-	)
+	meta := o.facts.Metadata(named.Obj().Pkg().Path())
+	if len(meta.AsyncMethods) == 0 {
+		return false
+	}
+	return meta.AsyncMethods[named.Obj().Name()+"."+method.Name()]
 }
 
 // overrideAwaitsCallback reports whether override metadata names param of the
 // called function or method as a callback its runtime awaits.
 func (o *LoweringOwner) overrideAwaitsCallback(ctx lowerFileContext, fun ast.Expr, param string) bool {
+	// Check method and package-function callback metadata only for packages that declare any.
 	if ctx.semPkg == nil || ctx.semPkg.source == nil {
 		return false
 	}
 	pkg := ctx.semPkg.source
 	facts := o.facts
-	return facts.AwaitsCallback(overrideCallPackage(pkg, fun), overrideCallMethod(pkg, fun), param) ||
-		facts.AwaitsCallback(overrideFunctionCallPackage(pkg, fun), overrideFunctionCallName(pkg, fun), param)
+	if pkgPath := overrideCallPackage(pkg, fun); pkgPath != "" && len(facts.Metadata(pkgPath).AsyncCallbacks) != 0 {
+		if facts.AwaitsCallback(pkgPath, overrideCallMethod(pkg, fun), param) {
+			return true
+		}
+	}
+	if pkgPath := overrideFunctionCallPackage(pkg, fun); pkgPath != "" && len(facts.Metadata(pkgPath).AsyncCallbacks) != 0 {
+		return facts.AwaitsCallback(pkgPath, overrideFunctionCallName(pkg, fun), param)
+	}
+	return false
 }
 
 // callbackOverrideCallNeedsAwait reports whether a call to a callback async
@@ -301,6 +325,19 @@ func (o *LoweringOwner) callbackOverrideCallNeedsAwait(ctx lowerFileContext, cal
 	if ctx.semPkg == nil || ctx.semPkg.source == nil {
 		return false
 	}
+	return o.callbackOverrideCallNeedsAwaitWithCalled(ctx, call, calledFunction(ctx.semPkg.source, call.Fun))
+}
+
+func (o *LoweringOwner) callbackOverrideCallNeedsAwaitWithCalled(ctx lowerFileContext, call *ast.CallExpr, called *types.Func) bool {
+	// Skip calls whose package declares no callback-async overrides.
+	if ctx.semPkg == nil || ctx.semPkg.source == nil {
+		return false
+	}
+	if called == nil || called.Pkg() == nil || len(o.facts.Metadata(called.Pkg().Path()).CallbackAsyncFunctions) == 0 {
+		return false
+	}
+
+	// Inspect the call's callback arguments and shapes.
 	ok, deps, shapes := callbackOverrideCallFacts(ctx.semPkg.source, o.facts, call, ctx.model.literalKey)
 	if !ok {
 		return false
@@ -316,16 +353,37 @@ func (o *LoweringOwner) callbackOverrideCallNeedsAwait(ctx lowerFileContext, cal
 // A call of a format function that override metadata lists in
 // asyncWhenOperands is decided by its operands.
 func (o *LoweringOwner) callExprNeedsAwait(ctx lowerFileContext, call *ast.CallExpr) bool {
-	if async, ok := o.formatCallAsync(ctx, call); ok {
-		return async
+	// Require type information before resolving the callee.
+	if ctx.semPkg == nil || ctx.semPkg.source == nil {
+		return false
+	}
+	pkg := ctx.semPkg.source
+
+	// Unwrap a generic function instantiation to its called function.
+	resolvedFun := call.Fun
+	var generic ast.Expr
+	switch typed := resolvedFun.(type) {
+	case *ast.IndexExpr:
+		generic = typed.X
+	case *ast.IndexListExpr:
+		generic = typed.X
+	}
+	if generic != nil && signatureForType(pkg.TypesInfo.TypeOf(generic)) != nil {
+		resolvedFun = generic
+	}
+	called := calledFunction(pkg, resolvedFun)
+
+	// Evaluate operand-, mutex-, and field-shape-conditioned async rules.
+	if ctx.model != nil && o.facts.IsAsyncWhenOperands(called) {
+		return ctx.model.formatCallAsync(pkg, o.facts, called, call)
 	}
 	if async, ok := ctx.model.mutexCallAsync(ctx.semPkg, call); ok {
 		return async
 	}
-	if shapes, ok := o.facts.AsyncWhenFieldShapes(calledFunction(ctx.semPkg.source, call.Fun)); ok {
+	if shapes, ok := o.facts.AsyncWhenFieldShapes(called); ok {
 		return ctx.model == nil || slices.ContainsFunc(shapes, ctx.model.shapeCallAsync)
 	}
-	return o.callNeedsAwait(ctx, call.Fun) || o.callbackOverrideCallNeedsAwait(ctx, call)
+	return o.callNeedsAwaitWithCalled(ctx, resolvedFun, called) || o.callbackOverrideCallNeedsAwaitWithCalled(ctx, call, called)
 }
 
 // formatCallAsync reports whether a call of a format function that override
@@ -389,8 +447,13 @@ func (o *LoweringOwner) awaitCallIfNeeded(ctx lowerFileContext, call *ast.CallEx
 	// in some programs, or a method of an override interface that metadata
 	// declares sync returns a value here, but its TypeScript type admits a
 	// promise, so the result is asserted to its Go type.
-	valueCall := callUsesFunctionValue(pkg, fun) || callUsesFunctionIdentifier(pkg, fun)
 	called := calledFunction(pkg, fun)
+	identCall := false
+	valueCall := false
+	if called == nil {
+		identCall = callUsesFunctionIdentifier(pkg, fun)
+		valueCall = identCall || callUsesFunctionValue(pkg, fun)
+	}
 	if valueCall && !o.valueCallAsync(ctx, fun) ||
 		ctx.model != nil && (ctx.model.isAsyncWhenTarget(called) || ctx.model.syncOverrideInterfaceMethod(called) ||
 			o.facts.IsAsyncWhenOperands(called) ||
@@ -400,7 +463,7 @@ func (o *LoweringOwner) awaitCallIfNeeded(ctx lowerFileContext, call *ast.CallEx
 
 	// A function variable in a synchronous literal must have returned a
 	// value.
-	if callUsesFunctionIdentifier(pkg, fun) {
+	if identCall {
 		return o.runtimeOwner.QualifiedHelper(RuntimeHelperSyncResult) + "(" + lowered + ")"
 	}
 	return lowered
@@ -764,7 +827,7 @@ func (o *LoweringOwner) genericMethodDescriptorsForType(
 	defer delete(seen, typeKey)
 
 	// Describe each method of the type's method set.
-	methodSet := types.NewMethodSet(methodSetType)
+	methodSet := o.methodSet(methodSetType)
 	methods := make([]string, 0, methodSet.Len())
 	for i := range methodSet.Len() {
 		selection := methodSet.At(i)
@@ -874,7 +937,7 @@ func (o *LoweringOwner) genericMethodSignatureDescriptors(ctx lowerFileContext, 
 
 	// The type parameters in scope are given by their type arguments.
 	inScope := typeContainsTypeParam(methodSetType)
-	methodSet := types.NewMethodSet(methodSetType)
+	methodSet := o.methodSet(methodSetType)
 	methods := make([]string, 0, methodSet.Len())
 	for i := range methodSet.Len() {
 		method := methodSet.At(i)
@@ -978,7 +1041,7 @@ func (o *LoweringOwner) hasGenericMethods(typ types.Type) bool {
 	if named := receiverNamedType(typ); named != nil && !slices.ContainsFunc(o.pointerMethods(named), isGenericTypeMethod) {
 		return false
 	}
-	methodSet := types.NewMethodSet(typ)
+	methodSet := o.methodSet(typ)
 	for i := range methodSet.Len() {
 		method := methodSet.At(i)
 		if isGenericTypeMethod(method.Obj()) {
@@ -1101,20 +1164,29 @@ func namedTypeName(ctx lowerFileContext, named *types.Named) string {
 	if named == nil || named.Obj() == nil {
 		return "unknown"
 	}
+	if ctx.lowerFileShared != nil {
+		if cached, ok := ctx.namedTypeNames[named]; ok {
+			return cached
+		}
+	}
 
 	// Prefer the namespace of the sibling file declaring the type.
 	baseName := safeIdentifier(named.Obj().Name())
+	result := baseName
 	if alias := ctx.localAlias(named.Obj()); alias != "" {
-		return alias + "." + baseName
-	}
-
-	// Otherwise qualify the type through its imported package.
-	if named.Obj().Pkg() != nil {
+		result = alias + "." + baseName
+	} else if named.Obj().Pkg() != nil {
 		if alias := ctx.importPaths[named.Obj().Pkg().Path()]; alias != "" {
-			return alias + "." + baseName
+			result = alias + "." + baseName
 		}
 	}
-	return baseName
+	if ctx.lowerFileShared != nil {
+		if ctx.namedTypeNames == nil {
+			ctx.namedTypeNames = make(map[*types.Named]string)
+		}
+		ctx.namedTypeNames[named] = result
+	}
+	return result
 }
 
 func (o *LoweringOwner) overrideTypeArgsExpr(ctx lowerFileContext, named *types.Named) string {

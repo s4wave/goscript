@@ -336,7 +336,7 @@ func (o *LoweringOwner) lowerNamedValueTypeRegistration(ctx lowerFileContext, na
 	// Register the value and pointer method sets that are not empty.
 	var registrations []string
 	for _, methodSetType := range []types.Type{named, types.NewPointer(named)} {
-		if types.NewMethodSet(methodSetType).Len() == 0 {
+		if o.methodSet(methodSetType).Len() == 0 {
 			continue
 		}
 		methods := o.genericMethodDescriptorsForType(ctx, named, methodSetType, make(map[types.Type]bool))
@@ -936,7 +936,7 @@ func (o *LoweringOwner) protobufTypeScriptAdapterNamedTypeHasCustomJSON(
 	if named == nil {
 		return false
 	}
-	methodSet := types.NewMethodSet(types.NewPointer(named))
+	methodSet := o.pointerMethodSet(named)
 	for _, name := range []string{"MarshalJSON", "MarshalProtoJSON", "UnmarshalJSON", "UnmarshalProtoJSON"} {
 		selection := methodSet.Lookup(nil, name)
 		if selection == nil {
@@ -974,7 +974,7 @@ func (o *LoweringOwner) lowerEmbeddedMethodForwarders(
 	var methodSetType types.Type
 	if named := namedStructType(field.typ); named != nil {
 		methodSetType = types.NewPointer(field.typ)
-		valueMethodSet = types.NewMethodSet(field.typ)
+		valueMethodSet = o.methodSet(field.typ)
 	} else if pointerToNamedStructType(field.typ) != nil {
 		methodSetType = field.typ
 	} else if _, ok := types.Unalias(field.typ).Underlying().(*types.Interface); ok {
@@ -982,11 +982,13 @@ func (o *LoweringOwner) lowerEmbeddedMethodForwarders(
 	} else if named, ok := types.Unalias(field.typ).(*types.Named); ok {
 		valueReceiver = named.Origin()
 		methodSetType = types.NewPointer(field.typ)
-		valueMethodSet = types.NewMethodSet(field.typ)
+		valueMethodSet = o.methodSet(field.typ)
 	} else {
 		return nil
 	}
-	methodSet := types.NewMethodSet(methodSetType)
+
+	// Collect forwarding methods for each entry in the embedded field's method set.
+	methodSet := o.methodSet(methodSetType)
 	if methodSet.Len() == 0 {
 		return nil
 	}
@@ -1230,26 +1232,38 @@ func (o *LoweringOwner) tsEmbeddedForwarderTargetType(ctx lowerFileContext, typ 
 }
 
 func (o *LoweringOwner) methodDeclsForType(ctx lowerFileContext, named *types.Named) []*ast.FuncDecl {
+	// Look up the receiver type's methods from the prebuilt package index when available.
 	if named == nil {
 		return nil
 	}
 	var methods []*ast.FuncDecl
-	for _, file := range ctx.semPkg.source.Syntax {
-		for _, decl := range file.Decls {
-			fnDecl, ok := decl.(*ast.FuncDecl)
-			if !ok || fnDecl.Recv == nil {
-				continue
-			}
-			fnObj, _ := ctx.semPkg.source.TypesInfo.Defs[fnDecl.Name].(*types.Func)
-			if fnObj == nil {
-				continue
-			}
-			signature, _ := fnObj.Type().(*types.Signature)
-			if signature == nil || signature.Recv() == nil {
-				continue
-			}
-			if sameNamedTypeOrigin(receiverNamedType(signature.Recv().Type()), named) {
-				methods = append(methods, fnDecl)
+	if ctx.methodIndex != nil {
+		indexed := ctx.methodIndex[namedOriginOrSelf(named)]
+		if len(indexed) == 0 {
+			return nil
+		}
+		methods = make([]*ast.FuncDecl, len(indexed))
+		for idx, item := range indexed {
+			methods[idx] = item.decl
+		}
+	} else {
+		for _, file := range ctx.semPkg.source.Syntax {
+			for _, decl := range file.Decls {
+				fnDecl, ok := decl.(*ast.FuncDecl)
+				if !ok || fnDecl.Recv == nil {
+					continue
+				}
+				fnObj, _ := ctx.semPkg.source.TypesInfo.Defs[fnDecl.Name].(*types.Func)
+				if fnObj == nil {
+					continue
+				}
+				signature, _ := fnObj.Type().(*types.Signature)
+				if signature == nil || signature.Recv() == nil {
+					continue
+				}
+				if sameNamedTypeOrigin(receiverNamedType(signature.Recv().Type()), named) {
+					methods = append(methods, fnDecl)
+				}
 			}
 		}
 	}
@@ -1303,7 +1317,7 @@ func (o *LoweringOwner) lowerNamedReceiverMethodDecl(
 	if len(decl.Recv.List) != 0 && len(decl.Recv.List[0].Names) != 0 {
 		receiverName = safeIdentifier(decl.Recv.List[0].Names[0].Name)
 	}
-	deferState := newDeferState(decl.Body)
+	deferState := &loweredDeferState{}
 	lowered := &loweredFunction{
 		exported:      ctx.topLevel,
 		indexExported: ctx.topLevel,
@@ -1480,7 +1494,7 @@ func (o *LoweringOwner) lowerFuncDeclBody(ctx lowerFileContext, decl *ast.FuncDe
 	}
 	resultCtx := functionCtx.withAsyncFunction(async)
 	result := o.tsSignatureResultFor(resultCtx, signature)
-	deferState := newDeferState(decl.Body)
+	deferState := &loweredDeferState{}
 	name := safeIdentifier(decl.Name.Name)
 	blankName := decl.Name.Name == "_"
 	initFunc := ctx.topLevel && decl.Name.Name == "init" && decl.Recv == nil
@@ -1666,32 +1680,203 @@ func objectAssignedInBlock(ctx lowerFileContext, obj types.Object, body *ast.Blo
 	if obj == nil || body == nil || ctx.semPkg == nil || ctx.semPkg.source == nil {
 		return false
 	}
-
-	// An assignment rebinds the local only when its target is obj itself.
-	info := ctx.semPkg.source.TypesInfo
-	rebinds := func(expr ast.Expr) bool {
-		ident, ok := ast.Unparen(expr).(*ast.Ident)
-		return ok && (info.Uses[ident] == obj || info.Defs[ident] == obj)
+	// If the enclosing function body was already scanned and never reassigns
+	// obj (and obj was declared outside body), no statement inside body can
+	// rebind it.
+	if ctx.bodyAssigned != nil && !ctx.bodyAssigned[obj] && obj.Pos() < body.Pos() {
+		return false
 	}
 
-	// Closures share the local with the body, so their assignments count.
-	// Once an assignment is found, the false returns prune the rest of the walk.
-	assigned := false
-	ast.Inspect(body, func(node ast.Node) bool {
-		switch typed := node.(type) {
-		case *ast.AssignStmt:
-			assigned = assigned || slices.ContainsFunc(typed.Lhs, rebinds)
-		case *ast.IncDecStmt:
-			assigned = assigned || rebinds(typed.X)
-		case *ast.RangeStmt:
-			assigned = assigned || rebinds(typed.Key) || rebinds(typed.Value)
+	info := ctx.semPkg.source.TypesInfo
+	return blockRebindsObject(info, obj, body.List)
+}
+
+func exprRebindsObject(info *types.Info, obj types.Object, expr ast.Expr) bool {
+	if expr == nil {
+		return false
+	}
+	ident, ok := ast.Unparen(expr).(*ast.Ident)
+	return ok && (info.Uses[ident] == obj || info.Defs[ident] == obj)
+}
+
+func blockRebindsObject(info *types.Info, obj types.Object, stmts []ast.Stmt) bool {
+	for _, stmt := range stmts {
+		if stmtRebindsObject(info, obj, stmt) {
+			return true
 		}
-		return !assigned
-	})
-	return assigned
+	}
+	return false
+}
+
+func stmtRebindsObject(info *types.Info, obj types.Object, stmt ast.Stmt) bool {
+	if stmt == nil {
+		return false
+	}
+	switch typed := stmt.(type) {
+	case *ast.AssignStmt:
+		for _, lhs := range typed.Lhs {
+			if exprRebindsObject(info, obj, lhs) {
+				return true
+			}
+		}
+		for _, lhs := range typed.Lhs {
+			if exprFuncLitsRebindObject(info, obj, lhs) {
+				return true
+			}
+		}
+		for _, rhs := range typed.Rhs {
+			if exprFuncLitsRebindObject(info, obj, rhs) {
+				return true
+			}
+		}
+	case *ast.IncDecStmt:
+		return exprRebindsObject(info, obj, typed.X) || exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.RangeStmt:
+		if exprRebindsObject(info, obj, typed.Key) || exprRebindsObject(info, obj, typed.Value) {
+			return true
+		}
+		if exprFuncLitsRebindObject(info, obj, typed.Key) || exprFuncLitsRebindObject(info, obj, typed.Value) || exprFuncLitsRebindObject(info, obj, typed.X) {
+			return true
+		}
+		if typed.Body != nil {
+			return blockRebindsObject(info, obj, typed.Body.List)
+		}
+	case *ast.BlockStmt:
+		return blockRebindsObject(info, obj, typed.List)
+	case *ast.IfStmt:
+		if stmtRebindsObject(info, obj, typed.Init) || exprFuncLitsRebindObject(info, obj, typed.Cond) {
+			return true
+		}
+		if typed.Body != nil && blockRebindsObject(info, obj, typed.Body.List) {
+			return true
+		}
+		return stmtRebindsObject(info, obj, typed.Else)
+	case *ast.ForStmt:
+		if stmtRebindsObject(info, obj, typed.Init) || exprFuncLitsRebindObject(info, obj, typed.Cond) || stmtRebindsObject(info, obj, typed.Post) {
+			return true
+		}
+		if typed.Body != nil {
+			return blockRebindsObject(info, obj, typed.Body.List)
+		}
+	case *ast.SwitchStmt:
+		if stmtRebindsObject(info, obj, typed.Init) || exprFuncLitsRebindObject(info, obj, typed.Tag) {
+			return true
+		}
+		if typed.Body != nil {
+			return blockRebindsObject(info, obj, typed.Body.List)
+		}
+	case *ast.TypeSwitchStmt:
+		if stmtRebindsObject(info, obj, typed.Init) || stmtRebindsObject(info, obj, typed.Assign) {
+			return true
+		}
+		if typed.Body != nil {
+			return blockRebindsObject(info, obj, typed.Body.List)
+		}
+	case *ast.SelectStmt:
+		if typed.Body != nil {
+			return blockRebindsObject(info, obj, typed.Body.List)
+		}
+	case *ast.CaseClause:
+		for _, expr := range typed.List {
+			if exprFuncLitsRebindObject(info, obj, expr) {
+				return true
+			}
+		}
+		return blockRebindsObject(info, obj, typed.Body)
+	case *ast.CommClause:
+		return stmtRebindsObject(info, obj, typed.Comm) || blockRebindsObject(info, obj, typed.Body)
+	case *ast.LabeledStmt:
+		return stmtRebindsObject(info, obj, typed.Stmt)
+	case *ast.ExprStmt:
+		return exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.ReturnStmt:
+		for _, expr := range typed.Results {
+			if exprFuncLitsRebindObject(info, obj, expr) {
+				return true
+			}
+		}
+	case *ast.DeferStmt:
+		return exprFuncLitsRebindObject(info, obj, typed.Call)
+	case *ast.GoStmt:
+		return exprFuncLitsRebindObject(info, obj, typed.Call)
+	case *ast.SendStmt:
+		return exprFuncLitsRebindObject(info, obj, typed.Chan) || exprFuncLitsRebindObject(info, obj, typed.Value)
+	case *ast.DeclStmt:
+		if gen, ok := typed.Decl.(*ast.GenDecl); ok {
+			for _, spec := range gen.Specs {
+				if vs, ok := spec.(*ast.ValueSpec); ok {
+					for _, val := range vs.Values {
+						if exprFuncLitsRebindObject(info, obj, val) {
+							return true
+						}
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+
+func exprFuncLitsRebindObject(info *types.Info, obj types.Object, expr ast.Expr) bool {
+	if expr == nil {
+		return false
+	}
+	switch typed := expr.(type) {
+	case *ast.BasicLit, *ast.Ident:
+		return false
+	case *ast.FuncLit:
+		return typed.Body != nil && blockRebindsObject(info, obj, typed.Body.List)
+	case *ast.ParenExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.SelectorExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.UnaryExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.StarExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.BinaryExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X) || exprFuncLitsRebindObject(info, obj, typed.Y)
+	case *ast.IndexExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X) || exprFuncLitsRebindObject(info, obj, typed.Index)
+	case *ast.IndexListExpr:
+		if exprFuncLitsRebindObject(info, obj, typed.X) {
+			return true
+		}
+		for _, idx := range typed.Indices {
+			if exprFuncLitsRebindObject(info, obj, idx) {
+				return true
+			}
+		}
+	case *ast.SliceExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X) ||
+			exprFuncLitsRebindObject(info, obj, typed.Low) ||
+			exprFuncLitsRebindObject(info, obj, typed.High) ||
+			exprFuncLitsRebindObject(info, obj, typed.Max)
+	case *ast.TypeAssertExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.X)
+	case *ast.CallExpr:
+		if exprFuncLitsRebindObject(info, obj, typed.Fun) {
+			return true
+		}
+		for _, arg := range typed.Args {
+			if exprFuncLitsRebindObject(info, obj, arg) {
+				return true
+			}
+		}
+	case *ast.CompositeLit:
+		for _, elt := range typed.Elts {
+			if exprFuncLitsRebindObject(info, obj, elt) {
+				return true
+			}
+		}
+	case *ast.KeyValueExpr:
+		return exprFuncLitsRebindObject(info, obj, typed.Key) || exprFuncLitsRebindObject(info, obj, typed.Value)
+	}
+	return false
 }
 
 func rangeBindingAssignedInBody(ctx lowerFileContext, expr ast.Expr, body *ast.BlockStmt) bool {
+	// Check whether a named range variable is reassigned inside body.
 	ident, ok := expr.(*ast.Ident)
 	if !ok || ident.Name == "_" || ctx.semPkg == nil || ctx.semPkg.source == nil {
 		return false

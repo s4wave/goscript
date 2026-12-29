@@ -51,7 +51,7 @@ func init() {}
 	model := buildSemanticModel(t, graph)
 	semPkg := requireSemanticPackage(t, model, "example.test/sourcefiles")
 	pkg := semPkg.source
-	ctx := lowerFileContext{semPkg: semPkg, tokenFile: pkg.Fset.File(pkg.Syntax[0].Pos())}
+	ctx := lowerFileContext{lowerFileShared: &lowerFileShared{semPkg: semPkg}, tokenFile: pkg.Fset.File(pkg.Syntax[0].Pos())}
 
 	// Match FileSet positions both inside the cached file and across file boundaries.
 	declarations := 0

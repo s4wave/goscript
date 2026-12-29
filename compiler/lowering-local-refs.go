@@ -2,6 +2,7 @@ package compiler
 
 import (
 	"go/ast"
+	"go/token"
 	"go/types"
 	"math/bits"
 	"slices"
@@ -758,16 +759,25 @@ type localRefCollector struct {
 	runtimeBits []uint64
 	// seenObjects deduplicates unindexed local objects (such as function-local types).
 	seenObjects map[types.Object]bool
+	// seenNamed deduplicates fast-path named types with a concrete pointer map.
+	seenNamed map[*types.Named]bool
 	// seenTypes deduplicates composite or unindexed types in addTypeDeps.
 	seenTypes map[types.Type]bool
 	// seenRuntimeWithMethods deduplicates types visited with pointer methods.
 	seenRuntimeWithMethods map[types.Type]bool
 	// seenRuntimeOwners deduplicates types visited without pointer methods.
 	seenRuntimeOwners map[types.Type]bool
+	// returnStack tracks enclosing function interface result tuples without
+	// re-walking function bodies.
+	returnStackBuf [8]*types.Tuple
+	returnStack    []*types.Tuple
+	// returnFrames tracks AST nodes that pushed an entry onto returnStack.
+	returnFrameBuf [64]bool
+	returnFrames   []bool
+	// hasInstances caches len(info.Instances) != 0 to skip empty map lookups.
+	hasInstances bool
 	// addRuntimeDepsFn caches the bound addRuntimeTypeDeps callback once per file.
 	addRuntimeDepsFn func(types.Type)
-	// addConversionDepsFn caches the bound addConversionDeps callback once per file.
-	addConversionDepsFn func(types.Type, types.Type)
 }
 
 // newLocalRefCollector initializes a per-file collector backed by refIndex.
@@ -800,13 +810,15 @@ func newLocalRefCollector(
 			implicitImports: make(map[string]bool),
 			implicitRuntime: make(map[string]bool),
 		},
-		seenSCC:     slab[:sccWords],
-		fileBits:    slab[sccWords : sccWords+fWords],
-		importBits:  slab[sccWords+fWords : sccWords+fWords+eWords],
-		runtimeBits: slab[sccWords+fWords+eWords:],
+		seenSCC:      slab[:sccWords],
+		fileBits:     slab[sccWords : sccWords+fWords],
+		importBits:   slab[sccWords+fWords : sccWords+fWords+eWords],
+		runtimeBits:  slab[sccWords+fWords+eWords:],
+		hasInstances: len(semPkg.source.TypesInfo.Instances) != 0,
 	}
+	c.returnStack = c.returnStackBuf[:0]
+	c.returnFrames = c.returnFrameBuf[:0]
 	c.addRuntimeDepsFn = c.addRuntimeTypeDeps
-	c.addConversionDepsFn = c.addConversionDeps
 	return c
 }
 
@@ -971,11 +983,20 @@ func (c *localRefCollector) addTypeDeps(typ types.Type) {
 // addNamedTypeDepsFast handles foreign and indexed local named types directly
 // and reports whether typ was fully resolved.
 func (c *localRefCollector) addNamedTypeDepsFast(typed *types.Named) bool {
+	// Skip named types already visited by this collector.
+	if c.seenNamed[typed] {
+		return true
+	}
+
 	// Foreign named types record their package and any type arguments.
 	obj := typed.Obj()
 	typeArgs := typed.TypeArgs()
 	hasArgs := typeArgs != nil && typeArgs.Len() != 0
 	if pkg := obj.Pkg(); pkg != nil && pkg.Path() != c.pkgPath {
+		if c.seenNamed == nil {
+			c.seenNamed = make(map[*types.Named]bool, 32)
+		}
+		c.seenNamed[typed] = true
 		c.analysis.implicitImports[pkg.Path()] = true
 		if hasArgs {
 			for i := range typeArgs.Len() {
@@ -991,19 +1012,16 @@ func (c *localRefCollector) addNamedTypeDepsFast(typed *types.Named) bool {
 	if !ok {
 		return false
 	}
+	if c.seenNamed == nil {
+		c.seenNamed = make(map[*types.Named]bool, 32)
+	}
+	c.seenNamed[typed] = true
 	c.mergeSCC(scc)
 	c.addRegisteredForeignRuntime(obj)
 	if hasArgs {
 		for i := range typeArgs.Len() {
 			c.addTypeDeps(typeArgs.At(i))
 		}
-		if c.seenTypes[typed] {
-			return true
-		}
-		if c.seenTypes == nil {
-			c.seenTypes = make(map[types.Type]bool)
-		}
-		c.seenTypes[typed] = true
 		c.addTypeDeps(typed.Underlying())
 	}
 	return true
@@ -1167,43 +1185,178 @@ func (c *localRefCollector) addNamedResultDeps(fn *ast.FuncType) {
 	}
 }
 
-// addConversionDeps records runtime dependencies when converting to an interface.
-func (c *localRefCollector) addConversionDeps(target, source types.Type) {
-	if target != nil && source != nil && typeIsInterface(target) {
-		c.addRuntimeTypeDeps(source)
+// interfaceResultTuple returns signature.Results() if at least one result is an
+// interface type, or nil otherwise.
+func interfaceResultTuple(signature *types.Signature) *types.Tuple {
+	// Return results only when at least one result slot has an interface type.
+	if signature == nil {
+		return nil
 	}
+	results := signature.Results()
+	if results == nil || results.Len() == 0 {
+		return nil
+	}
+	for idx := range results.Len() {
+		if typeIsInterface(results.At(idx).Type()) {
+			return results
+		}
+	}
+	return nil
 }
 
 // inspect visits each AST node of the file or its hoisted methods.
 func (c *localRefCollector) inspect(node ast.Node) bool {
-	// Record node-specific declarations, values, types, and runtime deps.
+	if node == nil {
+		last := len(c.returnFrames) - 1
+		if c.returnFrames[last] {
+			c.returnStack = c.returnStack[:len(c.returnStack)-1]
+		}
+		c.returnFrames = c.returnFrames[:last]
+		return true
+	}
+
+	// Leaf nodes have no children, so return false to skip ast.Walk's switch
+	// and exit callback.
 	switch typed := node.(type) {
-	case *ast.ValueSpec:
-		if len(typed.Values) == 0 && typed.Type != nil {
-			c.addRuntimeTypeDeps(c.info.TypeOf(typed.Type))
-		}
-	case *ast.FuncDecl:
-		if typed.Body != nil {
-			c.addNamedResultDeps(typed.Type)
-		}
-	case *ast.FuncLit:
-		c.addNamedResultDeps(typed.Type)
 	case *ast.Ident:
-		if c.inspectIdent(typed) {
-			return true
-		}
+		c.inspectIdent(typed)
+		return false
+	case *ast.BasicLit:
+		return false
 	case *ast.SelectorExpr:
 		c.inspectSelector(typed)
+	case *ast.CallExpr:
+		c.inspectCall(typed)
+	case *ast.AssignStmt:
+		if typed.Tok == token.ASSIGN {
+			c.inspectAssignInterfaceDeps(typed)
+		}
+	case *ast.ReturnStmt:
+		if n := len(c.returnStack); n != 0 {
+			if results := c.returnStack[n-1]; results != nil {
+				c.inspectReturnInterfaceDeps(results, typed.Results)
+			}
+		}
+	case *ast.ValueSpec:
+		if typed.Type != nil {
+			target := c.info.TypeOf(typed.Type)
+			if len(typed.Values) == 0 {
+				c.addRuntimeTypeDeps(target)
+			} else if target != nil && typeIsInterface(target) {
+				c.inspectSingleTargetValues(target, len(typed.Names), typed.Values)
+			}
+		}
 	case *ast.CompositeLit:
 		c.addRuntimeTypeDeps(c.info.TypeOf(typed))
 		addCompositeInterfaceValueDeps(c.info, typed, c.addRuntimeDepsFn)
-	case *ast.CallExpr:
-		c.inspectCall(typed)
+	case *ast.SendStmt:
+		if ch, ok := types.Unalias(c.info.TypeOf(typed.Chan)).Underlying().(*types.Chan); ok {
+			if elem := ch.Elem(); elem != nil && typeIsInterface(elem) {
+				c.addRuntimeTypeDeps(c.info.TypeOf(typed.Value))
+			}
+		}
+	case *ast.FuncDecl:
+		var res *types.Tuple
+		if typed.Body != nil {
+			c.addNamedResultDeps(typed.Type)
+			if obj := c.info.Defs[typed.Name]; obj != nil {
+				if sig, ok := obj.Type().(*types.Signature); ok {
+					res = interfaceResultTuple(sig)
+				}
+			}
+		}
+		c.returnStack = append(c.returnStack, res)
+		c.returnFrames = append(c.returnFrames, true)
+		return true
+	case *ast.FuncLit:
+		c.addNamedResultDeps(typed.Type)
+		var res *types.Tuple
+		if typed.Body != nil {
+			if sig, ok := types.Unalias(c.info.TypeOf(typed)).(*types.Signature); ok {
+				res = interfaceResultTuple(sig)
+			}
+		}
+		c.returnStack = append(c.returnStack, res)
+		c.returnFrames = append(c.returnFrames, true)
+		return true
 	}
 
-	// Check implicit interface conversions introduced by the node.
-	addImplicitInterfaceConversionDeps(c.info, node, c.addConversionDepsFn)
+	c.returnFrames = append(c.returnFrames, false)
 	return true
+}
+
+func (c *localRefCollector) inspectAssignInterfaceDeps(typed *ast.AssignStmt) {
+	if len(typed.Rhs) == len(typed.Lhs) {
+		for idx, lhs := range typed.Lhs {
+			if target := c.info.TypeOf(lhs); target != nil && typeIsInterface(target) {
+				c.addRuntimeTypeDeps(c.info.TypeOf(typed.Rhs[idx]))
+			}
+		}
+		return
+	}
+	if len(typed.Rhs) != 1 {
+		return
+	}
+	var tuple *types.Tuple
+	for idx, lhs := range typed.Lhs {
+		target := c.info.TypeOf(lhs)
+		if target == nil || !typeIsInterface(target) {
+			continue
+		}
+		if tuple == nil {
+			var ok bool
+			tuple, ok = c.info.TypeOf(typed.Rhs[0]).(*types.Tuple)
+			if !ok || tuple.Len() != len(typed.Lhs) {
+				return
+			}
+		}
+		c.addRuntimeTypeDeps(tuple.At(idx).Type())
+	}
+}
+
+func (c *localRefCollector) inspectReturnInterfaceDeps(results *types.Tuple, values []ast.Expr) {
+	// Record runtime type dependencies for return expressions converting to interfaces.
+	n := results.Len()
+	if len(values) == n {
+		for idx, value := range values {
+			if target := results.At(idx).Type(); target != nil && typeIsInterface(target) {
+				c.addRuntimeTypeDeps(c.info.TypeOf(value))
+			}
+		}
+		return
+	}
+	if len(values) != 1 {
+		return
+	}
+	tuple, ok := c.info.TypeOf(values[0]).(*types.Tuple)
+	if !ok || tuple.Len() != n {
+		return
+	}
+	for idx := range n {
+		if target := results.At(idx).Type(); target != nil && typeIsInterface(target) {
+			c.addRuntimeTypeDeps(tuple.At(idx).Type())
+		}
+	}
+}
+
+func (c *localRefCollector) inspectSingleTargetValues(target types.Type, count int, values []ast.Expr) {
+	// Match either positional values or a single multi-return tuple against target.
+	if len(values) == count {
+		for _, value := range values {
+			c.addRuntimeTypeDeps(c.info.TypeOf(value))
+		}
+		return
+	}
+	if len(values) != 1 {
+		return
+	}
+	tuple, ok := c.info.TypeOf(values[0]).(*types.Tuple)
+	if !ok || tuple.Len() != count {
+		return
+	}
+	for idx := range count {
+		c.addRuntimeTypeDeps(tuple.At(idx).Type())
+	}
 }
 
 // inspectIdent records reserved names, generic instantiations, and value/type
@@ -1222,9 +1375,11 @@ func (c *localRefCollector) inspectIdent(typed *ast.Ident) bool {
 	}
 
 	// Record runtime descriptors for generic instantiation type arguments.
-	if instance, ok := c.info.Instances[typed]; ok && instance.TypeArgs != nil {
-		for typeArg := range instance.TypeArgs.Types() {
-			c.addRuntimeTypeDeps(typeArg)
+	if c.hasInstances {
+		if instance, ok := c.info.Instances[typed]; ok && instance.TypeArgs != nil {
+			for typeArg := range instance.TypeArgs.Types() {
+				c.addRuntimeTypeDeps(typeArg)
+			}
 		}
 	}
 
@@ -1278,7 +1433,8 @@ func (c *localRefCollector) inspectSelector(typed *ast.SelectorExpr) {
 	}
 }
 
-// inspectCall records runtime type dependencies for builtins and call targets.
+// inspectCall records runtime type dependencies for builtins, type conversions,
+// and call targets while looking up typed.Fun once.
 func (c *localRefCollector) inspectCall(typed *ast.CallExpr) {
 	// Builtins new and make construct zero values of their type arguments.
 	if ident, ok := ast.Unparen(typed.Fun).(*ast.Ident); ok {
@@ -1291,10 +1447,48 @@ func (c *localRefCollector) inspectCall(typed *ast.CallExpr) {
 		}
 	}
 
-	// Record reflect.TypeFor, interface argument, and callee runtime deps.
+	// Record reflect.TypeFor runtime deps.
 	addReflectTypeForRuntimeDeps(c.info, typed, c.addRuntimeDepsFn)
-	addInterfaceArgumentRuntimeDeps(c.info, typed, c.addRuntimeDepsFn)
-	c.addRuntimeTypeDeps(c.info.TypeOf(typed.Fun))
+
+	// Resolve typed.Fun once for type conversions, interface args, and callee deps.
+	funTV, hasFunTV := c.info.Types[typed.Fun]
+	if hasFunTV && funTV.IsType() {
+		if len(typed.Args) == 1 && funTV.Type != nil && typeIsInterface(funTV.Type) {
+			c.addRuntimeTypeDeps(c.info.TypeOf(typed.Args[0]))
+		}
+		c.addRuntimeTypeDeps(funTV.Type)
+		return
+	}
+	var funType types.Type
+	if hasFunTV {
+		funType = funTV.Type
+	} else {
+		funType = c.info.TypeOf(typed.Fun)
+	}
+	if funType != nil {
+		if sig, ok := types.Unalias(funType).(*types.Signature); ok && sig.Params() != nil {
+			params := sig.Params()
+			for idx, arg := range typed.Args {
+				paramIdx := idx
+				if sig.Variadic() && paramIdx >= params.Len()-1 {
+					paramIdx = params.Len() - 1
+				}
+				if paramIdx < 0 || paramIdx >= params.Len() {
+					continue
+				}
+				paramType := params.At(paramIdx).Type()
+				if sig.Variadic() && idx >= params.Len()-1 {
+					if slice, ok := types.Unalias(paramType).Underlying().(*types.Slice); ok {
+						paramType = slice.Elem()
+					}
+				}
+				if typeIsInterface(paramType) {
+					c.addRuntimeTypeDeps(c.info.TypeOf(arg))
+				}
+			}
+		}
+		c.addRuntimeTypeDeps(funType)
+	}
 }
 
 // materializeBitsets decodes reached sibling files and external package bitsets

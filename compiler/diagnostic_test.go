@@ -132,14 +132,16 @@ func TestLowerNewExprMissingTypeInformationReturnsDiagnostic(t *testing.T) {
 	// Lower it without type information.
 	owner := NewLoweringOwner(nil)
 	ctx := lowerFileContext{
-		semPkg: &semanticPackage{
-			pkgPath: "example.test/missing",
-			source: &packages.Package{
-				Fset:      fset,
-				TypesInfo: nil,
+		lowerFileShared: &lowerFileShared{
+			semPkg: &semanticPackage{
+				pkgPath: "example.test/missing",
+				source: &packages.Package{
+					Fset:      fset,
+					TypesInfo: nil,
+				},
 			},
+			displayRoot: ".",
 		},
-		displayRoot: ".",
 	}
 	value, diagnostics := owner.lowerNewExpr(ctx, call)
 

@@ -37,6 +37,9 @@ type SemanticModel struct {
 	// racing store writes the same answer.
 	functionFullNames map[*types.Func]string
 	functionAliases   map[*types.Func]*semanticFunction
+	// methodSets caches go/types.MethodSet lookups shared across semantic
+	// analysis and lowering for the lifetime of this model.
+	methodSets *methodSetCache
 	// lateMemo receives entries added after freeze, when lowering reads the
 	// model from many goroutines at once. Before that the maps above are
 	// written by one goroutine and need no lock.
@@ -99,6 +102,85 @@ type SemanticModel struct {
 	reflectTwins    map[*types.Func]bool
 	// asyncReport holds the async report the build was asked for, or nil.
 	asyncReport *AsyncReport
+}
+
+// methodSetCache memoizes go/types.NewMethodSet across concurrent semantic and
+// lowering workers so identical receiver method sets are built once per compile.
+type methodSetCache struct {
+	mu     sync.RWMutex
+	byType map[types.Type]*types.MethodSet
+	byPtr  map[*types.Named]*types.MethodSet
+}
+
+func newMethodSetCache() *methodSetCache {
+	return &methodSetCache{
+		byType: make(map[types.Type]*types.MethodSet, 256),
+		byPtr:  make(map[*types.Named]*types.MethodSet, 256),
+	}
+}
+
+func (c *methodSetCache) get(typ types.Type) *types.MethodSet {
+	// Fast-path pointer-to-named lookups through the dedicated pointer table.
+	if c == nil {
+		return types.NewMethodSet(typ)
+	}
+	if ptr, ok := typ.(*types.Pointer); ok {
+		if named, ok := ptr.Elem().(*types.Named); ok {
+			return c.getPointer(named)
+		}
+	}
+
+	// Check the cache under a read lock before computing under the write lock.
+	c.mu.RLock()
+	set := c.byType[typ]
+	c.mu.RUnlock()
+	if set != nil {
+		return set
+	}
+
+	// Hold the write lock across types.NewMethodSet because go/types mutates named types lazily.
+	c.mu.Lock()
+	if set = c.byType[typ]; set == nil {
+		set = types.NewMethodSet(typ)
+		c.byType[typ] = set
+	}
+	c.mu.Unlock()
+	return set
+}
+
+func (c *methodSetCache) getPointer(named *types.Named) *types.MethodSet {
+	// Check the pointer-to-named cache under a read lock.
+	if c == nil {
+		return types.NewMethodSet(types.NewPointer(named))
+	}
+	c.mu.RLock()
+	set := c.byPtr[named]
+	c.mu.RUnlock()
+	if set != nil {
+		return set
+	}
+
+	// Hold the write lock across types.NewMethodSet because go/types mutates named types lazily.
+	c.mu.Lock()
+	if set = c.byPtr[named]; set == nil {
+		set = types.NewMethodSet(types.NewPointer(named))
+		c.byPtr[named] = set
+	}
+	c.mu.Unlock()
+	return set
+}
+
+// compute returns types.NewMethodSet(typ) under the cache write lock without
+// retaining a transient key, synchronizing lazy go/types named-type resolution.
+func (c *methodSetCache) compute(typ types.Type) *types.MethodSet {
+	// Guard lazy go/types mutations when a shared cache is active.
+	if c == nil {
+		return types.NewMethodSet(typ)
+	}
+	c.mu.Lock()
+	set := types.NewMethodSet(typ)
+	c.mu.Unlock()
+	return set
 }
 
 // semanticPackage holds package facts built by one shard and read by lowering.

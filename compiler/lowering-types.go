@@ -371,9 +371,58 @@ func (o *LoweringOwner) tsAsyncCompatibleFunctionResultTypeFor(ctx lowerFileCont
 }
 
 func (o *LoweringOwner) tsTypeFor(ctx lowerFileContext, typ types.Type) string {
+	// Handle nil and unaliased basic types without touching the per-file cache.
 	if typ == nil {
 		return "unknown"
 	}
+	if basic, ok := typ.(*types.Basic); ok {
+		return tsBasicTypeFor(basic)
+	}
+	cacheable := ctx.lowerFileShared != nil && len(ctx.typeParams) == 0 && len(ctx.staticTypeParams) == 0 && ctx.functionTypeDepth == 0
+	if cacheable {
+		if cached, ok := ctx.tsTypes[typ]; ok {
+			return cached
+		}
+	}
+	result := o.tsTypeForUncached(ctx, typ)
+	if cacheable {
+		if ctx.tsTypes == nil {
+			ctx.tsTypes = make(map[types.Type]string)
+		}
+		ctx.tsTypes[typ] = result
+	}
+	return result
+}
+
+func tsBasicTypeFor(typed *types.Basic) string {
+	// Map basic Go kinds directly to their TypeScript equivalents.
+	if typed.Kind() == types.UnsafePointer {
+		return "any"
+	}
+	if typed.Kind() == types.UntypedNil {
+		return "null"
+	}
+	if typed.Info()&types.IsComplex != 0 {
+		return "$.Complex"
+	}
+	if typed.Info()&types.IsBoolean != 0 {
+		return "boolean"
+	}
+	if typed.Info()&types.IsString != 0 {
+		return "string"
+	}
+	if typed.Info()&types.IsNumeric != 0 {
+		switch typed.Kind() {
+		case types.Int64, types.Uint64:
+			return "bigint"
+		}
+		return "number"
+	}
+	return "unknown"
+}
+
+func (o *LoweringOwner) tsTypeForUncached(ctx lowerFileContext, typ types.Type) string {
+	// Resolve aliases and the builtin error interface before switching on underlying types.
 	if alias, ok := typ.(*types.Alias); ok {
 		return o.aliasTypeExpr(ctx, alias)
 	}
@@ -401,26 +450,7 @@ func (o *LoweringOwner) tsTypeFor(ctx lowerFileContext, typ types.Type) string {
 	}
 	switch typed := types.Unalias(typ).Underlying().(type) {
 	case *types.Basic:
-		if typed.Kind() == types.UntypedNil {
-			return "null"
-		}
-		if typed.Info()&types.IsComplex != 0 {
-			return "$.Complex"
-		}
-		if typed.Info()&types.IsBoolean != 0 {
-			return "boolean"
-		}
-		if typed.Info()&types.IsString != 0 {
-			return "string"
-		}
-		if typed.Info()&types.IsNumeric != 0 {
-			switch typed.Kind() {
-			case types.Int64, types.Uint64:
-				return "bigint"
-			}
-			return "number"
-		}
-		return "unknown"
+		return tsBasicTypeFor(typed)
 	case *types.Array:
 		if isByteType(typed.Elem()) {
 			return "Uint8Array"

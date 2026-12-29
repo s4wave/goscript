@@ -414,7 +414,7 @@ type deadCodeAnalysis struct {
 	usedNamed  map[*types.Named]bool
 	names      map[string]bool
 	byName     map[string][]*types.Named
-	methodSets map[*types.Named]*types.MethodSet
+	methodSets *methodSetCache
 	reflect    bool
 }
 
@@ -430,7 +430,10 @@ func collectLiveCode(model *SemanticModel, roots deadCodeRoots) *liveCode {
 		usedNamed:  make(map[*types.Named]bool),
 		names:      make(map[string]bool),
 		byName:     make(map[string][]*types.Named),
-		methodSets: make(map[*types.Named]*types.MethodSet),
+		methodSets: model.methodSets,
+	}
+	if a.methodSets == nil {
+		a.methodSets = newMethodSetCache()
 	}
 	for _, semPkg := range model.allPackages() {
 		a.live.fset = semPkg.source.Fset
@@ -616,12 +619,7 @@ func (a *deadCodeAnalysis) markReflect() {
 // methodSet returns the method set of a pointer to a named type, which has
 // every method of the type, its own and promoted ones.
 func (a *deadCodeAnalysis) methodSet(named *types.Named) *types.MethodSet {
-	if ms, ok := a.methodSets[named]; ok {
-		return ms
-	}
-	ms := types.NewMethodSet(types.NewPointer(named))
-	a.methodSets[named] = ms
-	return ms
+	return a.methodSets.getPointer(named)
 }
 
 // markMember makes the members called name of the method set of a pointer

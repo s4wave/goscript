@@ -122,6 +122,7 @@ func (o *SemanticModelOwner) Build(ctx context.Context, graph *PackageGraph, opt
 				overrideFacts,
 				directives,
 				objects,
+				model.methodSets,
 				opts.Summaries[pkgPath],
 				opts.Summarize[pkgPath],
 				opts.EliminateDeadCode,
@@ -279,6 +280,7 @@ func newSemanticModel(overrideFacts ...*OverrideFacts) *SemanticModel {
 		functionsByFullName:      make(map[string]*semanticFunction),
 		functionFullNames:        make(map[*types.Func]string),
 		functionAliases:          make(map[*types.Func]*semanticFunction),
+		methodSets:               newMethodSetCache(),
 		lateMemo:                 newModelLateMemo(),
 		types:                    make(map[*types.Named]*semanticType),
 		values:                   make(map[types.Object]*semanticValue),
@@ -311,11 +313,16 @@ func (o *SemanticModelOwner) buildPackage(
 	overrideFacts *OverrideFacts,
 	directives asyncDirectives,
 	objects *summaryObjects,
+	methodSets *methodSetCache,
 	stored []byte,
 	summarize bool,
 	deadCode bool,
 ) (*SemanticModel, []byte, bool) {
+	// Reuse the shared method-set cache across per-package semantic shards.
 	shard := newSemanticModel()
+	if methodSets != nil {
+		shard.methodSets = methodSets
+	}
 	semPkg := &semanticPackage{
 		pkgPath:          node.PkgPath,
 		name:             node.Name,
@@ -838,10 +845,11 @@ func semanticFields(named *types.Named, typeExpr ast.Expr, sizes types.Sizes) []
 		return nil
 	}
 	docs := structFieldDocs(typeExpr)
-	fields := make([]semanticField, 0, structType.NumFields())
-	var vars []*types.Var
-	for field := range structType.Fields() {
-		vars = append(vars, field)
+	numFields := structType.NumFields()
+	fields := make([]semanticField, 0, numFields)
+	vars := make([]*types.Var, numFields)
+	for i := range numFields {
+		vars[i] = structType.Field(i)
 	}
 	offsets := structFieldOffsets(sizes, vars)
 	for i := range structType.NumFields() {
@@ -971,16 +979,30 @@ func rangeFunctionExprNeedsAwait(
 			return true
 		}
 	}
-	return overrideFacts.IsMethodAsync(overrideCallPackage(pkg, expr), overrideCallMethod(pkg, expr))
+	pkgPath := overrideCallPackage(pkg, expr)
+	if pkgPath == "" || len(overrideFacts.Metadata(pkgPath).AsyncMethods) == 0 {
+		return false
+	}
+	return overrideFacts.IsMethodAsync(pkgPath, overrideCallMethod(pkg, expr))
 }
 
 // callSuspends reports whether a call suspends its caller whatever the
 // program: printing, or calling an async override. A call through a function
 // value suspends when its class is async (see funcValueShape).
 func callSuspends(pkg *packages.Package, overrideFacts *OverrideFacts, fun ast.Expr) bool {
-	return isBuiltinPrintCall(pkg, fun) ||
-		overrideFacts.IsMethodAsync(overrideCallPackage(pkg, fun), overrideCallMethod(pkg, fun)) ||
-		overrideFacts.IsFunctionAsync(calledFunction(pkg, fun))
+	return callSuspendsWithCalled(pkg, overrideFacts, fun, calledFunction(pkg, fun))
+}
+
+func callSuspendsWithCalled(pkg *packages.Package, overrideFacts *OverrideFacts, fun ast.Expr, called *types.Func) bool {
+	if isBuiltinPrintCall(pkg, fun) {
+		return true
+	}
+	if pkgPath := overrideCallPackage(pkg, fun); pkgPath != "" && len(overrideFacts.Metadata(pkgPath).AsyncMethods) != 0 {
+		if overrideFacts.IsMethodAsync(pkgPath, overrideCallMethod(pkg, fun)) {
+			return true
+		}
+	}
+	return overrideFacts.IsFunctionAsync(called)
 }
 
 // isBuiltinPrintCall reports whether the call targets the print or println

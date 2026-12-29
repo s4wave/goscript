@@ -93,3 +93,63 @@ func swap(first, second int) int {
 		t.Fatalf("shadow declarations changed order:\n%s", content)
 	}
 }
+
+// TestBlockRebindsObjectRangeTargetClosures checks that closures embedded inside
+// addressable range key or value targets are inspected for rebindings of obj.
+func TestBlockRebindsObjectRangeTargetClosures(t *testing.T) {
+	// Parse and type-check range statements whose key or value target contains a closure.
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "range_rebind.go", `package rangerebind
+func inKey(s []int) int {
+	obj := 0
+	var a [2]int
+	for a[func() int { obj = 1; return 0 }()] = range s {
+	}
+	return obj
+}
+func inValue(s []int) int {
+	obj := 0
+	var a [2]int
+	for _, a[func() int { obj = 2; return 0 }()] = range s {
+	}
+	return obj
+}
+func untouched(s []int) int {
+	obj := 0
+	var a [2]int
+	for _, a[func() int { return obj }()] = range s {
+	}
+	return obj
+}
+`, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info := &types.Info{
+		Defs: make(map[*ast.Ident]types.Object),
+		Uses: make(map[*ast.Ident]types.Object),
+	}
+	config := types.Config{}
+	if _, err := config.Check("example.test/rangerebind", fset, []*ast.File{file}, info); err != nil {
+		t.Fatal(err)
+	}
+
+	// Verify rebindings in key and value closures are detected, while reads are not.
+	cases := []struct {
+		name string
+		want bool
+	}{
+		{name: "inKey", want: true},
+		{name: "inValue", want: true},
+		{name: "untouched", want: false},
+	}
+	for idx, tc := range cases {
+		decl := file.Decls[idx].(*ast.FuncDecl)
+		assign := decl.Body.List[0].(*ast.AssignStmt)
+		obj := info.Defs[assign.Lhs[0].(*ast.Ident)]
+		rangeStmt := decl.Body.List[2]
+		if got := blockRebindsObject(info, obj, []ast.Stmt{rangeStmt}); got != tc.want {
+			t.Fatalf("%s: blockRebindsObject = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}

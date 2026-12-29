@@ -378,7 +378,7 @@ func summarizeBody(shard *SemanticModel, semPkg *semanticPackage, objects *summa
 		if _, ok := named.Underlying().(*types.Interface); ok {
 			return nil, false
 		}
-		if types.NewMethodSet(types.NewPointer(named)).Len() != 0 {
+		if shard.methodSets.getPointer(named).Len() != 0 {
 			return nil, false
 		}
 	}

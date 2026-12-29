@@ -406,38 +406,84 @@ func (o *LoweringOwner) lowerRangeDeclShadowAliases(
 	ctx lowerFileContext,
 	stmt *ast.RangeStmt,
 ) map[types.Object]string {
+	// Collect any key or value variables freshly declared by the range header.
 	if stmt.Tok != token.DEFINE {
 		return nil
 	}
-	aliases := namedResultShadowAliases(ctx, stmt.Key, stmt.Value)
-	defsByName := make(map[string]types.Object)
-	for _, expr := range []ast.Expr{stmt.Key, stmt.Value} {
-		ident, ok := expr.(*ast.Ident)
-		if !ok || ident.Name == "_" {
-			continue
-		}
-		if def := ctx.semPkg.source.TypesInfo.Defs[ident]; def != nil {
-			defsByName[ident.Name] = def
-		}
+	info := ctx.semPkg.source.TypesInfo
+	var keyDef, valDef types.Object
+	if ident, ok := stmt.Key.(*ast.Ident); ok && ident.Name != "_" {
+		keyDef = info.Defs[ident]
 	}
-	if len(defsByName) == 0 {
+	if ident, ok := stmt.Value.(*ast.Ident); ok && ident.Name != "_" {
+		valDef = info.Defs[ident]
+	}
+	if keyDef == nil && valDef == nil {
 		return nil
 	}
-	ast.Inspect(stmt.X, func(node ast.Node) bool {
-		ident, ok := node.(*ast.Ident)
-		if !ok {
-			return true
+
+	// Alias any outer variable referenced in stmt.X that the range header shadows.
+	aliases := namedResultShadowAliases(ctx, stmt.Key, stmt.Value)
+	checkIdent := func(ident *ast.Ident) {
+		var def types.Object
+		if keyDef != nil && ident.Name == keyDef.Name() {
+			def = keyDef
+		} else if valDef != nil && ident.Name == valDef.Name() {
+			def = valDef
 		}
-		def := defsByName[ident.Name]
 		if def == nil || aliases[def] != "" {
-			return true
+			return
 		}
-		if used := ctx.semPkg.source.TypesInfo.Uses[ident]; used != nil && used != def {
+		if used := info.Uses[ident]; used != nil && used != def {
+			if aliases == nil {
+				aliases = make(map[types.Object]string)
+			}
 			aliases[def] = ctx.tempName("RangeShadow")
 		}
-		return true
-	})
+	}
+	walkRangeXIdents(stmt.X, checkIdent)
 	return aliases
+}
+
+func walkRangeXIdents(expr ast.Expr, visit func(*ast.Ident)) {
+	if expr == nil {
+		return
+	}
+	switch typed := expr.(type) {
+	case *ast.BasicLit:
+		return
+	case *ast.Ident:
+		visit(typed)
+	case *ast.ParenExpr:
+		walkRangeXIdents(typed.X, visit)
+	case *ast.SelectorExpr:
+		walkRangeXIdents(typed.X, visit)
+		visit(typed.Sel)
+	case *ast.UnaryExpr:
+		walkRangeXIdents(typed.X, visit)
+	case *ast.StarExpr:
+		walkRangeXIdents(typed.X, visit)
+	case *ast.IndexExpr:
+		walkRangeXIdents(typed.X, visit)
+		walkRangeXIdents(typed.Index, visit)
+	case *ast.SliceExpr:
+		walkRangeXIdents(typed.X, visit)
+		walkRangeXIdents(typed.Low, visit)
+		walkRangeXIdents(typed.High, visit)
+		walkRangeXIdents(typed.Max, visit)
+	case *ast.CallExpr:
+		walkRangeXIdents(typed.Fun, visit)
+		for _, arg := range typed.Args {
+			walkRangeXIdents(arg, visit)
+		}
+	default:
+		ast.Inspect(expr, func(node ast.Node) bool {
+			if ident, ok := node.(*ast.Ident); ok {
+				visit(ident)
+			}
+			return true
+		})
+	}
 }
 
 // lowerRangeFuncStmt carries control flow through the iterator's yield callback.

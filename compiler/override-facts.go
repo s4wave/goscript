@@ -154,8 +154,12 @@ func (f *OverrideFacts) AsyncWhenFieldShapes(fn *types.Func) ([]string, bool) {
 	if fn == nil || fn.Pkg() == nil {
 		return nil, false
 	}
-	pkgPath, name, ok := overrideMetadataName(fn)
-	fields := f.Metadata(pkgPath).AsyncWhenFields[name]
+	meta := f.Metadata(fn.Pkg().Path())
+	if len(meta.AsyncWhenFields) == 0 {
+		return nil, false
+	}
+	_, name, ok := overrideMetadataName(fn)
+	fields := meta.AsyncWhenFields[name]
 	if !ok || len(fields) == 0 {
 		return nil, false
 	}
@@ -202,11 +206,18 @@ func (f *OverrideFacts) TakesCallSite(fn *types.Func) bool {
 // TakesSliceBounds reports whether override metadata says that fn, a function
 // or a method of a concrete type, takes the bounds of its first argument.
 func (f *OverrideFacts) TakesSliceBounds(fn *types.Func) bool {
+	// Reject functions without a package or slice-bounds metadata.
 	if fn == nil || fn.Pkg() == nil {
 		return false
 	}
-	pkgPath, name, ok := overrideMetadataName(fn)
-	return ok && f.Metadata(pkgPath).SliceBoundsFunctions[name]
+	meta := f.Metadata(fn.Pkg().Path())
+	if len(meta.SliceBoundsFunctions) == 0 {
+		return false
+	}
+
+	// Look up the function or method under its metadata key.
+	_, name, ok := overrideMetadataName(fn)
+	return ok && meta.SliceBoundsFunctions[name]
 }
 
 // IsFunctionAsync returns true when override metadata marks fn, a
@@ -245,9 +256,120 @@ func overrideImportRoot(roots map[string]overridePackageRoot, importPath string)
 	}
 }
 
+// embeddedOverrideBaseCache parses the immutable //go:embed gs tree once per
+// process so repeated CompileService instances skip re-walking and re-reading
+// embedded override metadata, parity ledgers, and TypeScript sources.
+type embeddedOverrideBase struct {
+	packages     map[string]*overridePackageFacts
+	defaultFacts *OverrideFacts
+	roots        map[string]overridePackageRoot
+	diagnostics  []Diagnostic
+}
+
+var embeddedOverrideBaseCache = sync.OnceValue(func() embeddedOverrideBase {
+	// Discover every package root embedded in gs.GsOverrides.
+	roots := make(map[string]overridePackageRoot)
+	var diagnostics []Diagnostic
+	if err := discoverOverridePackageRootsInFS(roots, gs.GsOverrides, "gs", true); err != nil {
+		diagnostics = append(diagnostics, overrideError("discover override packages", "embedded gs", err))
+		return embeddedOverrideBase{diagnostics: diagnostics}
+	}
+
+	// Load each embedded package's immutable metadata, parity ledger, and sources.
+	paths := slices.Sorted(maps.Keys(roots))
+	packages := make(map[string]*overridePackageFacts, len(paths))
+	for _, pkgPath := range paths {
+		root := roots[pkgPath]
+		metadata, err := loadOverrideMetadata(root)
+		if err != nil {
+			diagnostics = append(diagnostics, overrideError("read override metadata", pkgPath, err))
+			continue
+		}
+		parity, err := loadOverrideParityLedger(root)
+		if err != nil {
+			diagnostics = append(diagnostics, overrideError("read override parity ledger", pkgPath, err))
+			continue
+		}
+		copyPackage, dependencies, packageDiagnostics := loadOverrideCopyPackage(root, roots, metadata)
+		diagnostics = append(diagnostics, packageDiagnostics...)
+		if diagnosticsHaveErrors(packageDiagnostics) {
+			continue
+		}
+		packages[pkgPath] = &overridePackageFacts{
+			metadata:     metadata,
+			parity:       parity,
+			copyPackage:  copyPackage,
+			dependencies: dependencies,
+		}
+	}
+	return embeddedOverrideBase{
+		packages:     packages,
+		defaultFacts: &OverrideFacts{packages: packages},
+		roots:        roots,
+		diagnostics:  diagnostics,
+	}
+})
+
+// buildEmbeddedOverrideFacts builds an OverrideFacts view from the cached
+// embedded gs tree, attaching lazy behavior-test loaders when inside a source checkout.
+func buildEmbeddedOverrideFacts() (*OverrideFacts, []Diagnostic) {
+	// Return the prebuilt facts directly when outside a source checkout.
+	baseData := embeddedOverrideBaseCache()
+	if diagnosticsHaveErrors(baseData.diagnostics) {
+		return nil, slices.Clone(baseData.diagnostics)
+	}
+	sourceDir, inSource := findGoscriptSourceDir()
+	if !inSource {
+		return baseData.defaultFacts, slices.Clone(baseData.diagnostics)
+	}
+
+	// Attach lazy source-tree behavior test loaders without re-reading embedded files.
+	goldenBehaviorTests := sync.OnceValue(func() map[string]map[string]bool {
+		return loadGoldenBehaviorTests(filepath.Join(sourceDir, "tests", "tests"))
+	})
+	facts := &OverrideFacts{packages: make(map[string]*overridePackageFacts, len(baseData.packages))}
+	for pkgPath, base := range baseData.packages {
+		root := baseData.roots[pkgPath]
+		root.fsys = os.DirFS(sourceDir)
+		behaviorTests := sync.OnceValues(func() (map[string]bool, error) {
+			symbols, err := loadOverrideBehaviorTests(root, baseData.roots)
+			if err != nil {
+				return nil, err
+			}
+			maps.Copy(symbols, goldenBehaviorTests()[pkgPath])
+			return symbols, nil
+		})
+		facts.packages[pkgPath] = &overridePackageFacts{
+			metadata:            base.metadata,
+			parity:              base.parity,
+			behaviorTestSymbols: behaviorTests,
+			copyPackage:         base.copyPackage,
+			dependencies:        base.dependencies,
+		}
+	}
+	return facts, slices.Clone(baseData.diagnostics)
+}
+
 // buildOverrideFacts reads every override package under overrideDirs and the
 // embedded gs tree. A package in overrideDirs replaces the embedded one.
 func buildOverrideFacts(ctx context.Context, overrideDirs []string) (*OverrideFacts, []Diagnostic) {
+	// Reject a canceled context before touching the cache or filesystem.
+	if err := ctx.Err(); err != nil {
+		return &OverrideFacts{packages: make(map[string]*overridePackageFacts)}, []Diagnostic{contextCanceledDiagnostic(err)}
+	}
+
+	// Reuse the immutable embedded cache when no custom override directories are configured.
+	hasCustomDirs := false
+	for _, dir := range overrideDirs {
+		if strings.TrimSpace(dir) != "" {
+			hasCustomDirs = true
+			break
+		}
+	}
+	if !hasCustomDirs {
+		return buildEmbeddedOverrideFacts()
+	}
+
 	// Discover the package roots and visit them in a stable order.
 	roots, diagnostics := discoverOverridePackageRoots(overrideDirs)
 	if diagnosticsHaveErrors(diagnostics) {

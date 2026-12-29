@@ -34,18 +34,26 @@ func (o *LoweringOwner) loopSliceWindows(
 ) ([]loopSliceWindow, []string) {
 	// Find the slices indexed in the loop, outside function literals, and
 	// declared before the loop.
-	candidates, idents := loopIndexedSlices(ctx, parts)
+	candidates := loopIndexedSlices(ctx, parts)
 	if len(candidates) == 0 {
 		return nil, nil
 	}
 	from, to := loopDeclarationSpan(ctx, loop)
 
 	// Drop the slices that the loop or a function literal assigns.
-	assigned := loopAssignedVars(ctx, parts)
+	var assignedBuf [8]bool
+	assigned := assignedBuf[:0]
+	if len(candidates) <= len(assignedBuf) {
+		assigned = assignedBuf[:len(candidates)]
+	} else {
+		assigned = make([]bool, len(candidates))
+	}
+	markLoopAssignedCandidates(ctx.semPkg.source.TypesInfo, parts, candidates, assigned)
 	var windows []loopSliceWindow
 	var decls []string
-	for _, slice := range candidates {
-		if slice.Pos() < from || slice.Pos() >= to || assigned[slice] || sliceAssignedInFuncLit(ctx, loop, slice) {
+	for idx, cand := range candidates {
+		slice := cand.slice
+		if slice.Pos() < from || slice.Pos() >= to || assigned[idx] || sliceAssignedInFuncLit(ctx, loop, slice) {
 			continue
 		}
 
@@ -57,7 +65,7 @@ func (o *LoweringOwner) loopSliceWindows(
 		}
 		name := ctx.tempName("SliceWindow")
 		windows = append(windows, loopSliceWindow{slice: slice, window: name})
-		decls = append(decls, name+" = "+o.runtimeOwner.QualifiedHelper(RuntimeHelperSliceRange)+"("+o.lowerIdent(ctx, idents[slice], false)+")")
+		decls = append(decls, name+" = "+o.runtimeOwner.QualifiedHelper(RuntimeHelperSliceRange)+"("+o.lowerIdent(ctx, cand.ident, false)+")")
 	}
 	return windows, decls
 }
@@ -82,39 +90,193 @@ func loopDeclarationSpan(ctx lowerFileContext, loop ast.Stmt) (token.Pos, token.
 	return token.NoPos, loop.Pos()
 }
 
+type indexedSliceCandidate struct {
+	slice types.Object
+	ident *ast.Ident
+}
+
 // loopIndexedSlices returns the local slice variables, in order of first
 // use, that the parts index outside function literals, that need no variable
 // reference and that no enclosing loop holds the window of, and an identifier
 // of each.
-func loopIndexedSlices(ctx lowerFileContext, parts []ast.Node) ([]types.Object, map[types.Object]*ast.Ident) {
+func loopIndexedSlices(ctx lowerFileContext, parts []ast.Node) []indexedSliceCandidate {
 	// Each indexed slice is recorded once, at its first use.
 	info := ctx.semPkg.source.TypesInfo
-	var found []types.Object
-	idents := make(map[types.Object]*ast.Ident)
+	var found []indexedSliceCandidate
 	for _, part := range parts {
-		if part == nil {
-			continue
+		collectIndexedSlicesInNode(ctx, info, part, &found)
+	}
+	return found
+}
+
+func collectIndexedSlicesInNode(ctx lowerFileContext, info *types.Info, node ast.Node, found *[]indexedSliceCandidate) {
+	if node == nil {
+		return
+	}
+	switch typed := node.(type) {
+	case ast.Stmt:
+		collectIndexedSlicesInStmt(ctx, info, typed, found)
+	case ast.Expr:
+		collectIndexedSlicesInExpr(ctx, info, typed, found)
+	}
+}
+
+func collectIndexedSlicesInStmts(ctx lowerFileContext, info *types.Info, stmts []ast.Stmt, found *[]indexedSliceCandidate) {
+	for _, stmt := range stmts {
+		collectIndexedSlicesInStmt(ctx, info, stmt, found)
+	}
+}
+
+func collectIndexedSlicesInStmt(ctx lowerFileContext, info *types.Info, stmt ast.Stmt, found *[]indexedSliceCandidate) {
+	if stmt == nil {
+		return
+	}
+	switch typed := stmt.(type) {
+	case *ast.BlockStmt:
+		collectIndexedSlicesInStmts(ctx, info, typed.List, found)
+	case *ast.ExprStmt:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.AssignStmt:
+		for _, lhs := range typed.Lhs {
+			collectIndexedSlicesInExpr(ctx, info, lhs, found)
 		}
-		ast.Inspect(part, func(node ast.Node) bool {
-			// Function literals may run after the slice changes.
-			switch typed := node.(type) {
-			case *ast.FuncLit:
-				return false
-			case *ast.IndexExpr:
-				ident, ok := ast.Unparen(typed.X).(*ast.Ident)
-				if !ok {
-					return true
-				}
-				slice, ok := info.Uses[ident].(*types.Var)
-				if ok && idents[slice] == nil && loopWindowCandidate(ctx, slice) {
-					found = append(found, slice)
-					idents[slice] = ident
+		for _, rhs := range typed.Rhs {
+			collectIndexedSlicesInExpr(ctx, info, rhs, found)
+		}
+	case *ast.IncDecStmt:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.ReturnStmt:
+		for _, res := range typed.Results {
+			collectIndexedSlicesInExpr(ctx, info, res, found)
+		}
+	case *ast.IfStmt:
+		collectIndexedSlicesInStmt(ctx, info, typed.Init, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Cond, found)
+		if typed.Body != nil {
+			collectIndexedSlicesInStmts(ctx, info, typed.Body.List, found)
+		}
+		collectIndexedSlicesInStmt(ctx, info, typed.Else, found)
+	case *ast.ForStmt:
+		collectIndexedSlicesInStmt(ctx, info, typed.Init, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Cond, found)
+		collectIndexedSlicesInStmt(ctx, info, typed.Post, found)
+		if typed.Body != nil {
+			collectIndexedSlicesInStmts(ctx, info, typed.Body.List, found)
+		}
+	case *ast.RangeStmt:
+		collectIndexedSlicesInExpr(ctx, info, typed.Key, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Value, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+		if typed.Body != nil {
+			collectIndexedSlicesInStmts(ctx, info, typed.Body.List, found)
+		}
+	case *ast.SwitchStmt:
+		collectIndexedSlicesInStmt(ctx, info, typed.Init, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Tag, found)
+		if typed.Body != nil {
+			collectIndexedSlicesInStmts(ctx, info, typed.Body.List, found)
+		}
+	case *ast.TypeSwitchStmt:
+		collectIndexedSlicesInStmt(ctx, info, typed.Init, found)
+		collectIndexedSlicesInStmt(ctx, info, typed.Assign, found)
+		if typed.Body != nil {
+			collectIndexedSlicesInStmts(ctx, info, typed.Body.List, found)
+		}
+	case *ast.CaseClause:
+		for _, expr := range typed.List {
+			collectIndexedSlicesInExpr(ctx, info, expr, found)
+		}
+		collectIndexedSlicesInStmts(ctx, info, typed.Body, found)
+	case *ast.SelectStmt:
+		if typed.Body != nil {
+			collectIndexedSlicesInStmts(ctx, info, typed.Body.List, found)
+		}
+	case *ast.CommClause:
+		collectIndexedSlicesInStmt(ctx, info, typed.Comm, found)
+		collectIndexedSlicesInStmts(ctx, info, typed.Body, found)
+	case *ast.LabeledStmt:
+		collectIndexedSlicesInStmt(ctx, info, typed.Stmt, found)
+	case *ast.SendStmt:
+		collectIndexedSlicesInExpr(ctx, info, typed.Chan, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Value, found)
+	case *ast.DeferStmt:
+		collectIndexedSlicesInExpr(ctx, info, typed.Call, found)
+	case *ast.GoStmt:
+		collectIndexedSlicesInExpr(ctx, info, typed.Call, found)
+	case *ast.DeclStmt:
+		if gen, ok := typed.Decl.(*ast.GenDecl); ok {
+			for _, spec := range gen.Specs {
+				if vs, ok := spec.(*ast.ValueSpec); ok {
+					for _, val := range vs.Values {
+						collectIndexedSlicesInExpr(ctx, info, val, found)
+					}
 				}
 			}
-			return true
-		})
+		}
 	}
-	return found, idents
+}
+
+func collectIndexedSlicesInExpr(ctx lowerFileContext, info *types.Info, expr ast.Expr, found *[]indexedSliceCandidate) {
+	if expr == nil {
+		return
+	}
+	switch typed := expr.(type) {
+	case *ast.Ident, *ast.BasicLit, *ast.FuncLit:
+		return
+	case *ast.IndexExpr:
+		if ident, ok := ast.Unparen(typed.X).(*ast.Ident); ok {
+			if slice, ok := info.Uses[ident].(*types.Var); ok {
+				seen := false
+				for _, existing := range *found {
+					if existing.slice == slice {
+						seen = true
+						break
+					}
+				}
+				if !seen && loopWindowCandidate(ctx, slice) {
+					*found = append(*found, indexedSliceCandidate{slice: slice, ident: ident})
+				}
+			}
+		} else {
+			collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+		}
+		collectIndexedSlicesInExpr(ctx, info, typed.Index, found)
+	case *ast.ParenExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.SelectorExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.UnaryExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.StarExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.BinaryExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Y, found)
+	case *ast.IndexListExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+		for _, idx := range typed.Indices {
+			collectIndexedSlicesInExpr(ctx, info, idx, found)
+		}
+	case *ast.SliceExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Low, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.High, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Max, found)
+	case *ast.TypeAssertExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.X, found)
+	case *ast.CallExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.Fun, found)
+		for _, arg := range typed.Args {
+			collectIndexedSlicesInExpr(ctx, info, arg, found)
+		}
+	case *ast.CompositeLit:
+		for _, elt := range typed.Elts {
+			collectIndexedSlicesInExpr(ctx, info, elt, found)
+		}
+	case *ast.KeyValueExpr:
+		collectIndexedSlicesInExpr(ctx, info, typed.Key, found)
+		collectIndexedSlicesInExpr(ctx, info, typed.Value, found)
+	}
 }
 
 // loopWindowCandidate reports whether slice is a local variable of a slice
@@ -141,48 +303,202 @@ func loopWindowCandidate(ctx lowerFileContext, slice *types.Var) bool {
 	return !held
 }
 
-// loopAssignedVars returns the variables that the parts assign, by an
-// assignment, an increment or decrement, a range loop with =, or taking
-// their address, outside function literals, which sliceAssignedInFuncLit
-// checks.
-func loopAssignedVars(ctx lowerFileContext, parts []ast.Node) map[types.Object]bool {
-	// Each assigned variable is marked once, from any of the parts.
-	info := ctx.semPkg.source.TypesInfo
-	assigned := make(map[types.Object]bool)
-	mark := func(expr ast.Expr) {
-		if ident, ok := ast.Unparen(expr).(*ast.Ident); ok {
-			if obj := info.ObjectOf(ident); obj != nil {
-				assigned[obj] = true
-			}
-		}
-	}
+// markLoopAssignedCandidates marks each candidate slice that any part assigns,
+// by an assignment, an increment or decrement, a range loop with =, or taking
+// its address.
+func markLoopAssignedCandidates(info *types.Info, parts []ast.Node, candidates []indexedSliceCandidate, assigned []bool) {
 	for _, part := range parts {
-		if part == nil {
-			continue
+		markLoopAssignedInNode(info, part, candidates, assigned)
+	}
+}
+
+func markCandidateExpr(info *types.Info, expr ast.Expr, candidates []indexedSliceCandidate, assigned []bool) {
+	// Mark any candidate slice whose identifier is assigned or addressed.
+	if expr == nil {
+		return
+	}
+	ident, ok := ast.Unparen(expr).(*ast.Ident)
+	if !ok {
+		return
+	}
+	obj := info.ObjectOf(ident)
+	if obj == nil {
+		return
+	}
+	for idx, cand := range candidates {
+		if cand.slice == obj {
+			assigned[idx] = true
+			return
 		}
-		ast.Inspect(part, func(node ast.Node) bool {
-			// Each kind of statement that may change a variable marks it.
-			switch typed := node.(type) {
-			case *ast.AssignStmt:
-				for _, lhs := range typed.Lhs {
-					mark(lhs)
-				}
-			case *ast.IncDecStmt:
-				mark(typed.X)
-			case *ast.UnaryExpr:
-				if typed.Op == token.AND {
-					mark(typed.X)
-				}
-			case *ast.RangeStmt:
-				if typed.Tok == token.ASSIGN {
-					mark(typed.Key)
-					mark(typed.Value)
+	}
+}
+
+func markLoopAssignedInNode(info *types.Info, node ast.Node, candidates []indexedSliceCandidate, assigned []bool) {
+	if node == nil {
+		return
+	}
+	switch typed := node.(type) {
+	case ast.Stmt:
+		markLoopAssignedInStmt(info, typed, candidates, assigned)
+	case ast.Expr:
+		markLoopAssignedInExpr(info, typed, candidates, assigned)
+	}
+}
+
+func markLoopAssignedInStmts(info *types.Info, stmts []ast.Stmt, candidates []indexedSliceCandidate, assigned []bool) {
+	for _, stmt := range stmts {
+		markLoopAssignedInStmt(info, stmt, candidates, assigned)
+	}
+}
+
+func markLoopAssignedInStmt(info *types.Info, stmt ast.Stmt, candidates []indexedSliceCandidate, assigned []bool) {
+	if stmt == nil {
+		return
+	}
+	switch typed := stmt.(type) {
+	case *ast.BlockStmt:
+		markLoopAssignedInStmts(info, typed.List, candidates, assigned)
+	case *ast.AssignStmt:
+		for _, lhs := range typed.Lhs {
+			markCandidateExpr(info, lhs, candidates, assigned)
+			markLoopAssignedInExpr(info, lhs, candidates, assigned)
+		}
+		for _, rhs := range typed.Rhs {
+			markLoopAssignedInExpr(info, rhs, candidates, assigned)
+		}
+	case *ast.IncDecStmt:
+		markCandidateExpr(info, typed.X, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.RangeStmt:
+		if typed.Tok == token.ASSIGN {
+			markCandidateExpr(info, typed.Key, candidates, assigned)
+			markCandidateExpr(info, typed.Value, candidates, assigned)
+		}
+		markLoopAssignedInExpr(info, typed.Key, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Value, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+	case *ast.ExprStmt:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.ReturnStmt:
+		for _, res := range typed.Results {
+			markLoopAssignedInExpr(info, res, candidates, assigned)
+		}
+	case *ast.IfStmt:
+		markLoopAssignedInStmt(info, typed.Init, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Cond, candidates, assigned)
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+		markLoopAssignedInStmt(info, typed.Else, candidates, assigned)
+	case *ast.ForStmt:
+		markLoopAssignedInStmt(info, typed.Init, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Cond, candidates, assigned)
+		markLoopAssignedInStmt(info, typed.Post, candidates, assigned)
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+	case *ast.SwitchStmt:
+		markLoopAssignedInStmt(info, typed.Init, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Tag, candidates, assigned)
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+	case *ast.TypeSwitchStmt:
+		markLoopAssignedInStmt(info, typed.Init, candidates, assigned)
+		markLoopAssignedInStmt(info, typed.Assign, candidates, assigned)
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+	case *ast.CaseClause:
+		for _, expr := range typed.List {
+			markLoopAssignedInExpr(info, expr, candidates, assigned)
+		}
+		markLoopAssignedInStmts(info, typed.Body, candidates, assigned)
+	case *ast.SelectStmt:
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+	case *ast.CommClause:
+		markLoopAssignedInStmt(info, typed.Comm, candidates, assigned)
+		markLoopAssignedInStmts(info, typed.Body, candidates, assigned)
+	case *ast.LabeledStmt:
+		markLoopAssignedInStmt(info, typed.Stmt, candidates, assigned)
+	case *ast.SendStmt:
+		markLoopAssignedInExpr(info, typed.Chan, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Value, candidates, assigned)
+	case *ast.DeferStmt:
+		markLoopAssignedInExpr(info, typed.Call, candidates, assigned)
+	case *ast.GoStmt:
+		markLoopAssignedInExpr(info, typed.Call, candidates, assigned)
+	case *ast.DeclStmt:
+		if gen, ok := typed.Decl.(*ast.GenDecl); ok {
+			for _, spec := range gen.Specs {
+				if vs, ok := spec.(*ast.ValueSpec); ok {
+					for _, val := range vs.Values {
+						markLoopAssignedInExpr(info, val, candidates, assigned)
+					}
 				}
 			}
-			return true
-		})
+		}
 	}
-	return assigned
+}
+
+func markLoopAssignedInExpr(info *types.Info, expr ast.Expr, candidates []indexedSliceCandidate, assigned []bool) {
+	if expr == nil {
+		return
+	}
+	switch typed := expr.(type) {
+	case *ast.Ident, *ast.BasicLit:
+		return
+	case *ast.FuncLit:
+		if typed.Body != nil {
+			markLoopAssignedInStmts(info, typed.Body.List, candidates, assigned)
+		}
+	case *ast.UnaryExpr:
+		if typed.Op == token.AND {
+			markCandidateExpr(info, typed.X, candidates, assigned)
+		}
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.ParenExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.SelectorExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.StarExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.BinaryExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Y, candidates, assigned)
+	case *ast.IndexExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Index, candidates, assigned)
+	case *ast.IndexListExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+		for _, idx := range typed.Indices {
+			markLoopAssignedInExpr(info, idx, candidates, assigned)
+		}
+	case *ast.SliceExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Low, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.High, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Max, candidates, assigned)
+	case *ast.TypeAssertExpr:
+		markLoopAssignedInExpr(info, typed.X, candidates, assigned)
+	case *ast.CallExpr:
+		markLoopAssignedInExpr(info, typed.Fun, candidates, assigned)
+		for _, arg := range typed.Args {
+			markLoopAssignedInExpr(info, arg, candidates, assigned)
+		}
+	case *ast.CompositeLit:
+		for _, elt := range typed.Elts {
+			markLoopAssignedInExpr(info, elt, candidates, assigned)
+		}
+	case *ast.KeyValueExpr:
+		markLoopAssignedInExpr(info, typed.Key, candidates, assigned)
+		markLoopAssignedInExpr(info, typed.Value, candidates, assigned)
+	}
 }
 
 // withLoopSliceWindows returns ctx with windows added to the windows of the

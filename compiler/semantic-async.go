@@ -215,8 +215,12 @@ func callbackOverrideCallFacts(
 	if called == nil || called.Pkg() == nil {
 		return false, nil, nil
 	}
-	pkgPath, name, ok := overrideMetadataName(called)
-	if !ok || !overrideFacts.IsFunctionCallbackAsync(pkgPath, name) {
+	meta := overrideFacts.Metadata(called.Pkg().Path())
+	if len(meta.CallbackAsyncFunctions) == 0 {
+		return false, nil, nil
+	}
+	_, name, ok := overrideMetadataName(called)
+	if !ok || !meta.CallbackAsyncFunctions[name] {
 		return false, nil, nil
 	}
 
@@ -269,12 +273,23 @@ func asyncWhenMethodFunctions(model *SemanticModel, overrideFacts *OverrideFacts
 			}
 			continue
 		}
-		pkgPath, name, ok := overrideMetadataName(fn)
-		if !ok || seen[fn] {
+		if seen[fn] {
 			continue
 		}
 		seen[fn] = true
-		for _, method := range overrideFacts.AsyncWhenMethods(pkgPath, name) {
+		pkgPath := universeMetadataPackage
+		if fn.Pkg() != nil {
+			pkgPath = fn.Pkg().Path()
+		}
+		meta := overrideFacts.Metadata(pkgPath)
+		if len(meta.AsyncWhenMethods) == 0 {
+			continue
+		}
+		_, name, ok := overrideMetadataName(fn)
+		if !ok {
+			continue
+		}
+		for _, method := range meta.AsyncWhenMethods[name] {
 			asyncWhen[method] = append(asyncWhen[method], fn)
 		}
 	}

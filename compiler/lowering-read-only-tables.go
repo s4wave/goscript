@@ -69,6 +69,9 @@ func constantTableSlice(ctx lowerFileContext, expr *ast.SliceExpr) bool {
 func collectReadOnlyTables(pkg *packages.Package) map[types.Object]bool {
 	// The tables and the slice parameters are tracked.
 	tables := tableCandidates(pkg)
+	if len(tables) == 0 {
+		return nil
+	}
 	params := sliceParams(pkg)
 	user := tableUser{info: pkg.TypesInfo, params: params}
 	tracked := make(map[types.Object]bool, len(tables))
@@ -91,8 +94,11 @@ func collectReadOnlyTables(pkg *packages.Package) map[types.Object]bool {
 		walkWithStack(file, func(stack []ast.Node) {
 			// Only a use of a tracked object is judged.
 			ident, ok := stack[len(stack)-1].(*ast.Ident)
+			if !ok {
+				return
+			}
 			obj := pkg.TypesInfo.Uses[ident]
-			if !ok || !tracked[obj] {
+			if obj == nil || !tracked[obj] {
 				return
 			}
 			deps, reads := user.storage(stack, len(stack)-1)

@@ -84,10 +84,18 @@ func isMutexType(typ types.Type) bool {
 // mutexMethodCall returns the method of sync.Mutex or sync.RWMutex that a
 // selector selects, and the mutex it is called on: the struct field or
 // package variable holding it, or nil when the mutex is reached another way.
+func isMutexMethodName(name string) bool {
+	switch name {
+	case mutexLock, mutexUnlock, mutexRLock, mutexRUnlock, mutexTryLock, mutexTryRLock:
+		return true
+	}
+	return false
+}
+
 func mutexMethodCall(pkg *packages.Package, expr ast.Expr) (string, types.Object) {
 	// Only a mutex method qualifies.
 	sel, ok := ast.Unparen(expr).(*ast.SelectorExpr)
-	if !ok {
+	if !ok || !isMutexMethodName(sel.Sel.Name) {
 		return "", nil
 	}
 	selection := pkg.TypesInfo.Selections[sel]
@@ -208,41 +216,131 @@ func packageReachesSync(pkg *packages.Package) bool {
 // a function body, outside its function literals, and their critical
 // sections. A mutex that the body unlocks without locking escapes, since its
 // lock was taken elsewhere and held after that function returned.
-func collectLockSites(pkg *packages.Package, semPkg *semanticPackage, body *ast.BlockStmt, sites map[*ast.CallExpr]lockSite) {
-	// Find the first call of each method of each mutex, and whether an
-	// Unlock is deferred.
-	type mutexBodySummary struct {
-		firstPos map[string]token.Pos
-		deferred bool
+type mutexBodySummary struct {
+	firstPos map[string]token.Pos
+	deferred bool
+}
+
+// collectMutexStmtSummaries scans statements of body (without descending into
+// expressions or nested function literals) for calls to known mutex methods.
+func collectMutexStmtSummaries(
+	pkg *packages.Package,
+	stmts []ast.Stmt,
+	summaries *map[types.Object]*mutexBodySummary,
+) {
+	for _, stmt := range stmts {
+		collectMutexStmtSummary(pkg, stmt, summaries)
 	}
-	var summaries map[types.Object]*mutexBodySummary
-	inspectBody(body, func(node ast.Node) {
-		// Only a method call of a known mutex counts.
-		call, isDefer := stmtCallOf(node)
+}
+
+func collectMutexStmtSummary(
+	pkg *packages.Package,
+	stmt ast.Stmt,
+	summaries *map[types.Object]*mutexBodySummary,
+) {
+	if stmt == nil {
+		return
+	}
+	switch typed := stmt.(type) {
+	case *ast.ExprStmt:
+		call, _ := ast.Unparen(typed.X).(*ast.CallExpr)
 		if call == nil {
 			return
 		}
-		name, mutex := mutexMethodCall(pkg, call.Fun)
-		if mutex == nil {
-			return
+		recordMutexStmtCall(pkg, call, false, summaries)
+	case *ast.DeferStmt:
+		if typed.Call != nil {
+			recordMutexStmtCall(pkg, typed.Call, true, summaries)
 		}
+	case *ast.BlockStmt:
+		collectMutexStmtSummaries(pkg, typed.List, summaries)
+	case *ast.IfStmt:
+		if typed.Init != nil {
+			collectMutexStmtSummary(pkg, typed.Init, summaries)
+		}
+		if typed.Body != nil {
+			collectMutexStmtSummaries(pkg, typed.Body.List, summaries)
+		}
+		collectMutexStmtSummary(pkg, typed.Else, summaries)
+	case *ast.ForStmt:
+		if typed.Init != nil {
+			collectMutexStmtSummary(pkg, typed.Init, summaries)
+		}
+		if typed.Post != nil {
+			collectMutexStmtSummary(pkg, typed.Post, summaries)
+		}
+		if typed.Body != nil {
+			collectMutexStmtSummaries(pkg, typed.Body.List, summaries)
+		}
+	case *ast.RangeStmt:
+		if typed.Body != nil {
+			collectMutexStmtSummaries(pkg, typed.Body.List, summaries)
+		}
+	case *ast.SwitchStmt:
+		if typed.Init != nil {
+			collectMutexStmtSummary(pkg, typed.Init, summaries)
+		}
+		if typed.Body != nil {
+			collectMutexStmtSummaries(pkg, typed.Body.List, summaries)
+		}
+	case *ast.TypeSwitchStmt:
+		if typed.Init != nil {
+			collectMutexStmtSummary(pkg, typed.Init, summaries)
+		}
+		if typed.Assign != nil {
+			collectMutexStmtSummary(pkg, typed.Assign, summaries)
+		}
+		if typed.Body != nil {
+			collectMutexStmtSummaries(pkg, typed.Body.List, summaries)
+		}
+	case *ast.SelectStmt:
+		if typed.Body != nil {
+			collectMutexStmtSummaries(pkg, typed.Body.List, summaries)
+		}
+	case *ast.CaseClause:
+		collectMutexStmtSummaries(pkg, typed.Body, summaries)
+	case *ast.CommClause:
+		if typed.Comm != nil {
+			collectMutexStmtSummary(pkg, typed.Comm, summaries)
+		}
+		collectMutexStmtSummaries(pkg, typed.Body, summaries)
+	case *ast.LabeledStmt:
+		collectMutexStmtSummary(pkg, typed.Stmt, summaries)
+	}
+}
 
-		// Record the first call position and any deferred unlock per mutex.
-		if summaries == nil {
-			summaries = make(map[types.Object]*mutexBodySummary)
-		}
-		summary := summaries[mutex]
-		if summary == nil {
-			summary = &mutexBodySummary{firstPos: make(map[string]token.Pos)}
-			summaries[mutex] = summary
-		}
-		if _, ok := summary.firstPos[name]; !ok {
-			summary.firstPos[name] = call.Pos()
-		}
-		if isDefer && (name == mutexUnlock || name == mutexRUnlock) {
-			summary.deferred = true
-		}
-	})
+func recordMutexStmtCall(
+	pkg *packages.Package,
+	call *ast.CallExpr,
+	isDefer bool,
+	summaries *map[types.Object]*mutexBodySummary,
+) {
+	// Record lock and unlock calls on recognized mutex variables.
+	name, mutex := mutexMethodCall(pkg, call.Fun)
+	if mutex == nil {
+		return
+	}
+	if *summaries == nil {
+		*summaries = make(map[types.Object]*mutexBodySummary)
+	}
+	summary := (*summaries)[mutex]
+	if summary == nil {
+		summary = &mutexBodySummary{firstPos: make(map[string]token.Pos)}
+		(*summaries)[mutex] = summary
+	}
+	if _, ok := summary.firstPos[name]; !ok {
+		summary.firstPos[name] = call.Pos()
+	}
+	if isDefer && (name == mutexUnlock || name == mutexRUnlock) {
+		summary.deferred = true
+	}
+}
+
+func collectLockSites(pkg *packages.Package, semPkg *semanticPackage, body *ast.BlockStmt, sites map[*ast.CallExpr]lockSite) {
+	// Find the first call of each method of each mutex, and whether an
+	// Unlock is deferred.
+	var summaries map[types.Object]*mutexBodySummary
+	collectMutexStmtSummaries(pkg, body.List, &summaries)
 	if len(summaries) == 0 {
 		return
 	}

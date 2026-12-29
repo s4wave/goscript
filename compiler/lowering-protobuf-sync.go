@@ -38,10 +38,12 @@ func (o *LoweringOwner) findProtobufAsyncMethods(model *SemanticModel, asyncLazy
 			continue
 		}
 		ctx := lowerFileContext{
-			model:                         model,
-			semPkg:                        semPkg,
-			lazyPackageVars:               semPkg.lazyVars,
-			asyncLazy:                     newAsyncLazyState(asyncLazy),
+			lowerFileShared: &lowerFileShared{
+				model:           model,
+				semPkg:          semPkg,
+				lazyPackageVars: semPkg.lazyVars,
+				asyncLazy:       newAsyncLazyState(asyncLazy),
+			},
 			protobufGeneratedSyncFunction: true,
 		}
 		for fn, decl := range semPkg.functionDecls {

@@ -16,6 +16,8 @@ const (
 	bodyFrameFuncLit bodyFrameKind = 1 << iota
 	// bodyFrameGoOrDefer marks a *ast.GoStmt or *ast.DeferStmt exit.
 	bodyFrameGoOrDefer
+	// bodyFrameLoop marks a *ast.ForStmt or *ast.RangeStmt exit at litDepth == 0.
+	bodyFrameLoop
 )
 
 // borrowCallCandidate records a statement call that may borrow results.
@@ -57,10 +59,17 @@ type funcBodyScanner struct {
 	hasDefer bool
 	// hasGoto reports whether any goto statement appears in the body.
 	hasGoto bool
+	// outerDefer reports whether any defer appears outside nested function literals.
+	outerDefer bool
+	// outerJump reports whether a goto or a defer inside a loop appears outside
+	// nested function literals (matching jumpsBackOverDefer).
+	outerJump bool
 	// usesRecover reports whether an async body calls builtin recover.
 	usesRecover bool
 	// litDepth counts enclosing function literals during the walk.
 	litDepth int
+	// loopDepth counts enclosing for/range loops outside nested function literals.
+	loopDepth int
 	// goOrDeferDepth counts enclosing go and defer statements during the walk.
 	goOrDeferDepth int
 	// bodyStackBuf backs bodyStack without heap allocation for shallow nesting.
@@ -87,6 +96,10 @@ type funcBodyScanner struct {
 	ptrDeclared map[ast.Stmt][]*ast.Ident
 	// ptrUses counts field dereferences for each pointer-target candidate.
 	ptrUses map[types.Object]int
+	// assignedObjs records variables reassigned anywhere in the function body.
+	assignedObjs map[types.Object]bool
+	// visitFn caches the bound visit method value once per scanner.
+	visitFn func(ast.Node) bool
 }
 
 // analyzeFuncBody runs the pre-lowering body analyses for decl in one AST walk:
@@ -110,19 +123,49 @@ func (o *LoweringOwner) analyzeFuncBody(
 		return ctx, nil, nil
 	}
 
-	// Scan the body once to collect candidates for every pre-lowering pass.
-	scanner := funcBodyScanner{
-		owner:        o,
-		ctx:          ctx,
-		info:         ctx.semPkg.source.TypesInfo,
-		checkRecover: ctx.asyncFunction,
-		bodyLbrace:   decl.Body.Lbrace,
-		bodyRbrace:   decl.Body.Rbrace,
+	// Reuse one scanner per file to avoid heap-allocating the scanner struct
+	// and its bound visit method value on every function declaration.
+	var scanner *funcBodyScanner
+	if ctx.lowerFileShared != nil && ctx.bodyScanner != nil {
+		scanner = ctx.bodyScanner
+		visitFn := scanner.visitFn
+		assignedObjs := scanner.assignedObjs
+		clear(assignedObjs)
+		*scanner = funcBodyScanner{visitFn: visitFn, assignedObjs: assignedObjs}
+	} else {
+		scanner = &funcBodyScanner{}
+		scanner.visitFn = scanner.visit
+		if ctx.lowerFileShared != nil {
+			ctx.bodyScanner = scanner
+		}
 	}
+
+	// Seed the scanner for decl and walk its body in a single pass.
+	scanner.owner = o
+	scanner.ctx = ctx
+	scanner.info = ctx.semPkg.source.TypesInfo
+	scanner.checkRecover = ctx.asyncFunction
+	scanner.bodyLbrace = decl.Body.Lbrace
+	scanner.bodyRbrace = decl.Body.Rbrace
 	scanner.bodyStack = append(scanner.bodyStackBuf[:0], decl.Body)
 	scanner.frames = scanner.frameBuf[:0]
+
+	// Seed pointer-target candidates and walk decl.Body in one pass.
 	scanner.seedPointerCandidates(decl, receiverAlias)
-	ast.Inspect(decl.Body, scanner.visit)
+	ast.Inspect(decl.Body, scanner.visitFn)
+
+	// Propagate single-pass goto and defer-jump facts to lowering context.
+	if !scanner.hasGoto {
+		ctx.noGoto = true
+	}
+	if ctx.deferState != nil && scanner.outerDefer && scanner.outerJump {
+		ctx.deferState.used = true
+	}
+	if len(scanner.assignedObjs) != 0 {
+		ctx.bodyAssigned = scanner.assignedObjs
+	} else {
+		ctx.bodyAssigned = emptyAssignedObjs
+	}
 
 	// Resolve borrowed call sites first so state.locals is visible to moves.
 	state.deferred = scanner.hasDefer
@@ -318,6 +361,9 @@ func (s *funcBodyScanner) visit(node ast.Node) bool {
 		if frame&bodyFrameGoOrDefer != 0 {
 			s.goOrDeferDepth--
 		}
+		if frame&bodyFrameLoop != 0 {
+			s.loopDepth--
+		}
 		return true
 	}
 
@@ -326,6 +372,12 @@ func (s *funcBodyScanner) visit(node ast.Node) bool {
 	switch typed := node.(type) {
 	case *ast.DeferStmt:
 		s.hasDefer = true
+		if s.litDepth == 0 {
+			s.outerDefer = true
+			if s.loopDepth > 0 {
+				s.outerJump = true
+			}
+		}
 		frame = bodyFrameGoOrDefer
 		s.goOrDeferDepth++
 	case *ast.GoStmt:
@@ -334,6 +386,14 @@ func (s *funcBodyScanner) visit(node ast.Node) bool {
 	case *ast.BranchStmt:
 		if typed.Tok == token.GOTO {
 			s.hasGoto = true
+			if s.litDepth == 0 {
+				s.outerJump = true
+			}
+		}
+	case *ast.ForStmt:
+		if s.litDepth == 0 {
+			frame = bodyFrameLoop
+			s.loopDepth++
 		}
 	case *ast.FuncLit:
 		frame = bodyFrameFuncLit
@@ -353,15 +413,25 @@ func (s *funcBodyScanner) visit(node ast.Node) bool {
 			s.recordBorrowCall(typed, call, nil)
 		}
 	case *ast.AssignStmt:
+		for _, lhs := range typed.Lhs {
+			s.recordAssignedTarget(lhs)
+		}
 		s.visitAssignStmt(typed)
 	case *ast.ValueSpec:
 		s.visitValueSpec(typed)
 	case *ast.IncDecStmt:
+		s.recordAssignedTarget(typed.X)
 		if len(s.ptrCandidates) != 0 {
 			s.dropPtr(typed.X)
 			s.countPtrUpdate(typed.X)
 		}
 	case *ast.RangeStmt:
+		s.recordAssignedTarget(typed.Key)
+		s.recordAssignedTarget(typed.Value)
+		if s.litDepth == 0 {
+			frame = bodyFrameLoop
+			s.loopDepth++
+		}
 		if len(s.ptrCandidates) != 0 {
 			s.dropPtr(typed.Key)
 			s.dropPtr(typed.Value)
@@ -376,9 +446,32 @@ func (s *funcBodyScanner) visit(node ast.Node) bool {
 		s.visitCallExpr(typed)
 	case *ast.Ident:
 		s.visitIdent(typed)
+		return false
+	case *ast.BasicLit:
+		return false
 	}
 	s.frames = append(s.frames, frame)
 	return true
+}
+
+// emptyAssignedObjs is a non-nil sentinel map indicating that analyzeFuncBody
+// ran and found zero reassigned local variables.
+var emptyAssignedObjs = map[types.Object]bool{}
+
+func (s *funcBodyScanner) recordAssignedTarget(expr ast.Expr) {
+	if expr == nil {
+		return
+	}
+	ident, ok := ast.Unparen(expr).(*ast.Ident)
+	if !ok || ident.Name == "_" {
+		return
+	}
+	if obj := s.info.Uses[ident]; obj != nil {
+		if s.assignedObjs == nil {
+			s.assignedObjs = make(map[types.Object]bool)
+		}
+		s.assignedObjs[obj] = true
+	}
 }
 
 // visitStmtList registers pointer-target locals declared in a statement list.

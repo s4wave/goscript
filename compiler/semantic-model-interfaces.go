@@ -9,8 +9,9 @@ import (
 	"maps"
 	"runtime"
 	"slices"
+	"sync"
+	"sync/atomic"
 
-	"golang.org/x/sync/errgroup"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -144,7 +145,7 @@ func (o *SemanticModelOwner) resolveImplementationMethodSets(
 		}
 	}
 	sortNamedTypes(concretes)
-	return implementationMethodSets(concretes), nil
+	return implementationMethodSets(concretes, model.methodSets), nil
 }
 
 // overrideTypeHasAsyncMethod reports whether override metadata marks a method
@@ -207,10 +208,29 @@ func (c *interfaceCandidates) add(named *types.Named) {
 
 // collect records the named interfaces typ reaches.
 func (c *interfaceCandidates) collect(typ types.Type) {
-	if typ == nil {
-		return
+	for {
+		if typ == nil {
+			return
+		}
+		typ = types.Unalias(typ)
+		switch typed := typ.(type) {
+		case *types.Basic:
+			return
+		case *types.Pointer:
+			typ = typed.Elem()
+			continue
+		case *types.Slice:
+			typ = typed.Elem()
+			continue
+		case *types.Array:
+			typ = typed.Elem()
+			continue
+		case *types.Chan:
+			typ = typed.Elem()
+			continue
+		}
+		break
 	}
-	typ = types.Unalias(typ)
 	if c.seenTypes[typ] {
 		return
 	}
@@ -219,25 +239,17 @@ func (c *interfaceCandidates) collect(typ types.Type) {
 	case *types.Named:
 		c.add(typed)
 		c.collect(typed.Underlying())
-	case *types.Pointer:
-		c.collect(typed.Elem())
-	case *types.Slice:
-		c.collect(typed.Elem())
-	case *types.Array:
-		c.collect(typed.Elem())
 	case *types.Map:
 		c.collect(typed.Key())
 		c.collect(typed.Elem())
-	case *types.Chan:
-		c.collect(typed.Elem())
 	case *types.Struct:
-		for field := range typed.Fields() {
-			c.collect(field.Type())
+		for i := range typed.NumFields() {
+			c.collect(typed.Field(i).Type())
 		}
 	case *types.Interface:
 		typed.Complete()
-		for method := range typed.Methods() {
-			c.collect(method.Type())
+		for i := range typed.NumMethods() {
+			c.collect(typed.Method(i).Type())
 		}
 	case *types.Signature:
 		if typed.Recv() != nil {
@@ -687,7 +699,7 @@ func (m *SemanticModel) functionFullName(fn *types.Func) string {
 
 // implementationMethodSets returns the value and pointer method sets of each
 // concrete type, in that order, computing them concurrently.
-func implementationMethodSets(concretes []*types.Named) []semanticImplementationMethodSet {
+func implementationMethodSets(concretes []*types.Named, cache *methodSetCache) []semanticImplementationMethodSet {
 	methodSets := make([]semanticImplementationMethodSet, len(concretes)*2)
 	forEachParallel(len(concretes), func(idx int) {
 		concrete := concretes[idx]
@@ -695,43 +707,57 @@ func implementationMethodSets(concretes []*types.Named) []semanticImplementation
 		methodSets[idx*2] = semanticImplementationMethodSet{
 			typ:      concrete,
 			receiver: concrete,
-			methods:  methodSetMap(concrete),
+			methods:  methodSetMapFromSet(cache.get(concrete)),
 		}
 		methodSets[idx*2+1] = semanticImplementationMethodSet{
 			typ:      concrete,
 			receiver: pointer,
 			pointer:  true,
-			methods:  methodSetMap(pointer),
+			methods:  methodSetMapFromSet(cache.getPointer(concrete)),
 		}
 	})
 	return methodSets
 }
 
 // forEachParallel calls fn for each index in [0, n) on up to GOMAXPROCS
-// goroutines and returns after every call returns.
+// worker goroutines and returns after every call returns.
 func forEachParallel(n int, fn func(idx int)) {
-	var group errgroup.Group
-	group.SetLimit(runtime.GOMAXPROCS(0))
-	for idx := range n {
-		group.Go(func() error {
-			fn(idx)
-			return nil
-		})
+	// Run inline when work fits on one worker; otherwise fan out across a bounded pool.
+	if n <= 0 {
+		return
 	}
-	_ = group.Wait()
+	workers := min(n, runtime.GOMAXPROCS(0))
+	if workers <= 1 {
+		for idx := range n {
+			fn(idx)
+		}
+		return
+	}
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for {
+				idx := int(next.Add(1) - 1)
+				if idx >= n {
+					return
+				}
+				fn(idx)
+			}
+		}()
+	}
+	wg.Wait()
 }
 
-func methodSetMap(receiver types.Type) map[string]*types.Func {
-	if receiver == nil {
-		return nil
-	}
-	set := types.NewMethodSet(receiver)
-	if set.Len() == 0 {
+func methodSetMapFromSet(set *types.MethodSet) map[string]*types.Func {
+	if set == nil || set.Len() == 0 {
 		return nil
 	}
 	methods := make(map[string]*types.Func, set.Len())
-	for method := range set.Methods() {
-		fn, _ := method.Obj().(*types.Func)
+	for i := range set.Len() {
+		fn, _ := set.At(i).Obj().(*types.Func)
 		if fn != nil {
 			methods[fn.Name()] = fn
 		}
@@ -850,9 +876,64 @@ func namedOriginOrSelf(named *types.Named) *types.Named {
 }
 
 func sortNamedTypes(named []*types.Named) {
-	slices.SortFunc(named, func(a, b *types.Named) int {
-		return cmp.Compare(namedTypeKey(a), namedTypeKey(b))
-	})
+	slices.SortFunc(named, compareNamedTypeKeys)
+}
+
+// namedTypeKeyParts returns the package path (if any) and object name that
+// compose namedTypeKey without allocating a concatenated string.
+func namedTypeKeyParts(named *types.Named) (pkgPath, name string) {
+	if named == nil || named.Obj() == nil {
+		return "", ""
+	}
+	if pkg := named.Obj().Pkg(); pkg != nil {
+		return pkg.Path(), named.Obj().Name()
+	}
+	return "", named.Obj().Name()
+}
+
+// compareNamedTypeKeys orders a and b identically to
+// cmp.Compare(namedTypeKey(a), namedTypeKey(b)) with zero allocations.
+func compareNamedTypeKeys(a, b *types.Named) int {
+	// Compare same-package names directly before falling back to virtual bytes.
+	aPkg, aName := namedTypeKeyParts(a)
+	bPkg, bName := namedTypeKeyParts(b)
+	if aPkg == bPkg {
+		return cmp.Compare(aName, bName)
+	}
+
+	// Compute virtual pkg.Name lengths and compare byte-by-byte without allocation.
+	aLen := len(aName)
+	if aPkg != "" {
+		aLen += len(aPkg) + 1
+	}
+	bLen := len(bName)
+	if bPkg != "" {
+		bLen += len(bPkg) + 1
+	}
+	byteAt := func(pkg, name string, idx int) byte {
+		if pkg == "" {
+			return name[idx]
+		}
+		if idx < len(pkg) {
+			return pkg[idx]
+		}
+		if idx == len(pkg) {
+			return '.'
+		}
+		return name[idx-len(pkg)-1]
+	}
+	n := min(aLen, bLen)
+	for i := range n {
+		ca := byteAt(aPkg, aName, i)
+		cb := byteAt(bPkg, bName, i)
+		if ca != cb {
+			if ca < cb {
+				return -1
+			}
+			return 1
+		}
+	}
+	return cmp.Compare(aLen, bLen)
 }
 
 func namedTypeKey(named *types.Named) string {
@@ -1024,11 +1105,23 @@ func (o *SemanticModelOwner) recordTypeImports(
 	typ types.Type,
 	seen map[types.Type]bool,
 ) {
-	if typ == nil || seen[typ] {
+	// Unwrap wrapper types directly without map lookups for basic leaves.
+	for {
+		switch typed := typ.(type) {
+		case nil, *types.Basic:
+			return
+		case *types.Pointer:
+			typ = typed.Elem()
+			continue
+		}
+		break
+	}
+	if seen[typ] {
 		return
 	}
 	seen[typ] = true
 
+	// Record imports from aliases and inspect composite type structure.
 	if alias, ok := typ.(*types.Alias); ok {
 		if obj := alias.Obj(); obj != nil && obj.Pkg() != nil && obj.Pkg().Path() != currentPkg {
 			model.addGeneratedImport(semPkg, file, obj.Pkg().Path())
@@ -1070,16 +1163,16 @@ func (o *SemanticModelOwner) recordTypeImports(
 		o.recordTupleImports(model, semPkg, file, currentPkg, typed.Params(), seen)
 		o.recordTupleImports(model, semPkg, file, currentPkg, typed.Results(), seen)
 	case *types.Struct:
-		for field := range typed.Fields() {
-			o.recordTypeImports(model, semPkg, file, currentPkg, field.Type(), seen)
+		for i := range typed.NumFields() {
+			o.recordTypeImports(model, semPkg, file, currentPkg, typed.Field(i).Type(), seen)
 		}
 	case *types.Interface:
 		typed.Complete()
-		for method := range typed.Methods() {
-			o.recordTypeImports(model, semPkg, file, currentPkg, method.Type(), seen)
+		for i := range typed.NumMethods() {
+			o.recordTypeImports(model, semPkg, file, currentPkg, typed.Method(i).Type(), seen)
 		}
-		for etyp := range typed.EmbeddedTypes() {
-			o.recordTypeImports(model, semPkg, file, currentPkg, etyp, seen)
+		for i := range typed.NumEmbeddeds() {
+			o.recordTypeImports(model, semPkg, file, currentPkg, typed.EmbeddedType(i), seen)
 		}
 	}
 }

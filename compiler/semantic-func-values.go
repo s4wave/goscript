@@ -74,11 +74,14 @@ type funcFactsWalker struct {
 	pkg           *packages.Package
 	overrideFacts *OverrideFacts
 	directives    asyncDirectives
-	// callees holds the expressions in the callee position of a call, which
-	// call a function rather than take its value.
-	callees map[ast.Node]bool
-	// immediate holds the literals that are called where they are written.
-	immediate map[*ast.FuncLit]bool
+	// curNode is the active semanticFunction while walking a syntax subtree.
+	curNode *semanticFunction
+	// activeCallee holds the expression currently being walked as a call target
+	// (so it is called rather than taken as a value, and immediate FuncLits walk
+	// into the enclosing node).
+	activeCallee ast.Node
+	// visitFn caches the bound visitCurrent method value once per walker.
+	visitFn func(ast.Node) bool
 	// taken holds the values already recorded.
 	taken map[funcValue]bool
 	// lockSites holds the Lock and RLock statements of known mutexes.
@@ -105,12 +108,11 @@ func collectFunctionFacts(
 		pkg:           pkg,
 		overrideFacts: overrideFacts,
 		directives:    directives,
-		callees:       make(map[ast.Node]bool),
-		immediate:     make(map[*ast.FuncLit]bool),
 		taken:         make(map[funcValue]bool),
 		lockSites:     make(map[*ast.CallExpr]lockSite),
 		hasSync:       packageReachesSync(pkg),
 	}
+	w.visitFn = w.visitCurrent
 	semPkg.funcLits = make(map[token.Pos]*semanticFunction)
 	semPkg.lockSections = make(map[token.Pos]*semanticFunction)
 	semPkg.lazyInits = make(map[types.Object]*semanticFunction)
@@ -232,24 +234,35 @@ func (w *funcFactsWalker) initializerCallsOtherPackage(expr ast.Expr) bool {
 	return calls
 }
 
-// walk records the facts of root into node.
+// walk records the facts of root into node without allocating a closure per call.
 func (w *funcFactsWalker) walk(node *semanticFunction, root ast.Node) {
-	ast.Inspect(root, func(n ast.Node) bool {
-		return w.visit(node, n)
-	})
+	prev := w.curNode
+	w.curNode = node
+	ast.Inspect(root, w.visitFn)
+	w.curNode = prev
+}
+
+func (w *funcFactsWalker) visitCurrent(n ast.Node) bool {
+	return w.visit(w.curNode, n)
 }
 
 // visit records the facts of one syntax node into node and reports whether
 // to walk its children.
 func (w *funcFactsWalker) visit(node *semanticFunction, n ast.Node) bool {
 	switch typed := n.(type) {
-	case *ast.FuncLit:
-		return w.visitFuncLit(typed)
 	case *ast.Ident:
 		w.visitIdent(node, typed)
+		return false
+	case *ast.BasicLit:
+		return false
 	case *ast.SelectorExpr:
 		w.visitSelector(node, typed)
 		return false
+	case *ast.CallExpr:
+		w.visitCall(node, typed)
+		return false
+	case *ast.FuncLit:
+		return w.visitFuncLit(typed)
 	case *ast.SendStmt:
 		markOwnAsync(node, typed.Pos(), asyncCauseChannel, "channel send")
 	case *ast.SelectStmt:
@@ -258,13 +271,13 @@ func (w *funcFactsWalker) visit(node *semanticFunction, n ast.Node) bool {
 		if typed.Op == token.ARROW {
 			markOwnAsync(node, typed.Pos(), asyncCauseChannel, "channel receive")
 		}
-		if mutex := mutexOperand(w.pkg, typed.X); typed.Op == token.AND && mutex != nil {
-			recordPackageMutexEscape(w.semPkg, mutex, typed.Pos())
+		if typed.Op == token.AND {
+			if mutex := mutexOperand(w.pkg, typed.X); mutex != nil {
+				recordPackageMutexEscape(w.semPkg, mutex, typed.Pos())
+			}
 		}
 	case *ast.RangeStmt:
 		w.visitRange(node, typed)
-	case *ast.CallExpr:
-		w.visitCall(node, typed)
 	case *ast.TypeAssertExpr:
 		w.visitAssertedType(typed.Type)
 	case *ast.CaseClause:
@@ -281,8 +294,13 @@ func (w *funcFactsWalker) visit(node *semanticFunction, n ast.Node) bool {
 // written is part of the enclosing node too, so its body is walked again
 // into it; any other literal is a function value.
 func (w *funcFactsWalker) visitFuncLit(lit *ast.FuncLit) bool {
+	// Check whether this literal is called immediately and isolate inner callees.
+	prevCallee := w.activeCallee
+	isImmediate := lit == prevCallee
+	w.activeCallee = nil
 	node := w.literal(lit)
-	if w.immediate[lit] {
+	w.activeCallee = prevCallee
+	if isImmediate {
 		return true
 	}
 	w.takeValue(lit, node.function)
@@ -309,7 +327,7 @@ func (w *funcFactsWalker) literal(lit *ast.FuncLit) *semanticFunction {
 func (w *funcFactsWalker) visitIdent(node *semanticFunction, ident *ast.Ident) {
 	obj := w.pkg.TypesInfo.Uses[ident]
 	recordPackageVarUse(node, obj)
-	if fn, ok := obj.(*types.Func); ok && !w.callees[ident] {
+	if fn, ok := obj.(*types.Func); ok && ident != w.activeCallee {
 		w.takeValue(ident, fn)
 	}
 }
@@ -319,10 +337,21 @@ func (w *funcFactsWalker) visitIdent(node *semanticFunction, ident *ast.Ident) {
 // function outside a callee position as a value.
 func (w *funcFactsWalker) visitSelector(node *semanticFunction, sel *ast.SelectorExpr) {
 	// The operand is walked as usual, and the selected object is read.
-	w.walk(node, sel.X)
+	isCallee := sel == w.activeCallee
+	if ident, ok := sel.X.(*ast.Ident); ok {
+		prevCallee := w.activeCallee
+		w.activeCallee = nil
+		w.visitIdent(node, ident)
+		w.activeCallee = prevCallee
+	} else {
+		prevCallee := w.activeCallee
+		w.activeCallee = nil
+		w.walk(node, sel.X)
+		w.activeCallee = prevCallee
+	}
 	obj := w.pkg.TypesInfo.Uses[sel.Sel]
 	recordPackageVarUse(node, obj)
-	if w.callees[sel] {
+	if isCallee {
 		return
 	}
 
@@ -385,23 +414,51 @@ func (w *funcFactsWalker) visitRange(node *semanticFunction, stmt *ast.RangeStmt
 // callee's shape, and of the direct async causes of the callee and the
 // function arguments of a callback async override.
 func (w *funcFactsWalker) visitCall(node *semanticFunction, call *ast.CallExpr) {
-	// The callee is called, not taken as a value.
+	// Record the call's own facts, then walk Fun (marking calleeExpr as called,
+	// not taken as a value) and each argument without a package-wide map.
 	fun := ast.Unparen(call.Fun)
-	w.callees[calleeExpr(fun)] = true
-	if lit, ok := fun.(*ast.FuncLit); ok {
-		w.immediate[lit] = true
-	}
+	w.recordCallFacts(node, call)
 
+	// Walk the callee expression and arguments with call.Fun marked as active callee.
+	prevCallee := w.activeCallee
+	w.activeCallee = calleeExpr(fun)
+	if ident, ok := call.Fun.(*ast.Ident); ok {
+		w.visitIdent(node, ident)
+	} else if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+		w.visitSelector(node, sel)
+	} else {
+		w.walk(node, call.Fun)
+	}
+	w.activeCallee = nil
+	for _, arg := range call.Args {
+		switch typed := arg.(type) {
+		case *ast.BasicLit:
+		case *ast.Ident:
+			w.visitIdent(node, typed)
+		case *ast.SelectorExpr:
+			w.visitSelector(node, typed)
+		default:
+			w.walk(node, arg)
+		}
+	}
+	w.activeCallee = prevCallee
+}
+
+func (w *funcFactsWalker) recordCallFacts(node *semanticFunction, call *ast.CallExpr) {
 	// The callee is a declared function or a value. A format function's
 	// operands decide it, and a suspendingValues override hands out async
 	// values.
-	if called := calledFunction(w.pkg, call.Fun); called != nil && !w.visitFormatCall(node, call, called) {
-		node.calls[functionOriginOrSelf(called)] = true
-	}
-	if callUsesFunctionValue(w.pkg, call.Fun) || callUsesFunctionIdentifier(w.pkg, call.Fun) {
+	called := calledFunction(w.pkg, call.Fun)
+	if called != nil {
+		if !w.visitFormatCall(node, call, called) {
+			node.calls[functionOriginOrSelf(called)] = true
+		}
+		if w.overrideFacts.MakesSuspendingValues(called) {
+			w.recordSuspendingValues(called, signatureForType(w.pkg.TypesInfo.TypeOf(call.Fun)))
+		}
+	} else if callUsesFunctionValue(w.pkg, call.Fun) || callUsesFunctionIdentifier(w.pkg, call.Fun) {
 		w.visitValueCall(node, call)
 	}
-	w.recordSuspendingValues(calledFunction(w.pkg, call.Fun), signatureForType(w.pkg.TypesInfo.TypeOf(call.Fun)))
 
 	// A Lock of a known mutex waits on its critical sections. Some callees
 	// suspend whatever the program, and callback async overrides wait on
@@ -409,17 +466,19 @@ func (w *funcFactsWalker) visitCall(node *semanticFunction, call *ast.CallExpr) 
 	if w.visitLock(node, call) {
 		return
 	}
-	if shapes, ok := w.overrideFacts.AsyncWhenFieldShapes(calledFunction(w.pkg, call.Fun)); ok {
+	if shapes, ok := w.overrideFacts.AsyncWhenFieldShapes(called); ok {
 		for _, shape := range shapes {
 			recordValueCall(node, shape)
 		}
 		return
 	}
-	if !node.async && callSuspends(w.pkg, w.overrideFacts, call.Fun) {
+	if !node.async && callSuspendsWithCalled(w.pkg, w.overrideFacts, call.Fun, called) {
 		kind, detail := suspendingCallCause(w.pkg, w.overrideFacts, call.Fun)
 		markOwnAsync(node, call.Pos(), kind, detail)
 	}
-	recordCallbackOverrideCall(w.pkg, w.overrideFacts, node, call, w.literalKey)
+	if called != nil && called.Pkg() != nil && len(w.overrideFacts.Metadata(called.Pkg().Path()).CallbackAsyncFunctions) != 0 {
+		recordCallbackOverrideCall(w.pkg, w.overrideFacts, node, call, w.literalKey)
+	}
 }
 
 // recordSuspendingValues records the shapes of the function values that an
@@ -504,7 +563,7 @@ func (w *funcFactsWalker) visitFormatCall(node *semanticFunction, call *ast.Call
 	if !w.overrideFacts.IsAsyncWhenOperands(called) {
 		return false
 	}
-	methods, global := formatCallDeps(w.pkg, called, call.Args)
+	methods, global := formatCallDeps(w.pkg, called, call.Args, w.model.methodSets)
 	if global {
 		return false
 	}
