@@ -16,7 +16,7 @@ export function wrap(open: opener | null): wrapper | null {
 			return ["", err]
 		}
 		return ["wrapped:" + value, null]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("string"), "error"] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export function open(path: string): [string, $.GoError] {
@@ -48,6 +48,11 @@ export async function main(): globalThis.Promise<void> {
 	if (run(noop) == null) {
 		await $.println("run ok")
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("string"), "error"] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

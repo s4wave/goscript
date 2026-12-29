@@ -99,7 +99,7 @@ export class list {
 			}
 			p = $.pointerValue<list>(p).next
 			return true
-		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		while (step()) {
 		}
 		return p
@@ -140,6 +140,11 @@ export async function main(): globalThis.Promise<void> {
 	pp!.value = l
 	await $.println("addr set:", $.pointerValue<list>(($.pointerValue<list | $.VarRef<list> | null>(pp))).n, $.pointerValue<list>($.pointerValue<list>(l).next).n)
 	await $.println("sum:", (l !== null && (l as any).__isVarRef !== true && (l as any).__goValue === undefined ? ((l as any) as list).sum() : list.prototype.sum.call(l)))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

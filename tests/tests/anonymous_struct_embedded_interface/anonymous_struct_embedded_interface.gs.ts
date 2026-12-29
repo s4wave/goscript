@@ -161,7 +161,7 @@ export function label_Label(l: label): string {
 
 export async function consume(rc: io.ReadCloser | null): globalThis.Promise<void> {
 	await using __defer = new $.AsyncDisposableStack()
-	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Close())((rc !== null && (rc as any).__isVarRef !== true && ((rc as any).__goValue === undefined || (rc as any).__goType?.charCodeAt(0) !== 42) ? (rc as Exclude<io.ReadCloser, null>) : $.pointerValue<Exclude<io.ReadCloser, null>>(rc))), ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo), "io.Closer.Close-fm")
+	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Close())((rc !== null && (rc as any).__isVarRef !== true && ((rc as any).__goValue === undefined || (rc as any).__goType?.charCodeAt(0) !== 42) ? (rc as Exclude<io.ReadCloser, null>) : $.pointerValue<Exclude<io.ReadCloser, null>>(rc))), __goscriptStatic0(), "io.Closer.Close-fm")
 	__defer.defer(async () => { await __goscriptDeferCallee0() })
 	let __goscriptTuple0: any = await io.ReadAll($.pointerValueOrNil((rc as io.Reader | null))!)
 	let b: $.Slice<number> = __goscriptTuple0[0]
@@ -175,23 +175,23 @@ export function newWriteCloser(w: io.Writer | null, c: io.Closer | null): io.Wri
 
 export async function useDeferred(v: {"Reader": io.Reader | null, "Closer": io.Closer | null}): globalThis.Promise<void> {
 	await using __defer = new $.AsyncDisposableStack()
-	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Close())($.pointerValue<Exclude<io.Closer, null>>(v.Closer)), ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo), "io.Closer.Close-fm")
+	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Close())($.pointerValue<Exclude<io.Closer, null>>(v.Closer)), __goscriptStatic0(), "io.Closer.Close-fm")
 	__defer.defer(async () => { await __goscriptDeferCallee1() })
 	await $.println("deferred body")
 }
 
 export async function main(): globalThis.Promise<void> {
-	let v = $.anonymousStructValue({Reader: $.interfaceValue<io.Reader | null>(strings.NewReader("hi"), "*strings.Reader", __goscriptStatic0()), Closer: $.interfaceValue<io.Closer | null>(new closer(false, "v"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer"))}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] })
+	let v = $.anonymousStructValue({Reader: $.interfaceValue<io.Reader | null>(strings.NewReader("hi"), "*strings.Reader", __goscriptStatic1()), Closer: $.interfaceValue<io.Closer | null>(new closer(false, "v"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer"))}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] })
 	await $.println("direct:", await $.pointerValue<Exclude<io.Closer, null>>(v.Closer).Close() == null)
 	await consume($.interfaceValue<io.ReadCloser | null>($.markAsStructValue($.cloneStructValue(v)), "struct{io.Reader; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] }))
 	await useDeferred(v)
 
-	let p = $.varRef($.anonymousStructValue({Reader: $.interfaceValue<io.Reader | null>(strings.NewReader("ptr"), "*strings.Reader", __goscriptStatic0()), Closer: $.interfaceValue<io.Closer | null>(new closer(false, "p"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer"))}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] }))
+	let p = $.varRef($.anonymousStructValue({Reader: $.interfaceValue<io.Reader | null>(strings.NewReader("ptr"), "*strings.Reader", __goscriptStatic1()), Closer: $.interfaceValue<io.Closer | null>(new closer(false, "p"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer"))}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] }))
 	await consume($.interfaceValue<io.ReadCloser | null>(p, "*struct{io.Reader; io.Closer}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("Reader", $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]]))], fields: [/* @__PURE__ */ $.structField("Reader", "io.Reader", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 16, true, { anonymous: true })] })))
 	await $.pointerValue<Exclude<io.Closer, null>>($.pointerValue<{"Reader": io.Reader | null, "Closer": io.Closer | null}>(p).Closer).Close()
 
 	let sb = $.varRef($.markAsStructValue(new strings.Builder()))
-	let wc = newWriteCloser($.interfaceValue<io.Writer | null>(sb, "*strings.Builder", __goscriptStatic1()), $.interfaceValue<io.Closer | null>(new closer(false, "wc"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer")))
+	let wc = newWriteCloser($.interfaceValue<io.Writer | null>(sb, "*strings.Builder", __goscriptStatic2()), $.interfaceValue<io.Closer | null>(new closer(false, "wc"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer")))
 	await io.WriteString($.pointerValueOrNil((wc as io.Writer | null))!, "written")
 	await (wc !== null && (wc as any).__isVarRef !== true && ((wc as any).__goValue === undefined || (wc as any).__goType?.charCodeAt(0) !== 42) ? (wc as Exclude<io.WriteCloser, null>) : $.pointerValue<Exclude<io.WriteCloser, null>>(wc)).Close()
 	await $.println("builder:", sb.value.String())
@@ -215,8 +215,8 @@ export async function main(): globalThis.Promise<void> {
 	let [, ok] = $.typeAssertTuple<io.ReadCloser | null>(y, "io.ReadCloser")
 	await $.println("ptr readcloser:", ok)
 
-	let l = $.anonymousStructValue({labeler: __goscriptStatic5()}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("labeler", $.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")]))], fields: [/* @__PURE__ */ $.structField("labeler", "main.labeler", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true })] })
-	let fn: (() => string | globalThis.Promise<string>) | null = $.functionValue(((__receiver) => () => __receiver.Label())($.pointerValue<Exclude<labeler, null>>(l.labeler)), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo), "main.labeler.Label-fm")
+	let l = $.anonymousStructValue({labeler: __goscriptStatic6()}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("labeler", $.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")]))], fields: [/* @__PURE__ */ $.structField("labeler", "main.labeler", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true })] })
+	let fn: (() => string | globalThis.Promise<string>) | null = $.functionValue(((__receiver) => () => __receiver.Label())($.pointerValue<Exclude<labeler, null>>(l.labeler)), __goscriptStatic7(), "main.labeler.Label-fm")
 	await $.println("method value:", (fn!() as string))
 	let lab: labeler | null = $.interfaceValue<labeler | null>($.markAsStructValue($.cloneStructValue(l)), "struct{main.labeler}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("labeler", $.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")]))], fields: [/* @__PURE__ */ $.structField("labeler", "main.labeler", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true })] })
 	await $.println("labeler:", (__goscriptAwait = (lab !== null && (lab as any).__isVarRef !== true && ((lab as any).__goValue === undefined || (lab as any).__goType?.charCodeAt(0) !== 42) ? (lab as Exclude<labeler, null>) : $.pointerValue<Exclude<labeler, null>>(lab)).Label(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
@@ -248,15 +248,15 @@ export async function main(): globalThis.Promise<void> {
 	let s = $.varRef($.anonymousStructValue({counter: new counter(true, 1), Closer: $.interfaceValue<io.Closer | null>(new closer(false, "mixed"), "*main.closer", /* @__PURE__ */ $.pointerType("main.closer"))}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] }))
 	s.value.counter.Bump()
 	await $.println("count:", s.value.counter.Count())
-	let count: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.Count())($.markAsStructValue($.cloneStructValue(s.value.counter))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.counter.Count-fm")
+	let count: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.Count())($.markAsStructValue($.cloneStructValue(s.value.counter))), __goscriptStatic8(), "main.counter.Count-fm")
 	await $.println("count value:", (count!() as number))
 	await $.pointerValue<Exclude<io.Closer, null>>(s.value.Closer).Close()
 	let cnt: any = $.interfaceValue($.markAsStructValue($.cloneStructValue(s.value)), "struct{main.counter; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] })
 	await $.println("iface count:", (__goscriptAwait = (cnt !== null && (cnt as any).__isVarRef !== true && ((cnt as any).__goValue === undefined || (cnt as any).__goType?.charCodeAt(0) !== 42) ? (cnt as any) : $.pointerValue<any>(cnt)).Count(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
-	let __goscriptTuple3: any = $.typeAssertTuple<any>($.interfaceValue($.markAsStructValue($.cloneStructValue(s.value)), "struct{main.counter; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] }), __goscriptStatic6())
+	let __goscriptTuple3: any = $.typeAssertTuple<any>($.interfaceValue($.markAsStructValue($.cloneStructValue(s.value)), "struct{main.counter; io.Closer}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] }), __goscriptStatic9())
 	ok = __goscriptTuple3[1]
 	await $.println("value has Bump:", ok)
-	let __goscriptTuple4: any = $.typeAssertTuple<any>($.interfaceValue(s, "*struct{main.counter; io.Closer}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] })), __goscriptStatic6())
+	let __goscriptTuple4: any = $.typeAssertTuple<any>($.interfaceValue(s, "*struct{main.counter; io.Closer}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("counter", $.methodSignature("Bump", [], [], true)), $.promotedMethod("Closer", $.methodSignature("Close", [], ["error"])), $.promotedMethod("counter", $.methodSignature("Count", [], [/* @__PURE__ */ $.basicType("int")]))], fields: [/* @__PURE__ */ $.structField("counter", "main.counter", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/anonymous_struct_embedded_interface", anonymous: true }), /* @__PURE__ */ $.structField("Closer", "io.Closer", [1], 8, true, { anonymous: true })] })), __goscriptStatic9())
 	ok = __goscriptTuple4[1]
 	await $.println("pointer has Bump:", ok)
 
@@ -311,37 +311,52 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Builder"), "strings.Builder", () => [$.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Label: (receiver: any) => (label_Label as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Builder"), "strings.Builder", () => [$.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.basicType("string", "main.label"))
+	return __goscriptStatic3$value ??= ({Label: (receiver: any) => (label_Label as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([$.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.basicType("string", "main.label"))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ($.namedValueInterfaceValue<labeler | null>("lv", "main.label", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4()))
+	return __goscriptStatic5$value ??= ([$.methodSignature("Label", [], [/* @__PURE__ */ $.basicType("string")])])
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Bump", args: [], returns: [] }] })
+	return __goscriptStatic6$value ??= ($.namedValueInterfaceValue<labeler | null>("lv", "main.label", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()))
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Bump", args: [], returns: [] }] })
 }
 
 var __goscriptAwait: any

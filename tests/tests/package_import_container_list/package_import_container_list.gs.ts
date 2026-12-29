@@ -43,7 +43,7 @@ export function printList(name: string, values: list.List | $.VarRef<list.List> 
 export function newElementPool(__typeArgs: $.GenericTypeArgs | undefined): sync.Pool | $.VarRef<sync.Pool> | null {
 	return new sync.Pool({New: $.functionValue((): any => {
 		return $.genericInterfaceValue(new pooledElement(false, $.genericZero(__typeArgs, "T", null)), "*main.pooledElement", /* @__PURE__ */ $.pointerType($.genericStructType("main.pooledElement", $.genericTypeName("main.pooledElement", [__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }]), () => [/* @__PURE__ */ $.structField("Value", __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, [0], 0, true)])))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))})
+	}, __goscriptStatic0())})
 }
 
 export function pushPooled(__typeArgs: $.GenericTypeArgs | undefined, pool: sync.Pool | $.VarRef<sync.Pool> | null, value: any): pooledElement | $.VarRef<pooledElement> | null {
@@ -65,16 +65,21 @@ export async function main(): globalThis.Promise<void> {
 
 	fmt.Println("removed", (values !== null && (values as any).__isVarRef !== true && (values as any).__goValue === undefined ? ((values as any) as list.List).Remove(middle) : list.List.prototype.Remove.call(values, middle)))
 	printList("final", values)
-	let pool = newElementPool(__goscriptStatic0())
-	let pooled = (pushPooled(__goscriptStatic0(), pool, "pooled") as pooledElement | $.VarRef<pooledElement> | null)
+	let pool = newElementPool(__goscriptStatic1())
+	let pooled = (pushPooled(__goscriptStatic1(), pool, "pooled") as pooledElement | $.VarRef<pooledElement> | null)
 	fmt.Println("pool", $.pointerValue<pooledElement>(pooled).Value)
 	sync.Pool.prototype.Put.call($.pointerValue<sync.Pool>(pool), $.interfaceValue(pooled, "*main.pooledElement", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.genericStructType("main.pooledElement", "main.pooledElement[string]", () => [/* @__PURE__ */ $.structField("Value", /* @__PURE__ */ $.basicType("string"), [0], 0, true)]))))
-	fmt.Println("pool-reused", $.pointerValue<pooledElement>(pushPooled(__goscriptStatic0(), pool, "reused")).Value)
+	fmt.Println("pool-reused", $.pointerValue<pooledElement>(pushPooled(__goscriptStatic1(), pool, "reused")).Value)
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 if ($.isMainScript(import.meta)) {

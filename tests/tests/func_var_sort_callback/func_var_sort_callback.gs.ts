@@ -20,11 +20,11 @@ export function order(prev: $.Slice<string>, hosts: $.Slice<string>): $.Slice<st
 			}
 		}
 		return known
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let ordered = (slices.Clone(hosts) as $.Slice<string>)
 	slices.SortStableFunc(ordered, $.functionValue((a: string, b: string): number => {
 		return cmp.Compare(rank(a), rank(b))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	return ordered
 }
 
@@ -33,6 +33,16 @@ export async function main(): globalThis.Promise<void> {
 		let host = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as string)
 		await $.println(host)
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

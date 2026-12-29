@@ -85,13 +85,13 @@ export async function deferred(): globalThis.Promise<void> {
 		let n = 3
 		let f: ((tag: string) => void) | null = $.functionValue(async (tag: string) => {
 			await $.println(tag, "first function")
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		let p: R | $.VarRef<R> | null = new R(false, 10, 20)
 		const __goscriptDeferArg0 = (r).clone()
 		__defer.defer(async () => { await show("arg", __goscriptDeferArg0) })
-		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => (tag: string) => __receiver.Show(tag))($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo), "main.R.Show-fm")
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => (tag: string) => __receiver.Show(tag))($.markAsStructValue($.cloneStructValue(r))), __goscriptStatic0(), "main.R.Show-fm")
 		__defer.defer(async () => { await __goscriptDeferCallee0("receiver") })
-		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => (tag: string) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as R).ShowPtr(tag) : R.prototype.ShowPtr.call(__receiver, tag)))(p), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo), "main.(*R).ShowPtr-fm")
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => (tag: string) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as R).ShowPtr(tag) : R.prototype.ShowPtr.call(__receiver, tag)))(p), __goscriptStatic0(), "main.(*R).ShowPtr-fm")
 		__defer.defer(async () => { await __goscriptDeferCallee1("pointer") })
 		const __goscriptDeferCallee2 = f
 		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!("function"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
@@ -109,14 +109,14 @@ export async function deferred(): globalThis.Promise<void> {
 		__defer.defer(async () => { await (async (m: number) => {
 			await $.println("literal", m)
 		})(__goscriptDeferArg4) })
-		const __goscriptDeferCallee3 = $.functionValue(((__receiver) => () => __receiver.Store())($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.R.Store-fm")
+		const __goscriptDeferCallee3 = $.functionValue(((__receiver) => () => __receiver.Store())($.markAsStructValue($.cloneStructValue(r))), __goscriptStatic1(), "main.R.Store-fm")
 		__defer.defer(() => { __goscriptDeferCallee3() })
-		let sum: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.Sum())($.markAsStructValue($.cloneStructValue(r))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.R.Sum-fm")
+		let sum: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.Sum())($.markAsStructValue($.cloneStructValue(r))), __goscriptStatic2(), "main.R.Sum-fm")
 		r.A = 5
 		n = 6
 		f = $.functionValue(async (tag: string) => {
 			await $.println(tag, "second function")
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		p = new R(false, 30, 40)
 		await $.println("body", r.A, n)
 		await $.println("method value", (sum!() as number))
@@ -144,6 +144,21 @@ export async function main(): globalThis.Promise<void> {
 	r.A = 9
 	await wg.value.Wait()
 	r
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

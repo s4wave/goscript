@@ -60,12 +60,12 @@ export async function main(): globalThis.Promise<void> {
 	await show("Delete", slices.Delete(make4(), 0, 1, () => (new T(true) as T)), 4)
 	await show("DeleteFunc", slices.DeleteFunc(make4(), $.functionValue((t: T): boolean => {
 		return t.v == 2
-	}, ({ kind: $.TypeKind.Function, params: ["main.T"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)), () => (new T(true) as T)), 4)
+	}, __goscriptStatic1()), () => (new T(true) as T)), 4)
 	await show("Compact", slices.Compact(make4(), () => (new T(true) as T)), 4)
 	await show("CompactFunc", slices.CompactFunc(make4(), $.functionValue((a: T, b: T): boolean => {
 		return a.v == b.v
-	}, ({ kind: $.TypeKind.Function, params: ["main.T", "main.T"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)), () => (new T(true) as T)), 4)
-	await show("generic Delete", deleteFirst(__goscriptStatic1(), make4()), 4)
+	}, __goscriptStatic2()), () => (new T(true) as T)), 4)
+	await show("generic Delete", deleteFirst(__goscriptStatic3(), make4()), 4)
 
 	// Replace works in place when the result fits.
 	let s: $.Slice<T> = make4()
@@ -74,7 +74,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// clear zeroes struct elements in generic code and in a window.
 	s = make4()
-	clearAll(__goscriptStatic2(), s)
+	clearAll(__goscriptStatic4(), s)
 	await show("clear generic", s, 4)
 	s = make4()
 	$.clear($.goSlice(s, 1, 3), () => new T(true))
@@ -94,12 +94,22 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, S: { type: /* @__PURE__ */ $.sliceType("main.T"), zero: () => null }, E: { type: "main.T", zero: () => new T(true) }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["main.T"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: "main.T", zero: () => new T(true) }})
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: ["main.T", "main.T"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, S: { type: /* @__PURE__ */ $.sliceType("main.T"), zero: () => null }, E: { type: "main.T", zero: () => new T(true) }})
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: "main.T", zero: () => new T(true) }})
 }
 
 if ($.isMainScript(import.meta)) {

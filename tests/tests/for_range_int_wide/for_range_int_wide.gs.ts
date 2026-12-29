@@ -33,7 +33,7 @@ export async function main(): globalThis.Promise<void> {
 	let count = $.functionValue((): bigint => {
 		calls++
 		return 3n
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uint64")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	for (let __goscriptRangeCount0 = count(), __rangeIndex = 0n; __rangeIndex < __goscriptRangeCount0; __rangeIndex++) {
 	}
 	await $.println("count calls:", calls)
@@ -43,6 +43,11 @@ export async function main(): globalThis.Promise<void> {
 		m++
 		await $.println("iteration:", i, m)
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uint64")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -56,7 +56,7 @@ export async function rangeBare(): globalThis.Promise<[number, string]> {
 			n += 100
 			s += " after"
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn0 = false
 	;await (async () => {
 		await it!(async (i) => {
@@ -83,7 +83,7 @@ export async function rangeExplicit(): globalThis.Promise<[number, string]> {
 			n += 100
 			s += " after"
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn1 = false
 	;await (async () => {
 		await it!(async (i) => {
@@ -109,7 +109,7 @@ export async function rangeSingle(): globalThis.Promise<number> {
 			n *= 2
 		})() })
 		void (__goscriptAwait = _yield!(5), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn2 = false
 	;await (async () => {
 		await it!(async (i) => {
@@ -132,7 +132,7 @@ export async function rangeBlank(bare: boolean): globalThis.Promise<[number, str
 		if (!(__goscriptAwait = _yield!(6), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 			s += " after"
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn3 = false
 	let __goscriptRangeReturnValue0: [number, string] | undefined
 	;await (async () => {
@@ -165,13 +165,13 @@ export async function rangeNested(): globalThis.Promise<[number, string]> {
 			n += 100
 			s += " outer"
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let inner = $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
 		if (!(__goscriptAwait = _yield!(2), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 			n += 10
 			s += " inner"
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn4 = false
 	;await (async () => {
 		await outer!(async (i) => {
@@ -206,7 +206,7 @@ export async function rangeSwap(): globalThis.Promise<[number, number]> {
 		if (!(__goscriptAwait = _yield!(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 			a += 100
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptAssign1_0: number = 1
 	let __goscriptAssign1_1: number = 2
 	a = __goscriptAssign1_0
@@ -235,7 +235,7 @@ export async function rangePointer(): globalThis.Promise<number> {
 		if (!(__goscriptAwait = _yield!(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 			p!.value += 100
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn7 = false
 	;await (async () => {
 		await it!(async (__goscriptRange7_0) => {
@@ -265,7 +265,7 @@ export async function rangeDeferred(bare: boolean): globalThis.Promise<[number, 
 			n += 100
 			s += " after"
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn8 = false
 	;await (async () => {
 		await it!(async (i) => {
@@ -306,7 +306,7 @@ export async function rangeRecovered(): globalThis.Promise<number> {
 			if (!(__goscriptAwait = _yield!(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 				$.panic("after")
 			}
-		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		let __goscriptRangeReturn9 = false
 		;await (async () => {
 			await it!(async (__goscriptRange9_0) => {
@@ -340,7 +340,7 @@ export async function rangeAsync(ch: $.Channel<number> | null): globalThis.Promi
 		if (!(__goscriptAwait = _yield!(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 			n += await $.chanRecv(ch)
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn10 = false
 	;await (async () => {
 		await it!(async (__goscriptRange10_0) => {
@@ -366,7 +366,7 @@ export async function rangeShadow(): globalThis.Promise<[number, $.GoError]> {
 			n += 100
 			err = errors.New((__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) + " after")
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let __goscriptRangeReturn11 = false
 	;await (async () => {
 		await it!(async (__goscriptShadow0) => {
@@ -435,7 +435,7 @@ export async function shadowRange(kind: number): globalThis.Promise<number> {
 			;await (async () => {
 				await $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
 	void (__goscriptAwait = _yield!(5), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))!(async (__goscriptShadow5) => {
+}, __goscriptStatic0())!(async (__goscriptShadow5) => {
 					const __goscriptReturn16: number = __goscriptShadow5
 					n = __goscriptReturn16
 					__goscriptRangeReturn12 = true
@@ -563,6 +563,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("shadow type switch", $.mustTypeAssert<number>(shadowTypeSwitch($.basicInterfaceValue(5, "int")), /* @__PURE__ */ $.basicType("int")))
 	await $.chanSend(ints, 5)
 	await $.println("shadow select", await shadowSelect(ints))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

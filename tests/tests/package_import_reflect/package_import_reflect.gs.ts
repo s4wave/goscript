@@ -198,7 +198,7 @@ export async function main(): globalThis.Promise<void> {
 	// Test function type
 	let fn = $.functionValue((_p0: number): string => {
 		return ""
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic5())
 	let fnVal = reflect.ValueOf($.interfaceValue(fn, "func(int) string", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo)))
 	await $.println("Function type:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(fnVal.Type()).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	await $.println("Function kind:", reflect.Kind_String(fnVal.Kind()))
@@ -326,6 +326,11 @@ function __goscriptStatic3(): any {
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
 	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.Person", zero: () => new Person(true) }})
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

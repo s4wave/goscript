@@ -21,8 +21,13 @@ export async function main(): globalThis.Promise<void> {
 
 	let stored = $.functionValue(async () => {
 		await $.println("value")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	await stored()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

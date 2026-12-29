@@ -67,12 +67,17 @@ export async function main(): globalThis.Promise<void> {
 	let task: trace.Task | $.VarRef<trace.Task> | null = __goscriptTuple0[1]
 	await trace.WithRegion($.pointerValueOrNil(ctx)!, "proof-region", $.functionValue(() => {
 		trace.Log($.pointerValueOrNil(ctx)!, "proof-key", "proof-value")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	void (task !== null && (task as any).__isVarRef !== true && (task as any).__goValue === undefined ? ((task as any) as trace.Task).End() : trace.Task.prototype.End.call($.pointerValue<trace.Task>(task)))
 
 	trace.Stop()
 
 	fmt.Println(toHex($.pointerValue<byteSink>(sink).data))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

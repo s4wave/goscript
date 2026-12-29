@@ -208,11 +208,11 @@ export class nested {
 	}
 
 	public clone(): nested {
-		return new nested(true, $.cloneArrayValue(this.A, __goscriptStatic2()), this.P, this.S, this.M, this.I)
+		return new nested(true, $.cloneArrayValue(this.A, __goscriptStatic4()), this.P, this.S, this.M, this.I)
 	}
 
 	public __goscriptAssign(source: nested): this {
-		this.A = $.assignFieldValue(this.A, source.A, __goscriptStatic2())
+		this.A = $.assignFieldValue(this.A, source.A, __goscriptStatic4())
 		this.P = source.P
 		this.S = source.S
 		this.M = source.M
@@ -460,9 +460,9 @@ export async function selfUnequal(): globalThis.Promise<void> {
 	let s: any = $.interfaceValue(($.typedSliceOf(Float64Array, [nan.value]) as $.Slice<number>), "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64")))
 	let m: any = $.interfaceValue($.makeMap<string, number>([["a", nan.value]]), "map[string]float64", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("float64")))
 	await $.println("nan inside:", reflect.DeepEqual(s, s), reflect.DeepEqual(m, m), reflect.DeepEqual($.interfaceValue(nan, "*float64", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float64"))), $.interfaceValue(nan, "*float64", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("float64")))))
-	let f: any = $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	let f: any = $.interfaceValue($.namedFunction(null, "main.action", __goscriptStatic1()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
 	let g: any = $.interfaceValue($.namedFunction($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic2()), "main.action", __goscriptStatic1()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
 	await $.println("functions:", reflect.DeepEqual(f, f), reflect.DeepEqual(g, g))
 	class box {
 		public declare V: any
@@ -481,7 +481,7 @@ export async function selfUnequal(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = __goscriptType1 ??= $.registerStructType(
+		static __typeInfo = __goscriptType3 ??= $.registerStructType(
 			"main.box",
 			() => new box(),
 			[],
@@ -502,19 +502,19 @@ export function vec_M(recv: vec): void {
 export async function compositeValues(): globalThis.Promise<void> {
 	let self = $.functionValue((v: any): boolean => {
 		return reflect.DeepEqual(v, v)
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic5())
 	let nan = math.NaN()
 	let fn = $.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic2())
 	await $.println("complex:", self($.basicInterfaceValue($.complex(nan, 0), "complex128")), self($.basicInterfaceValue($.complex(0, nan), "complex128")), self($.basicInterfaceValue($.complex64($.complex(nan, 0)), "complex64")), self($.basicInterfaceValue($.complex(1, 2), "complex128")))
 	await $.println("struct:", self($.structInterfaceValue(new _number(true, nan), "main.number", "main.number")), self($.interfaceValue($.anonymousStructValue({X: nan}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("float64"), [0], 0, true)] }), "struct{X float64}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("float64"), [0], 0, true)] })), self($.structInterfaceValue(new _number(true, 1), "main.number", "main.number")), self($.interfaceValue($.anonymousStructValue({X: 1}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("float64"), [0], 0, true)] }), "struct{X float64}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("float64"), [0], 0, true)] })))
 	await $.println("struct of function:", self($.structInterfaceValue(new hook(true, fn), "main.hook", "main.hook")), self($.structInterfaceValue(new hook(true), "main.hook", "main.hook")), self($.interfaceValue(new hook(false, fn), "*main.hook", /* @__PURE__ */ $.pointerType("main.hook"))))
-	await $.println("array:", self($.interfaceValue($.arrayValue([nan], __goscriptStatic3()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))), self($.namedValueInterfaceValue<any>($.arrayValue([nan], __goscriptStatic3()), "main.vec", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), self($.interfaceValue($.arrayValue([globalThis.Math.fround(nan)], __goscriptStatic7()), "[1]float32", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 1))), self($.interfaceValue($.arrayValue([$.basicInterfaceValue(nan, "float64")]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))), self($.interfaceValue($.arrayValue([1], __goscriptStatic3()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))), self($.namedValueInterfaceValue<any>($.arrayValue([1], __goscriptStatic3()), "main.vec", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())))
+	await $.println("array:", self($.interfaceValue($.arrayValue([nan], __goscriptStatic6()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))), self($.namedValueInterfaceValue<any>($.arrayValue([nan], __goscriptStatic6()), "main.vec", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9())), self($.interfaceValue($.arrayValue([globalThis.Math.fround(nan)], __goscriptStatic10()), "[1]float32", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 1))), self($.interfaceValue($.arrayValue([$.basicInterfaceValue(nan, "float64")]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))), self($.interfaceValue($.arrayValue([1], __goscriptStatic6()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))), self($.namedValueInterfaceValue<any>($.arrayValue([1], __goscriptStatic6()), "main.vec", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9())))
 	await $.println("array of function:", self($.interfaceValue($.arrayValue([fn]), "[1]func()", /* @__PURE__ */ $.arrayType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), 1))), self($.interfaceValue($.arrayValue(new globalThis.Array<(() => void) | null>(1).fill(null)), "[1]func()", /* @__PURE__ */ $.arrayType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), 1))))
-	await $.println("array of parts:", self($.interfaceValue($.arrayValue([new _number(true, nan)], __goscriptStatic8()), "[1]main.number", /* @__PURE__ */ $.arrayType("main.number", 1))), self($.interfaceValue($.arrayValue([$.arrayValue([nan], __goscriptStatic3())], __goscriptStatic9()), "[1][1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1), 1))), self($.interfaceValue($.arrayValue([$.complex(nan, 0)]), "[1]complex128", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("complex128"), 1))))
+	await $.println("array of parts:", self($.interfaceValue($.arrayValue([new _number(true, nan)], __goscriptStatic11()), "[1]main.number", /* @__PURE__ */ $.arrayType("main.number", 1))), self($.interfaceValue($.arrayValue([$.arrayValue([nan], __goscriptStatic6())], __goscriptStatic12()), "[1][1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1), 1))), self($.interfaceValue($.arrayValue([$.complex(nan, 0)]), "[1]complex128", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("complex128"), 1))))
 
 	// A reference to such a value is equal to itself.
-	await $.println("references:", self($.interfaceValue(new _number(false, nan), "*main.number", /* @__PURE__ */ $.pointerType("main.number"))), self($.interfaceValue($.varRef($.arrayValue([nan], __goscriptStatic3())), "*[1]float64", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)))), self($.interfaceValue($.arrayValue([new _number(false, nan)]), "[1]*main.number", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.pointerType("main.number"), 1))), self($.interfaceValue($.arrayToSlice<_number>([new _number(true, nan)]), "[]main.number", /* @__PURE__ */ $.sliceType("main.number"))), self($.interfaceValue($.makeMap<string, _number>([["a", new _number(true, nan)]]), "map[string]main.number", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.number"))), self($.interfaceValue($.arrayToSlice<(() => void) | null>([fn]), "[]func()", /* @__PURE__ */ $.sliceType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))))
+	await $.println("references:", self($.interfaceValue(new _number(false, nan), "*main.number", /* @__PURE__ */ $.pointerType("main.number"))), self($.interfaceValue($.varRef($.arrayValue([nan], __goscriptStatic6())), "*[1]float64", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)))), self($.interfaceValue($.arrayValue([new _number(false, nan)]), "[1]*main.number", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.pointerType("main.number"), 1))), self($.interfaceValue($.arrayToSlice<_number>([new _number(true, nan)]), "[]main.number", /* @__PURE__ */ $.sliceType("main.number"))), self($.interfaceValue($.makeMap<string, _number>([["a", new _number(true, nan)]]), "map[string]main.number", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), "main.number"))), self($.interfaceValue($.arrayToSlice<(() => void) | null>([fn]), "[]func()", /* @__PURE__ */ $.sliceType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))))
 
 	// The parts of a struct are compared by their static types, so a pointer to
 	// a struct variable is not taken for the struct.
@@ -531,7 +531,7 @@ export async function compositeValues(): globalThis.Promise<void> {
 	// Slices of the same storage are equal, and types are compared.
 	let s = ($.typedSliceOf(Float64Array, [nan, 1]) as $.Slice<number>)
 	await $.println("slices:", reflect.DeepEqual($.interfaceValue(s, "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64"))), $.interfaceValue($.goSlice(s, undefined, undefined), "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64")))), reflect.DeepEqual($.interfaceValue($.goSlice(s, undefined, 1), "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64"))), $.interfaceValue(s, "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64")))), reflect.DeepEqual($.interfaceValue(s, "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64"))), $.interfaceValue(($.typedSliceOf(Float64Array, [nan, 1]) as $.Slice<number>), "[]float64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float64")))))
-	await $.println("types:", reflect.DeepEqual($.structInterfaceValue(new _number(true, 1), "main.number", "main.number"), $.structInterfaceValue(new other(true, 1), "main.other", "main.other")), reflect.DeepEqual($.interfaceValue($.arrayValue([1], __goscriptStatic3()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), $.namedValueInterfaceValue<any>($.arrayValue([1], __goscriptStatic3()), "main.vec", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), reflect.DeepEqual($.interfaceValue(v, "*main.number", /* @__PURE__ */ $.pointerType("main.number")), $.structInterfaceValue((v.value).clone(), "main.number", "main.number")))
+	await $.println("types:", reflect.DeepEqual($.structInterfaceValue(new _number(true, 1), "main.number", "main.number"), $.structInterfaceValue(new other(true, 1), "main.other", "main.other")), reflect.DeepEqual($.interfaceValue($.arrayValue([1], __goscriptStatic6()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), $.namedValueInterfaceValue<any>($.arrayValue([1], __goscriptStatic6()), "main.vec", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9())), reflect.DeepEqual($.interfaceValue(v, "*main.number", /* @__PURE__ */ $.pointerType("main.number")), $.structInterfaceValue((v.value).clone(), "main.number", "main.number")))
 }
 
 export function ring(values: $.Slice<number>): node | $.VarRef<node> | null {
@@ -626,7 +626,7 @@ export async function channels(): globalThis.Promise<void> {
 }
 
 export async function nils(): globalThis.Promise<void> {
-	for (let __goscriptRangeTarget1 = $.arrayToSlice<any>([$.interfaceValue(null, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(null, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.namedValueInterfaceValue<any>(null, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive")), $.interfaceValue(null, "func(any) error", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: ["error"] } as $.FunctionTypeInfo)), $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), $.interfaceValue(null, "main.table", "main.table")]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+	for (let __goscriptRangeTarget1 = $.arrayToSlice<any>([$.interfaceValue(null, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue(null, "chan int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both")), $.namedValueInterfaceValue<any>(null, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive")), $.interfaceValue(null, "func(any) error", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: ["error"] } as $.FunctionTypeInfo)), $.interfaceValue($.namedFunction(null, "main.action", __goscriptStatic1()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), $.interfaceValue(null, "main.table", "main.table")]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as any)
 		let zero = reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
 		await $.println("nil:", (__goscriptAwait = $.pointerValue<Exclude<reflect.Type, null>>(reflect.TypeOf(v)).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), reflect.DeepEqual(v, zero), reflect.DeepEqual(zero, v), reflect.DeepEqual(zero, zero), reflect.DeepEqual($.interfaceValue($.arrayToSlice<any>([v]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), $.interfaceValue($.arrayToSlice<any>([zero]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))), reflect.DeepEqual(zero, null))
@@ -637,46 +637,61 @@ export async function nils(): globalThis.Promise<void> {
 
 var __goscriptType0: any
 
-var __goscriptType1: any
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+}
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.arrayType("main.number", 2))
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
-var __goscriptStatic3$value: any
-function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
-}
+var __goscriptType3: any
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({M: (receiver: any) => (vec_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.arrayType("main.number", 2))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ("main.vec")
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ([$.methodSignature("M")])
+	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 1))
+	return __goscriptStatic7$value ??= ({M: (receiver: any) => (vec_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.arrayType("main.number", 1))
+	return __goscriptStatic8$value ??= ("main.vec")
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1), 1))
+	return __goscriptStatic9$value ??= ([$.methodSignature("M")])
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 1))
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= (/* @__PURE__ */ $.arrayType("main.number", 1))
+}
+
+var __goscriptStatic12$value: any
+function __goscriptStatic12(): any {
+	return __goscriptStatic12$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1), 1))
 }
 
 var __goscriptAwait: any

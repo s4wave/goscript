@@ -23,8 +23,13 @@ export async function main(): globalThis.Promise<void> {
 	let s: $.VarRef<state> = $.varRef(0)
 	call($.functionValue(() => {
 		state__set(s, 7)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println(s.value)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

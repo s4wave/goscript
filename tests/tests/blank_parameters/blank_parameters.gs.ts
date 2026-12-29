@@ -88,11 +88,16 @@ export async function main(): globalThis.Promise<void> {
 
 	let f = $.functionValue((_p0: number, _p1: number): number => {
 		return 9
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	await $.println(f(1, 2))
 
 	let [left, right] = unicodeNames(3, 4)
 	await $.println(left, right)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

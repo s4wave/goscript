@@ -14,7 +14,7 @@ export function getCallback(): ((_p0: string) => void) | null {
 	cache.value.Load($.basicInterfaceValue(1, "int"))
 	return $.functionValue(async (msg: string) => {
 		await $.println("Callback:", msg)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -22,6 +22,11 @@ export async function main(): globalThis.Promise<void> {
 	// This should generate: (await getCallback())!("hello")
 	// NOT: await getCallback()!("hello")
 	void (__goscriptAwait = getCallback()!("hello"), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

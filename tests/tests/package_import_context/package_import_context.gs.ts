@@ -225,16 +225,26 @@ export async function misuse(): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	await _try($.functionValue(() => {
 		context.WithValue($.pointerValueOrNil(context.Background())!, null, $.basicInterfaceValue(1, "int"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	await _try($.functionValue(() => {
 		context.WithValue($.pointerValueOrNil(context.Background())!, $.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.basicInterfaceValue(1, "int"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	await _try($.functionValue(() => {
 		context.WithCancel(null!)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

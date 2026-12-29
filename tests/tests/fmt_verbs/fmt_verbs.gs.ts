@@ -215,7 +215,7 @@ export function format_Format(recv: format, f: fmt.State | null, verb: number): 
 export async function main(): globalThis.Promise<void> {
 	let p = $.functionValue((format: string, args: $.Slice<any>) => {
 		fmt.Printf("%q => " + format + "\n", ...($.appendSlice($.arrayToSlice<any>([format]), args, $.appendZeros.nil) ?? []))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [], isVariadic: true } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	// Go syntax and field names.
 	let value = $.varRef(new point(true, 1, 2, $.arrayToSlice<string>(["a"]), $.basicInterfaceValue(3.5, "float64"), null))
@@ -227,7 +227,7 @@ export async function main(): globalThis.Promise<void> {
 	p("%#v %#v %#v", $.arrayToSlice<any>([$.interfaceValue(new Uint8Array([1, 2]) as $.Slice<number>, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), $.interfaceValue(null, "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), {}]))
 	p("%T %T %T %T", $.arrayToSlice<any>([$.structInterfaceValue((value.value).clone(), "main.point", "main.point"), $.interfaceValue(value, "*main.point", /* @__PURE__ */ $.pointerType("main.point")), $.interfaceValue($.anonymousStructValue({A: (0 as number)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }), "struct{A int}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("A", /* @__PURE__ */ $.basicType("int"), [0], 0, true)] }), $.interfaceValue($.functionValue((_p0: number, _p1: $.Slice<string>): [number, $.GoError] => {
 		return [0, null]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("int"), "error"], isVariadic: true } as $.FunctionTypeInfo)), "func(int, ...string) (int, error)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("int"), "error"], isVariadic: true } as $.FunctionTypeInfo))]))
+	}, __goscriptStatic1()), "func(int, ...string) (int, error)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("int"), "error"], isVariadic: true } as $.FunctionTypeInfo))]))
 
 	// Verbs, flags, widths and precisions.
 	p("%O %#o %#b %x %X % x %#x %# X", $.arrayToSlice<any>([$.basicInterfaceValue(8, "int"), $.basicInterfaceValue(8, "int"), $.basicInterfaceValue(5, "int"), $.basicInterfaceValue(-255, "int"), "hi", "abc", $.interfaceValue(new Uint8Array([97, 98]), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), "xyz"]))
@@ -257,10 +257,10 @@ export async function main(): globalThis.Promise<void> {
 	p("%", null)
 
 	// Methods of operands and their parts.
-	p("%v %d %s %x %q", $.arrayToSlice<any>([__goscriptStatic3(), __goscriptStatic3(), __goscriptStatic3(), __goscriptStatic3(), __goscriptStatic3()]))
-	p("%v %+v", $.arrayToSlice<any>([$.structInterfaceValue(new wrapper(true, 1, 2, $.interfaceValue<$.GoError>(new failure(false, 3), "*main.failure", /* @__PURE__ */ $.pointerType("main.failure")), 1500000000n), "main.wrapper", "main.wrapper"), $.interfaceValue($.arrayToSlice<any>([__goscriptStatic4(), $.interfaceValue(new failure(false, 5), "*main.failure", /* @__PURE__ */ $.pointerType("main.failure")), (io.EOF as any)]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))]))
+	p("%v %d %s %x %q", $.arrayToSlice<any>([__goscriptStatic5(), __goscriptStatic5(), __goscriptStatic5(), __goscriptStatic5(), __goscriptStatic5()]))
+	p("%v %+v", $.arrayToSlice<any>([$.structInterfaceValue(new wrapper(true, 1, 2, $.interfaceValue<$.GoError>(new failure(false, 3), "*main.failure", /* @__PURE__ */ $.pointerType("main.failure")), 1500000000n), "main.wrapper", "main.wrapper"), $.interfaceValue($.arrayToSlice<any>([__goscriptStatic6(), $.interfaceValue(new failure(false, 5), "*main.failure", /* @__PURE__ */ $.pointerType("main.failure")), (io.EOF as any)]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))]))
 	p("%v %#v %#v", $.arrayToSlice<any>([$.structInterfaceValue(new syntax(true), "main.syntax", "main.syntax"), $.structInterfaceValue(new syntax(true), "main.syntax", "main.syntax"), $.interfaceValue($.arrayToSlice<syntax>([new syntax(true)]), "[]main.syntax", /* @__PURE__ */ $.sliceType("main.syntax"))]))
-	p("%+8.3v %d", $.arrayToSlice<any>([__goscriptStatic8(), __goscriptStatic9()]))
+	p("%+8.3v %d", $.arrayToSlice<any>([__goscriptStatic10(), __goscriptStatic11()]))
 	p("%v %s", $.arrayToSlice<any>([$.structInterfaceValue(new broken(true), "main.broken", "main.broken"), $.interfaceValue($.arrayToSlice<any>([$.structInterfaceValue(new broken(true), "main.broken", "main.broken")]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))]))
 	let nothing: failure | $.VarRef<failure> | null = null! as failure | $.VarRef<failure> | null
 	p("%v %+v", $.arrayToSlice<any>([$.interfaceValue(nothing, "*main.failure", /* @__PURE__ */ $.pointerType("main.failure")), $.interfaceValue($.arrayToSlice<$.GoError>([null]), "[]error", /* @__PURE__ */ $.sliceType("error"))]))
@@ -283,52 +283,62 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({String: (receiver: any) => (count_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [], isVariadic: true } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.basicType("int", "main.count"))
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))], results: [/* @__PURE__ */ $.basicType("int"), "error"], isVariadic: true } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ([$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])])
+	return __goscriptStatic2$value ??= ({String: (receiver: any) => (count_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ($.namedValueInterfaceValue<any>(3, "main.count", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.basicType("int", "main.count"))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ($.namedValueInterfaceValue<any>(4, "main.count", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+	return __goscriptStatic4$value ??= ([$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])])
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({Format: (receiver: any, ...args: any[]) => (format_Format as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic5$value ??= ($.namedValueInterfaceValue<any>(3, "main.count", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4()))
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.basicType("int", "main.format"))
+	return __goscriptStatic6$value ??= ($.namedValueInterfaceValue<any>(4, "main.count", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4()))
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ([$.methodSignature("Format", [["f", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]])])
+	return __goscriptStatic7$value ??= ({Format: (receiver: any, ...args: any[]) => (format_Format as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ($.namedValueInterfaceValue<any>(1, "main.format", __goscriptStatic5(), __goscriptStatic6(), __goscriptStatic7()))
+	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.basicType("int", "main.format"))
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ($.namedValueInterfaceValue<any>(2, "main.format", __goscriptStatic5(), __goscriptStatic6(), __goscriptStatic7()))
+	return __goscriptStatic9$value ??= ([$.methodSignature("Format", [["f", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]])])
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= ($.namedValueInterfaceValue<any>(1, "main.format", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9()))
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ($.namedValueInterfaceValue<any>(2, "main.format", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic9()))
 }
 
 if ($.isMainScript(import.meta)) {

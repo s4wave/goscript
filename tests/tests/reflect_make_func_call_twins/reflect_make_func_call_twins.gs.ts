@@ -243,10 +243,10 @@ export async function main(): globalThis.Promise<void> {
 		let n$: Node = n == null ? $.pointerTarget<Node>(n) : (n as any).__isVarRef === true ? (n as any).value : (n as any).__goValue === undefined ? (n as any) : $.pointerTarget<Node>(n)
 		names = $.appendOne(names, (n$ as Node).Name)
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf(!$.stringEqual((n$ as Node).Name, "b"))])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	let short = reflect.MakeFunc($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic0()))!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf($.stringLen($.pointerValue<Node>($.mustTypeAssert<Node | $.VarRef<Node> | null>($.plainSliceIndex(args!, 0).Interface(), /* @__PURE__ */ $.pointerType("main.Node"))).Name) <= 2)])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	let root = new Node(false, "root", $.arrayToSlice<Node | $.VarRef<Node> | null>([new Node(false, "a"), new Node(false, "b", $.arrayToSlice<Node | $.VarRef<Node> | null>([new Node(false, "bc")])), new Node(false, "c")]))
 	let root$: Node = root == null ? $.pointerTarget<Node>(root) : (root as any).__isVarRef === true ? (root as any).value : (root as any).__goValue === undefined ? (root as any) : $.pointerTarget<Node>(root)
 
@@ -271,27 +271,30 @@ export async function main(): globalThis.Promise<void> {
 
 	// A function that reflection made, stored by a method that reflection
 	// calls, is called later by compiled code.
-	let label = reflect.MakeFunc($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic1()))!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
+	let label = reflect.MakeFunc($.pointerValueOrNil(reflect.TypeFor(__goscriptStatic2()))!, $.functionValue((args: $.Slice<reflect.Value>): $.Slice<reflect.Value> => {
 		return $.arrayToSlice<reflect.Value>([reflect.ValueOf("click " + $.runeToString($.intFromWide($.int64Add(48n, $.plainSliceIndex(args!, 0).Int()), 32)))])
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	let b = new Button()
 	await reflect.ValueOf($.interfaceValue(b, "*main.Button", /* @__PURE__ */ $.pointerType("main.Button"))).MethodByName("OnClick").Call($.arrayToSlice<reflect.Value>([label]))
 	await $.println(await (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as Button).Click() : Button.prototype.Click.call(b)), await (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as Button).Click() : Button.prototype.Click.call(b)))
 
 	// Compiled calls are unchanged, and the function keeps its name.
 	let n = 0
-	Node.prototype.Walk.call(root, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
+	void (root !== null && (root as any).__isVarRef !== true && (root as any).__goValue === undefined ? ((root as any) as Node).Walk($.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
 		n++
 		return true
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3())) : Node.prototype.Walk.call(root, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
+		n++
+		return true
+	}, __goscriptStatic3())))
 	await $.println(n, Count(root, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
 		return !$.stringEqual($.pointerValue<Node>(k).Name, "root")
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))), Count(root, (null as ((n: Node | $.VarRef<Node> | null) => boolean | globalThis.Promise<boolean>) | null)))
-	await $.println(CountOf(__goscriptStatic2(), (root$ as Node).Kids, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
+	}, __goscriptStatic3())), Count(root, (null as ((n: Node | $.VarRef<Node> | null) => boolean | globalThis.Promise<boolean>) | null)))
+	await $.println(CountOf(__goscriptStatic4(), (root$ as Node).Kids, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
 		return $.sliceLen($.pointerValue<Node>(k).Kids) == 0
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))), slices.IndexFunc((root$ as Node).Kids, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
+	}, __goscriptStatic3())), slices.IndexFunc((root$ as Node).Kids, $.functionValue((k: Node | $.VarRef<Node> | null): boolean => {
 		return $.stringEqual($.pointerValue<Node>(k).Name, "c")
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	await $.println(runtime.Func.prototype.Name.call($.pointerValueOrNil(runtime.FuncForPC(reflect.ValueOf($.interfaceValue($.goFunc(Count, "main.Count"), "func(n *main.Node, keep func(n *main.Node) bool) int", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node"), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))).Pointer()))))
 }
 
@@ -302,12 +305,22 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo), zero: () => null }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType("reflect.Value")], results: [/* @__PURE__ */ $.sliceType("reflect.Value")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Walk: (receiver: any, ...args: any[]) => (Node.prototype.Walk as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("string")] } as $.FunctionTypeInfo), zero: () => null }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Node")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.Node"), zero: () => null, methods: {Walk: (receiver: any, ...args: any[]) => (Node.prototype.Walk as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptAwait: any

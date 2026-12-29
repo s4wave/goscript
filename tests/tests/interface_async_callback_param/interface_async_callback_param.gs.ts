@@ -67,7 +67,7 @@ export class stageStore {
 	public async Open(): globalThis.Promise<[number, (() => void) | null, $.GoError]> {
 		await runtime.Gosched()
 		return [9, $.functionValue(() => {
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), null]
+		}, __goscriptStatic1()), null]
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -84,7 +84,7 @@ export function run(s: scanner | null): $.GoError {
 			return errors.New("wrong value")
 		}
 		return null
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: ["error"] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function openStage(store: any): globalThis.Promise<[number, (() => void) | null, $.GoError]> {
@@ -102,10 +102,10 @@ export async function resolve(__typeArgs: $.GenericTypeArgs | undefined, callbac
 
 export async function main(): globalThis.Promise<void> {
 	// Await an interface tuple through a generic resolver callback.
-	await $.println("stage:", await resolve(__goscriptStatic0(), $.functionValue(async (): globalThis.Promise<[number, (() => void) | null, $.GoError]> => {
+	await $.println("stage:", await resolve(__goscriptStatic3(), $.functionValue(async (): globalThis.Promise<[number, (() => void) | null, $.GoError]> => {
 		let [value, release, err] = await openStage($.structInterfaceValue(new stageStore(true), "main.stageStore", "main.stageStore"))
 		return [value, release, err]
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "error"] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 
 	// Pass a synchronous callback through the scanner interface.
 	await $.println(run($.structInterfaceValue<scanner | null>(new listScanner(true), "main.listScanner", "main.listScanner")) == null)
@@ -115,13 +115,28 @@ export async function main(): globalThis.Promise<void> {
 	let callbacks = $.arrayValue([$.functionValue((v: number): $.GoError => {
 		m.value.Load($.basicInterfaceValue(v, "int"))
 		return null
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: ["error"] } as $.FunctionTypeInfo))])
+	}, __goscriptStatic0())])
 	await $.println((callbacks[0]!(1) as $.GoError) == null)
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: ["error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptAwait: any

@@ -114,7 +114,7 @@ export async function captureNilValue(): globalThis.Promise<void> {
 			await $.println("nil value capture:", captured, $.recover(__goscriptPanic) != null)
 		})() })
 		let c: counter | $.VarRef<counter> | null = null! as counter | $.VarRef<counter> | null
-		let fn: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.value())($.markAsStructValue($.cloneStructValue($.pointerValue<counter>(c)))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.counter.value-fm")
+		let fn: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.value())($.markAsStructValue($.cloneStructValue($.pointerValue<counter>(c)))), __goscriptStatic0(), "main.counter.value-fm")
 		captured = true;
 		;(fn!() as number)
 	} catch (e) {
@@ -137,7 +137,7 @@ export async function captureNilOuter(): globalThis.Promise<void> {
 			await $.println("nil outer capture:", captured, $.recover(__goscriptPanic) != null)
 		})() })
 		let outer: holder | $.VarRef<holder> | null = null! as holder | $.VarRef<holder> | null
-		let fn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))($.pointerValue<holder>(outer).counter), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*counter).add-fm")
+		let fn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))($.pointerValue<holder>(outer).counter), __goscriptStatic1(), "main.(*counter).add-fm")
 		captured = true;
 		;(fn!(1) as number)
 	} catch (e) {
@@ -169,7 +169,7 @@ export async function main(): globalThis.Promise<void> {
 		let arg = $.functionValue((): number => {
 			calls++
 			return 2
-		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		await $.println((c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as counter).add(arg()) : counter.prototype.add.call(c, arg())), (nilc !== null && (nilc as any).__isVarRef !== true && (nilc as any).__goValue === undefined ? ((nilc as any) as counter).add(arg()) : counter.prototype.add.call(nilc, arg())), calls)
 
 		// A bound pointer method retains nil without dereferencing or re-evaluation.
@@ -177,30 +177,30 @@ export async function main(): globalThis.Promise<void> {
 		let makeNil = $.functionValue((): counter | $.VarRef<counter> | null => {
 			nilCalls++
 			return null
-		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType("main.counter")] } as $.FunctionTypeInfo))
-		let nilFn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))(makeNil()), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*counter).add-fm")
+		}, __goscriptStatic2())
+		let nilFn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))(makeNil()), __goscriptStatic1(), "main.(*counter).add-fm")
 		await $.println("nil pointer capture:", nilCalls, (nilFn!(4) as number))
 
 		// Reassigning the source pointer does not change the captured receiver.
 		let bound: counter | $.VarRef<counter> | null = new counter(false, 10)
-		let fn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))(bound), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*counter).add-fm")
+		let fn: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))(bound), __goscriptStatic1(), "main.(*counter).add-fm")
 		bound = new counter(false, 30)
 		await $.println("bound pointer:", (fn!(2) as number), $.pointerValue<counter>(bound).n)
 
 		// Method expressions use the same nil-capable pointer dispatch.
-		await $.println("nil pointer expression:", $.functionValue((c: counter | $.VarRef<counter> | null, i: number): number => (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as counter).add(i) : counter.prototype.add.call(c, i)), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.counter"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))(null, 4))
+		await $.println("nil pointer expression:", $.functionValue((c: counter | $.VarRef<counter> | null, i: number): number => (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as counter).add(i) : counter.prototype.add.call(c, i)), __goscriptStatic3())(null, 4))
 		await captureNilValue()
 
 		// The final embedded pointer may be nil, while its outer value is valid.
 		let outer = $.varRef(new holder(true))
-		let promoted: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))(outer.value.counter), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*counter).add-fm")
+		let promoted: ((i: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (i: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as counter).add(i) : counter.prototype.add.call(__receiver, i)))(outer.value.counter), __goscriptStatic1(), "main.(*counter).add-fm")
 		await $.println("nil inner capture:", (promoted!(3) as number))
-		await $.println("nil inner expression:", $.functionValue((c: holder, i: number): number => counter.prototype.add.call(c.counter, i), ({ kind: $.TypeKind.Function, params: ["main.holder", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))((outer.value).clone(), 3))
+		await $.println("nil inner expression:", $.functionValue((c: holder, i: number): number => counter.prototype.add.call(c.counter, i), __goscriptStatic4())((outer.value).clone(), 3))
 		await captureNilOuter()
 
 		// A value method captures a copy rather than the subsequently changed value.
 		let valueSource = new counter(true, 5)
-		let copyFn: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.value())($.markAsStructValue($.cloneStructValue(valueSource))), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.counter.value-fm")
+		let copyFn: (() => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => () => __receiver.value())($.markAsStructValue($.cloneStructValue(valueSource))), __goscriptStatic0(), "main.counter.value-fm")
 		valueSource.n = 9
 		await $.println("value copy:", (copyFn!() as number), valueSource.n)
 
@@ -209,7 +209,7 @@ export async function main(): globalThis.Promise<void> {
 		let pv = v
 		let reset = $.functionValue(() => {
 			v.value = v.value.__goscriptAssign(new counter(true, 100))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic5())
 		void (pv !== null && (pv as any).__isVarRef !== true && (pv as any).__goValue === undefined ? ((pv as any) as counter).add(1) : counter.prototype.add.call(pv, 1))
 		reset()
 		await $.println((pv !== null && (pv as any).__isVarRef !== true && (pv as any).__goValue === undefined ? ((pv as any) as counter).add(1) : counter.prototype.add.call(pv, 1)), v.value.n)
@@ -232,6 +232,36 @@ export async function main(): globalThis.Promise<void> {
 	} finally {
 		await __defer.dispose()
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.pointerType("main.counter")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.counter"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: ["main.holder", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

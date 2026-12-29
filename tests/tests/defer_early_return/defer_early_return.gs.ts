@@ -6,7 +6,7 @@ import * as $ from "@goscript/builtin/index.js"
 export function done(name: string): (() => void) | null {
 	return $.functionValue(async () => {
 		await $.println("deferred", name)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function voidReturn(early: boolean): globalThis.Promise<void> {
@@ -37,7 +37,7 @@ export async function valueReturn(early: boolean): globalThis.Promise<number> {
 		let release = $.functionValue(async () => {
 			n += 10
 			await $.println("deferred value", n)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		const __goscriptDeferCallee1 = release
 		__defer.defer(async () => { await __goscriptDeferCallee1() })
 		if (early) {
@@ -63,7 +63,7 @@ export async function tupleReturn(early: boolean): globalThis.Promise<[number, s
 		let release = $.functionValue(async () => {
 			n += 10
 			await $.println("deferred tuple", n)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		const __goscriptDeferCallee2 = release
 		__defer.defer(async () => { await __goscriptDeferCallee2() })
 		if (early) {
@@ -139,7 +139,7 @@ export async function namedLoopReturn(): globalThis.Promise<number> {
 			}
 			let release = $.functionValue(() => {
 				n += 10
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+			}, __goscriptStatic0())
 			const __goscriptDeferCallee4 = release
 			__defer.defer(() => { __goscriptDeferCallee4() })
 		}
@@ -169,7 +169,7 @@ export async function gotoReturn(): globalThis.Promise<number> {
 
 			var release = $.functionValue(() => {
 				n += 10
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+			}, __goscriptStatic0())
 			const __goscriptDeferCallee5 = release
 			__defer.defer(() => { __goscriptDeferCallee5() })
 			i++
@@ -236,7 +236,7 @@ export async function rangeNamedReturn(bare: boolean): globalThis.Promise<[numbe
 		let release = $.functionValue(() => {
 			n += 10
 			s += " deferred"
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		const __goscriptDeferCallee7 = release
 		__defer.defer(() => { __goscriptDeferCallee7() })
 		let __goscriptRangeReturn1 = false
@@ -317,7 +317,7 @@ export async function asyncReturn(early: boolean, ch: $.Channel<number> | null):
 	try {
 		let release = $.functionValue(async () => {
 			await $.println("deferred receive", await $.chanRecv(ch))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		const __goscriptDeferCallee8 = release
 		__defer.defer(async () => { await __goscriptDeferCallee8() })
 		if (early) {
@@ -372,12 +372,12 @@ export async function asyncLaterDefer(early: boolean, ch: $.Channel<number> | nu
 	try {
 		let first = $.functionValue(() => {
 			n++
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		const __goscriptDeferCallee10 = first
 		__defer.defer(() => { __goscriptDeferCallee10() })
 		let second = $.functionValue(() => {
 			n *= 10
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		const __goscriptDeferCallee11 = second
 		__defer.defer(() => { __goscriptDeferCallee11() })
 		if (early) {
@@ -447,6 +447,11 @@ export async function main(): globalThis.Promise<void> {
 			await __defer.dispose()
 		}
 	})()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

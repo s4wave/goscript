@@ -116,7 +116,7 @@ export async function main(): globalThis.Promise<void> {
 	let c = new pos(true, 6)
 	let _get = $.functionValue((): number => {
 		return c.Line
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	let d = (c).clone()
 	d.Line = 0
 	await $.println(_get(), d.Line)
@@ -142,7 +142,7 @@ export async function main(): globalThis.Promise<void> {
 	let kept: $.Slice<pos> = null! as $.Slice<pos>
 	each(src, $.functionValue((p: pos) => {
 		kept = $.appendOne(kept, (p).clone())
-	}, ({ kind: $.TypeKind.Function, params: ["main.pos"], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	$.plainSliceIndex(kept!, 0).Line = 5
 	await $.println($.plainSliceIndex(src!, 0).Line, $.plainSliceIndex(kept!, 0).Line)
 }
@@ -152,6 +152,16 @@ export function each(s: $.Slice<pos>, f: ((_p0: pos) => void) | null): void {
 		let p = ((__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as pos)).clone()
 		f!((p).clone())
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["main.pos"], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

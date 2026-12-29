@@ -61,7 +61,7 @@ export function firstEven(values: $.Slice<number>): number {
 }
 
 export async function anyExited(procs: $.Slice<Process | $.VarRef<Process> | null>): globalThis.Promise<boolean> {
-	return slices.ContainsFunc(procs, $.functionValue(async (p: Process | $.VarRef<Process> | null): globalThis.Promise<boolean> => await (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as Process).exited() : Process.prototype.exited.call(p)), ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Process")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	return slices.ContainsFunc(procs, $.functionValue(async (p: Process | $.VarRef<Process> | null): globalThis.Promise<boolean> => await (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as Process).exited() : Process.prototype.exited.call(p)), __goscriptStatic0()))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -73,7 +73,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("any exited:", await anyExited(procs))
 	await $.println("exited index:", await slices.IndexFunc(procs, $.functionValue(async (p: Process | $.VarRef<Process> | null): globalThis.Promise<boolean> => {
 		return (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as Process).exited() : Process.prototype.exited.call(p))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Process")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 
 	// Each comparison receives a zero, which makes cmp async.
 	let ch = $.makeChannel<number>(8, 0, "both")
@@ -82,7 +82,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 	let cmp = $.functionValue(async (a: number, b: number): globalThis.Promise<number> => {
 		return (a - b) + (0 * await $.chanRecv(ch))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	let values = $.arrayToSlice<number>([3, 1, 2])
 	await slices.SortStableFunc(values, cmp)
 	await $.println("sorted:", $.plainSliceIndex(values!, 0), $.plainSliceIndex(values!, 1), $.plainSliceIndex(values!, 2))
@@ -90,8 +90,18 @@ export async function main(): globalThis.Promise<void> {
 	let pred: ((v: number) => boolean | globalThis.Promise<boolean>) | null = isEven
 	await $.println("max odd:", slices.MaxFunc($.arrayToSlice<number>([5, 9, 7]), $.functionValue((a: number, b: number): number => {
 		return a - b
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic1())))
 	await $.println("contains even:", slices.ContainsFunc($.arrayToSlice<number>([1, 2]), $.syncFunction(pred)))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Process")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

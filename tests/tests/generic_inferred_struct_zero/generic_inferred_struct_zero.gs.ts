@@ -110,10 +110,10 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("var", v.empty.key == null, v.empty.n)
 	let z = ((zero(__goscriptStatic0())).clone() as entry)
 	await $.println("zero", z.key == null, z.n)
-	let ints = (newTree(__goscriptStatic1(), $.functionValue((a: number, b: number): boolean => {
+	let ints = (newTree(__goscriptStatic2(), $.functionValue((a: number, b: number): boolean => {
 		return a < b
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))) as tree | $.VarRef<tree> | null)
-	await $.println("int", (ints !== null && (ints as any).__isVarRef !== true && (ints as any).__goValue === undefined ? ((ints as any) as tree)["get"](__goscriptStatic1()) : tree.prototype.get.call(ints, __goscriptStatic1())))
+	}, __goscriptStatic1())) as tree | $.VarRef<tree> | null)
+	await $.println("int", (ints !== null && (ints as any).__isVarRef !== true && (ints as any).__goValue === undefined ? ((ints as any) as tree)["get"](__goscriptStatic2()) : tree.prototype.get.call(ints, __goscriptStatic2())))
 }
 
 var __goscriptStatic0$value: any
@@ -123,7 +123,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 if ($.isMainScript(import.meta)) {

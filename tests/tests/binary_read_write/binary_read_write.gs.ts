@@ -314,13 +314,13 @@ export async function testRW(): globalThis.Promise<void> {
 			let __goscriptShadow0 = $.varRef($.markAsStructValue(new bytes.Buffer()))
 			await _try("write", $.functionValue(async () => {
 				fmt.Println($.basicInterfaceValue(i, "int"), (await binary.Write($.pointerValueOrNil($.interfaceValue<io.Writer | null>(__goscriptShadow0, "*bytes.Buffer", __goscriptStatic5()))!, $.pointerValueOrNil(o)!, v) as any), $.interfaceValue(__goscriptShadow0.value.Bytes(), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))))
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic7()))
 			await _try("size", $.functionValue(() => {
 				fmt.Println($.basicInterfaceValue(binary.Size(v), "int"))
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic7()))
 			await _try("append", $.functionValue(() => {
 				fmt.Println(...(() => { const __goscriptTupleArg0 = binary.Append(null, $.pointerValueOrNil(o)!, v); return [$.interfaceValue(__goscriptTupleArg0[0], "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (__goscriptTupleArg0[1] as any)] as [any, any] })())
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic7()))
 		}
 		let d = new Uint8Array([255, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) as $.Slice<number>
 		let i8 = $.varRef(0)
@@ -352,14 +352,14 @@ export async function testRW(): globalThis.Promise<void> {
 			let p = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + k] as any)
 			await _try("read", $.functionValue(async () => {
 				fmt.Println($.basicInterfaceValue(k, "int"), (await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(bytes.NewReader(d), "*bytes.Reader", __goscriptStatic6()))!, $.pointerValueOrNil(o)!, p) as any))
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic7()))
 			await _try("decode", $.functionValue(() => {
 				fmt.Println(...(() => { const __goscriptTupleArg1 = binary.Decode($.goSlice(d, undefined, 2), $.pointerValueOrNil(o)!, p); return [$.basicInterfaceValue(__goscriptTupleArg1[0], "int"), (__goscriptTupleArg1[1] as any)] as [any, any] })())
-			}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic7()))
 		}
 		fmt.Println($.basicInterfaceValue(i8.value, "int8"), $.basicInterfaceValue(u8.value, "uint8"), $.basicInterfaceValue(i16.value, "int16"), $.basicInterfaceValue(u16.value, "uint16"), $.basicInterfaceValue(i32.value, "int32"), $.basicInterfaceValue(u32.value, "uint32"), $.basicInterfaceValue(i64.value, "int64"), $.basicInterfaceValue(u64.value, "uint64"), bo.value, $.namedValueInterfaceValue<any>(my.value, "main.MyI", {}, /* @__PURE__ */ $.basicType("int64", "main.MyI")), $.interfaceValue($.cloneArrayValue(ar.value), "[3]int16", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int16"), 3)), $.interfaceValue(sl.value, "[]int16", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int16"))), $.interfaceValue(sb, "[]bool", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("bool"))), $.interfaceValue(si, "[]main.In", /* @__PURE__ */ $.sliceType("main.In")), $.interfaceValue(s64, "[]uint64", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint64"))), $.interfaceValue(mb, "main.MyB", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"), "main.MyB")), $.structInterfaceValue((un.value).clone(), "main.Un", "main.Un"))
 		fmt.Println($.basicInterfaceValue(f32.value, "float32"), $.basicInterfaceValue(f64.value, "float64"), $.basicInterfaceValue(c64.value, "complex64"), $.basicInterfaceValue(c128.value, "complex128"), $.interfaceValue(sf, "[]float32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("float32"))))
-		fmt.Println((await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader(""), "*strings.Reader", __goscriptStatic7()))!, $.pointerValueOrNil(o)!, $.interfaceValue(u16, "*uint16", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint16")))) as any), (await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("a"), "*strings.Reader", __goscriptStatic7()))!, $.pointerValueOrNil(o)!, $.interfaceValue(u16, "*uint16", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint16")))) as any), (await binary.Read($.structInterfaceValue<io.Reader | null>(new errR(true), "main.errR", "main.errR")!, $.pointerValueOrNil(o)!, $.interfaceValue(u16, "*uint16", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint16")))) as any), (await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("abc"), "*strings.Reader", __goscriptStatic7()))!, $.pointerValueOrNil(o)!, $.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as any))
+		fmt.Println((await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader(""), "*strings.Reader", __goscriptStatic8()))!, $.pointerValueOrNil(o)!, $.interfaceValue(u16, "*uint16", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint16")))) as any), (await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("a"), "*strings.Reader", __goscriptStatic8()))!, $.pointerValueOrNil(o)!, $.interfaceValue(u16, "*uint16", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint16")))) as any), (await binary.Read($.structInterfaceValue<io.Reader | null>(new errR(true), "main.errR", "main.errR")!, $.pointerValueOrNil(o)!, $.interfaceValue(u16, "*uint16", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("uint16")))) as any), (await binary.Read($.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("abc"), "*strings.Reader", __goscriptStatic8()))!, $.pointerValueOrNil(o)!, $.interfaceValue(s, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) as any))
 	}
 }
 
@@ -404,7 +404,12 @@ function __goscriptStatic6(): any {
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
 }
 
 var __goscriptAwait: any

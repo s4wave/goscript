@@ -40,13 +40,13 @@ export class Thing {
 export function WithValue(v: number): option | null {
 	return $.functionValue((t: Thing | $.VarRef<Thing> | null) => {
 		$.pointerValue<Thing>(t).Value = v
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("subpkg.Thing")], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export function WithLabel(l: string): option | null {
 	return $.functionValue((t: Thing | $.VarRef<Thing> | null) => {
 		$.pointerValue<Thing>(t).Label = l
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("subpkg.Thing")], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export function New(opts: $.Slice<option | null>): Thing | $.VarRef<Thing> | null {
@@ -56,4 +56,9 @@ export function New(opts: $.Slice<option | null>): Thing | $.VarRef<Thing> | nul
 		opt!(t)
 	}
 	return t
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("subpkg.Thing")], results: [] } as $.FunctionTypeInfo))
 }

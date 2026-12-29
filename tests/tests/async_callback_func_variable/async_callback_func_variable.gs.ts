@@ -80,14 +80,14 @@ export async function main(): globalThis.Promise<void> {
 		}
 		let got = (__goscriptAwait = run!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		$.sliceElems(sums!)[$.sliceSlot(sums!, 0)] = got
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.chanSend(ch, 3)
 	await $.chanSend(ch, 4)
 	await wg.value.Wait()
 	wg.value.Go($.functionValue(async () => {
 		let got = (__goscriptAwait = s.run!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		$.sliceElems(sums!)[$.sliceSlot(sums!, 1)] = got
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.chanSend(ch, 5)
 	await wg.value.Wait()
 	await $.println("wait group:", $.plainSliceIndex(sums!, 0), $.plainSliceIndex(sums!, 1))
@@ -96,7 +96,7 @@ export async function main(): globalThis.Promise<void> {
 	wg.value.Go($.functionValue(async () => {
 		let wait: ((ch: $.Channel<number> | null) => void) | null = signal
 		void (__goscriptAwait = wait!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.chanSend(ch, 6)
 	await wg.value.Wait()
 	await $.println("signal done")
@@ -106,7 +106,7 @@ export async function main(): globalThis.Promise<void> {
 		let run = choose(false)
 		let got = (__goscriptAwait = run!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		await $.chanSend(done, got)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.chanSend(ch, 7)
 	await $.println("timer:", await $.chanRecv(done))
 
@@ -115,11 +115,16 @@ export async function main(): globalThis.Promise<void> {
 		let run = choose(true)
 		let got = (__goscriptAwait = run!(ch), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		await $.chanSend(done, got)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	void (__goscriptAwait = cancel!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.chanSend(ch, 8)
 	await $.chanSend(ch, 9)
 	await $.println("context:", await $.chanRecv(done))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

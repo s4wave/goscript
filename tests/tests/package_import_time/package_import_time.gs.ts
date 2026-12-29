@@ -52,7 +52,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("bad duration err", badDurationErr != null)
 
 	let timer = time.AfterFunc(9223372036854775807n, $.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("max duration timer stopped", (timer !== null && (timer as any).__isVarRef !== true && (timer as any).__goValue === undefined ? ((timer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(timer))))
 	let maxDuration = 9223372036854775807n
 	await $.println("max duration converted", maxDuration > 0n)
@@ -138,15 +138,15 @@ export async function tickers(): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic2())
 	await _try($.functionValue(() => {
 		time.NewTicker(0n)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	let hourly = time.NewTicker(3600000000000n)
 	__defer.defer(() => { (hourly !== null && (hourly as any).__isVarRef !== true && (hourly as any).__goValue === undefined ? ((hourly as any) as time.Ticker).Stop() : time.Ticker.prototype.Stop.call($.pointerValue<time.Ticker>(hourly))) })
 	await _try($.functionValue(() => {
 		void (hourly !== null && (hourly as any).__isVarRef !== true && (hourly as any).__goValue === undefined ? ((hourly as any) as time.Ticker).Reset(-1n) : time.Ticker.prototype.Reset.call($.pointerValue<time.Ticker>(hourly), -1n))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("tick zero", time.Tick(0n) == null)
 	let ticker = time.NewTicker(1000000n)
 	let ticker$: time.Ticker = ticker == null ? $.pointerTarget<time.Ticker>(ticker) : (ticker as any).__isVarRef === true ? (ticker as any).value : (ticker as any).__goValue === undefined ? (ticker as any) : $.pointerTarget<time.Ticker>(ticker)
@@ -183,7 +183,17 @@ export async function binary(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "time.Timer", zero: () => $.markAsStructValue(new time.Timer()) }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "time.Timer", zero: () => $.markAsStructValue(new time.Timer()) }})
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

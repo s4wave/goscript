@@ -117,16 +117,21 @@ export async function main(): globalThis.Promise<void> {
 	let val = reflect.ValueOf($.structInterfaceValue(new Outer(true, new Inner(true, 5), "n"), "main.Outer", "main.Outer"))
 	let fv = val.FieldByNameFunc($.functionValue((n: string): boolean => {
 		return strings.EqualFold(n, "name")
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println(fv.String())
 	let missing = val.FieldByNameFunc($.functionValue((n: string): boolean => {
 		return false
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println(missing.IsValid())
 
 	// The zero StructField has a nil Type and an empty Index.
 	let zero = $.markAsStructValue(new reflect.StructField())
 	await $.println(zero.Type == null, $.sliceLen(zero.Index))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

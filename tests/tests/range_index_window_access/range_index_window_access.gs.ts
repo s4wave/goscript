@@ -66,7 +66,7 @@ export async function main(): globalThis.Promise<void> {
 	let ys: $.Slice<number> = $.arrayToSlice<number>([1, 2, 3])
 	let grow = $.functionValue(() => {
 		ys = $.appendOne(ys, 9)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	for (let __goscriptRangeTarget5 = ys, __goscriptRangeWindow5 = $.sliceRange(__goscriptRangeTarget5), i = 0; i < __goscriptRangeWindow5.length; i++) {
 		if (i == 0) {
 			grow()
@@ -86,6 +86,11 @@ export async function main(): globalThis.Promise<void> {
 		f32 = globalThis.Math.fround((globalThis.Math.fround(f32 * 1.100000023841858)) + (globalThis.Math.fround(globalThis.Math.fround(i) / 3)))
 	}
 	await $.println($.int(globalThis.Math.fround(f32 * 1e+06)))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

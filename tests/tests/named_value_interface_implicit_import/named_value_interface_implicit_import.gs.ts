@@ -34,7 +34,7 @@ export async function main(): globalThis.Promise<void> {
 
 	let lit = $.functionValue((): $.GoError => {
 		return $.namedValueInterfaceValue<$.GoError>(dep.ErrNotDir, "errno.Errno", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
-	}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
+	}, __goscriptStatic3())
 	await $.println("func literal:", (__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>(lit()).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 
 	let [looked, ok] = __goscript_multi_return.lookup()
@@ -64,6 +64,11 @@ function __goscriptStatic1(): any {
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
 	return __goscriptStatic2$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

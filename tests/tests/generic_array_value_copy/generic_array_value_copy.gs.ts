@@ -197,32 +197,32 @@ export async function fill(__typeArgs: $.GenericTypeArgs | undefined, v: any, w:
 }
 
 export async function main(): globalThis.Promise<void> {
-	await fill(__goscriptStatic0(), new S(true, 1), new S(true, 2), $.functionValue((p: S | $.VarRef<S> | null) => {
+	await fill(__goscriptStatic2(), new S(true, 1), new S(true, 2), $.functionValue((p: S | $.VarRef<S> | null) => {
 		$.pointerValue<S>(p).N = 9
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.S")], results: [] } as $.FunctionTypeInfo)), $.functionValue((s: S): number => {
+	}, __goscriptStatic0()), $.functionValue((s: S): number => {
 		return s.N
-	}, ({ kind: $.TypeKind.Function, params: ["main.S"], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
-	await fill(__goscriptStatic1(), $.arrayValue([1]), $.arrayValue([2]), $.functionValue((p: $.VarRef<number[]> | null) => {
+	}, __goscriptStatic1()))
+	await fill(__goscriptStatic5(), $.arrayValue([1]), $.arrayValue([2]), $.functionValue((p: $.VarRef<number[]> | null) => {
 		$.pointerValue<number[]>(p)[0] = 9
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 1))], results: [] } as $.FunctionTypeInfo)), $.functionValue((a: number[]): number => {
+	}, __goscriptStatic3()), $.functionValue((a: number[]): number => {
 		return a[0]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 1)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
-	await fill(__goscriptStatic3(), $.arrayValue([new S(true, 1)], __goscriptStatic2()), $.arrayValue([new S(true, 2)], __goscriptStatic2()), $.functionValue((p: $.VarRef<S[]> | null) => {
+	}, __goscriptStatic4()))
+	await fill(__goscriptStatic9(), $.arrayValue([new S(true, 1)], __goscriptStatic6()), $.arrayValue([new S(true, 2)], __goscriptStatic6()), $.functionValue((p: $.VarRef<S[]> | null) => {
 		$.arrayIndex($.pointerValue<S[]>(p), 0).N = 9
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType("main.S", 1))], results: [] } as $.FunctionTypeInfo)), $.functionValue((a: S[]): number => {
+	}, __goscriptStatic7()), $.functionValue((a: S[]): number => {
 		return a[0].N
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType("main.S", 1)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
-	await fill(__goscriptStatic4(), 1, 2, $.functionValue((p: $.VarRef<number> | null) => {
+	}, __goscriptStatic8()))
+	await fill(__goscriptStatic12(), 1, 2, $.functionValue((p: $.VarRef<number> | null) => {
 		p!.value = 9
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))], results: [] } as $.FunctionTypeInfo)), $.functionValue((a: number): number => {
+	}, __goscriptStatic10()), $.functionValue((a: number): number => {
 		return a
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
-	await fill(__goscriptStatic6(), $.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int"), $.functionValue((p: $.VarRef<any> | null) => {
+	}, __goscriptStatic11()))
+	await fill(__goscriptStatic16(), $.basicInterfaceValue(1, "int"), $.basicInterfaceValue(2, "int"), $.functionValue((p: $.VarRef<any> | null) => {
 		p!.value = $.structInterfaceValue(new S(true, 9), "main.S", "main.S")
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] })], results: [] } as $.FunctionTypeInfo)), $.functionValue((a: any): number => {
+	}, __goscriptStatic13()), $.functionValue((a: any): number => {
 		{
 			const __goscriptTypeSwitchValue: any = a
-			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic5())) {
+			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic14())) {
 				case 0:
 					{
 						let a: number = $.typeAssert<number>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("int")).value
@@ -238,12 +238,12 @@ export async function main(): globalThis.Promise<void> {
 			}
 		}
 		return -1
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
-	let n = $.arrayValue([new S(true, 1), new S(true, 2)], __goscriptStatic7())
-	let n2 = $.cloneArrayValue(n, __goscriptStatic7())
+	}, __goscriptStatic15()))
+	let n = $.arrayValue([new S(true, 1), new S(true, 2)], __goscriptStatic17())
+	let n2 = $.cloneArrayValue(n, __goscriptStatic17())
 	n2[0].N = 9
 	await $.println("Arr[S]", n[0].N, n2[0].N)
-	let x = new Box(true, $.arrayValue([new S(true, 1), new S(true, 2)], __goscriptStatic7()))
+	let x = new Box(true, $.arrayValue([new S(true, 1), new S(true, 2)], __goscriptStatic17()))
 	let y = (x).clone()
 	y.A[0].N = 9
 	let z: Box = new Box(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => new S(true)), /* @__PURE__ */ $.arrayType("main.S", 2)))
@@ -251,8 +251,8 @@ export async function main(): globalThis.Promise<void> {
 	let z2 = (z).clone()
 	z2.A[0].N = 4
 	await $.println("Box[S]", x.A[0].N, y.A[0].N, z.A[0].N, z2.A[0].N)
-	let naS = $.arrayValue([n], __goscriptStatic8())
-	let naS2 = $.cloneArrayValue(naS, __goscriptStatic8());
+	let naS = $.arrayValue([n], __goscriptStatic18())
+	let naS2 = $.cloneArrayValue(naS, __goscriptStatic18());
 	;(naS2[0])[0].N = 9
 	await $.println("[1]Arr[S]", (naS[0])[0].N, (naS2[0])[0].N)
 	let baS: BoxArr = new BoxArr(true, $.arrayValue(globalThis.Array.from({ length: 2 }, () => new S(true)), /* @__PURE__ */ $.arrayType("main.S", 2)))
@@ -264,47 +264,97 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.S", zero: () => new S(true) }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.S")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 1), zero: () => $.arrayValue(new globalThis.Array<number>(1).fill(0)) }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["main.S"], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.arrayType("main.S", 1))
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.S", zero: () => new S(true) }})
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType("main.S", 1), zero: () => $.arrayValue(globalThis.Array.from({ length: 1 }, () => new S(true)), /* @__PURE__ */ $.arrayType("main.S", 1)) }})
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 1))], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 1)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.basicType("int"), "main.S"]))
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 1), zero: () => $.arrayValue(new globalThis.Array<number>(1).fill(0)) }})
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.arrayType("main.S", 1))
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.arrayType("main.S", 2))
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.arrayType("main.S", 1))], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType("main.S", 2, "main.Arr"), 1))
+	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.arrayType("main.S", 1)], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType("main.S", 1), zero: () => $.arrayValue(globalThis.Array.from({ length: 1 }, () => new S(true)), /* @__PURE__ */ $.arrayType("main.S", 1)) }})
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic12$value: any
+function __goscriptStatic12(): any {
+	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic13$value: any
+function __goscriptStatic13(): any {
+	return __goscriptStatic13$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] })], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic14$value: any
+function __goscriptStatic14(): any {
+	return __goscriptStatic14$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.basicType("int"), "main.S"]))
+}
+
+var __goscriptStatic15$value: any
+function __goscriptStatic15(): any {
+	return __goscriptStatic15$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic16$value: any
+function __goscriptStatic16(): any {
+	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+}
+
+var __goscriptStatic17$value: any
+function __goscriptStatic17(): any {
+	return __goscriptStatic17$value ??= (/* @__PURE__ */ $.arrayType("main.S", 2))
+}
+
+var __goscriptStatic18$value: any
+function __goscriptStatic18(): any {
+	return __goscriptStatic18$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType("main.S", 2, "main.Arr"), 1))
 }
 
 if ($.isMainScript(import.meta)) {

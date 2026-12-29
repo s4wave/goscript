@@ -55,7 +55,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println(dep.Current())
 	dep.__goscript_set_Hook($.functionValue(async (): globalThis.Promise<$.GoError> => {
 		return dep.Wait()
-	}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	{
 		let err = await dep.Run()
 		if (err != null) {
@@ -90,6 +90,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println($.pointerValue<number>(__goscript_get_levelPtr()))
 	importedPtr!.value = 8
 	await $.println(dep.__goscript_get_UserLevel().value, $.pointerValue<dep.Level>(dep.UserPtr()))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 await __goscript_package_init.__goscript_package_init()

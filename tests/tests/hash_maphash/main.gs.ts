@@ -215,12 +215,12 @@ export async function comparableValues(seed: maphash.Seed): globalThis.Promise<v
 	let x = $.varRef(5)
 	let hashAny = $.functionValue((v: any): bigint => {
 		return maphash.Comparable(__goscriptStatic2(), $.markAsStructValue($.cloneStructValue(seed)), v)
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("uint64")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic12())
 	await $.println("int", hashAny($.basicInterfaceValue(1, "int")) == hashAny($.basicInterfaceValue(1, "int")), hashAny($.basicInterfaceValue(1, "int")) == hashAny($.basicInterfaceValue(2, "int")))
 	await $.println("Celsius", hashAny($.namedValueInterfaceValue<any>(1, "main.Celsius", {}, /* @__PURE__ */ $.basicType("float64", "main.Celsius"))) == hashAny($.namedValueInterfaceValue<any>(1, "main.Celsius", {}, /* @__PURE__ */ $.basicType("float64", "main.Celsius"))), hashAny($.namedValueInterfaceValue<any>(1, "main.Celsius", {}, /* @__PURE__ */ $.basicType("float64", "main.Celsius"))) == hashAny($.namedValueInterfaceValue<any>(2, "main.Celsius", {}, /* @__PURE__ */ $.basicType("float64", "main.Celsius"))))
 	await $.println("zero", hashAny($.basicInterfaceValue(0.0, "float64")) == hashAny($.basicInterfaceValue(math.Copysign(0, -1), "float64")), hashAny($.basicInterfaceValue(0, "float32")) == hashAny($.basicInterfaceValue(globalThis.Math.fround(math.Copysign(0, -1)), "float32")))
-	await $.println("nan", hashAny($.basicInterfaceValue(math.NaN(), "float64")) == hashAny($.basicInterfaceValue(math.NaN(), "float64")), maphash.Comparable(__goscriptStatic12(), $.markAsStructValue($.cloneStructValue(seed)), math.NaN()) == maphash.Comparable(__goscriptStatic12(), $.markAsStructValue($.cloneStructValue(seed)), math.NaN()))
-	await $.println("nested nan", hashAny($.structInterfaceValue((() => { const __goscriptLiteralField0 = math.NaN(); return new fkey(true, __goscriptLiteralField0) })(), "main.fkey", "main.fkey")) == hashAny($.structInterfaceValue((() => { const __goscriptLiteralField1 = math.NaN(); return new fkey(true, __goscriptLiteralField1) })(), "main.fkey", "main.fkey")), hashAny($.interfaceValue($.arrayValue([math.NaN()], __goscriptStatic13()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))) == hashAny($.interfaceValue($.arrayValue([math.NaN()], __goscriptStatic13()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))))
+	await $.println("nan", hashAny($.basicInterfaceValue(math.NaN(), "float64")) == hashAny($.basicInterfaceValue(math.NaN(), "float64")), maphash.Comparable(__goscriptStatic13(), $.markAsStructValue($.cloneStructValue(seed)), math.NaN()) == maphash.Comparable(__goscriptStatic13(), $.markAsStructValue($.cloneStructValue(seed)), math.NaN()))
+	await $.println("nested nan", hashAny($.structInterfaceValue((() => { const __goscriptLiteralField0 = math.NaN(); return new fkey(true, __goscriptLiteralField0) })(), "main.fkey", "main.fkey")) == hashAny($.structInterfaceValue((() => { const __goscriptLiteralField1 = math.NaN(); return new fkey(true, __goscriptLiteralField1) })(), "main.fkey", "main.fkey")), hashAny($.interfaceValue($.arrayValue([math.NaN()], __goscriptStatic14()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))) == hashAny($.interfaceValue($.arrayValue([math.NaN()], __goscriptStatic14()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))))
 	await $.println("int64", hashAny($.basicInterfaceValue(1n, "int64")) == hashAny($.basicInterfaceValue(1n, "int64")), hashAny($.basicInterfaceValue(9223372036854775808, "uint64")) == hashAny($.basicInterfaceValue(9223372036854775808, "uint64")))
 	await $.println("struct", hashAny($.structInterfaceValue(new S(true, 1), "main.S", "main.S")) == hashAny($.structInterfaceValue(new S(true, 1), "main.S", "main.S")), hashAny($.structInterfaceValue(new S(true, 1), "main.S", "main.S")) == hashAny($.structInterfaceValue(new S(true, 2), "main.S", "main.S")))
 	await $.println("ptr", hashAny($.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) == hashAny($.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), hashAny($.interfaceValue(st, "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) == hashAny($.interfaceValue(new S(false, 7), "*main.S", /* @__PURE__ */ $.pointerType("main.S"))), hashAny($.interfaceValue(new S(false, 7), "*main.S", /* @__PURE__ */ $.pointerType("main.S"))) == hashAny($.interfaceValue(new S(false, 7), "*main.S", /* @__PURE__ */ $.pointerType("main.S"))))
@@ -251,29 +251,29 @@ export async function comparableValues(seed: maphash.Seed): globalThis.Promise<v
 	await $.println("reflect.Type", hashAny((reflect.TypeOf($.basicInterfaceValue(1, "int")) as any)) == hashAny((reflect.TypeOf($.basicInterfaceValue(1, "int")) as any)))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.interfaceValue($.functionValue(() => {
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic15()), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.structInterfaceValue(new key(true, $.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), "main.key", "main.key"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.interfaceValue($.arrayValue([$.interfaceValue($.arrayToSlice<string>([]), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")))]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		hashAny($.interfaceValue($.anonymousStructValue({F: (null as (() => void) | null)}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("F", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), [0], 0, true)] }), "struct{F func()}", { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("F", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), [0], 0, true)] }))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	await $.println(panics($.functionValue(() => {
 		maphash.Comparable(__goscriptStatic7(), $.markAsStructValue($.cloneStructValue(seed)), new key(true, $.interfaceValue($.arrayToSlice<number>([]), "main.Slice", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"), "main.Slice"))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic15())))
 	let w1 = $.varRef($.markAsStructValue(new maphash.Hash()))
 	let w2 = $.varRef($.markAsStructValue(new maphash.Hash()))
 	w1.value.SetSeed($.markAsStructValue($.cloneStructValue(seed)))
@@ -301,13 +301,13 @@ export async function main(): globalThis.Promise<void> {
 	h.value.Write(new Uint8Array([119, 111, 114, 108, 100]))
 	await $.println(h.value.Sum64() == whole)
 
-	let hh: hash.Hash64 | null = $.interfaceValue<hash.Hash64 | null>(h, "*maphash.Hash", __goscriptStatic14())
+	let hh: hash.Hash64 | null = $.interfaceValue<hash.Hash64 | null>(h, "*maphash.Hash", __goscriptStatic16())
 	await $.println((__goscriptAwait = (hh !== null && (hh as any).__isVarRef !== true && ((hh as any).__goValue === undefined || (hh as any).__goType?.charCodeAt(0) !== 42) ? (hh as Exclude<hash.Hash64, null>) : $.pointerValue<Exclude<hash.Hash64, null>>(hh)).Size(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (hh !== null && (hh as any).__isVarRef !== true && ((hh as any).__goValue === undefined || (hh as any).__goType?.charCodeAt(0) !== 42) ? (hh as Exclude<hash.Hash64, null>) : $.pointerValue<Exclude<hash.Hash64, null>>(hh)).BlockSize(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.sliceLen(((__goscriptAwait = (hh !== null && (hh as any).__isVarRef !== true && ((hh as any).__goValue === undefined || (hh as any).__goType?.charCodeAt(0) !== 42) ? (hh as Exclude<hash.Hash64, null>) : $.pointerValue<Exclude<hash.Hash64, null>>(hh)).Sum(null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Slice<number>)))
 
 	h.value.Reset()
 	await $.println(h.value.Sum64() == maphash.String($.markAsStructValue($.cloneStructValue(seed)), ""))
 	await $.println(maphash.String($.markAsStructValue($.cloneStructValue(seed)), "a") != maphash.String($.markAsStructValue($.cloneStructValue(seed)), "b"))
-	await $.println(maphash.Comparable(__goscriptStatic15(), $.markAsStructValue($.cloneStructValue(seed)), 42) == maphash.Comparable(__goscriptStatic15(), $.markAsStructValue($.cloneStructValue(seed)), 42))
+	await $.println(maphash.Comparable(__goscriptStatic17(), $.markAsStructValue($.cloneStructValue(seed)), 42) == maphash.Comparable(__goscriptStatic17(), $.markAsStructValue($.cloneStructValue(seed)), 42))
 
 	let zero = $.varRef($.markAsStructValue(new maphash.Hash()))
 	zero.value.WriteString("abc")
@@ -381,22 +381,32 @@ function __goscriptStatic11(): any {
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64"), zero: () => 0 }})
+	return __goscriptStatic12$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("uint64")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
+	return __goscriptStatic13$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64"), zero: () => 0 }})
 }
 
 var __goscriptStatic14$value: any
 function __goscriptStatic14(): any {
-	return __goscriptStatic14$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("maphash.Hash"), "maphash.Hash", () => [$.methodSignature("BlockSize", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Clone", [], ["hash.Cloner", "error"], true), $.methodSignature("Reset", [], [], true), $.methodSignature("Seed", [], ["maphash.Seed"], true), $.methodSignature("SetSeed", [["seed", "maphash.Seed"]], [], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Sum", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Sum64", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("Write", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["b", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+	return __goscriptStatic14$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
 }
 
 var __goscriptStatic15$value: any
 function __goscriptStatic15(): any {
-	return __goscriptStatic15$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic15$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic16$value: any
+function __goscriptStatic16(): any {
+	return __goscriptStatic16$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("maphash.Hash"), "maphash.Hash", () => [$.methodSignature("BlockSize", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Clone", [], ["hash.Cloner", "error"], true), $.methodSignature("Reset", [], [], true), $.methodSignature("Seed", [], ["maphash.Seed"], true), $.methodSignature("SetSeed", [["seed", "maphash.Seed"]], [], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Sum", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Sum64", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("Write", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["b", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+}
+
+var __goscriptStatic17$value: any
+function __goscriptStatic17(): any {
+	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptAwait: any

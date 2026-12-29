@@ -78,7 +78,7 @@ export async function main(): globalThis.Promise<void> {
 	{
 		let __goscriptTuple2: any = shadowCallbackInput($.functionValue((k: number): number => {
 			return k + 1
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic1()))
 		let k: number = __goscriptTuple2[0]
 		let ok: boolean = __goscriptTuple2[1]
 		await $.println("callback shadow:", k, ok)
@@ -92,6 +92,11 @@ export async function main(): globalThis.Promise<void> {
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string")]))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

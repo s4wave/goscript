@@ -34,7 +34,7 @@ export class vec {
 		const v = this;
 		let f = $.functionValue(() => {
 			v.X = 100
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		f()
 		return v.X
 	}
@@ -109,6 +109,11 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("field", h.v.Sum(), $.markAsStructValue($.cloneStructValue(h.v)).Bump(), h.v.X)
 	let p = a
 	await $.println("via pointer", $.pointerValue<vec>(p).Sum(), $.markAsStructValue($.cloneStructValue($.pointerValue<vec>(p))).Bump(), $.pointerValue<vec>(p).X)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

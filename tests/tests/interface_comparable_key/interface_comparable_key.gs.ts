@@ -248,29 +248,29 @@ export async function main(): globalThis.Promise<void> {
 	let s: any = "s"
 	await $.println("self:", await _catch($.functionValue(async () => {
 		await $.println($.comparableEqual(x, x))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	await $.println("mixed:", await _catch($.functionValue(async () => {
 		await $.println($.comparableEqual(x, s))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	let e1: any = $.interfaceValue($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))
 	let e2: any = $.interfaceValue($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))
 	await $.println("array:", await _catch($.functionValue(async () => {
 		await $.println($.comparableEqual(e1, e2))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	let m = $.makeMap<any, number>([])
 	await $.println("map set:", await _catch($.functionValue(() => {
 		$.mapSet(m, x, 1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	await $.println("map get:", await _catch($.functionValue(() => {
 		$.mapGet<any, number, number>(m, x, 0)[0]
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	await $.println("map delete:", await _catch($.functionValue(() => {
 		$.deleteMapEntry(m, x)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	let nilMap: globalThis.Map<any, number> | null = null! as globalThis.Map<any, number> | null
 	await $.println("nil map get:", await _catch($.functionValue(() => {
 		$.mapGet<any, number, number>(nilMap, x, 0)[0]
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	await $.println("map len:", $.len(m))
 	await valueKeys()
 	await unhashableKeys()
@@ -284,41 +284,41 @@ export async function main(): globalThis.Promise<void> {
 
 export async function unhashableKeys(): globalThis.Promise<void> {
 	let keys = $.arrayToSlice<any>([$.interfaceValue($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.namedValueInterfaceValue<any>($.arrayValue([$.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5())]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.structInterfaceValue(new holder(true, $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<string>(["a"]), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")))]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5())), "main.holder", "main.holder"), $.interfaceValue($.arrayValue([$.basicInterfaceValue(1, "int"), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5())]), "[2]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2))])
+	}, __goscriptStatic3()), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.functionValue(() => {
+	}, __goscriptStatic3()), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), $.namedValueInterfaceValue<any>($.arrayValue([$.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), $.structInterfaceValue(new holder(true, $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<string>(["a"]), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")))]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), "main.holder", "main.holder"), $.interfaceValue($.arrayValue([$.basicInterfaceValue(1, "int"), $.namedValueInterfaceValue<any>($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())]), "[2]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 2))])
 	for (let __goscriptRangeTarget0 = keys, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
 		let k = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + i] as any)
 		let m = $.makeMap<any, number>([])
 		let s = $.varRef($.markAsStructValue(new sync.Map()))
 		await $.println(i, "set:", await _catch($.functionValue(() => {
 			$.mapSet(m, k, 1)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "get:", await _catch($.functionValue(() => {
 			$.mapGet<any, number, number>(m, k, 0)[0]
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "delete:", await _catch($.functionValue(() => {
 			$.deleteMapEntry(m, k)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "store:", await _catch($.functionValue(() => {
 			s.value.Store(k, $.basicInterfaceValue(1, "int"))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "load:", await _catch($.functionValue(() => {
 			s.value.Load(k)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "equal:", await _catch($.functionValue(async () => {
 			await $.println($.comparableEqual(k, k))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.len(m))
+		}, __goscriptStatic3())), $.len(m))
 	}
 
 	// A pointer to such a value is hashed by its address.
 	let p = $.varRef($.arrayValue([$.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]))
-	let m = $.makeMap<any, number>([[$.namedValueInterfaceValue<any>(p, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), 1], [$.namedValueInterfaceValue<any>($.arrayValue([$.basicInterfaceValue(1, "int")]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), 2]])
-	await $.println("hashable:", $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(p, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>($.arrayValue([$.basicInterfaceValue(1, "int")]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), 0)[0], $.len(m))
+	let m = $.makeMap<any, number>([[$.namedValueInterfaceValue<any>(p, "*main.box", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic6()), 1], [$.namedValueInterfaceValue<any>($.arrayValue([$.basicInterfaceValue(1, "int")]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), 2]])
+	await $.println("hashable:", $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>(p, "*main.box", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic6()), 0)[0], $.mapGet<any, number, number>(m, $.namedValueInterfaceValue<any>($.arrayValue([$.basicInterfaceValue(1, "int")]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), 0)[0], $.len(m))
 }
 
 export async function nanKeys(): globalThis.Promise<void> {
 	let nan = math.NaN()
-	let keys = $.arrayToSlice<any>([$.basicInterfaceValue(nan, "float64"), $.basicInterfaceValue(globalThis.Math.fround(nan), "float32"), $.namedValueInterfaceValue<any>(nan, "main.celsius", __goscriptStatic8(), __goscriptStatic9(), __goscriptStatic5()), $.basicInterfaceValue($.complex(nan, 1), "complex128"), $.namedValueInterfaceValue<any>($.complex(1, nan), "main.wave", {}, /* @__PURE__ */ $.basicType("complex128", "main.wave")), $.namedValueInterfaceValue<any>($.arrayValue([1, nan], __goscriptStatic10()), "main.vector", __goscriptStatic11(), __goscriptStatic12(), __goscriptStatic5()), $.interfaceValue($.arrayValue([nan], __goscriptStatic13()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), $.namedValueInterfaceValue<any>($.arrayValue([$.basicInterfaceValue(nan, "float64")]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.structInterfaceValue(new holder(true, $.basicInterfaceValue(nan, "float64")), "main.holder", "main.holder"), $.structInterfaceValue(new holder(true, $.namedValueInterfaceValue<any>($.arrayValue([$.namedValueInterfaceValue<any>(nan, "main.celsius", __goscriptStatic8(), __goscriptStatic9(), __goscriptStatic5())]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5())), "main.holder", "main.holder")])
+	let keys = $.arrayToSlice<any>([$.basicInterfaceValue(nan, "float64"), $.basicInterfaceValue(globalThis.Math.fround(nan), "float32"), $.namedValueInterfaceValue<any>(nan, "main.celsius", __goscriptStatic9(), __goscriptStatic10(), __goscriptStatic6()), $.basicInterfaceValue($.complex(nan, 1), "complex128"), $.namedValueInterfaceValue<any>($.complex(1, nan), "main.wave", {}, /* @__PURE__ */ $.basicType("complex128", "main.wave")), $.namedValueInterfaceValue<any>($.arrayValue([1, nan], __goscriptStatic11()), "main.vector", __goscriptStatic12(), __goscriptStatic13(), __goscriptStatic6()), $.interfaceValue($.arrayValue([nan], __goscriptStatic14()), "[1]float64", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1)), $.namedValueInterfaceValue<any>($.arrayValue([$.basicInterfaceValue(nan, "float64")]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6()), $.structInterfaceValue(new holder(true, $.basicInterfaceValue(nan, "float64")), "main.holder", "main.holder"), $.structInterfaceValue(new holder(true, $.namedValueInterfaceValue<any>($.arrayValue([$.namedValueInterfaceValue<any>(nan, "main.celsius", __goscriptStatic9(), __goscriptStatic10(), __goscriptStatic6())]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())), "main.holder", "main.holder")])
 	for (let __goscriptRangeTarget1 = keys, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		let k = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as any)
 		let m = $.makeMap<any, number>([])
@@ -341,14 +341,14 @@ export async function nanKeys(): globalThis.Promise<void> {
 		s.value.Range($.functionValue((_p0: any, _p1: any): boolean => {
 			stored++
 			return true
-		}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic15()))
 		$.clear(m)
 		await $.println("nan", i, $.comparableEqual(k, k), !$.comparableEqual(k, k), sum, same, found, loaded, stored, $.len(m))
 	}
 
 	// Values that are not in an interface compare as they do.
 	let h = new holder(true, $.basicInterfaceValue(nan, "float64"))
-	let v = $.arrayValue([nan, 1], __goscriptStatic10())
+	let v = $.arrayValue([nan, 1], __goscriptStatic11())
 	let hm = $.makeMap<holder, number>([])
 	$.mapSet(hm, (h).clone(), 1)
 	$.mapSet(hm, (h).clone(), 2)
@@ -442,26 +442,26 @@ export async function valueKeys(): globalThis.Promise<void> {
 
 export async function nilFunctions(): globalThis.Promise<void> {
 	let fn: any = $.interfaceValue($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic3()), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 	let _null: any = $.interfaceValue(null, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 	let act: any = $.interfaceValue($.namedFunction($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
-	let nullAct: any = $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic3()), "main.action", __goscriptStatic16()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	let nullAct: any = $.interfaceValue($.namedFunction(null, "main.action", __goscriptStatic16()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
 	let compare = $.functionValue(async (name: string, a: any, b: any) => {
 		let equal = false
 		await $.println(name, await _catch($.functionValue(() => {
 			equal = $.comparableEqual(a, b)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), await _catch($.functionValue(() => {
+		}, __goscriptStatic3())), await _catch($.functionValue(() => {
 			equal = $.comparableEqual(b, a)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), equal)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic3())), equal)
+	}, __goscriptStatic17())
 	await compare("function and nil:", fn, _null)
 	await compare("named function and nil:", act, nullAct)
 	await compare("nil functions:", _null, _null)
 	await compare("function and named nil:", fn, nullAct)
 	await compare("named function and nil function:", act, _null)
 	await compare("function of another type:", $.interfaceValue($.functionValue((_p0: number) => {
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), "func(int)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), _null)
+	}, __goscriptStatic18()), "func(int)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), _null)
 	await compare("function and nil pointer:", fn, $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))))
 	await compare("function and int:", _null, $.basicInterfaceValue(1, "int"))
 	await compare("in structs:", $.structInterfaceValue(new holder(true, fn), "main.holder", "main.holder"), $.structInterfaceValue(new holder(true, _null), "main.holder", "main.holder"))
@@ -471,32 +471,32 @@ export async function nilFunctions(): globalThis.Promise<void> {
 export async function reflectedFunctions(): globalThis.Promise<void> {
 	let zero = $.functionValue((v: any): any => {
 		return reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	}, __goscriptStatic19())
 	let compare = $.functionValue(async (name: string, a: any, b: any) => {
 		let equal = false
 		let reversed = false
 		await $.println(name, await _catch($.functionValue(() => {
 			equal = $.comparableEqual(a, b)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), equal)
+		}, __goscriptStatic3())), equal)
 		await $.println(name, await _catch($.functionValue(() => {
 			reversed = $.comparableEqual(b, a)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), reversed)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic3())), reversed)
+	}, __goscriptStatic17())
 	let fn: any = $.interfaceValue($.functionValue((_p0: any) => {
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)), "func(any)", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic20()), "func(any)", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
 	let _null: any = $.interfaceValue(null, "func(interface{})", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
 	await compare("function of any and nil:", fn, _null)
 	await compare("function of any and zero:", fn, zero(fn))
 	await compare("nil and zero:", _null, zero(fn))
 	let act = $.namedFunction($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic3()), "main.action", __goscriptStatic16())
 	await compare("named function and zero:", $.interfaceValue(act, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue(act, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))))
 	let failing = $.functionValue((_p0: $.GoError, _p1: $.Slice<any>): [globalThis.Map<string, any> | null, $.GoError] => {
 		return [null, null]
-	}, ({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo))
+	}, __goscriptStatic21())
 	await compare("function of error and zero:", $.interfaceValue(failing, "func(error, ...any) (map[string]any, error)", ({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo)), zero($.interfaceValue(failing, "func(error, ...any) (map[string]any, error)", ({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo))))
 	await compare("other function and zero:", $.interfaceValue($.functionValue((_p0: number) => {
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), "func(int)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), zero(fn))
+	}, __goscriptStatic18()), "func(int)", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)), zero(fn))
 	let made = reflect.MakeSlice($.pointerValueOrNil(reflect.TypeOf($.interfaceValue($.arrayToSlice<any>([]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] }))))!, 0, 0).Interface()
 	await compare("slices of any:", $.interfaceValue($.arrayToSlice<any>([]), "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })), made)
 	await compare("nil pointers to any:", $.interfaceValue(null, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] })), zero($.interfaceValue(null, "*interface{}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Interface, methods: [] }))))
@@ -504,13 +504,13 @@ export async function reflectedFunctions(): globalThis.Promise<void> {
 	await compare("map and its named type:", $.interfaceValue($.makeMap<string, number>([]), "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))), zero($.interfaceValue(null, "main.table", "main.table")))
 	await compare("slices of two named maps:", $.interfaceValue($.arrayToSlice<table>([]), "[]main.table", /* @__PURE__ */ $.sliceType("main.table")), zero($.interfaceValue(null, "[]main.sheet", /* @__PURE__ */ $.sliceType("main.sheet"))))
 	await compare("functions of two named arrays:", $.interfaceValue($.functionValue((_p0: pair) => {
-	}, ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), "func(main.pair)", ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue($.functionValue((_p0: couple) => {
-	}, ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo)), "func(main.couple)", ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic22()), "func(main.pair)", ({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue($.functionValue((_p0: couple) => {
+	}, __goscriptStatic23()), "func(main.couple)", ({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo))))
 	await compare("arrays of two names:", $.interfaceValue($.arrayValue([1, 2]), "main.pair", "main.pair"), reflect.ValueOf($.interfaceValue($.arrayValue([1, 2]), "main.couple", "main.couple")).Interface())
 	await compare("array and its named type:", $.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), zero($.interfaceValue($.arrayValue(new globalThis.Array<number>(2).fill(0)), "main.pair", "main.pair")))
 	await $.println("zero function key:", await _catch($.functionValue(() => {
 		$.makeMap<any, number>([[zero(fn), 1]])
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 }
 
 export function counter_Get(c: $.VarRef<counter> | null): number {
@@ -518,7 +518,7 @@ export function counter_Get(c: $.VarRef<counter> | null): number {
 }
 
 export async function reflectedNils(): globalThis.Promise<void> {
-	for (let __goscriptRangeTarget2 = $.arrayToSlice<any>([$.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16()), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.namedValueInterfaceValue<any>(null, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), $.namedValueInterfaceValue<any>(null, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"), "main.handle")), $.namedValueInterfaceValue<any>(null, "main.pipe", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both", "main.pipe")), $.namedValueInterfaceValue<any>(null, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"))]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
+	for (let __goscriptRangeTarget2 = $.arrayToSlice<any>([$.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26()), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue(null, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.namedValueInterfaceValue<any>(null, "*main.box", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic6()), $.namedValueInterfaceValue<any>(null, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"), "main.handle")), $.namedValueInterfaceValue<any>(null, "main.pipe", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both", "main.pipe")), $.namedValueInterfaceValue<any>(null, "<-chan int", {}, /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive"))]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 		let v = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as any)
 		let zero = reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
 		let keys = $.makeMap<any, number>([[v, 1]])
@@ -533,30 +533,30 @@ export async function reflectedNils(): globalThis.Promise<void> {
 		$.deleteMapEntry(keys, zero)
 		await $.println("deleted:", $.len(keys))
 	}
-	let g: getter | null = $.namedValueInterfaceValue<getter | null>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())
-	await $.println("nils with methods:", $.comparableEqual((g as any), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())), $.comparableEqual(g, $.namedValueInterfaceValue<getter | null>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())))
-	await $.println("nils of two types:", $.comparableEqual($.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())), $.comparableEqual($.namedValueInterfaceValue<any>(null, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"), "main.handle")), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))))
+	let g: getter | null = $.namedValueInterfaceValue<getter | null>(null, "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26())
+	await $.println("nils with methods:", $.comparableEqual((g as any), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26())), $.comparableEqual(g, $.namedValueInterfaceValue<getter | null>(null, "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26())))
+	await $.println("nils of two types:", $.comparableEqual($.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26())), $.comparableEqual($.namedValueInterfaceValue<any>(null, "main.handle", {}, /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"), "main.handle")), $.interfaceValue(null, "*int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")))))
 	let n = $.varRef<tally>(0)
-	await $.println("nil and pointer:", $.comparableEqual($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally")))), $.comparableEqual($.namedValueInterfaceValue<any>($.varRef<counter>(0), "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16()), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic14(), __goscriptStatic15(), __goscriptStatic16())), $.comparableEqual($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), reflect.ValueOf($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally")))).Interface()))
+	await $.println("nil and pointer:", $.comparableEqual($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), $.interfaceValue(null, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally")))), $.comparableEqual($.namedValueInterfaceValue<any>($.varRef<counter>(0), "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26()), $.namedValueInterfaceValue<any>(null, "*main.counter", __goscriptStatic24(), __goscriptStatic25(), __goscriptStatic26())), $.comparableEqual($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally"))), reflect.ValueOf($.interfaceValue(n, "*main.tally", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.tally")))).Interface()))
 }
 
 export async function unhashableNils(): globalThis.Promise<void> {
 	let zero = $.functionValue((v: any): any => {
 		return reflect.Zero($.pointerValueOrNil(reflect.TypeOf(v))!).Interface()
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	}, __goscriptStatic19())
 	let fn = $.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic3())
 	await $.println("array of zero function:", await _catch($.functionValue(() => {
 		$.makeMap<any[], number>([[$.arrayValue([zero($.interfaceValue(fn, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))]), 1]])
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	await $.println("array of nil slice:", await _catch($.functionValue(() => {
 		$.makeMap<any[], number>([[$.arrayValue([$.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]), 1]])
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic3())))
 	let a = $.arrayValue([$.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))])
 	await $.println("array and itself:", await _catch($.functionValue(async () => {
 		await $.println($.arrayEqual(a, a))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
-	for (let __goscriptRangeTarget3 = $.arrayToSlice<any>([$.interfaceValue(null, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue(fn, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), zero($.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.interfaceValue(null, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.namedFunction(null, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue($.namedFunction(fn, "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "main.table", "main.table"), zero($.interfaceValue($.makeMap<string, number>([]), "main.table", "main.table"))]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow3.length; i++) {
+	}, __goscriptStatic3())))
+	for (let __goscriptRangeTarget3 = $.arrayToSlice<any>([$.interfaceValue(null, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue(fn, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), zero($.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.interfaceValue(null, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.namedFunction(null, "main.action", __goscriptStatic16()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo)), zero($.interfaceValue($.namedFunction(fn, "main.action", __goscriptStatic16()), "main.action", ({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "main.table", "main.table"), zero($.interfaceValue($.makeMap<string, number>([]), "main.table", "main.table"))]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow3.length; i++) {
 		let v = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + i] as any)
 		let __goscriptShadow0 = $.arrayValue([v])
 		let h = new holder(true, v)
@@ -565,41 +565,41 @@ export async function unhashableNils(): globalThis.Promise<void> {
 		let keys = $.makeMap<any, number>([])
 		await $.println(i, "array set:", await _catch($.functionValue(() => {
 			$.mapSet(arrays, $.cloneArrayValue(__goscriptShadow0), 1)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "array get:", await _catch($.functionValue(() => {
 			$.mapGet<any[], number, number>(arrays, $.cloneArrayValue(__goscriptShadow0), 0)[0]
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "array delete:", await _catch($.functionValue(() => {
 			$.deleteMapEntry(arrays, $.cloneArrayValue(__goscriptShadow0))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "struct set:", await _catch($.functionValue(() => {
 			$.mapSet(structs, (h).clone(), 1)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "struct get:", await _catch($.functionValue(() => {
 			$.mapGet<holder, number, number>(structs, h, 0)[0]
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "nested set:", await _catch($.functionValue(() => {
-			$.mapSet(keys, $.interfaceValue($.arrayValue([$.namedValueInterfaceValue<any>($.arrayValue([$.structInterfaceValue((h).clone(), "main.holder", "main.holder")]), "main.box", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5())]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), 1)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+			$.mapSet(keys, $.interfaceValue($.arrayValue([$.namedValueInterfaceValue<any>($.arrayValue([$.structInterfaceValue((h).clone(), "main.holder", "main.holder")]), "main.box", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())]), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1)), 1)
+		}, __goscriptStatic3())))
 		await $.println(i, "set:", await _catch($.functionValue(() => {
 			$.mapSet(keys, v, 1)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.len(arrays), $.len(structs), $.len(keys))
+		}, __goscriptStatic3())), $.len(arrays), $.len(structs), $.len(keys))
 		await $.println(i, "array equal:", await _catch($.functionValue(async () => {
 			await $.println($.arrayEqual(__goscriptShadow0, __goscriptShadow0))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		await $.println(i, "struct equal:", await _catch($.functionValue(async () => {
 			await $.println(($.comparableEqual(h.v, h.v)))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 		let x: any = $.interfaceValue($.cloneArrayValue(__goscriptShadow0), "[1]interface{}", /* @__PURE__ */ $.arrayType({ kind: $.TypeKind.Interface, methods: [] }, 1))
 		await $.println(i, "interface equal:", await _catch($.functionValue(async () => {
 			await $.println($.comparableEqual(x, x))
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+		}, __goscriptStatic3())))
 	}
 
 	// A pointer to a value of such a type is comparable, and so is its nil.
 	let s: $.VarRef<$.Slice<number>> = $.varRef(null)
 	let b = $.varRef($.arrayValue([$.interfaceValue(s.value, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))]))
-	for (let __goscriptRangeTarget4 = $.arrayToSlice<any>([$.interfaceValue(s, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.interfaceValue(null, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.namedValueInterfaceValue<any>(b, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), $.namedValueInterfaceValue<any>(null, "*main.box", __goscriptStatic6(), __goscriptStatic7(), __goscriptStatic5()), $.interfaceValue(null, "*func()", /* @__PURE__ */ $.pointerType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "chan []int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), "both"))]), __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget4), i = 0; i < __goscriptRangeWindow4.length; i++) {
+	for (let __goscriptRangeTarget4 = $.arrayToSlice<any>([$.interfaceValue(s, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.interfaceValue(null, "*[]int", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))), $.namedValueInterfaceValue<any>(b, "*main.box", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic6()), $.namedValueInterfaceValue<any>(null, "*main.box", __goscriptStatic7(), __goscriptStatic8(), __goscriptStatic6()), $.interfaceValue(null, "*func()", /* @__PURE__ */ $.pointerType(({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))), $.interfaceValue(null, "chan []int", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), "both"))]), __goscriptRangeWindow4 = $.sliceRange(__goscriptRangeTarget4), i = 0; i < __goscriptRangeWindow4.length; i++) {
 		let v = (__goscriptRangeWindow4.backing[__goscriptRangeWindow4.offset + i] as any)
 		let __goscriptShadow1 = $.arrayValue([v])
 		let m = $.makeMap<any[], number>([[$.cloneArrayValue(__goscriptShadow1), 1]])
@@ -627,72 +627,122 @@ function __goscriptStatic2(): any {
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({M: (receiver: any) => (box_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ("main.box")
+	return __goscriptStatic4$value ??= ({M: (receiver: any) => (box_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ([$.methodSignature("M")])
+	return __goscriptStatic5$value ??= ("main.box")
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({M: (receiver: any) => (box_M as any)($.pointerValue(receiver))})
+	return __goscriptStatic6$value ??= ([$.methodSignature("M")])
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= (/* @__PURE__ */ $.pointerType("main.box"))
+	return __goscriptStatic7$value ??= ({M: (receiver: any) => (box_M as any)($.pointerValue(receiver))})
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({M: (receiver: any) => (celsius_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic8$value ??= (/* @__PURE__ */ $.pointerType("main.box"))
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= (/* @__PURE__ */ $.basicType("float64", "main.celsius"))
+	return __goscriptStatic9$value ??= ({M: (receiver: any) => (celsius_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 2))
+	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.basicType("float64", "main.celsius"))
 }
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= ({M: (receiver: any) => (vector_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+	return __goscriptStatic11$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 2))
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ("main.vector")
+	return __goscriptStatic12$value ??= ({M: (receiver: any) => (vector_M as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
 }
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
+	return __goscriptStatic13$value ??= ("main.vector")
 }
 
 var __goscriptStatic14$value: any
 function __goscriptStatic14(): any {
-	return __goscriptStatic14$value ??= ({Get: (receiver: any) => (counter_Get as any)(receiver)})
+	return __goscriptStatic14$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 1))
 }
 
 var __goscriptStatic15$value: any
 function __goscriptStatic15(): any {
-	return __goscriptStatic15$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.counter")))
+	return __goscriptStatic15$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic16$value: any
 function __goscriptStatic16(): any {
-	return __goscriptStatic16$value ??= ([$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])])
+	return __goscriptStatic16$value ??= (({ kind: $.TypeKind.Function, name: "main.action", params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic17$value: any
+function __goscriptStatic17(): any {
+	return __goscriptStatic17$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic18$value: any
+function __goscriptStatic18(): any {
+	return __goscriptStatic18$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic19$value: any
+function __goscriptStatic19(): any {
+	return __goscriptStatic19$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic20$value: any
+function __goscriptStatic20(): any {
+	return __goscriptStatic20$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic21$value: any
+function __goscriptStatic21(): any {
+	return __goscriptStatic21$value ??= (({ kind: $.TypeKind.Function, params: ["error", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }), "error"], isVariadic: true } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic22$value: any
+function __goscriptStatic22(): any {
+	return __goscriptStatic22$value ??= (({ kind: $.TypeKind.Function, params: ["main.pair"], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic23$value: any
+function __goscriptStatic23(): any {
+	return __goscriptStatic23$value ??= (({ kind: $.TypeKind.Function, params: ["main.couple"], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic24$value: any
+function __goscriptStatic24(): any {
+	return __goscriptStatic24$value ??= ({Get: (receiver: any) => (counter_Get as any)(receiver)})
+}
+
+var __goscriptStatic25$value: any
+function __goscriptStatic25(): any {
+	return __goscriptStatic25$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int", "main.counter")))
+}
+
+var __goscriptStatic26$value: any
+function __goscriptStatic26(): any {
+	return __goscriptStatic26$value ??= ([$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])])
 }
 
 var __goscriptAwait: any

@@ -76,7 +76,7 @@ export class lexer {
 	public async push(seq: ((_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null): globalThis.Promise<void> {
 		const l: lexer | $.VarRef<lexer> | null = this;
 		const l$: lexer = l == null ? $.pointerTarget<lexer>(l) : (l as any).__isVarRef === true ? (l as any).value : (l as any).__goValue === undefined ? (l as any) : $.pointerTarget<lexer>(l)
-		let __goscriptTuple0: any = iter.Pull(__goscriptStatic0(), seq)
+		let __goscriptTuple0: any = iter.Pull(__goscriptStatic2(), seq)
 		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple0[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 		let stop: (() => void) | null = __goscriptTuple0[1];
 		;(l$ as lexer).stack = $.appendOne((l$ as lexer).stack, new pullIterator(true, next, stop))
@@ -96,7 +96,7 @@ export class lexer {
 		const l: lexer | $.VarRef<lexer> | null = this;
 		return $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
 			await using __defer = new $.AsyncDisposableStack()
-			const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as lexer).stopAll() : lexer.prototype.stopAll.call(__receiver)))(l), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "main.(*lexer).stopAll-fm")
+			const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as lexer).stopAll() : lexer.prototype.stopAll.call(__receiver)))(l), __goscriptStatic3(), "main.(*lexer).stopAll-fm")
 			__defer.defer(async () => { await __goscriptDeferCallee0() })
 			await lexer.prototype.push.call(l, $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
 				for (let __goscriptRangeTarget1 = $.arrayToSlice<number>([1, 10, 2]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
@@ -105,9 +105,9 @@ export class lexer {
 						return
 					}
 				}
-			}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic0()))
 			await (l !== null && (l as any).__isVarRef !== true && (l as any).__goValue === undefined ? ((l as any) as lexer).drain(_yield) : lexer.prototype.drain.call(l, _yield))
-		}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -131,7 +131,7 @@ export function count(n: number, log: $.VarRef<$.Slice<string>> | null): iter.Se
 				return
 			}
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function naturals(_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null): globalThis.Promise<void> {
@@ -149,7 +149,7 @@ export function pairs(n: number): iter.Seq2<number, number> | null {
 				return
 			}
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 }
 
 export async function doubled(seq: ((_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => void) | null): globalThis.Promise<iter.Seq<number> | null> {
@@ -167,13 +167,13 @@ export async function doubled(seq: ((_yield: ((_p0: number) => boolean | globalT
 		if (__goscriptRangeReturn0) {
 			return
 		}
-	}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function finite(): globalThis.Promise<void> {
 	// Every value comes in order, then the end is reported twice.
 	let log: $.VarRef<$.Slice<string>> = $.varRef(null! as $.Slice<string>)
-	let __goscriptTuple1: any = iter.Pull(__goscriptStatic0(), count(3, log))
+	let __goscriptTuple1: any = iter.Pull(__goscriptStatic2(), count(3, log))
 	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple1[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple1[1]
 	while (true) {
@@ -199,7 +199,7 @@ export async function finite(): globalThis.Promise<void> {
 export async function stopEarly(): globalThis.Promise<void> {
 	// Stopping runs the sequence's defers before stop returns.
 	let log: $.VarRef<$.Slice<string>> = $.varRef(null! as $.Slice<string>)
-	let __goscriptTuple3: any = iter.Pull(__goscriptStatic0(), count(5, log))
+	let __goscriptTuple3: any = iter.Pull(__goscriptStatic2(), count(5, log))
 	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple3[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple3[1]
 	let [v, ok] = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean])
@@ -218,7 +218,7 @@ export async function stopEarly(): globalThis.Promise<void> {
 
 	// Stopping before the first next never runs the sequence.
 	let unused: $.VarRef<$.Slice<string>> = $.varRef(null! as $.Slice<string>)
-	let __goscriptTuple5: any = iter.Pull(__goscriptStatic0(), count(5, unused))
+	let __goscriptTuple5: any = iter.Pull(__goscriptStatic2(), count(5, unused))
 	stop = __goscriptTuple5[1]
 	void (__goscriptAwait = stop!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.println("unstarted log:", $.sliceLen(unused.value))
@@ -226,7 +226,7 @@ export async function stopEarly(): globalThis.Promise<void> {
 
 export async function infinite(): globalThis.Promise<void> {
 	// An endless sequence runs only as far as next asks.
-	let __goscriptTuple6: any = iter.Pull(__goscriptStatic0(), naturals)
+	let __goscriptTuple6: any = iter.Pull(__goscriptStatic2(), naturals)
 	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple6[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple6[1]
 	let sum = 0
@@ -242,7 +242,7 @@ export async function pull2(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		// Pull2 returns pairs and then zero values.
-		let __goscriptTuple7: any = iter.Pull2(__goscriptStatic1(), pairs(3))
+		let __goscriptTuple7: any = iter.Pull2(__goscriptStatic4(), pairs(3))
 		let next: (() => [number, number, boolean] | globalThis.Promise<[number, number, boolean]>) | null = (__goscriptTuple7[0] as (() => [number, number, boolean] | globalThis.Promise<[number, number, boolean]>) | null)
 		let stop: (() => void) | null = __goscriptTuple7[1]
 		const __goscriptDeferCallee1 = stop
@@ -273,7 +273,7 @@ export async function nilSeq(): globalThis.Promise<void> {
 			await $.println("nil seq recovered:", $.recover(__goscriptPanic) != null)
 		})() })
 		let seq: iter.Seq<number> | null = null! as iter.Seq<number> | null
-		let __goscriptTuple8: any = iter.Pull(__goscriptStatic0(), seq)
+		let __goscriptTuple8: any = iter.Pull(__goscriptStatic2(), seq)
 		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple8[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 		void (__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		await $.println("not reached")
@@ -298,10 +298,10 @@ export async function panicking(): globalThis.Promise<void> {
 				await $.println("recovered:", $.mustTypeAssert<string>($.recover(__goscriptPanic), /* @__PURE__ */ $.basicType("string")))
 			})() })
 			let stop: (() => void) | null = null! as (() => void) | null
-			let __goscriptTuple9: any = iter.Pull(__goscriptStatic0(), $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
+			let __goscriptTuple9: any = iter.Pull(__goscriptStatic2(), $.functionValue(async (_yield: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null) => {
 				void (__goscriptAwait = _yield!(1), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 				$.panic("seq failed")
-			}, ({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)))
+			}, __goscriptStatic0()))
 			next.value = (__goscriptTuple9[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 			stop = __goscriptTuple9[1]
 			const __goscriptDeferCallee2 = stop
@@ -326,7 +326,7 @@ export async function nested(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		// A sequence that ranges over another one suspends inside the range.
-		let __goscriptTuple10: any = iter.Pull(__goscriptStatic0(), await doubled(count(4, $.varRef<$.Slice<string>>(null! as $.Slice<string>))))
+		let __goscriptTuple10: any = iter.Pull(__goscriptStatic2(), await doubled(count(4, $.varRef<$.Slice<string>>(null! as $.Slice<string>))))
 		let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple10[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 		let stop: (() => void) | null = __goscriptTuple10[1]
 		const __goscriptDeferCallee3 = stop
@@ -352,10 +352,10 @@ export async function interleaved(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
 		// Two pulled sequences advance independently.
-		let __goscriptTuple11: any = iter.Pull(__goscriptStatic0(), count(3, $.varRef<$.Slice<string>>(null! as $.Slice<string>)))
+		let __goscriptTuple11: any = iter.Pull(__goscriptStatic2(), count(3, $.varRef<$.Slice<string>>(null! as $.Slice<string>)))
 		let nextA: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple11[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 		let stopA: (() => void) | null = __goscriptTuple11[1]
-		let __goscriptTuple12: any = iter.Pull(__goscriptStatic0(), naturals)
+		let __goscriptTuple12: any = iter.Pull(__goscriptStatic2(), naturals)
 		let nextB: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple12[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 		let stopB: (() => void) | null = __goscriptTuple12[1]
 		const __goscriptDeferCallee4 = stopA
@@ -414,12 +414,27 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, K: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, K: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptAwait: any

@@ -153,8 +153,8 @@ export async function testIter(): globalThis.Promise<void> {
 	fmt.Println()
 	await _try("chunk0", $.functionValue(() => {
 		slices.Chunk(a, 0)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
-	let __goscriptTuple0: any = iter.Pull(__goscriptStatic0(), slices.Values(a))
+	}, __goscriptStatic0()))
+	let __goscriptTuple0: any = iter.Pull(__goscriptStatic1(), slices.Values(a))
 	let next: (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null = (__goscriptTuple0[0] as (() => [number, boolean] | globalThis.Promise<[number, boolean]>) | null)
 	let stop: (() => void) | null = __goscriptTuple0[1]
 	fmt.Println(...(await (async () => { const __goscriptTupleArg0 = ((__goscriptAwait = next!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, boolean]); return [$.basicInterfaceValue(__goscriptTupleArg0[0], "int"), __goscriptTupleArg0[1]] as [any, any] })()))
@@ -214,19 +214,19 @@ export async function testMaps(): globalThis.Promise<void> {
 	fmt.Println($.interfaceValue(m, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))), $.interfaceValue(c, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))))
 	fmt.Println(maps.EqualFunc(m, $.makeMap<string, string>([["a", "1"], ["b", "2"], ["c", "3"]]), $.functionValue((x: number, s: string): boolean => {
 		return $.stringEqual((fmt.Sprint($.basicInterfaceValue(x, "int")) as string), s)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic2())))
 	maps.Copy(c, $.makeMap<string, number>([["z", 26], ["a", 0]]))
 	fmt.Println($.interfaceValue(c, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))))
 	maps.Copy(n, e)
 	await _try("copynil", $.functionValue(() => {
 		maps.Copy(n, m)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	maps.DeleteFunc(c, $.functionValue((k: string, v: number): boolean => {
 		return (v == 0) || ($.stringEqual(k, "z"))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	maps.DeleteFunc(n, $.functionValue((k: string, v: number): boolean => {
 		return true
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	fmt.Println($.interfaceValue(c, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))))
 	fmt.Println($.interfaceValue(slices.Sorted(maps.Keys(m)), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), $.interfaceValue(slices.Sorted(maps.Values(m)), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.basicInterfaceValue($.sliceLen(slices.Collect(maps.Keys(n))), "int"))
 	fmt.Println($.interfaceValue(maps.Collect(slices.All($.arrayToSlice<string>(["x", "y"]))), "map[int]string", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string"))), maps.Collect(maps.All(n)) == null)
@@ -234,7 +234,7 @@ export async function testMaps(): globalThis.Promise<void> {
 	fmt.Println($.interfaceValue(e, "map[string]int", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int"))))
 	await _try("insnil", $.functionValue(() => {
 		maps.Insert(n, maps.All(m))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	let k = $.makeMap<P, P>([[new P(true, "a", 1), new P(true, "b", 2)]])
 	let k2 = (maps.Clone(k) as globalThis.Map<P, P> | null)
 	$.mapSet(k2, new P(true, "a", 1), new P(true, "c", 3))
@@ -245,7 +245,7 @@ export async function testMaps(): globalThis.Promise<void> {
 	fmt.Println($.interfaceValue($.mapGet<any, $.Slice<number>, $.Slice<number>>(ki, "a", null)[0], "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.mapGet<any, $.Slice<number>, $.Slice<number>>(k3, $.interfaceValue($.arrayValue([1, 2]), "[2]int", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int"), 2)), null)[0], "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.basicInterfaceValue($.len(k3), "int"))
 	fmt.Println(maps.EqualFunc(ki, k3, $.functionValue((a: $.Slice<number>, b: $.Slice<number>): boolean => {
 		return slices.Equal(a, b)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic4())))
 	let mm: MyM = maps.Clone($.makeMap<string, number>([["q", 1]]))
 	fmt.Printf("%T %v\n", $.interfaceValue(mm, "main.MyM", "main.MyM"), $.interfaceValue(mm, "main.MyM", "main.MyM"))
 	let __goscriptRangeReturn7 = false
@@ -276,7 +276,7 @@ export async function testMaps(): globalThis.Promise<void> {
 	}
 	let ks = (await slices.SortedFunc(maps.Keys(k), $.functionValue((a: P, b: P): number => {
 		return cmp.Compare(a.A, b.A)
-	}, ({ kind: $.TypeKind.Function, params: ["main.P", "main.P"], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))) as $.Slice<P>)
+	}, __goscriptStatic5())) as $.Slice<P>)
 	fmt.Println($.interfaceValue(ks, "[]main.P", /* @__PURE__ */ $.sliceType("main.P")))
 }
 
@@ -287,7 +287,32 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, V: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: ["main.P", "main.P"], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

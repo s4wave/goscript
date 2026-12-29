@@ -7,7 +7,7 @@ export async function wrap(fn: (() => void) | null): globalThis.Promise<(() => v
 	return $.functionValue(async () => {
 		void (__goscriptAwait = fn!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		await $.println("wrapped")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -18,9 +18,14 @@ export async function main(): globalThis.Promise<void> {
 	let wrapped: (() => void) | null = await wrap($.functionValue(async () => {
 		await $.chanRecv(ch)
 		await $.println("fn")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	void (__goscriptAwait = wrapped!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.println("done")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

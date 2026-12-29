@@ -119,7 +119,7 @@ export async function main(): globalThis.Promise<void> {
 	initAs(__goscriptStatic0(), n, $.functionValue((w: Widget | $.VarRef<Widget> | null) => {
 		$.pointerValue<Widget>(w).Text = "hello"
 		$.pointerValue<Widget>(w).Base.inits++
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Widget")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	let w = ((n as any)?.__goType === "*main.Widget" && (n as any).__goValue === undefined && (n as any).__isTypedNil !== true ? ((n as any) as Widget | $.VarRef<Widget> | null) : $.mustTypeAssert<Widget | $.VarRef<Widget> | null>(n, /* @__PURE__ */ $.pointerType("main.Widget")))
 	let w$: Widget = w == null ? $.pointerTarget<Widget>(w) : (w as any).__isVarRef === true ? (w as any).value : (w as any).__goValue === undefined ? (w as any) : $.pointerTarget<Widget>(w)
 	await $.println("name:", (w$ as Widget).Base.Name(), "text:", (w$ as Widget).Text, "inits:", (w$ as Widget).Base.inits)
@@ -134,10 +134,10 @@ export async function main(): globalThis.Promise<void> {
 	v.Text = "copy"
 	await $.println("copy is independent:", $.stringEqual($.pointerValue<Widget>(q).Text, ""), v.Text)
 
-	let ip = (newNode(__goscriptStatic1()) as $.VarRef<number> | null)
-	store(__goscriptStatic1(), ip, 7)
+	let ip = (newNode(__goscriptStatic2()) as $.VarRef<number> | null)
+	store(__goscriptStatic2(), ip, 7)
 	ip!.value += 1
-	await $.println("int:", $.pointerValue<number>(ip), load(__goscriptStatic1(), ip))
+	await $.println("int:", $.pointerValue<number>(ip), load(__goscriptStatic2(), ip))
 }
 
 var __goscriptStatic0$value: any
@@ -147,7 +147,12 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("main.Widget")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptAwait: any

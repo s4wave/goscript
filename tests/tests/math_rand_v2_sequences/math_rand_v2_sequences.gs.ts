@@ -93,7 +93,7 @@ export async function show(r: rand.Rand | $.VarRef<rand.Rand> | null): globalThi
 		let __goscriptAssign0_1: number = $.plainSliceIndex(s!, i)
 		$.sliceElems(s!)[$.sliceSlot(s!, i)] = __goscriptAssign0_0
 		$.sliceElems(s!)[$.sliceSlot(s!, j)] = __goscriptAssign0_1
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("shuffle:", ints(s))
 	let z = rand.NewZipf(r, 1.5, 2, 100n)
 	await $.println("zipf:", (z !== null && (z as any).__isVarRef !== true && (z as any).__goValue === undefined ? ((z as any) as rand.Zipf).Uint64() : rand.Zipf.prototype.Uint64.call($.pointerValue<rand.Zipf>(z))), (z !== null && (z as any).__isVarRef !== true && (z as any).__goValue === undefined ? ((z as any) as rand.Zipf).Uint64() : rand.Zipf.prototype.Uint64.call($.pointerValue<rand.Zipf>(z))), (z !== null && (z as any).__isVarRef !== true && (z as any).__goValue === undefined ? ((z as any) as rand.Zipf).Uint64() : rand.Zipf.prototype.Uint64.call($.pointerValue<rand.Zipf>(z))), (z !== null && (z as any).__isVarRef !== true && (z as any).__goValue === undefined ? ((z as any) as rand.Zipf).Uint64() : rand.Zipf.prototype.Uint64.call($.pointerValue<rand.Zipf>(z))))
@@ -114,7 +114,7 @@ export async function main(): globalThis.Promise<void> {
 	for (let __goscriptRangeTarget2 = seeds, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), i = 0; i < __goscriptRangeWindow2.length; i++) {
 		let seed = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + i] as bigint)
 		await $.println("pcg", seed)
-		await show(rand.New($.pointerValueOrNil($.interfaceValue<rand.Source | null>(rand.NewPCG(seed, ((__goscriptRangeWindow2.backing as any[])[$.windowSlot(__goscriptRangeWindow2, $.intRem((i + 1), __goscriptRangeWindow2.length))] as bigint)), "*rand.PCG", __goscriptStatic0()))!))
+		await show(rand.New($.pointerValueOrNil($.interfaceValue<rand.Source | null>(rand.NewPCG(seed, ((__goscriptRangeWindow2.backing as any[])[$.windowSlot(__goscriptRangeWindow2, $.intRem((i + 1), __goscriptRangeWindow2.length))] as bigint)), "*rand.PCG", __goscriptStatic1()))!))
 	}
 
 	for (let __goscriptRangeTarget4 = new Uint8Array([0, 1, 7, 255]) as $.Slice<number>, __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget4), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
@@ -124,7 +124,7 @@ export async function main(): globalThis.Promise<void> {
 			seed[$.checkArrayIndex(i, 32)] = $.uint(((b + ((($.uint(i, 8) * b) & 0xff))) & 0xff), 8)
 		}
 		await $.println("chacha8", b)
-		await show(rand.New($.pointerValueOrNil($.interfaceValue<rand.Source | null>(rand.NewChaCha8(seed), "*rand.ChaCha8", __goscriptStatic1()))!))
+		await show(rand.New($.pointerValueOrNil($.interfaceValue<rand.Source | null>(rand.NewChaCha8(seed), "*rand.ChaCha8", __goscriptStatic2()))!))
 	}
 
 	await $.println("splitmix")
@@ -163,12 +163,17 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("rand.PCG"), "rand.PCG", () => [$.methodSignature("AppendBinary", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("MarshalBinary", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Seed", [["seed1", /* @__PURE__ */ $.basicType("uint64")], ["seed2", /* @__PURE__ */ $.basicType("uint64")]], [], true), $.methodSignature("Uint64", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("UnmarshalBinary", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true)]))
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("rand.ChaCha8"), "rand.ChaCha8", () => [$.methodSignature("AppendBinary", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("MarshalBinary", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Seed", [["seed", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)]], [], true), $.methodSignature("Uint64", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("UnmarshalBinary", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true)]))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("rand.PCG"), "rand.PCG", () => [$.methodSignature("AppendBinary", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("MarshalBinary", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Seed", [["seed1", /* @__PURE__ */ $.basicType("uint64")], ["seed2", /* @__PURE__ */ $.basicType("uint64")]], [], true), $.methodSignature("Uint64", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("UnmarshalBinary", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true)]))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("rand.ChaCha8"), "rand.ChaCha8", () => [$.methodSignature("AppendBinary", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("MarshalBinary", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Seed", [["seed", /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint8"), 32)]], [], true), $.methodSignature("Uint64", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("UnmarshalBinary", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true)]))
 }
 
 if ($.isMainScript(import.meta)) {

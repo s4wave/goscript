@@ -37,10 +37,15 @@ export async function main(): globalThis.Promise<void> {
 	let values: $.Slice<item> = null! as $.Slice<item>
 	fill($.functionValue((value: number) => {
 		values = $.appendOne(values, new item(true, value))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	if ($.sliceLen(values) != 0) {
 		await $.println("first:", $.plainSliceIndex(values!, 0).Value)
 	}
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

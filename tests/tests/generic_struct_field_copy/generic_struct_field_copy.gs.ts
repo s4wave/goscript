@@ -190,7 +190,7 @@ export async function main(): globalThis.Promise<void> {
 	// a struct type argument with a field named clone
 	let wc = new Sides(true, $.markAsStructValue(new withClone({clone: $.functionValue((): number => {
 		return 8
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)), n: 1})), $.markAsStructValue(new withClone()), $.markAsStructValue(new withClone()), $.markAsStructValue(new withClone()))
+	}, __goscriptStatic0()), n: 1})), $.markAsStructValue(new withClone()), $.markAsStructValue(new withClone()), $.markAsStructValue(new withClone()))
 	let wc2 = (wc).clone()
 	wc2.Top.n = 2
 	await $.println("field named clone:", wc.Top.n, wc2.Top.n, (wc2.Top.clone!() as number))
@@ -207,6 +207,11 @@ export async function main(): globalThis.Promise<void> {
 	vals = $.appendOne(vals, new Values(true))
 	$.plainSliceIndex(vals!, 0).Sides.Top.V = 12
 	await $.println("slice:", $.plainSliceIndex(vals!, 0).Sides.Top.V, $.plainSliceIndex(vals!, 1).Sides.Top.V, $.plainSliceIndex(vals!, 2).Sides.Top.V)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

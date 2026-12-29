@@ -42,7 +42,7 @@ export async function main(): globalThis.Promise<void> {
 	let n = 3
 	let f = $.functionValue(async () => {
 		await $.println(n)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	// A func prints as its address, the same as %p.
 	let p = (fmt.Sprintf("%p", $.interfaceValue(f, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))) as string)
@@ -59,6 +59,11 @@ export async function main(): globalThis.Promise<void> {
 	// A nil func prints as nil.
 	let nf: (() => void) | null = null! as (() => void) | null
 	await $.println((fmt.Sprint($.interfaceValue(nf, "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))) as string))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

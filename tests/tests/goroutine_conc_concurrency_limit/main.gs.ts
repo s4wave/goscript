@@ -21,8 +21,8 @@ export async function main(): globalThis.Promise<void> {
 			count++
 			sum += idx
 			mu.value.Unlock()
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
+	}, __goscriptStatic1())
 
 	let q = await conc.NewConcurrentQueue(2, $.arrayToSlice<(() => void) | null>([makeJob(0), makeJob(1)]))
 	let [queued, running] = await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as conc.ConcurrentQueue).Enqueue($.arrayToSlice<(() => void) | null>([makeJob(2), makeJob(3), makeJob(4)])) : conc.ConcurrentQueue.prototype.Enqueue.call(q, $.arrayToSlice<(() => void) | null>([makeJob(2), makeJob(3), makeJob(4)])))
@@ -39,6 +39,16 @@ export async function main(): globalThis.Promise<void> {
 	}
 
 	await $.println("completed=" + strconv.Itoa(count) + " sum=" + strconv.Itoa(sum))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

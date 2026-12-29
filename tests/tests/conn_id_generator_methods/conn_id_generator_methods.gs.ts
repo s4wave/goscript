@@ -136,7 +136,7 @@ export function connRunners_AddConnectionID(cr: connRunners, id: number): void {
 export function newConnRunnerCallbacks(runner: connRunner | null): connRunnerCallbacks {
 	return new connRunnerCallbacks(true, $.functionValue((id: number) => {
 		void (runner !== null && (runner as any).__isVarRef !== true && ((runner as any).__goValue === undefined || (runner as any).__goType?.charCodeAt(0) !== 42) ? (runner as Exclude<connRunner, null>) : $.pointerValue<Exclude<connRunner, null>>(runner)).Add(id)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function testVarRefConversion(): globalThis.Promise<void> {
@@ -170,6 +170,11 @@ export async function main(): globalThis.Promise<void> {
 	let pointerValues = $.makeMap<transport | $.VarRef<transport> | null, number>([[t, 42]], /* @__PURE__ */ $.pointerType("main.transport"))
 	await $.println("map lookup:", $.mapGet<transport | $.VarRef<transport> | null, number, number>(pointerValues, runnerAgain, 0)[0])
 	await testVarRefConversion()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

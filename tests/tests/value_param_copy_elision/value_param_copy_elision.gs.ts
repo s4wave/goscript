@@ -58,7 +58,7 @@ export class Region {
 		const r = this;
 		return $.functionValue((): number => {
 			return r.End.Char
-		}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 	}
 
 	public Width(): number {
@@ -132,7 +132,7 @@ export function readAfterCall(r: Region, s: State | $.VarRef<State> | null): num
 export function later(r: Region): (() => number | globalThis.Promise<number>) | null {
 	return $.functionValue((): number => {
 		return r.Start.Char
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 }
 
 export function address(__goscriptParam0: Region): Region | $.VarRef<Region> | null {
@@ -179,6 +179,11 @@ export async function main(): globalThis.Promise<void> {
 	let g: (() => number | globalThis.Promise<number>) | null = $.markAsStructValue($.cloneStructValue((s$ as State).reg)).Later();
 	;(s$ as State).reg.End.Char = 20
 	await $.println((g!() as number), (s$ as State).reg.Width())
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

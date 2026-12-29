@@ -7,7 +7,7 @@ import * as sync from "@goscript/sync/index.js"
 export async function wrapRelease(release: (() => void) | null): globalThis.Promise<(() => void) | null> {
 	return sync.OnceFunc($.functionValue(async () => {
 		void (__goscriptAwait = release!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 }
 
 export async function invokePanic(f: (() => void) | null): globalThis.Promise<void> {
@@ -36,17 +36,17 @@ export async function main(): globalThis.Promise<void> {
 	let value = 0
 	await once.value.Do($.functionValue(async () => {
 		value = await $.chanRecv(ch)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	once.value.Do($.functionValue(() => {
 		value = 99
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("once", value)
 
 	// A retained wrapper waits for its async callback exactly once.
 	await $.chanSend(ch, 23)
 	let release: (() => void) | null = await wrapRelease($.functionValue(async () => {
 		value = await $.chanRecv(ch)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	void (__goscriptAwait = release!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	void (__goscriptAwait = release!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.println("release", value)
@@ -55,13 +55,13 @@ export async function main(): globalThis.Promise<void> {
 	await $.chanSend(ch, 31)
 	let _get: (() => number | globalThis.Promise<number>) | null = (sync.OnceValue($.functionValue(async (): globalThis.Promise<number> => {
 		return await $.chanRecv(ch)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))) as (() => number | globalThis.Promise<number>) | null)
+	}, __goscriptStatic1())) as (() => number | globalThis.Promise<number>) | null)
 	await $.println("value", (__goscriptAwait = _get!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = _get!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	await $.chanSend(ch, 37)
 	let pair: (() => [number, number] | globalThis.Promise<[number, number]>) | null = (sync.OnceValues($.functionValue(async (): globalThis.Promise<[number, number]> => {
 		let n: number = await $.chanRecv(ch)
 		return [n, n + 1]
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))) as (() => [number, number] | globalThis.Promise<[number, number]>) | null)
+	}, __goscriptStatic2())) as (() => [number, number] | globalThis.Promise<[number, number]>) | null)
 	let [a, b] = ((__goscriptAwait = pair!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
 	let [c, d] = ((__goscriptAwait = pair!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, number])
 	await $.println("values", a, b, c, d)
@@ -71,9 +71,24 @@ export async function main(): globalThis.Promise<void> {
 	let panicking: (() => void) | null = sync.OnceFunc($.functionValue(async () => {
 		await $.chanRecv(ch)
 		$.panic("retained panic")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await invokePanic(panicking)
 	await invokePanic(panicking)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

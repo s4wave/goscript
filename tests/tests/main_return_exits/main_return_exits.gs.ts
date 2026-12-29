@@ -21,7 +21,7 @@ export async function main(): globalThis.Promise<void> {
 	// A timer that would print after main has returned.
 	time.AfterFunc(2000000000n, $.functionValue(async () => {
 		await $.println("timer fired after main")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 
 	// A goroutine that waits forever.
 	let started = $.makeChannel<boolean>(0, false, "both")
@@ -33,6 +33,11 @@ export async function main(): globalThis.Promise<void> {
 
 	__defer.defer(async () => { await $.println("deferred") })
 	await $.println("main returns")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -44,35 +44,35 @@ export async function main(): globalThis.Promise<void> {
 	let zu = 0
 	await $.println("int /:", await _catch($.functionValue(async () => {
 		await $.println($.intQuo(1, z))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("int %:", await _catch($.functionValue(async () => {
 		await $.println($.intRem(1, z))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("uint8 /:", await _catch($.functionValue(async () => {
 		let o = 1
 		await $.println($.uint($.intQuo(o, z8), 8))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("int32 %:", await _catch($.functionValue(async () => {
 		let o = 1
 		await $.println($.int($.intRem(o, z32), 32))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("int64 /:", await _catch($.functionValue(async () => {
 		let o = 1n
 		await $.println($.int64Div(o, z64))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("uint /:", await _catch($.functionValue(async () => {
 		await $.println($.wideUintDiv(1, zu))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("int /=:", await _catch($.functionValue(async () => {
 		let q = 5
 		q = $.intQuo(q, (z))
 		await $.println(q)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 	await $.println("int %=:", await _catch($.functionValue(async () => {
 		let q = 5
 		q = $.intRem(q, (z))
 		await $.println(q)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))))
+	}, __goscriptStatic0())))
 
 	// Nonzero divisors truncate toward zero, and constant ones stay inline.
 	let q = 17
@@ -80,6 +80,11 @@ export async function main(): globalThis.Promise<void> {
 	q = $.intQuo(q, (r + 1))
 	const k: number = -3
 	await $.println(q, -3, 1, -3, 1, $.intQuo(-7, r), $.intRem(-7, r))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

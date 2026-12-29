@@ -103,7 +103,7 @@ export async function localLiterals(): globalThis.Promise<void> {
 	let add = $.functionValue((n: number) => {
 		$.sliceElems(acc!)[$.sliceSlot(acc!, 0)] = (($.sliceElems(acc!)[$.sliceSlot(acc!, 0)] + (n)) >>> 0)
 		$.sliceElems(acc!)[$.sliceSlot(acc!, 1)] = $.uint(globalThis.Math.imul($.typedSliceIndex(acc!, 0), 3) >>> 0, 32)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("uint32")], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 	add(0x80000000)
 	add(0x80000001)
 	await $.println("local loop:", $.printNumber(t, "float32"), $.typedSliceIndex(acc!, 0), $.typedSliceIndex(acc!, 1))
@@ -197,7 +197,7 @@ export async function main(): globalThis.Promise<void> {
 	let src = ($.typedSliceOf(Float64Array, [1, 2, 3, 4, 5]) as $.Slice<number>)
 	let n = $.copy($.goSlice(src, 1, undefined), src)
 	await $.println("overlap copy:", n, $.printNumber($.typedSliceIndex(src!, 0), "float64"), $.printNumber($.typedSliceIndex(src!, 1), "float64"), $.printNumber($.typedSliceIndex(src!, 4), "float64"))
-	let gen: $.Slice<number> = (makeOf(__goscriptStatic1(), 3) as $.Slice<number>)
+	let gen: $.Slice<number> = (makeOf(__goscriptStatic2(), 3) as $.Slice<number>)
 	$.sliceElems(gen!)[$.sliceSlot(gen!, 0)] = 0.10000000149011612
 	n = $.copy(f32, gen)
 	await $.println("copy from generic:", n, $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.printNumber($.typedSliceIndex(f32!, 2), "float32"))
@@ -205,7 +205,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("copy to generic:", n, $.printNumber($.typedSliceIndex(gen!, 0), "float32"), $.printNumber($.typedSliceIndex(gen!, 1), "float32"))
 	gen = $.appendOne(gen, 1.5, $.typedSliceHints.float32)
 	await $.println("append generic:", $.sliceLen(gen), $.printNumber($.typedSliceIndex(gen!, 3), "float32"))
-	let plain: $.Slice<number> = (appendOf(__goscriptStatic1(), null, ($.typedSliceOf(Float32Array, [0.10000000149011612, 2]) as $.Slice<number>)) as $.Slice<number>)
+	let plain: $.Slice<number> = (appendOf(__goscriptStatic2(), null, ($.typedSliceOf(Float32Array, [0.10000000149011612, 2]) as $.Slice<number>)) as $.Slice<number>)
 	n = $.copy(f32, plain)
 	await $.println("copy from plain:", n, $.typedSliceIndex(f32!, 0) == 0.10000000149011612, $.printNumber($.typedSliceIndex(f32!, 1), "float32"))
 	n = $.copy(plain, ($.typedSliceOf(Float32Array, [7]) as $.Slice<number>))
@@ -214,7 +214,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("copy to plain:", n, $.printNumber($.typedSliceIndex(plain!, 0), "float32"), $.sliceLen(plain), $.typedSliceIndex(plain!, 1) == 2.0999999046325684)
 
 	// Arrays stay arrays, and a slice of an array shares its elements.
-	let arr = $.arrayValue([1, 2, 3, 4], __goscriptStatic2())
+	let arr = $.arrayValue([1, 2, 3, 4], __goscriptStatic3())
 	let _as: $.Slice<number> = $.goSlice(arr, 1, 3)
 	$.sliceElems(_as!)[$.sliceSlot(_as!, 0)] = 20
 	await $.println("array slice:", $.printNumber(arr[1], "float32"), $.sliceLen(_as), $.cap(_as))
@@ -256,12 +256,17 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float32"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("uint32")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4))
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float32"), zero: () => 0 }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float32"), 4))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -54,7 +54,7 @@ export async function main(): globalThis.Promise<void> {
 	err = await fs.WalkDir($.pointerValueOrNil($.namedValueInterfaceValue<fs.FS | null>(fsys, "fstest.MapFS", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))!, ".", $.functionValue(async (path: string, d: fs.DirEntry | null, err: $.GoError): globalThis.Promise<$.GoError> => {
 		await $.println(path, (__goscriptAwait = (d !== null && (d as any).__isVarRef !== true && ((d as any).__goValue === undefined || (d as any).__goType?.charCodeAt(0) !== 42) ? (d as Exclude<fs.DirEntry, null>) : $.pointerValue<Exclude<fs.DirEntry, null>>(d)).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = (d !== null && (d as any).__isVarRef !== true && ((d as any).__goValue === undefined || (d as any).__goType?.charCodeAt(0) !== 42) ? (d as Exclude<fs.DirEntry, null>) : $.pointerValue<Exclude<fs.DirEntry, null>>(d)).IsDir(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), fs.FileMode_IsDir((__goscriptAwait = (d !== null && (d as any).__isVarRef !== true && ((d as any).__goValue === undefined || (d as any).__goType?.charCodeAt(0) !== 42) ? (d as Exclude<fs.DirEntry, null>) : $.pointerValue<Exclude<fs.DirEntry, null>>(d)).Type(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)))
 		return err
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), "fs.DirEntry", "error"], results: ["error"] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic3()))
 	await $.println("walk err:", err == null)
 	let __goscriptTuple1: any = await fs.Stat($.pointerValueOrNil($.namedValueInterfaceValue<fs.FS | null>(fsys, "fstest.MapFS", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))!, "b.txt")
 	let info: fs.FileInfo | null = __goscriptTuple1[0]
@@ -79,6 +79,11 @@ function __goscriptStatic1(): any {
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
 	return __goscriptStatic2$value ??= ([$.methodSignature("Glob", [["pattern", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")), "error"]), $.methodSignature("Lstat", [["name", /* @__PURE__ */ $.basicType("string")]], ["fs.FileInfo", "error"]), $.methodSignature("Open", [["name", /* @__PURE__ */ $.basicType("string")]], ["fs.File", "error"]), $.methodSignature("ReadDir", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.sliceType("fs.DirEntry"), "error"]), $.methodSignature("ReadFile", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("ReadLink", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string"), "error"]), $.methodSignature("Stat", [["name", /* @__PURE__ */ $.basicType("string")]], ["fs.FileInfo", "error"]), $.methodSignature("Sub", [["dir", /* @__PURE__ */ $.basicType("string")]], ["fs.FS", "error"]), $.methodSignature("lstat", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.pointerType("fstest.mapFileInfo"), "error"]), $.methodSignature("resolveSymlinks", [["name", /* @__PURE__ */ $.basicType("string")]], [["_", /* @__PURE__ */ $.basicType("string")], ["ok", /* @__PURE__ */ $.basicType("bool")]])])
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), "fs.DirEntry", "error"], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

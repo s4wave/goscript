@@ -49,7 +49,7 @@ export async function main(): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 
 	// Start worker goroutines
 	for (let __goscriptRangeCount0 = numWorkers, i = 0; i < __goscriptRangeCount0; i++) {
@@ -85,6 +85,11 @@ export async function main(): globalThis.Promise<void> {
 	}
 
 	await $.println("success: csync.Mutex test completed")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

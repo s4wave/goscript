@@ -38,33 +38,38 @@ export async function main(): globalThis.Promise<void> {
 		let s = $.arrayToSlice<number>([1, 2, 3])
 		let i = 5
 		await $.println($.plainSliceIndex(s!, i))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await recoverMsg("array:", $.functionValue(async () => {
 		let a: number[] = $.arrayValue(new globalThis.Array<number>(3).fill(0))
 		let i = 7
 		await $.println(a[$.checkArrayIndex(i, 3)])
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await recoverMsg("negative:", $.functionValue(async () => {
 		let s = $.arrayToSlice<number>([1, 2, 3])
 		let i = -1
 		await $.println($.plainSliceIndex(s!, i))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await recoverMsg("string:", $.functionValue(async () => {
 		let s = "abc"
 		let i = 9
 		await $.println($.indexString(s, i))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await recoverMsg("string-negative:", $.functionValue(async () => {
 		let s = "abc"
 		let i = -1
 		await $.println($.indexString(s, i))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await recoverMsg("bytes-negative:", $.functionValue(async () => {
 		let b = new Uint8Array([97, 98, 99])
 		let i = -1
 		await $.println($.typedSliceIndex(b!, i))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic0()))
 	await $.println("done")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

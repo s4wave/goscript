@@ -102,28 +102,28 @@ export async function main(): globalThis.Promise<void> {
 			let x = (__goscriptAwait = g._get!(m4), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			let y = unsafe.Add!((m4 as any), $.uint($.wideUintSub(at(x), at(up(__goscriptStatic7(), m4))), 64))
 			return (fmt.Sprint($.basicInterfaceValue(first, "uintptr"), $.basicInterfaceValue(second, "uintptr"), $.basicInterfaceValue(third, "uintptr"), $.basicInterfaceValue(fourth, "uintptr"), $.basicInterfaceValue(fifth, "uintptr"), sixth, $.unsafePointerEqual(x, y), $.unsafePointerEqual(y, x)) as string)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic8()))
 	}
 	await _try("arr first", $.functionValue((): any => {
 		let a = $.varRef($.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<number>(4).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 4), 3)))
 		let p = at(sd(__goscriptStatic0(), nou.ArrRow(a, 1)))
-		return $.basicInterfaceValue($.wideUintSub(p, at(up(__goscriptStatic8(), a))), "uintptr")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return $.basicInterfaceValue($.wideUintSub(p, at(up(__goscriptStatic9(), a))), "uintptr")
+	}, __goscriptStatic8()))
 	await _try("arr second", $.functionValue((): any => {
 		let a = $.varRef($.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<number>(4).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 4), 3)))
-		let q = at(up(__goscriptStatic8(), a))
+		let q = at(up(__goscriptStatic9(), a))
 		return $.basicInterfaceValue($.wideUintSub(at(sd(__goscriptStatic0(), nou.ArrRow(a, 1))), q), "uintptr")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic8()))
 	await _try("arr64 first", $.functionValue((): any => {
 		let a = $.varRef($.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<bigint>(4).fill(0n))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 4), 3)))
 		let p = at(sd(__goscriptStatic3(), nou.ArrRow64(a, 1)))
-		return $.basicInterfaceValue($.wideUintSub(p, at(up(__goscriptStatic9(), a))), "uintptr")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+		return $.basicInterfaceValue($.wideUintSub(p, at(up(__goscriptStatic10(), a))), "uintptr")
+	}, __goscriptStatic8()))
 	await _try("arr64 second", $.functionValue((): any => {
 		let a = $.varRef($.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<bigint>(4).fill(0n))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 4), 3)))
-		let q = at(up(__goscriptStatic9(), a))
+		let q = at(up(__goscriptStatic10(), a))
 		return $.basicInterfaceValue($.wideUintSub(at(sd(__goscriptStatic3(), nou.ArrRow64(a, 1))), q), "uintptr")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic8()))
 	await _try("grow", $.functionValue((): any => {
 		let s: $.Slice<nou.Mid> = $.makeSlice<nou.Mid>(1, 1, undefined, () => new nou.Mid(true))
 		let p = at(sd(__goscriptStatic0(), nou.RowOf(s, 0)))
@@ -132,22 +132,22 @@ export async function main(): globalThis.Promise<void> {
 		let b1 = at(sd(__goscriptStatic7(), s))
 		let q = at(sd(__goscriptStatic0(), nou.RowOf(s, 0)))
 		return (fmt.Sprint($.basicInterfaceValue($.wideUintSub(p, b0), "uintptr"), $.basicInterfaceValue($.wideUintSub(q, b1), "uintptr"), b0 != b1) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic8()))
 	await _try("read around", $.functionValue((): any => {
 		let m = new nou.Mid(false, 0x01020304)
 		let m$: nou.Mid = m == null ? $.pointerTarget<nou.Mid>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<nou.Mid>(m)
-		$.assignFieldValue(((m$ as nou.Mid).L)[1].V[0], $.arrayValue([1, 2]), __goscriptStatic10())
-		$.assignFieldValue(((m$ as nou.Mid).L)[1].V[1], $.arrayValue([3, 4]), __goscriptStatic10())
+		$.assignFieldValue(((m$ as nou.Mid).L)[1].V[0], $.arrayValue([1, 2]), __goscriptStatic11())
+		$.assignFieldValue(((m$ as nou.Mid).L)[1].V[1], $.arrayValue([3, 4]), __goscriptStatic11())
 		let p = at(sd(__goscriptStatic0(), (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as nou.Mid).Row(1) : nou.Mid.prototype.Row.call(m, 1))))
 		let b = at(up(__goscriptStatic7(), m))
 		return (fmt.Sprint($.basicInterfaceValue($.unsafePointerRef<number>((b as any), "uint32").value, "uint32"), $.basicInterfaceValue($.unsafePointerRef<number>((p as any), "uint16").value, "uint16"), $.basicInterfaceValue($.unsafePointerRef<number>(($.wideUintAdd(p, 2) as any), "uint16").value, "uint16"), $.basicInterfaceValue($.unsafePointerRef<number>(($.wideUintSub(p, 4) as any), "uint32").value, "uint32")) as string)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic8()))
 	await _try("two parts", $.functionValue((): any => {
 		let m = new nou.Mid()
 		let p = at(up(__goscriptStatic2(), (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as nou.Mid).Emb() : nou.Mid.prototype.Emb.call(m))))
 		at(up(__goscriptStatic7(), m))
 		return $.basicInterfaceValue($.wideUintSub(at(up(__goscriptStatic2(), (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as nou.Mid).LeafP(0) : nou.Mid.prototype.LeafP.call(m, 0)))), p), "uintptr")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic8()))
 }
 
 var __goscriptStatic0$value: any
@@ -192,17 +192,22 @@ function __goscriptStatic7(): any {
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 4), 3), zero: () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<number>(4).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 4), 3)) }})
+	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 4), 3), zero: () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<bigint>(4).fill(0n))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 4), 3)) }})
+	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 4), 3), zero: () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<number>(4).fill(0))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 4), 3)) }})
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 2))
+	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 4), 3), zero: () => $.arrayValue(globalThis.Array.from({ length: 3 }, () => $.arrayValue(new globalThis.Array<bigint>(4).fill(0n))), /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 4), 3)) }})
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 2))
 }
 
 var __goscriptAwait: any

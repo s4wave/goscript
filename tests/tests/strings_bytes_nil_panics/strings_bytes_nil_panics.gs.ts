@@ -78,7 +78,7 @@ export function testNil(): void {
 	let e = new Uint8Array([]) as $.Slice<number>
 	fmt.Println(bq(bytes.ToUpper(n)), bq(bytes.ToLower(e)), bq(bytes.TrimSpace(n)), bq(bytes.TrimSpace(e)), bq(bytes.Clone(n)), bq(bytes.Clone(e)), bq(bytes.Trim(n, "a")), bq(bytes.Trim(e, "a")), bq(bytes.Repeat(n, 3)), bq(bytes.Repeat(e, 3)), bq(bytes.Map($.functionValue((r: number): number => {
 		return r
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo)), n)))
+	}, __goscriptStatic0()), n)))
 	fmt.Println(bqs(bytes.Split(n, n)), bqs(bytes.Split(n, new Uint8Array([97]))), bqs(bytes.Split(e, new Uint8Array([97]))), bqs(bytes.Fields(n)), bqs(bytes.SplitN(e, n, 0)))
 	fmt.Println(bq(bytes.Join(null, n)), bq(bytes.Join($.arrayToSlice<$.Slice<number>>([n]), n)), bq(bytes.Join($.arrayToSlice<$.Slice<number>>([n, n]), new Uint8Array([45]))), bq(bytes.Join($.arrayToSlice<$.Slice<number>>([]), n)), bq(bytes.Replace(n, n, new Uint8Array([120]), -1)), bq(bytes.ReplaceAll(n, new Uint8Array([97]), n)))
 	fmt.Println(bytes.Equal(n, e), $.basicInterfaceValue(bytes.Compare(n, e), "int"), $.basicInterfaceValue(bytes.Index(n, e), "int"), bytes.Contains(n, n), bytes.HasPrefix(n, n), $.basicInterfaceValue(bytes.Count(n, n), "int"), bq(bytes.TrimPrefix(n, e)), bytes.Runes(n) == null, $.basicInterfaceValue($.sliceLen(bytes.Runes(n)), "int"))
@@ -118,54 +118,54 @@ export function testNil(): void {
 	fmt.Println($.bytesToString(u), $.bytesToString(v))
 	_try("title", $.functionValue(() => {
 		fmt.Println($.bytesToString(bytes.Title(null)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 }
 
 export function testPanics(): void {
 	_try("rep", $.functionValue(() => {
 		strings.Repeat("a", -1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("rep2", $.functionValue(() => {
 		strings.Repeat("ab", $.int("9223372036854775807", 64))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("rep3", $.functionValue(() => {
 		strings.Repeat("", $.int("9223372036854775807", 64))
 		fmt.Println("ok")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("rep5", $.functionValue(() => {
 		bytes.Repeat(new Uint8Array([97]), -1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("rep6", $.functionValue(() => {
 		bytes.Repeat(new Uint8Array([97, 98]), $.int("9223372036854775807", 64))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("rep7", $.functionValue(() => {
 		fmt.Println(bq(bytes.Repeat(new Uint8Array([97, 98]), 0)), bq(bytes.Repeat(new Uint8Array([97, 98]), 3)))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("nr", $.functionValue(() => {
 		strings.NewReplacer("a")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("grow", $.functionValue(() => {
 		let b = $.varRef($.markAsStructValue(new strings.Builder()))
 		b.value.Grow(-1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("bgrow", $.functionValue(() => {
 		let b = $.varRef($.markAsStructValue(new bytes.Buffer()))
 		b.value.Grow(-1)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("trunc", $.functionValue(() => {
 		let b = bytes.NewBufferString("abc")
 		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as bytes.Buffer).Truncate(4) : bytes.Buffer.prototype.Truncate.call($.pointerValue<bytes.Buffer>(b), 4))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("trunc2", $.functionValue(() => {
 		let b = bytes.NewBufferString("abc")
 		void (b !== null && (b as any).__isVarRef !== true && (b as any).__goValue === undefined ? ((b as any) as bytes.Buffer).Truncate(-1) : bytes.Buffer.prototype.Truncate.call($.pointerValue<bytes.Buffer>(b), -1))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("copy", $.functionValue(() => {
 		let b = $.varRef($.markAsStructValue(new strings.Builder()))
 		b.value.WriteByte(97)
 		let c = $.varRef($.markAsStructValue($.cloneStructValue(b.value)))
 		c.value.WriteByte(98)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("copy2", $.functionValue(() => {
 		let b = $.varRef($.markAsStructValue(new strings.Builder()))
 		b.value.WriteByte(97)
@@ -174,13 +174,13 @@ export function testPanics(): void {
 		c.value.Reset()
 		c.value.WriteByte(113)
 		fmt.Println(c.value.String())
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("idxnil", $.functionValue(() => {
 		strings.IndexFunc("abc", null)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 	_try("mapnil", $.functionValue(() => {
 		strings.Map(null, "abc")
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic1()))
 }
 
 export function testFuncValues(): void {
@@ -212,6 +212,16 @@ export async function main(): globalThis.Promise<void> {
 	testNil()
 	testPanics()
 	testFuncValues()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

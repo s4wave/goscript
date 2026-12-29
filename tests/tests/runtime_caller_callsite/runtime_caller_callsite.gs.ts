@@ -11,11 +11,11 @@ export function local(names: $.VarRef<$.Slice<string>> | null, __goscriptCaller?
 export async function main(): globalThis.Promise<void> {
 	let names: $.VarRef<$.Slice<string>> = $.varRef(null! as $.Slice<string>)
 	subpkg.Add(names, $.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 16 })
+	}, __goscriptStatic0()), { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 16 })
 	subpkg.Add(names, $.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 18 })
-	subpkg.AddOf(__goscriptStatic0(), names, 1, { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 22 })
-	subpkg.AddOf(__goscriptStatic1(), names, "two", { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 23 })
+	}, __goscriptStatic0()), { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 18 })
+	subpkg.AddOf(__goscriptStatic1(), names, 1, { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 22 })
+	subpkg.AddOf(__goscriptStatic2(), names, "two", { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 23 })
 	local(names, { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 25 })
 	void (() => {
 		subpkg.Add(names, (null as (() => void) | null), { file: "github.com/s4wave/goscript/tests/tests/runtime_caller_callsite/runtime_caller_callsite.go", line: 26 })
@@ -37,12 +37,17 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 if ($.isMainScript(import.meta)) {

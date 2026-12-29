@@ -194,20 +194,20 @@ export async function testErrors(): globalThis.Promise<void> {
 	fmt.Println(errors.Is($.pointerValueOrNil($.namedValueInterfaceValue<$.GoError>($.arrayToSlice<number>([1]), "main.slE", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))!, $.pointerValueOrNil($.namedValueInterfaceValue<$.GoError>($.arrayToSlice<number>([1]), "main.slE", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))!))
 	_try("asnil", $.functionValue(() => {
 		errors.As($.pointerValueOrNil(a)!, null)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic4()))
 	_try("asnonptr", $.functionValue(() => {
 		errors.As($.pointerValueOrNil(a)!, $.basicInterfaceValue(5, "int"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic4()))
 	_try("asnilptr", $.functionValue(() => {
 		let p: $.VarRef<myE | $.VarRef<myE> | null> | null = null! as $.VarRef<myE | $.VarRef<myE> | null> | null
 		errors.As($.pointerValueOrNil(a)!, $.interfaceValue(p, "**main.myE", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.pointerType("main.myE"))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic4()))
 	_try("asbad", $.functionValue(() => {
 		let s = $.varRef("")
 		errors.As($.pointerValueOrNil(a)!, $.interfaceValue(s, "*string", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("string"))))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic4()))
 	fmt.Println(errors.As(null!, $.basicInterfaceValue(5, "int")))
-	let __goscriptTuple1: any = errors.AsType(__goscriptStatic4(), $.pointerValueOrNil(w)!)
+	let __goscriptTuple1: any = errors.AsType(__goscriptStatic5(), $.pointerValueOrNil(w)!)
 	let q: myE | $.VarRef<myE> | null = (__goscriptTuple1[0] as myE | $.VarRef<myE> | null)
 	ok = __goscriptTuple1[1]
 	fmt.Println($.interfaceValue(q, "*main.myE", /* @__PURE__ */ $.pointerType("main.myE")), ok)
@@ -256,7 +256,12 @@ function __goscriptStatic3(): any {
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.pointerType("main.myE"), zero: () => null, methods: {As: (receiver: any, ...args: any[]) => (myE.prototype.As as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Error: (receiver: any) => (myE.prototype.Error as any).call($.pointerValueOrNil(receiver)), Is: (receiver: any, ...args: any[]) => (myE.prototype.Is as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, E: { type: /* @__PURE__ */ $.pointerType("main.myE"), zero: () => null, methods: {As: (receiver: any, ...args: any[]) => (myE.prototype.As as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Error: (receiver: any) => (myE.prototype.Error as any).call($.pointerValueOrNil(receiver)), Is: (receiver: any, ...args: any[]) => (myE.prototype.Is as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptAwait: any

@@ -239,7 +239,7 @@ export function all(__typeArgs: $.GenericTypeArgs | undefined, name: string): vo
 	let f = $.functionValue((): number => {
 		let z: any = $.genericZero(__typeArgs, "T", null)
 		return $.typeSize(__typeArgs?.["T"]?.type)
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uintptr")] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	fmt.Println(name, $.basicInterfaceValue(size({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), $.basicInterfaceValue(align({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), $.basicInterfaceValue(arr({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), $.basicInterfaceValue(ga({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), $.basicInterfaceValue(sl({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), $.basicInterfaceValue(st({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), $.basicInterfaceValue(noeval({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), "uintptr"), G.prototype.sizes.call(($.genericInstance(new G(false, $.genericZero(__typeArgs, "T", null), undefined, $.genericArrayValue(__typeArgs, "T", globalThis.Array.from({ length: 3 }, () => $.genericZero(__typeArgs, "T", null)), /* @__PURE__ */ $.arrayType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }, 3))), () => [{sizes: (receiver: any) => (G.prototype.sizes as any).call($.pointerValueOrNil(receiver), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})}, [$.methodSignature("sizes", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])), {[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), $.basicInterfaceValue(f(), "uintptr"), two({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, K: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }, V: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}), two({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, K: { type: /* @__PURE__ */ $.basicType("int8"), zero: () => 0 }, V: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}))
 }
 
@@ -342,173 +342,178 @@ export function back(__typeArgs: $.GenericTypeArgs | undefined, v: any): string 
 }
 
 export async function main(): globalThis.Promise<void> {
-	all(__goscriptStatic0(), "uint8")
-	all(__goscriptStatic1(), "uint16")
-	all(__goscriptStatic2(), "int32")
-	all(__goscriptStatic3(), "int")
-	all(__goscriptStatic4(), "string")
-	all(__goscriptStatic5(), "P")
-	all(__goscriptStatic6(), "*P")
-	all(__goscriptStatic7(), "any")
-	all(__goscriptStatic8(), "error")
-	all(__goscriptStatic9(), "bool")
-	all(__goscriptStatic10(), "c64")
-	all(__goscriptStatic11(), "c128")
-	all(__goscriptStatic12(), "arr")
-	all(__goscriptStatic13(), "empty")
-	all(__goscriptStatic14(), "zero")
-	all(__goscriptStatic15(), "In")
-	all(__goscriptStatic16(), "anon")
-	all(__goscriptStatic17(), "func")
-	all(__goscriptStatic18(), "chan")
-	all(__goscriptStatic19(), "map")
-	all(__goscriptStatic20(), "slice")
-	fmt.Println($.basicInterfaceValue(sum(__goscriptStatic0(), new Uint8Array([1, 2]) as $.Slice<number>), "uint8"), $.basicInterfaceValue(sum(__goscriptStatic1(), ($.typedSliceOf(Uint16Array, [1, 2, 3]) as $.Slice<number>)), "uint16"), $.basicInterfaceValue(sum(__goscriptStatic21(), ($.typedSliceOf(Float64Array, [1, 2, 3]) as $.Slice<number>)), "float64"), $.basicInterfaceValue(sum(__goscriptStatic3(), $.arrayToSlice<number>([4, 5])), "int"), $.basicInterfaceValue(sum(__goscriptStatic22(), $.arrayToSlice<bigint>([4n, 5n])), "int64"))
-	fmt.Println($.basicInterfaceValue(field(__goscriptStatic1(), $.genericInstance(new G(false, 0, undefined, $.arrayValue([1, 2, 3])), __goscriptStatic23)), "uint16"), field(__goscriptStatic4(), $.genericInstance(new G(false, "", undefined, $.arrayValue(["a", "b", ""])), __goscriptStatic24)))
-	fmt.Println($.basicInterfaceValue(bits(__goscriptStatic2(), 1), "int"), $.basicInterfaceValue(bits(__goscriptStatic25(), 1n), "int"), $.basicInterfaceValue(shift(__goscriptStatic2(), -5), "int32"), $.basicInterfaceValue(shift(__goscriptStatic25(), 9223372036854775808n), "uint64"))
+	all(__goscriptStatic1(), "uint8")
+	all(__goscriptStatic2(), "uint16")
+	all(__goscriptStatic3(), "int32")
+	all(__goscriptStatic4(), "int")
+	all(__goscriptStatic5(), "string")
+	all(__goscriptStatic6(), "P")
+	all(__goscriptStatic7(), "*P")
+	all(__goscriptStatic8(), "any")
+	all(__goscriptStatic9(), "error")
+	all(__goscriptStatic10(), "bool")
+	all(__goscriptStatic11(), "c64")
+	all(__goscriptStatic12(), "c128")
+	all(__goscriptStatic13(), "arr")
+	all(__goscriptStatic14(), "empty")
+	all(__goscriptStatic15(), "zero")
+	all(__goscriptStatic16(), "In")
+	all(__goscriptStatic17(), "anon")
+	all(__goscriptStatic18(), "func")
+	all(__goscriptStatic19(), "chan")
+	all(__goscriptStatic20(), "map")
+	all(__goscriptStatic21(), "slice")
+	fmt.Println($.basicInterfaceValue(sum(__goscriptStatic1(), new Uint8Array([1, 2]) as $.Slice<number>), "uint8"), $.basicInterfaceValue(sum(__goscriptStatic2(), ($.typedSliceOf(Uint16Array, [1, 2, 3]) as $.Slice<number>)), "uint16"), $.basicInterfaceValue(sum(__goscriptStatic22(), ($.typedSliceOf(Float64Array, [1, 2, 3]) as $.Slice<number>)), "float64"), $.basicInterfaceValue(sum(__goscriptStatic4(), $.arrayToSlice<number>([4, 5])), "int"), $.basicInterfaceValue(sum(__goscriptStatic23(), $.arrayToSlice<bigint>([4n, 5n])), "int64"))
+	fmt.Println($.basicInterfaceValue(field(__goscriptStatic2(), $.genericInstance(new G(false, 0, undefined, $.arrayValue([1, 2, 3])), __goscriptStatic24)), "uint16"), field(__goscriptStatic5(), $.genericInstance(new G(false, "", undefined, $.arrayValue(["a", "b", ""])), __goscriptStatic25)))
+	fmt.Println($.basicInterfaceValue(bits(__goscriptStatic3(), 1), "int"), $.basicInterfaceValue(bits(__goscriptStatic26(), 1n), "int"), $.basicInterfaceValue(shift(__goscriptStatic3(), -5), "int32"), $.basicInterfaceValue(shift(__goscriptStatic26(), 9223372036854775808n), "uint64"))
 
 	let b = $.varRef($.arrayValue([0x04030201, 0x08070605, 0x0c0b0a09, 0x01010101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
 	for (let __rangeIndex = 0; __rangeIndex < 2; __rangeIndex++) {
-		fmt.Println(view(__goscriptStatic0(), $.unsafePointer(b, __goscriptStatic26())))
-		fmt.Println(view(__goscriptStatic1(), $.unsafePointer(b, __goscriptStatic26())))
-		fmt.Println(view(__goscriptStatic2(), $.unsafePointer(b, __goscriptStatic26())))
-		fmt.Println(back(__goscriptStatic0(), 1), back(__goscriptStatic1(), 2), back(__goscriptStatic4(), "a"), back(__goscriptStatic3(), 3))
+		fmt.Println(view(__goscriptStatic1(), $.unsafePointer(b, __goscriptStatic27())))
+		fmt.Println(view(__goscriptStatic2(), $.unsafePointer(b, __goscriptStatic27())))
+		fmt.Println(view(__goscriptStatic3(), $.unsafePointer(b, __goscriptStatic27())))
+		fmt.Println(back(__goscriptStatic1(), 1), back(__goscriptStatic2(), 2), back(__goscriptStatic5(), "a"), back(__goscriptStatic4(), 3))
 	}
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("uintptr")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint16"), zero: () => 0 }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint8"), zero: () => 0 }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int32"), zero: () => 0 }})
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint16"), zero: () => 0 }})
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int32"), zero: () => 0 }})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.P", zero: () => new P(true) }})
+	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.P"), zero: () => null }})
+	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.P", zero: () => new P(true) }})
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.P"), zero: () => null }})
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "error", zero: () => null, methods: {Error: (receiver: any) => receiver.Error()} }})
+	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("bool"), zero: () => false }})
+	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "error", zero: () => null, methods: {Error: (receiver: any) => receiver.Error()} }})
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("complex64"), zero: () => $.complex(0, 0) }})
+	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("bool"), zero: () => false }})
 }
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("complex128"), zero: () => $.complex(0, 0) }})
+	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("complex64"), zero: () => $.complex(0, 0) }})
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 5), zero: () => $.arrayValue(new globalThis.Array<number>(5).fill(0)) }})
+	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("complex128"), zero: () => $.complex(0, 0) }})
 }
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [] }, zero: () => {} }})
+	return __goscriptStatic13$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uint16"), 5), zero: () => $.arrayValue(new globalThis.Array<number>(5).fill(0)) }})
 }
 
 var __goscriptStatic14$value: any
 function __goscriptStatic14(): any {
-	return __goscriptStatic14$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 0), zero: () => $.arrayValue(new globalThis.Array<bigint>(0).fill(0n)) }})
+	return __goscriptStatic14$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [] }, zero: () => {} }})
 }
 
 var __goscriptStatic15$value: any
 function __goscriptStatic15(): any {
-	return __goscriptStatic15$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.genericStructType("main.In", "main.In[uint16]", () => [/* @__PURE__ */ $.structField("p", /* @__PURE__ */ $.basicType("uint8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" }), /* @__PURE__ */ $.structField("q", /* @__PURE__ */ $.basicType("uint16"), [1], 2, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" })]), zero: () => new In(true, undefined, 0) }})
+	return __goscriptStatic15$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("int64"), 0), zero: () => $.arrayValue(new globalThis.Array<bigint>(0).fill(0n)) }})
 }
 
 var __goscriptStatic16$value: any
 function __goscriptStatic16(): any {
-	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("a", /* @__PURE__ */ $.basicType("uint8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" }), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int64"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" })] }, zero: () => $.anonymousStructValue({"a": 0, "b": 0n}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("a", /* @__PURE__ */ $.basicType("uint8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" }), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int64"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" })] }) }})
+	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.genericStructType("main.In", "main.In[uint16]", () => [/* @__PURE__ */ $.structField("p", /* @__PURE__ */ $.basicType("uint8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" }), /* @__PURE__ */ $.structField("q", /* @__PURE__ */ $.basicType("uint16"), [1], 2, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" })]), zero: () => new In(true, undefined, 0) }})
 }
 
 var __goscriptStatic17$value: any
 function __goscriptStatic17(): any {
-	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), zero: () => null }})
+	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("a", /* @__PURE__ */ $.basicType("uint8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" }), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int64"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" })] }, zero: () => $.anonymousStructValue({"a": 0, "b": 0n}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("a", /* @__PURE__ */ $.basicType("uint8"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" }), /* @__PURE__ */ $.structField("b", /* @__PURE__ */ $.basicType("int64"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_generic_size" })] }) }})
 }
 
 var __goscriptStatic18$value: any
 function __goscriptStatic18(): any {
-	return __goscriptStatic18$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), zero: () => null }})
+	return __goscriptStatic18$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), zero: () => null }})
 }
 
 var __goscriptStatic19$value: any
 function __goscriptStatic19(): any {
-	return __goscriptStatic19$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
+	return __goscriptStatic19$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "both"), zero: () => null }})
 }
 
 var __goscriptStatic20$value: any
 function __goscriptStatic20(): any {
-	return __goscriptStatic20$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), zero: () => null }})
+	return __goscriptStatic20$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
 }
 
 var __goscriptStatic21$value: any
 function __goscriptStatic21(): any {
-	return __goscriptStatic21$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64"), zero: () => 0 }})
+	return __goscriptStatic21$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), zero: () => null }})
 }
 
 var __goscriptStatic22$value: any
 function __goscriptStatic22(): any {
-	return __goscriptStatic22$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64"), zero: () => 0n }})
+	return __goscriptStatic22$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("float64"), zero: () => 0 }})
 }
 
 var __goscriptStatic23$value: any
 function __goscriptStatic23(): any {
-	return __goscriptStatic23$value ??= ([{sizes: (receiver: any) => (G.prototype.sizes as any).call($.pointerValueOrNil(receiver), __goscriptStatic1())}, [$.methodSignature("sizes", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic23$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64"), zero: () => 0n }})
 }
 
 var __goscriptStatic24$value: any
 function __goscriptStatic24(): any {
-	return __goscriptStatic24$value ??= ([{sizes: (receiver: any) => (G.prototype.sizes as any).call($.pointerValueOrNil(receiver), __goscriptStatic4())}, [$.methodSignature("sizes", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
+	return __goscriptStatic24$value ??= ([{sizes: (receiver: any) => (G.prototype.sizes as any).call($.pointerValueOrNil(receiver), __goscriptStatic2())}, [$.methodSignature("sizes", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic25$value: any
 function __goscriptStatic25(): any {
-	return __goscriptStatic25$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint64"), zero: () => 0n }})
+	return __goscriptStatic25$value ??= ([{sizes: (receiver: any) => (G.prototype.sizes as any).call($.pointerValueOrNil(receiver), __goscriptStatic5())}, [$.methodSignature("sizes", [], [/* @__PURE__ */ $.basicType("string")], true, false)]])
 }
 
 var __goscriptStatic26$value: any
 function __goscriptStatic26(): any {
-	return __goscriptStatic26$value ??= ({ size: 96, align: 4, kind: "array", length: 24, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } })
+	return __goscriptStatic26$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("uint64"), zero: () => 0n }})
+}
+
+var __goscriptStatic27$value: any
+function __goscriptStatic27(): any {
+	return __goscriptStatic27$value ??= ({ size: 96, align: 4, kind: "array", length: 24, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } })
 }
 
 if ($.isMainScript(import.meta)) {

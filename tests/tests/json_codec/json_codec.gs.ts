@@ -890,7 +890,7 @@ export async function testStream(): globalThis.Promise<void> {
 	fmt.Println((await json.Encoder.prototype.Encode.call($.pointerValue<json.Encoder>(e), $.interfaceValue($.makeMap<string, any>([["a", $.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))], ["b", "<&>"], ["c", {}], ["d", $.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")))], ["e", $.namedValueInterfaceValue<any>(new Uint8Array([123, 34, 120, 34, 58, 32, 34, 60, 34, 125]), "jsontext.Value", __goscriptStatic15(), __goscriptStatic16(), __goscriptStatic17())]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))) as any))
 	fmt.Print(sb.value.String())
 	fmt.Println((await json.Encoder.prototype.Encode.call($.pointerValue<json.Encoder>(e), $.interfaceValue($.functionValue(() => {
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))) as any))
+	}, __goscriptStatic43()), "func()", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))) as any))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -1109,6 +1109,11 @@ function __goscriptStatic41(): any {
 var __goscriptStatic42$value: any
 function __goscriptStatic42(): any {
 	return __goscriptStatic42$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Builder"), "strings.Builder", () => [$.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [/* @__PURE__ */ $.basicType("int"), "error"], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("int"), "error"], true)]))
+}
+
+var __goscriptStatic43$value: any
+function __goscriptStatic43(): any {
+	return __goscriptStatic43$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

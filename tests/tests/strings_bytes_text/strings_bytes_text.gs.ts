@@ -63,7 +63,7 @@ export function testS1(): void {
 		let b = $.stringToBytes(s)
 		let p = $.functionValue((n: string, v: $.Slice<any>) => {
 			fmt.Printf("%q %s %q\n", s, n, $.interfaceValue(v, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })))
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [], isVariadic: true } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 		p("Upper", $.arrayToSlice<any>([strings.ToUpper(s), $.interfaceValue(bytes.ToUpper(b), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))]))
 		p("Lower", $.arrayToSlice<any>([strings.ToLower(s), $.interfaceValue(bytes.ToLower(b), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))]))
 		p("Title", $.arrayToSlice<any>([strings.Title(s), $.interfaceValue(bytes.Title(b), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), strings.ToTitle(s), $.interfaceValue(bytes.ToTitle(b), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))]))
@@ -85,7 +85,7 @@ export function testS1(): void {
 				return 0x110000
 			}
 			return r
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo)), s), $.interfaceValue(bytes.Map($.functionValue((r: number): number => {
+		}, __goscriptStatic1()), s), $.interfaceValue(bytes.Map($.functionValue((r: number): number => {
 			if (r == 97) {
 				return -1
 			}
@@ -93,7 +93,7 @@ export function testS1(): void {
 				return 0xD800
 			}
 			return $.int(((r + 1) | 0), 32)
-		}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo)), b), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))]))
+		}, __goscriptStatic1()), b), "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")))]))
 		p("Trims", $.arrayToSlice<any>([strings.TrimFunc(s, isB), strings.TrimLeftFunc(s, isB), strings.TrimRightFunc(s, isB), bq(bytes.TrimFunc(b, isB)), bq(bytes.TrimLeftFunc(b, isB)), bq(bytes.TrimRightFunc(b, isB))]))
 		p("IdxFunc", $.arrayToSlice<any>([$.basicInterfaceValue(strings.IndexFunc(s, isB), "int"), $.basicInterfaceValue(strings.LastIndexFunc(s, isB), "int"), $.basicInterfaceValue(bytes.IndexFunc(b, isB), "int"), $.basicInterfaceValue(bytes.LastIndexFunc(b, isB), "int"), strings.ContainsFunc(s, isB), bytes.ContainsFunc(b, isB)]))
 		for (let __goscriptRangeTarget2 = rs, __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
@@ -149,7 +149,7 @@ export function testS1(): void {
 			let sb = $.stringToBytes(sep)
 			let q = $.functionValue((n: string, v: $.Slice<any>) => {
 				fmt.Printf("%q %q %s %q\n", s, sep, n, $.interfaceValue(v, "[]interface{}", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })))
-			}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [], isVariadic: true } as $.FunctionTypeInfo))
+			}, __goscriptStatic0())
 			q("Split", $.arrayToSlice<any>([$.interfaceValue(strings.Split(s, sep), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), $.interfaceValue(strings.SplitAfter(s, sep), "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")))]))
 			fmt.Println("BSplit", bqs(bytes.Split(b, sb)), bqs(bytes.SplitAfter(b, sb)), bcaps(bytes.Split(b, sb)))
 			for (let __goscriptRangeTarget4 = $.arrayToSlice<number>([0, 1, 2]), __goscriptRangeWindow6 = $.sliceRange(__goscriptRangeTarget4), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow6.length; __rangeIndex++) {
@@ -241,6 +241,16 @@ export function testS1(): void {
 
 export async function main(): globalThis.Promise<void> {
 	testS1()
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })], results: [], isVariadic: true } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

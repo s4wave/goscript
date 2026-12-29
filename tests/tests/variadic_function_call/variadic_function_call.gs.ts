@@ -88,12 +88,22 @@ export async function main(): globalThis.Promise<void> {
 	// A conversion to a multi-result function type is one variadic argument.
 	await $.println("handlers:", countHandlers("x", $.arrayToSlice<Handler | null>([$.namedFunction($.functionValue((name: string): [boolean, $.GoError] => {
 		return [$.stringEqual(name, "x"), null]
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo)), "main.Handler", ({ kind: $.TypeKind.Function, name: "main.Handler", params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))])))
+	}, __goscriptStatic1()), "main.Handler", __goscriptStatic2())])))
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"), "main.Text"), zero: () => null }})
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, name: "main.Handler", params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

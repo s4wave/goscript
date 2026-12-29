@@ -135,10 +135,10 @@ export async function main(): globalThis.Promise<void> {
 	// Out of range variable indexes panic with the Go message.
 	await recoverMsg("high:", $.functionValue(async () => {
 		await $.println(lookup(j + 6))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	await recoverMsg("negative:", $.functionValue(async () => {
 		await $.println($.printNumber(local[$.checkArrayIndex(j - 3, 4)], "float64"))
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic5()))
 	await $.println("done")
 }
 
@@ -165,6 +165,11 @@ function __goscriptStatic3(): any {
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
 	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("float64"), 4))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

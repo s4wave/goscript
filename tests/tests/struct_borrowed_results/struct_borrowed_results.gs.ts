@@ -272,7 +272,7 @@ export function captured(scope: Region): [Region, (() => void) | null] {
 	let n = (scope).clone()
 	return [(n).clone(), $.functionValue(() => {
 		n.Start.Line = 42
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))]
+	}, __goscriptStatic0())]
 }
 
 export function deferred(scope: Region): Region {
@@ -383,7 +383,7 @@ export async function main(): globalThis.Promise<void> {
 	let m: matcher | null = $.interfaceValue<matcher | null>(r, "*main.rule", /* @__PURE__ */ $.pointerType("main.rule"))
 	let [, viaIface, ] = ((__goscriptAwait = (m !== null && (m as any).__isVarRef !== true && ((m as any).__goValue === undefined || (m as any).__goType?.charCodeAt(0) !== 42) ? (m as Exclude<matcher, null>) : $.pointerValue<Exclude<matcher, null>>(m)).match((scope).clone(), 0), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, Region, number])
 	viaIface.Start.Line = 11
-	let fn: ((scope: Region, depth: number) => [boolean, Region, number] | globalThis.Promise<[boolean, Region, number]>) | null = $.functionValue(((__receiver) => (scope: Region, depth: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as rule).match(scope, depth) : rule.prototype.match.call(__receiver, scope, depth)))(r), ({ kind: $.TypeKind.Function, params: ["main.Region", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool"), "main.Region", /* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), "main.(*rule).match-fm")
+	let fn: ((scope: Region, depth: number) => [boolean, Region, number] | globalThis.Promise<[boolean, Region, number]>) | null = $.functionValue(((__receiver) => (scope: Region, depth: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as rule).match(scope, depth) : rule.prototype.match.call(__receiver, scope, depth)))(r), __goscriptStatic1(), "main.(*rule).match-fm")
 	let [, viaValue, ] = (fn!((scope).clone(), 0) as [boolean, Region, number])
 	viaValue.Start.Line = 12
 	await $.println("indirect:", scope.Start.Line, viaIface.Start.Line, viaValue.Start.Line)
@@ -426,6 +426,16 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("promoted:", promoted(new outer(true, r, (base).clone()), base))
 	await $.println("reads:", reads(r, new Region(true, new Pos(true, 1, 2), new Pos(true, 3, 4))))
 	await $.println("calls:", calls)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["main.Region", /* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("bool"), "main.Region", /* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

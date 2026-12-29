@@ -40,12 +40,17 @@ export async function main(): globalThis.Promise<void> {
 			let item = $.markAsStructValue($.cloneStructValue((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as item)))
 			await $.println(item.name, item.count)
 		}
-	}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic1())
 
 	await run()
 }
 
 var __goscriptType0: any
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)
