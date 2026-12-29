@@ -1,0 +1,31 @@
+changed: 99
+if: 10
+define: 10 true
+var: 10 true
+assign: 10 true
+field: 10 true
+global: 10 2 true
+pointer: 10 true
+closure: 10 92 true
+in closure: 10 89 10
+returned: 10
+generic: 10
+changed: 99
+array: 1
+changed: 99
+map if: 10
+map define: 10 true
+map var: 10 true
+map assign: 10 true
+map field: 10 true
+map global: 10 true
+map returned: 10 true
+missing: 0 1 false
+changed: 99
+map array: 1
+clause: 11
+clause: 21
+clauses: 10 20 0
+replaced: 10 20
+replaced: 10 30
+copied: 10 99 98

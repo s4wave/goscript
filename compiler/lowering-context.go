@@ -300,6 +300,9 @@ type lowerFileContext struct {
 	// borrow holds the borrowed results of the function being lowered and
 	// the calls in it that borrow results (see lowering-borrowed-results.go).
 	borrow *borrowState
+	// commaOkShares holds the locals that share the value of a comma-ok read
+	// (see collectCommaOkShares).
+	commaOkShares map[*types.Var]bool
 	// localLiterals holds the slice literals of the function declaration
 	// being lowered, also those of its function literals, that keep arrays
 	// (see lowering-local-literals.go).
@@ -1515,7 +1518,11 @@ func (o *LoweringOwner) lowerTupleValueSpec(
 		if obj == nil {
 			continue
 		}
-		value := o.lowerDeclaredValue(ctx, name, tupleExpr+"["+strconv.Itoa(idx)+"]")
+		value := tupleExpr + "[" + strconv.Itoa(idx) + "]"
+		if idx == 0 && o.commaOkCopies(ctx, name, spec.Values[0]) {
+			value = o.lowerFieldValueCopy(ctx, obj.Type(), value)
+		}
+		value = o.lowerDeclaredValue(ctx, name, value)
 		keyword := "let"
 		if _, ok := obj.(*types.Const); ok || decl.Tok == token.CONST {
 			keyword = "const"

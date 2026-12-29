@@ -79,9 +79,9 @@ func collectMoves(ctx lowerFileContext, decl *ast.FuncDecl, state *borrowState) 
 
 // ownsValue reports whether v, a variable that decl's body refers to, is
 // declared in the body, and is neither boxed nor a local that holds a
-// borrowed result.
+// borrowed result or shares the value of a comma-ok read.
 func ownsValue(ctx lowerFileContext, decl *ast.FuncDecl, state *borrowState, v *types.Var) bool {
-	return !ctx.model.objectNeedsVarRef(v) && state.locals[v] == nil &&
+	return !ctx.model.objectNeedsVarRef(v) && state.locals[v] == nil && !ctx.commaOkShares[v] &&
 		v.Pos() > decl.Body.Lbrace && v.Pos() < decl.Body.Rbrace
 }
 
