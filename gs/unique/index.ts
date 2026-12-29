@@ -1,25 +1,30 @@
 import * as $ from '@goscript/builtin/index.js'
 
-// handles holds the handles made for each type argument, named by its Go type
-// string, in a map with the Go equality of its values.
-const handles = new Map<string, Map<unknown, Handle>>()
+// handles holds the canonical pointer made for each value of each type
+// argument, named by its Go type string, in a map with the Go equality of its
+// values.
+const handles = new Map<string, Map<unknown, $.VarRef<unknown>>>()
 
+// Handle is a struct with a pointer to the canonical value, as in Go. Its
+// copies share that pointer, so that they are equal, and assigning to one of
+// them changes no other.
 export class Handle<T = any> {
-  private readonly value: T | undefined
+  private value: $.VarRef<T> | null
 
-  constructor(init?: Partial<{ value?: T }> | T) {
-    if (init && typeof init === 'object' && 'value' in init) {
-      this.value = init.value
-    } else {
-      this.value = init as T | undefined
-    }
+  constructor(init?: Partial<{ value: $.VarRef<T> | null }>) {
+    this.value = init?.value ?? null
   }
 
   public Value(): T {
-    return this.value as T
+    return ownCopy($.pointerValue<T>(this.value))
   }
 
   public clone(): Handle<T> {
+    return new Handle<T>({ value: this.value })
+  }
+
+  public __goscriptAssign(source: Handle<T>): this {
+    this.value = source.value
     return this
   }
 
@@ -38,15 +43,23 @@ export class Handle<T = any> {
       {
         name: 'value',
         key: 'value',
-        type: { kind: $.TypeKind.Interface, methods: [] },
+        type: $.pointerType({ kind: $.TypeKind.Interface, methods: [] }),
       },
     ],
   )
 }
 
-// Make returns the handle of value, which is the same for equal values of a
-// type and a new one for a value that is not equal to itself.
-export function Make<T = any>(
+// ownCopy copies a value. What an interface holds never changes, and stays as
+// it is, with its type.
+function ownCopy<T>(value: T): T {
+  const type = (value as { __goType?: unknown } | null)?.__goType
+  return typeof type === 'string' && !type.startsWith('*') ?
+      value
+    : $.copyElement(value)
+}
+
+// Make returns the handle of value. The handles of equal values are equal.
+export function Make<T>(
   typeArgs: $.GenericTypeArgs | undefined,
   value: T,
 ): Handle<T> {
@@ -54,14 +67,14 @@ export function Make<T = any>(
   const name = $.typeInfoGoString(type) ?? ''
   let made = handles.get(name)
   if (made === undefined) {
-    made = $.makeMap<unknown, Handle>([], type)
+    made = $.makeMap<unknown, $.VarRef<unknown>>([], type)
     handles.set(name, made)
   }
-  const [existing, found] = $.mapGet(made, value, null)
-  if (found) {
-    return existing
+  let [pointer, found] = $.mapGet(made, value, null)
+  if (!found) {
+    const own = ownCopy(value)
+    pointer = $.varRef<unknown>(own)
+    $.mapSet(made, own, pointer)
   }
-  const handle = new Handle<T>({ value })
-  $.mapSet(made, value, handle)
-  return handle
+  return new Handle<T>({ value: pointer as $.VarRef<T> })
 }

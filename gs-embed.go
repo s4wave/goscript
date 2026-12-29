@@ -451,4 +451,6 @@ import "embed"
 //go:embed gs/unique/meta.json
 //go:embed gs/unsafe/index.ts
 //go:embed gs/unsafe/unsafe.ts
+//go:embed gs/weak/index.ts
+//go:embed gs/weak/meta.json
 var GsOverrides embed.FS

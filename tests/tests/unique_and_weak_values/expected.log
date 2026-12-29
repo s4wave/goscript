@@ -1,0 +1,32 @@
+true false {1 x} {2 x}
+{1 x} {2 x} {1 x} false true
+false true
+true true {1 x}
+true {2 x} {1 x}
+1 2 2
+1
+true false true false
+true
+true
+b a a
+a c false
+fe80::1%eth0 <nil> eth0 false true false true fe80::1%q fe80::1 fe80::1%eth0 fe80::2%eth0 fe80::%eth0 128
+::1 <nil>  false true false true ::1%q ::1 ::1 ::2 :: 128
+1.2.3.4 <nil>  true false false true 1.2.3.4 1.2.3.4 1.2.3.4 1.2.3.5 1.2.3.3 32
+fe80::1%en1 <nil> en1 false true false true fe80::1%q fe80::1 fe80::1%en1 fe80::2%en1 fe80::%en1 128
+::ffff:1.2.3.4%x <nil> x false true true true ::ffff:1.2.3.4%q ::ffff:1.2.3.4 1.2.3.4 ::ffff:1.2.3.5%x ::ffff:1.2.3.3%x 128
+invalid IP ParseAddr("1.2.3"): IPv4 address too short  false false false false invalid IP invalid IP invalid IP invalid IP invalid IP 0
+invalid IP ParseAddr(""): unable to parse IP  false false false false invalid IP invalid IP invalid IP invalid IP invalid IP 0
+invalid IP ParseAddr("1.2.3.4%e"): unexpected character (at "%e")  false false false false invalid IP invalid IP invalid IP invalid IP invalid IP 0
+false -1 true true true
+2 2
+fe80::1%a fe80::1%a fe80::1%a
+[fe80::1%a]:80 a
+invalid Prefix netip.ParsePrefix("fe80::1%a/64"): IPv6 zones cannot be present in a prefix
+fe80::/64 <nil> false true
+true true 3 false
+9
+true true false
+6
+1
+7 true
