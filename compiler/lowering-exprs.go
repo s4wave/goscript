@@ -369,9 +369,17 @@ func (o *LoweringOwner) lowerFuncLitWithAsyncCalls(
 // typ, a function type, with the given type name, if it has one. A function
 // literal makes a new value each time it runs, so the file makes the info once
 // for all of the values of the type. A package variable is initialized once,
-// so its info is made in place.
+// so its info is made in place, and so is that of a type that refers to type
+// parameters, which it resolves from the type arguments of the call.
 func (o *LoweringOwner) functionValueTypeInfo(ctx lowerFileContext, typ types.Type, typeName string) string {
-	info := o.runtimeFunctionTypeInfo(typ.Underlying().(*types.Signature), typeName)
+	// The type arguments are only known where the value is made.
+	signature := typ.Underlying().(*types.Signature)
+	if typeContainsTypeParam(typ) {
+		return o.runtimeFunctionTypeAssertInfoWithSeen(ctx, signature, typeName, make(map[types.Type]bool))
+	}
+
+	// Other info is the same each time.
+	info := o.runtimeFunctionTypeInfo(signature, typeName)
 	if ctx.topLevel {
 		return info
 	}

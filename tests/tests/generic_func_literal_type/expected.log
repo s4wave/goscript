@@ -1,0 +1,15 @@
+a true false false
+true false true
+func() int func() []string
+true false
+true 1
+true 1 true
+true 3 false
+true false
+true b
+true
+true 3
+true func(int, func(int) string) string
+func(int, func(int) string) string
+true 4 false
+box[int]

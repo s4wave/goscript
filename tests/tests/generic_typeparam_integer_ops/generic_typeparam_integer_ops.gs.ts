@@ -561,7 +561,7 @@ export async function everyTarget(__typeArgs: $.GenericTypeArgs | undefined, see
 	let pick = $.functionValue((): globalThis.Map<string, any> | null => {
 		calls++
 		return m
-	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] })] } as $.FunctionTypeInfo))
+	}, ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] })] } as $.FunctionTypeInfo))
 	const __goscriptMap7 = m
 	const __goscriptMapKey7 = "a"
 	$.mapSet(__goscriptMap7, __goscriptMapKey7, $.genericBinary(__typeArgs, "T", "+", $.mapGet<string, any, any>(__goscriptMap7, __goscriptMapKey7, $.genericZero(__typeArgs, "T", null))[0], 1))

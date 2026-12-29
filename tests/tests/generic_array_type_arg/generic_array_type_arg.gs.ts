@@ -211,7 +211,7 @@ export function run(__typeArgs: $.GenericTypeArgs | undefined, name: string, v: 
 	let n = 0
 	$.markAsStructValue($.cloneStructValue($.pointerValue<M>(m))).each({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, $.functionValue((i: number, x: any) => {
 		n += i * $.genericConvertFrom(__typeArgs, "T", "int", x)
-	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)))
+	}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int"), __typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo)))
 	fmt.Println($.basicInterfaceValue(n, "int"))
 	let a = $.varRef((arr({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: __typeArgs?.["T"] ?? { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }}, v, 1) as any))
 	let b = $.cloneArrayValue(a.value)

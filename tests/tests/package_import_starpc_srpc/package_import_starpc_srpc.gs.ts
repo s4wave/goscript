@@ -887,7 +887,7 @@ export async function main(): globalThis.Promise<void> {
 	;(__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).Register($.structInterfaceValue<srpc.Handler | null>(new handler(true), "main.handler", "main.handler")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait);
 	;((__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).InvokeMethod("svc", "method", null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, $.GoError])
 	closeEmbedded
-	$.functionValue(async (strm: srpc.StreamRecv | null): globalThis.Promise<$.GoError> => await recvOne(__goscriptStatic11(), strm), ({ kind: $.TypeKind.Function, params: ["srpc.StreamRecv"], results: ["error"] } as $.FunctionTypeInfo))
+	$.functionValue(async (strm: srpc.StreamRecv | null): globalThis.Promise<$.GoError> => await recvOne(__goscriptStatic11(), strm), __goscriptStatic12())
 	srpc.NewRawMessage(new Uint8Array([1, 2, 3]) as $.Slice<number>, true)
 	let server = srpc.NewServer((mux as srpc.Invoker | null))
 	let client = await srpc.NewClient(srpc.NewServerPipe(server))
@@ -1018,6 +1018,11 @@ function __goscriptStatic10(): any {
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
 	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+}
+
+var __goscriptStatic12$value: any
+function __goscriptStatic12(): any {
+	return __goscriptStatic12$value ??= (({ kind: $.TypeKind.Function, params: ["srpc.StreamRecv"], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any
