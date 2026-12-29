@@ -362,7 +362,20 @@ func (o *LoweringOwner) lowerFuncLitWithAsyncCalls(
 ) (string, bool, []Diagnostic) {
 	function, async, signature, diagnostics := o.lowerFuncLitArrowWithAsyncCalls(ctx, lit, allowAsyncCalls)
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperFunctionValue) +
-		"(" + function + ", " + o.runtimeFunctionTypeInfo(signature, "") + ")", async, diagnostics
+		"(" + function + ", " + o.functionValueTypeInfo(ctx, signature, "") + ")", async, diagnostics
+}
+
+// functionValueTypeInfo returns the runtime type info of a function value of
+// typ, a function type, with the given type name, if it has one. A function
+// literal makes a new value each time it runs, so the file makes the info once
+// for all of the values of the type. A package variable is initialized once,
+// so its info is made in place.
+func (o *LoweringOwner) functionValueTypeInfo(ctx lowerFileContext, typ types.Type, typeName string) string {
+	info := o.runtimeFunctionTypeInfo(typ.Underlying().(*types.Signature), typeName)
+	if ctx.topLevel {
+		return info
+	}
+	return o.hoistTypeInfo(ctx, typ, info)
 }
 
 func (o *LoweringOwner) lowerFuncLitCallCallee(ctx lowerFileContext, lit *ast.FuncLit) (string, bool, []Diagnostic) {

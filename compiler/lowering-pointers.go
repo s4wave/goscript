@@ -1319,7 +1319,7 @@ func (o *LoweringOwner) lowerGenericFunctionValue(
 		asyncResultType(o.tsSignatureResultFor(signatureCtx, signature), async) +
 		" => " + body
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperFunctionValue) +
-		"(" + function + ", " + o.runtimeFunctionTypeInfo(signature, "") + ")", diagnostics
+		"(" + function + ", " + o.functionValueTypeInfo(ctx, signature, "") + ")", diagnostics
 }
 
 func (o *LoweringOwner) lowerIndexTarget(ctx lowerFileContext, target string, typ types.Type) string {
