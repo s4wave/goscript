@@ -1284,6 +1284,27 @@ func (o *LoweringOwner) lowerNumberIndexValue(ctx lowerFileContext, expr ast.Exp
 	return value
 }
 
+// instanceSignature returns the signature of the instance of a generic
+// function that callee names, with the type arguments in place of the type
+// parameters, or signature, that of the function, if there is no instance.
+func instanceSignature(ctx lowerFileContext, callee ast.Expr, signature *types.Signature) *types.Signature {
+	// The type checker records the instance at the function's name.
+	var ident *ast.Ident
+	switch typed := ast.Unparen(callee).(type) {
+	case *ast.Ident:
+		ident = typed
+	case *ast.SelectorExpr:
+		ident = typed.Sel
+	}
+
+	// A name that is not generic has none.
+	instance, ok := ctx.semPkg.source.TypesInfo.Instances[ident].Type.(*types.Signature)
+	if !ok {
+		return signature
+	}
+	return instance
+}
+
 func (o *LoweringOwner) lowerGenericFunctionValue(
 	ctx lowerFileContext,
 	callee ast.Expr,
@@ -1318,8 +1339,10 @@ func (o *LoweringOwner) lowerGenericFunctionValue(
 	function := prefix + "(" + params + "): " +
 		asyncResultType(o.tsSignatureResultFor(signatureCtx, signature), async) +
 		" => " + body
+
+	// The value has the type of the instance, not of the generic function.
 	return o.runtimeOwner.QualifiedHelper(RuntimeHelperFunctionValue) +
-		"(" + function + ", " + o.functionValueTypeInfo(ctx, signature, "") + ")", diagnostics
+		"(" + function + ", " + o.functionValueTypeInfo(ctx, instanceSignature(ctx, callee, signature), "") + ")", diagnostics
 }
 
 func (o *LoweringOwner) lowerIndexTarget(ctx lowerFileContext, target string, typ types.Type) string {
