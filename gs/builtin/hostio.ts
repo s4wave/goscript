@@ -320,8 +320,11 @@ function fallbackConsoleLogWriter(): HostTextWrite {
   }
 }
 
-function detectHostRuntime(): HostRuntime {
-  const globalObj = globalThis as any
+// detectHostRuntime inspects globalObj for Deno and Node/Bun host capabilities
+// and constructs the HostRuntime adapter used by host I/O and process control.
+export function detectHostRuntime(
+  globalObj: { Deno?: any; process?: any } = globalThis as any,
+): HostRuntime {
   const deno = globalObj.Deno ?? null
   const processObj = globalObj.process ?? null
   const nodeFS = detectNodeFS(processObj)
@@ -440,10 +443,10 @@ function detectHostRuntime(): HostRuntime {
 
 export class HostRuntimeOwner {
   private runtime: HostRuntime
+  private detector: HostRuntimeDetector
 
-  constructor(
-    private readonly detector: HostRuntimeDetector = detectHostRuntime,
-  ) {
+  constructor(detector: HostRuntimeDetector = detectHostRuntime) {
+    this.detector = detector
     this.runtime = detector()
   }
 
@@ -453,6 +456,13 @@ export class HostRuntimeOwner {
 
   reset(): void {
     this.runtime = this.detector()
+  }
+
+  // setDetector installs detector as the runtime probe and refreshes the cached
+  // host runtime immediately.
+  setDetector(detector: HostRuntimeDetector): void {
+    this.detector = detector
+    this.runtime = detector()
   }
 }
 
@@ -469,6 +479,15 @@ export function resetHostRuntimeForTests(): void {
   hostRuntimeOwner.reset()
 }
 
+// setHostRuntimeDetectorForTests overrides the host runtime detector on
+// hostRuntimeOwner so tests can simulate browser or runtime globals without
+// mutating globalThis.process.
+export function setHostRuntimeDetectorForTests(
+  detector: HostRuntimeDetector = detectHostRuntime,
+): void {
+  hostRuntimeOwner.setDetector(detector)
+}
+
 export function restoreHostGlobalsForTests(): void {
   if (initialDeno === undefined) {
     delete (globalThis as any).Deno
@@ -480,7 +499,7 @@ export function restoreHostGlobalsForTests(): void {
   } else {
     ;(globalThis as any).process = initialProcess
   }
-  hostRuntimeOwner.reset()
+  hostRuntimeOwner.setDetector(detectHostRuntime)
 }
 
 // writeHostStdoutText writes a Go string to standard output.

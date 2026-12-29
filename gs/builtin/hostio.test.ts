@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  detectHostRuntime,
   exitHostProcess,
   getHostRuntime,
   hasHostProcess,
@@ -9,6 +10,7 @@ import {
   isMainScript,
   resetHostRuntimeForTests,
   restoreHostGlobalsForTests,
+  setHostRuntimeDetectorForTests,
   writeHostStderrText,
   writeHostStdoutText,
 } from './hostio.js'
@@ -50,6 +52,25 @@ describe('hostio runtime owner', () => {
 
     expect(owner.current().platform).toBe('host-2')
     expect(detects).toBe(2)
+  })
+
+  it('overrides host detection without mutating globalThis.process', () => {
+    // Capture the real host process object before overriding detection.
+    const originalProcess = (globalThis as { process?: unknown }).process
+    const exit = vi.fn()
+
+    // Simulate a bundler-shimmed process and verify process exit stays disabled.
+    setHostRuntimeDetectorForTests(() =>
+      detectHostRuntime({ process: { env: {}, exit } }),
+    )
+    expect((globalThis as { process?: unknown }).process).toBe(originalProcess)
+    expect(hasHostProcess()).toBe(false)
+    expect(exitHostProcess(1)).toBe(false)
+    expect(exit).not.toHaveBeenCalled()
+
+    // Restoring host globals restores the default host runtime detector.
+    restoreHostGlobalsForTests()
+    expect(hasHostProcess()).toBe(true)
   })
 })
 

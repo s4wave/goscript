@@ -1871,5 +1871,5 @@ func (o *LoweringOwner) lowerForClauseStmts(ctx lowerFileContext, stmt ast.Stmt)
 	// run in a function of their own.
 	var body strings.Builder
 	renderStmts(&body, lowered, 0)
-	return minMaxIIFE([]string{strings.TrimSpace(body.String())}), diagnostics
+	return minMaxIIFE([]string{strings.TrimSpace(body.String())}, o.nodeAwaits(ctx, stmt)), diagnostics
 }

@@ -258,14 +258,18 @@ describe('runMain', () => {
   )
 
   it('prints and raises a panic in a page', async () => {
-    delete (globalThis as { Deno?: unknown }).Deno
-    ;(globalThis as { process?: unknown }).process = { env: {} }
+    // Load a fresh runtime with a bundler-shimmed process object via the host
+    // detector seam so Node's globalThis.process stays intact during IPC.
     vi.resetModules()
     const $ = await import('../index.js')
+    $.setHostRuntimeDetectorForTests(() =>
+      $.detectHostRuntime({ process: { env: {} } }),
+    )
     const print = vi.spyOn(console, 'error').mockImplementation(() => {})
     const raise = vi.fn()
     vi.stubGlobal('reportError', raise)
 
+    // Run a panicking main and verify page reporting prints and raises once.
     try {
       await $.runMain(() => $.panic('boom'))
       expect(print).toHaveBeenCalledExactlyOnceWith(
@@ -298,12 +302,16 @@ describe('runMain', () => {
 
   it('keeps a browser page running after main returns', async () => {
     // A bundler may define a process that is not one of a JavaScript runtime.
+    // Inject that shimmed process through the detector so globalThis.process is
+    // never clobbered while Vitest worker IPC is active.
     const exit = vi.fn()
-    delete (globalThis as { Deno?: unknown }).Deno
-    ;(globalThis as { process?: unknown }).process = { env: {}, exit }
     const { $, fatals } = await load()
+    $.setHostRuntimeDetectorForTests(() =>
+      $.detectHostRuntime({ process: { env: {}, exit } }),
+    )
     const ran: string[] = []
 
+    // Return from main and verify background goroutines keep running.
     await $.runMain(() => {})
     $.go(() => {
       ran.push('after')

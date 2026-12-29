@@ -1549,7 +1549,7 @@ func (o *LoweringOwner) lowerMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallE
 	}
 	typ := ctx.semPkg.source.TypesInfo.TypeOf(expr)
 	if isStringType(typ) {
-		return o.lowerStringMinMaxBuiltin(ctx, args, maxValue)
+		return o.lowerStringMinMaxBuiltin(ctx, args, o.exprsAwait(ctx, expr.Args), maxValue)
 	}
 	// Constant arguments keep types of their own, so a constant call lowers to
 	// its value in the type of the result.
@@ -1566,7 +1566,7 @@ func (o *LoweringOwner) lowerMinMaxBuiltin(ctx lowerFileContext, expr *ast.CallE
 	if maxValue {
 		helper = RuntimeHelperMax
 	}
-	return o.lowerNumericMinMaxBuiltin(ctx, args, helper)
+	return o.lowerNumericMinMaxBuiltin(ctx, args, o.exprsAwait(ctx, expr.Args), helper)
 }
 
 // lowerTupleMinMaxBuiltin lowers a min or max call whose only argument is a
@@ -1579,19 +1579,20 @@ func (o *LoweringOwner) lowerTupleMinMaxBuiltin(ctx lowerFileContext, expr *ast.
 		args[idx] = temp + "[" + strconv.Itoa(idx) + "]"
 	}
 	body := []string{"const " + temp + " = " + value}
+	async := o.nodeAwaits(ctx, expr.Args[0])
 
 	// The results have one type, and compare as separate arguments do.
 	if isStringType(ctx.semPkg.source.TypesInfo.TypeOf(expr)) {
-		return minMaxIIFE(append(body, "return "+o.lowerStringMinMaxBuiltin(ctx, args, maxValue)))
+		return minMaxIIFE(append(body, "return "+o.lowerStringMinMaxBuiltin(ctx, args, false, maxValue)), async)
 	}
 	helper := RuntimeHelperMin
 	if maxValue {
 		helper = RuntimeHelperMax
 	}
-	return minMaxIIFE(append(body, "return "+o.lowerNumericMinMaxBuiltin(ctx, args, helper)))
+	return minMaxIIFE(append(body, "return "+o.lowerNumericMinMaxBuiltin(ctx, args, false, helper)), async)
 }
 
-func (o *LoweringOwner) lowerNumericMinMaxBuiltin(ctx lowerFileContext, args []string, helper RuntimeHelper) string {
+func (o *LoweringOwner) lowerNumericMinMaxBuiltin(ctx lowerFileContext, args []string, async bool, helper RuntimeHelper) string {
 	call := o.runtimeOwner.QualifiedHelper(helper)
 	if len(args) == 2 {
 		return call + "(" + args[0] + ", " + args[1] + ")"
@@ -1601,10 +1602,10 @@ func (o *LoweringOwner) lowerNumericMinMaxBuiltin(ctx lowerFileContext, args []s
 		body = append(body, best+" = "+call+"("+best+", "+name+")")
 	}
 	body = append(body, "return "+best)
-	return minMaxIIFE(body)
+	return minMaxIIFE(body, async)
 }
 
-func (o *LoweringOwner) lowerStringMinMaxBuiltin(ctx lowerFileContext, args []string, maxValue bool) string {
+func (o *LoweringOwner) lowerStringMinMaxBuiltin(ctx lowerFileContext, args []string, async bool, maxValue bool) string {
 	names, body, best := minMaxTemps(ctx, args)
 	op := " <= 0"
 	if maxValue {
@@ -1615,7 +1616,7 @@ func (o *LoweringOwner) lowerStringMinMaxBuiltin(ctx lowerFileContext, args []st
 		body = append(body, best+" = "+compare+"("+best+", "+name+")"+op+" ? "+best+" : "+name)
 	}
 	body = append(body, "return "+best)
-	return minMaxIIFE(body)
+	return minMaxIIFE(body, async)
 }
 
 func minMaxTemps(ctx lowerFileContext, args []string) ([]string, []string, string) {
@@ -1631,9 +1632,11 @@ func minMaxTemps(ctx lowerFileContext, args []string) ([]string, []string, strin
 	return names, body, best
 }
 
-func minMaxIIFE(body []string) string {
+// minMaxIIFE wraps body statements in an immediately-invoked arrow function,
+// making it async and awaited only when async is true.
+func minMaxIIFE(body []string, async bool) string {
 	code := strings.Join(body, "; ")
-	if strings.Contains(code, "await ") {
+	if async {
 		return "(await (async () => { " + code + " })())"
 	}
 	return "(() => { " + code + " })()"

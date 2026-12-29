@@ -6,4 +6,5 @@ strings: aardvark zebra
 nan: true true
 zero: true
 sum: 11 0
-slow: 3 7
+slow: 3 7 alpha
+sync: await  await  2

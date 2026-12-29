@@ -29,6 +29,21 @@ func names() (string, string, string) { return "moon", "aardvark", "zebra" }
 
 func floats(x, y float64) (float64, float64) { return x, y }
 
+func pair(s string) (string, string) { return s, "z" }
+
+func wordLen(s string) int { return len(s) }
+
+// syncMinMax stays synchronous even when its arguments contain the word await.
+func syncMinMax() (string, string, int) {
+	return min("await ", "z"), min(pair("await ")), min(wordLen("await "), 9, 2)
+}
+
+// slowWord blocks before it returns a string.
+func slowWord() string {
+	time.Sleep(time.Millisecond)
+	return "alpha"
+}
+
 // slow blocks before it returns its values.
 func slow() (int, int) {
 	time.Sleep(time.Millisecond)
@@ -52,5 +67,7 @@ func main() {
 
 	// The result is a value for the expression around the call.
 	println("sum:", min(triple())+max((triple())), make([]int, min(s.Dims()))[0])
-	println("slow:", min(slow()), max(slow()))
+	println("slow:", min(slow()), max(slow()), min(slowWord(), "z"))
+	a, b, c := syncMinMax()
+	println("sync:", a, b, c)
 }

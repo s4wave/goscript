@@ -1314,7 +1314,7 @@ func (o *LoweringOwner) lowerTupleCallArgs(
 		parts[idx] = strings.ReplaceAll(part, "__goscriptTupleArg", temp)
 	}
 	body := "const " + temp + " = " + value + "; return [" + strings.Join(parts, ", ") + "] as [" + strings.Join(partTypes, ", ") + "]"
-	if strings.Contains(value, "await ") {
+	if o.nodeAwaits(ctx, expr.Args[0]) {
 		return []string{"...(await (async () => { " + body + " })())"}, diagnostics, true
 	}
 	return []string{"...(() => { " + body + " })()"}, diagnostics, true

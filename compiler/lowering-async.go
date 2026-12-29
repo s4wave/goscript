@@ -487,6 +487,126 @@ func (o *LoweringOwner) conditionalAwait(ctx lowerFileContext, call *ast.CallExp
 	return expr, true
 }
 
+// callWillAwait reports whether lowering call in ctx emits an await for the
+// call itself, excluding awaits inside its receiver or arguments.
+func (o *LoweringOwner) callWillAwait(ctx lowerFileContext, call *ast.CallExpr) bool {
+	// A twin call always awaits its async twin callee.
+	if ctx.twinCallee != nil && ctx.twinCallee == call.Fun || reflectTwinCallee(ctx, call) != nil {
+		return true
+	}
+
+	// A //goscript:sync function unwraps calls synchronously instead of awaiting.
+	if ctx.syncDirectiveFunction {
+		return false
+	}
+
+	// A call through a local fixed to one function literal follows that literal's
+	// lowered async mark.
+	if async, ok := o.fixedFuncLocalCallAsync(ctx, call); ok && (!async || ctx.asyncFunction) {
+		return async
+	}
+	return o.callExprNeedsAwait(ctx, call)
+}
+
+// exprsAwait reports whether lowering any expression in exprs emits an await
+// outside nested function literals.
+func (o *LoweringOwner) exprsAwait(ctx lowerFileContext, exprs []ast.Expr) bool {
+	for _, expr := range exprs {
+		if o.nodeAwaits(ctx, expr) {
+			return true
+		}
+	}
+	return false
+}
+
+// nodeAwaits reports whether lowering node in ctx emits an await outside any
+// nested function literal.
+func (o *LoweringOwner) nodeAwaits(ctx lowerFileContext, node ast.Node) bool {
+	if node == nil || ctx.semPkg == nil || ctx.semPkg.source == nil {
+		return false
+	}
+
+	// Inspect the Go AST so string literals or nested function bodies containing
+	// the word await never falsely mark an enclosing expression asynchronous.
+	awaits := false
+	ast.Inspect(node, func(n ast.Node) bool {
+		if awaits || n == nil {
+			return false
+		}
+
+		// Skip hoisted temporaries and compile-time constants, which never await.
+		if expr, ok := n.(ast.Expr); ok {
+			unwrapped := unwrapParenExpr(expr)
+			if _, hoisted := ctx.exprTemps[unwrapped]; hoisted {
+				return false
+			}
+			if tv := ctx.semPkg.source.TypesInfo.Types[unwrapped]; tv.Value != nil {
+				return false
+			}
+		}
+
+		switch typed := n.(type) {
+		case *ast.FuncLit:
+			// Awaits inside a nested function literal belong to that function.
+			return false
+		case *ast.UnaryExpr:
+			if typed.Op == token.ARROW {
+				awaits = true
+				return false
+			}
+		case *ast.SendStmt:
+			awaits = true
+			return false
+		case *ast.CallExpr:
+			// Type conversions never await on their own; inspect their arguments.
+			if typeFromExpr(ctx, typed.Fun) != nil {
+				return true
+			}
+
+			// Only print and println builtins await; other builtins depend on args.
+			if ident, ok := typed.Fun.(*ast.Ident); ok && isBuiltinCallTarget(ctx, ident) {
+				if ident.Name == "print" || ident.Name == "println" {
+					awaits = true
+					return false
+				}
+				return true
+			}
+
+			// An immediately-invoked function literal awaits when lowered async.
+			if fun, ok := unwrapParenExpr(typed.Fun).(*ast.FuncLit); ok {
+				async, known := ctx.funcLitAsync[fun]
+				if !known {
+					async = ctx.model == nil || ctx.model.funcLitAsync(fun.Pos())
+				}
+				if async {
+					awaits = true
+					return false
+				}
+				return true
+			}
+
+			if o.callWillAwait(ctx, typed) {
+				awaits = true
+				return false
+			}
+		case *ast.Ident:
+			// In an async function or package initializer, reading a lazy package
+			// variable with an async initializer emits an await before the getter.
+			if ctx.asyncFunction || ctx.topLevel {
+				obj := objectForIdent(ctx, typed)
+				if obj != nil && ctx.identAliases[obj] == "" &&
+					(ctx.lazyPackageVars[obj] || packageVarIsLazy(ctx, obj)) &&
+					o.packageVarHasAsyncLazyInit(ctx, obj) {
+					awaits = true
+					return false
+				}
+			}
+		}
+		return true
+	})
+	return awaits
+}
+
 func parenthesizeAwaitedExpr(expr string) string {
 	if strings.HasPrefix(expr, "await ") {
 		return "(" + expr + ")"

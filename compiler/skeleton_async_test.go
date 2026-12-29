@@ -1201,3 +1201,53 @@ func TestCompilePackagesMarksRangeFuncAsyncWhenBodyAwaits(t *testing.T) {
 		}
 	}
 }
+
+func TestCompilePackagesMinMaxIIFEAsyncDetection(t *testing.T) {
+	// Compile synchronous and asynchronous callers whose arguments contain the
+	// literal "await " or nested async function literals alongside real awaits.
+	moduleDir := writePackageGraphFixture(t, map[string]string{
+		"go.mod": "module example.test/minmaxawait\n\ngo 1.25.3\n",
+		"main.go": strings.Join([]string{
+			"package minmaxawait",
+			"func pair(s string) (string, string) { return s, \"z\" }",
+			"func wordLen(s string) int { return len(s) }",
+			"func join(parts ...string) string { return parts[0] }",
+			"func describe(v any) string { if v == nil { return \"nil\" }; return \"ok\" }",
+			"func SyncUses(ch <-chan struct{}) (string, string, int, string, string) {",
+			"  m := map[string]string{\"await \": \"x\"}",
+			"  for i := 0; i < 1; m[\"await \"] += \"await \" {",
+			"    i++",
+			"  }",
+			"  return min(\"await \", \"z\"), min(pair(\"await \")), min(wordLen(\"await \"), 9, 2), join(pair(\"await \")), min(describe(func() { <-ch }), \"z\")",
+			"}",
+			"func slowPair(ch <-chan struct{}) (string, string) { <-ch; return \"a\", \"z\" }",
+			"func slowWord(ch <-chan struct{}) string { <-ch; return \"a\" }",
+			"func AsyncUses(ch <-chan struct{}) (string, string, string) {",
+			"  return min(\"await \", \"z\"), min(slowPair(ch)), min(slowWord(ch), \"z\")",
+			"}",
+			"",
+		}, "\n"),
+	})
+
+	// Verify SyncUses stays synchronous and contains no async IIFE wrappers.
+	outputDir := compileModuleOutput(t, moduleDir)
+	text := mustReadOutputFile(t, outputDir, "@goscript", "example.test", "minmaxawait", "main.gs.ts")
+	syncStart := strings.Index(text, "export function SyncUses(")
+	asyncStart := strings.Index(text, "export async function AsyncUses(")
+	if syncStart < 0 || asyncStart < 0 || syncStart >= asyncStart {
+		t.Fatalf("expected SyncUses (sync) before AsyncUses (async):\n%s", text)
+	}
+	syncBody := text[syncStart:asyncStart]
+	if strings.Contains(syncBody, "await (async () =>") {
+		t.Fatalf("SyncUses must not emit async IIFE for literal await text:\n%s", syncBody)
+	}
+
+	// Verify AsyncUses awaits only the suspending min calls, not the literal one.
+	asyncBody := text[asyncStart:]
+	if !strings.Contains(asyncBody, "(() => { const __goscriptMinMax") {
+		t.Fatalf("AsyncUses literal min call should stay synchronous:\n%s", asyncBody)
+	}
+	if strings.Count(asyncBody, "(await (async () => {") != 2 {
+		t.Fatalf("AsyncUses should emit exactly two awaited IIFEs for slowPair and slowWord:\n%s", asyncBody)
+	}
+}
