@@ -200,7 +200,7 @@ export async function rename(oldname: string, newname: string): Promise<$.GoErro
 		}
 	}
 	const [, err] = await callbackFSInvoke("rename", [oldname, newname], callbackFSPath(oldname), callbackFSPath(newname))
-		return err
+	return err
 }
 
 // hostOpenFlags converts Go open flags, which use the Linux values, to the

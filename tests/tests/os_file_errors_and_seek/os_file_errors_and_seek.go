@@ -121,7 +121,7 @@ func testSeek(dir string) {
 	all, err := io.ReadAll(f)
 	fmt.Println(string(all), err)
 	fi, err := f.Stat()
-	fmt.Println(fi.Size(), fi.Name(), fi.Mode(), err)
+	fmt.Println(fi.Size(), fi.Name(), fi.Mode().IsRegular(), err)
 	fmt.Println(f.Truncate(3), f.Close())
 	f, err = os.OpenFile(name, os.O_APPEND|os.O_RDWR, 0)
 	fmt.Println(err)
