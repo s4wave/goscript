@@ -563,14 +563,17 @@ func lowerIdent(ident *ast.Ident) string {
 // lowerIdent lowers an identifier in an expression. Unless raw, a variable
 // stored in a pointer box is read through its value.
 func (o *LoweringOwner) lowerIdent(ctx lowerFileContext, ident *ast.Ident, raw bool) string {
-	// Keep the predeclared literals.
+	// Keep the predeclared literals, unless a declaration shadows them.
 	value := lowerIdent(ident)
+	obj := objectForIdent(ctx, ident)
 	if ident.Name == "nil" || ident.Name == "true" || ident.Name == "false" {
-		return value
+		if obj == nil || obj.Parent() == types.Universe {
+			return value
+		}
+		value = safeIdentifier(ident.Name)
 	}
 
 	// Resolve aliases, constants, and imported objects.
-	obj := objectForIdent(ctx, ident)
 	if alias := ctx.identAliases[obj]; alias != "" {
 		if !raw && obj != nil && ctx.identAliasRefs[obj] && ctx.model.objectNeedsVarRef(obj) {
 			return alias + ".value"

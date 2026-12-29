@@ -1394,7 +1394,7 @@ func (o *LoweringOwner) lowerMethodExpressionClosure(ctx lowerFileContext, selec
 	}
 
 	// Preserve the method's asynchronous result in the function value.
-	async := o.functionAsync(ctx, method)
+	async := o.functionAsync(ctx, method) || overrideMethodAsync(o.facts, method)
 	prefix := ""
 	if async {
 		prefix = "async "
