@@ -3,14 +3,33 @@ package main
 import (
 	"bytes"
 	"embed"
+	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math/big"
 	"reflect"
 	"strings"
 	"time"
 )
 
+type payment struct {
+	Amount *big.Int
+}
+
 func main() {
+	// Reading just a field type must expose its pointer methods before any
+	// explicit conversion of the underlying value to an interface.
+	var row payment
+	typ := reflect.TypeOf(row).Field(0).Type
+	_, ptrMethod := typ.MethodByName("UnmarshalJSON")
+	_, valueMethod := typ.Elem().MethodByName("UnmarshalJSON")
+	fmt.Println("field methods", ptrMethod, valueMethod)
+	if err := json.Unmarshal([]byte(`{"Amount":9007199254740993}`), &row); err != nil {
+		fmt.Println("amount error", err)
+	} else {
+		fmt.Println("amount", row.Amount.String())
+	}
+
 	// The fs.FS parameter of fs.ReadFile, registered by hand, takes an
 	// embed.FS.
 	var readFS embed.FS

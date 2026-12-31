@@ -5,6 +5,7 @@ import {
   elementPart,
   fieldPart,
   fieldRef,
+  goString,
   indexByteAddress,
   arrayType,
   basicType,
@@ -162,6 +163,44 @@ describe('views of values as other data', () => {
     expect(unsafeByteView(bits, float32)).toBe(single)
     expect(unsafeByteView(single, float32, float32)).toBe(single)
     expect(pointerEqual(bits, single)).toBe(true)
+  })
+
+  it('read data prefixes without manufacturing a managed address', () => {
+    type Prefix = { data: object | null; size: number }
+    const prefix: ByteLayout = {
+      kind: 'struct',
+      size: 16,
+      align: 8,
+      create: () => ({ data: null, size: 0 }),
+      fields: [
+        {
+          key: 'data',
+          offset: 0,
+          layout: { size: 8, align: 8, kind: 'reference', reference: 'pointer' },
+        },
+        {
+          key: 'size',
+          offset: 8,
+          layout: { size: 8, align: 8, kind: 'scalar', scalar: 'uint' },
+        },
+      ],
+    }
+    const name = varRef(goString('π'))
+    const str = unsafeByteView<Prefix>(name, prefix, text)
+    expect(str.size).toBe(2)
+    expect(() => (str.data = null)).toThrow('managed reference')
+    expect(() => (str.size = 1)).toThrow('managed reference')
+    expect(name.value).toBe(goString('π'))
+    const bytes = varRef(new Uint8Array([1, 2, 3]))
+    const view = unsafeByteView<Prefix>(bytes, prefix, {
+      size: 24,
+      align: 8,
+      kind: 'reference',
+      reference: 'slice',
+    })
+    expect(view.size).toBe(3)
+    expect(() => (view.data = str.data)).toThrow('managed reference')
+    expect(bytes.value[0]).toBe(1)
   })
 
   it('panic on the bytes of a reference and outside of the variable', () => {

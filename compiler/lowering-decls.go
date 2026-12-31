@@ -706,6 +706,10 @@ func (o *LoweringOwner) lowerStructType(ctx lowerFileContext, semType *semanticT
 		runtimeType := o.runtimeTypeInfoExpr(field.typ)
 		if !ctx.topLevel && typeResolvesAtRuntime(ctx, field.typ) {
 			runtimeType = o.runtimeTypeAssertInfoExpr(ctx, field.typ)
+		} else {
+			// A decoder can reach a field through reflection before any value
+			// of its type has been converted to an interface.
+			runtimeType = o.overrideTypeInfo(ctx, field.typ, runtimeType)
 		}
 
 		// Copies of an array field pass its descriptor, made once.
