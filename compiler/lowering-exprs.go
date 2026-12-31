@@ -18,6 +18,21 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 	if temp, ok := ctx.exprTemps[unwrapParenExpr(expr)]; ok {
 		return temp, nil
 	}
+	// Assignment, return and argument contexts can instantiate a function
+	// without an index expression. Its Go signature has no dictionary
+	// parameter. Bind the arguments inferred by go/types just as for F[T].
+	if instantiatedTypeArgs(ctx, expr) != nil {
+		if sig := genericFunctionSignature(ctx, expr); sig != nil {
+			return o.lowerGenericFunctionValue(ctx, expr, nil, sig)
+		}
+	}
+	return o.lowerUnboundExpr(ctx, expr)
+}
+
+// lowerUnboundExpr is lowerExpr for the function of a direct generic call or
+// an explicit instantiation. Those supply the type arguments themselves, so it
+// does not bind the inferred ones to the function.
+func (o *LoweringOwner) lowerUnboundExpr(ctx lowerFileContext, expr ast.Expr) (string, []Diagnostic) {
 	if tv := ctx.semPkg.source.TypesInfo.Types[unwrapParenExpr(expr)]; tv.Value != nil {
 		// A constant of a type parameter's type takes the representation of the
 		// type argument, and keeps its exact value until then when it is an
@@ -992,7 +1007,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 	case *ast.IndexExpr:
 		if signature := callTargetSignature(ctx, fun); signature != nil {
 			if callTargetSignature(ctx, fun.X) != nil {
-				callee, calleeDiagnostics := o.lowerExpr(ctx, fun.X)
+				callee, calleeDiagnostics := o.lowerUnboundExpr(ctx, fun.X)
 				if o.calleeTakesTypeArgs(ctx, fun.X) {
 					args = append([]string{o.genericTypeArgsExpr(ctx, fun.X, []ast.Expr{fun.Index})}, args...)
 				}
@@ -1006,7 +1021,7 @@ func (o *LoweringOwner) lowerCallExpr(ctx lowerFileContext, expr *ast.CallExpr) 
 		}
 	case *ast.IndexListExpr:
 		if signature, _ := ctx.semPkg.source.TypesInfo.TypeOf(fun).(*types.Signature); signature != nil {
-			callee, calleeDiagnostics := o.lowerExpr(ctx, fun.X)
+			callee, calleeDiagnostics := o.lowerUnboundExpr(ctx, fun.X)
 			if o.calleeTakesTypeArgs(ctx, fun.X) {
 				args = append([]string{o.genericTypeArgsExpr(ctx, fun.X, fun.Indices)}, args...)
 			}

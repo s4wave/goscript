@@ -33,7 +33,21 @@ func methodExpression[T any](b *box[T]) T {
 	return value(b)
 }
 
+type list[T any] []T
+
+func (l list[T]) At(i int) T { return l[i] }
+func (l *list[T]) Push(v T)  { *l = append(*l, v) }
+
+type names struct{ list[string] }
+type embedded struct{ names }
+type typed[U any] struct{ list[U] }
+
 func main() {
+	var n embedded
+	n.Push("Ada")
+	var v typed[int64]
+	v.Push(34)
+	println("slices:", n.At(0), v.At(0))
 	b := &box[int]{value: 7}
 	println("direct:", direct(b))
 	println("interface:", throughInterface[int](b))

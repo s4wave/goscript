@@ -14,7 +14,20 @@ func collectAssigned(value helper.Value) ([]helper.Value, error) {
 	return values, nil
 }
 
+func wrapper[T any]() func(T) helper.Box[T] { return helper.Wrap }
+
+func pack[T any](v T) any { return v }
+
+// The dictionary for *Box[T] must carry the concrete type argument when
+// pack converts it to an interface.
+func roundTrip[T any](value T) bool {
+	b := helper.Wrap(value)
+	p, ok := pack(&b).(*helper.Box[T])
+	return ok && p == &b
+}
+
 func main() {
+	println("inferred:", wrapper[int]()(12).Value, roundTrip[int64](17))
 	box := helper.Wrap(21)
 	println("wrapped:", box.Value)
 	values, err := collectValues(helper.IntValue{N: 34})

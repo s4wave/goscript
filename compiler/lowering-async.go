@@ -783,8 +783,10 @@ func (o *LoweringOwner) genericTypeDescriptorExprWithSeen(ctx lowerFileContext, 
 		return "__typeArgs?.[" + strconv.Quote(typeParam.Obj().Name()) + "] ?? { type: " +
 			o.runtimeTypeInfoExpr(typeParam.Underlying()) + ", zero: () => " + o.lowerZeroValueExprFor(ctx, typ) + " }"
 	}
+	// A composite argument such as *Point[T] can itself cross an
+	// interface. Resolve its parameters just as the assertion target does.
 	parts := []string{
-		"type: " + o.runtimeTypeInfoExpr(typ),
+		"type: " + o.runtimeTypeAssertInfoExpr(ctx, typ),
 		"zero: () => " + o.lowerZeroValueExprFor(ctx, typ),
 	}
 	if methods := o.genericMethodDescriptors(ctx, typ, seen); methods != "" {
@@ -981,12 +983,7 @@ func promotedForwarderTakesTypeArgs(outer *types.Named, index []int) bool {
 		return false
 	}
 
-	// A field of a named non-struct type has free method functions, which
-	// its forwarders call without type arguments.
 	typ := structType.Field(index[0]).Type()
-	if namedStructType(typ) == nil && pointerToNamedStructType(typ) == nil && !isInterfaceType(typ) {
-		return false
-	}
 
 	// Follow the embedded fields to the type that declares the method, as
 	// instantiated in outer's own type parameters.
