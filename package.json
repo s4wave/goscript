@@ -52,7 +52,7 @@
     "test:js": "bun run typecheck && vitest run",
     "test:browser": "bun run scripts/generate-browser-tests.ts && vitest run --config vitest.browser.config.ts",
     "test:browser:ui": "bun run scripts/generate-browser-tests.ts && vitest --config vitest.browser.config.ts --ui",
-    "typecheck": "tsrs --noEmit -p tsconfig.build.json",
+    "typecheck": "go run ./cmd/goscript compile --package mime/multipart --package net/url --output .tmp/http-native && tsrs --noEmit -p tsconfig.build.json",
     "format": "bun run format:go && bun run format:js && bun run format:config",
     "format:config": "prettier --write tsconfig.json package.json",
     "format:go": "gofumpt -w .",

@@ -24,7 +24,13 @@ import (
 // the previous no-op override (whose Start returned an error and emitted no
 // bytes) this test fails; the encoder makes it pass.
 func TestRuntimeTraceProof(t *testing.T) {
-	traceBytes := compileRunTraceFixture(t, "runtime_trace_proof")
+	streams := compileRunTraceFixture(t, "runtime_trace_proof", 2)
+	t.Run("stream", func(t *testing.T) { checkTraceEvents(t, streams[0]) })
+	t.Run("snapshot", func(t *testing.T) { checkTraceEvents(t, streams[1]) })
+}
+
+func checkTraceEvents(t *testing.T, traceBytes []byte) {
+	t.Helper()
 
 	reader, err := exptrace.NewReader(bytes.NewReader(traceBytes))
 	if err != nil {
@@ -78,7 +84,7 @@ func TestRuntimeTraceProof(t *testing.T) {
 // capture scenario, where the absent goroutine scheduler records no events; the
 // encoder must still bind a running P and G so tracetool accepts the bytes.
 func TestRuntimeTraceEmptyCapture(t *testing.T) {
-	traceBytes := compileRunTraceFixture(t, "runtime_trace_empty")
+	traceBytes := compileRunTraceFixture(t, "runtime_trace_empty", 1)[0]
 
 	reader, err := exptrace.NewReader(bytes.NewReader(traceBytes))
 	if err != nil {
@@ -104,7 +110,7 @@ func TestRuntimeTraceEmptyCapture(t *testing.T) {
 func TestRuntimeTraceMultiBatch(t *testing.T) {
 	const eventCount = 4000
 
-	traceBytes := compileRunTraceFixture(t, "runtime_trace_multibatch")
+	traceBytes := compileRunTraceFixture(t, "runtime_trace_multibatch", 1)[0]
 
 	reader, err := exptrace.NewReader(bytes.NewReader(traceBytes))
 	if err != nil {
@@ -144,9 +150,9 @@ func TestRuntimeTraceMultiBatch(t *testing.T) {
 }
 
 // compileRunTraceFixture compiles the named tests/tests fixture through
-// GoScript, runs it with bun, and returns its decoded trace bytes. The fixture
+// GoScript, runs it with bun, and returns its decoded trace streams. The fixture
 // hex-encodes the trace stream to stdout so it survives the bun runner.
-func compileRunTraceFixture(t *testing.T, fixtureName string) []byte {
+func compileRunTraceFixture(t *testing.T, fixtureName string, want int) [][]byte {
 	t.Helper()
 
 	workspaceDir, err := filepath.Abs("..")
@@ -206,9 +212,16 @@ func compileRunTraceFixture(t *testing.T, fixtureName string) []byte {
 		t.Fatal("fixture produced no trace bytes")
 	}
 
-	traceBytes, err := hex.DecodeString(output)
-	if err != nil {
-		t.Fatalf("failed to hex-decode fixture output (%d chars): %v", len(output), err)
+	lines := strings.Fields(output)
+	if len(lines) != want {
+		t.Fatalf("got %d trace streams, want %d", len(lines), want)
 	}
-	return traceBytes
+	streams := make([][]byte, want)
+	for i, line := range lines {
+		streams[i], err = hex.DecodeString(line)
+		if err != nil {
+			t.Fatalf("failed to hex-decode trace stream %d: %v", i, err)
+		}
+	}
+	return streams
 }

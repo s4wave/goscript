@@ -270,6 +270,11 @@ export async function testNil(): globalThis.Promise<void> {
 }
 
 export async function main(): globalThis.Promise<void> {
+	let rf: io.ReaderFrom | null = $.interfaceValue<io.ReaderFrom | null>(new bytes.Buffer(), "*bytes.Buffer", __goscriptStatic1())
+	let readFrom: ((r: io.Reader | null) => [bigint, $.GoError] | globalThis.Promise<[bigint, $.GoError]>) | null = ($.functionValue(((__receiver) => (r: io.Reader | null) => __receiver.ReadFrom(r))((rf !== null && (rf as any).__isVarRef !== true && ((rf as any).__goValue === undefined || (rf as any).__goType?.charCodeAt(0) !== 42) ? (rf as Exclude<io.ReaderFrom, null>) : $.pointerValue<Exclude<io.ReaderFrom, null>>(rf))), __goscriptStatic5(), "io.ReaderFrom.ReadFrom-fm") as ((r: io.Reader | null) => [bigint, $.GoError] | globalThis.Promise<[bigint, $.GoError]>) | null)
+	let [n, err] = ((__goscriptAwait = readFrom!($.interfaceValue<io.Reader | null>(strings.NewReader("abc"), "*strings.Reader", __goscriptStatic0())), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [bigint, $.GoError])
+	fmt.Println("ReadFrom method value", $.basicInterfaceValue(n, "int64"), (err as any))
+
 	await testIO()
 	await testNil()
 }
@@ -297,6 +302,11 @@ function __goscriptStatic3(): any {
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
 	return __goscriptStatic4$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("io.PipeReader"), "io.PipeReader", () => [$.methodSignature("Close", [], ["error"], true), $.methodSignature("CloseWithError", [["err", "error"]], ["error"], true), $.methodSignature("Read", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true)]))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: ["io.Reader"], results: [/* @__PURE__ */ $.basicType("int64"), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

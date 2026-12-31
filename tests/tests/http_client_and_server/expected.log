@@ -1,3 +1,12 @@
+transport true true true
+values query body
+file abc.txt 7 "one\x00two" <nil>
+missing true <nil> 1
+http: multipart handled by ParseMultipartForm
+part a body <nil>
+http: MultipartReader called twice http: multipart handled by MultipartReader
+http: multipart handled by MultipartReader
+boundary true
 200 OK HTTP/1.1 "GET http://site.test/home?x=1 id=\"a b\" <nil> \"http://site.test/login\" http: named cookie not present" map[Content-Type:[text/plain; charset=utf-8]] <nil> <nil> http://site.test/home?x=1
 [id="a b"]
 302 Found HTTP/1.1 "" map[Content-Type:[text/html; charset=utf-8] Location:[/loop]] Get "/loop": stopped after 10 redirects <nil> http://site.test/loop

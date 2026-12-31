@@ -12,4 +12,5 @@ Wrap with nil returns nil
 Wrap with nil error variable returns nil
 Unwrap error: wrapped message: base error
 Is check passed
+stack trace formatter true
 test finished

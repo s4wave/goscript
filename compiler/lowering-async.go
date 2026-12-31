@@ -837,6 +837,12 @@ func (o *LoweringOwner) genericMethodDescriptorsForType(
 		if method == nil {
 			continue
 		}
+		// Runtime overrides expose the package's exported methods. As for
+		// embedded forwarders, do not manufacture references to private
+		// helpers that only exist in the Go implementation.
+		if !method.Exported() && method.Pkg() != nil && o.facts.HasPackage(method.Pkg().Path()) {
+			continue
+		}
 		// An unreachable method has no function or class method to call.
 		if !isInterfaceType(named) && !ctx.liveQueries.methodLive(ctx.model, named, method.Name()) {
 			continue

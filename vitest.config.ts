@@ -1,6 +1,18 @@
 import { configDefaults, defineConfig } from 'vitest/config'
+import { existsSync, globSync } from 'node:fs'
 import { resolve } from 'path'
 import { fileURLToPath } from 'url'
+
+// Type checking builds the native dependencies once. Keep handwritten
+// packages in gs/ so all tests share the same runtime and type registry.
+const root = fileURLToPath(new URL('.', import.meta.url))
+const native = resolve(root, '.tmp/http-native/@goscript')
+const nativeAliases = globSync('**/*.ts', { cwd: native })
+  .filter(path => !existsSync(resolve(root, 'gs', path)))
+  .map(path => ({
+    find: '@goscript/' + path.replaceAll('\\', '/').replace(/\.ts$/, '.js'),
+    replacement: resolve(native, path),
+  }))
 
 export default defineConfig({
   test: {
@@ -24,20 +36,6 @@ export default defineConfig({
         ),
       },
       {
-        find: '@goscript/net/netip/index.js',
-        replacement: resolve(
-          fileURLToPath(new URL('.', import.meta.url)),
-          'tests/deps/net/netip/index.ts',
-        ),
-      },
-      {
-        find: '@goscript/net/url/index.js',
-        replacement: resolve(
-          fileURLToPath(new URL('.', import.meta.url)),
-          'tests/deps/net/url/index.ts',
-        ),
-      },
-      {
         find: '@goscript/regexp/index.js',
         replacement: resolve(
           fileURLToPath(new URL('.', import.meta.url)),
@@ -51,6 +49,7 @@ export default defineConfig({
           'tests/deps/regexp/syntax/index.ts',
         ),
       },
+      ...nativeAliases,
       // Map @goscript/*.js to gs/*.ts for existing handwritten sources
       {
         find: /^@goscript\/(.*)\.js$/,

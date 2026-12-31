@@ -53,6 +53,16 @@ export function toHex(b: $.Slice<number>): string {
 }
 
 export async function main(): globalThis.Promise<void> {
+	using __defer = new $.DisposableStack()
+	let fr = trace.NewFlightRecorder($.markAsStructValue(new trace.FlightRecorderConfig({MaxBytes: 1048576n})))
+	{
+		let err = (fr !== null && (fr as any).__isVarRef !== true && (fr as any).__goValue === undefined ? ((fr as any) as trace.FlightRecorder).Start() : trace.FlightRecorder.prototype.Start.call($.pointerValue<trace.FlightRecorder>(fr)))
+		if (err != null) {
+			fmt.Println("ERROR:" + (__goscriptAwait = (err !== null && (err as any).__isVarRef !== true && ((err as any).__goValue === undefined || (err as any).__goType?.charCodeAt(0) !== 42) ? (err as Exclude<$.GoError, null>) : $.pointerValue<Exclude<$.GoError, null>>(err)).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
+			return
+		}
+	}
+	__defer.defer(() => { (fr !== null && (fr as any).__isVarRef !== true && (fr as any).__goValue === undefined ? ((fr as any) as trace.FlightRecorder).Stop() : trace.FlightRecorder.prototype.Stop.call($.pointerValue<trace.FlightRecorder>(fr))) })
 	let sink = new byteSink()
 	{
 		let err = trace.Start($.pointerValueOrNil($.interfaceValue<io.Writer | null>(sink, "*main.byteSink", /* @__PURE__ */ $.pointerType("main.byteSink")))!)
@@ -72,7 +82,15 @@ export async function main(): globalThis.Promise<void> {
 
 	trace.Stop()
 
+	let snapshot = new byteSink()
+	let snapshot$: byteSink = snapshot == null ? $.pointerTarget<byteSink>(snapshot) : (snapshot as any).__isVarRef === true ? (snapshot as any).value : (snapshot as any).__goValue === undefined ? (snapshot as any) : $.pointerTarget<byteSink>(snapshot)
+	let [n, err] = await trace.FlightRecorder.prototype.WriteTo.call($.pointerValue<trace.FlightRecorder>(fr), $.pointerValueOrNil($.interfaceValue<io.Writer | null>(snapshot, "*main.byteSink", /* @__PURE__ */ $.pointerType("main.byteSink")))!)
+	if ((err != null) || (n != $.int64($.sliceLen((snapshot$ as byteSink).data)))) {
+		fmt.Println("ERROR: invalid snapshot", $.basicInterfaceValue(n, "int64"), (err as any))
+		return
+	}
 	fmt.Println(toHex($.pointerValue<byteSink>(sink).data))
+	fmt.Println(toHex((snapshot$ as byteSink).data))
 }
 
 var __goscriptStatic0$value: any

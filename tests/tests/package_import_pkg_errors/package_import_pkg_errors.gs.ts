@@ -2,7 +2,9 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
+import * as fmt from "@goscript/fmt/index.js"
 import * as errors from "@goscript/github.com/pkg/errors/index.js"
+import "@goscript/fmt/index.js"
 
 export async function main(): globalThis.Promise<void> {
 	// Test New
@@ -70,7 +72,27 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("Is check passed")
 	}
 
+	// Its unexported methods belong to the override package, not this caller.
+	let trace = ((null as errors.StackTrace) as errors.StackTrace)
+	let formatter: fmt.Formatter | null = $.namedValueInterfaceValue<fmt.Formatter | null>(trace, "errors.StackTrace", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
+	let [, hasTrace] = $.typeAssertTuple<errors.StackTrace>(formatter, /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uintptr", "errors.Frame"), "errors.StackTrace"))
+	await $.println("stack trace formatter", hasTrace)
 	await $.println("test finished")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({Format: (receiver: any, ...args: any[]) => (errors.StackTrace_Format as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uintptr", "errors.Frame"), "errors.StackTrace"))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ([$.methodSignature("Format", [["s", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]]), $.methodSignature("formatSlice", [["s", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]])])
 }
 
 var __goscriptAwait: any

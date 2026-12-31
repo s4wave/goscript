@@ -138,6 +138,11 @@ func testNil() {
 }
 
 func main() {
+	var rf io.ReaderFrom = &bytes.Buffer{}
+	readFrom := rf.ReadFrom
+	n, err := readFrom(strings.NewReader("abc"))
+	fmt.Println("ReadFrom method value", n, err)
+
 	testIO()
 	testNil()
 }

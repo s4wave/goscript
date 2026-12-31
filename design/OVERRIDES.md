@@ -323,6 +323,18 @@ function and method metadata:
 
 Imports from `@goscript/...` are discovered as copy dependencies automatically.
 
+Use `nativeDependencies` when the runtime needs the compiler to translate
+a Go package from source. For example, `net/http` uses Go's `mime/multipart`
+reader for streaming and parsed forms, including file uploads. GoScript
+uses the application's filesystem implementation if the reader spills to disk.
+Generated method descriptors cannot refer to private methods of a Go package
+implemented by an override.
+
+The compliance runner resolves these imports against each fixture's emitted
+graph. For local Vitest runs, `bun run typecheck` builds the HTTP dependencies
+in `.tmp/http-native`. Run it first when using Vitest directly. The standard
+`bun run test:js` command already does this.
+
 ### Step 3: Declare and test API parity
 
 Add a strict `parity.json` ledger for the package's exported Go symbols and a
@@ -393,6 +405,16 @@ functions and `File` methods that access files are async (see
 `io/fs` interfaces are already async where an implementation suspends, this
 only adds `await` to direct calls such as `os.ReadFile`. `io/fs.ReadFile` and
 `fs.FS.Open` may return a Promise for the same reason.
+
+## Runtime tracing
+
+`runtime/trace` supports one ordinary trace and one rolling flight recorder
+at a time. Both use the Go trace v2 encoder for user tasks, regions and logs.
+No Go scheduler or garbage collector runs in the JavaScript host. Those events
+are absent. The recorder estimates its retained bytes before string interning,
+and a snapshot includes the trace header and encoding overhead. Snapshot
+writes await the caller's writer. The Go tests in `tests/runtime_trace_proof_test.go`
+read both streams with the upstream Go trace reader.
 
 ## Representative Override Packages
 

@@ -460,7 +460,9 @@ func RunTypeScriptRunner(t *testing.T, workspaceDir, tempDir, tsRunner string) s
 	defer cancel()
 
 	workspace := tsworkspace.NewOwner(tempDir, workspaceDir)
-	phase := workspace.RunTool(ctx, tsworkspace.PhaseRuntime, tempDir, "bun", "--smol", "run", tsRunner)
+	// An import from a handwritten override lives outside tempDir. Use the
+	// same native dependency graph for those imports as for the fixture.
+	phase := workspace.RunTool(ctx, tsworkspace.PhaseRuntime, tempDir, "bun", "--smol", "--tsconfig-override", filepath.Join(tempDir, "tsconfig.json"), "run", tsRunner)
 	if phase.Failed() {
 		if ctx.Err() != nil {
 			t.Fatalf("bun run exceeded %s: %v\noutput: %s", complianceToolTimeout, phase.Error, phase.Output)
