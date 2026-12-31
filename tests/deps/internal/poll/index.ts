@@ -6,3 +6,7 @@ export { IsPollDescriptor, pollDesc } from "./fd_poll_js.gs.ts"
 export { SysFile } from "./fd_unixjs.gs.ts"
 export { TestHookDidSendFile, __goscript_get_TestHookDidSendFile, __goscript_init_TestHookDidSendFile, __goscript_set_TestHookDidSendFile } from "./sendfile.gs.ts"
 export { fdMutex } from "./fd_mutex.gs.ts"
+import "./fd.gs.ts"
+import "./sendfile.gs.ts"
+import { __goscript_package_init } from "./__goscript_package_init.gs.ts"
+await __goscript_package_init()

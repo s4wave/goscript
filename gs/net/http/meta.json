@@ -1,5 +1,6 @@
 {
   "nativeDependencies": [
+    "mime/multipart",
     "net/url"
   ],
   "asyncFunctions": {
@@ -46,7 +47,10 @@
     "Response.Write": true,
     "maxBytesReader.Read": true,
     "maxBytesReader.Close": true,
+    "Request.FormFile": true,
+    "Request.MultipartReader": true,
     "Request.ParseForm": true,
+    "Request.ParseMultipartForm": true,
     "cancelOnCloseBody.Read": true,
     "cancelOnCloseBody.Close": true,
     "Request.FormValue": true,

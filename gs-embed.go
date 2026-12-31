@@ -376,7 +376,6 @@ import "embed"
 //go:embed gs/runtime/trace/index.ts
 //go:embed gs/runtime/trace/meta.json
 //go:embed gs/runtime/trace/parity.json
-//go:embed gs/runtime/trace/stubs.gs.ts
 //go:embed gs/slices/index.ts
 //go:embed gs/slices/meta.json
 //go:embed gs/slices/slices.ts

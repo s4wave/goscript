@@ -2,88 +2,54 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as atomic from "@goscript/sync/atomic/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
-
 import type * as time from "@goscript/time/index.js"
-
-import * as __goscript_fd from "./fd.gs.ts"
-
-import * as __goscript_fd_fsync_posix from "./fd_fsync_posix.gs.ts"
-
-import * as __goscript_fd_poll_js from "./fd_poll_js.gs.ts"
-
-import * as __goscript_fd_posix from "./fd_posix.gs.ts"
-
-import * as __goscript_fd_unix from "./fd_unix.gs.ts"
-
-import * as __goscript_fd_unixjs from "./fd_unixjs.gs.ts"
-import "@goscript/sync/atomic/index.js"
+import type * as __goscript_fd from "./fd.gs.ts"
+import type * as __goscript_fd_fsync_posix from "./fd_fsync_posix.gs.ts"
+import type * as __goscript_fd_poll_js from "./fd_poll_js.gs.ts"
+import type * as __goscript_fd_posix from "./fd_posix.gs.ts"
+import type * as __goscript_fd_unix from "./fd_unix.gs.ts"
+import type * as __goscript_fd_unixjs from "./fd_unixjs.gs.ts"
 import "@goscript/syscall/index.js"
-import "./fd.gs.ts"
-import "./fd_fsync_posix.gs.ts"
-import "./fd_poll_js.gs.ts"
-import "./fd_posix.gs.ts"
-import "./fd_unix.gs.ts"
-import "./fd_unixjs.gs.ts"
+
+$.registerTypePackagePath("internal/poll", ["poll.fdMutex"])
 
 export class fdMutex {
-	public get state(): bigint {
-		return this._fields.state.value
-	}
-	public set state(value: bigint) {
-		this._fields.state.value = value
-	}
+	public declare state: bigint
 
-	public get rsema(): number {
-		return this._fields.rsema.value
-	}
-	public set rsema(value: number) {
-		this._fields.rsema.value = value
-	}
+	public declare rsema: number
 
-	public get wsema(): number {
-		return this._fields.wsema.value
-	}
-	public set wsema(value: number) {
-		this._fields.wsema.value = value
-	}
+	public declare wsema: number
 
-	public _fields: {
-		state: $.VarRef<bigint>
-		rsema: $.VarRef<number>
-		wsema: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{state?: bigint, rsema?: number, wsema?: number}>) {
-		this._fields = {
-			state: $.varRef(init?.state ?? (0n as bigint)),
-			rsema: $.varRef(init?.rsema ?? (0 as number)),
-			wsema: $.varRef(init?.wsema ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, state$?: bigint, rsema$?: number, wsema$?: number) {
+		this.state = state$ ?? 0n
+		this.rsema = rsema$ ?? 0
+		this.wsema = wsema$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): fdMutex {
-		const cloned = new fdMutex()
-		cloned._fields = {
-			state: $.varRef(this._fields.state.value),
-			rsema: $.varRef(this._fields.rsema.value),
-			wsema: $.varRef(this._fields.wsema.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new fdMutex(true, this.state, this.rsema, this.wsema)
+	}
+
+	public __goscriptAssign(source: fdMutex): this {
+		this.state = source.state
+		this.rsema = source.rsema
+		this.wsema = source.wsema
+		return this
 	}
 
 	public decref(): boolean {
-		const mu: fdMutex | $.VarRef<fdMutex> | null = this
+		const mu: fdMutex | $.VarRef<fdMutex> | null = this;
+		const mu$: fdMutex = mu == null ? $.pointerTarget<fdMutex>(mu) : (mu as any).__isVarRef === true ? (mu as any).value : (mu as any).__goValue === undefined ? (mu as any) : $.pointerTarget<fdMutex>(mu)
 		while (true) {
-			let old = atomic.LoadUint64($.pointerValue<fdMutex>(mu)._fields.state)
+			let old = atomic.LoadUint64($.fieldRef((mu$ as fdMutex), "state"))
 			if (($.uint64And(old, 8388600n)) == 0n) {
 				$.panic("inconsistent poll.fdMutex")
 			}
 			let _new = $.uint64Sub(old, 8n)
-			if (atomic.CompareAndSwapUint64($.pointerValue<fdMutex>(mu)._fields.state, old, _new)) {
+			if (atomic.CompareAndSwapUint64($.fieldRef((mu$ as fdMutex), "state"), old, _new)) {
 				return ($.uint64And(_new, 8388601n)) == 1n
 			}
 		}
@@ -91,9 +57,10 @@ export class fdMutex {
 	}
 
 	public incref(): boolean {
-		const mu: fdMutex | $.VarRef<fdMutex> | null = this
+		const mu: fdMutex | $.VarRef<fdMutex> | null = this;
+		const mu$: fdMutex = mu == null ? $.pointerTarget<fdMutex>(mu) : (mu as any).__isVarRef === true ? (mu as any).value : (mu as any).__goValue === undefined ? (mu as any) : $.pointerTarget<fdMutex>(mu)
 		while (true) {
-			let old = atomic.LoadUint64($.pointerValue<fdMutex>(mu)._fields.state)
+			let old = atomic.LoadUint64($.fieldRef((mu$ as fdMutex), "state"))
 			if (($.uint64And(old, 1n)) != 0n) {
 				return false
 			}
@@ -101,7 +68,7 @@ export class fdMutex {
 			if (($.uint64And(_new, 8388600n)) == 0n) {
 				$.panic("too many concurrent operations on a single file or socket (max 1048575)")
 			}
-			if (atomic.CompareAndSwapUint64($.pointerValue<fdMutex>(mu)._fields.state, old, _new)) {
+			if (atomic.CompareAndSwapUint64($.fieldRef((mu$ as fdMutex), "state"), old, _new)) {
 				return true
 			}
 		}
@@ -109,9 +76,10 @@ export class fdMutex {
 	}
 
 	public increfAndClose(): boolean {
-		const mu: fdMutex | $.VarRef<fdMutex> | null = this
+		const mu: fdMutex | $.VarRef<fdMutex> | null = this;
+		const mu$: fdMutex = mu == null ? $.pointerTarget<fdMutex>(mu) : (mu as any).__isVarRef === true ? (mu as any).value : (mu as any).__goValue === undefined ? (mu as any) : $.pointerTarget<fdMutex>(mu)
 		while (true) {
-			let old = atomic.LoadUint64($.pointerValue<fdMutex>(mu)._fields.state)
+			let old = atomic.LoadUint64($.fieldRef((mu$ as fdMutex), "state"))
 			if (($.uint64And(old, 1n)) != 0n) {
 				return false
 			}
@@ -122,16 +90,16 @@ export class fdMutex {
 			}
 			// Remove all read and write waiters.
 			_new = $.uint64AndNot(_new, 9223372036846387200n)
-			if (atomic.CompareAndSwapUint64($.pointerValue<fdMutex>(mu)._fields.state, old, _new)) {
+			if (atomic.CompareAndSwapUint64($.fieldRef((mu$ as fdMutex), "state"), old, _new)) {
 				// Wake all read and write waiters,
 				// they will observe closed flag after wakeup.
 				while (($.uint64And(old, 8796084633600n)) != 0n) {
 					old = $.uint64Sub(old, 8388608n)
-					runtime_Semrelease($.pointerValue<fdMutex>(mu)._fields.rsema)
+					runtime_Semrelease($.fieldRef((mu$ as fdMutex), "rsema"))
 				}
 				while (($.uint64And(old, 9223363240761753600n)) != 0n) {
 					old = $.uint64Sub(old, 8796093022208n)
-					runtime_Semrelease($.pointerValue<fdMutex>(mu)._fields.wsema)
+					runtime_Semrelease($.fieldRef((mu$ as fdMutex), "wsema"))
 				}
 				return true
 			}
@@ -139,29 +107,30 @@ export class fdMutex {
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
-	public rwlock(read: boolean): boolean {
-		const mu: fdMutex | $.VarRef<fdMutex> | null = this
-		let mutexBit: bigint = 0n
-		let mutexWait: bigint = 0n
-		let mutexMask: bigint = 0n
+	public rwlock(read: boolean, wait: boolean): boolean {
+		const mu: fdMutex | $.VarRef<fdMutex> | null = this;
+		const mu$: fdMutex = mu == null ? $.pointerTarget<fdMutex>(mu) : (mu as any).__isVarRef === true ? (mu as any).value : (mu as any).__goValue === undefined ? (mu as any) : $.pointerTarget<fdMutex>(mu)
+		let mutexBit = 0n
+		let mutexWait = 0n
+		let mutexMask = 0n
 		let mutexSema: $.VarRef<number> | null = null! as $.VarRef<number> | null
 		if (read) {
 			mutexBit = 2n
 			mutexWait = 8388608n
 			mutexMask = 8796084633600n
-			mutexSema = $.pointerValue<fdMutex>(mu)._fields.rsema
+			mutexSema = $.fieldRef((mu$ as fdMutex), "rsema")
 		} else {
 			mutexBit = 4n
 			mutexWait = 8796093022208n
 			mutexMask = 9223363240761753600n
-			mutexSema = $.pointerValue<fdMutex>(mu)._fields.wsema
+			mutexSema = $.fieldRef((mu$ as fdMutex), "wsema")
 		}
 		while (true) {
-			let old = atomic.LoadUint64($.pointerValue<fdMutex>(mu)._fields.state)
+			let old = atomic.LoadUint64($.fieldRef((mu$ as fdMutex), "state"))
 			if (($.uint64And(old, 1n)) != 0n) {
 				return false
 			}
-			let _new: bigint = 0n
+			let _new = 0n
 			if (($.uint64And(old, mutexBit)) == 0n) {
 				// Lock is free, acquire it.
 				_new = $.uint64Add(($.uint64Or(old, mutexBit)), 8n)
@@ -170,12 +139,15 @@ export class fdMutex {
 				}
 			} else {
 				// Wait for lock.
+				if (!wait) {
+					return false
+				}
 				_new = $.uint64Add(old, mutexWait)
 				if (($.uint64And(_new, mutexMask)) == 0n) {
 					$.panic("too many concurrent operations on a single file or socket (max 1048575)")
 				}
 			}
-			if (atomic.CompareAndSwapUint64($.pointerValue<fdMutex>(mu)._fields.state, old, _new)) {
+			if (atomic.CompareAndSwapUint64($.fieldRef((mu$ as fdMutex), "state"), old, _new)) {
 				if (($.uint64And(old, mutexBit)) == 0n) {
 					return true
 				}
@@ -186,24 +158,25 @@ export class fdMutex {
 	}
 
 	public rwunlock(read: boolean): boolean {
-		const mu: fdMutex | $.VarRef<fdMutex> | null = this
-		let mutexBit: bigint = 0n
-		let mutexWait: bigint = 0n
-		let mutexMask: bigint = 0n
+		const mu: fdMutex | $.VarRef<fdMutex> | null = this;
+		const mu$: fdMutex = mu == null ? $.pointerTarget<fdMutex>(mu) : (mu as any).__isVarRef === true ? (mu as any).value : (mu as any).__goValue === undefined ? (mu as any) : $.pointerTarget<fdMutex>(mu)
+		let mutexBit = 0n
+		let mutexWait = 0n
+		let mutexMask = 0n
 		let mutexSema: $.VarRef<number> | null = null! as $.VarRef<number> | null
 		if (read) {
 			mutexBit = 2n
 			mutexWait = 8388608n
 			mutexMask = 8796084633600n
-			mutexSema = $.pointerValue<fdMutex>(mu)._fields.rsema
+			mutexSema = $.fieldRef((mu$ as fdMutex), "rsema")
 		} else {
 			mutexBit = 4n
 			mutexWait = 8796093022208n
 			mutexMask = 9223363240761753600n
-			mutexSema = $.pointerValue<fdMutex>(mu)._fields.wsema
+			mutexSema = $.fieldRef((mu$ as fdMutex), "wsema")
 		}
 		while (true) {
-			let old = atomic.LoadUint64($.pointerValue<fdMutex>(mu)._fields.state)
+			let old = atomic.LoadUint64($.fieldRef((mu$ as fdMutex), "state"))
 			if ((($.uint64And(old, mutexBit)) == 0n) || (($.uint64And(old, 8388600n)) == 0n)) {
 				$.panic("inconsistent poll.fdMutex")
 			}
@@ -212,7 +185,7 @@ export class fdMutex {
 			if (($.uint64And(old, mutexMask)) != 0n) {
 				_new = $.uint64Sub(_new, mutexWait)
 			}
-			if (atomic.CompareAndSwapUint64($.pointerValue<fdMutex>(mu)._fields.state, old, _new)) {
+			if (atomic.CompareAndSwapUint64($.fieldRef((mu$ as fdMutex), "state"), old, _new)) {
 				if (($.uint64And(old, mutexMask)) != 0n) {
 					runtime_Semrelease(mutexSema)
 				}
@@ -225,9 +198,9 @@ export class fdMutex {
 	static __typeInfo = $.registerStructType(
 		"poll.fdMutex",
 		() => new fdMutex(),
-		[{ name: "decref", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "incref", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "increfAndClose", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "rwlock", args: [{ name: "read", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "rwunlock", args: [{ name: "read", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }],
+		() => [{ name: "decref", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "incref", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "increfAndClose", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "rwlock", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "rwunlock", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }],
 		fdMutex,
-		[{ name: "state", key: "state", type: { kind: $.TypeKind.Basic, name: "uint64" }, pkgPath: "internal/poll", index: [0], offset: 0, exported: false }, { name: "rsema", key: "rsema", type: { kind: $.TypeKind.Basic, name: "uint32" }, pkgPath: "internal/poll", index: [1], offset: 8, exported: false }, { name: "wsema", key: "wsema", type: { kind: $.TypeKind.Basic, name: "uint32" }, pkgPath: "internal/poll", index: [2], offset: 12, exported: false }]
+		() => [{ name: "state", key: "state", type: /* @__PURE__ */ $.basicType("uint64") }, { name: "rsema", key: "rsema", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "wsema", key: "wsema", type: /* @__PURE__ */ $.basicType("uint32") }]
 	)
 }
 
@@ -248,6 +221,14 @@ export const mutexRMask: number = 8796084633600
 export const mutexWWait: number = 8796093022208
 
 export const mutexWMask: number = 9223363240761753600
+
+export const readlock: boolean = true
+
+export const writeLock: boolean = false
+
+export const waitLock: boolean = true
+
+export const tryLock: boolean = false
 
 export const overflowMsg: string = "too many concurrent operations on a single file or socket (max 1048575)"
 

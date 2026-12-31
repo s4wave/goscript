@@ -2,97 +2,57 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as context from "@goscript/context/index.js"
-
 import * as bytealg from "@goscript/internal/bytealg/index.js"
-
 import * as godebug from "@goscript/internal/godebug/index.js"
-
 import * as nettrace from "@goscript/internal/nettrace/index.js"
-
 import * as netip from "@goscript/net/netip/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as os from "@goscript/os/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-
 import * as poll from "@goscript/internal/poll/index.js"
-
 import * as singleflight from "@goscript/internal/singleflight/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import * as atomic from "@goscript/sync/atomic/index.js"
-
 import type * as dnsmessage from "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-
-import * as __goscript__interface from "./interface.gs.ts"
-
+import type * as __goscript__interface from "./interface.gs.ts"
 import type * as __goscript_dnsclient from "./dnsclient.gs.ts"
-
-import * as __goscript_dnsclient_unix from "./dnsclient_unix.gs.ts"
-
+import type * as __goscript_dnsclient_unix from "./dnsclient_unix.gs.ts"
 import type * as __goscript_dnsconfig from "./dnsconfig.gs.ts"
-
 import * as __goscript_fd_fake from "./fd_fake.gs.ts"
-
-import * as __goscript_fd_js from "./fd_js.gs.ts"
-
+import type * as __goscript_fd_js from "./fd_js.gs.ts"
 import * as __goscript_hook from "./hook.gs.ts"
-
 import * as __goscript_ip from "./ip.gs.ts"
-
 import * as __goscript_iprawsock from "./iprawsock.gs.ts"
-
-import * as __goscript_iprawsock_posix from "./iprawsock_posix.gs.ts"
-
+import type * as __goscript_iprawsock_posix from "./iprawsock_posix.gs.ts"
 import * as __goscript_ipsock from "./ipsock.gs.ts"
-
 import * as __goscript_ipsock_posix from "./ipsock_posix.gs.ts"
-
 import * as __goscript_lookup from "./lookup.gs.ts"
-
 import * as __goscript_lookup_unix from "./lookup_unix.gs.ts"
-
-import * as __goscript_mac from "./mac.gs.ts"
-
-import * as __goscript_mptcpsock_stub from "./mptcpsock_stub.gs.ts"
-
+import type * as __goscript_mac from "./mac.gs.ts"
+import type * as __goscript_mptcpsock_stub from "./mptcpsock_stub.gs.ts"
 import * as __goscript_net from "./net.gs.ts"
-
-import * as __goscript_net_fake from "./net_fake.gs.ts"
-
+import type * as __goscript_net_fake from "./net_fake.gs.ts"
 import * as __goscript_parse from "./parse.gs.ts"
-
-import * as __goscript_sockaddr_posix from "./sockaddr_posix.gs.ts"
-
+import type * as __goscript_sockaddr_posix from "./sockaddr_posix.gs.ts"
 import * as __goscript_tcpsock from "./tcpsock.gs.ts"
-
 import * as __goscript_tcpsock_posix from "./tcpsock_posix.gs.ts"
-
 import type * as __goscript_tcpsock_unix from "./tcpsock_unix.gs.ts"
-
 import * as __goscript_udpsock from "./udpsock.gs.ts"
-
 import * as __goscript_udpsock_posix from "./udpsock_posix.gs.ts"
-
 import * as __goscript_unixsock from "./unixsock.gs.ts"
-
 import * as __goscript_unixsock_posix from "./unixsock_posix.gs.ts"
-import "@goscript/context/index.js"
-import "@goscript/internal/bytealg/index.js"
-import "@goscript/internal/godebug/index.js"
-import "@goscript/internal/nettrace/index.js"
+import "@goscript/slices/index.js"
+import "@goscript/internal/stringslite/index.js"
+import "@goscript/io/fs/index.js"
+import "@goscript/runtime/index.js"
+import "@goscript/cmp/index.js"
+import "@goscript/internal/strconv/index.js"
+import "@goscript/unsafe/index.js"
 import "@goscript/net/netip/index.js"
 import "@goscript/syscall/index.js"
-import "@goscript/time/index.js"
 import "@goscript/io/index.js"
 import "@goscript/os/index.js"
 import "@goscript/errors/index.js"
@@ -100,34 +60,24 @@ import "@goscript/internal/poll/index.js"
 import "@goscript/internal/singleflight/index.js"
 import "@goscript/sync/index.js"
 import "@goscript/sync/atomic/index.js"
-import "./interface.gs.ts"
-import "./dnsclient_unix.gs.ts"
 import "./fd_fake.gs.ts"
-import "./fd_js.gs.ts"
-import "./hook.gs.ts"
-import "./ip.gs.ts"
-import "./iprawsock.gs.ts"
-import "./iprawsock_posix.gs.ts"
-import "./ipsock.gs.ts"
-import "./ipsock_posix.gs.ts"
 import "./lookup.gs.ts"
-import "./lookup_unix.gs.ts"
-import "./mac.gs.ts"
-import "./mptcpsock_stub.gs.ts"
-import "./net.gs.ts"
-import "./net_fake.gs.ts"
-import "./parse.gs.ts"
-import "./sockaddr_posix.gs.ts"
-import "./tcpsock.gs.ts"
-import "./tcpsock_posix.gs.ts"
-import "./udpsock.gs.ts"
-import "./udpsock_posix.gs.ts"
-import "./unixsock.gs.ts"
-import "./unixsock_posix.gs.ts"
 
 export type mptcpStatusDial = number
 
+$.registerNamedValueType(
+	"*net.mptcpStatusDial",
+	{get: (receiver: any) => (mptcpStatusDial__get as any)(receiver), set: (receiver: any, ...args: any[]) => (mptcpStatusDial__set as any)(receiver, ...$.stripGenericTypeArgs(args))},
+	[$.methodSignature("get", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("set", [["use", /* @__PURE__ */ $.basicType("bool")]])]
+);
+
 export type mptcpStatusListen = number
+
+$.registerNamedValueType(
+	"*net.mptcpStatusListen",
+	{get: (receiver: any) => (mptcpStatusListen__get as any)(receiver), set: (receiver: any, ...args: any[]) => (mptcpStatusListen__set as any)(receiver, ...$.stripGenericTypeArgs(args))},
+	[$.methodSignature("get", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("set", [["use", /* @__PURE__ */ $.basicType("bool")]])]
+);
 
 export class Dialer {
 	// Timeout is the maximum amount of time a dial will wait for
@@ -142,34 +92,19 @@ export class Dialer {
 	// With or without a timeout, the operating system may impose
 	// its own earlier timeout. For instance, TCP timeouts are
 	// often around 3 minutes.
-	public get Timeout(): time.Duration {
-		return this._fields.Timeout.value
-	}
-	public set Timeout(value: time.Duration) {
-		this._fields.Timeout.value = value
-	}
+	public declare Timeout: time.Duration
 
 	// Deadline is the absolute point in time after which dials
 	// will fail. If Timeout is set, it may fail earlier.
 	// Zero means no deadline, or dependent on the operating system
 	// as with the Timeout option.
-	public get Deadline(): time.Time {
-		return this._fields.Deadline.value
-	}
-	public set Deadline(value: time.Time) {
-		this._fields.Deadline.value = value
-	}
+	public declare Deadline: time.Time
 
 	// LocalAddr is the local address to use when dialing an
 	// address. The address must be of a compatible type for the
 	// network being dialed.
 	// If nil, a local address is automatically chosen.
-	public get LocalAddr(): __goscript_net.Addr | null {
-		return this._fields.LocalAddr.value
-	}
-	public set LocalAddr(value: __goscript_net.Addr | null) {
-		this._fields.LocalAddr.value = value
-	}
+	public declare LocalAddr: __goscript_net.Addr | null
 
 	// DualStack previously enabled RFC 6555 Fast Fallback
 	// support, also known as "Happy Eyeballs", in which IPv4 is
@@ -178,27 +113,20 @@ export class Dialer {
 	//
 	// Deprecated: Fast Fallback is enabled by default. To
 	// disable, set FallbackDelay to a negative value.
-	public get DualStack(): boolean {
-		return this._fields.DualStack.value
-	}
-	public set DualStack(value: boolean) {
-		this._fields.DualStack.value = value
-	}
+	public declare DualStack: boolean
 
 	// FallbackDelay specifies the length of time to wait before
-	// spawning a RFC 6555 Fast Fallback connection. That is, this
-	// is the amount of time to wait for IPv6 to succeed before
-	// assuming that IPv6 is misconfigured and falling back to
-	// IPv4.
+	// spawning a RFC 6555 Fast Fallback connection.
+	//
+	// When dialing "tcp" and both IPv6 and IPv4 addresses are
+	// available, the address family of the first resolved address
+	// is treated as the primary. After FallbackDelay, a connection
+	// attempt to the other address family is started if the primary
+	// connection has not yet succeeded.
 	//
 	// If zero, a default delay of 300ms is used.
 	// A negative value disables Fast Fallback support.
-	public get FallbackDelay(): time.Duration {
-		return this._fields.FallbackDelay.value
-	}
-	public set FallbackDelay(value: time.Duration) {
-		this._fields.FallbackDelay.value = value
-	}
+	public declare FallbackDelay: time.Duration
 
 	// KeepAlive specifies the interval between keep-alive
 	// probes for an active network connection.
@@ -210,12 +138,7 @@ export class Dialer {
 	// system. Network protocols or operating systems that do
 	// not support keep-alive ignore this field.
 	// If negative, keep-alive probes are disabled.
-	public get KeepAlive(): time.Duration {
-		return this._fields.KeepAlive.value
-	}
-	public set KeepAlive(value: time.Duration) {
-		this._fields.KeepAlive.value = value
-	}
+	public declare KeepAlive: time.Duration
 
 	// KeepAliveConfig specifies the keep-alive probe configuration
 	// for an active network connection, when supported by the
@@ -224,32 +147,17 @@ export class Dialer {
 	// If KeepAliveConfig.Enable is true, keep-alive probes are enabled.
 	// If KeepAliveConfig.Enable is false and KeepAlive is negative,
 	// keep-alive probes are disabled.
-	public get KeepAliveConfig(): __goscript_tcpsock.KeepAliveConfig {
-		return this._fields.KeepAliveConfig.value
-	}
-	public set KeepAliveConfig(value: __goscript_tcpsock.KeepAliveConfig) {
-		this._fields.KeepAliveConfig.value = value
-	}
+	public declare KeepAliveConfig: __goscript_tcpsock.KeepAliveConfig
 
 	// Resolver optionally specifies an alternate resolver to use.
-	public get Resolver(): __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null {
-		return this._fields.Resolver.value
-	}
-	public set Resolver(value: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null) {
-		this._fields.Resolver.value = value
-	}
+	public declare Resolver: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null
 
 	// Cancel is an optional channel whose closure indicates that
 	// the dial should be canceled. Not all types of dials support
 	// cancellation.
 	//
 	// Deprecated: Use DialContext instead.
-	public get Cancel(): $.Channel<{}> | null {
-		return this._fields.Cancel.value
-	}
-	public set Cancel(value: $.Channel<{}> | null) {
-		this._fields.Cancel.value = value
-	}
+	public declare Cancel: $.Channel<{}> | null
 
 	// If Control is not nil, it is called after creating the network
 	// connection but before actually dialing.
@@ -261,12 +169,7 @@ export class Dialer {
 	// and other known networks are passed as-is.
 	//
 	// Control is ignored if ControlContext is not nil.
-	public get Control(): ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null {
-		return this._fields.Control.value
-	}
-	public set Control(value: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null) {
-		this._fields.Control.value = value
-	}
+	public declare Control: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
 
 	// If ControlContext is not nil, it is called after creating the network
 	// connection but before actually dialing.
@@ -278,112 +181,88 @@ export class Dialer {
 	// and other known networks are passed as-is.
 	//
 	// If ControlContext is not nil, Control is ignored.
-	public get ControlContext(): ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null {
-		return this._fields.ControlContext.value
-	}
-	public set ControlContext(value: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null) {
-		this._fields.ControlContext.value = value
-	}
+	public declare ControlContext: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
 
 	// If mptcpStatus is set to a value allowing Multipath TCP (MPTCP) to be
 	// used, any call to Dial with "tcp(4|6)" as network will use MPTCP if
 	// supported by the operating system.
-	public get mptcpStatus(): mptcpStatusDial {
-		return this._fields.mptcpStatus.value
-	}
-	public set mptcpStatus(value: mptcpStatusDial) {
-		this._fields.mptcpStatus.value = value
-	}
+	public declare mptcpStatus: mptcpStatusDial
 
-	public _fields: {
-		Timeout: $.VarRef<time.Duration>
-		Deadline: $.VarRef<time.Time>
-		LocalAddr: $.VarRef<__goscript_net.Addr | null>
-		DualStack: $.VarRef<boolean>
-		FallbackDelay: $.VarRef<time.Duration>
-		KeepAlive: $.VarRef<time.Duration>
-		KeepAliveConfig: $.VarRef<__goscript_tcpsock.KeepAliveConfig>
-		Resolver: $.VarRef<__goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null>
-		Cancel: $.VarRef<$.Channel<{}> | null>
-		Control: $.VarRef<((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null>
-		ControlContext: $.VarRef<((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null>
-		mptcpStatus: $.VarRef<mptcpStatusDial>
-	}
-
-	constructor(init?: Partial<{Timeout?: time.Duration, Deadline?: time.Time, LocalAddr?: __goscript_net.Addr | null, DualStack?: boolean, FallbackDelay?: time.Duration, KeepAlive?: time.Duration, KeepAliveConfig?: __goscript_tcpsock.KeepAliveConfig, Resolver?: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null, Cancel?: $.Channel<{}> | null, Control?: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null, ControlContext?: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null, mptcpStatus?: mptcpStatusDial}>) {
-		this._fields = {
-			Timeout: $.varRef(init?.Timeout ?? (0n as time.Duration)),
-			Deadline: $.varRef(init?.Deadline ? $.markAsStructValue($.cloneStructValue(init.Deadline)) : $.markAsStructValue(new time.Time())),
-			LocalAddr: $.varRef(init?.LocalAddr ?? (null! as __goscript_net.Addr | null)),
-			DualStack: $.varRef(init?.DualStack ?? (false as boolean)),
-			FallbackDelay: $.varRef(init?.FallbackDelay ?? (0n as time.Duration)),
-			KeepAlive: $.varRef(init?.KeepAlive ?? (0n as time.Duration)),
-			KeepAliveConfig: $.varRef(init?.KeepAliveConfig ? $.markAsStructValue($.cloneStructValue(init.KeepAliveConfig)) : $.markAsStructValue(new __goscript_tcpsock.KeepAliveConfig())),
-			Resolver: $.varRef(init?.Resolver ?? (null! as __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null)),
-			Cancel: $.varRef(init?.Cancel ?? (null! as $.Channel<{}> | null)),
-			Control: $.varRef(init?.Control ?? (null! as ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null)),
-			ControlContext: $.varRef(init?.ControlContext ?? (null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null)),
-			mptcpStatus: $.varRef(init?.mptcpStatus ?? (0 as mptcpStatusDial))
-		}
+	constructor(__goscriptValue?: boolean, Timeout$?: time.Duration, Deadline$?: time.Time, LocalAddr$?: __goscript_net.Addr | null, DualStack$?: boolean, FallbackDelay$?: time.Duration, KeepAlive$?: time.Duration, KeepAliveConfig$?: __goscript_tcpsock.KeepAliveConfig, Resolver$?: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null, Cancel$?: $.Channel<{}> | null, Control$?: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null, ControlContext$?: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null, mptcpStatus$?: mptcpStatusDial) {
+		this.Timeout = Timeout$ ?? 0n
+		this.Deadline = Deadline$ ?? $.markAsStructValue(new time.Time())
+		this.LocalAddr = LocalAddr$ ?? (null! as __goscript_net.Addr | null)
+		this.DualStack = DualStack$ ?? false
+		this.FallbackDelay = FallbackDelay$ ?? 0n
+		this.KeepAlive = KeepAlive$ ?? 0n
+		this.KeepAliveConfig = KeepAliveConfig$ ?? new __goscript_tcpsock.KeepAliveConfig(true)
+		this.Resolver = Resolver$ ?? (null! as __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null)
+		this.Cancel = Cancel$ ?? (null! as $.Channel<{}> | null)
+		this.Control = Control$ ?? (null! as ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null)
+		this.ControlContext = ControlContext$ ?? (null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null)
+		this.mptcpStatus = mptcpStatus$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Dialer {
-		const cloned = new Dialer()
-		cloned._fields = {
-			Timeout: $.varRef(this._fields.Timeout.value),
-			Deadline: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.Deadline.value))),
-			LocalAddr: $.varRef(this._fields.LocalAddr.value),
-			DualStack: $.varRef(this._fields.DualStack.value),
-			FallbackDelay: $.varRef(this._fields.FallbackDelay.value),
-			KeepAlive: $.varRef(this._fields.KeepAlive.value),
-			KeepAliveConfig: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.KeepAliveConfig.value))),
-			Resolver: $.varRef(this._fields.Resolver.value),
-			Cancel: $.varRef(this._fields.Cancel.value),
-			Control: $.varRef(this._fields.Control.value),
-			ControlContext: $.varRef(this._fields.ControlContext.value),
-			mptcpStatus: $.varRef(this._fields.mptcpStatus.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new Dialer(true, this.Timeout, $.markAsStructValue($.cloneStructValue(this.Deadline)), this.LocalAddr, this.DualStack, this.FallbackDelay, this.KeepAlive, this.KeepAliveConfig.clone(), this.Resolver, this.Cancel, this.Control, this.ControlContext, this.mptcpStatus)
+	}
+
+	public __goscriptAssign(source: Dialer): this {
+		this.Timeout = source.Timeout
+		$.assignStruct(this.Deadline, source.Deadline)
+		this.LocalAddr = $.assignFieldValue(this.LocalAddr, source.LocalAddr)
+		this.DualStack = source.DualStack
+		this.FallbackDelay = source.FallbackDelay
+		this.KeepAlive = source.KeepAlive
+		this.KeepAliveConfig.__goscriptAssign(source.KeepAliveConfig)
+		this.Resolver = source.Resolver
+		this.Cancel = source.Cancel
+		this.Control = source.Control
+		this.ControlContext = source.ControlContext
+		this.mptcpStatus = source.mptcpStatus
+		return this
 	}
 
 	public async Dial(network: string, address: string): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
-		return Dialer.prototype.DialContext.call(d, context.Background(), network, address)
+		const d: Dialer | $.VarRef<Dialer> | null = this;
+		return (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).DialContext(context.Background(), network, address) : Dialer.prototype.DialContext.call(d, context.Background(), network, address))
 	}
 
 	public async DialContext(ctx: context.Context | null, network: string, address: string): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		let __goscriptTuple0: any = await Dialer.prototype.dialCtx.call(d, ctx)
+		let __goscriptTuple0: any = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).dialCtx(ctx) : Dialer.prototype.dialCtx.call(d, ctx))
 		ctx = __goscriptTuple0[0]
-		let cancel = __goscriptTuple0[1]
-		__defer.defer(async () => { await cancel!() })
+		let cancel: context.CancelFunc | null = __goscriptTuple0[1]
+		const __goscriptDeferCallee0 = cancel
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee0!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 
 		// Shadow the nettrace (if any) during resolve so Connect events don't fire for DNS lookups.
 		let resolveCtx: context.Context | null = ctx
 		{
-			let __goscriptTuple1: any = $.typeAssertTuple<nettrace.Trace | $.VarRef<nettrace.Trace> | null>(await $.pointerValue<Exclude<context.Context, null>>(ctx).Value($.interfaceValue($.markAsStructValue(new nettrace.TraceKey()), "nettrace.TraceKey", "nettrace.TraceKey")), { kind: $.TypeKind.Pointer, elemType: "nettrace.Trace" })
+			let __goscriptTuple1: any = $.typeAssertTuple<nettrace.Trace | $.VarRef<nettrace.Trace> | null>((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Value($.structInterfaceValue(new nettrace.TraceKey(true), "nettrace.TraceKey", "nettrace.TraceKey")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), /* @__PURE__ */ $.pointerType("nettrace.Trace"))
 			let trace: nettrace.Trace | $.VarRef<nettrace.Trace> | null = __goscriptTuple1[0]
 			if (trace != null) {
-				let shadow = $.varRef($.markAsStructValue($.cloneStructValue($.pointerValue<nettrace.Trace>(trace))))
+				let shadow = $.varRef(($.pointerValue<nettrace.Trace>(trace)).clone())
 				shadow.value.ConnectStart = (null as ((network: string, addr: string) => void) | null)
 				shadow.value.ConnectDone = (null as ((network: string, addr: string, err: $.GoError) => void) | null)
-				resolveCtx = context.WithValue($.pointerValueOrNil(resolveCtx)!, $.interfaceValue($.markAsStructValue(new nettrace.TraceKey()), "nettrace.TraceKey", "nettrace.TraceKey"), $.interfaceValue(shadow, "*nettrace.Trace", { kind: $.TypeKind.Pointer, elemType: "nettrace.Trace" }))
+				resolveCtx = context.WithValue($.pointerValueOrNil(resolveCtx)!, $.structInterfaceValue(new nettrace.TraceKey(true), "nettrace.TraceKey", "nettrace.TraceKey"), $.interfaceValue(shadow, "*nettrace.Trace", /* @__PURE__ */ $.pointerType("nettrace.Trace")))
 			}
 		}
 
-		let __goscriptTuple2: any = await __goscript_lookup.Resolver.prototype.resolveAddrList.call(Dialer.prototype.resolver.call(d), resolveCtx, "dial", network, address, $.pointerValue<Dialer>(d).LocalAddr)
+		let __goscriptTuple2: any = await __goscript_lookup.Resolver.prototype.resolveAddrList.call((d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).resolver() : Dialer.prototype.resolver.call(d)), resolveCtx, "dial", network, address, $.pointerValue<Dialer>(d).LocalAddr)
 		let addrs: __goscript_ipsock.addrList = (__goscriptTuple2[0] as __goscript_ipsock.addrList)
-		let err = __goscriptTuple2[1]
+		let err: $.GoError = __goscriptTuple2[1]
 		if (err != null) {
-			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "dial", Net: network, Source: null, Addr: null, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "dial", network, null, null, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 		}
 
-		let sd: sysDialer | $.VarRef<sysDialer> | null = new sysDialer({Dialer: $.markAsStructValue($.cloneStructValue($.pointerValue<Dialer>(d))), network: network, address: address})
+		let sd = new sysDialer(false, ($.pointerValue<Dialer>(d)).clone(), network, address)
 
 		let primaries: __goscript_ipsock.addrList = null! as __goscript_ipsock.addrList
 		let fallbacks: __goscript_ipsock.addrList = null! as __goscript_ipsock.addrList
-		if (Dialer.prototype.dualStack.call(d) && ($.stringEqual(network, "tcp"))) {
+		if ((d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).dualStack() : Dialer.prototype.dualStack.call(d)) && ($.stringEqual(network, "tcp"))) {
 			let __goscriptTuple3: any = await __goscript_ipsock.addrList_partition(addrs, __goscript_ipsock.isIPv4)
 			primaries = (__goscriptTuple3[0] as __goscript_ipsock.addrList)
 			fallbacks = (__goscriptTuple3[1] as __goscript_ipsock.addrList)
@@ -391,89 +270,118 @@ export class Dialer {
 			primaries = (addrs as __goscript_ipsock.addrList)
 		}
 
-		return await sysDialer.prototype.dialParallel.call(sd, ctx, (primaries as __goscript_ipsock.addrList), (fallbacks as __goscript_ipsock.addrList))
+		return await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialParallel(ctx, (primaries as __goscript_ipsock.addrList), (fallbacks as __goscript_ipsock.addrList)) : sysDialer.prototype.dialParallel.call(sd, ctx, (primaries as __goscript_ipsock.addrList), (fallbacks as __goscript_ipsock.addrList)))
 	}
 
 	public async DialIP(ctx: context.Context | null, network: string, laddr: netip.Addr, raddr: netip.Addr): globalThis.Promise<[__goscript_iprawsock.IPConn | $.VarRef<__goscript_iprawsock.IPConn> | null, $.GoError]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		let __goscriptTuple4: any = await Dialer.prototype.dialCtx.call(d, ctx)
+		let __goscriptTuple4: any = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).dialCtx(ctx) : Dialer.prototype.dialCtx.call(d, ctx))
 		ctx = __goscriptTuple4[0]
-		let cancel = __goscriptTuple4[1]
-		__defer.defer(async () => { await cancel!() })
-		return await __goscript_iprawsock.dialIP(ctx, d, network, __goscript_iprawsock.ipAddrFromAddr($.markAsStructValue($.cloneStructValue(laddr))), __goscript_iprawsock.ipAddrFromAddr($.markAsStructValue($.cloneStructValue(raddr))))
+		let cancel: context.CancelFunc | null = __goscriptTuple4[1]
+		const __goscriptDeferCallee1 = cancel
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let laddrIP: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = null! as __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null
+		let raddrIP: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = null! as __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null
+		if (laddr.IsValid()) {
+			laddrIP = __goscript_iprawsock.ipAddrFromAddr(laddr)
+		}
+		if (raddr.IsValid()) {
+			raddrIP = __goscript_iprawsock.ipAddrFromAddr(raddr)
+		}
+		return await __goscript_iprawsock.dialIP(ctx, d, network, laddrIP, raddrIP)
 	}
 
 	public async DialTCP(ctx: context.Context | null, network: string, laddr: netip.AddrPort, raddr: netip.AddrPort): globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		let __goscriptTuple5: any = await Dialer.prototype.dialCtx.call(d, ctx)
+		let __goscriptTuple5: any = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).dialCtx(ctx) : Dialer.prototype.dialCtx.call(d, ctx))
 		ctx = __goscriptTuple5[0]
-		let cancel = __goscriptTuple5[1]
-		__defer.defer(async () => { await cancel!() })
-		return await __goscript_tcpsock.dialTCP(ctx, d, network, __goscript_tcpsock.TCPAddrFromAddrPort($.markAsStructValue($.cloneStructValue(laddr))), __goscript_tcpsock.TCPAddrFromAddrPort($.markAsStructValue($.cloneStructValue(raddr))))
+		let cancel: context.CancelFunc | null = __goscriptTuple5[1]
+		const __goscriptDeferCallee2 = cancel
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let laddrTCP: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = null! as __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null
+		let raddrTCP: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = null! as __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null
+		if (laddr.IsValid()) {
+			laddrTCP = __goscript_tcpsock.TCPAddrFromAddrPort(laddr)
+		}
+		if (raddr.IsValid()) {
+			raddrTCP = __goscript_tcpsock.TCPAddrFromAddrPort(raddr)
+		}
+		return await __goscript_tcpsock.dialTCP(ctx, d, network, laddrTCP, raddrTCP)
 	}
 
 	public async DialUDP(ctx: context.Context | null, network: string, laddr: netip.AddrPort, raddr: netip.AddrPort): globalThis.Promise<[__goscript_udpsock.UDPConn | $.VarRef<__goscript_udpsock.UDPConn> | null, $.GoError]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		let __goscriptTuple6: any = await Dialer.prototype.dialCtx.call(d, ctx)
+		let __goscriptTuple6: any = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).dialCtx(ctx) : Dialer.prototype.dialCtx.call(d, ctx))
 		ctx = __goscriptTuple6[0]
-		let cancel = __goscriptTuple6[1]
-		__defer.defer(async () => { await cancel!() })
-		return await __goscript_udpsock.dialUDP(ctx, d, network, __goscript_udpsock.UDPAddrFromAddrPort($.markAsStructValue($.cloneStructValue(laddr))), __goscript_udpsock.UDPAddrFromAddrPort($.markAsStructValue($.cloneStructValue(raddr))))
+		let cancel: context.CancelFunc | null = __goscriptTuple6[1]
+		const __goscriptDeferCallee3 = cancel
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee3!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		let laddrUDP: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = null! as __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null
+		let raddrUDP: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = null! as __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null
+		if (laddr.IsValid()) {
+			laddrUDP = __goscript_udpsock.UDPAddrFromAddrPort(laddr)
+		}
+		if (raddr.IsValid()) {
+			raddrUDP = __goscript_udpsock.UDPAddrFromAddrPort(raddr)
+		}
+		return await __goscript_udpsock.dialUDP(ctx, d, network, laddrUDP, raddrUDP)
 	}
 
 	public async DialUnix(ctx: context.Context | null, network: string, laddr: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null, raddr: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null): globalThis.Promise<[__goscript_unixsock.UnixConn | $.VarRef<__goscript_unixsock.UnixConn> | null, $.GoError]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		let __goscriptTuple7: any = await Dialer.prototype.dialCtx.call(d, ctx)
+		let __goscriptTuple7: any = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).dialCtx(ctx) : Dialer.prototype.dialCtx.call(d, ctx))
 		ctx = __goscriptTuple7[0]
-		let cancel = __goscriptTuple7[1]
-		__defer.defer(async () => { await cancel!() })
+		let cancel: context.CancelFunc | null = __goscriptTuple7[1]
+		const __goscriptDeferCallee4 = cancel
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee4!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 		return await __goscript_unixsock.dialUnix(ctx, d, network, laddr, raddr)
 	}
 
 	public MultipathTCP(): boolean {
-		const d: Dialer | $.VarRef<Dialer> | null = this
-		return mptcpStatusDial__get($.pointerValue<Dialer>(d)._fields.mptcpStatus)
+		const d: Dialer | $.VarRef<Dialer> | null = this;
+		return mptcpStatusDial__get($.transientFieldRef($.unsafePointer($.pointedPart<Dialer>(d), __goscriptStatic0()), "mptcpStatus"))
 	}
 
 	public SetMultipathTCP(use: boolean): void {
-		const d: Dialer | $.VarRef<Dialer> | null = this
-		mptcpStatusDial__set($.pointerValue<Dialer>(d)._fields.mptcpStatus, use)
+		const d: Dialer | $.VarRef<Dialer> | null = this;
+		mptcpStatusDial__set($.transientFieldRef($.unsafePointer($.pointedPart<Dialer>(d), __goscriptStatic0()), "mptcpStatus"), use)
 	}
 
 	public async deadline(ctx: context.Context | null, now: time.Time): globalThis.Promise<time.Time> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
-		let earliest: time.Time = $.markAsStructValue(new time.Time())
-		if ($.pointerValue<Dialer>(d).Timeout != 0n) {
-			earliest = $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(now)).Add($.pointerValue<Dialer>(d).Timeout)))
+		const d: Dialer | $.VarRef<Dialer> | null = this;
+		let earliest = $.markAsStructValue(new time.Time())
+		const d$: Dialer = d == null ? $.pointerTarget<Dialer>(d) : (d as any).__isVarRef === true ? (d as any).value : (d as any).__goValue === undefined ? (d as any) : $.pointerTarget<Dialer>(d)
+		if ((d$ as Dialer).Timeout != 0n) {
+			earliest = $.assignStruct(earliest, $.markAsStructValue($.cloneStructValue(now)).Add((d$ as Dialer).Timeout))
 		}
 		{
-			let [__goscriptShadow0, ok] = await $.pointerValue<Exclude<context.Context, null>>(ctx).Deadline()
+			let [__goscriptShadow0, ok] = ((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Deadline(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [time.Time, boolean])
 			if (ok) {
-				earliest = $.markAsStructValue($.cloneStructValue(minNonzeroTime($.markAsStructValue($.cloneStructValue(earliest)), $.markAsStructValue($.cloneStructValue(__goscriptShadow0)))))
+				earliest = $.assignStruct(earliest, minNonzeroTime(earliest, __goscriptShadow0))
 			}
 		}
-		return $.markAsStructValue($.cloneStructValue(minNonzeroTime($.markAsStructValue($.cloneStructValue(earliest)), $.markAsStructValue($.cloneStructValue($.pointerValue<Dialer>(d).Deadline)))))
+		return minNonzeroTime(earliest, $.markAsStructValue($.cloneStructValue((d$ as Dialer).Deadline)))
 	}
 
 	public async dialCtx(ctx: context.Context | null): globalThis.Promise<[context.Context | null, context.CancelFunc | null]> {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		if (ctx == null) {
 			$.panic("nil context")
 		}
-		let deadline = $.markAsStructValue($.cloneStructValue(await Dialer.prototype.deadline.call(d, ctx, $.markAsStructValue($.cloneStructValue(time.Now())))))
+		let deadline = await (d !== null && (d as any).__isVarRef !== true && (d as any).__goValue === undefined ? ((d as any) as Dialer).deadline(ctx, $.markAsStructValue($.cloneStructValue(time.Now()))) : Dialer.prototype.deadline.call(d, ctx, $.markAsStructValue($.cloneStructValue(time.Now()))))
 		let cancel1: context.CancelFunc | null = null! as context.CancelFunc | null
 		let cancel2: context.CancelFunc | null = null! as context.CancelFunc | null
 		if (!$.markAsStructValue($.cloneStructValue(deadline)).IsZero()) {
-			await __goscript_hook.testHookStepTime!()
+			void (__goscriptAwait = __goscript_hook.testHookStepTime!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			{
-				let [__goscriptShadow1, ok] = await $.pointerValue<Exclude<context.Context, null>>(ctx).Deadline()
+				let [__goscriptShadow1, ok] = ((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Deadline(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [time.Time, boolean])
 				if (!ok || $.markAsStructValue($.cloneStructValue(deadline)).Before($.markAsStructValue($.cloneStructValue(__goscriptShadow1)))) {
 					let subCtx: context.Context | null = null! as context.Context | null
-					let __goscriptTuple8: any = context.WithDeadline($.pointerValueOrNil(ctx)!, $.markAsStructValue($.cloneStructValue(deadline)))
+					let __goscriptTuple8: any = context.WithDeadline($.pointerValueOrNil(ctx)!, deadline)
 					subCtx = __goscriptTuple8[0]
 					cancel1 = __goscriptTuple8[1]
 					ctx = subCtx
@@ -481,53 +389,49 @@ export class Dialer {
 			}
 		}
 		{
-			let oldCancel: $.Channel<{}> | null = $.pointerValue<Dialer>(d).Cancel
+			let oldCancel = $.pointerValue<Dialer>(d).Cancel
 			if (oldCancel != null) {
-				let [subCtx, __goscriptShadow2] = context.WithCancel($.pointerValueOrNil(ctx)!)
-				$.go(async () => { await (async (): globalThis.Promise<void> => {
-					const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, void>([
+				let subCtx: context.Context | null = null! as context.Context | null
+				let __goscriptTuple9: any = context.WithCancel($.pointerValueOrNil(ctx)!)
+				subCtx = __goscriptTuple9[0]
+				cancel2 = __goscriptTuple9[1]
+				$.go(async () => {
+					const __goscriptSelect0 = await $.selectStatement([[oldCancel], [((__goscriptAwait = (subCtx !== null && (subCtx as any).__isVarRef !== true && ((subCtx as any).__goValue === undefined || (subCtx as any).__goType?.charCodeAt(0) !== 42) ? (subCtx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(subCtx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)]])
+					switch (__goscriptSelect0.id) {
+						case 0:
 						{
-							id: 0,
-							isSend: false,
-							channel: oldCancel,
-							onSelected: async (__goscriptSelect0Result) => {
-								await __goscriptShadow2!()
-							}
-						},
-						{
-							id: 1,
-							isSend: false,
-							channel: await $.pointerValue<Exclude<context.Context, null>>(subCtx).Done(),
-							onSelected: async (__goscriptSelect0Result) => {
-							}
+							void (__goscriptAwait = cancel2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+							break
 						}
-					], false)
-					if (__goscriptSelect0HasReturn) {
-						return __goscriptSelect0Value
+						default:
+						{
+							break
+						}
 					}
-				})() })
+				})
 				ctx = subCtx
 			}
 		}
-		return [ctx, $.functionValue(async (): globalThis.Promise<void> => {
+		return [ctx, $.functionValue(async () => {
 			if (cancel1 != null) {
-				await cancel1!()
+				void (__goscriptAwait = cancel1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			}
 			if (cancel2 != null) {
-				await cancel2!()
+				void (__goscriptAwait = cancel2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			}
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))]
+		}, __goscriptStatic1())]
 	}
 
 	public dualStack(): boolean {
-		const d: Dialer | $.VarRef<Dialer> | null = this
+		const d: Dialer | $.VarRef<Dialer> | null = this;
 		return $.pointerValue<Dialer>(d).FallbackDelay >= 0n
 	}
 
 	public fallbackDelay(): time.Duration {
-		const d: Dialer | $.VarRef<Dialer> | null = this
-		if ($.pointerValue<Dialer>(d).FallbackDelay > 0n) {
-			return $.pointerValue<Dialer>(d).FallbackDelay
+		const d: Dialer | $.VarRef<Dialer> | null = this;
+		const d$: Dialer = d == null ? $.pointerTarget<Dialer>(d) : (d as any).__isVarRef === true ? (d as any).value : (d as any).__goValue === undefined ? (d as any) : $.pointerTarget<Dialer>(d)
+		if ((d$ as Dialer).FallbackDelay > 0n) {
+			return (d$ as Dialer).FallbackDelay
 		} else {
 			return 300000000n
 		}
@@ -535,9 +439,10 @@ export class Dialer {
 	}
 
 	public resolver(): __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null {
-		const d: Dialer | $.VarRef<Dialer> | null = this
-		if ($.pointerValue<Dialer>(d).Resolver != null) {
-			return $.pointerValue<Dialer>(d).Resolver
+		const d: Dialer | $.VarRef<Dialer> | null = this;
+		const d$: Dialer = d == null ? $.pointerTarget<Dialer>(d) : (d as any).__isVarRef === true ? (d as any).value : (d as any).__goValue === undefined ? (d as any) : $.pointerTarget<Dialer>(d)
+		if ((d$ as Dialer).Resolver != null) {
+			return (d$ as Dialer).Resolver
 		}
 		return __goscript_lookup.DefaultResolver
 	}
@@ -545,74 +450,48 @@ export class Dialer {
 	static __typeInfo = $.registerStructType(
 		"net.Dialer",
 		() => new Dialer(),
-		[{ name: "Dial", args: [{ name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.Conn" }, { name: "_r1", type: "error" }] }, { name: "DialContext", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.Conn" }, { name: "_r1", type: "error" }] }, { name: "DialIP", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: "netip.Addr" }, { name: "raddr", type: "netip.Addr" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.IPConn" } }, { name: "_r1", type: "error" }] }, { name: "DialTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: "netip.AddrPort" }, { name: "raddr", type: "netip.AddrPort" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" } }, { name: "_r1", type: "error" }] }, { name: "DialUDP", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: "netip.AddrPort" }, { name: "raddr", type: "netip.AddrPort" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" } }, { name: "_r1", type: "error" }] }, { name: "DialUnix", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixConn" } }, { name: "_r1", type: "error" }] }, { name: "MultipathTCP", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "SetMultipathTCP", args: [{ name: "use", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [] }, { name: "deadline", args: [{ name: "ctx", type: "context.Context" }, { name: "now", type: "time.Time" }], returns: [{ name: "earliest", type: "time.Time" }] }, { name: "dialCtx", args: [{ name: "ctx", type: "context.Context" }], returns: [{ name: "_r0", type: "context.Context" }, { name: "_r1", type: ({ kind: $.TypeKind.Function, name: "context.CancelFunc", params: [], results: [] } as $.FunctionTypeInfo) }] }, { name: "dualStack", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "fallbackDelay", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" } }] }, { name: "resolver", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" } }] }],
+		() => [{ name: "Dial", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "DialContext", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "DialIP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.IPConn") }, { type: "error" }], pointerReceiver: true }, { name: "DialTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPConn") }, { type: "error" }], pointerReceiver: true }, { name: "DialUDP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UDPConn") }, { type: "error" }], pointerReceiver: true }, { name: "DialUnix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UnixConn") }, { type: "error" }], pointerReceiver: true }, { name: "MultipathTCP", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "SetMultipathTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "deadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "time.Time" }], pointerReceiver: true }, { name: "dialCtx", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "context.Context" }, { type: ({ kind: $.TypeKind.Function, name: "context.CancelFunc", params: [], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "dualStack", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "fallbackDelay", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }], pointerReceiver: true }, { name: "resolver", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("net.Resolver") }], pointerReceiver: true }],
 		Dialer,
-		[{ name: "Timeout", key: "Timeout", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" }, index: [0], offset: 0, exported: true }, { name: "Deadline", key: "Deadline", type: "time.Time", index: [1], offset: 8, exported: true }, { name: "LocalAddr", key: "LocalAddr", type: "net.Addr", index: [2], offset: 32, exported: true }, { name: "DualStack", key: "DualStack", type: { kind: $.TypeKind.Basic, name: "bool" }, index: [3], offset: 48, exported: true }, { name: "FallbackDelay", key: "FallbackDelay", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" }, index: [4], offset: 56, exported: true }, { name: "KeepAlive", key: "KeepAlive", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" }, index: [5], offset: 64, exported: true }, { name: "KeepAliveConfig", key: "KeepAliveConfig", type: "net.KeepAliveConfig", index: [6], offset: 72, exported: true }, { name: "Resolver", key: "Resolver", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" }, index: [7], offset: 104, exported: true }, { name: "Cancel", key: "Cancel", type: { kind: $.TypeKind.Channel, direction: "receive", elemType: { kind: $.TypeKind.Struct, methods: [], fields: [] } }, index: [8], offset: 112, exported: true }, { name: "Control", key: "Control", type: ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo), index: [9], offset: 120, exported: true }, { name: "ControlContext", key: "ControlContext", type: ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo), index: [10], offset: 128, exported: true }, { name: "mptcpStatus", key: "mptcpStatus", type: { kind: $.TypeKind.Basic, name: "uint8", typeName: "net.mptcpStatusDial" }, pkgPath: "net", index: [11], offset: 136, exported: false }]
+		() => [{ name: "Timeout", key: "Timeout", type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }, { name: "Deadline", key: "Deadline", type: "time.Time", goSize: [24, 8] }, { name: "LocalAddr", key: "LocalAddr", type: "net.Addr" }, { name: "DualStack", key: "DualStack", type: /* @__PURE__ */ $.basicType("bool") }, { name: "FallbackDelay", key: "FallbackDelay", type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }, { name: "KeepAlive", key: "KeepAlive", type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }, { name: "KeepAliveConfig", key: "KeepAliveConfig", type: "net.KeepAliveConfig" }, { name: "Resolver", key: "Resolver", type: /* @__PURE__ */ $.pointerType("net.Resolver") }, { name: "Cancel", key: "Cancel", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive") }, { name: "Control", key: "Control", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo) }, { name: "ControlContext", key: "ControlContext", type: ({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo) }, { name: "mptcpStatus", key: "mptcpStatus", type: /* @__PURE__ */ $.basicType("uint8", "net.mptcpStatusDial") }]
 	)
 }
 
 export class sysDialer {
-	public get Dialer(): Dialer {
-		return this._fields.Dialer.value
-	}
-	public set Dialer(value: Dialer) {
-		this._fields.Dialer.value = value
-	}
+	public declare Dialer: Dialer
 
-	public get network(): string {
-		return this._fields.network.value
-	}
-	public set network(value: string) {
-		this._fields.network.value = value
-	}
+	public declare network: string
 
-	public get address(): string {
-		return this._fields.address.value
-	}
-	public set address(value: string) {
-		this._fields.address.value = value
-	}
+	public declare address: string
 
-	public get testHookDialTCP(): ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null {
-		return this._fields.testHookDialTCP.value
-	}
-	public set testHookDialTCP(value: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null) {
-		this._fields.testHookDialTCP.value = value
-	}
+	public declare testHookDialTCP: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null
 
-	public _fields: {
-		Dialer: $.VarRef<Dialer>
-		network: $.VarRef<string>
-		address: $.VarRef<string>
-		testHookDialTCP: $.VarRef<((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null>
-	}
-
-	constructor(init?: Partial<{Dialer?: Dialer, network?: string, address?: string, testHookDialTCP?: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null}>) {
-		this._fields = {
-			Dialer: $.varRef(init?.Dialer ? $.markAsStructValue($.cloneStructValue(init.Dialer)) : $.markAsStructValue(new Dialer())),
-			network: $.varRef(init?.network ?? ("" as string)),
-			address: $.varRef(init?.address ?? ("" as string)),
-			testHookDialTCP: $.varRef(init?.testHookDialTCP ?? (null! as ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null))
-		}
+	constructor(__goscriptValue?: boolean, Dialer$?: Dialer, network$?: string, address$?: string, testHookDialTCP$?: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null) {
+		this.Dialer = Dialer$ ?? new Dialer(true)
+		this.network = network$ ?? ""
+		this.address = address$ ?? ""
+		this.testHookDialTCP = testHookDialTCP$ ?? (null! as ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): sysDialer {
-		const cloned = new sysDialer()
-		cloned._fields = {
-			Dialer: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.Dialer.value))),
-			network: $.varRef(this._fields.network.value),
-			address: $.varRef(this._fields.address.value),
-			testHookDialTCP: $.varRef(this._fields.testHookDialTCP.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new sysDialer(true, this.Dialer.clone(), this.network, this.address, this.testHookDialTCP)
+	}
+
+	public __goscriptAssign(source: sysDialer): this {
+		this.Dialer.__goscriptAssign(source.Dialer)
+		this.network = source.network
+		this.address = source.address
+		this.testHookDialTCP = source.testHookDialTCP
+		return this
 	}
 
 	public async dialIP(ctx: context.Context | null, laddr: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null, raddr: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null): globalThis.Promise<[__goscript_iprawsock.IPConn | $.VarRef<__goscript_iprawsock.IPConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
-		let __goscriptTuple10: any = await parseNetwork(ctx, $.pointerValue<sysDialer>(sd).network, true)
-		let network = __goscriptTuple10[0]
-		let proto = __goscriptTuple10[1]
-		let err = __goscriptTuple10[2]
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
+		let __goscriptTuple11: any = await parseNetwork(ctx, (sd$ as sysDialer).network, true)
+		let network: string = __goscriptTuple11[0]
+		let proto: number = __goscriptTuple11[1]
+		let err: $.GoError = __goscriptTuple11[2]
 		if (err != null) {
 			return [null, err]
 		}
@@ -625,19 +504,19 @@ export class sysDialer {
 			}
 			default:
 			{
-				return [null, $.namedValueInterfaceValue<$.GoError>($.pointerValue<sysDialer>(sd).network, "net.UnknownNetworkError", {"Error": __goscript_net.UnknownNetworkError_Error}, { kind: $.TypeKind.Basic, name: "string", typeName: "net.UnknownNetworkError" })]
+				return [null, $.namedValueInterfaceValue<$.GoError>((sd$ as sysDialer).network, "net.UnknownNetworkError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 				break
 			}
 		}
-		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = $.pointerValue<sysDialer>(sd).Dialer.ControlContext
-		if ((ctrlCtxFn == null) && ($.pointerValue<sysDialer>(sd).Dialer.Control != null)) {
+		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = (sd$ as sysDialer).Dialer.ControlContext
+		if ((ctrlCtxFn == null) && ((sd$ as sysDialer).Dialer.Control != null)) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysDialer>(sd).Dialer.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sd$ as sysDialer).Dialer.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple11: any = await __goscript_ipsock_posix.internetSocket(ctx, network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.IPAddr", { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.IPAddr", { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }), syscall.SOCK_RAW, proto, "dial", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple11[0]
-		err = __goscriptTuple11[1]
+		let __goscriptTuple12: any = await __goscript_ipsock_posix.internetSocket(ctx, network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.IPAddr", /* @__PURE__ */ $.pointerType("net.IPAddr")), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.IPAddr", /* @__PURE__ */ $.pointerType("net.IPAddr")), 3, proto, "dial", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple12[0]
+		err = __goscriptTuple12[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -645,74 +524,48 @@ export class sysDialer {
 	}
 
 	public async dialMPTCP(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null): globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
-		return sysDialer.prototype.dialTCP.call(sd, ctx, laddr, raddr)
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		return (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialTCP(ctx, laddr, raddr) : sysDialer.prototype.dialTCP.call(sd, ctx, laddr, raddr))
 	}
 
 	public async dialParallel(ctx: context.Context | null, primaries: __goscript_ipsock.addrList, fallbacks: __goscript_ipsock.addrList): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		if ($.len((fallbacks as __goscript_ipsock.addrList)) == 0) {
-			return sysDialer.prototype.dialSerial.call(sd, ctx, (primaries as __goscript_ipsock.addrList))
+		if ($.sliceLen((fallbacks as __goscript_ipsock.addrList)) == 0) {
+			return await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialSerial(ctx, (primaries as __goscript_ipsock.addrList)) : sysDialer.prototype.dialSerial.call(sd, ctx, (primaries as __goscript_ipsock.addrList)))
 		}
 
-		let returned: $.Channel<{}> | null = $.makeChannel<{}>(0, {}, "both")
-		__defer.defer(() => { returned!.close() })
+		let returned = $.makeChannel<{}>(0, {}, "both")
+		const __goscriptDeferArg0 = returned
+		__defer.defer(() => { __goscriptDeferArg0.close() })
 
 		class dialResult {
-			public get Conn(): __goscript_net.Conn | null {
-				return this._fields.Conn.value
-			}
-			public set Conn(value: __goscript_net.Conn | null) {
-				this._fields.Conn.value = value
-			}
+			public declare Conn: __goscript_net.Conn | null
 
-			public get error(): $.GoError {
-				return this._fields.error.value
-			}
-			public set error(value: $.GoError) {
-				this._fields.error.value = value
-			}
+			public declare error: $.GoError
 
-			public get primary(): boolean {
-				return this._fields.primary.value
-			}
-			public set primary(value: boolean) {
-				this._fields.primary.value = value
-			}
+			public declare primary: boolean
 
-			public get done(): boolean {
-				return this._fields.done.value
-			}
-			public set done(value: boolean) {
-				this._fields.done.value = value
-			}
+			public declare done: boolean
 
-			public _fields: {
-				Conn: $.VarRef<__goscript_net.Conn | null>
-				error: $.VarRef<$.GoError>
-				primary: $.VarRef<boolean>
-				done: $.VarRef<boolean>
-			}
-
-			constructor(init?: Partial<{Conn?: __goscript_net.Conn | null, error?: $.GoError, primary?: boolean, done?: boolean}>) {
-				this._fields = {
-					Conn: $.varRef(init?.Conn ?? (null! as __goscript_net.Conn | null)),
-					error: $.varRef(init?.error ?? (null! as $.GoError)),
-					primary: $.varRef(init?.primary ?? (false as boolean)),
-					done: $.varRef(init?.done ?? (false as boolean))
-				}
+			constructor(init?: Partial<{Conn?: __goscript_net.Conn | null, error?: $.GoError, primary?: boolean, done?: boolean}>, __goscriptValue?: boolean) {
+				this.Conn = init?.Conn ?? (null! as __goscript_net.Conn | null)
+				this.error = init?.error ?? (null! as $.GoError)
+				this.primary = init?.primary ?? (false as boolean)
+				this.done = init?.done ?? (false as boolean)
+				;(this as any).__goStructValue = __goscriptValue === true
 			}
 
 			public clone(): dialResult {
-				const cloned = new dialResult()
-				cloned._fields = {
-					Conn: $.varRef(this._fields.Conn.value),
-					error: $.varRef(this._fields.error.value),
-					primary: $.varRef(this._fields.primary.value),
-					done: $.varRef(this._fields.done.value)
-				}
-				return $.markAsStructValue(cloned)
+				return new dialResult(this, true)
+			}
+
+			public __goscriptAssign(source: dialResult): this {
+				this.Conn = $.assignFieldValue(this.Conn, source.Conn)
+				this.error = $.assignFieldValue(this.error, source.error)
+				this.primary = source.primary
+				this.done = source.done
+				return this
 			}
 
 			public async Close(): globalThis.Promise<any> {
@@ -747,163 +600,142 @@ export class sysDialer {
 				return await $.pointerValue<Exclude<__goscript_net.Conn | null, null>>(this.Conn).Write(b)
 			}
 
-			public Error(): any {
-				return $.pointerValue<Exclude<$.GoError, null>>(this.error).Error()
-			}
-
-			static __typeInfo = $.registerStructType(
+			static __typeInfo = __goscriptType6 ??= $.registerStructType(
 				"net.dialResult",
 				() => new dialResult(),
-				[{ name: "Close", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "LocalAddr", args: [], returns: [{ name: "_r0", type: "net.Addr" }] }, { name: "Read", args: [{ name: "b", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "RemoteAddr", args: [], returns: [{ name: "_r0", type: "net.Addr" }] }, { name: "SetDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetReadDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetWriteDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "Write", args: [{ name: "b", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "Error", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }],
+				() => [{ name: "Close", args: [], returns: [{ type: "error" }] }, { name: "LocalAddr", args: [], returns: [{ type: "net.Addr" }] }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "RemoteAddr", args: [], returns: [{ type: "net.Addr" }] }, { name: "SetDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "SetReadDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "SetWriteDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }],
 				dialResult,
-				[{ name: "Conn", key: "Conn", type: "net.Conn", anonymous: true, index: [0], offset: 0, exported: true }, { name: "error", key: "error", type: "error", pkgPath: "net", anonymous: true, index: [1], offset: 16, exported: false }, { name: "primary", key: "primary", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [2], offset: 32, exported: false }, { name: "done", key: "done", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [3], offset: 33, exported: false }]
+				() => [{ name: "Conn", key: "Conn", type: "net.Conn", anonymous: true }, { name: "error", key: "error", type: "error" }, { name: "primary", key: "primary", type: /* @__PURE__ */ $.basicType("bool") }, { name: "done", key: "done", type: /* @__PURE__ */ $.basicType("bool") }]
 			)
 		}
-		let results: $.Channel<dialResult> | null = $.makeChannel<dialResult>(0, $.markAsStructValue(new dialResult()), "both")
+		let results = $.makeChannel<dialResult>(0, $.markAsStructValue(new dialResult()), "both")
 
-		let startRacer: ((ctx: context.Context | null, primary: boolean) => void) | null = $.functionValue(async (ctx: context.Context | null, primary: boolean): globalThis.Promise<void> => {
+		let startRacer = $.functionValue(async (ctx: context.Context | null, primary: boolean) => {
 			let ras: __goscript_ipsock.addrList = (primaries as __goscript_ipsock.addrList)
 			if (!primary) {
 				ras = (fallbacks as __goscript_ipsock.addrList)
 			}
-			let [c, err] = await sysDialer.prototype.dialSerial.call(sd, ctx, (ras as __goscript_ipsock.addrList))
-			const [__goscriptSelect1HasReturn, __goscriptSelect1Value] = await $.selectStatement<any, void>([
+			let [c, err] = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialSerial(ctx, (ras as __goscript_ipsock.addrList)) : sysDialer.prototype.dialSerial.call(sd, ctx, (ras as __goscript_ipsock.addrList)))
+			const __goscriptSelect1 = await $.selectStatement([[results, $.markAsStructValue(new dialResult({Conn: c, error: err, primary: primary, done: true}))], [returned]])
+			switch (__goscriptSelect1.id) {
+				case 0:
 				{
-					id: 0,
-					isSend: true,
-					channel: results,
-					value: $.markAsStructValue(new dialResult({Conn: c, error: err, primary: primary, done: true})),
-					onSelected: async (__goscriptSelect1Result) => {
-					}
-				},
-				{
-					id: 1,
-					isSend: false,
-					channel: returned,
-					onSelected: async (__goscriptSelect1Result) => {
-						if (c != null) {
-							await $.pointerValue<Exclude<__goscript_net.Conn, null>>(c).Close()
-						}
-					}
+					break
 				}
-			], false)
-			if (__goscriptSelect1HasReturn) {
-				return __goscriptSelect1Value
+				default:
+				{
+					if (c != null) {
+						void (__goscriptAwait = (c !== null && (c as any).__isVarRef !== true && ((c as any).__goValue === undefined || (c as any).__goType?.charCodeAt(0) !== 42) ? (c as Exclude<__goscript_net.Conn, null>) : $.pointerValue<Exclude<__goscript_net.Conn, null>>(c)).Close(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+					}
+					break
+				}
 			}
-		}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "bool" }], results: [] } as $.FunctionTypeInfo))
+		}, __goscriptStatic7())
 
-		let primary: dialResult = $.markAsStructValue(new dialResult())
-		let fallback: dialResult = $.markAsStructValue(new dialResult())
+		let primary = $.markAsStructValue(new dialResult())
+		let fallback = $.markAsStructValue(new dialResult())
 
 		// Start the main racer.
 		let [primaryCtx, primaryCancel] = context.WithCancel($.pointerValueOrNil(ctx)!)
-		__defer.defer(async () => { await primaryCancel!() })
-		$.go(async () => { await startRacer!(primaryCtx, true) })
+		const __goscriptDeferCallee5 = primaryCancel
+		__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee5!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+		const __goscriptDeferCallee6 = startRacer
+		const __goscriptDeferArg1 = primaryCtx
+		$.go(async () => { await __goscriptDeferCallee6(__goscriptDeferArg1, true) })
 
 		// Start the timer for the fallback racer.
-		let fallbackTimer: time.Timer | $.VarRef<time.Timer> | null = time.NewTimer($.pointerValue<sysDialer>(sd).Dialer.fallbackDelay())
-		__defer.defer(() => { time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(fallbackTimer)) })
+		let fallbackTimer = time.NewTimer($.pointerValue<sysDialer>(sd).Dialer.fallbackDelay())
+		__defer.defer(() => { (fallbackTimer !== null && (fallbackTimer as any).__isVarRef !== true && (fallbackTimer as any).__goValue === undefined ? ((fallbackTimer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(fallbackTimer))) })
 
 		while (true) {
-			const [__goscriptSelect2HasReturn, __goscriptSelect2Value] = await $.selectStatement<any, [__goscript_net.Conn | null, $.GoError]>([
+			const __goscriptSelect2 = await $.selectStatement([[$.pointerValue<time.Timer>(fallbackTimer).C], [results]])
+			switch (__goscriptSelect2.id) {
+				case 0:
 				{
-					id: 0,
-					isSend: false,
-					channel: $.pointerValue<time.Timer>(fallbackTimer).C,
-					onSelected: async (__goscriptSelect2Result) => {
-						let [fallbackCtx, fallbackCancel] = context.WithCancel($.pointerValueOrNil(ctx)!)
-						__defer.defer(async () => { await fallbackCancel!() })
-						$.go(async () => { await startRacer!(fallbackCtx, false) })
-					}
-				},
-				{
-					id: 1,
-					isSend: false,
-					channel: results,
-					onSelected: async (__goscriptSelect2Result) => {
-						let res = __goscriptSelect2Result.value
-						if (res.error == null) {
-							return [res.Conn, null]
-						}
-						if (res.primary) {
-							primary = $.markAsStructValue($.cloneStructValue(res))
-						} else {
-							fallback = $.markAsStructValue($.cloneStructValue(res))
-						}
-						if (primary.done && fallback.done) {
-							return [null, primary.error]
-						}
-						if (res.primary && time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(fallbackTimer))) {
-							// If we were able to stop the timer, that means it
-							// was running (hadn't yet started the fallback), but
-							// we just got an error on the primary path, so start
-							// the fallback immediately (in 0 nanoseconds).
-							time.Timer.prototype.Reset.call($.pointerValue<time.Timer>(fallbackTimer), 0n)
-						}
-					}
+					let [fallbackCtx, fallbackCancel] = context.WithCancel($.pointerValueOrNil(ctx)!)
+					const __goscriptDeferCallee7 = fallbackCancel
+					__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee7!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
+					const __goscriptDeferCallee8 = startRacer
+					const __goscriptDeferArg2 = fallbackCtx
+					$.go(async () => { await __goscriptDeferCallee8(__goscriptDeferArg2, false) })
+					break
 				}
-			], false)
-			if (__goscriptSelect2HasReturn) {
-				return __goscriptSelect2Value
+				default:
+				{
+					let res = __goscriptSelect2.value
+					if (res.error == null) {
+						return [res.Conn, null]
+					}
+					if (res.primary) {
+						primary = $.assignStruct(primary, res)
+					} else {
+						fallback = $.assignStruct(fallback, res)
+					}
+					if (primary.done && fallback.done) {
+						return [null, primary.error]
+					}
+					if (res.primary && (fallbackTimer !== null && (fallbackTimer as any).__isVarRef !== true && (fallbackTimer as any).__goValue === undefined ? ((fallbackTimer as any) as time.Timer).Stop() : time.Timer.prototype.Stop.call($.pointerValue<time.Timer>(fallbackTimer)))) {
+						// If we were able to stop the timer, that means it
+						// was running (hadn't yet started the fallback), but
+						// we just got an error on the primary path, so start
+						// the fallback immediately (in 0 nanoseconds).
+						void (fallbackTimer !== null && (fallbackTimer as any).__isVarRef !== true && (fallbackTimer as any).__goValue === undefined ? ((fallbackTimer as any) as time.Timer).Reset(0n) : time.Timer.prototype.Reset.call($.pointerValue<time.Timer>(fallbackTimer), 0n))
+					}
+					break
+				}
 			}
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async dialSerial(ctx: context.Context | null, ras: __goscript_ipsock.addrList): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
 		let firstErr: $.GoError = null! as $.GoError
 
-		for (let __goscriptRangeTarget0 = ras, i = 0; i < $.len(__goscriptRangeTarget0); i++) {
-			let ra = __goscriptRangeTarget0![i]
-			const [__goscriptSelect3HasReturn, __goscriptSelect3Value] = await $.selectStatement<any, [__goscript_net.Conn | null, $.GoError]>([
+		for (let __goscriptRangeTarget0 = ras, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
+			let ra = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + i] as __goscript_net.Addr | null)
+			const __goscriptSelect3 = await $.selectStatement([[((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null)]], true)
+			switch (__goscriptSelect3.id) {
+				case 0:
 				{
-					id: 0,
-					isSend: false,
-					channel: await $.pointerValue<Exclude<context.Context, null>>(ctx).Done(),
-					onSelected: async (__goscriptSelect3Result) => {
-						return [null, $.interfaceValue<$.GoError>((await (async () => { const __goscriptLiteralField0 = __goscript_net.mapErr(await $.pointerValue<Exclude<context.Context, null>>(ctx).Err()); return new __goscript_net.OpError({Op: "dial", Net: $.pointerValue<sysDialer>(sd).network, Source: $.pointerValue<sysDialer>(sd).Dialer.LocalAddr, Addr: ra, Err: __goscriptLiteralField0}) })()), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
-					}
-				},
-				{
-					id: -1,
-					isSend: false,
-					channel: null,
-					onSelected: async (__goscriptSelect3Result) => {
-					}
+					return [null, $.interfaceValue<$.GoError>((await (async () => { const __goscriptLiteralField0 = __goscript_net.mapErr((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)); return new __goscript_net.OpError(false, "dial", (sd$ as sysDialer).network, (sd$ as sysDialer).Dialer.LocalAddr, ra, __goscriptLiteralField0) })()), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
+					break
 				}
-			], true)
-			if (__goscriptSelect3HasReturn) {
-				return __goscriptSelect3Value
+				default:
+				{
+					break
+				}
 			}
 
 			let dialCtx: context.Context | null = ctx
 			{
-				let [deadline, hasDeadline] = await $.pointerValue<Exclude<context.Context, null>>(ctx).Deadline()
+				let [deadline, hasDeadline] = ((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Deadline(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [time.Time, boolean])
 				if (hasDeadline) {
-					let __goscriptShadow6 = partialDeadline
-					let __goscriptTuple12: any = __goscriptShadow6($.markAsStructValue($.cloneStructValue(time.Now())), $.markAsStructValue($.cloneStructValue(deadline)), $.len((ras as __goscript_ipsock.addrList)) - i)
-					let __goscriptShadow7 = __goscriptTuple12[0]
-					let err = __goscriptTuple12[1]
+					let __goscriptShadow5 = partialDeadline
+					let __goscriptTuple13: any = __goscriptShadow5($.markAsStructValue($.cloneStructValue(time.Now())), deadline, $.sliceLen((ras as __goscript_ipsock.addrList)) - i, true)
+					let __goscriptShadow6: time.Time = __goscriptTuple13[0]
+					let err: $.GoError = __goscriptTuple13[1]
 					if (err != null) {
 						// Ran out of time.
 						if (firstErr == null) {
-							firstErr = $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "dial", Net: $.pointerValue<sysDialer>(sd).network, Source: $.pointerValue<sysDialer>(sd).Dialer.LocalAddr, Addr: ra, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })
+							firstErr = $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "dial", (sd$ as sysDialer).network, (sd$ as sysDialer).Dialer.LocalAddr, ra, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))
 						}
 						break
 					}
-					if ($.markAsStructValue($.cloneStructValue(__goscriptShadow7)).Before($.markAsStructValue($.cloneStructValue(deadline)))) {
+					if ($.markAsStructValue($.cloneStructValue(__goscriptShadow6)).Before($.markAsStructValue($.cloneStructValue(deadline)))) {
 						let cancel: context.CancelFunc | null = null! as context.CancelFunc | null
-						let __goscriptTuple13: any = context.WithDeadline($.pointerValueOrNil(ctx)!, $.markAsStructValue($.cloneStructValue(__goscriptShadow7)))
-						dialCtx = __goscriptTuple13[0]
-						cancel = __goscriptTuple13[1]
-						__defer.defer(async () => { await cancel!() })
+						let __goscriptTuple14: any = context.WithDeadline($.pointerValueOrNil(ctx)!, $.markAsStructValue($.cloneStructValue(__goscriptShadow6)))
+						dialCtx = __goscriptTuple14[0]
+						cancel = __goscriptTuple14[1]
+						const __goscriptDeferCallee9 = cancel
+						__defer.defer(async () => { (__goscriptAwait = __goscriptDeferCallee9!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) })
 					}
 				}
 			}
 
-			let [c, err] = await sysDialer.prototype.dialSingle.call(sd, dialCtx, ra)
+			let [c, err] = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialSingle(dialCtx, ra) : sysDialer.prototype.dialSingle.call(sd, dialCtx, ra))
 			if (err == null) {
 				return [c, null]
 			}
@@ -913,87 +745,89 @@ export class sysDialer {
 		}
 
 		if (firstErr == null) {
-			firstErr = $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "dial", Net: $.pointerValue<sysDialer>(sd).network, Source: null, Addr: null, Err: __goscript_net.errMissingAddress}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })
+			firstErr = $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "dial", (sd$ as sysDialer).network, null, null, __goscript_net.errMissingAddress), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))
 		}
 		return [null, firstErr]
 	}
 
 	public async dialSingle(ctx: context.Context | null, ra: __goscript_net.Addr | null): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
 		let c: __goscript_net.Conn | null = null! as __goscript_net.Conn | null
 		let err: $.GoError = null! as $.GoError
 		await using __defer = new $.AsyncDisposableStack()
-		let __goscriptTuple14: any = $.typeAssertTuple<nettrace.Trace | $.VarRef<nettrace.Trace> | null>(await $.pointerValue<Exclude<context.Context, null>>(ctx).Value($.interfaceValue($.markAsStructValue(new nettrace.TraceKey()), "nettrace.TraceKey", "nettrace.TraceKey")), { kind: $.TypeKind.Pointer, elemType: "nettrace.Trace" })
-		let trace: nettrace.Trace | $.VarRef<nettrace.Trace> | null = __goscriptTuple14[0]
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
+		let __goscriptTuple15: any = $.typeAssertTuple<nettrace.Trace | $.VarRef<nettrace.Trace> | null>((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Value($.structInterfaceValue(new nettrace.TraceKey(true), "nettrace.TraceKey", "nettrace.TraceKey")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), /* @__PURE__ */ $.pointerType("nettrace.Trace"))
+		let trace: nettrace.Trace | $.VarRef<nettrace.Trace> | null = __goscriptTuple15[0]
+		let trace$: nettrace.Trace = trace == null ? $.pointerTarget<nettrace.Trace>(trace) : (trace as any).__isVarRef === true ? (trace as any).value : (trace as any).__goValue === undefined ? (trace as any) : $.pointerTarget<nettrace.Trace>(trace)
 		if (trace != null) {
-			let raStr = await $.pointerValue<Exclude<__goscript_net.Addr, null>>(ra).String()
-			if ($.pointerValue<nettrace.Trace>(trace).ConnectStart != null) {
-				await $.pointerValue<nettrace.Trace>(trace).ConnectStart!($.pointerValue<sysDialer>(sd).network, raStr)
+			let raStr = (__goscriptAwait = (ra !== null && (ra as any).__isVarRef !== true && ((ra as any).__goValue === undefined || (ra as any).__goType?.charCodeAt(0) !== 42) ? (ra as Exclude<__goscript_net.Addr, null>) : $.pointerValue<Exclude<__goscript_net.Addr, null>>(ra)).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+			if ((trace$ as nettrace.Trace).ConnectStart != null) {
+				void (__goscriptAwait = (trace$ as nettrace.Trace).ConnectStart!((sd$ as sysDialer).network, raStr), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			}
-			if ($.pointerValue<nettrace.Trace>(trace).ConnectDone != null) {
-				__defer.defer(async () => { await (async (): globalThis.Promise<void> => {
-					await $.pointerValue<nettrace.Trace>(trace).ConnectDone!($.pointerValue<sysDialer>(sd).network, raStr, err)
+			if ((trace$ as nettrace.Trace).ConnectDone != null) {
+				__defer.defer(async () => { await (async () => {
+					void (__goscriptAwait = (trace$ as nettrace.Trace).ConnectDone!((sd$ as sysDialer).network, raStr, err), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 				})() })
 			}
 		}
-		let la = $.pointerValue<sysDialer>(sd).Dialer.LocalAddr
+		let la = (sd$ as sysDialer).Dialer.LocalAddr
 		{
-			const __goscriptTypeSwitchValue = ra
-			switch (true) {
-				case $.typeAssert<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }).ok:
+			const __goscriptTypeSwitchValue: any = ra
+			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic8())) {
+				case 0:
 					{
-						let ra: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = $.typeAssert<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }).value
-						let __goscriptShadow8 = la
-						let __goscriptTuple15: any = $.typeAssertTuple<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptShadow8, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" })
-						let __goscriptShadow9: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = __goscriptTuple15[0]
-						if ($.pointerValue<sysDialer>(sd).Dialer.MultipathTCP()) {
-							let __goscriptTuple16: any = await sysDialer.prototype.dialMPTCP.call(sd, ctx, __goscriptShadow9, ra)
-							c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple16[0], "*net.TCPConn", { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" })
-							err = __goscriptTuple16[1]
-						} else {
-							let __goscriptTuple17: any = await sysDialer.prototype.dialTCP.call(sd, ctx, __goscriptShadow9, ra)
-							c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple17[0], "*net.TCPConn", { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" })
+						let ra: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = $.typeAssert<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.TCPAddr")).value
+						let __goscriptShadow7 = la
+						let __goscriptTuple16: any = $.typeAssertTuple<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptShadow7, /* @__PURE__ */ $.pointerType("net.TCPAddr"))
+						let __goscriptShadow8: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = __goscriptTuple16[0]
+						if ((sd$ as sysDialer).Dialer.MultipathTCP()) {
+							let __goscriptTuple17: any = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialMPTCP(ctx, __goscriptShadow8, ra) : sysDialer.prototype.dialMPTCP.call(sd, ctx, __goscriptShadow8, ra))
+							c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple17[0], "*net.TCPConn", /* @__PURE__ */ $.pointerType("net.TCPConn"))
 							err = __goscriptTuple17[1]
+						} else {
+							let __goscriptTuple18: any = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialTCP(ctx, __goscriptShadow8, ra) : sysDialer.prototype.dialTCP.call(sd, ctx, __goscriptShadow8, ra))
+							c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple18[0], "*net.TCPConn", /* @__PURE__ */ $.pointerType("net.TCPConn"))
+							err = __goscriptTuple18[1]
 						}
 					}
 					break
-				case $.typeAssert<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }).ok:
+				case 1:
 					{
-						let ra: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = $.typeAssert<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }).value
-						let __goscriptShadow10 = la
-						let __goscriptTuple18: any = $.typeAssertTuple<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptShadow10, { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" })
-						let __goscriptShadow11: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = __goscriptTuple18[0]
-						let __goscriptTuple19: any = await sysDialer.prototype.dialUDP.call(sd, ctx, __goscriptShadow11, ra)
-						c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple19[0], "*net.UDPConn", { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" })
-						err = __goscriptTuple19[1]
+						let ra: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = $.typeAssert<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.UDPAddr")).value
+						let __goscriptShadow9 = la
+						let __goscriptTuple19: any = $.typeAssertTuple<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptShadow9, /* @__PURE__ */ $.pointerType("net.UDPAddr"))
+						let __goscriptShadow10: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = __goscriptTuple19[0]
+						let __goscriptTuple20: any = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialUDP(ctx, __goscriptShadow10, ra) : sysDialer.prototype.dialUDP.call(sd, ctx, __goscriptShadow10, ra))
+						c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple20[0], "*net.UDPConn", /* @__PURE__ */ $.pointerType("net.UDPConn"))
+						err = __goscriptTuple20[1]
 					}
 					break
-				case $.typeAssert<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }).ok:
+				case 2:
 					{
-						let ra: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = $.typeAssert<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }).value
-						let __goscriptShadow12 = la
-						let __goscriptTuple20: any = $.typeAssertTuple<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptShadow12, { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" })
-						let __goscriptShadow13: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = __goscriptTuple20[0]
-						let __goscriptTuple21: any = await sysDialer.prototype.dialIP.call(sd, ctx, __goscriptShadow13, ra)
-						c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple21[0], "*net.IPConn", { kind: $.TypeKind.Pointer, elemType: "net.IPConn" })
-						err = __goscriptTuple21[1]
+						let ra: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = $.typeAssert<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.IPAddr")).value
+						let __goscriptShadow11 = la
+						let __goscriptTuple21: any = $.typeAssertTuple<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptShadow11, /* @__PURE__ */ $.pointerType("net.IPAddr"))
+						let __goscriptShadow12: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = __goscriptTuple21[0]
+						let __goscriptTuple22: any = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialIP(ctx, __goscriptShadow12, ra) : sysDialer.prototype.dialIP.call(sd, ctx, __goscriptShadow12, ra))
+						c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple22[0], "*net.IPConn", /* @__PURE__ */ $.pointerType("net.IPConn"))
+						err = __goscriptTuple22[1]
 					}
 					break
-				case $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }).ok:
+				case 3:
 					{
-						let ra: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }).value
-						let __goscriptShadow14 = la
-						let __goscriptTuple22: any = $.typeAssertTuple<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptShadow14, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" })
-						let __goscriptShadow15: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = __goscriptTuple22[0]
-						let __goscriptTuple23: any = await sysDialer.prototype.dialUnix.call(sd, ctx, __goscriptShadow15, ra)
-						c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple23[0], "*net.UnixConn", { kind: $.TypeKind.Pointer, elemType: "net.UnixConn" })
-						err = __goscriptTuple23[1]
+						let ra: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.UnixAddr")).value
+						let __goscriptShadow13 = la
+						let __goscriptTuple23: any = $.typeAssertTuple<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptShadow13, /* @__PURE__ */ $.pointerType("net.UnixAddr"))
+						let __goscriptShadow14: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = __goscriptTuple23[0]
+						let __goscriptTuple24: any = await (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).dialUnix(ctx, __goscriptShadow14, ra) : sysDialer.prototype.dialUnix.call(sd, ctx, __goscriptShadow14, ra))
+						c = $.interfaceValue<__goscript_net.Conn | null>(__goscriptTuple24[0], "*net.UnixConn", /* @__PURE__ */ $.pointerType("net.UnixConn"))
+						err = __goscriptTuple24[1]
 					}
 					break
 				default:
 					{
 						let ra: any = __goscriptTypeSwitchValue
-						const __goscriptReturn10: [__goscript_net.Conn | null, $.GoError] = [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "dial", Net: $.pointerValue<sysDialer>(sd).network, Source: la, Addr: ra, Err: $.interfaceValue<$.GoError>(new __goscript_net.AddrError({Err: "unexpected address type", Addr: $.pointerValue<sysDialer>(sd).address}), "*net.AddrError", { kind: $.TypeKind.Pointer, elemType: "net.AddrError" })}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+						const __goscriptReturn10: [__goscript_net.Conn | null, $.GoError] = [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "dial", (sd$ as sysDialer).network, la, ra, $.interfaceValue<$.GoError>(new __goscript_net.AddrError(false, "unexpected address type", (sd$ as sysDialer).address), "*net.AddrError", /* @__PURE__ */ $.pointerType("net.AddrError"))), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 						c = __goscriptReturn10[0]
 						err = __goscriptReturn10[1]
 						await __defer.dispose()
@@ -1003,7 +837,7 @@ export class sysDialer {
 			}
 		}
 		if (err != null) {
-			const __goscriptReturn11: [__goscript_net.Conn | null, $.GoError] = [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "dial", Net: $.pointerValue<sysDialer>(sd).network, Source: la, Addr: ra, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+			const __goscriptReturn11: [__goscript_net.Conn | null, $.GoError] = [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "dial", (sd$ as sysDialer).network, la, ra, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 			c = __goscriptReturn11[0]
 			err = __goscriptReturn11[1]
 			await __defer.dispose()
@@ -1018,33 +852,35 @@ export class sysDialer {
 	}
 
 	public async dialTCP(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null): globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
 		{
-			let h: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null = $.pointerValue<sysDialer>(sd).testHookDialTCP
+			let h: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null = (sd$ as sysDialer).testHookDialTCP
 			if (h != null) {
-				return h!(ctx, $.pointerValue<sysDialer>(sd).network, laddr, raddr)
+				return h!(ctx, (sd$ as sysDialer).network, laddr, raddr)
 			}
 		}
 		{
 			let h: ((ctx: context.Context | null, net: string, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null) => [__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError] | globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]>) | null = __goscript_hook.testHookDialTCP
 			if (h != null) {
-				return h!(ctx, $.pointerValue<sysDialer>(sd).network, laddr, raddr)
+				return h!(ctx, (sd$ as sysDialer).network, laddr, raddr)
 			}
 		}
-		return sysDialer.prototype.doDialTCP.call(sd, ctx, laddr, raddr)
+		return (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).doDialTCP(ctx, laddr, raddr) : sysDialer.prototype.doDialTCP.call(sd, ctx, laddr, raddr))
 	}
 
 	public async dialUDP(ctx: context.Context | null, laddr: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null, raddr: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null): globalThis.Promise<[__goscript_udpsock.UDPConn | $.VarRef<__goscript_udpsock.UDPConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
-		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = $.pointerValue<sysDialer>(sd).Dialer.ControlContext
-		if ((ctrlCtxFn == null) && ($.pointerValue<sysDialer>(sd).Dialer.Control != null)) {
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
+		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = (sd$ as sysDialer).Dialer.ControlContext
+		if ((ctrlCtxFn == null) && ((sd$ as sysDialer).Dialer.Control != null)) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysDialer>(sd).Dialer.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sd$ as sysDialer).Dialer.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple24: any = await __goscript_ipsock_posix.internetSocket(ctx, $.pointerValue<sysDialer>(sd).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UDPAddr", { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.UDPAddr", { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }), syscall.SOCK_DGRAM, 0, "dial", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple24[0]
-		let err = __goscriptTuple24[1]
+		let __goscriptTuple25: any = await __goscript_ipsock_posix.internetSocket(ctx, (sd$ as sysDialer).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UDPAddr", /* @__PURE__ */ $.pointerType("net.UDPAddr")), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.UDPAddr", /* @__PURE__ */ $.pointerType("net.UDPAddr")), 2, 0, "dial", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple25[0]
+		let err: $.GoError = __goscriptTuple25[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -1052,16 +888,17 @@ export class sysDialer {
 	}
 
 	public async dialUnix(ctx: context.Context | null, laddr: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null, raddr: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null): globalThis.Promise<[__goscript_unixsock.UnixConn | $.VarRef<__goscript_unixsock.UnixConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
-		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = $.pointerValue<sysDialer>(sd).Dialer.ControlContext
-		if ((ctrlCtxFn == null) && ($.pointerValue<sysDialer>(sd).Dialer.Control != null)) {
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
+		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = (sd$ as sysDialer).Dialer.ControlContext
+		if ((ctrlCtxFn == null) && ((sd$ as sysDialer).Dialer.Control != null)) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysDialer>(sd).Dialer.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sd$ as sysDialer).Dialer.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple25: any = await __goscript_unixsock_posix.unixSocket(ctx, $.pointerValue<sysDialer>(sd).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UnixAddr", { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.UnixAddr", { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }), "dial", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple25[0]
-		let err = __goscriptTuple25[1]
+		let __goscriptTuple26: any = await __goscript_unixsock_posix.unixSocket(ctx, (sd$ as sysDialer).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UnixAddr", /* @__PURE__ */ $.pointerType("net.UnixAddr")), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.UnixAddr", /* @__PURE__ */ $.pointerType("net.UnixAddr")), "dial", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple26[0]
+		let err: $.GoError = __goscriptTuple26[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -1069,39 +906,60 @@ export class sysDialer {
 	}
 
 	public async doDialTCP(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null): globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
-		return sysDialer.prototype.doDialTCPProto.call(sd, ctx, laddr, raddr, 0)
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		return (sd !== null && (sd as any).__isVarRef !== true && (sd as any).__goValue === undefined ? ((sd as any) as sysDialer).doDialTCPProto(ctx, laddr, raddr, 0) : sysDialer.prototype.doDialTCPProto.call(sd, ctx, laddr, raddr, 0))
 	}
 
 	public async doDialTCPProto(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, raddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, proto: number): globalThis.Promise<[__goscript_tcpsock.TCPConn | $.VarRef<__goscript_tcpsock.TCPConn> | null, $.GoError]> {
-		const sd: sysDialer | $.VarRef<sysDialer> | null = this
-		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = $.pointerValue<sysDialer>(sd).Dialer.ControlContext
-		if ((ctrlCtxFn == null) && ($.pointerValue<sysDialer>(sd).Dialer.Control != null)) {
+		const sd: sysDialer | $.VarRef<sysDialer> | null = this;
+		const sd$: sysDialer = sd == null ? $.pointerTarget<sysDialer>(sd) : (sd as any).__isVarRef === true ? (sd as any).value : (sd as any).__goValue === undefined ? (sd as any) : $.pointerTarget<sysDialer>(sd)
+		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = (sd$ as sysDialer).Dialer.ControlContext
+		if ((ctrlCtxFn == null) && ((sd$ as sysDialer).Dialer.Control != null)) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysDialer>(sd).Dialer.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sd$ as sysDialer).Dialer.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple26: any = await __goscript_ipsock_posix.internetSocket(ctx, $.pointerValue<sysDialer>(sd).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }), syscall.SOCK_STREAM, proto, "dial", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple26[0]
-		let err = __goscriptTuple26[1]
-		// The value 0 is the system default, linked to defaultMPTCPEnabledListen
+		let __goscriptTuple27: any = await __goscript_ipsock_posix.internetSocket(ctx, (sd$ as sysDialer).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr")), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr")), 1, proto, "dial", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple27[0]
+		let err: $.GoError = __goscriptTuple27[1]
 
-		// If MPTCP is disabled via GODEBUG=multipathtcp=0 or only
-		// enabled on dialers, but not on listeners.
-
+		// TCP has a rarely used mechanism called a 'simultaneous connection' in
+		// which Dial("tcp", addr1, addr2) run on the machine at addr1 can
+		// connect to a simultaneous Dial("tcp", addr2, addr1) run on the machine
+		// at addr2, without either machine executing Listen. If laddr == nil,
+		// it means we want the kernel to pick an appropriate originating local
+		// address. Some Linux kernels cycle blindly through a fixed range of
+		// local ports, regardless of destination port. If a kernel happens to
+		// pick local port 50001 as the source for a Dial("tcp", "", "localhost:50001"),
+		// then the Dial will succeed, having simultaneously connected to itself.
+		// This can only happen when we are letting the kernel pick a port (laddr == nil)
+		// and when there is no listener for the destination address.
+		// It's hard to argue this is anything other than a kernel bug. If we
+		// see this happen, rather than expose the buggy effect to users, we
+		// close the fd and try again. If it happens twice more, we relent and
+		// use the result. See also:
+		//	https://golang.org/issue/2690
+		//	https://stackoverflow.com/questions/4949858/
+		//
+		// The opposite can also happen: if we ask the kernel to pick an appropriate
+		// originating local address, sometimes it picks one that is already in use.
+		// So if the error is EADDRNOTAVAIL, we have to try again too, just for
+		// a different reason.
+		//
+		// The kernel socket code is no doubt enjoying watching us squirm.
 		for (let i = 0; ((i < 2) && ((laddr == null) || ($.pointerValue<__goscript_tcpsock.TCPAddr>(laddr).Port == 0))) && (__goscript_tcpsock_posix.selfConnect(fd, err) || __goscript_tcpsock_posix.spuriousENOTAVAIL(err)); i++) {
 			if (err == null) {
-				await __goscript_fd_fake.netFD.prototype.Close.call(fd)
+				await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as __goscript_fd_fake.netFD).Close() : __goscript_fd_fake.netFD.prototype.Close.call(fd))
 			}
-			let __goscriptTuple27: any = await __goscript_ipsock_posix.internetSocket(ctx, $.pointerValue<sysDialer>(sd).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }), syscall.SOCK_STREAM, proto, "dial", ctrlCtxFn)
-			fd = __goscriptTuple27[0]
-			err = __goscriptTuple27[1]
+			let __goscriptTuple28: any = await __goscript_ipsock_posix.internetSocket(ctx, (sd$ as sysDialer).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr")), $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(raddr, "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr")), 1, proto, "dial", ctrlCtxFn)
+			fd = __goscriptTuple28[0]
+			err = __goscriptTuple28[1]
 		}
 
 		if (err != null) {
 			return [null, err]
 		}
-		return [await __goscript_tcpsock.newTCPConn(fd, $.pointerValue<sysDialer>(sd).Dialer.KeepAlive, $.markAsStructValue($.cloneStructValue($.pointerValue<sysDialer>(sd).Dialer.KeepAliveConfig)), __goscript_hook.__goscript_get_testPreHookSetKeepAlive(), __goscript_hook.__goscript_get_testHookSetKeepAlive()), null]
+		return [await __goscript_tcpsock.newTCPConn(fd, (sd$ as sysDialer).Dialer.KeepAlive, ((sd$ as sysDialer).Dialer.KeepAliveConfig).clone(), __goscript_hook.__goscript_get_testPreHookSetKeepAlive(), __goscript_hook.__goscript_get_testHookSetKeepAlive()), null]
 	}
 
 	public async Dial(network: any, address: any): globalThis.Promise<any> {
@@ -1159,9 +1017,9 @@ export class sysDialer {
 	static __typeInfo = $.registerStructType(
 		"net.sysDialer",
 		() => new sysDialer(),
-		[{ name: "dialIP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.IPConn" } }, { name: "_r1", type: "error" }] }, { name: "dialMPTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" } }, { name: "_r1", type: "error" }] }, { name: "dialParallel", args: [{ name: "ctx", type: "context.Context" }, { name: "primaries", type: { kind: $.TypeKind.Slice, typeName: "net.addrList", elemType: "net.Addr" } }, { name: "fallbacks", type: { kind: $.TypeKind.Slice, typeName: "net.addrList", elemType: "net.Addr" } }], returns: [{ name: "_r0", type: "net.Conn" }, { name: "_r1", type: "error" }] }, { name: "dialSerial", args: [{ name: "ctx", type: "context.Context" }, { name: "ras", type: { kind: $.TypeKind.Slice, typeName: "net.addrList", elemType: "net.Addr" } }], returns: [{ name: "_r0", type: "net.Conn" }, { name: "_r1", type: "error" }] }, { name: "dialSingle", args: [{ name: "ctx", type: "context.Context" }, { name: "ra", type: "net.Addr" }], returns: [{ name: "c", type: "net.Conn" }, { name: "err", type: "error" }] }, { name: "dialTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" } }, { name: "_r1", type: "error" }] }, { name: "dialUDP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" } }, { name: "_r1", type: "error" }] }, { name: "dialUnix", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixConn" } }, { name: "_r1", type: "error" }] }, { name: "doDialTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" } }, { name: "_r1", type: "error" }] }, { name: "doDialTCPProto", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }, { name: "proto", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" } }, { name: "_r1", type: "error" }] }, { name: "Dial", args: [{ name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.Conn" }, { name: "_r1", type: "error" }] }, { name: "DialContext", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.Conn" }, { name: "_r1", type: "error" }] }, { name: "DialIP", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: "netip.Addr" }, { name: "raddr", type: "netip.Addr" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.IPConn" } }, { name: "_r1", type: "error" }] }, { name: "DialTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: "netip.AddrPort" }, { name: "raddr", type: "netip.AddrPort" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPConn" } }, { name: "_r1", type: "error" }] }, { name: "DialUDP", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: "netip.AddrPort" }, { name: "raddr", type: "netip.AddrPort" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" } }, { name: "_r1", type: "error" }] }, { name: "DialUnix", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }, { name: "raddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixConn" } }, { name: "_r1", type: "error" }] }, { name: "MultipathTCP", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "SetMultipathTCP", args: [{ name: "use", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [] }, { name: "deadline", args: [{ name: "ctx", type: "context.Context" }, { name: "now", type: "time.Time" }], returns: [{ name: "earliest", type: "time.Time" }] }, { name: "dialCtx", args: [{ name: "ctx", type: "context.Context" }], returns: [{ name: "_r0", type: "context.Context" }, { name: "_r1", type: ({ kind: $.TypeKind.Function, name: "context.CancelFunc", params: [], results: [] } as $.FunctionTypeInfo) }] }, { name: "dualStack", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "fallbackDelay", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" } }] }, { name: "resolver", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" } }] }],
+		() => [{ name: "dialIP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.IPConn") }, { type: "error" }], pointerReceiver: true }, { name: "dialMPTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPConn") }, { type: "error" }], pointerReceiver: true }, { name: "dialParallel", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "dialSerial", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "dialSingle", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "dialTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPConn") }, { type: "error" }], pointerReceiver: true }, { name: "dialUDP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UDPConn") }, { type: "error" }], pointerReceiver: true }, { name: "dialUnix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UnixConn") }, { type: "error" }], pointerReceiver: true }, { name: "doDialTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPConn") }, { type: "error" }], pointerReceiver: true }, { name: "doDialTCPProto", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPConn") }, { type: "error" }], pointerReceiver: true }, { name: "Dial", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "DialContext", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Conn" }, { type: "error" }], pointerReceiver: true }, { name: "DialIP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.IPConn") }, { type: "error" }], pointerReceiver: true }, { name: "DialTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPConn") }, { type: "error" }], pointerReceiver: true }, { name: "DialUDP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UDPConn") }, { type: "error" }], pointerReceiver: true }, { name: "DialUnix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UnixConn") }, { type: "error" }], pointerReceiver: true }, { name: "MultipathTCP", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "SetMultipathTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "deadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "time.Time" }], pointerReceiver: true }, { name: "dialCtx", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "context.Context" }, { type: ({ kind: $.TypeKind.Function, name: "context.CancelFunc", params: [], results: [] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "dualStack", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "fallbackDelay", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }], pointerReceiver: true }, { name: "resolver", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("net.Resolver") }], pointerReceiver: true }],
 		sysDialer,
-		[{ name: "Dialer", key: "Dialer", type: "net.Dialer", anonymous: true, index: [0], offset: 0, exported: true }, { name: "network", key: "network", type: { kind: $.TypeKind.Basic, name: "string" }, pkgPath: "net", index: [1], offset: 144, exported: false }, { name: "address", key: "address", type: { kind: $.TypeKind.Basic, name: "string" }, pkgPath: "net", index: [2], offset: 160, exported: false }, { name: "testHookDialTCP", key: "testHookDialTCP", type: ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }], results: [{ kind: $.TypeKind.Pointer, elemType: "net.TCPConn" }, "error"] } as $.FunctionTypeInfo), pkgPath: "net", index: [3], offset: 176, exported: false }]
+		() => [{ name: "Dialer", key: "Dialer", type: "net.Dialer", anonymous: true }, { name: "network", key: "network", type: /* @__PURE__ */ $.basicType("string") }, { name: "address", key: "address", type: /* @__PURE__ */ $.basicType("string") }, { name: "testHookDialTCP", key: "testHookDialTCP", type: ({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.pointerType("net.TCPAddr"), /* @__PURE__ */ $.pointerType("net.TCPAddr")], results: [/* @__PURE__ */ $.pointerType("net.TCPConn"), "error"] } as $.FunctionTypeInfo) }]
 	)
 }
 
@@ -1174,12 +1032,7 @@ export class ListenConfig {
 	// will cause the Control function to be called with "tcp4" or "tcp6",
 	// UDP networks become "udp4" or "udp6", IP networks become "ip4" or "ip6",
 	// and other known networks are passed as-is.
-	public get Control(): ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null {
-		return this._fields.Control.value
-	}
-	public set Control(value: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null) {
-		this._fields.Control.value = value
-	}
+	public declare Control: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
 
 	// KeepAlive specifies the keep-alive period for network
 	// connections accepted by this listener.
@@ -1190,12 +1043,7 @@ export class ListenConfig {
 	// and operating system. Network protocols or operating systems
 	// that do not support keep-alive ignore this field.
 	// If negative, keep-alive are disabled.
-	public get KeepAlive(): time.Duration {
-		return this._fields.KeepAlive.value
-	}
-	public set KeepAlive(value: time.Duration) {
-		this._fields.KeepAlive.value = value
-	}
+	public declare KeepAlive: time.Duration
 
 	// KeepAliveConfig specifies the keep-alive probe configuration
 	// for an active network connection, when supported by the
@@ -1204,223 +1052,188 @@ export class ListenConfig {
 	// If KeepAliveConfig.Enable is true, keep-alive probes are enabled.
 	// If KeepAliveConfig.Enable is false and KeepAlive is negative,
 	// keep-alive probes are disabled.
-	public get KeepAliveConfig(): __goscript_tcpsock.KeepAliveConfig {
-		return this._fields.KeepAliveConfig.value
-	}
-	public set KeepAliveConfig(value: __goscript_tcpsock.KeepAliveConfig) {
-		this._fields.KeepAliveConfig.value = value
-	}
+	public declare KeepAliveConfig: __goscript_tcpsock.KeepAliveConfig
 
 	// If mptcpStatus is set to a value allowing Multipath TCP (MPTCP) to be
 	// used, any call to Listen with "tcp(4|6)" as network will use MPTCP if
 	// supported by the operating system.
-	public get mptcpStatus(): mptcpStatusListen {
-		return this._fields.mptcpStatus.value
-	}
-	public set mptcpStatus(value: mptcpStatusListen) {
-		this._fields.mptcpStatus.value = value
-	}
+	public declare mptcpStatus: mptcpStatusListen
 
-	public _fields: {
-		Control: $.VarRef<((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null>
-		KeepAlive: $.VarRef<time.Duration>
-		KeepAliveConfig: $.VarRef<__goscript_tcpsock.KeepAliveConfig>
-		mptcpStatus: $.VarRef<mptcpStatusListen>
-	}
-
-	constructor(init?: Partial<{Control?: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null, KeepAlive?: time.Duration, KeepAliveConfig?: __goscript_tcpsock.KeepAliveConfig, mptcpStatus?: mptcpStatusListen}>) {
-		this._fields = {
-			Control: $.varRef(init?.Control ?? (null! as ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null)),
-			KeepAlive: $.varRef(init?.KeepAlive ?? (0n as time.Duration)),
-			KeepAliveConfig: $.varRef(init?.KeepAliveConfig ? $.markAsStructValue($.cloneStructValue(init.KeepAliveConfig)) : $.markAsStructValue(new __goscript_tcpsock.KeepAliveConfig())),
-			mptcpStatus: $.varRef(init?.mptcpStatus ?? (0 as mptcpStatusListen))
-		}
+	constructor(__goscriptValue?: boolean, Control$?: ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null, KeepAlive$?: time.Duration, KeepAliveConfig$?: __goscript_tcpsock.KeepAliveConfig, mptcpStatus$?: mptcpStatusListen) {
+		this.Control = Control$ ?? (null! as ((network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null)
+		this.KeepAlive = KeepAlive$ ?? 0n
+		this.KeepAliveConfig = KeepAliveConfig$ ?? new __goscript_tcpsock.KeepAliveConfig(true)
+		this.mptcpStatus = mptcpStatus$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): ListenConfig {
-		const cloned = new ListenConfig()
-		cloned._fields = {
-			Control: $.varRef(this._fields.Control.value),
-			KeepAlive: $.varRef(this._fields.KeepAlive.value),
-			KeepAliveConfig: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.KeepAliveConfig.value))),
-			mptcpStatus: $.varRef(this._fields.mptcpStatus.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new ListenConfig(true, this.Control, this.KeepAlive, this.KeepAliveConfig.clone(), this.mptcpStatus)
+	}
+
+	public __goscriptAssign(source: ListenConfig): this {
+		this.Control = source.Control
+		this.KeepAlive = source.KeepAlive
+		this.KeepAliveConfig.__goscriptAssign(source.KeepAliveConfig)
+		this.mptcpStatus = source.mptcpStatus
+		return this
 	}
 
 	public async Listen(ctx: context.Context | null, network: string, address: string): globalThis.Promise<[__goscript_net.Listener | null, $.GoError]> {
-		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this
-		let __goscriptTuple28: any = await __goscript_lookup.Resolver.prototype.resolveAddrList.call(__goscript_lookup.DefaultResolver, ctx, "listen", network, address, null)
-		let addrs: __goscript_ipsock.addrList = (__goscriptTuple28[0] as __goscript_ipsock.addrList)
-		let err = __goscriptTuple28[1]
+		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this;
+		let __goscriptTuple29: any = await __goscript_lookup.Resolver.prototype.resolveAddrList.call(__goscript_lookup.DefaultResolver, ctx, "listen", network, address, null)
+		let addrs: __goscript_ipsock.addrList = (__goscriptTuple29[0] as __goscript_ipsock.addrList)
+		let err: $.GoError = __goscriptTuple29[1]
 		if (err != null) {
-			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "listen", Net: network, Source: null, Addr: null, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "listen", network, null, null, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 		}
-		let sl: sysListener | $.VarRef<sysListener> | null = new sysListener({ListenConfig: $.markAsStructValue($.cloneStructValue($.pointerValue<ListenConfig>(lc))), network: network, address: address})
+		let sl = new sysListener(false, ($.pointerValue<ListenConfig>(lc)).clone(), network, address)
+		let sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
 		let l: __goscript_net.Listener | null = null! as __goscript_net.Listener | null
 		let la = await __goscript_ipsock.addrList_first(addrs, __goscript_ipsock.isIPv4)
 		{
-			const __goscriptTypeSwitchValue = la
-			switch (true) {
-				case $.typeAssert<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }).ok:
+			const __goscriptTypeSwitchValue: any = la
+			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic9())) {
+				case 0:
 					{
-						let la: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = $.typeAssert<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }).value
-						if ($.pointerValue<sysListener>(sl).ListenConfig.MultipathTCP()) {
-							let __goscriptTuple29: any = await sysListener.prototype.listenMPTCP.call(sl, ctx, la)
-							l = $.interfaceValue<__goscript_net.Listener | null>(__goscriptTuple29[0], "*net.TCPListener", { kind: $.TypeKind.Pointer, elemType: "net.TCPListener" })
-							err = __goscriptTuple29[1]
-						} else {
-							let __goscriptTuple30: any = await sysListener.prototype.listenTCP.call(sl, ctx, la)
-							l = $.interfaceValue<__goscript_net.Listener | null>(__goscriptTuple30[0], "*net.TCPListener", { kind: $.TypeKind.Pointer, elemType: "net.TCPListener" })
+						let la: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null = $.typeAssert<__goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.TCPAddr")).value
+						if ((sl$ as sysListener).ListenConfig.MultipathTCP()) {
+							let __goscriptTuple30: any = await (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenMPTCP(ctx, la) : sysListener.prototype.listenMPTCP.call(sl, ctx, la))
+							l = $.interfaceValue<__goscript_net.Listener | null>(__goscriptTuple30[0], "*net.TCPListener", /* @__PURE__ */ $.pointerType("net.TCPListener"))
 							err = __goscriptTuple30[1]
+						} else {
+							let __goscriptTuple31: any = await (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenTCP(ctx, la) : sysListener.prototype.listenTCP.call(sl, ctx, la))
+							l = $.interfaceValue<__goscript_net.Listener | null>(__goscriptTuple31[0], "*net.TCPListener", /* @__PURE__ */ $.pointerType("net.TCPListener"))
+							err = __goscriptTuple31[1]
 						}
 					}
 					break
-				case $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }).ok:
+				case 1:
 					{
-						let la: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }).value
-						let __goscriptTuple31: any = await sysListener.prototype.listenUnix.call(sl, ctx, la)
-						l = $.interfaceValue<__goscript_net.Listener | null>(__goscriptTuple31[0], "*net.UnixListener", { kind: $.TypeKind.Pointer, elemType: "net.UnixListener" })
-						err = __goscriptTuple31[1]
+						let la: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.UnixAddr")).value
+						let __goscriptTuple32: any = await (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenUnix(ctx, la) : sysListener.prototype.listenUnix.call(sl, ctx, la))
+						l = $.interfaceValue<__goscript_net.Listener | null>(__goscriptTuple32[0], "*net.UnixListener", /* @__PURE__ */ $.pointerType("net.UnixListener"))
+						err = __goscriptTuple32[1]
 					}
 					break
 				default:
 					{
 						let la: any = __goscriptTypeSwitchValue
-						return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "listen", Net: $.pointerValue<sysListener>(sl).network, Source: null, Addr: la, Err: $.interfaceValue<$.GoError>(new __goscript_net.AddrError({Err: "unexpected address type", Addr: address}), "*net.AddrError", { kind: $.TypeKind.Pointer, elemType: "net.AddrError" })}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+						return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "listen", (sl$ as sysListener).network, null, la, $.interfaceValue<$.GoError>(new __goscript_net.AddrError(false, "unexpected address type", address), "*net.AddrError", /* @__PURE__ */ $.pointerType("net.AddrError"))), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 					}
 					break
 			}
 		}
 		if (err != null) {
-			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "listen", Net: $.pointerValue<sysListener>(sl).network, Source: null, Addr: la, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "listen", (sl$ as sysListener).network, null, la, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 		}
 		return [l, null]
 	}
 
 	public async ListenPacket(ctx: context.Context | null, network: string, address: string): globalThis.Promise<[__goscript_net.PacketConn | null, $.GoError]> {
-		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this
-		let __goscriptTuple32: any = await __goscript_lookup.Resolver.prototype.resolveAddrList.call(__goscript_lookup.DefaultResolver, ctx, "listen", network, address, null)
-		let addrs: __goscript_ipsock.addrList = (__goscriptTuple32[0] as __goscript_ipsock.addrList)
-		let err = __goscriptTuple32[1]
+		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this;
+		let __goscriptTuple33: any = await __goscript_lookup.Resolver.prototype.resolveAddrList.call(__goscript_lookup.DefaultResolver, ctx, "listen", network, address, null)
+		let addrs: __goscript_ipsock.addrList = (__goscriptTuple33[0] as __goscript_ipsock.addrList)
+		let err: $.GoError = __goscriptTuple33[1]
 		if (err != null) {
-			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "listen", Net: network, Source: null, Addr: null, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "listen", network, null, null, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 		}
-		let sl: sysListener | $.VarRef<sysListener> | null = new sysListener({ListenConfig: $.markAsStructValue($.cloneStructValue($.pointerValue<ListenConfig>(lc))), network: network, address: address})
+		let sl = new sysListener(false, ($.pointerValue<ListenConfig>(lc)).clone(), network, address)
+		let sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
 		let c: __goscript_net.PacketConn | null = null! as __goscript_net.PacketConn | null
 		let la = await __goscript_ipsock.addrList_first(addrs, __goscript_ipsock.isIPv4)
 		{
-			const __goscriptTypeSwitchValue = la
-			switch (true) {
-				case $.typeAssert<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }).ok:
+			const __goscriptTypeSwitchValue: any = la
+			switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic10())) {
+				case 0:
 					{
-						let la: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = $.typeAssert<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }).value
-						let __goscriptTuple33: any = await sysListener.prototype.listenUDP.call(sl, ctx, la)
-						c = $.interfaceValue<__goscript_net.PacketConn | null>(__goscriptTuple33[0], "*net.UDPConn", { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" })
-						err = __goscriptTuple33[1]
-					}
-					break
-				case $.typeAssert<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }).ok:
-					{
-						let la: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = $.typeAssert<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }).value
-						let __goscriptTuple34: any = await sysListener.prototype.listenIP.call(sl, ctx, la)
-						c = $.interfaceValue<__goscript_net.PacketConn | null>(__goscriptTuple34[0], "*net.IPConn", { kind: $.TypeKind.Pointer, elemType: "net.IPConn" })
+						let la: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null = $.typeAssert<__goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.UDPAddr")).value
+						let __goscriptTuple34: any = await (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenUDP(ctx, la) : sysListener.prototype.listenUDP.call(sl, ctx, la))
+						c = $.interfaceValue<__goscript_net.PacketConn | null>(__goscriptTuple34[0], "*net.UDPConn", /* @__PURE__ */ $.pointerType("net.UDPConn"))
 						err = __goscriptTuple34[1]
 					}
 					break
-				case $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }).ok:
+				case 1:
 					{
-						let la: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }).value
-						let __goscriptTuple35: any = await sysListener.prototype.listenUnixgram.call(sl, ctx, la)
-						c = $.interfaceValue<__goscript_net.PacketConn | null>(__goscriptTuple35[0], "*net.UnixConn", { kind: $.TypeKind.Pointer, elemType: "net.UnixConn" })
+						let la: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null = $.typeAssert<__goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.IPAddr")).value
+						let __goscriptTuple35: any = await (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenIP(ctx, la) : sysListener.prototype.listenIP.call(sl, ctx, la))
+						c = $.interfaceValue<__goscript_net.PacketConn | null>(__goscriptTuple35[0], "*net.IPConn", /* @__PURE__ */ $.pointerType("net.IPConn"))
 						err = __goscriptTuple35[1]
+					}
+					break
+				case 2:
+					{
+						let la: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null = $.typeAssert<__goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("net.UnixAddr")).value
+						let __goscriptTuple36: any = await (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenUnixgram(ctx, la) : sysListener.prototype.listenUnixgram.call(sl, ctx, la))
+						c = $.interfaceValue<__goscript_net.PacketConn | null>(__goscriptTuple36[0], "*net.UnixConn", /* @__PURE__ */ $.pointerType("net.UnixConn"))
+						err = __goscriptTuple36[1]
 					}
 					break
 				default:
 					{
 						let la: any = __goscriptTypeSwitchValue
-						return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "listen", Net: $.pointerValue<sysListener>(sl).network, Source: null, Addr: la, Err: $.interfaceValue<$.GoError>(new __goscript_net.AddrError({Err: "unexpected address type", Addr: address}), "*net.AddrError", { kind: $.TypeKind.Pointer, elemType: "net.AddrError" })}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+						return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "listen", (sl$ as sysListener).network, null, la, $.interfaceValue<$.GoError>(new __goscript_net.AddrError(false, "unexpected address type", address), "*net.AddrError", /* @__PURE__ */ $.pointerType("net.AddrError"))), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 					}
 					break
 			}
 		}
 		if (err != null) {
-			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "listen", Net: $.pointerValue<sysListener>(sl).network, Source: null, Addr: la, Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })]
+			return [null, $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "listen", (sl$ as sysListener).network, null, la, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))]
 		}
 		return [c, null]
 	}
 
 	public MultipathTCP(): boolean {
-		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this
-		return mptcpStatusListen__get($.pointerValue<ListenConfig>(lc)._fields.mptcpStatus)
+		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this;
+		return mptcpStatusListen__get($.transientFieldRef($.pointedPart<ListenConfig>(lc), "mptcpStatus"))
 	}
 
 	public SetMultipathTCP(use: boolean): void {
-		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this
-		mptcpStatusListen__set($.pointerValue<ListenConfig>(lc)._fields.mptcpStatus, use)
+		const lc: ListenConfig | $.VarRef<ListenConfig> | null = this;
+		mptcpStatusListen__set($.transientFieldRef($.pointedPart<ListenConfig>(lc), "mptcpStatus"), use)
 	}
 
 	static __typeInfo = $.registerStructType(
 		"net.ListenConfig",
 		() => new ListenConfig(),
-		[{ name: "Listen", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.Listener" }, { name: "_r1", type: "error" }] }, { name: "ListenPacket", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.PacketConn" }, { name: "_r1", type: "error" }] }, { name: "MultipathTCP", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "SetMultipathTCP", args: [{ name: "use", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [] }],
+		() => [{ name: "Listen", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Listener" }, { type: "error" }], pointerReceiver: true }, { name: "ListenPacket", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.PacketConn" }, { type: "error" }], pointerReceiver: true }, { name: "MultipathTCP", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "SetMultipathTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		ListenConfig,
-		[{ name: "Control", key: "Control", type: ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo), index: [0], offset: 0, exported: true }, { name: "KeepAlive", key: "KeepAlive", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" }, index: [1], offset: 8, exported: true }, { name: "KeepAliveConfig", key: "KeepAliveConfig", type: "net.KeepAliveConfig", index: [2], offset: 16, exported: true }, { name: "mptcpStatus", key: "mptcpStatus", type: { kind: $.TypeKind.Basic, name: "uint8", typeName: "net.mptcpStatusListen" }, pkgPath: "net", index: [3], offset: 48, exported: false }]
+		() => [{ name: "Control", key: "Control", type: ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo) }, { name: "KeepAlive", key: "KeepAlive", type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }, { name: "KeepAliveConfig", key: "KeepAliveConfig", type: "net.KeepAliveConfig" }, { name: "mptcpStatus", key: "mptcpStatus", type: /* @__PURE__ */ $.basicType("uint8", "net.mptcpStatusListen") }]
 	)
 }
 
 export class sysListener {
-	public get ListenConfig(): ListenConfig {
-		return this._fields.ListenConfig.value
-	}
-	public set ListenConfig(value: ListenConfig) {
-		this._fields.ListenConfig.value = value
-	}
+	public declare ListenConfig: ListenConfig
 
-	public get network(): string {
-		return this._fields.network.value
-	}
-	public set network(value: string) {
-		this._fields.network.value = value
-	}
+	public declare network: string
 
-	public get address(): string {
-		return this._fields.address.value
-	}
-	public set address(value: string) {
-		this._fields.address.value = value
-	}
+	public declare address: string
 
-	public _fields: {
-		ListenConfig: $.VarRef<ListenConfig>
-		network: $.VarRef<string>
-		address: $.VarRef<string>
-	}
-
-	constructor(init?: Partial<{ListenConfig?: ListenConfig, network?: string, address?: string}>) {
-		this._fields = {
-			ListenConfig: $.varRef(init?.ListenConfig ? $.markAsStructValue($.cloneStructValue(init.ListenConfig)) : $.markAsStructValue(new ListenConfig())),
-			network: $.varRef(init?.network ?? ("" as string)),
-			address: $.varRef(init?.address ?? ("" as string))
-		}
+	constructor(__goscriptValue?: boolean, ListenConfig$?: ListenConfig, network$?: string, address$?: string) {
+		this.ListenConfig = ListenConfig$ ?? new ListenConfig(true)
+		this.network = network$ ?? ""
+		this.address = address$ ?? ""
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): sysListener {
-		const cloned = new sysListener()
-		cloned._fields = {
-			ListenConfig: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.ListenConfig.value))),
-			network: $.varRef(this._fields.network.value),
-			address: $.varRef(this._fields.address.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new sysListener(true, this.ListenConfig.clone(), this.network, this.address)
+	}
+
+	public __goscriptAssign(source: sysListener): this {
+		this.ListenConfig.__goscriptAssign(source.ListenConfig)
+		this.network = source.network
+		this.address = source.address
+		return this
 	}
 
 	public async listenIP(ctx: context.Context | null, laddr: __goscript_iprawsock.IPAddr | $.VarRef<__goscript_iprawsock.IPAddr> | null): globalThis.Promise<[__goscript_iprawsock.IPConn | $.VarRef<__goscript_iprawsock.IPConn> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
-		let __goscriptTuple36: any = await parseNetwork(ctx, $.pointerValue<sysListener>(sl).network, true)
-		let network = __goscriptTuple36[0]
-		let proto = __goscriptTuple36[1]
-		let err = __goscriptTuple36[2]
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		const sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
+		let __goscriptTuple37: any = await parseNetwork(ctx, (sl$ as sysListener).network, true)
+		let network: string = __goscriptTuple37[0]
+		let proto: number = __goscriptTuple37[1]
+		let err: $.GoError = __goscriptTuple37[2]
 		if (err != null) {
 			return [null, err]
 		}
@@ -1433,19 +1246,19 @@ export class sysListener {
 			}
 			default:
 			{
-				return [null, $.namedValueInterfaceValue<$.GoError>($.pointerValue<sysListener>(sl).network, "net.UnknownNetworkError", {"Error": __goscript_net.UnknownNetworkError_Error}, { kind: $.TypeKind.Basic, name: "string", typeName: "net.UnknownNetworkError" })]
+				return [null, $.namedValueInterfaceValue<$.GoError>((sl$ as sysListener).network, "net.UnknownNetworkError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 				break
 			}
 		}
 		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
-		if ($.pointerValue<sysListener>(sl).ListenConfig.Control != null) {
+		if ((sl$ as sysListener).ListenConfig.Control != null) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysListener>(sl).ListenConfig.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sl$ as sysListener).ListenConfig.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple37: any = await __goscript_ipsock_posix.internetSocket(ctx, network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.IPAddr", { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" }), null, syscall.SOCK_RAW, proto, "listen", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple37[0]
-		err = __goscriptTuple37[1]
+		let __goscriptTuple38: any = await __goscript_ipsock_posix.internetSocket(ctx, network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.IPAddr", /* @__PURE__ */ $.pointerType("net.IPAddr")), null, 3, proto, "listen", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple38[0]
+		err = __goscriptTuple38[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -1453,41 +1266,43 @@ export class sysListener {
 	}
 
 	public async listenMPTCP(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null): globalThis.Promise<[__goscript_tcpsock.TCPListener | $.VarRef<__goscript_tcpsock.TCPListener> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
-		return sysListener.prototype.listenTCP.call(sl, ctx, laddr)
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		return (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenTCP(ctx, laddr) : sysListener.prototype.listenTCP.call(sl, ctx, laddr))
 	}
 
 	public async listenMulticastUDP(ctx: context.Context | null, ifi: __goscript__interface.Interface | $.VarRef<__goscript__interface.Interface> | null, gaddr: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null): globalThis.Promise<[__goscript_udpsock.UDPConn | $.VarRef<__goscript_udpsock.UDPConn> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		const sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
+		const gaddr$: __goscript_udpsock.UDPAddr = gaddr == null ? $.pointerTarget<__goscript_udpsock.UDPAddr>(gaddr) : (gaddr as any).__isVarRef === true ? (gaddr as any).value : (gaddr as any).__goValue === undefined ? (gaddr as any) : $.pointerTarget<__goscript_udpsock.UDPAddr>(gaddr)
 		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
-		if ($.pointerValue<sysListener>(sl).ListenConfig.Control != null) {
+		if ((sl$ as sysListener).ListenConfig.Control != null) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysListener>(sl).ListenConfig.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sl$ as sysListener).ListenConfig.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple38: any = await __goscript_ipsock_posix.internetSocket(ctx, $.pointerValue<sysListener>(sl).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(gaddr, "*net.UDPAddr", { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }), null, syscall.SOCK_DGRAM, 0, "listen", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple38[0]
-		let err = __goscriptTuple38[1]
+		let __goscriptTuple39: any = await __goscript_ipsock_posix.internetSocket(ctx, (sl$ as sysListener).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(gaddr, "*net.UDPAddr", /* @__PURE__ */ $.pointerType("net.UDPAddr")), null, 2, 0, "listen", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple39[0]
+		let err: $.GoError = __goscriptTuple39[1]
 		if (err != null) {
 			return [null, err]
 		}
-		let c: __goscript_udpsock.UDPConn | $.VarRef<__goscript_udpsock.UDPConn> | null = __goscript_udpsock.newUDPConn(fd)
+		let c = __goscript_udpsock.newUDPConn(fd)
 		{
-			let ip4: __goscript_ip.IP = (__goscript_ip.IP_To4($.pointerValue<__goscript_udpsock.UDPAddr>(gaddr).IP) as __goscript_ip.IP)
+			let ip4 = (__goscript_ip.IP_To4((gaddr$ as __goscript_udpsock.UDPAddr).IP) as __goscript_ip.IP)
 			if (ip4 != null) {
 				{
-					let __goscriptShadow16 = __goscript_udpsock_posix.listenIPv4MulticastUDP(c, ifi, (ip4 as __goscript_ip.IP))
-					if (__goscriptShadow16 != null) {
+					let __goscriptShadow15 = __goscript_udpsock_posix.listenIPv4MulticastUDP(c, ifi, (ip4 as __goscript_ip.IP))
+					if (__goscriptShadow15 != null) {
 						await $.pointerValue<__goscript_udpsock.UDPConn>(c).conn.Close()
-						return [null, __goscriptShadow16]
+						return [null, __goscriptShadow15]
 					}
 				}
 			} else {
 				{
-					let __goscriptShadow17 = __goscript_udpsock_posix.listenIPv6MulticastUDP(c, ifi, ($.pointerValue<__goscript_udpsock.UDPAddr>(gaddr).IP as __goscript_ip.IP))
-					if (__goscriptShadow17 != null) {
+					let __goscriptShadow16 = __goscript_udpsock_posix.listenIPv6MulticastUDP(c, ifi, ((gaddr$ as __goscript_udpsock.UDPAddr).IP as __goscript_ip.IP))
+					if (__goscriptShadow16 != null) {
 						await $.pointerValue<__goscript_udpsock.UDPConn>(c).conn.Close()
-						return [null, __goscriptShadow17]
+						return [null, __goscriptShadow16]
 					}
 				}
 			}
@@ -1496,38 +1311,40 @@ export class sysListener {
 	}
 
 	public async listenTCP(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null): globalThis.Promise<[__goscript_tcpsock.TCPListener | $.VarRef<__goscript_tcpsock.TCPListener> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
-		return sysListener.prototype.listenTCPProto.call(sl, ctx, laddr, 0)
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		return (sl !== null && (sl as any).__isVarRef !== true && (sl as any).__goValue === undefined ? ((sl as any) as sysListener).listenTCPProto(ctx, laddr, 0) : sysListener.prototype.listenTCPProto.call(sl, ctx, laddr, 0))
 	}
 
 	public async listenTCPProto(ctx: context.Context | null, laddr: __goscript_tcpsock.TCPAddr | $.VarRef<__goscript_tcpsock.TCPAddr> | null, proto: number): globalThis.Promise<[__goscript_tcpsock.TCPListener | $.VarRef<__goscript_tcpsock.TCPListener> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		const sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
 		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
-		if ($.pointerValue<sysListener>(sl).ListenConfig.Control != null) {
+		if ((sl$ as sysListener).ListenConfig.Control != null) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysListener>(sl).ListenConfig.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sl$ as sysListener).ListenConfig.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple39: any = await __goscript_ipsock_posix.internetSocket(ctx, $.pointerValue<sysListener>(sl).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" }), null, syscall.SOCK_STREAM, proto, "listen", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple39[0]
-		let err = __goscriptTuple39[1]
+		let __goscriptTuple40: any = await __goscript_ipsock_posix.internetSocket(ctx, (sl$ as sysListener).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr")), null, 1, proto, "listen", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple40[0]
+		let err: $.GoError = __goscriptTuple40[1]
 		if (err != null) {
 			return [null, err]
 		}
-		return [new __goscript_tcpsock.TCPListener({fd: fd, lc: $.markAsStructValue($.cloneStructValue($.pointerValue<sysListener>(sl).ListenConfig))}), null]
+		return [new __goscript_tcpsock.TCPListener(false, fd, ((sl$ as sysListener).ListenConfig).clone()), null]
 	}
 
 	public async listenUDP(ctx: context.Context | null, laddr: __goscript_udpsock.UDPAddr | $.VarRef<__goscript_udpsock.UDPAddr> | null): globalThis.Promise<[__goscript_udpsock.UDPConn | $.VarRef<__goscript_udpsock.UDPConn> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		const sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
 		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
-		if ($.pointerValue<sysListener>(sl).ListenConfig.Control != null) {
+		if ((sl$ as sysListener).ListenConfig.Control != null) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysListener>(sl).ListenConfig.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sl$ as sysListener).ListenConfig.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple40: any = await __goscript_ipsock_posix.internetSocket(ctx, $.pointerValue<sysListener>(sl).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UDPAddr", { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" }), null, syscall.SOCK_DGRAM, 0, "listen", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple40[0]
-		let err = __goscriptTuple40[1]
+		let __goscriptTuple41: any = await __goscript_ipsock_posix.internetSocket(ctx, (sl$ as sysListener).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UDPAddr", /* @__PURE__ */ $.pointerType("net.UDPAddr")), null, 2, 0, "listen", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple41[0]
+		let err: $.GoError = __goscriptTuple41[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -1535,33 +1352,35 @@ export class sysListener {
 	}
 
 	public async listenUnix(ctx: context.Context | null, laddr: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null): globalThis.Promise<[__goscript_unixsock.UnixListener | $.VarRef<__goscript_unixsock.UnixListener> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		const sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
 		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
-		if ($.pointerValue<sysListener>(sl).ListenConfig.Control != null) {
+		if ((sl$ as sysListener).ListenConfig.Control != null) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysListener>(sl).ListenConfig.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sl$ as sysListener).ListenConfig.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple41: any = await __goscript_unixsock_posix.unixSocket(ctx, $.pointerValue<sysListener>(sl).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UnixAddr", { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }), null, "listen", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple41[0]
-		let err = __goscriptTuple41[1]
+		let __goscriptTuple42: any = await __goscript_unixsock_posix.unixSocket(ctx, (sl$ as sysListener).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UnixAddr", /* @__PURE__ */ $.pointerType("net.UnixAddr")), null, "listen", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple42[0]
+		let err: $.GoError = __goscriptTuple42[1]
 		if (err != null) {
 			return [null, err]
 		}
-		return [(await (async () => { const __goscriptLiteralField1 = await $.pointerValue<Exclude<__goscript_net.Addr, null>>($.pointerValue<__goscript_fd_fake.netFD>(fd).laddr).String(); return new __goscript_unixsock.UnixListener({fd: fd, path: __goscriptLiteralField1, unlink: true}) })()), null]
+		return [(await (async () => { const __goscriptLiteralField1 = (__goscriptAwait = $.pointerValue<Exclude<__goscript_net.Addr, null>>($.pointerValue<__goscript_fd_fake.netFD>(fd).laddr).String(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait); return new __goscript_unixsock.UnixListener(false, fd, __goscriptLiteralField1, true) })()), null]
 	}
 
 	public async listenUnixgram(ctx: context.Context | null, laddr: __goscript_unixsock.UnixAddr | $.VarRef<__goscript_unixsock.UnixAddr> | null): globalThis.Promise<[__goscript_unixsock.UnixConn | $.VarRef<__goscript_unixsock.UnixConn> | null, $.GoError]> {
-		const sl: sysListener | $.VarRef<sysListener> | null = this
+		const sl: sysListener | $.VarRef<sysListener> | null = this;
+		const sl$: sysListener = sl == null ? $.pointerTarget<sysListener>(sl) : (sl as any).__isVarRef === true ? (sl as any).value : (sl as any).__goValue === undefined ? (sl as any) : $.pointerTarget<sysListener>(sl)
 		let ctrlCtxFn: ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null = null! as ((ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null) => $.GoError | globalThis.Promise<$.GoError>) | null
-		if ($.pointerValue<sysListener>(sl).ListenConfig.Control != null) {
+		if ((sl$ as sysListener).ListenConfig.Control != null) {
 			ctrlCtxFn = $.functionValue(async (ctx: context.Context | null, network: string, address: string, c: syscall.RawConn | null): globalThis.Promise<$.GoError> => {
-				return await $.pointerValue<sysListener>(sl).ListenConfig.Control!(network, address, c)
-			}, ({ kind: $.TypeKind.Function, params: ["context.Context", { kind: $.TypeKind.Basic, name: "string" }, { kind: $.TypeKind.Basic, name: "string" }, "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+				return (sl$ as sysListener).ListenConfig.Control!(network, address, c)
+			}, __goscriptStatic5())
 		}
-		let __goscriptTuple42: any = await __goscript_unixsock_posix.unixSocket(ctx, $.pointerValue<sysListener>(sl).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UnixAddr", { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" }), null, "listen", ctrlCtxFn)
-		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple42[0]
-		let err = __goscriptTuple42[1]
+		let __goscriptTuple43: any = await __goscript_unixsock_posix.unixSocket(ctx, (sl$ as sysListener).network, $.interfaceValue<__goscript_sockaddr_posix.sockaddr | null>(laddr, "*net.UnixAddr", /* @__PURE__ */ $.pointerType("net.UnixAddr")), null, "listen", ctrlCtxFn)
+		let fd: __goscript_fd_fake.netFD | $.VarRef<__goscript_fd_fake.netFD> | null = __goscriptTuple43[0]
+		let err: $.GoError = __goscriptTuple43[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -1587,9 +1406,9 @@ export class sysListener {
 	static __typeInfo = $.registerStructType(
 		"net.sysListener",
 		() => new sysListener(),
-		[{ name: "listenIP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.IPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.IPConn" } }, { name: "_r1", type: "error" }] }, { name: "listenMPTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPListener" } }, { name: "_r1", type: "error" }] }, { name: "listenMulticastUDP", args: [{ name: "ctx", type: "context.Context" }, { name: "ifi", type: { kind: $.TypeKind.Pointer, elemType: "net.Interface" } }, { name: "gaddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" } }, { name: "_r1", type: "error" }] }, { name: "listenTCP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPListener" } }, { name: "_r1", type: "error" }] }, { name: "listenTCPProto", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" } }, { name: "proto", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.TCPListener" } }, { name: "_r1", type: "error" }] }, { name: "listenUDP", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UDPConn" } }, { name: "_r1", type: "error" }] }, { name: "listenUnix", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixListener" } }, { name: "_r1", type: "error" }] }, { name: "listenUnixgram", args: [{ name: "ctx", type: "context.Context" }, { name: "laddr", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixAddr" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Pointer, elemType: "net.UnixConn" } }, { name: "_r1", type: "error" }] }, { name: "Listen", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.Listener" }, { name: "_r1", type: "error" }] }, { name: "ListenPacket", args: [{ name: "ctx", type: "context.Context" }, { name: "network", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "address", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: "net.PacketConn" }, { name: "_r1", type: "error" }] }, { name: "MultipathTCP", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "SetMultipathTCP", args: [{ name: "use", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [] }],
+		() => [{ name: "listenIP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.IPConn") }, { type: "error" }], pointerReceiver: true }, { name: "listenMPTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPListener") }, { type: "error" }], pointerReceiver: true }, { name: "listenMulticastUDP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UDPConn") }, { type: "error" }], pointerReceiver: true }, { name: "listenTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPListener") }, { type: "error" }], pointerReceiver: true }, { name: "listenTCPProto", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.TCPListener") }, { type: "error" }], pointerReceiver: true }, { name: "listenUDP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UDPConn") }, { type: "error" }], pointerReceiver: true }, { name: "listenUnix", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UnixListener") }, { type: "error" }], pointerReceiver: true }, { name: "listenUnixgram", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("net.UnixConn") }, { type: "error" }], pointerReceiver: true }, { name: "Listen", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.Listener" }, { type: "error" }], pointerReceiver: true }, { name: "ListenPacket", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "net.PacketConn" }, { type: "error" }], pointerReceiver: true }, { name: "MultipathTCP", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "SetMultipathTCP", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		sysListener,
-		[{ name: "ListenConfig", key: "ListenConfig", type: "net.ListenConfig", anonymous: true, index: [0], offset: 0, exported: true }, { name: "network", key: "network", type: { kind: $.TypeKind.Basic, name: "string" }, pkgPath: "net", index: [1], offset: 56, exported: false }, { name: "address", key: "address", type: { kind: $.TypeKind.Basic, name: "string" }, pkgPath: "net", index: [2], offset: 72, exported: false }]
+		() => [{ name: "ListenConfig", key: "ListenConfig", type: "net.ListenConfig", anonymous: true }, { name: "network", key: "network", type: /* @__PURE__ */ $.basicType("string") }, { name: "address", key: "address", type: /* @__PURE__ */ $.basicType("string") }]
 	)
 }
 
@@ -1636,8 +1455,8 @@ export function mptcpStatusDial__get(m: $.VarRef<mptcpStatusDial> | null): boole
 	}
 
 	// If MPTCP is forced via GODEBUG=multipathtcp=1
-	if (($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp)), "1")) || ($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp)), "3"))) {
-		godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(multipathtcp))
+	if (($.stringEqual((multipathtcp !== null && (multipathtcp as any).__isVarRef !== true && (multipathtcp as any).__goValue === undefined ? ((multipathtcp as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp))), "1")) || ($.stringEqual((multipathtcp !== null && (multipathtcp as any).__isVarRef !== true && (multipathtcp as any).__goValue === undefined ? ((multipathtcp as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp))), "3"))) {
+		void (multipathtcp !== null && (multipathtcp as any).__isVarRef !== true && (multipathtcp as any).__goValue === undefined ? ((multipathtcp as any) as godebug.Setting).IncNonDefault() : godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(multipathtcp)))
 
 		return true
 	}
@@ -1647,9 +1466,9 @@ export function mptcpStatusDial__get(m: $.VarRef<mptcpStatusDial> | null): boole
 
 export function mptcpStatusDial__set(m: $.VarRef<mptcpStatusDial> | null, use: boolean): void {
 	if (use) {
-		m!.value = $.uint(1, 8)
+		m!.value = 1
 	} else {
-		m!.value = $.uint(2, 8)
+		m!.value = 2
 	}
 }
 
@@ -1669,8 +1488,8 @@ export function mptcpStatusListen__get(m: $.VarRef<mptcpStatusListen> | null): b
 
 	// If MPTCP is disabled via GODEBUG=multipathtcp=0 or only
 	// enabled on dialers, but not on listeners.
-	if (($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp)), "0")) || ($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp)), "3"))) {
-		godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(multipathtcp))
+	if (($.stringEqual((multipathtcp !== null && (multipathtcp as any).__isVarRef !== true && (multipathtcp as any).__goValue === undefined ? ((multipathtcp as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp))), "0")) || ($.stringEqual((multipathtcp !== null && (multipathtcp as any).__isVarRef !== true && (multipathtcp as any).__goValue === undefined ? ((multipathtcp as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(multipathtcp))), "3"))) {
+		void (multipathtcp !== null && (multipathtcp as any).__isVarRef !== true && (multipathtcp as any).__goValue === undefined ? ((multipathtcp as any) as godebug.Setting).IncNonDefault() : godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(multipathtcp)))
 
 		return false
 	}
@@ -1680,49 +1499,49 @@ export function mptcpStatusListen__get(m: $.VarRef<mptcpStatusListen> | null): b
 
 export function mptcpStatusListen__set(m: $.VarRef<mptcpStatusListen> | null, use: boolean): void {
 	if (use) {
-		m!.value = $.uint(1, 8)
+		m!.value = 1
 	} else {
-		m!.value = $.uint(2, 8)
+		m!.value = 2
 	}
 }
 
-export function minNonzeroTime(a: time.Time, b: time.Time): time.Time {
+export function minNonzeroTime(a: time.Time, b: time.Time, __goscriptBorrow?: boolean): time.Time {
 	if ($.markAsStructValue($.cloneStructValue(a)).IsZero()) {
-		return $.markAsStructValue($.cloneStructValue(b))
+		return (__goscriptBorrow === true ? b : $.markAsStructValue($.cloneStructValue(b)))
 	}
 	if ($.markAsStructValue($.cloneStructValue(b)).IsZero() || $.markAsStructValue($.cloneStructValue(a)).Before($.markAsStructValue($.cloneStructValue(b)))) {
 		return $.markAsStructValue($.cloneStructValue(a))
 	}
-	return $.markAsStructValue($.cloneStructValue(b))
+	return (__goscriptBorrow === true ? b : $.markAsStructValue($.cloneStructValue(b)))
 }
 
-export function partialDeadline(now: time.Time, deadline: time.Time, addrsRemaining: number): [time.Time, $.GoError] {
+export function partialDeadline(now: time.Time, deadline: time.Time, addrsRemaining: number, __goscriptBorrow?: boolean): [time.Time, $.GoError] {
 	if ($.markAsStructValue($.cloneStructValue(deadline)).IsZero()) {
-		return [$.markAsStructValue($.cloneStructValue(deadline)), null]
+		return [(__goscriptBorrow === true ? deadline : $.markAsStructValue($.cloneStructValue(deadline))), null]
 	}
 	let timeRemaining = $.markAsStructValue($.cloneStructValue(deadline)).Sub($.markAsStructValue($.cloneStructValue(now)))
 	if (timeRemaining <= 0n) {
 		return [$.markAsStructValue(new time.Time()), __goscript_net.errTimeout]
 	}
 	// Tentatively allocate equal time to each remaining address.
-	let __goscriptShadow3 = $.int64Div(timeRemaining, $.int64(addrsRemaining))
+	let __goscriptShadow2 = $.int64Div(timeRemaining, $.int64(addrsRemaining))
 	// If the time per address is too short, steal from the end of the list.
 	const saneMinimum: time.Duration = 2000000000n
-	if (__goscriptShadow3 < 2000000000n) {
+	if (__goscriptShadow2 < 2000000000n) {
 		if (timeRemaining < 2000000000n) {
-			__goscriptShadow3 = timeRemaining
+			__goscriptShadow2 = timeRemaining
 		} else {
-			__goscriptShadow3 = 2000000000n
+			__goscriptShadow2 = 2000000000n
 		}
 	}
-	return [$.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(now)).Add(__goscriptShadow3))), null]
+	return [$.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(now)).Add(__goscriptShadow2))), null]
 }
 
 export async function parseNetwork(ctx: context.Context | null, network: string, needsProto: boolean): globalThis.Promise<[string, number, $.GoError]> {
-	let afnet: string = ""
-	let proto: number = 0
+	let afnet = ""
+	let proto = 0
 	let err: $.GoError = null! as $.GoError
-	let i = bytealg.LastIndexByteString(network, $.uint(58, 8))
+	let i = bytealg.LastIndexByteString(network, 58)
 	if (i < 0) {
 		switch (network) {
 			case "tcp":
@@ -1742,7 +1561,7 @@ export async function parseNetwork(ctx: context.Context | null, network: string,
 			case "ip6":
 			{
 				if (needsProto) {
-					return ["", 0, $.namedValueInterfaceValue<$.GoError>(network, "net.UnknownNetworkError", {"Error": __goscript_net.UnknownNetworkError_Error}, { kind: $.TypeKind.Basic, name: "string", typeName: "net.UnknownNetworkError" })]
+					return ["", 0, $.namedValueInterfaceValue<$.GoError>(network, "net.UnknownNetworkError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 				}
 				break
 			}
@@ -1754,7 +1573,7 @@ export async function parseNetwork(ctx: context.Context | null, network: string,
 			}
 			default:
 			{
-				return ["", 0, $.namedValueInterfaceValue<$.GoError>(network, "net.UnknownNetworkError", {"Error": __goscript_net.UnknownNetworkError_Error}, { kind: $.TypeKind.Basic, name: "string", typeName: "net.UnknownNetworkError" })]
+				return ["", 0, $.namedValueInterfaceValue<$.GoError>(network, "net.UnknownNetworkError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 				break
 			}
 		}
@@ -1767,38 +1586,92 @@ export async function parseNetwork(ctx: context.Context | null, network: string,
 		case "ip6":
 		{
 			let protostr = $.sliceStringOrBytes(network, i + 1, undefined)
-			let [__goscriptShadow4, __goscriptShadow5, ok] = __goscript_parse.dtoi(protostr)
-			if (!ok || (__goscriptShadow5 != $.len(protostr))) {
-				let __goscriptTuple9: any = await __goscript_lookup_unix.lookupProtocol(ctx, protostr)
-				__goscriptShadow4 = __goscriptTuple9[0]
-				err = __goscriptTuple9[1]
+			let [__goscriptShadow3, __goscriptShadow4, ok] = __goscript_parse.dtoi(protostr)
+			if (!ok || (__goscriptShadow4 != $.stringLen(protostr))) {
+				let __goscriptTuple10: any = await __goscript_lookup_unix.lookupProtocol(ctx, protostr)
+				__goscriptShadow3 = __goscriptTuple10[0]
+				err = __goscriptTuple10[1]
 				if (err != null) {
 					return ["", 0, err]
 				}
 			}
-			return [afnet, __goscriptShadow4, null]
+			return [afnet, __goscriptShadow3, null]
 			break
 		}
 	}
-	return ["", 0, $.namedValueInterfaceValue<$.GoError>(network, "net.UnknownNetworkError", {"Error": __goscript_net.UnknownNetworkError_Error}, { kind: $.TypeKind.Basic, name: "string", typeName: "net.UnknownNetworkError" })]
+	return ["", 0, $.namedValueInterfaceValue<$.GoError>(network, "net.UnknownNetworkError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 }
 
 export async function Dial(network: string, address: string): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-	let d: $.VarRef<Dialer> = $.varRef($.markAsStructValue(new Dialer()))
+	let d: $.VarRef<Dialer> = $.varRef(new Dialer(true))
 	return d.value.Dial(network, address)
 }
 
 export async function DialTimeout(network: string, address: string, timeout: time.Duration): globalThis.Promise<[__goscript_net.Conn | null, $.GoError]> {
-	let d = $.varRef($.markAsStructValue(new Dialer({Timeout: timeout})))
+	let d = $.varRef(new Dialer(true, timeout))
 	return d.value.Dial(network, address)
 }
 
 export async function Listen(network: string, address: string): globalThis.Promise<[__goscript_net.Listener | null, $.GoError]> {
-	let lc: $.VarRef<ListenConfig> = $.varRef($.markAsStructValue(new ListenConfig()))
+	let lc: $.VarRef<ListenConfig> = $.varRef(new ListenConfig(true))
 	return lc.value.Listen(context.Background(), network, address)
 }
 
 export async function ListenPacket(network: string, address: string): globalThis.Promise<[__goscript_net.PacketConn | null, $.GoError]> {
-	let lc: $.VarRef<ListenConfig> = $.varRef($.markAsStructValue(new ListenConfig()))
+	let lc: $.VarRef<ListenConfig> = $.varRef(new ListenConfig(true))
 	return lc.value.ListenPacket(context.Background(), network, address)
 }
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ size: 144, align: 8, kind: "struct", create: () => new Dialer(), fields: [{ key: "Timeout", offset: 0, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "Deadline", offset: 8, layout: { size: 24, align: 8, kind: "reference", reference: "time.Time" } }, { key: "LocalAddr", offset: 32, layout: { size: 16, align: 8, kind: "reference", reference: "interface" } }, { key: "DualStack", offset: 48, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "FallbackDelay", offset: 56, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "KeepAlive", offset: 64, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "KeepAliveConfig", offset: 72, layout: { size: 32, align: 8, kind: "struct", create: () => new __goscript_tcpsock.KeepAliveConfig(), fields: [{ key: "Enable", offset: 0, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "Idle", offset: 8, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "Interval", offset: 16, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "Count", offset: 24, layout: { size: 8, align: 8, kind: "scalar", scalar: "int" } }] } }, { key: "Resolver", offset: 104, layout: { size: 8, align: 8, kind: "reference", reference: "pointer" } }, { key: "Cancel", offset: 112, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "Control", offset: 120, layout: { size: 8, align: 8, kind: "reference", reference: "func" } }, { key: "ControlContext", offset: 128, layout: { size: 8, align: 8, kind: "reference", reference: "func" } }, { key: "mptcpStatus", offset: 136, layout: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } }] })
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({Error: (receiver: any) => (__goscript_net.UnknownNetworkError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Temporary: (receiver: any) => (__goscript_net.UnknownNetworkError_Temporary as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Timeout: (receiver: any) => (__goscript_net.UnknownNetworkError_Timeout as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.basicType("string", "net.UnknownNetworkError"))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Temporary", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Timeout", [], [/* @__PURE__ */ $.basicType("bool")])])
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "syscall.RawConn"], results: ["error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptType6: any
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("bool")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic8$value: any
+function __goscriptStatic8(): any {
+	return __goscriptStatic8$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.pointerType("net.TCPAddr"), /* @__PURE__ */ $.pointerType("net.UDPAddr"), /* @__PURE__ */ $.pointerType("net.IPAddr"), /* @__PURE__ */ $.pointerType("net.UnixAddr")]))
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.pointerType("net.TCPAddr"), /* @__PURE__ */ $.pointerType("net.UnixAddr")]))
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.pointerType("net.UDPAddr"), /* @__PURE__ */ $.pointerType("net.IPAddr"), /* @__PURE__ */ $.pointerType("net.UnixAddr")]))
+}
+
+var __goscriptAwait: any

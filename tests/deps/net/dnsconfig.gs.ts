@@ -2,43 +2,31 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as context from "@goscript/context/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-
 import * as bytealg from "@goscript/internal/bytealg/index.js"
-
 import * as godebug from "@goscript/internal/godebug/index.js"
-
 import * as strconv from "@goscript/internal/strconv/index.js"
-
 import * as stringslite from "@goscript/internal/stringslite/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as os from "@goscript/os/index.js"
-
 import * as runtime from "@goscript/runtime/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import * as atomic from "@goscript/sync/atomic/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import * as dnsmessage from "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-
 import "@goscript/unsafe/index.js"
-
 import type * as singleflight from "@goscript/internal/singleflight/index.js"
-
 import type * as fs from "@goscript/io/fs/index.js"
-
 import * as __goscript_dnsclient_unix from "./dnsclient_unix.gs.ts"
+import "@goscript/net/netip/index.js"
+import "@goscript/slices/index.js"
+import "@goscript/internal/poll/index.js"
+import "@goscript/internal/nettrace/index.js"
+import "@goscript/syscall/index.js"
+import "@goscript/cmp/index.js"
 import "@goscript/context/index.js"
 import "@goscript/errors/index.js"
-import "@goscript/internal/bytealg/index.js"
 import "@goscript/internal/godebug/index.js"
 import "@goscript/internal/strconv/index.js"
 import "@goscript/internal/stringslite/index.js"
@@ -46,186 +34,97 @@ import "@goscript/io/index.js"
 import "@goscript/os/index.js"
 import "@goscript/runtime/index.js"
 import "@goscript/sync/index.js"
-import "@goscript/sync/atomic/index.js"
-import "@goscript/time/index.js"
 import "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-import "./dnsclient_unix.gs.ts"
 
 export class dnsConfig {
-	public get servers(): $.Slice<string> {
-		return this._fields.servers.value
-	}
-	public set servers(value: $.Slice<string>) {
-		this._fields.servers.value = value
-	}
+	public declare servers: $.Slice<string>
 
-	public get search(): $.Slice<string> {
-		return this._fields.search.value
-	}
-	public set search(value: $.Slice<string>) {
-		this._fields.search.value = value
-	}
+	public declare search: $.Slice<string>
 
-	public get ndots(): number {
-		return this._fields.ndots.value
-	}
-	public set ndots(value: number) {
-		this._fields.ndots.value = value
-	}
+	public declare ndots: number
 
-	public get timeout(): time.Duration {
-		return this._fields.timeout.value
-	}
-	public set timeout(value: time.Duration) {
-		this._fields.timeout.value = value
-	}
+	public declare timeout: time.Duration
 
-	public get attempts(): number {
-		return this._fields.attempts.value
-	}
-	public set attempts(value: number) {
-		this._fields.attempts.value = value
-	}
+	public declare attempts: number
 
-	public get rotate(): boolean {
-		return this._fields.rotate.value
-	}
-	public set rotate(value: boolean) {
-		this._fields.rotate.value = value
-	}
+	public declare rotate: boolean
 
-	public get unknownOpt(): boolean {
-		return this._fields.unknownOpt.value
-	}
-	public set unknownOpt(value: boolean) {
-		this._fields.unknownOpt.value = value
-	}
+	public declare unknownOpt: boolean
 
-	public get lookup(): $.Slice<string> {
-		return this._fields.lookup.value
-	}
-	public set lookup(value: $.Slice<string>) {
-		this._fields.lookup.value = value
-	}
+	public declare lookup: $.Slice<string>
 
-	public get err(): $.GoError {
-		return this._fields.err.value
-	}
-	public set err(value: $.GoError) {
-		this._fields.err.value = value
-	}
+	public declare err: $.GoError
 
-	public get mtime(): time.Time {
-		return this._fields.mtime.value
-	}
-	public set mtime(value: time.Time) {
-		this._fields.mtime.value = value
-	}
+	public declare mtime: time.Time
 
-	public get soffset(): number {
-		return this._fields.soffset.value
-	}
-	public set soffset(value: number) {
-		this._fields.soffset.value = value
-	}
+	public declare soffset: number
 
-	public get singleRequest(): boolean {
-		return this._fields.singleRequest.value
-	}
-	public set singleRequest(value: boolean) {
-		this._fields.singleRequest.value = value
-	}
+	public declare singleRequest: boolean
 
-	public get useTCP(): boolean {
-		return this._fields.useTCP.value
-	}
-	public set useTCP(value: boolean) {
-		this._fields.useTCP.value = value
-	}
+	public declare useTCP: boolean
 
-	public get trustAD(): boolean {
-		return this._fields.trustAD.value
-	}
-	public set trustAD(value: boolean) {
-		this._fields.trustAD.value = value
-	}
+	public declare trustAD: boolean
 
-	public get noReload(): boolean {
-		return this._fields.noReload.value
-	}
-	public set noReload(value: boolean) {
-		this._fields.noReload.value = value
-	}
+	public declare noReload: boolean
 
-	public _fields: {
-		servers: $.VarRef<$.Slice<string>>
-		search: $.VarRef<$.Slice<string>>
-		ndots: $.VarRef<number>
-		timeout: $.VarRef<time.Duration>
-		attempts: $.VarRef<number>
-		rotate: $.VarRef<boolean>
-		unknownOpt: $.VarRef<boolean>
-		lookup: $.VarRef<$.Slice<string>>
-		err: $.VarRef<$.GoError>
-		mtime: $.VarRef<time.Time>
-		soffset: $.VarRef<number>
-		singleRequest: $.VarRef<boolean>
-		useTCP: $.VarRef<boolean>
-		trustAD: $.VarRef<boolean>
-		noReload: $.VarRef<boolean>
-	}
-
-	constructor(init?: Partial<{servers?: $.Slice<string>, search?: $.Slice<string>, ndots?: number, timeout?: time.Duration, attempts?: number, rotate?: boolean, unknownOpt?: boolean, lookup?: $.Slice<string>, err?: $.GoError, mtime?: time.Time, soffset?: number, singleRequest?: boolean, useTCP?: boolean, trustAD?: boolean, noReload?: boolean}>) {
-		this._fields = {
-			servers: $.varRef(init?.servers ?? (null! as $.Slice<string>)),
-			search: $.varRef(init?.search ?? (null! as $.Slice<string>)),
-			ndots: $.varRef(init?.ndots ?? (0 as number)),
-			timeout: $.varRef(init?.timeout ?? (0n as time.Duration)),
-			attempts: $.varRef(init?.attempts ?? (0 as number)),
-			rotate: $.varRef(init?.rotate ?? (false as boolean)),
-			unknownOpt: $.varRef(init?.unknownOpt ?? (false as boolean)),
-			lookup: $.varRef(init?.lookup ?? (null! as $.Slice<string>)),
-			err: $.varRef(init?.err ?? (null! as $.GoError)),
-			mtime: $.varRef(init?.mtime ? $.markAsStructValue($.cloneStructValue(init.mtime)) : $.markAsStructValue(new time.Time())),
-			soffset: $.varRef(init?.soffset ?? (0 as number)),
-			singleRequest: $.varRef(init?.singleRequest ?? (false as boolean)),
-			useTCP: $.varRef(init?.useTCP ?? (false as boolean)),
-			trustAD: $.varRef(init?.trustAD ?? (false as boolean)),
-			noReload: $.varRef(init?.noReload ?? (false as boolean))
-		}
+	constructor(__goscriptValue?: boolean, servers$?: $.Slice<string>, search$?: $.Slice<string>, ndots$?: number, timeout$?: time.Duration, attempts$?: number, rotate$?: boolean, unknownOpt$?: boolean, lookup$?: $.Slice<string>, err$?: $.GoError, mtime$?: time.Time, soffset$?: number, singleRequest$?: boolean, useTCP$?: boolean, trustAD$?: boolean, noReload$?: boolean) {
+		this.servers = servers$ ?? (null! as $.Slice<string>)
+		this.search = search$ ?? (null! as $.Slice<string>)
+		this.ndots = ndots$ ?? 0
+		this.timeout = timeout$ ?? 0n
+		this.attempts = attempts$ ?? 0
+		this.rotate = rotate$ ?? false
+		this.unknownOpt = unknownOpt$ ?? false
+		this.lookup = lookup$ ?? (null! as $.Slice<string>)
+		this.err = err$ ?? (null! as $.GoError)
+		this.mtime = mtime$ ?? $.markAsStructValue(new time.Time())
+		this.soffset = soffset$ ?? 0
+		this.singleRequest = singleRequest$ ?? false
+		this.useTCP = useTCP$ ?? false
+		this.trustAD = trustAD$ ?? false
+		this.noReload = noReload$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): dnsConfig {
-		const cloned = new dnsConfig()
-		cloned._fields = {
-			servers: $.varRef(this._fields.servers.value),
-			search: $.varRef(this._fields.search.value),
-			ndots: $.varRef(this._fields.ndots.value),
-			timeout: $.varRef(this._fields.timeout.value),
-			attempts: $.varRef(this._fields.attempts.value),
-			rotate: $.varRef(this._fields.rotate.value),
-			unknownOpt: $.varRef(this._fields.unknownOpt.value),
-			lookup: $.varRef(this._fields.lookup.value),
-			err: $.varRef(this._fields.err.value),
-			mtime: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.mtime.value))),
-			soffset: $.varRef(this._fields.soffset.value),
-			singleRequest: $.varRef(this._fields.singleRequest.value),
-			useTCP: $.varRef(this._fields.useTCP.value),
-			trustAD: $.varRef(this._fields.trustAD.value),
-			noReload: $.varRef(this._fields.noReload.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new dnsConfig(true, this.servers, this.search, this.ndots, this.timeout, this.attempts, this.rotate, this.unknownOpt, this.lookup, this.err, $.markAsStructValue($.cloneStructValue(this.mtime)), this.soffset, this.singleRequest, this.useTCP, this.trustAD, this.noReload)
+	}
+
+	public __goscriptAssign(source: dnsConfig): this {
+		this.servers = source.servers
+		this.search = source.search
+		this.ndots = source.ndots
+		this.timeout = source.timeout
+		this.attempts = source.attempts
+		this.rotate = source.rotate
+		this.unknownOpt = source.unknownOpt
+		this.lookup = source.lookup
+		this.err = $.assignFieldValue(this.err, source.err)
+		$.assignStruct(this.mtime, source.mtime)
+		this.soffset = source.soffset
+		this.singleRequest = source.singleRequest
+		this.useTCP = source.useTCP
+		this.trustAD = source.trustAD
+		this.noReload = source.noReload
+		return this
+	}
+
+	public isDefaultNS(): boolean {
+		const c: dnsConfig | $.VarRef<dnsConfig> | null = this;
+		const c$: dnsConfig = c == null ? $.pointerTarget<dnsConfig>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<dnsConfig>(c)
+		return ($.sliceLen((c$ as dnsConfig).servers) == $.sliceLen(__goscript_get_defaultNS())) && ($.indexAddress((c$ as dnsConfig).servers!, 0) == $.indexAddress(__goscript_get_defaultNS()!, 0))
 	}
 
 	public nameList(name: string): $.Slice<string> {
-		const conf: dnsConfig | $.VarRef<dnsConfig> | null = this
-
-		let l = $.len(name)
-		let rooted = (l > 0) && ($.uint($.indexStringOrBytes(name, l - 1), 8) == $.uint(46, 8))
-		if ((l > 254) || ((l == 254) && !rooted)) {
+		const conf: dnsConfig | $.VarRef<dnsConfig> | null = this;
+		const conf$: dnsConfig = conf == null ? $.pointerTarget<dnsConfig>(conf) : (conf as any).__isVarRef === true ? (conf as any).value : (conf as any).__goValue === undefined ? (conf as any) : $.pointerTarget<dnsConfig>(conf)
+		// Check name length (see isDomainName).
+		let rooted = ($.stringLen(name) > 0) && ($.indexString(name, $.stringLen(name) - 1) == 46)
+		if (($.stringLen(name) > 254) || (($.stringLen(name) == 254) && !rooted)) {
 			return null
 		}
 
+		// If name is rooted (trailing dot), try only that name.
 		if (rooted) {
 			if (__goscript_dnsclient_unix.avoidDNS(name)) {
 				return null
@@ -233,44 +132,45 @@ export class dnsConfig {
 			return $.arrayToSlice<string>([name])
 		}
 
-		let hasNdots = bytealg.CountString(name, $.uint(46, 8)) >= $.pointerValue<dnsConfig>(conf).ndots
-		name = name + (".")
-		l++
+		let hasNdots = bytealg.CountString(name, 46) >= (conf$ as dnsConfig).ndots
+		name += "."
 
-		let names: $.Slice<string> = $.makeSlice<string>(0, 1 + $.len($.pointerValue<dnsConfig>(conf).search), "string")
-
+		// Build list of search choices.
+		let names: $.Slice<string> = $.makeSlice<string>(0, 1 + $.sliceLen((conf$ as dnsConfig).search), "string")
+		// If name has enough dots, try unsuffixed first.
 		if (hasNdots && !__goscript_dnsclient_unix.avoidDNS(name)) {
-			names = $.append(names, name)
+			names = $.appendOne(names, name)
 		}
-
-		for (let __goscriptRangeTarget0 = $.pointerValue<dnsConfig>(conf).search, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-			let suffix = __goscriptRangeTarget0![__rangeIndex]
+		// Try suffixes that are not too long (see isDomainName).
+		for (let __goscriptRangeTarget0 = (conf$ as dnsConfig).search, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+			let suffix = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as string)
 			let fqdn = name + suffix
-			if (!__goscript_dnsclient_unix.avoidDNS(fqdn) && ($.len(fqdn) <= 254)) {
-				names = $.append(names, fqdn)
+			if (!__goscript_dnsclient_unix.avoidDNS(fqdn) && ($.stringLen(fqdn) <= 254)) {
+				names = $.appendOne(names, fqdn)
 			}
 		}
-
+		// Try unsuffixed, if not tried first above.
 		if (!hasNdots && !__goscript_dnsclient_unix.avoidDNS(name)) {
-			names = $.append(names, name)
+			names = $.appendOne(names, name)
 		}
 		return names
 	}
 
 	public serverOffset(): number {
-		const c: dnsConfig | $.VarRef<dnsConfig> | null = this
-		if ($.pointerValue<dnsConfig>(c).rotate) {
-			return $.uint(atomic.AddUint32($.pointerValue<dnsConfig>(c)._fields.soffset, $.uint(1, 32)) - 1, 32)
+		const c: dnsConfig | $.VarRef<dnsConfig> | null = this;
+		const c$: dnsConfig = c == null ? $.pointerTarget<dnsConfig>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<dnsConfig>(c)
+		if ((c$ as dnsConfig).rotate) {
+			return $.uint(((atomic.AddUint32($.fieldRef($.unsafePointer($.pointedPart<dnsConfig>(c), __goscriptStatic0()), "soffset"), 1) - 1) >>> 0), 32)
 		}
-		return $.uint(0, 32)
+		return 0
 	}
 
 	static __typeInfo = $.registerStructType(
 		"net.dnsConfig",
 		() => new dnsConfig(),
-		[{ name: "nameList", args: [{ name: "name", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } } }] }, { name: "serverOffset", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "uint32" } }] }],
+		() => [{ name: "isDefaultNS", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "nameList", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }], pointerReceiver: true }, { name: "serverOffset", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("uint32") }], pointerReceiver: true }],
 		dnsConfig,
-		[{ name: "servers", key: "servers", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } }, pkgPath: "net", index: [0], offset: 0, exported: false }, { name: "search", key: "search", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } }, pkgPath: "net", index: [1], offset: 24, exported: false }, { name: "ndots", key: "ndots", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "net", index: [2], offset: 48, exported: false }, { name: "timeout", key: "timeout", type: { kind: $.TypeKind.Basic, name: "int64", typeName: "time.Duration" }, pkgPath: "net", index: [3], offset: 56, exported: false }, { name: "attempts", key: "attempts", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "net", index: [4], offset: 64, exported: false }, { name: "rotate", key: "rotate", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [5], offset: 72, exported: false }, { name: "unknownOpt", key: "unknownOpt", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [6], offset: 73, exported: false }, { name: "lookup", key: "lookup", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "string" } }, pkgPath: "net", index: [7], offset: 80, exported: false }, { name: "err", key: "err", type: "error", pkgPath: "net", index: [8], offset: 104, exported: false }, { name: "mtime", key: "mtime", type: "time.Time", pkgPath: "net", index: [9], offset: 120, exported: false }, { name: "soffset", key: "soffset", type: { kind: $.TypeKind.Basic, name: "uint32" }, pkgPath: "net", index: [10], offset: 144, exported: false }, { name: "singleRequest", key: "singleRequest", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [11], offset: 148, exported: false }, { name: "useTCP", key: "useTCP", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [12], offset: 149, exported: false }, { name: "trustAD", key: "trustAD", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [13], offset: 150, exported: false }, { name: "noReload", key: "noReload", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [14], offset: 151, exported: false }]
+		() => [{ name: "servers", key: "servers", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "search", key: "search", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "ndots", key: "ndots", type: /* @__PURE__ */ $.basicType("int") }, { name: "timeout", key: "timeout", type: /* @__PURE__ */ $.basicType("int64", "time.Duration") }, { name: "attempts", key: "attempts", type: /* @__PURE__ */ $.basicType("int") }, { name: "rotate", key: "rotate", type: /* @__PURE__ */ $.basicType("bool") }, { name: "unknownOpt", key: "unknownOpt", type: /* @__PURE__ */ $.basicType("bool") }, { name: "lookup", key: "lookup", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }, { name: "err", key: "err", type: "error" }, { name: "mtime", key: "mtime", type: "time.Time", goSize: [24, 8] }, { name: "soffset", key: "soffset", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "singleRequest", key: "singleRequest", type: /* @__PURE__ */ $.basicType("bool") }, { name: "useTCP", key: "useTCP", type: /* @__PURE__ */ $.basicType("bool") }, { name: "trustAD", key: "trustAD", type: /* @__PURE__ */ $.basicType("bool") }, { name: "noReload", key: "noReload", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
 }
 
@@ -310,4 +210,9 @@ export function __goscript_get_getHostname(): (() => [string, $.GoError] | globa
 
 export function __goscript_set_getHostname(__goscriptValue: (() => [string, $.GoError] | globalThis.Promise<[string, $.GoError]>) | null): void {
 	getHostname = __goscriptValue
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ size: 152, align: 8, kind: "struct", create: () => new dnsConfig(), fields: [{ key: "servers", offset: 0, layout: { size: 24, align: 8, kind: "reference", reference: "slice" } }, { key: "search", offset: 24, layout: { size: 24, align: 8, kind: "reference", reference: "slice" } }, { key: "ndots", offset: 48, layout: { size: 8, align: 8, kind: "scalar", scalar: "int" } }, { key: "timeout", offset: 56, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "attempts", offset: 64, layout: { size: 8, align: 8, kind: "scalar", scalar: "int" } }, { key: "rotate", offset: 72, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "unknownOpt", offset: 73, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "lookup", offset: 80, layout: { size: 24, align: 8, kind: "reference", reference: "slice" } }, { key: "err", offset: 104, layout: { size: 16, align: 8, kind: "reference", reference: "interface" } }, { key: "mtime", offset: 120, layout: { size: 24, align: 8, kind: "reference", reference: "time.Time" } }, { key: "soffset", offset: 144, layout: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } }, { key: "singleRequest", offset: 148, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "useTCP", offset: 149, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "trustAD", offset: 150, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }, { key: "noReload", offset: 151, layout: { size: 1, align: 1, kind: "scalar", scalar: "bool" } }] })
 }

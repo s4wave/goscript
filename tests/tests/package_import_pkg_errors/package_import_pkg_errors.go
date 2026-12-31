@@ -1,6 +1,10 @@
 package main
 
-import "github.com/pkg/errors"
+import (
+	"fmt"
+
+	"github.com/pkg/errors"
+)
 
 func main() {
 	// Test New
@@ -68,5 +72,10 @@ func main() {
 		println("Is check passed")
 	}
 
+	// Its unexported methods belong to the override package, not this caller.
+	trace := errors.StackTrace(nil)
+	var formatter fmt.Formatter = trace
+	_, hasTrace := formatter.(errors.StackTrace)
+	println("stack trace formatter", hasTrace)
 	println("test finished")
 }

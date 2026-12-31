@@ -2,96 +2,95 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-import "@goscript/errors/index.js"
+import "@goscript/syscall/index.js"
+import "@goscript/sync/atomic/index.js"
+import "@goscript/time/index.js"
+import "@goscript/io/index.js"
+import "@goscript/internal/strconv/index.js"
+import "@goscript/internal/syscall/unix/index.js"
+import "@goscript/sync/index.js"
+
+$.registerTypePackagePath("internal/poll", ["poll.errNetClosing", "poll.DeadlineExceededError", "poll.String"])
 
 export type String = string
 
 export class errNetClosing {
-	public _fields: {
-	}
-
-	constructor(init?: Partial<{}>) {
-		this._fields = {
-		}
+	constructor(__goscriptValue?: boolean) {
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): errNetClosing {
-		const cloned = new errNetClosing()
-		cloned._fields = {
-		}
-		return $.markAsStructValue(cloned)
+		return new errNetClosing(true)
+	}
+
+	public __goscriptAssign(source: errNetClosing): this {
+		return this
 	}
 
 	public Error(): string {
-		const e = this
+		const e = this;
 		return "use of closed network connection"
 	}
 
 	public Temporary(): boolean {
-		const e = this
+		const e = this;
 		return false
 	}
 
 	public Timeout(): boolean {
-		const e = this
+		const e = this;
 		return false
 	}
 
 	static __typeInfo = $.registerStructType(
 		"poll.errNetClosing",
 		() => new errNetClosing(),
-		[{ name: "Error", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "Temporary", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "Timeout", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }],
-		errNetClosing,
-		[]
+		() => [{ name: "Error", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }, { name: "Temporary", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Timeout", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }] }],
+		errNetClosing
 	)
 }
 
 export class DeadlineExceededError {
-	public _fields: {
-	}
-
-	constructor(init?: Partial<{}>) {
-		this._fields = {
-		}
+	constructor(__goscriptValue?: boolean) {
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): DeadlineExceededError {
-		const cloned = new DeadlineExceededError()
-		cloned._fields = {
-		}
-		return $.markAsStructValue(cloned)
+		return new DeadlineExceededError(true)
+	}
+
+	public __goscriptAssign(source: DeadlineExceededError): this {
+		return this
 	}
 
 	public Error(): string {
-		const e: DeadlineExceededError | $.VarRef<DeadlineExceededError> | null = this
+		const e: DeadlineExceededError | $.VarRef<DeadlineExceededError> | null = this;
 		return "i/o timeout"
 	}
 
 	public Temporary(): boolean {
-		const e: DeadlineExceededError | $.VarRef<DeadlineExceededError> | null = this
+		const e: DeadlineExceededError | $.VarRef<DeadlineExceededError> | null = this;
 		return true
 	}
 
 	public Timeout(): boolean {
-		const e: DeadlineExceededError | $.VarRef<DeadlineExceededError> | null = this
+		const e: DeadlineExceededError | $.VarRef<DeadlineExceededError> | null = this;
 		return true
 	}
 
 	static __typeInfo = $.registerStructType(
 		"poll.DeadlineExceededError",
 		() => new DeadlineExceededError(),
-		[{ name: "Error", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "Temporary", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "Timeout", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }],
-		DeadlineExceededError,
-		[]
+		() => [{ name: "Error", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "Temporary", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Timeout", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }],
+		DeadlineExceededError
 	)
 }
 
-export let ErrNetClosing: errNetClosing = $.markAsStructValue(new errNetClosing())
+export let ErrNetClosing: errNetClosing = new errNetClosing(true)
 
 export function __goscript_set_ErrNetClosing(__goscriptValue: errNetClosing): void {
-	ErrNetClosing = __goscriptValue
+	$.assignStruct(ErrNetClosing, __goscriptValue)
 }
 
 export let ErrFileClosing: $.GoError = errors.New("use of closed file")
@@ -110,10 +109,10 @@ export function errClosing(isFile: boolean): $.GoError {
 	if (isFile) {
 		return ErrFileClosing
 	}
-	return $.interfaceValue<$.GoError>($.markAsStructValue($.cloneStructValue(ErrNetClosing)), "poll.errNetClosing", "poll.errNetClosing")
+	return $.structInterfaceValue<$.GoError>((ErrNetClosing).clone(), "poll.errNetClosing", "poll.errNetClosing")
 }
 
-export let ErrDeadlineExceeded: $.GoError = $.interfaceValue<$.GoError>(new DeadlineExceededError(), "*poll.DeadlineExceededError", { kind: $.TypeKind.Pointer, elemType: "poll.DeadlineExceededError" })
+export let ErrDeadlineExceeded: $.GoError = $.interfaceValue<$.GoError>(new DeadlineExceededError(), "*poll.DeadlineExceededError", /* @__PURE__ */ $.pointerType("poll.DeadlineExceededError"))
 
 export function __goscript_set_ErrDeadlineExceeded(__goscriptValue: $.GoError): void {
 	ErrDeadlineExceeded = __goscriptValue
@@ -126,20 +125,20 @@ export function __goscript_set_ErrNotPollable(__goscriptValue: $.GoError): void 
 }
 
 export function consume(v: $.VarRef<$.Slice<$.Slice<number>>> | null, n: bigint): void {
-	while ($.len($.pointerValue<$.Slice<$.Slice<number>>>(v)) > 0) {
-		let ln0 = $.int64($.len($.arrayIndex(($.pointerValue<$.Slice<$.Slice<number>>>(v))!, 0)))
+	while ($.sliceLen($.pointerValue<$.Slice<$.Slice<number>>>(v)) > 0) {
+		let ln0 = $.int64($.sliceLen($.plainSliceIndex(($.pointerValue<$.Slice<$.Slice<number>>>(v))!, 0)))
 		if (ln0 > n) {
-			($.pointerValue<$.Slice<$.Slice<number>>>(v))![0] = $.goSlice($.arrayIndex(($.pointerValue<$.Slice<$.Slice<number>>>(v))!, 0), Number(n), undefined)
+			$.sliceElems(($.pointerValue<$.Slice<$.Slice<number>>>(v))!)[$.sliceSlot(($.pointerValue<$.Slice<$.Slice<number>>>(v))!, 0)] = $.goSlice($.plainSliceIndex(($.pointerValue<$.Slice<$.Slice<number>>>(v))!, 0), $.int64ToNumber(n), undefined)
 			return
 		}
-		n = $.int64Sub(n, ln0);
-		($.pointerValue<$.Slice<$.Slice<number>>>(v))![0] = null
+		n = $.int64Sub(n, ln0)
+		$.sliceElems(($.pointerValue<$.Slice<$.Slice<number>>>(v))!)[$.sliceSlot(($.pointerValue<$.Slice<$.Slice<number>>>(v))!, 0)] = null
 		v!.value = $.goSlice(($.pointerValue<$.Slice<$.Slice<number>>>(v)), 1, undefined)
 	}
 }
 
-export let TestHookDidWritev: ((wrote: number) => void) | null = $.functionValue((wrote: number): void => {
-}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "int" }], results: [] } as $.FunctionTypeInfo))
+export let TestHookDidWritev: ((wrote: number) => void) | null = $.functionValue((wrote: number) => {
+}, ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [] } as $.FunctionTypeInfo))
 
 export function __goscript_set_TestHookDidWritev(__goscriptValue: ((wrote: number) => void) | null): void {
 	TestHookDidWritev = __goscriptValue

@@ -2,15 +2,14 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
 import "@goscript/syscall/index.js"
 
 export function isConnError(err: $.GoError): boolean {
 	{
-		let [se, ok] = $.typeAssertTuple<syscall.Errno>(err, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" })
+		let [se, ok] = $.typeAssertTuple<syscall.Errno>(err, /* @__PURE__ */ $.basicType("uintptr", "syscall.Errno"))
 		if (ok) {
-			return (se == syscall.ECONNRESET) || (se == syscall.ECONNABORTED)
+			return (se == 104) || (se == 103)
 		}
 	}
 	return false

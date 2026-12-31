@@ -2,18 +2,38 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
+import "@goscript/net/netip/index.js"
+import "@goscript/slices/index.js"
+import "@goscript/internal/poll/index.js"
+import "@goscript/sync/atomic/index.js"
+import "@goscript/time/index.js"
+import "@goscript/context/index.js"
+import "@goscript/errors/index.js"
+import "@goscript/internal/bytealg/index.js"
+import "@goscript/internal/godebug/index.js"
+import "@goscript/internal/stringslite/index.js"
+import "@goscript/io/fs/index.js"
+import "@goscript/os/index.js"
+import "@goscript/runtime/index.js"
+import "@goscript/sync/index.js"
+import "@goscript/internal/singleflight/index.js"
+import "@goscript/internal/nettrace/index.js"
+import "@goscript/io/index.js"
+import "@goscript/cmp/index.js"
+import "@goscript/internal/strconv/index.js"
+import "@goscript/unsafe/index.js"
+import "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
 import "@goscript/syscall/index.js"
 
-export let testHookCanceledDial: (() => void) | null = $.functionValue((): void => {
+export let testHookCanceledDial: (() => void) | null = $.functionValue(() => {
 }, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 
 export function __goscript_set_testHookCanceledDial(__goscriptValue: (() => void) | null): void {
 	testHookCanceledDial = __goscriptValue
 }
 
-export let hostsFilePath: string = "/etc/hosts"
+export let hostsFilePath = "/etc/hosts"
 
 export function __goscript_set_hostsFilePath(__goscriptValue: string): void {
 	hostsFilePath = __goscriptValue

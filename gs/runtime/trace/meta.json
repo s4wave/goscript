@@ -5,6 +5,9 @@
     "fmt",
     "io"
   ],
+  "asyncMethods": {
+    "FlightRecorder.WriteTo": true
+  },
   "asyncFunctions": {
     "Logf": true,
     "WithRegion": true

@@ -460,7 +460,9 @@ func RunTypeScriptRunner(t *testing.T, workspaceDir, tempDir, tsRunner string) s
 	defer cancel()
 
 	workspace := tsworkspace.NewOwner(tempDir, workspaceDir)
-	phase := workspace.RunTool(ctx, tsworkspace.PhaseRuntime, tempDir, "bun", "--smol", "run", tsRunner)
+	// An import from a handwritten override lives outside tempDir. Use the
+	// same native dependency graph for those imports as for the fixture.
+	phase := workspace.RunTool(ctx, tsworkspace.PhaseRuntime, tempDir, "bun", "--smol", "run", "--tsconfig-override="+filepath.Join(tempDir, "tsconfig.json"), tsRunner)
 	if phase.Failed() {
 		if ctx.Err() != nil {
 			t.Fatalf("bun run exceeded %s: %v\noutput: %s", complianceToolTimeout, phase.Error, phase.Output)
@@ -581,8 +583,8 @@ func WriteTypeCheckConfig(t *testing.T, parentModulePath, workspaceDir, testDir 
 	// Alias for this test's own generated packages. Dependency packages
 	// resolve to this fixture's own emitted run/output closure first, so each
 	// fixture typechecks against exactly the bytes its own graph produced;
-	// gs/ holds the handwritten runtime and tests/deps is a legacy explicit
-	// repository test-library input that nothing writes at test time.
+	// gs/ holds the handwritten runtime, and tests/deps the compiled packages
+	// that it imports, which nothing writes at test time.
 	builtinTsRelPath := filepath.ToSlash(filepath.Join(relWorkspacePath, "gs", "*"))
 	runOutputRelPath := filepath.ToSlash(filepath.Join(relWorkspacePath, "tests", "tests", testName, "run", "output", "@goscript", "*"))
 	depsRelPath := filepath.ToSlash(filepath.Join(relWorkspacePath, "tests", "deps", "*"))

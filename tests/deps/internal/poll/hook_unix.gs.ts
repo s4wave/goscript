@@ -2,8 +2,14 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
+import "@goscript/errors/index.js"
+import "@goscript/sync/atomic/index.js"
+import "@goscript/time/index.js"
+import "@goscript/io/index.js"
+import "@goscript/internal/strconv/index.js"
+import "@goscript/internal/syscall/unix/index.js"
+import "@goscript/sync/index.js"
 import "@goscript/syscall/index.js"
 
 export let CloseFunc: ((_p0: number) => $.GoError | globalThis.Promise<$.GoError>) | null = syscall.Close

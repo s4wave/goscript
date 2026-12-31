@@ -16,14 +16,7 @@
     "declaration": true,
     "sourceMap": true,
     "paths": {
-      "@goscript/crypto/index.js": ["./tests/deps/crypto/index.ts"],
-      "@goscript/net/netip/index.js": ["./tests/deps/net/netip/index.ts"],
-      "@goscript/net/url/index.js": ["./tests/deps/net/url/index.ts"],
-      "@goscript/regexp/index.js": ["./tests/deps/regexp/index.ts"],
-      "@goscript/regexp/syntax/index.js": [
-        "./tests/deps/regexp/syntax/index.ts"
-      ],
-      "@goscript/*": ["./gs/*"]
+      "@goscript/*": ["./gs/*", "./tests/deps/*"]
     }
   },
   "include": ["compiler", "gs", "tests"],

@@ -32,6 +32,12 @@ func toHex(b []byte) string {
 }
 
 func main() {
+	fr := trace.NewFlightRecorder(trace.FlightRecorderConfig{MaxBytes: 1 << 20})
+	if err := fr.Start(); err != nil {
+		fmt.Println("ERROR:" + err.Error())
+		return
+	}
+	defer fr.Stop()
 	sink := &byteSink{}
 	if err := trace.Start(sink); err != nil {
 		fmt.Println("ERROR:" + err.Error())
@@ -46,5 +52,12 @@ func main() {
 
 	trace.Stop()
 
+	snapshot := &byteSink{}
+	n, err := fr.WriteTo(snapshot)
+	if err != nil || n != int64(len(snapshot.data)) {
+		fmt.Println("ERROR: invalid snapshot", n, err)
+		return
+	}
 	fmt.Println(toHex(sink.data))
+	fmt.Println(toHex(snapshot.data))
 }

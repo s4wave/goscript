@@ -2,223 +2,177 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as context from "@goscript/context/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-
 import * as bytealg from "@goscript/internal/bytealg/index.js"
-
 import * as godebug from "@goscript/internal/godebug/index.js"
-
 import * as strconv from "@goscript/internal/strconv/index.js"
-
 import * as stringslite from "@goscript/internal/stringslite/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as os from "@goscript/os/index.js"
-
 import * as runtime from "@goscript/runtime/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import * as atomic from "@goscript/sync/atomic/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import * as dnsmessage from "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-
 import * as singleflight from "@goscript/internal/singleflight/index.js"
-
 import * as fs from "@goscript/io/fs/index.js"
-
 import type * as netip from "@goscript/net/netip/index.js"
-
 import type * as syscall from "@goscript/syscall/index.js"
-
 import * as __goscript_addrselect from "./addrselect.gs.ts"
-
 import type * as __goscript_dial from "./dial.gs.ts"
-
 import * as __goscript_dnsclient from "./dnsclient.gs.ts"
-
 import * as __goscript_dnsconfig from "./dnsconfig.gs.ts"
-
 import * as __goscript_dnsconfig_unix from "./dnsconfig_unix.gs.ts"
-
 import * as __goscript_hosts from "./hosts.gs.ts"
-
 import * as __goscript_ip from "./ip.gs.ts"
-
 import * as __goscript_iprawsock from "./iprawsock.gs.ts"
-
-import * as __goscript_iprawsock_posix from "./iprawsock_posix.gs.ts"
-
+import type * as __goscript_iprawsock_posix from "./iprawsock_posix.gs.ts"
 import * as __goscript_ipsock from "./ipsock.gs.ts"
-
-import * as __goscript_lookup from "./lookup.gs.ts"
-
+import type * as __goscript_lookup from "./lookup.gs.ts"
 import type * as __goscript_lookup_unix from "./lookup_unix.gs.ts"
-
 import * as __goscript_net from "./net.gs.ts"
-
 import * as __goscript_parse from "./parse.gs.ts"
-
 import type * as __goscript_sockaddr_posix from "./sockaddr_posix.gs.ts"
+import "@goscript/slices/index.js"
+import "@goscript/internal/poll/index.js"
+import "@goscript/internal/nettrace/index.js"
+import "@goscript/cmp/index.js"
+import "@goscript/unsafe/index.js"
 import "@goscript/context/index.js"
-import "@goscript/errors/index.js"
 import "@goscript/internal/bytealg/index.js"
-import "@goscript/internal/godebug/index.js"
-import "@goscript/internal/strconv/index.js"
-import "@goscript/internal/stringslite/index.js"
-import "@goscript/io/index.js"
-import "@goscript/os/index.js"
 import "@goscript/runtime/index.js"
-import "@goscript/sync/index.js"
 import "@goscript/sync/atomic/index.js"
-import "@goscript/time/index.js"
-import "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
 import "@goscript/internal/singleflight/index.js"
 import "@goscript/io/fs/index.js"
-import "./addrselect.gs.ts"
-import "./dnsclient.gs.ts"
-import "./dnsconfig.gs.ts"
-import "./dnsconfig_unix.gs.ts"
-import "./hosts.gs.ts"
-import "./ip.gs.ts"
-import "./iprawsock.gs.ts"
-import "./iprawsock_posix.gs.ts"
-import "./ipsock.gs.ts"
-import "./lookup.gs.ts"
-import "./net.gs.ts"
-import "./parse.gs.ts"
 
 export type hostLookupOrder = number
 
+$.registerNamedValueType(
+	"net.hostLookupOrder",
+	{String: (receiver: any) => (hostLookupOrder_String as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
+	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+);
+
+$.registerNamedValueType(
+	"*net.hostLookupOrder",
+	{String: (receiver: any) => (hostLookupOrder_String as any)($.pointerValue(receiver))},
+	[$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]
+);
+
 export class resolverConfig {
-	public get initOnce(): sync.Once {
-		return this._fields.initOnce.value
-	}
-	public set initOnce(value: sync.Once) {
-		this._fields.initOnce.value = value
-	}
+	public declare initOnce: sync.Once
 
 	// ch is used as a semaphore that only allows one lookup at a
 	// time to recheck resolv.conf.
-	public get ch(): $.Channel<{}> | null {
-		return this._fields.ch.value
-	}
-	public set ch(value: $.Channel<{}> | null) {
-		this._fields.ch.value = value
-	}
+	public declare ch: $.Channel<{}> | null
 
-	public get lastChecked(): time.Time {
-		return this._fields.lastChecked.value
-	}
-	public set lastChecked(value: time.Time) {
-		this._fields.lastChecked.value = value
-	}
+	public declare lastChecked: time.Time
 
-	public get dnsConfig(): atomic.Pointer<__goscript_dnsconfig.dnsConfig> {
-		return this._fields.dnsConfig.value
-	}
-	public set dnsConfig(value: atomic.Pointer<__goscript_dnsconfig.dnsConfig>) {
-		this._fields.dnsConfig.value = value
-	}
+	public declare dnsConfig: atomic.Pointer<__goscript_dnsconfig.dnsConfig>
 
-	public _fields: {
-		initOnce: $.VarRef<sync.Once>
-		ch: $.VarRef<$.Channel<{}> | null>
-		lastChecked: $.VarRef<time.Time>
-		dnsConfig: $.VarRef<atomic.Pointer<__goscript_dnsconfig.dnsConfig>>
-	}
-
-	constructor(init?: Partial<{initOnce?: sync.Once, ch?: $.Channel<{}> | null, lastChecked?: time.Time, dnsConfig?: atomic.Pointer<__goscript_dnsconfig.dnsConfig>}>) {
-		this._fields = {
-			initOnce: $.varRef(init?.initOnce ? $.markAsStructValue($.cloneStructValue(init.initOnce)) : $.markAsStructValue(new sync.Once())),
-			ch: $.varRef(init?.ch ?? (null! as $.Channel<{}> | null)),
-			lastChecked: $.varRef(init?.lastChecked ? $.markAsStructValue($.cloneStructValue(init.lastChecked)) : $.markAsStructValue(new time.Time())),
-			dnsConfig: $.varRef(init?.dnsConfig ? $.markAsStructValue($.cloneStructValue(init.dnsConfig)) : $.markAsStructValue(new atomic.Pointer<__goscript_dnsconfig.dnsConfig>()))
-		}
+	constructor(__goscriptValue?: boolean, initOnce$?: sync.Once, ch$?: $.Channel<{}> | null, lastChecked$?: time.Time, dnsConfig$?: atomic.Pointer<__goscript_dnsconfig.dnsConfig>) {
+		this.initOnce = initOnce$ ?? $.markAsStructValue(new sync.Once())
+		this.ch = ch$ ?? (null! as $.Channel<{}> | null)
+		this.lastChecked = lastChecked$ ?? $.markAsStructValue(new time.Time())
+		this.dnsConfig = dnsConfig$ ?? $.markAsStructValue(new atomic.Pointer<__goscript_dnsconfig.dnsConfig>())
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): resolverConfig {
-		const cloned = new resolverConfig()
-		cloned._fields = {
-			initOnce: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.initOnce.value))),
-			ch: $.varRef(this._fields.ch.value),
-			lastChecked: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.lastChecked.value))),
-			dnsConfig: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.dnsConfig.value)))
-		}
-		return $.markAsStructValue(cloned)
+		return new resolverConfig(true, $.markAsStructValue($.cloneStructValue(this.initOnce)), this.ch, $.markAsStructValue($.cloneStructValue(this.lastChecked)), $.markAsStructValue($.cloneStructValue(this.dnsConfig)))
+	}
+
+	public __goscriptAssign(source: resolverConfig): this {
+		$.assignStruct(this.initOnce, source.initOnce)
+		this.ch = source.ch
+		$.assignStruct(this.lastChecked, source.lastChecked)
+		$.assignStruct(this.dnsConfig, source.dnsConfig)
+		return this
 	}
 
 	public async init(): globalThis.Promise<void> {
-		let conf: resolverConfig | $.VarRef<resolverConfig> | null = this
+		const conf: resolverConfig | $.VarRef<resolverConfig> | null = this;
+		const conf$: resolverConfig = conf == null ? $.pointerTarget<resolverConfig>(conf) : (conf as any).__isVarRef === true ? (conf as any).value : (conf as any).__goValue === undefined ? (conf as any) : $.pointerTarget<resolverConfig>(conf)
 		// Set dnsConfig and lastChecked so we don't parse
 		// resolv.conf twice the first time.
-		$.pointerValue<resolverConfig>(conf).dnsConfig.Store(await __goscript_dnsconfig_unix.dnsReadConfig("/etc/resolv.conf"))
-		$.pointerValue<resolverConfig>(conf).lastChecked = $.markAsStructValue($.cloneStructValue(time.Now()))
+		void (conf$ as resolverConfig).dnsConfig.Store(await __goscript_dnsconfig_unix.dnsReadConfig("/etc/resolv.conf"))
+		$.assignStruct((conf$ as resolverConfig).lastChecked, time.Now());
 
 		// Prepare ch so that only one update of resolverConfig may
 		// run at once.
-		$.pointerValue<resolverConfig>(conf).ch = $.makeChannel<{}>(1, {}, "both")
+		;(conf$ as resolverConfig).ch = $.makeChannel<{}>(1, {}, "both")
 	}
 
 	public async releaseSema(): globalThis.Promise<void> {
-		const conf: resolverConfig | $.VarRef<resolverConfig> | null = this
+		const conf: resolverConfig | $.VarRef<resolverConfig> | null = this;
 		await $.chanRecv($.pointerValue<resolverConfig>(conf).ch)
 	}
 
 	public async tryAcquireSema(): globalThis.Promise<boolean> {
-		const conf: resolverConfig | $.VarRef<resolverConfig> | null = this
-		const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, boolean>([
+		const conf: resolverConfig | $.VarRef<resolverConfig> | null = this;
+		const __goscriptSelect0 = await $.selectStatement([[$.pointerValue<resolverConfig>(conf).ch, {}]], true)
+		switch (__goscriptSelect0.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: true,
-				channel: $.pointerValue<resolverConfig>(conf).ch,
-				value: {},
-				onSelected: async (__goscriptSelect0Result) => {
-					return true
-				}
-			},
-			{
-				id: -1,
-				isSend: false,
-				channel: null,
-				onSelected: async (__goscriptSelect0Result) => {
-					return false
-				}
+				return true
+				break
 			}
-		], true)
-		if (__goscriptSelect0HasReturn) {
-			return __goscriptSelect0Value
+			default:
+			{
+				return false
+				break
+			}
 		}
-		throw new Error("unreachable select")
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async tryUpdate(name: string): globalThis.Promise<void> {
-		let conf: resolverConfig | $.VarRef<resolverConfig> | null = this
+		const conf: resolverConfig | $.VarRef<resolverConfig> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
-		await $.pointerValue<resolverConfig>(conf).initOnce.Do($.functionValue(((__receiver) => () => __receiver.init())($.pointerValue<resolverConfig>(conf)), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+		const conf$: resolverConfig = conf == null ? $.pointerTarget<resolverConfig>(conf) : (conf as any).__isVarRef === true ? (conf as any).value : (conf as any).__goValue === undefined ? (conf as any) : $.pointerTarget<resolverConfig>(conf)
+		await (conf$ as resolverConfig).initOnce.Do($.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as resolverConfig).init() : resolverConfig.prototype.init.call(__receiver)))(conf), __goscriptStatic1(), "net.(*resolverConfig).init-fm"))
 
-		if ($.pointerValue<__goscript_dnsconfig.dnsConfig>($.pointerValue<resolverConfig>(conf).dnsConfig.Load()).noReload) {
+		let dc = ((conf$ as resolverConfig).dnsConfig.Load() as __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null)
+		let dc$: __goscript_dnsconfig.dnsConfig = dc == null ? $.pointerTarget<__goscript_dnsconfig.dnsConfig>(dc) : (dc as any).__isVarRef === true ? (dc as any).value : (dc as any).__goValue === undefined ? (dc as any) : $.pointerTarget<__goscript_dnsconfig.dnsConfig>(dc)
+
+		// Currently we should never have a config that does not have any
+		// available servers to query, since in such cases the servers field
+		// is set to [defaultNS], see dnsReadConfig.
+		// This assertion main purpose is for testing, such that we never set
+		// the mocked dnsConfig in such way.
+		if ($.sliceLen((dc$ as __goscript_dnsconfig.dnsConfig).servers) == 0) {
+			$.panic("unreachable")
+		}
+
+		if ((dc$ as __goscript_dnsconfig.dnsConfig).noReload) {
 			return
 		}
 
 		// Ensure only one update at a time checks resolv.conf.
-		if (!await resolverConfig.prototype.tryAcquireSema.call(conf)) {
+		if (!await (conf !== null && (conf as any).__isVarRef !== true && (conf as any).__goValue === undefined ? ((conf as any) as resolverConfig).tryAcquireSema() : resolverConfig.prototype.tryAcquireSema.call(conf))) {
 			return
 		}
-		__defer.defer(async () => { await resolverConfig.prototype.releaseSema.call(conf) })
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as resolverConfig).releaseSema() : resolverConfig.prototype.releaseSema.call(__receiver)))(conf), __goscriptStatic1(), "net.(*resolverConfig).releaseSema-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee0() })
 
 		let now = $.markAsStructValue($.cloneStructValue(time.Now()))
-		if ($.markAsStructValue($.cloneStructValue($.pointerValue<resolverConfig>(conf).lastChecked)).After($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(now)).Add(-5000000000n))))) {
+
+		// Only recheck the resolv.conf when:
+		// - expired (last re-check was more that 5 seconds ago)
+		// - the default nameservers are used (the last parse could not load
+		//   resolv.conf, or it did not contain any nameservers)
+		// - rechecks are not disabled (only possible in case of testing)
+		//
+		// Note: We only do one check at a time. Other concurrent requests might
+		// still use the previous (outdated) version of the configuration file.
+		let expired = $.markAsStructValue($.cloneStructValue(now)).After($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue((conf$ as resolverConfig).lastChecked)).Add(5000000000n))))
+		let rechecksEnabled = !$.structEqual((conf$ as resolverConfig).lastChecked, distantFuture)
+		let recheck = (expired || (dc !== null && (dc as any).__isVarRef !== true && (dc as any).__goValue === undefined ? ((dc as any) as __goscript_dnsconfig.dnsConfig).isDefaultNS() : __goscript_dnsconfig.dnsConfig.prototype.isDefaultNS.call(dc))) && rechecksEnabled
+		if (!recheck) {
 			return
 		}
-		$.pointerValue<resolverConfig>(conf).lastChecked = $.markAsStructValue($.cloneStructValue(now))
+		$.assignStruct((conf$ as resolverConfig).lastChecked, now)
 
 		switch ((runtime.GOOS as string)) {
 			case "windows":
@@ -227,30 +181,30 @@ export class resolverConfig {
 			}
 			default:
 			{
-				let mtime: time.Time = $.markAsStructValue(new time.Time())
+				let mtime = $.markAsStructValue(new time.Time())
 				{
-					let [fi, err] = os.Stat(name)
+					let [fi, err] = await os.Stat(name)
 					if (err == null) {
-						mtime = $.markAsStructValue($.cloneStructValue(await $.pointerValue<Exclude<fs.FileInfo, null>>(fi).ModTime()))
+						mtime = $.assignStruct(mtime, ((__goscriptAwait = (fi !== null && (fi as any).__isVarRef !== true && ((fi as any).__goValue === undefined || (fi as any).__goType?.charCodeAt(0) !== 42) ? (fi as Exclude<fs.FileInfo, null>) : $.pointerValue<Exclude<fs.FileInfo, null>>(fi)).ModTime(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as time.Time))
 					}
 				}
-				if ($.markAsStructValue($.cloneStructValue(mtime)).Equal($.markAsStructValue($.cloneStructValue($.pointerValue<__goscript_dnsconfig.dnsConfig>($.pointerValue<resolverConfig>(conf).dnsConfig.Load()).mtime)))) {
+				if ($.markAsStructValue($.cloneStructValue(mtime)).Equal($.markAsStructValue($.cloneStructValue($.pointerValue<__goscript_dnsconfig.dnsConfig>((conf$ as resolverConfig).dnsConfig.Load()).mtime)))) {
 					return
 				}
 				break
 			}
 		}
 
-		let dnsConf: __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null = await __goscript_dnsconfig_unix.dnsReadConfig(name)
-		$.pointerValue<resolverConfig>(conf).dnsConfig.Store(dnsConf)
+		let dnsConf = await __goscript_dnsconfig_unix.dnsReadConfig(name)
+		void (conf$ as resolverConfig).dnsConfig.Store(dnsConf)
 	}
 
 	static __typeInfo = $.registerStructType(
 		"net.resolverConfig",
 		() => new resolverConfig(),
-		[{ name: "init", args: [], returns: [] }, { name: "releaseSema", args: [], returns: [] }, { name: "tryAcquireSema", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "tryUpdate", args: [{ name: "name", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [] }],
+		() => [{ name: "init", args: [], returns: [], pointerReceiver: true }, { name: "releaseSema", args: [], returns: [], pointerReceiver: true }, { name: "tryAcquireSema", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "tryUpdate", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		resolverConfig,
-		[{ name: "initOnce", key: "initOnce", type: "sync.Once", pkgPath: "net", index: [0], offset: 0, exported: false }, { name: "ch", key: "ch", type: { kind: $.TypeKind.Channel, direction: "both", elemType: { kind: $.TypeKind.Struct, methods: [], fields: [] } }, pkgPath: "net", index: [1], offset: 16, exported: false }, { name: "lastChecked", key: "lastChecked", type: "time.Time", pkgPath: "net", index: [2], offset: 24, exported: false }, { name: "dnsConfig", key: "dnsConfig", type: "atomic.Pointer", pkgPath: "net", index: [3], offset: 48, exported: false }]
+		() => [{ name: "initOnce", key: "initOnce", type: "sync.Once", goSize: [12, 4] }, { name: "ch", key: "ch", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both") }, { name: "lastChecked", key: "lastChecked", type: "time.Time", goSize: [24, 8] }, { name: "dnsConfig", key: "dnsConfig", type: "atomic.Pointer", goSize: [8, 8] }]
 	)
 }
 
@@ -310,7 +264,7 @@ export var errServerTemporarilyMisbehaving: __goscript_net.temporaryError | $.Va
 
 export function __goscript_init_errServerTemporarilyMisbehaving(): void {
 	if (((errServerTemporarilyMisbehaving) as any) === undefined) {
-		errServerTemporarilyMisbehaving = new __goscript_net.temporaryError({s: "server misbehaving"})
+		errServerTemporarilyMisbehaving = new __goscript_net.temporaryError(false, "server misbehaving")
 	}
 }
 
@@ -332,46 +286,46 @@ export function __goscript_set_netedns0(__goscriptValue: godebug.Setting | $.Var
 }
 
 export function newRequest(q: dnsmessage.Question, ad: boolean): [number, $.Slice<number>, $.Slice<number>, $.GoError] {
-	let id: number = 0
+	let id = 0
 	let udpReq: $.Slice<number> = null! as $.Slice<number>
 	let tcpReq: $.Slice<number> = null! as $.Slice<number>
 	let err: $.GoError = null! as $.GoError
-	id = $.uint($.uint(__goscript_dnsclient.randInt(), 16), 16)
-	let b = $.varRef($.markAsStructValue($.cloneStructValue(dnsmessage.NewBuilder($.makeSlice<number>(2, 514, "byte"), $.markAsStructValue(new dnsmessage.Header({ID: $.uint(id, 16), RecursionDesired: true, AuthenticData: ad}))))))
+	id = $.uint(__goscript_dnsclient.randInt(), 16)
+	let b = $.varRef(dnsmessage.NewBuilder($.makeSlice<number>(2, 514, "byte"), new dnsmessage.Header(true, id, undefined, undefined, undefined, undefined, true, undefined, ad)))
 	{
 		let __goscriptShadow0 = b.value.StartQuestions()
 		if (__goscriptShadow0 != null) {
-			return [$.uint(0, 16), null, null, __goscriptShadow0]
+			return [0, null, null, __goscriptShadow0]
 		}
 	}
 	{
-		let __goscriptShadow1 = b.value.Question($.markAsStructValue($.cloneStructValue(q)))
+		let __goscriptShadow1 = b.value.Question((q).clone())
 		if (__goscriptShadow1 != null) {
-			return [$.uint(0, 16), null, null, __goscriptShadow1]
+			return [0, null, null, __goscriptShadow1]
 		}
 	}
 
-	if ($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(netedns0)), "0")) {
-		godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(netedns0))
+	if ($.stringEqual((netedns0 !== null && (netedns0 as any).__isVarRef !== true && (netedns0 as any).__goValue === undefined ? ((netedns0 as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(netedns0))), "0")) {
+		void (netedns0 !== null && (netedns0 as any).__isVarRef !== true && (netedns0 as any).__goValue === undefined ? ((netedns0 as any) as godebug.Setting).IncNonDefault() : godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(netedns0)))
 	} else {
 		// Accept packets up to maxDNSPacketSize.  RFC 6891.
 		{
 			let __goscriptShadow2 = b.value.StartAdditionals()
 			if (__goscriptShadow2 != null) {
-				return [$.uint(0, 16), null, null, __goscriptShadow2]
+				return [0, null, null, __goscriptShadow2]
 			}
 		}
-		let rh: $.VarRef<dnsmessage.ResourceHeader> = $.varRef($.markAsStructValue(new dnsmessage.ResourceHeader()))
+		let rh: $.VarRef<dnsmessage.ResourceHeader> = $.varRef(new dnsmessage.ResourceHeader(true))
 		{
-			let __goscriptShadow3 = rh.value.SetEDNS0(1232, $.uint(dnsmessage.RCodeSuccess, 16), false)
+			let __goscriptShadow3 = rh.value.SetEDNS0(1232, 0, false)
 			if (__goscriptShadow3 != null) {
-				return [$.uint(0, 16), null, null, __goscriptShadow3]
+				return [0, null, null, __goscriptShadow3]
 			}
 		}
 		{
-			let __goscriptShadow4 = b.value.OPTResource($.markAsStructValue($.cloneStructValue(rh.value)), $.markAsStructValue(new dnsmessage.OPTResource()))
+			let __goscriptShadow4 = b.value.OPTResource((rh.value).clone(), new dnsmessage.OPTResource(true))
 			if (__goscriptShadow4 != null) {
-				return [$.uint(0, 16), null, null, __goscriptShadow4]
+				return [0, null, null, __goscriptShadow4]
 			}
 		}
 	}
@@ -380,23 +334,23 @@ export function newRequest(q: dnsmessage.Question, ad: boolean): [number, $.Slic
 	tcpReq = __goscriptTuple0[0]
 	err = __goscriptTuple0[1]
 	if (err != null) {
-		return [$.uint(0, 16), null, null, err]
+		return [0, null, null, err]
 	}
 	udpReq = $.goSlice(tcpReq, 2, undefined)
-	let l = $.len(tcpReq) - 2
-	tcpReq![0] = $.uint($.uint(l >> 8, 8), 8)
-	tcpReq![1] = $.uint($.uint(l, 8), 8)
-	return [$.uint(id, 16), udpReq, tcpReq, null]
+	let l = $.sliceLen(tcpReq) - 2
+	$.sliceElems(tcpReq!)[$.sliceSlot(tcpReq!, 0)] = $.uint($.intShr(l, 8), 8)
+	$.sliceElems(tcpReq!)[$.sliceSlot(tcpReq!, 1)] = $.uint(l, 8)
+	return [id, udpReq, tcpReq, null]
 }
 
 export function checkResponse(reqID: number, reqQues: dnsmessage.Question, respHdr: dnsmessage.Header, respQues: dnsmessage.Question): boolean {
 	if (!respHdr.Response) {
 		return false
 	}
-	if ($.uint(reqID, 16) != $.uint(respHdr.ID, 16)) {
+	if (reqID != respHdr.ID) {
 		return false
 	}
-	if ((($.uint(reqQues.Type, 16) != $.uint(respQues.Type, 16)) || ($.uint(reqQues.Class, 16) != $.uint(respQues.Class, 16))) || !__goscript_dnsclient.equalASCIIName($.markAsStructValue($.cloneStructValue(reqQues.Name)), $.markAsStructValue($.cloneStructValue(respQues.Name)))) {
+	if (((reqQues.Type != respQues.Type) || (reqQues.Class != respQues.Class)) || !__goscript_dnsclient.equalASCIIName(reqQues.Name, respQues.Name)) {
 		return false
 	}
 	return true
@@ -404,44 +358,44 @@ export function checkResponse(reqID: number, reqQues: dnsmessage.Question, respH
 
 export async function dnsPacketRoundTrip(c: __goscript_net.Conn | null, id: number, query: dnsmessage.Question, b: $.Slice<number>): globalThis.Promise<[dnsmessage.Parser, dnsmessage.Header, $.GoError]> {
 	{
-		let [, err] = await $.pointerValue<Exclude<__goscript_net.Conn, null>>(c).Write(b)
+		let [, err] = ((__goscriptAwait = (c !== null && (c as any).__isVarRef !== true && ((c as any).__goValue === undefined || (c as any).__goType?.charCodeAt(0) !== 42) ? (c as Exclude<__goscript_net.Conn, null>) : $.pointerValue<Exclude<__goscript_net.Conn, null>>(c)).Write(b), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		if (err != null) {
-			return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), err]
+			return [new dnsmessage.Parser(true), new dnsmessage.Header(true), err]
 		}
 	}
 
 	b = $.makeSlice<number>(1232, undefined, "byte")
 	while (true) {
-		let [n, err] = await $.pointerValue<Exclude<__goscript_net.Conn, null>>(c).Read(b)
+		let [n, err] = ((__goscriptAwait = (c !== null && (c as any).__isVarRef !== true && ((c as any).__goValue === undefined || (c as any).__goType?.charCodeAt(0) !== 42) ? (c as Exclude<__goscript_net.Conn, null>) : $.pointerValue<Exclude<__goscript_net.Conn, null>>(c)).Read(b), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		if (err != null) {
-			return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), err]
+			return [new dnsmessage.Parser(true), new dnsmessage.Header(true), err]
 		}
-		let p: $.VarRef<dnsmessage.Parser> = $.varRef($.markAsStructValue(new dnsmessage.Parser()))
+		let p: $.VarRef<dnsmessage.Parser> = $.varRef(new dnsmessage.Parser(true))
 		// Ignore invalid responses as they may be malicious
 		// forgery attempts. Instead continue waiting until
 		// timeout. See golang.org/issue/13281.
 		let __goscriptTuple1: any = p.value.Start($.goSlice(b, undefined, n))
-		let h = __goscriptTuple1[0]
+		let h: dnsmessage.Header = __goscriptTuple1[0]
 		err = __goscriptTuple1[1]
 		if (err != null) {
 			continue
 		}
 		let __goscriptTuple2: any = p.value.Question()
-		let q = __goscriptTuple2[0]
+		let q: dnsmessage.Question = __goscriptTuple2[0]
 		err = __goscriptTuple2[1]
-		if ((err != null) || !checkResponse($.uint(id, 16), $.markAsStructValue($.cloneStructValue(query)), $.markAsStructValue($.cloneStructValue(h)), $.markAsStructValue($.cloneStructValue(q)))) {
+		if ((err != null) || !checkResponse(id, query, h, q)) {
 			continue
 		}
-		return [$.markAsStructValue($.cloneStructValue(p.value)), $.markAsStructValue($.cloneStructValue(h)), null]
+		return [(p.value).clone(), h, null]
 	}
 	throw new globalThis.Error("goscript: unreachable return")
 }
 
 export async function dnsStreamRoundTrip(c: __goscript_net.Conn | null, id: number, query: dnsmessage.Question, b: $.Slice<number>): globalThis.Promise<[dnsmessage.Parser, dnsmessage.Header, $.GoError]> {
 	{
-		let [, err] = await $.pointerValue<Exclude<__goscript_net.Conn, null>>(c).Write(b)
+		let [, err] = ((__goscriptAwait = (c !== null && (c as any).__isVarRef !== true && ((c as any).__goValue === undefined || (c as any).__goType?.charCodeAt(0) !== 42) ? (c as Exclude<__goscript_net.Conn, null>) : $.pointerValue<Exclude<__goscript_net.Conn, null>>(c)).Write(b), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
 		if (err != null) {
-			return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), err]
+			return [new dnsmessage.Parser(true), new dnsmessage.Header(true), err]
 		}
 	}
 
@@ -449,64 +403,62 @@ export async function dnsStreamRoundTrip(c: __goscript_net.Conn | null, id: numb
 	{
 		let [, err] = await io.ReadFull($.pointerValueOrNil((c as io.Reader | null))!, $.goSlice(b, undefined, 2))
 		if (err != null) {
-			return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), err]
+			return [new dnsmessage.Parser(true), new dnsmessage.Header(true), err]
 		}
 	}
-	let l = ($.int($.arrayIndex(b!, 0)) << 8) | $.int($.arrayIndex(b!, 1))
-	if (l > $.len(b)) {
+	let l: number = $.intOr(($.intShl($.typedSliceIndex(b!, 0), 8)), $.typedSliceIndex(b!, 1))
+	if (l > $.sliceLen(b)) {
 		b = $.makeSlice<number>(l, undefined, "byte")
 	}
 	let [n, err] = await io.ReadFull($.pointerValueOrNil((c as io.Reader | null))!, $.goSlice(b, undefined, l))
 	if (err != null) {
-		return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), err]
+		return [new dnsmessage.Parser(true), new dnsmessage.Header(true), err]
 	}
-	let p: $.VarRef<dnsmessage.Parser> = $.varRef($.markAsStructValue(new dnsmessage.Parser()))
+	let p: $.VarRef<dnsmessage.Parser> = $.varRef(new dnsmessage.Parser(true))
 	let __goscriptTuple3: any = p.value.Start($.goSlice(b, undefined, n))
-	let h = __goscriptTuple3[0]
+	let h: dnsmessage.Header = __goscriptTuple3[0]
 	err = __goscriptTuple3[1]
 	if (err != null) {
-		return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), errCannotUnmarshalDNSMessage]
+		return [new dnsmessage.Parser(true), new dnsmessage.Header(true), errCannotUnmarshalDNSMessage]
 	}
 	let __goscriptTuple4: any = p.value.Question()
-	let q = __goscriptTuple4[0]
+	let q: dnsmessage.Question = __goscriptTuple4[0]
 	err = __goscriptTuple4[1]
 	if (err != null) {
-		return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), errCannotUnmarshalDNSMessage]
+		return [new dnsmessage.Parser(true), new dnsmessage.Header(true), errCannotUnmarshalDNSMessage]
 	}
-	if (!checkResponse($.uint(id, 16), $.markAsStructValue($.cloneStructValue(query)), $.markAsStructValue($.cloneStructValue(h)), $.markAsStructValue($.cloneStructValue(q)))) {
-		return [$.markAsStructValue(new dnsmessage.Parser()), $.markAsStructValue(new dnsmessage.Header()), errInvalidDNSResponse]
+	if (!checkResponse(id, query, h, q)) {
+		return [new dnsmessage.Parser(true), new dnsmessage.Header(true), errInvalidDNSResponse]
 	}
-	return [$.markAsStructValue($.cloneStructValue(p.value)), $.markAsStructValue($.cloneStructValue(h)), null]
+	return [(p.value).clone(), h, null]
 }
 
 export function checkHeader(p: dnsmessage.Parser | $.VarRef<dnsmessage.Parser> | null, h: dnsmessage.Header): $.GoError {
-	let __goscriptTuple5: any = extractExtendedRCode($.markAsStructValue($.cloneStructValue($.pointerValue<dnsmessage.Parser>(p))), $.markAsStructValue($.cloneStructValue(h)))
-	let rcode = $.uint(__goscriptTuple5[0], 16)
-	let hasAdd = __goscriptTuple5[1]
+	let [rcode, hasAdd] = extractExtendedRCode(($.pointerValue<dnsmessage.Parser>(p)).clone(), h)
 
-	if ($.uint(rcode, 16) == $.uint(dnsmessage.RCodeNameError, 16)) {
-		return $.interfaceValue<$.GoError>(__goscript_net.errNoSuchHost, "*net.notFoundError", { kind: $.TypeKind.Pointer, elemType: "net.notFoundError" })
+	if (rcode == 3) {
+		return $.interfaceValue<$.GoError>(__goscript_net.errNoSuchHost, "*net.notFoundError", /* @__PURE__ */ $.pointerType("net.notFoundError"))
 	}
 
-	let [, err] = dnsmessage.Parser.prototype.AnswerHeader.call(p)
+	let [, err] = (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as dnsmessage.Parser).AnswerHeader() : dnsmessage.Parser.prototype.AnswerHeader.call(p))
 	if ((err != null) && (!$.comparableEqual(err, dnsmessage.ErrSectionDone))) {
 		return errCannotUnmarshalDNSMessage
 	}
 
 	// libresolv continues to the next server when it receives
 	// an invalid referral response. See golang.org/issue/15434.
-	if ((((($.uint(rcode, 16) == $.uint(dnsmessage.RCodeSuccess, 16)) && !h.Authoritative) && !h.RecursionAvailable) && ($.comparableEqual(err, dnsmessage.ErrSectionDone))) && !hasAdd) {
+	if (((((rcode == 0) && !h.Authoritative) && !h.RecursionAvailable) && ($.comparableEqual(err, dnsmessage.ErrSectionDone))) && !hasAdd) {
 		return errLameReferral
 	}
 
-	if (($.uint(rcode, 16) != $.uint(dnsmessage.RCodeSuccess, 16)) && ($.uint(rcode, 16) != $.uint(dnsmessage.RCodeNameError, 16))) {
+	if ((rcode != 0) && (rcode != 3)) {
 		// None of the error codes make sense
 		// for the query we sent. If we didn't get
 		// a name error and we didn't get success,
 		// the server is behaving incorrectly or
 		// having temporary trouble.
-		if ($.uint(rcode, 16) == $.uint(dnsmessage.RCodeServerFailure, 16)) {
-			return $.interfaceValue<$.GoError>(__goscript_get_errServerTemporarilyMisbehaving(), "*net.temporaryError", { kind: $.TypeKind.Pointer, elemType: "net.temporaryError" })
+		if (rcode == 2) {
+			return $.interfaceValue<$.GoError>(__goscript_get_errServerTemporarilyMisbehaving(), "*net.temporaryError", /* @__PURE__ */ $.pointerType("net.temporaryError"))
 		}
 		return errServerMisbehaving
 	}
@@ -516,18 +468,18 @@ export function checkHeader(p: dnsmessage.Parser | $.VarRef<dnsmessage.Parser> |
 
 export function skipToAnswer(p: dnsmessage.Parser | $.VarRef<dnsmessage.Parser> | null, qtype: dnsmessage.Type): $.GoError {
 	while (true) {
-		let [h, err] = dnsmessage.Parser.prototype.AnswerHeader.call(p)
+		let [h, err] = (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as dnsmessage.Parser).AnswerHeader() : dnsmessage.Parser.prototype.AnswerHeader.call(p))
 		if ($.comparableEqual(err, dnsmessage.ErrSectionDone)) {
-			return $.interfaceValue<$.GoError>(__goscript_net.errNoSuchHost, "*net.notFoundError", { kind: $.TypeKind.Pointer, elemType: "net.notFoundError" })
+			return $.interfaceValue<$.GoError>(__goscript_net.errNoSuchHost, "*net.notFoundError", /* @__PURE__ */ $.pointerType("net.notFoundError"))
 		}
 		if (err != null) {
 			return errCannotUnmarshalDNSMessage
 		}
-		if ($.uint(h.Type, 16) == $.uint(qtype, 16)) {
+		if (h.Type == qtype) {
 			return null
 		}
 		{
-			let __goscriptShadow5 = dnsmessage.Parser.prototype.SkipAnswer.call(p)
+			let __goscriptShadow5 = (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as dnsmessage.Parser).SkipAnswer() : dnsmessage.Parser.prototype.SkipAnswer.call(p))
 			if (__goscriptShadow5 != null) {
 				return errCannotUnmarshalDNSMessage
 			}
@@ -542,35 +494,45 @@ export function extractExtendedRCode(__goscriptParam0: dnsmessage.Parser, hdr: d
 	p.value.SkipAllAuthorities()
 	let hasAdd = false
 	while (true) {
-		let __goscriptTuple6: any = p.value.AdditionalHeader()
-		let ahdr = $.varRef(__goscriptTuple6[0])
-		let err = __goscriptTuple6[1]
+		let __goscriptTuple5: any = p.value.AdditionalHeader()
+		let ahdr: $.VarRef<dnsmessage.ResourceHeader> = $.varRef(__goscriptTuple5[0])
+		let err: $.GoError = __goscriptTuple5[1]
 		if (err != null) {
-			return [$.uint(hdr.RCode, 16), hasAdd]
+			return [hdr.RCode, hasAdd]
 		}
 		hasAdd = true
-		if ($.uint(ahdr.value.Type, 16) == $.uint(dnsmessage.TypeOPT, 16)) {
-			return [$.uint(ahdr.value.ExtendedRCode($.uint(hdr.RCode, 16)), 16), hasAdd]
+		if (ahdr.value.Type == 41) {
+			return [ahdr.value.ExtendedRCode(hdr.RCode), hasAdd]
 		}
 		{
 			let __goscriptShadow6 = p.value.SkipAdditional()
 			if (__goscriptShadow6 != null) {
-				return [$.uint(hdr.RCode, 16), hasAdd]
+				return [hdr.RCode, hasAdd]
 			}
 		}
 	}
 	throw new globalThis.Error("goscript: unreachable return")
 }
 
-export let resolvConf: $.VarRef<resolverConfig> = $.varRef($.markAsStructValue(new resolverConfig()))
+export let resolvConf: $.VarRef<resolverConfig> = $.varRef(new resolverConfig(true))
 
 export function __goscript_set_resolvConf(__goscriptValue: resolverConfig): void {
-	resolvConf.value = __goscriptValue
+	$.assignStruct(resolvConf.value, __goscriptValue)
 }
 
 export async function getSystemDNSConfig(): globalThis.Promise<__goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null> {
-	await resolvConf.value.tryUpdate("/etc/resolv.conf")
+	return getSystemDNSConfigNamed("/etc/resolv.conf")
+}
+
+export async function getSystemDNSConfigNamed(path: string): globalThis.Promise<__goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null> {
+	await resolverConfig.prototype.tryUpdate.call(resolvConf, path)
 	return (resolvConf.value.dnsConfig.Load() as __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null)
+}
+
+export let distantFuture: time.Time = $.markAsStructValue($.cloneStructValue(time.Date(3000, 1, 2, 3, 4, 5, 6, time.UTC)))
+
+export function __goscript_set_distantFuture(__goscriptValue: time.Time): void {
+	$.assignStruct(distantFuture, __goscriptValue)
 }
 
 export function avoidDNS(name: string): boolean {
@@ -581,7 +543,7 @@ export function avoidDNS(name: string): boolean {
 	return __goscript_parse.stringsHasSuffixFold(name, ".onion")
 }
 
-export let lookupOrderName: globalThis.Map<hostLookupOrder, string> | null = new globalThis.Map<hostLookupOrder, string>([[0, "cgo"], [1, "files,dns"], [2, "dns,files"], [3, "files"], [4, "dns"]])
+export let lookupOrderName: globalThis.Map<hostLookupOrder, string> | null = $.makeMap<hostLookupOrder, string>([[0, "cgo"], [1, "files,dns"], [2, "dns,files"], [3, "files"], [4, "dns"]])
 
 export function __goscript_set_lookupOrderName(__goscriptValue: globalThis.Map<hostLookupOrder, string> | null): void {
 	lookupOrderName = __goscriptValue
@@ -594,29 +556,41 @@ export function hostLookupOrder_String(o: hostLookupOrder): string {
 			return s
 		}
 	}
-	return ("hostLookupOrder=" + strconv.Itoa($.int(o))) + "??"
+	return "hostLookupOrder=" + strconv.Itoa(o) + "??"
 }
 
 export async function goLookupIPFiles(name: string): globalThis.Promise<[$.Slice<__goscript_iprawsock.IPAddr>, string]> {
 	let addrs: $.Slice<__goscript_iprawsock.IPAddr> = null! as $.Slice<__goscript_iprawsock.IPAddr>
-	let canonical: string = ""
-	let __goscriptTuple7: any = await __goscript_hosts.lookupStaticHost(name)
-	let addr: $.Slice<string> = __goscriptTuple7[0]
-	canonical = __goscriptTuple7[1]
-	for (let __goscriptRangeTarget0 = addr, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-		let haddr = __goscriptRangeTarget0![__rangeIndex]
+	let canonical = ""
+	let __goscriptTuple6: any = await __goscript_hosts.lookupStaticHost(name)
+	let addr: $.Slice<string> = __goscriptTuple6[0]
+	canonical = __goscriptTuple6[1]
+	for (let __goscriptRangeTarget0 = addr, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let haddr = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as string)
 		let __goscriptShadow7 = haddr
-		let __goscriptTuple8: any = __goscript_ipsock.splitHostZone(__goscriptShadow7)
-		let __goscriptShadow8 = __goscriptTuple8[0]
-		let zone = __goscriptTuple8[1]
+		let __goscriptTuple7: any = __goscript_ipsock.splitHostZone(__goscriptShadow7)
+		let __goscriptShadow8: string = __goscriptTuple7[0]
+		let zone: string = __goscriptTuple7[1]
 		{
-			let ip: __goscript_ip.IP = (__goscript_ip.ParseIP(__goscriptShadow8) as __goscript_ip.IP)
+			let ip = (__goscript_ip.ParseIP(__goscriptShadow8) as __goscript_ip.IP)
 			if (ip != null) {
-				let __goscriptShadow9 = $.markAsStructValue(new __goscript_iprawsock.IPAddr({IP: (ip as __goscript_ip.IP), Zone: zone}))
-				addrs = $.append(addrs, __goscriptShadow9)
+				let __goscriptShadow9 = new __goscript_iprawsock.IPAddr(true, (ip as __goscript_ip.IP), zone)
+				addrs = $.appendOne(addrs, __goscriptShadow9)
 			}
 		}
 	}
 	await __goscript_addrselect.sortByRFC6724(addrs)
 	return [addrs, canonical]
 }
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "net.dnsConfig", zero: () => new __goscript_dnsconfig.dnsConfig(true) }})
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptAwait: any

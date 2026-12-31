@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import * as context from '@goscript/context/index.js'
+import { ErrClosedPipe, ErrShortWrite } from '@goscript/io/index.js'
 
 import {
+  FlightRecorderConfig,
   IsEnabled,
+  NewFlightRecorder,
   Log,
   Logf,
   NewTask,
@@ -152,6 +155,90 @@ describe('runtime/trace override', () => {
     expect(sizes.length).toBeGreaterThan(3)
     for (const size of sizes) {
       expect(size).toBeLessThanOrEqual(maxBatchSize)
+    }
+  })
+})
+
+describe('flight recorder', () => {
+  it('keeps its window separate from the ordinary trace subscriber', async () => {
+    const config = new FlightRecorderConfig({ MaxBytes: 128n })
+    const fr = NewFlightRecorder(config)
+    const other = NewFlightRecorder(config)
+    const snapshot = captureWriter()
+    const out = writerOf(snapshot.chunks)
+    const stream = captureWriter()
+    expect((await fr.WriteTo(out))[1]).not.toBeNull()
+    try {
+      expect(fr.Start()).toBeNull()
+      expect(IsEnabled()).toBe(true)
+      expect(fr.Start()).not.toBeNull()
+      expect(other.Start()).not.toBeNull()
+      other.Stop()
+      expect(fr.Enabled()).toBe(true)
+      expect(Start(writerOf(stream.chunks))).toBeNull()
+      Log(null, 'event', 'oldest')
+      for (let i = 0; i < 100; i++) Log(null, 'event', 'middle')
+      Log(null, 'event', 'latest')
+      Stop()
+      expect(IsEnabled()).toBe(true)
+      const [n, err] = await fr.WriteTo(out)
+      expect(err).toBeNull()
+      expect(n).toBe(BigInt(snapshot.bytes().length))
+      expect(new TextDecoder().decode(stream.bytes())).toContain('oldest')
+      const text = new TextDecoder().decode(snapshot.bytes())
+      expect(text).not.toContain('oldest')
+      expect(text).toContain('latest')
+      fr.Stop()
+      expect(IsEnabled()).toBe(false)
+      expect(fr.Start()).toBeNull()
+      const fresh = captureWriter()
+      expect((await fr.WriteTo(writerOf(fresh.chunks)))[1]).toBeNull()
+      expect(new TextDecoder().decode(fresh.bytes())).not.toContain('latest')
+    } finally {
+      fr.Stop()
+      other.Stop()
+      Stop()
+    }
+  })
+
+  it('expires events by monotonic age and releases the writer on all exits', async () => {
+    const fr = NewFlightRecorder(
+      new FlightRecorderConfig({ MinAge: 1_000_000n }),
+    )
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+    try {
+      expect(fr.Start()).toBeNull()
+      Log(null, 'event', 'early')
+      clock.mockReturnValue(2)
+      Log(null, 'event', 'retained')
+      const snapshot = captureWriter()
+      const out = writerOf(snapshot.chunks)
+      const write = fr.WriteTo(out)
+      const [busy, err] = await fr.WriteTo(out)
+      expect(busy).toBe(0n)
+      expect(err).not.toBeNull()
+      expect((await write)[1]).toBeNull()
+      const text = new TextDecoder().decode(snapshot.bytes())
+      expect(text).not.toContain('early')
+      expect(text).toContain('retained')
+      expect(await fr.WriteTo({ Write: () => [3, null] })).toEqual([
+        3n,
+        ErrShortWrite,
+      ])
+      expect(
+        await fr.WriteTo({ Write: async () => [2, ErrClosedPipe] }),
+      ).toEqual([2n, ErrClosedPipe])
+      await expect(
+        fr.WriteTo({
+          Write: () => {
+            throw new Error('writer failed')
+          },
+        }),
+      ).rejects.toThrow('writer failed')
+      expect((await fr.WriteTo(out))[1]).toBeNull()
+    } finally {
+      clock.mockRestore()
+      fr.Stop()
     }
   })
 })

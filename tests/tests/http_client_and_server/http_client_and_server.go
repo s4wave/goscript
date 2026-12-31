@@ -13,6 +13,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"time"
 )
@@ -172,7 +173,55 @@ func testCookies() {
 	fmt.Println(http.ParseCookie("a=1; b;c"))
 }
 
+// Embedding Request promotes the parsed and streaming multipart methods.
+type submission struct{ *http.Request }
+
+func formRequest(contentType string) submission {
+	const body = "--xB\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nbody\r\n" +
+		"--xB\r\nContent-Disposition: form-data; name=\"upload\"; filename=\"abc.txt\"\r\n\r\none\x00two\r\n--xB--\r\n"
+	r, _ := http.NewRequest(http.MethodPost, "/?a=query", strings.NewReader(body))
+	r.Header.Set("Content-Type", contentType)
+	return submission{r}
+}
+
+func testMultipart() {
+	const form = "multipart/form-data; boundary=xB"
+	r := formRequest(form)
+	fmt.Println("values", r.FormValue("a"), r.PostFormValue("a"))
+	f, h, err := r.FormFile("upload")
+	if err != nil {
+		panic(err)
+	}
+	data, err := io.ReadAll(f)
+	fmt.Printf("file %s %d %q %v\n", h.Filename, h.Size, data, err)
+	f.Close()
+	_, _, err = r.FormFile("none")
+	fmt.Println("missing", err == http.ErrMissingFile, r.ParseMultipartForm(1), len(r.PostForm["a"]))
+	_, err = r.MultipartReader()
+	fmt.Println(err)
+	r = formRequest("multipart/mixed; boundary=xB")
+	stream, err := r.MultipartReader()
+	if err != nil {
+		panic(err)
+	}
+	part, err := stream.NextPart()
+	if err != nil {
+		panic(err)
+	}
+	data, err = io.ReadAll(part)
+	fmt.Println("part", part.FormName(), string(data), err)
+	_, err = r.MultipartReader()
+	fmt.Println(err, r.ParseMultipartForm(1))
+	_, _, err = r.FormFile("upload")
+	fmt.Println(err)
+	_, err = formRequest("multipart/form-data").MultipartReader()
+	fmt.Println("boundary", err == http.ErrMissingBoundary)
+}
+
 func main() {
+	var clone http.RoundTripper = http.DefaultTransport.(*http.Transport).Clone()
+	fmt.Println("transport", reflect.ValueOf(http.DefaultTransport).Kind() == reflect.Pointer, reflect.ValueOf(clone).Kind() == reflect.Pointer, clone != http.DefaultTransport)
+	testMultipart()
 	testClient()
 	testWire()
 	testCookies()

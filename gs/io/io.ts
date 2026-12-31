@@ -301,7 +301,7 @@ export interface WriterTo {
 
 // ReaderFrom is the interface that wraps the ReadFrom method.
 export interface ReaderFrom {
-  ReadFrom(r: Reader): Awaitable<[bigint, $.GoError]>
+  ReadFrom(r: Reader | null): Awaitable<[bigint, $.GoError]>
 }
 
 // ioMethod describes one method of an io interface for the runtime type system.

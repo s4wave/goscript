@@ -2,79 +2,46 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-import "@goscript/sync/index.js"
+
+$.registerTypePackagePath("internal/singleflight", ["singleflight.call", "singleflight.Group", "singleflight.Result"])
 
 export class call {
-	public get wg(): sync.WaitGroup {
-		return this._fields.wg.value
-	}
-	public set wg(value: sync.WaitGroup) {
-		this._fields.wg.value = value
-	}
+	public declare wg: sync.WaitGroup
 
 	// These fields are written once before the WaitGroup is done
 	// and are only read after the WaitGroup is done.
-	public get val(): any {
-		return this._fields.val.value
-	}
-	public set val(value: any) {
-		this._fields.val.value = value
-	}
+	public declare val: any
 
-	public get err(): $.GoError {
-		return this._fields.err.value
-	}
-	public set err(value: $.GoError) {
-		this._fields.err.value = value
-	}
+	public declare err: $.GoError
 
 	// These fields are read and written with the singleflight
 	// mutex held before the WaitGroup is done, and are read but
 	// not written after the WaitGroup is done.
-	public get dups(): number {
-		return this._fields.dups.value
-	}
-	public set dups(value: number) {
-		this._fields.dups.value = value
-	}
+	public declare dups: number
 
-	public get chans(): $.Slice<$.Channel<Result> | null> {
-		return this._fields.chans.value
-	}
-	public set chans(value: $.Slice<$.Channel<Result> | null>) {
-		this._fields.chans.value = value
-	}
+	public declare chans: $.Slice<$.Channel<Result> | null>
 
-	public _fields: {
-		wg: $.VarRef<sync.WaitGroup>
-		val: $.VarRef<any>
-		err: $.VarRef<$.GoError>
-		dups: $.VarRef<number>
-		chans: $.VarRef<$.Slice<$.Channel<Result> | null>>
-	}
-
-	constructor(init?: Partial<{wg?: sync.WaitGroup, val?: any, err?: $.GoError, dups?: number, chans?: $.Slice<$.Channel<Result> | null>}>) {
-		this._fields = {
-			wg: $.varRef(init?.wg ? $.markAsStructValue($.cloneStructValue(init.wg)) : $.markAsStructValue(new sync.WaitGroup())),
-			val: $.varRef(init?.val ?? (null! as any)),
-			err: $.varRef(init?.err ?? (null! as $.GoError)),
-			dups: $.varRef(init?.dups ?? (0 as number)),
-			chans: $.varRef(init?.chans ?? (null! as $.Slice<$.Channel<Result> | null>))
-		}
+	constructor(__goscriptValue?: boolean, wg$?: sync.WaitGroup, val$?: any, err$?: $.GoError, dups$?: number, chans$?: $.Slice<$.Channel<Result> | null>) {
+		this.wg = wg$ ?? $.markAsStructValue(new sync.WaitGroup())
+		this.val = val$ ?? (null! as any)
+		this.err = err$ ?? (null! as $.GoError)
+		this.dups = dups$ ?? 0
+		this.chans = chans$ ?? (null! as $.Slice<$.Channel<Result> | null>)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): call {
-		const cloned = new call()
-		cloned._fields = {
-			wg: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.wg.value))),
-			val: $.varRef(this._fields.val.value),
-			err: $.varRef(this._fields.err.value),
-			dups: $.varRef(this._fields.dups.value),
-			chans: $.varRef(this._fields.chans.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new call(true, $.markAsStructValue($.cloneStructValue(this.wg)), this.val, this.err, this.dups, this.chans)
+	}
+
+	public __goscriptAssign(source: call): this {
+		$.assignStruct(this.wg, source.wg)
+		this.val = $.assignFieldValue(this.val, source.val)
+		this.err = $.assignFieldValue(this.err, source.err)
+		this.dups = source.dups
+		this.chans = source.chans
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -82,192 +49,167 @@ export class call {
 		() => new call(),
 		[],
 		call,
-		[{ name: "wg", key: "wg", type: "sync.WaitGroup", pkgPath: "internal/singleflight", index: [0], offset: 0, exported: false }, { name: "val", key: "val", type: { kind: $.TypeKind.Interface, methods: [] }, pkgPath: "internal/singleflight", index: [1], offset: 16, exported: false }, { name: "err", key: "err", type: "error", pkgPath: "internal/singleflight", index: [2], offset: 32, exported: false }, { name: "dups", key: "dups", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "internal/singleflight", index: [3], offset: 48, exported: false }, { name: "chans", key: "chans", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Channel, direction: "send", elemType: "singleflight.Result" } }, pkgPath: "internal/singleflight", index: [4], offset: 56, exported: false }]
+		() => [{ name: "wg", key: "wg", type: "sync.WaitGroup", goSize: [16, 8] }, { name: "val", key: "val", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "err", key: "err", type: "error" }, { name: "dups", key: "dups", type: /* @__PURE__ */ $.basicType("int") }, { name: "chans", key: "chans", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.channelType("singleflight.Result", "send")) }]
 	)
 }
 
 export class Group {
-	public get mu(): sync.Mutex {
-		return this._fields.mu.value
-	}
-	public set mu(value: sync.Mutex) {
-		this._fields.mu.value = value
-	}
+	public declare mu: sync.Mutex
 
-	public get m(): globalThis.Map<string, call | $.VarRef<call> | null> | null {
-		return this._fields.m.value
-	}
-	public set m(value: globalThis.Map<string, call | $.VarRef<call> | null> | null) {
-		this._fields.m.value = value
-	}
+	public declare m: globalThis.Map<string, call | $.VarRef<call> | null> | null
 
-	public _fields: {
-		mu: $.VarRef<sync.Mutex>
-		m: $.VarRef<globalThis.Map<string, call | $.VarRef<call> | null> | null>
-	}
-
-	constructor(init?: Partial<{mu?: sync.Mutex, m?: globalThis.Map<string, call | $.VarRef<call> | null> | null}>) {
-		this._fields = {
-			mu: $.varRef(init?.mu ? $.markAsStructValue($.cloneStructValue(init.mu)) : $.markAsStructValue(new sync.Mutex())),
-			m: $.varRef(init?.m ?? (null! as globalThis.Map<string, call | $.VarRef<call> | null> | null))
-		}
+	constructor(__goscriptValue?: boolean, mu$?: sync.Mutex, m$?: globalThis.Map<string, call | $.VarRef<call> | null> | null) {
+		this.mu = mu$ ?? $.markAsStructValue(new sync.Mutex())
+		this.m = m$ ?? (null! as globalThis.Map<string, call | $.VarRef<call> | null> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Group {
-		const cloned = new Group()
-		cloned._fields = {
-			mu: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.mu.value))),
-			m: $.varRef(this._fields.m.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new Group(true, $.markAsStructValue($.cloneStructValue(this.mu)), this.m)
+	}
+
+	public __goscriptAssign(source: Group): this {
+		$.assignStruct(this.mu, source.mu)
+		this.m = source.m
+		return this
 	}
 
 	public async Do(key: string, fn: (() => [any, $.GoError] | globalThis.Promise<[any, $.GoError]>) | null): globalThis.Promise<[any, $.GoError, boolean]> {
-		let g: Group | $.VarRef<Group> | null = this
+		const g: Group | $.VarRef<Group> | null = this;
 		let v: any = null! as any
 		let err: $.GoError = null! as $.GoError
-		let shared: boolean = false
-		await $.pointerValue<Group>(g).mu.Lock()
-		if ($.pointerValue<Group>(g).m == null) {
-			$.pointerValue<Group>(g).m = $.makeMap<string, call | $.VarRef<call> | null>()
+		let shared = false
+		const g$: Group = g == null ? $.pointerTarget<Group>(g) : (g as any).__isVarRef === true ? (g as any).value : (g as any).__goValue === undefined ? (g as any) : $.pointerTarget<Group>(g)
+		await (g$ as Group).mu.Lock()
+		if ((g$ as Group).m == null) {
+			;(g$ as Group).m = $.makeMap<string, call | $.VarRef<call> | null>()
 		}
 		{
-			let __goscriptTuple0: any = $.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>($.pointerValue<Group>(g).m, key, null)
+			let __goscriptTuple0: any = $.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>((g$ as Group).m, key, null)
 			let c: call | $.VarRef<call> | null = __goscriptTuple0[0]
-			let ok = __goscriptTuple0[1]
+			let ok: boolean = __goscriptTuple0[1]
 			if (ok) {
 				$.pointerValue<call>(c).dups++
-				$.pointerValue<Group>(g).mu.Unlock()
+				void (g$ as Group).mu.Unlock()
 				await $.pointerValue<call>(c).wg.Wait()
 				return [$.pointerValue<call>(c).val, $.pointerValue<call>(c).err, true]
 			}
 		}
-		let c: call | $.VarRef<call> | null = new call()
-		$.pointerValue<call>(c).wg.Add(1)
-		$.mapSet($.pointerValue<Group>(g).m, key, c)
-		$.pointerValue<Group>(g).mu.Unlock()
+		let c = new call()
+		let c$: call = c == null ? $.pointerTarget<call>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<call>(c)
+		void (c$ as call).wg.Add(1)
+		$.mapSet((g$ as Group).m, key, c)
+		void (g$ as Group).mu.Unlock()
 
-		await Group.prototype.doCall.call(g, c, key, fn)
-		return [$.pointerValue<call>(c).val, $.pointerValue<call>(c).err, $.pointerValue<call>(c).dups > 0]
+		await (g !== null && (g as any).__isVarRef !== true && (g as any).__goValue === undefined ? ((g as any) as Group).doCall(c, key, fn) : Group.prototype.doCall.call(g, c, key, fn))
+		return [(c$ as call).val, (c$ as call).err, (c$ as call).dups > 0]
 	}
 
 	public async DoChan(key: string, fn: (() => [any, $.GoError] | globalThis.Promise<[any, $.GoError]>) | null): globalThis.Promise<$.Channel<Result> | null> {
-		let g: Group | $.VarRef<Group> | null = this
-		let ch: $.Channel<Result> | null = $.makeChannel<Result>(1, $.markAsStructValue(new Result()), "both")
-		await $.pointerValue<Group>(g).mu.Lock()
-		if ($.pointerValue<Group>(g).m == null) {
-			$.pointerValue<Group>(g).m = $.makeMap<string, call | $.VarRef<call> | null>()
+		const g: Group | $.VarRef<Group> | null = this;
+		const g$: Group = g == null ? $.pointerTarget<Group>(g) : (g as any).__isVarRef === true ? (g as any).value : (g as any).__goValue === undefined ? (g as any) : $.pointerTarget<Group>(g)
+		let ch = $.makeChannel<Result>(1, new Result(true), "both")
+		await (g$ as Group).mu.Lock()
+		if ((g$ as Group).m == null) {
+			;(g$ as Group).m = $.makeMap<string, call | $.VarRef<call> | null>()
 		}
 		{
-			let __goscriptTuple1: any = $.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>($.pointerValue<Group>(g).m, key, null)
+			let __goscriptTuple1: any = $.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>((g$ as Group).m, key, null)
 			let c: call | $.VarRef<call> | null = __goscriptTuple1[0]
-			let ok = __goscriptTuple1[1]
+			let ok: boolean = __goscriptTuple1[1]
 			if (ok) {
 				$.pointerValue<call>(c).dups++
-				$.pointerValue<call>(c).chans = $.append($.pointerValue<call>(c).chans, ch, $.appendZeros.nil)
-				$.pointerValue<Group>(g).mu.Unlock()
+				$.pointerValue<call>(c).chans = $.appendOne($.pointerValue<call>(c).chans, ch, $.appendZeros.nil)
+				void (g$ as Group).mu.Unlock()
 				return ch
 			}
 		}
-		let c: call | $.VarRef<call> | null = new call({chans: $.arrayToSlice<$.Channel<Result> | null>([ch])})
+		let c = new call(false, undefined, undefined, undefined, undefined, $.arrayToSlice<$.Channel<Result> | null>([ch]))
 		$.pointerValue<call>(c).wg.Add(1)
-		$.mapSet($.pointerValue<Group>(g).m, key, c)
-		$.pointerValue<Group>(g).mu.Unlock()
+		$.mapSet((g$ as Group).m, key, c)
+		void (g$ as Group).mu.Unlock()
 
-		$.go(async () => { await Group.prototype.doCall.call(g, c, key, fn) })
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => (c: call | $.VarRef<call> | null, key: string, fn: (() => [any, $.GoError] | globalThis.Promise<[any, $.GoError]>) | null) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as Group).doCall(c, key, fn) : Group.prototype.doCall.call(__receiver, c, key, fn)))(g), __goscriptStatic0(), "internal/singleflight.(*Group).doCall-fm")
+		const __goscriptDeferArg0 = c
+		const __goscriptDeferArg1 = key
+		const __goscriptDeferArg2 = fn
+		$.go(async () => { await __goscriptDeferCallee0(__goscriptDeferArg0, __goscriptDeferArg1, __goscriptDeferArg2) })
 
 		return ch
 	}
 
 	public async ForgetUnshared(key: string): globalThis.Promise<boolean> {
-		const g: Group | $.VarRef<Group> | null = this
+		const g: Group | $.VarRef<Group> | null = this;
 		using __defer = new $.DisposableStack()
-		await $.pointerValue<Group>(g).mu.Lock()
-		__defer.defer(() => { $.pointerValue<Group>(g).mu.Unlock() })
-		let __goscriptTuple2: any = $.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>($.pointerValue<Group>(g).m, key, null)
+		const g$: Group = g == null ? $.pointerTarget<Group>(g) : (g as any).__isVarRef === true ? (g as any).value : (g as any).__goValue === undefined ? (g as any) : $.pointerTarget<Group>(g)
+		await (g$ as Group).mu.Lock()
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef((g$ as Group), "mu")), __goscriptStatic1(), "sync.(*Mutex).Unlock-fm")
+		__defer.defer(() => { __goscriptDeferCallee1() })
+		let __goscriptTuple2: any = $.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>((g$ as Group).m, key, null)
 		let c: call | $.VarRef<call> | null = __goscriptTuple2[0]
-		let ok = __goscriptTuple2[1]
+		let ok: boolean = __goscriptTuple2[1]
 		if (!ok) {
 			return true
 		}
 		if ($.pointerValue<call>(c).dups == 0) {
-			$.deleteMapEntry($.pointerValue<Group>(g).m, key)
+			$.deleteMapEntry((g$ as Group).m, key)
 			return true
 		}
 		return false
 	}
 
 	public async doCall(c: call | $.VarRef<call> | null, key: string, fn: (() => [any, $.GoError] | globalThis.Promise<[any, $.GoError]>) | null): globalThis.Promise<void> {
-		const g: Group | $.VarRef<Group> | null = this
-		let __goscriptTuple3: any = await fn!()
-		$.pointerValue<call>(c).val = __goscriptTuple3[0]
-		$.pointerValue<call>(c).err = __goscriptTuple3[1]
+		const g: Group | $.VarRef<Group> | null = this;
+		const g$: Group = g == null ? $.pointerTarget<Group>(g) : (g as any).__isVarRef === true ? (g as any).value : (g as any).__goValue === undefined ? (g as any) : $.pointerTarget<Group>(g)
+		const c$: call = c == null ? $.pointerTarget<call>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<call>(c)
+		let __goscriptTuple3: any = ((__goscriptAwait = fn!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [any, $.GoError]);
+		;(c$ as call).val = __goscriptTuple3[0];
+		;(c$ as call).err = __goscriptTuple3[1]
 
-		await $.pointerValue<Group>(g).mu.Lock()
-		$.pointerValue<call>(c).wg.Done()
-		if ($.pointerEqual($.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>($.pointerValue<Group>(g).m, key, null)[0], c)) {
-			$.deleteMapEntry($.pointerValue<Group>(g).m, key)
+		await (g$ as Group).mu.Lock()
+		void (c$ as call).wg.Done()
+		if ($.pointerEqual($.mapGet<string, call | $.VarRef<call> | null, call | $.VarRef<call> | null>((g$ as Group).m, key, null)[0], c)) {
+			$.deleteMapEntry((g$ as Group).m, key)
 		}
-		for (let __goscriptRangeTarget0 = $.pointerValue<call>(c).chans, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-			let ch = __goscriptRangeTarget0![__rangeIndex]
-			await $.chanSend(ch, $.markAsStructValue(new Result({Val: $.pointerValue<call>(c).val, Err: $.pointerValue<call>(c).err, Shared: $.pointerValue<call>(c).dups > 0})))
+		for (let __goscriptRangeTarget0 = (c$ as call).chans, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+			let ch = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as $.Channel<Result> | null)
+			await $.chanSend(ch, new Result(true, (c$ as call).val, (c$ as call).err, (c$ as call).dups > 0))
 		}
-		$.pointerValue<Group>(g).mu.Unlock()
+		void (g$ as Group).mu.Unlock()
 	}
 
 	static __typeInfo = $.registerStructType(
 		"singleflight.Group",
 		() => new Group(),
-		[{ name: "Do", args: [{ name: "key", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "fn", type: ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }, "error"] } as $.FunctionTypeInfo) }], returns: [{ name: "v", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "err", type: "error" }, { name: "shared", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "DoChan", args: [{ name: "key", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "fn", type: ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }, "error"] } as $.FunctionTypeInfo) }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Channel, direction: "receive", elemType: "singleflight.Result" } }] }, { name: "ForgetUnshared", args: [{ name: "key", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "doCall", args: [{ name: "c", type: { kind: $.TypeKind.Pointer, elemType: "singleflight.call" } }, { name: "key", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "fn", type: ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }, "error"] } as $.FunctionTypeInfo) }], returns: [] }],
+		() => [{ name: "Do", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }, { type: "error" }, { type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "DoChan", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.channelType("singleflight.Result", "receive") }], pointerReceiver: true }, { name: "ForgetUnshared", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "doCall", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		Group,
-		[{ name: "mu", key: "mu", type: "sync.Mutex", pkgPath: "internal/singleflight", index: [0], offset: 0, exported: false }, { name: "m", key: "m", type: { kind: $.TypeKind.Map, keyType: { kind: $.TypeKind.Basic, name: "string" }, elemType: { kind: $.TypeKind.Pointer, elemType: "singleflight.call" } }, pkgPath: "internal/singleflight", index: [1], offset: 8, exported: false }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "m", key: "m", type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.pointerType("singleflight.call")) }]
 	)
 }
 
 export class Result {
-	public get Val(): any {
-		return this._fields.Val.value
-	}
-	public set Val(value: any) {
-		this._fields.Val.value = value
-	}
+	public declare Val: any
 
-	public get Err(): $.GoError {
-		return this._fields.Err.value
-	}
-	public set Err(value: $.GoError) {
-		this._fields.Err.value = value
-	}
+	public declare Err: $.GoError
 
-	public get Shared(): boolean {
-		return this._fields.Shared.value
-	}
-	public set Shared(value: boolean) {
-		this._fields.Shared.value = value
-	}
+	public declare Shared: boolean
 
-	public _fields: {
-		Val: $.VarRef<any>
-		Err: $.VarRef<$.GoError>
-		Shared: $.VarRef<boolean>
-	}
-
-	constructor(init?: Partial<{Val?: any, Err?: $.GoError, Shared?: boolean}>) {
-		this._fields = {
-			Val: $.varRef(init?.Val ?? (null! as any)),
-			Err: $.varRef(init?.Err ?? (null! as $.GoError)),
-			Shared: $.varRef(init?.Shared ?? (false as boolean))
-		}
+	constructor(__goscriptValue?: boolean, Val$?: any, Err$?: $.GoError, Shared$?: boolean) {
+		this.Val = Val$ ?? (null! as any)
+		this.Err = Err$ ?? (null! as $.GoError)
+		this.Shared = Shared$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Result {
-		const cloned = new Result()
-		cloned._fields = {
-			Val: $.varRef(this._fields.Val.value),
-			Err: $.varRef(this._fields.Err.value),
-			Shared: $.varRef(this._fields.Shared.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new Result(true, this.Val, this.Err, this.Shared)
+	}
+
+	public __goscriptAssign(source: Result): this {
+		this.Val = $.assignFieldValue(this.Val, source.Val)
+		this.Err = $.assignFieldValue(this.Err, source.Err)
+		this.Shared = source.Shared
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -275,6 +217,18 @@ export class Result {
 		() => new Result(),
 		[],
 		Result,
-		[{ name: "Val", key: "Val", type: { kind: $.TypeKind.Interface, methods: [] }, index: [0], offset: 0, exported: true }, { name: "Err", key: "Err", type: "error", index: [1], offset: 16, exported: true }, { name: "Shared", key: "Shared", type: { kind: $.TypeKind.Basic, name: "bool" }, index: [2], offset: 32, exported: true }]
+		() => [{ name: "Val", key: "Val", type: { kind: $.TypeKind.Interface, methods: [] } }, { name: "Err", key: "Err", type: "error" }, { name: "Shared", key: "Shared", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
 }
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("singleflight.call"), /* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }, "error"] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptAwait: any

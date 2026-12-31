@@ -2,32 +2,31 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as unsafe from "@goscript/unsafe/index.js"
 import "@goscript/unsafe/index.js"
 
 export function float64frombits(__goscriptParam0: bigint): number {
 	let b: $.VarRef<bigint> = $.varRef(__goscriptParam0)
-	return $.unsafePointerRef<number>((b as any)).value
+	return $.unsafeNumericRef<number>(b, "uint64", "float64").value
 }
 
 export function float32frombits(__goscriptParam1: number): number {
 	let b: $.VarRef<number> = $.varRef(__goscriptParam1)
-	return $.unsafePointerRef<number>((b as any)).value
+	return $.unsafeNumericRef<number>(b, "uint32", "float32").value
 }
 
 export function float64bits(__goscriptParam2: number): bigint {
 	let f: $.VarRef<number> = $.varRef(__goscriptParam2)
-	return $.unsafePointerRef<bigint>((f as any)).value
+	return $.unsafeNumericRef<bigint>(f, "float64", "uint64").value
 }
 
 export function float32bits(__goscriptParam3: number): number {
 	let f: $.VarRef<number> = $.varRef(__goscriptParam3)
-	return $.uint($.unsafePointerRef<number>((f as any)).value, 32)
+	return $.uint($.unsafeNumericRef<number>(f, "float32", "uint32").value, 32)
 }
 
 export function inf(sign: number): number {
-	let v: bigint = 0n
+	let v = 0n
 	if (sign >= 0) {
 		v = 9218868437227405312n
 	} else {
@@ -37,7 +36,7 @@ export function inf(sign: number): number {
 }
 
 export function isNaN(f: number): boolean {
-	let _is: boolean = false
+	let _is = false
 	return f != f
 }
 

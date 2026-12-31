@@ -2,9 +2,7 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as bits from "@goscript/math/bits/index.js"
-import "@goscript/math/bits/index.js"
 
 $.registerTypePackagePath("net/netip", ["netip.uint128"])
 
@@ -13,14 +11,14 @@ export class uint128 {
 
 	public declare lo: bigint
 
-	constructor(init?: Partial<{hi?: bigint, lo?: bigint}>, __goscriptValue?: boolean) {
-		this.hi = init?.hi ?? (0n as bigint)
-		this.lo = init?.lo ?? (0n as bigint)
-		;(this as any)[$.structValueMarker] = __goscriptValue === true
+	constructor(__goscriptValue?: boolean, hi$?: bigint, lo$?: bigint) {
+		this.hi = hi$ ?? 0n
+		this.lo = lo$ ?? 0n
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): uint128 {
-		return new uint128(this, true)
+		return new uint128(true, this.hi, this.lo)
 	}
 
 	public __goscriptAssign(source: uint128): this {
@@ -32,24 +30,24 @@ export class uint128 {
 	public addOne(): uint128 {
 		const u = this;
 		let __goscriptTuple0: any = bits.Add64(u.lo, 1n, 0n)
-		let lo = __goscriptTuple0[0]
-		let carry = __goscriptTuple0[1]
-		return new uint128({hi: $.uint64Add(u.hi, carry), lo: lo}, true)
+		let lo: bigint = __goscriptTuple0[0]
+		let carry: bigint = __goscriptTuple0[1]
+		return new uint128(true, $.uint64Add(u.hi, carry), lo)
 	}
 
 	public and(m: uint128): uint128 {
 		const u = this;
-		return new uint128({hi: $.uint64And(u.hi, m.hi), lo: $.uint64And(u.lo, m.lo)}, true)
+		return new uint128(true, $.uint64And(u.hi, m.hi), $.uint64And(u.lo, m.lo))
 	}
 
 	public bitsClearedFrom(bit: number): uint128 {
 		const u = this;
-		return u.and(mask6($.int(bit)))
+		return u.and(mask6(bit))
 	}
 
 	public bitsSetFrom(bit: number): uint128 {
 		const u = this;
-		return u.or(mask6($.int(bit)).not())
+		return u.or(mask6(bit).not())
 	}
 
 	public halves(): ($.VarRef<bigint> | null)[] {
@@ -65,25 +63,25 @@ export class uint128 {
 
 	public not(): uint128 {
 		const u = this;
-		return new uint128({hi: $.uint64Xor(u.hi, -1n), lo: $.uint64Xor(u.lo, -1n)}, true)
+		return new uint128(true, $.uint64Xor(u.hi, -1n), $.uint64Xor(u.lo, -1n))
 	}
 
 	public or(m: uint128): uint128 {
 		const u = this;
-		return new uint128({hi: $.uint64Or(u.hi, m.hi), lo: $.uint64Or(u.lo, m.lo)}, true)
+		return new uint128(true, $.uint64Or(u.hi, m.hi), $.uint64Or(u.lo, m.lo))
 	}
 
 	public subOne(): uint128 {
 		const u = this;
 		let __goscriptTuple1: any = bits.Sub64(u.lo, 1n, 0n)
-		let lo = __goscriptTuple1[0]
-		let borrow = __goscriptTuple1[1]
-		return new uint128({hi: $.uint64Sub(u.hi, borrow), lo: lo}, true)
+		let lo: bigint = __goscriptTuple1[0]
+		let borrow: bigint = __goscriptTuple1[1]
+		return new uint128(true, $.uint64Sub(u.hi, borrow), lo)
 	}
 
 	public xor(m: uint128): uint128 {
 		const u = this;
-		return new uint128({hi: $.uint64Xor(u.hi, m.hi), lo: $.uint64Xor(u.lo, m.lo)}, true)
+		return new uint128(true, $.uint64Xor(u.hi, m.hi), $.uint64Xor(u.lo, m.lo))
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -96,5 +94,5 @@ export class uint128 {
 }
 
 export function mask6(n: number): uint128 {
-	return new uint128({hi: $.uint64Xor(($.uint64Shr(18446744073709551615n, n)), -1n), lo: $.uint64Shl(18446744073709551615n, (128 - n))}, true)
+	return new uint128(true, $.uint64Xor(($.uint64Shr(18446744073709551615n, n)), -1n), $.uint64Shl(18446744073709551615n, (128 - n)))
 }

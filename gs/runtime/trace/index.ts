@@ -125,7 +125,127 @@ function record(
   s0: string,
   s1: string,
 ): void {
-  rec.events.push({ kind, ts: nowNs(), task, parent, s0, s1 })
+  const event = { kind, ts: nowNs(), task, parent, s0, s1 }
+  if (rec.enabled) rec.events.push(event)
+  flight?.append(event)
+}
+
+// FlightRecorderConfig bounds the events that a FlightRecorder keeps.
+export class FlightRecorderConfig {
+  public MinAge: bigint
+  public MaxBytes: bigint
+
+  constructor(init?: Partial<FlightRecorderConfig>) {
+    this.MinAge = init?.MinAge ?? 0n
+    this.MaxBytes = init?.MaxBytes ?? 0n
+  }
+}
+
+// flightWindow keeps the latest of the user events that Start records. Its map
+// is in event order, so deleting the oldest does not depend on its size.
+class flightWindow {
+  private readonly events = new Map<number, recEvent>()
+  private first = 0
+  private next = 0
+  private bytes = 0
+
+  constructor(
+    private readonly minAge: number,
+    private readonly maxBytes: number,
+  ) {}
+
+  private size(event: recEvent): number {
+    // MaxBytes is a target. Account for event metadata as well as the
+    // retained string contents, before the encoder interns duplicate strings.
+    return 48 + 2 * (event.s0.length + event.s1.length)
+  }
+
+  public append(event: recEvent): void {
+    this.events.set(this.next++, event)
+    this.bytes += this.size(event)
+    while (this.first < this.next) {
+      const oldest = this.events.get(this.first)!
+      if (this.bytes <= this.maxBytes && event.ts - oldest.ts <= this.minAge)
+        break
+      this.events.delete(this.first++)
+      this.bytes -= this.size(oldest)
+    }
+  }
+
+  public snapshot(): Uint8Array {
+    const events = Array.from(this.events.values())
+    return encodeTrace({ startTs: events[0]?.ts ?? nowNs(), events })
+  }
+}
+
+// flight is the window of the running FlightRecorder. Only one can run.
+let flight: flightWindow | null = null
+
+// FlightRecorder keeps a moving window of the latest trace events, which WriteTo
+// writes as a trace. It runs beside an ordinary trace.
+export class FlightRecorder {
+  private window: flightWindow | null = null
+  private writing = false
+  private readonly minAge: number
+  private readonly maxBytes: number
+
+  constructor(config?: FlightRecorderConfig) {
+    this.minAge = Number(config?.MinAge || 10_000_000_000n)
+    this.maxBytes = Number(config?.MaxBytes || 10n << 20n)
+  }
+
+  // Enabled reports whether the recorder is running.
+  public Enabled(): boolean {
+    return this.window != null
+  }
+
+  // Start begins to record. It fails if this or another recorder is running.
+  public Start(): $.GoError {
+    if (this.window != null)
+      return errors.New('cannot enable a enabled flight recorder')
+    if (flight != null) return errors.New('flight recorder already enabled')
+    this.window = new flightWindow(this.minAge, this.maxBytes)
+    flight = this.window
+    return null
+  }
+
+  // Stop ends the recording and drops the window.
+  public Stop(): void {
+    if (flight === this.window) flight = null
+    this.window = null
+  }
+
+  // WriteTo writes a snapshot of the window to w and keeps recording. It fails
+  // if the recorder is stopped or another WriteTo call is running.
+  public async WriteTo(
+    w: io.Writer | $.VarRef<io.Writer> | null,
+  ): Promise<[bigint, $.GoError]> {
+    // Refuse a stopped recorder and a concurrent snapshot.
+    if (this.window == null)
+      return [0n, errors.New('cannot snapshot a disabled flight recorder')]
+    if (this.writing)
+      return [
+        0n,
+        errors.New(
+          'call to WriteTo for trace.FlightRecorder already in progress',
+        ),
+      ]
+
+    // Snapshot the window before the writer can wait.
+    this.writing = true
+    try {
+      const bytes = this.window.snapshot()
+      const [n, err] = await $.pointerValue(w).Write(bytes)
+      return [BigInt(n), err ?? (n < bytes.length ? io.ErrShortWrite : null)]
+    } finally {
+      this.writing = false
+    }
+  }
+}
+
+// NewFlightRecorder returns a stopped FlightRecorder with the limits of cfg.
+export function NewFlightRecorder(cfg: FlightRecorderConfig): FlightRecorder {
+  return new FlightRecorder(cfg)
 }
 
 export class Task {
@@ -136,7 +256,7 @@ export class Task {
   }
 
   public End(): void {
-    if (rec.enabled) {
+    if (IsEnabled()) {
       record(kindTaskEnd, this.id, 0, '', '')
     }
   }
@@ -152,7 +272,7 @@ export class Region {
   }
 
   public End(): void {
-    if (rec.enabled) {
+    if (IsEnabled()) {
       record(kindRegionEnd, this.task, 0, this.name, '')
     }
   }
@@ -164,7 +284,7 @@ export function NewTask(
 ): [context.Context | null, Task] {
   const parent = pctx ?? context.Background()
   const task = new Task(++nextTaskID)
-  if (rec.enabled) {
+  if (IsEnabled()) {
     record(kindTaskBegin, task.id, taskIDFromContext(pctx), taskType, '')
   }
   return [context.WithValue(parent, contextKey(), task), task]
@@ -175,7 +295,7 @@ export function Log(
   category: string,
   message: string,
 ): void {
-  if (rec.enabled) {
+  if (IsEnabled()) {
     record(kindLog, taskIDFromContext(ctx), 0, category, message)
   }
 }
@@ -186,7 +306,7 @@ export async function Logf(
   format: string,
   ...args: unknown[]
 ): Promise<void> {
-  if (rec.enabled) {
+  if (IsEnabled()) {
     Log(ctx, category, await fmt.Sprintf(format, ...(args as unknown[])))
   }
 }
@@ -197,13 +317,13 @@ export async function WithRegion(
   fn: (() => void | PromiseLike<void>) | null,
 ): Promise<void> {
   const task = taskIDFromContext(ctx)
-  if (rec.enabled) {
+  if (IsEnabled()) {
     record(kindRegionBegin, task, 0, regionType, '')
   }
   try {
     await fn?.()
   } finally {
-    if (rec.enabled) {
+    if (IsEnabled()) {
       record(kindRegionEnd, task, 0, regionType, '')
     }
   }
@@ -214,14 +334,14 @@ export function StartRegion(
   regionType: string,
 ): Region {
   const task = taskIDFromContext(ctx)
-  if (rec.enabled) {
+  if (IsEnabled()) {
     record(kindRegionBegin, task, 0, regionType, '')
   }
   return new Region(task, regionType)
 }
 
 export function IsEnabled(): boolean {
-  return rec.enabled
+  return rec.enabled || flight != null
 }
 
 export function Start(w: io.Writer | $.VarRef<io.Writer> | null): $.GoError {
@@ -293,7 +413,7 @@ function appendBatch(out: number[], data: number[]): void {
 
 // encodeTrace serializes the buffered user events as a single-generation Go
 // trace v2 byte stream containing only the user-task subset.
-function encodeTrace(r: recorder): Uint8Array {
+function encodeTrace(r: Pick<recorder, 'startTs' | 'events'>): Uint8Array {
   const out: number[] = []
 
   // Header: "go 1.22 trace\x00\x00\x00". The reader selects the Go 1.22 event
@@ -437,5 +557,3 @@ function encodeTrace(r: recorder): Uint8Array {
 
   return new Uint8Array(out)
 }
-
-export * from './stubs.gs.js'

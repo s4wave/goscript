@@ -2,229 +2,154 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-
 import * as bytealg from "@goscript/internal/bytealg/index.js"
-
 import * as godebug from "@goscript/internal/godebug/index.js"
-
 import * as stringslite from "@goscript/internal/stringslite/index.js"
-
 import * as fs from "@goscript/io/fs/index.js"
-
 import * as os from "@goscript/os/index.js"
-
 import * as runtime from "@goscript/runtime/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import type * as context from "@goscript/context/index.js"
-
 import * as singleflight from "@goscript/internal/singleflight/index.js"
-
 import type * as netip from "@goscript/net/netip/index.js"
-
 import type * as syscall from "@goscript/syscall/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import type * as dnsmessage from "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-
-import * as __goscript_cgo_stub from "./cgo_stub.gs.ts"
-
+import type * as __goscript_cgo_stub from "./cgo_stub.gs.ts"
 import type * as __goscript_dial from "./dial.gs.ts"
-
 import type * as __goscript_dnsclient from "./dnsclient.gs.ts"
-
 import * as __goscript_dnsclient_unix from "./dnsclient_unix.gs.ts"
-
 import * as __goscript_dnsconfig from "./dnsconfig.gs.ts"
-
-import * as __goscript_ip from "./ip.gs.ts"
-
+import type * as __goscript_ip from "./ip.gs.ts"
 import type * as __goscript_iprawsock from "./iprawsock.gs.ts"
-
 import type * as __goscript_iprawsock_posix from "./iprawsock_posix.gs.ts"
-
 import type * as __goscript_ipsock from "./ipsock.gs.ts"
-
 import * as __goscript_lookup from "./lookup.gs.ts"
-
 import type * as __goscript_lookup_unix from "./lookup_unix.gs.ts"
-
 import type * as __goscript_net from "./net.gs.ts"
-
-import * as __goscript_netcgo_off from "./netcgo_off.gs.ts"
-
-import * as __goscript_netgo_off from "./netgo_off.gs.ts"
-
+import type * as __goscript_netcgo_off from "./netcgo_off.gs.ts"
+import type * as __goscript_netgo_off from "./netgo_off.gs.ts"
 import * as __goscript_nss from "./nss.gs.ts"
-
 import * as __goscript_parse from "./parse.gs.ts"
-
 import type * as __goscript_sockaddr_posix from "./sockaddr_posix.gs.ts"
-import "@goscript/errors/index.js"
-import "@goscript/internal/bytealg/index.js"
-import "@goscript/internal/godebug/index.js"
-import "@goscript/internal/stringslite/index.js"
+import "@goscript/slices/index.js"
+import "@goscript/internal/poll/index.js"
+import "@goscript/sync/atomic/index.js"
+import "@goscript/internal/nettrace/index.js"
+import "@goscript/io/index.js"
+import "@goscript/cmp/index.js"
+import "@goscript/internal/strconv/index.js"
+import "@goscript/unsafe/index.js"
 import "@goscript/io/fs/index.js"
-import "@goscript/os/index.js"
 import "@goscript/runtime/index.js"
-import "@goscript/sync/index.js"
 import "@goscript/internal/singleflight/index.js"
 import "@goscript/time/index.js"
-import "./cgo_stub.gs.ts"
-import "./dnsclient_unix.gs.ts"
-import "./dnsconfig.gs.ts"
-import "./ip.gs.ts"
 import "./lookup.gs.ts"
-import "./netcgo_off.gs.ts"
-import "./netgo_off.gs.ts"
-import "./nss.gs.ts"
-import "./parse.gs.ts"
 
 export type mdnsTest = number
 
 export class conf {
-	public get netGo(): boolean {
-		return this._fields.netGo.value
-	}
-	public set netGo(value: boolean) {
-		this._fields.netGo.value = value
-	}
+	public declare netGo: boolean
 
-	public get netCgo(): boolean {
-		return this._fields.netCgo.value
-	}
-	public set netCgo(value: boolean) {
-		this._fields.netCgo.value = value
-	}
+	public declare netCgo: boolean
 
-	public get dnsDebugLevel(): number {
-		return this._fields.dnsDebugLevel.value
-	}
-	public set dnsDebugLevel(value: number) {
-		this._fields.dnsDebugLevel.value = value
-	}
+	public declare dnsDebugLevel: number
 
-	public get preferCgo(): boolean {
-		return this._fields.preferCgo.value
-	}
-	public set preferCgo(value: boolean) {
-		this._fields.preferCgo.value = value
-	}
+	public declare preferCgo: boolean
 
-	public get goos(): string {
-		return this._fields.goos.value
-	}
-	public set goos(value: string) {
-		this._fields.goos.value = value
-	}
+	public declare goos: string
 
-	public get mdnsTest(): mdnsTest {
-		return this._fields.mdnsTest.value
-	}
-	public set mdnsTest(value: mdnsTest) {
-		this._fields.mdnsTest.value = value
-	}
+	public declare mdnsTest: mdnsTest
 
-	public _fields: {
-		netGo: $.VarRef<boolean>
-		netCgo: $.VarRef<boolean>
-		dnsDebugLevel: $.VarRef<number>
-		preferCgo: $.VarRef<boolean>
-		goos: $.VarRef<string>
-		mdnsTest: $.VarRef<mdnsTest>
-	}
-
-	constructor(init?: Partial<{netGo?: boolean, netCgo?: boolean, dnsDebugLevel?: number, preferCgo?: boolean, goos?: string, mdnsTest?: mdnsTest}>) {
-		this._fields = {
-			netGo: $.varRef(init?.netGo ?? (false as boolean)),
-			netCgo: $.varRef(init?.netCgo ?? (false as boolean)),
-			dnsDebugLevel: $.varRef(init?.dnsDebugLevel ?? (0 as number)),
-			preferCgo: $.varRef(init?.preferCgo ?? (false as boolean)),
-			goos: $.varRef(init?.goos ?? ("" as string)),
-			mdnsTest: $.varRef(init?.mdnsTest ?? (0 as mdnsTest))
-		}
+	constructor(__goscriptValue?: boolean, netGo$?: boolean, netCgo$?: boolean, dnsDebugLevel$?: number, preferCgo$?: boolean, goos$?: string, mdnsTest$?: mdnsTest) {
+		this.netGo = netGo$ ?? false
+		this.netCgo = netCgo$ ?? false
+		this.dnsDebugLevel = dnsDebugLevel$ ?? 0
+		this.preferCgo = preferCgo$ ?? false
+		this.goos = goos$ ?? ""
+		this.mdnsTest = mdnsTest$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): conf {
-		const cloned = new conf()
-		cloned._fields = {
-			netGo: $.varRef(this._fields.netGo.value),
-			netCgo: $.varRef(this._fields.netCgo.value),
-			dnsDebugLevel: $.varRef(this._fields.dnsDebugLevel.value),
-			preferCgo: $.varRef(this._fields.preferCgo.value),
-			goos: $.varRef(this._fields.goos.value),
-			mdnsTest: $.varRef(this._fields.mdnsTest.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new conf(true, this.netGo, this.netCgo, this.dnsDebugLevel, this.preferCgo, this.goos, this.mdnsTest)
+	}
+
+	public __goscriptAssign(source: conf): this {
+		this.netGo = source.netGo
+		this.netCgo = source.netCgo
+		this.dnsDebugLevel = source.dnsDebugLevel
+		this.preferCgo = source.preferCgo
+		this.goos = source.goos
+		this.mdnsTest = source.mdnsTest
+		return this
 	}
 
 	public async addrLookupOrder(r: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null, addr: string): globalThis.Promise<[__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null]> {
-		const c: conf | $.VarRef<conf> | null = this
+		const c: conf | $.VarRef<conf> | null = this;
 		let ret: __goscript_dnsclient_unix.hostLookupOrder = 0
 		let dnsConf: __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null = null! as __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null
-		using __defer = new $.DisposableStack()
+		await using __defer = new $.AsyncDisposableStack()
 		if ($.pointerValue<conf>(c).dnsDebugLevel > 1) {
-			__defer.defer(() => { ((): void => {
-				$.print("go package net: addrLookupOrder(", addr, ") = ", __goscript_dnsclient_unix.hostLookupOrder_String(ret), "\n")
+			__defer.defer(async () => { await (async () => {
+				await $.print("go package net: addrLookupOrder(", addr, ") = ", __goscript_dnsclient_unix.hostLookupOrder_String(ret), "\n")
 			})() })
 		}
-		const __goscriptReturn1: [__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null] = await conf.prototype.lookupOrder.call(c, r, "")
+		const __goscriptReturn1: [__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null] = await (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as conf).lookupOrder(r, "") : conf.prototype.lookupOrder.call(c, r, ""))
 		ret = __goscriptReturn1[0]
 		dnsConf = __goscriptReturn1[1]
-		__defer.dispose()
+		await __defer.dispose()
 		return [ret, dnsConf]
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async hostLookupOrder(r: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null, hostname: string): globalThis.Promise<[__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null]> {
-		const c: conf | $.VarRef<conf> | null = this
+		const c: conf | $.VarRef<conf> | null = this;
 		let ret: __goscript_dnsclient_unix.hostLookupOrder = 0
 		let dnsConf: __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null = null! as __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null
-		using __defer = new $.DisposableStack()
+		await using __defer = new $.AsyncDisposableStack()
 		if ($.pointerValue<conf>(c).dnsDebugLevel > 1) {
-			__defer.defer(() => { ((): void => {
-				$.print("go package net: hostLookupOrder(", hostname, ") = ", __goscript_dnsclient_unix.hostLookupOrder_String(ret), "\n")
+			__defer.defer(async () => { await (async () => {
+				await $.print("go package net: hostLookupOrder(", hostname, ") = ", __goscript_dnsclient_unix.hostLookupOrder_String(ret), "\n")
 			})() })
 		}
-		const __goscriptReturn3: [__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null] = await conf.prototype.lookupOrder.call(c, r, hostname)
+		const __goscriptReturn3: [__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null] = await (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as conf).lookupOrder(r, hostname) : conf.prototype.lookupOrder.call(c, r, hostname))
 		ret = __goscriptReturn3[0]
 		dnsConf = __goscriptReturn3[1]
-		__defer.dispose()
+		await __defer.dispose()
 		return [ret, dnsConf]
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async lookupOrder(r: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null, hostname: string): globalThis.Promise<[__goscript_dnsclient_unix.hostLookupOrder, __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null]> {
-		const c: conf | $.VarRef<conf> | null = this
+		const c: conf | $.VarRef<conf> | null = this;
 		let ret: __goscript_dnsclient_unix.hostLookupOrder = 0
 		let dnsConf: __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null = null! as __goscript_dnsconfig.dnsConfig | $.VarRef<__goscript_dnsconfig.dnsConfig> | null
+		const c$: conf = c == null ? $.pointerTarget<conf>(c) : (c as any).__isVarRef === true ? (c as any).value : (c as any).__goValue === undefined ? (c as any) : $.pointerTarget<conf>(c)
 		// fallbackOrder is the order we return if we can't figure it out.
 		let fallbackOrder: __goscript_dnsclient_unix.hostLookupOrder = 0
 
-		let canUseCgo: boolean = false
-		if (conf.prototype.mustUseGoResolver.call(c, r)) {
+		let canUseCgo = false
+		if ((c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as conf).mustUseGoResolver(r) : conf.prototype.mustUseGoResolver.call(c, r))) {
 			// Go resolver was explicitly requested
 			// or cgo resolver is not available.
 			// Figure out the order below.
 			fallbackOrder = 1
 			canUseCgo = false
 		} else {
-			if ($.pointerValue<conf>(c).netCgo) {
+			if ((c$ as conf).netCgo) {
 				// Cgo resolver was explicitly requested.
 				return [0, null]
 			} else {
-				if ($.pointerValue<conf>(c).preferCgo) {
+				if ((c$ as conf).preferCgo) {
 					// Given a choice, we prefer the cgo resolver.
 					return [0, null]
 				} else {
 					// Neither resolver was explicitly requested
 					// and we have no preference.
 
-					if ((bytealg.IndexByteString(hostname, $.uint(92, 8)) != -1) || (bytealg.IndexByteString(hostname, $.uint(37, 8)) != -1)) {
+					if ((bytealg.IndexByteString(hostname, 92) != -1) || (bytealg.IndexByteString(hostname, 37) != -1)) {
 						// Don't deal with special form hostnames
 						// with backslashes or '%'.
 						return [0, null]
@@ -238,7 +163,7 @@ export class conf {
 		}
 
 		// On systems that don't use /etc/resolv.conf or /etc/nsswitch.conf, we are done.
-		switch ($.pointerValue<conf>(c).goos) {
+		switch ((c$ as conf).goos) {
 			case "windows":
 			case "plan9":
 			case "android":
@@ -270,7 +195,7 @@ export class conf {
 
 		// OpenBSD is unique and doesn't use nsswitch.conf.
 		// It also doesn't support mDNS.
-		if ($.stringEqual($.pointerValue<conf>(c).goos, "openbsd")) {
+		if ($.stringEqual((c$ as conf).goos, "openbsd")) {
 			// OpenBSD's resolv.conf manpage says that a
 			// non-existent resolv.conf means "lookup" defaults
 			// to only "files", without DNS lookups.
@@ -278,23 +203,23 @@ export class conf {
 				return [3, dnsConf]
 			}
 
-			let lookup: $.Slice<string> = $.pointerValue<__goscript_dnsconfig.dnsConfig>(dnsConf).lookup
-			if ($.len(lookup) == 0) {
+			let lookup = $.pointerValue<__goscript_dnsconfig.dnsConfig>(dnsConf).lookup
+			if ($.sliceLen(lookup) == 0) {
 				// https://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man5/resolv.conf.5
 				// "If the lookup keyword is not used in the
 				// system's resolv.conf file then the assumed
 				// order is 'bind file'"
 				return [2, dnsConf]
 			}
-			if (($.len(lookup) < 1) || ($.len(lookup) > 2)) {
+			if (($.sliceLen(lookup) < 1) || ($.sliceLen(lookup) > 2)) {
 				// We don't recognize this format.
 				return [fallbackOrder, dnsConf]
 			}
-			switch ($.arrayIndex(lookup!, 0)) {
+			switch ($.plainSliceIndex(lookup!, 0)) {
 				case "bind":
 				{
-					if ($.len(lookup) == 2) {
-						if ($.stringEqual($.arrayIndex(lookup!, 1), "file")) {
+					if ($.sliceLen(lookup) == 2) {
+						if ($.stringEqual($.plainSliceIndex(lookup!, 1), "file")) {
 							return [2, dnsConf]
 						}
 						// Unrecognized.
@@ -305,8 +230,8 @@ export class conf {
 				}
 				case "file":
 				{
-					if ($.len(lookup) == 2) {
-						if ($.stringEqual($.arrayIndex(lookup!, 1), "bind")) {
+					if ($.sliceLen(lookup) == 2) {
+						if ($.stringEqual($.plainSliceIndex(lookup!, 1), "bind")) {
 							return [1, dnsConf]
 						}
 						// Unrecognized.
@@ -326,12 +251,13 @@ export class conf {
 		// Canonicalize the hostname by removing any trailing dot.
 		hostname = stringslite.TrimSuffix(hostname, ".")
 
-		let nss: __goscript_nss.nssConf | $.VarRef<__goscript_nss.nssConf> | null = await __goscript_nss.getSystemNSS()
-		let srcs: $.Slice<__goscript_nss.nssSource> = $.mapGet<string, $.Slice<__goscript_nss.nssSource>, $.Slice<__goscript_nss.nssSource>>($.pointerValue<__goscript_nss.nssConf>(nss).sources, "hosts", null)[0]
+		let nss = await __goscript_nss.getSystemNSS()
+		let nss$: __goscript_nss.nssConf = nss == null ? $.pointerTarget<__goscript_nss.nssConf>(nss) : (nss as any).__isVarRef === true ? (nss as any).value : (nss as any).__goValue === undefined ? (nss as any) : $.pointerTarget<__goscript_nss.nssConf>(nss)
+		let srcs = $.mapGet<string, $.Slice<__goscript_nss.nssSource>, $.Slice<__goscript_nss.nssSource>>((nss$ as __goscript_nss.nssConf).sources, "hosts", null)[0]
 		// If /etc/nsswitch.conf doesn't exist or doesn't specify any
 		// sources for "hosts", assume Go's DNS will work fine.
-		if (errors.Is($.pointerValueOrNil($.pointerValue<__goscript_nss.nssConf>(nss).err)!, $.pointerValueOrNil(fs.ErrNotExist)!) || (($.pointerValue<__goscript_nss.nssConf>(nss).err == null) && ($.len(srcs) == 0))) {
-			if (canUseCgo && ($.stringEqual($.pointerValue<conf>(c).goos, "solaris"))) {
+		if (errors.Is($.pointerValueOrNil((nss$ as __goscript_nss.nssConf).err)!, $.pointerValueOrNil(fs.ErrNotExist)!) || (((nss$ as __goscript_nss.nssConf).err == null) && ($.sliceLen(srcs) == 0))) {
+			if (canUseCgo && ($.stringEqual((c$ as conf).goos, "solaris"))) {
 				// illumos defaults to
 				// "nis [NOTFOUND=return] files",
 				// which the go resolver doesn't support.
@@ -340,20 +266,20 @@ export class conf {
 
 			return [1, dnsConf]
 		}
-		if ($.pointerValue<__goscript_nss.nssConf>(nss).err != null) {
+		if ((nss$ as __goscript_nss.nssConf).err != null) {
 			// We failed to parse or open nsswitch.conf, so
 			// we have nothing to base an order on.
 			return [fallbackOrder, dnsConf]
 		}
 
-		let hasDNSSource: boolean = false
-		let hasDNSSourceChecked: boolean = false
+		let hasDNSSource = false
+		let hasDNSSourceChecked = false
 
-		let filesSource: boolean = false
-		let dnsSource: boolean = false
-		let first: string = ""
-		for (let __goscriptRangeTarget1 = srcs, i = 0; i < $.len(__goscriptRangeTarget1); i++) {
-			let src = __goscriptRangeTarget1![i]
+		let filesSource = false
+		let dnsSource = false
+		let first = ""
+		for (let __goscriptRangeTarget1 = srcs, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow0.length; i++) {
+			let src = ((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + i] as __goscript_nss.nssSource)).clone()
 			if (($.stringEqual(src.source, "files")) || ($.stringEqual(src.source, "dns"))) {
 				if (canUseCgo && !$.markAsStructValue($.cloneStructValue(src)).standardCriteria()) {
 					// non-standard; let libc deal with it.
@@ -373,13 +299,13 @@ export class conf {
 			}
 
 			if (canUseCgo) {
-				switch (true) {
+				switch ((true as boolean)) {
 					case (!$.stringEqual(hostname, "")) && ($.stringEqual(src.source, "myhostname")):
 					{
 						if ((isLocalhost(hostname) || isGateway(hostname)) || isOutbound(hostname)) {
 							return [0, dnsConf]
 						}
-						let [hn, err] = await __goscript_dnsconfig.__goscript_get_getHostname()!()
+						let [hn, err] = ((__goscriptAwait = __goscript_dnsconfig.__goscript_get_getHostname()!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [string, $.GoError])
 						if ((err != null) || __goscript_parse.stringsEqualFold(hostname, hn)) {
 							return [0, dnsConf]
 						}
@@ -399,11 +325,11 @@ export class conf {
 						// We don't parse mdns.allow files. They're rare. If one
 						// exists, it might list other TLDs (besides .local) or even
 						// '*', so just let libc deal with it.
-						let haveMDNSAllow: boolean = false
-						switch ($.pointerValue<conf>(c).mdnsTest) {
+						let haveMDNSAllow = false
+						switch ((c$ as conf).mdnsTest) {
 							case 0:
 							{
-								let [, err] = os.Stat("/etc/mdns.allow")
+								let [, err] = await os.Stat("/etc/mdns.allow")
 								if ((err != null) && !errors.Is($.pointerValueOrNil(err)!, $.pointerValueOrNil(fs.ErrNotExist)!)) {
 									// Let libc figure out what is going on.
 									return [0, dnsConf]
@@ -438,8 +364,8 @@ export class conf {
 
 			if (!hasDNSSourceChecked) {
 				hasDNSSourceChecked = true
-				for (let __goscriptRangeTarget0 = $.goSlice(srcs, i + 1, undefined), __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-					let v = __goscriptRangeTarget0![__rangeIndex]
+				for (let __goscriptRangeTarget0 = $.goSlice(srcs, i + 1, undefined), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+					let v = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as __goscript_nss.nssSource)
 					if ($.stringEqual(v.source, "dns")) {
 						hasDNSSource = true
 						break
@@ -460,7 +386,7 @@ export class conf {
 
 		// Cases where Go can handle it without cgo and C thread overhead,
 		// or where the Go resolver has been forced.
-		switch (true) {
+		switch ((true as boolean)) {
 			case filesSource && dnsSource:
 			{
 				if ($.stringEqual(first, "files")) {
@@ -487,7 +413,7 @@ export class conf {
 	}
 
 	public mustUseGoResolver(r: __goscript_lookup.Resolver | $.VarRef<__goscript_lookup.Resolver> | null): boolean {
-		const c: conf | $.VarRef<conf> | null = this
+		const c: conf | $.VarRef<conf> | null = this;
 		if (!false) {
 			return true
 		}
@@ -505,15 +431,15 @@ export class conf {
 			}
 		}
 
-		return $.pointerValue<conf>(c).netGo || __goscript_lookup.Resolver.prototype.preferGo.call(r)
+		return $.pointerValue<conf>(c).netGo || (r !== null && (r as any).__isVarRef !== true && (r as any).__goValue === undefined ? ((r as any) as __goscript_lookup.Resolver).preferGo() : __goscript_lookup.Resolver.prototype.preferGo.call(r))
 	}
 
 	static __typeInfo = $.registerStructType(
 		"net.conf",
 		() => new conf(),
-		[{ name: "addrLookupOrder", args: [{ name: "r", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" } }, { name: "addr", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "ret", type: { kind: $.TypeKind.Basic, name: "int", typeName: "net.hostLookupOrder" } }, { name: "dnsConf", type: { kind: $.TypeKind.Pointer, elemType: "net.dnsConfig" } }] }, { name: "hostLookupOrder", args: [{ name: "r", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" } }, { name: "hostname", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "ret", type: { kind: $.TypeKind.Basic, name: "int", typeName: "net.hostLookupOrder" } }, { name: "dnsConf", type: { kind: $.TypeKind.Pointer, elemType: "net.dnsConfig" } }] }, { name: "lookupOrder", args: [{ name: "r", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" } }, { name: "hostname", type: { kind: $.TypeKind.Basic, name: "string" } }], returns: [{ name: "ret", type: { kind: $.TypeKind.Basic, name: "int", typeName: "net.hostLookupOrder" } }, { name: "dnsConf", type: { kind: $.TypeKind.Pointer, elemType: "net.dnsConfig" } }] }, { name: "mustUseGoResolver", args: [{ name: "r", type: { kind: $.TypeKind.Pointer, elemType: "net.Resolver" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }],
+		() => [{ name: "addrLookupOrder", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int", "net.hostLookupOrder") }, { type: /* @__PURE__ */ $.pointerType("net.dnsConfig") }], pointerReceiver: true }, { name: "hostLookupOrder", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int", "net.hostLookupOrder") }, { type: /* @__PURE__ */ $.pointerType("net.dnsConfig") }], pointerReceiver: true }, { name: "lookupOrder", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int", "net.hostLookupOrder") }, { type: /* @__PURE__ */ $.pointerType("net.dnsConfig") }], pointerReceiver: true }, { name: "mustUseGoResolver", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }],
 		conf,
-		[{ name: "netGo", key: "netGo", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [0], offset: 0, exported: false }, { name: "netCgo", key: "netCgo", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [1], offset: 1, exported: false }, { name: "dnsDebugLevel", key: "dnsDebugLevel", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "net", index: [2], offset: 8, exported: false }, { name: "preferCgo", key: "preferCgo", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [3], offset: 16, exported: false }, { name: "goos", key: "goos", type: { kind: $.TypeKind.Basic, name: "string" }, pkgPath: "net", index: [4], offset: 24, exported: false }, { name: "mdnsTest", key: "mdnsTest", type: { kind: $.TypeKind.Basic, name: "int", typeName: "net.mdnsTest" }, pkgPath: "net", index: [5], offset: 40, exported: false }]
+		() => [{ name: "netGo", key: "netGo", type: /* @__PURE__ */ $.basicType("bool") }, { name: "netCgo", key: "netCgo", type: /* @__PURE__ */ $.basicType("bool") }, { name: "dnsDebugLevel", key: "dnsDebugLevel", type: /* @__PURE__ */ $.basicType("int") }, { name: "preferCgo", key: "preferCgo", type: /* @__PURE__ */ $.basicType("bool") }, { name: "goos", key: "goos", type: /* @__PURE__ */ $.basicType("string") }, { name: "mdnsTest", key: "mdnsTest", type: /* @__PURE__ */ $.basicType("int", "net.mdnsTest") }]
 	)
 }
 
@@ -523,13 +449,13 @@ export const mdnsAssumeExists: mdnsTest = 1
 
 export const mdnsAssumeDoesNotExist: mdnsTest = 2
 
-export let confOnce: $.VarRef<sync.Once> = $.varRef($.markAsStructValue(new sync.Once()))
+export let confOnce = $.varRef($.markAsStructValue(new sync.Once()))
 
 export function __goscript_set_confOnce(__goscriptValue: sync.Once): void {
-	confOnce.value = __goscriptValue
+	$.assignStruct(confOnce.value, __goscriptValue)
 }
 
-export let confVal: conf | $.VarRef<conf> | null = new conf({goos: runtime.GOOS})
+export let confVal: conf | $.VarRef<conf> | null = new conf(false, undefined, undefined, undefined, undefined, runtime.GOOS)
 
 export function __goscript_set_confVal(__goscriptValue: conf | $.VarRef<conf> | null): void {
 	confVal = __goscriptValue
@@ -541,48 +467,48 @@ export async function systemConf(): globalThis.Promise<conf | $.VarRef<conf> | n
 }
 
 export async function initConfVal(): globalThis.Promise<void> {
-	using __defer = new $.DisposableStack()
+	await using __defer = new $.AsyncDisposableStack()
 	let [dnsMode, debugLevel] = await goDebugNetDNS()
 	$.pointerValue<conf>(confVal).netGo = false || ($.stringEqual(dnsMode, "go"))
 	$.pointerValue<conf>(confVal).netCgo = false || ($.stringEqual(dnsMode, "cgo"))
 	$.pointerValue<conf>(confVal).dnsDebugLevel = debugLevel
 
 	if ($.pointerValue<conf>(confVal).dnsDebugLevel > 0) {
-		__defer.defer(() => { ((): void => {
+		__defer.defer(async () => { await (async () => {
 			if ($.pointerValue<conf>(confVal).dnsDebugLevel > 1) {
-				$.println("go package net: confVal.netCgo =", $.pointerValue<conf>(confVal).netCgo, " netGo =", $.pointerValue<conf>(confVal).netGo)
+				await $.println("go package net: confVal.netCgo =", $.pointerValue<conf>(confVal).netCgo, " netGo =", $.pointerValue<conf>(confVal).netGo)
 			}
 			if (((!$.stringEqual(dnsMode, "go")) && (!$.stringEqual(dnsMode, "cgo"))) && (!$.stringEqual(dnsMode, ""))) {
-				$.println("go package net: GODEBUG=netdns contains an invalid dns mode, ignoring it")
+				await $.println("go package net: GODEBUG=netdns contains an invalid dns mode, ignoring it")
 			}
 			switch ((true as boolean)) {
 				case false || !false:
 				{
 					if ($.stringEqual(dnsMode, "cgo")) {
-						$.println("go package net: ignoring GODEBUG=netdns=cgo as the binary was compiled without support for the cgo resolver")
+						await $.println("go package net: ignoring GODEBUG=netdns=cgo as the binary was compiled without support for the cgo resolver")
 					} else {
-						$.println("go package net: using the Go DNS resolver")
+						await $.println("go package net: using the Go DNS resolver")
 					}
 					break
 				}
 				case false:
 				{
 					if ($.stringEqual(dnsMode, "go")) {
-						$.println("go package net: GODEBUG setting forcing use of the Go resolver")
+						await $.println("go package net: GODEBUG setting forcing use of the Go resolver")
 					} else {
-						$.println("go package net: using the cgo DNS resolver")
+						await $.println("go package net: using the cgo DNS resolver")
 					}
 					break
 				}
 				default:
 				{
 					if ($.stringEqual(dnsMode, "go")) {
-						$.println("go package net: GODEBUG setting forcing use of the Go resolver")
+						await $.println("go package net: GODEBUG setting forcing use of the Go resolver")
 					} else {
 						if ($.stringEqual(dnsMode, "cgo")) {
-							$.println("go package net: GODEBUG setting forcing use of the cgo resolver")
+							await $.println("go package net: GODEBUG setting forcing use of the cgo resolver")
 						} else {
-							$.println("go package net: dynamic selection of DNS resolver")
+							await $.println("go package net: dynamic selection of DNS resolver")
 						}
 					}
 					break
@@ -673,29 +599,29 @@ export function __goscript_set_netdns(__goscriptValue: godebug.Setting | $.VarRe
 }
 
 export async function goDebugNetDNS(): globalThis.Promise<[string, number]> {
-	let dnsMode: string = ""
-	let debugLevel: number = 0
-	let goDebug = godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(netdns))
-	let parsePart: ((s: string) => void) | null = $.functionValue((s: string): void => {
+	let dnsMode = ""
+	let debugLevel = 0
+	let goDebug = (netdns !== null && (netdns as any).__isVarRef !== true && (netdns as any).__goValue === undefined ? ((netdns as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(netdns)))
+	let parsePart = $.functionValue((s: string) => {
 		if ($.stringEqual(s, "")) {
 			return
 		}
-		if (($.uint(48, 8) <= $.uint($.indexStringOrBytes(s, 0), 8)) && ($.uint($.indexStringOrBytes(s, 0), 8) <= $.uint(57, 8))) {
+		if ((48 <= $.indexString(s, 0)) && ($.indexString(s, 0) <= 57)) {
 			let __goscriptTuple0: any = __goscript_parse.dtoi(s)
 			debugLevel = __goscriptTuple0[0]
 		} else {
 			dnsMode = s
 		}
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "string" }], results: [] } as $.FunctionTypeInfo))
+	}, __goscriptStatic0())
 	{
-		let i = bytealg.IndexByteString(goDebug, $.uint(43, 8))
+		let i = bytealg.IndexByteString(goDebug, 43)
 		if (i != -1) {
-			await parsePart!($.sliceStringOrBytes(goDebug, undefined, i))
-			await parsePart!($.sliceStringOrBytes(goDebug, i + 1, undefined))
+			parsePart($.sliceStringOrBytes(goDebug, undefined, i))
+			parsePart($.sliceStringOrBytes(goDebug, i + 1, undefined))
 			return [dnsMode, debugLevel]
 		}
 	}
-	await parsePart!(goDebug)
+	parsePart(goDebug)
 	return [dnsMode, debugLevel]
 }
 
@@ -710,3 +636,10 @@ export function isGateway(h: string): boolean {
 export function isOutbound(h: string): boolean {
 	return __goscript_parse.stringsEqualFold(h, "_outbound")
 }
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptAwait: any

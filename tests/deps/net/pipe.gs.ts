@@ -2,84 +2,57 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as os from "@goscript/os/index.js"
-
 import * as sync from "@goscript/sync/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import * as __goscript_net from "./net.gs.ts"
 import "@goscript/io/index.js"
 import "@goscript/os/index.js"
-import "@goscript/sync/index.js"
-import "@goscript/time/index.js"
-import "./net.gs.ts"
 
 export class pipeDeadline {
-	public get mu(): sync.Mutex {
-		return this._fields.mu.value
-	}
-	public set mu(value: sync.Mutex) {
-		this._fields.mu.value = value
-	}
+	public declare mu: sync.Mutex
 
-	public get timer(): time.Timer | $.VarRef<time.Timer> | null {
-		return this._fields.timer.value
-	}
-	public set timer(value: time.Timer | $.VarRef<time.Timer> | null) {
-		this._fields.timer.value = value
-	}
+	public declare timer: time.Timer | $.VarRef<time.Timer> | null
 
-	public get cancel(): $.Channel<{}> | null {
-		return this._fields.cancel.value
-	}
-	public set cancel(value: $.Channel<{}> | null) {
-		this._fields.cancel.value = value
-	}
+	public declare cancel: $.Channel<{}> | null
 
-	public _fields: {
-		mu: $.VarRef<sync.Mutex>
-		timer: $.VarRef<time.Timer | $.VarRef<time.Timer> | null>
-		cancel: $.VarRef<$.Channel<{}> | null>
-	}
-
-	constructor(init?: Partial<{mu?: sync.Mutex, timer?: time.Timer | $.VarRef<time.Timer> | null, cancel?: $.Channel<{}> | null}>) {
-		this._fields = {
-			mu: $.varRef(init?.mu ? $.markAsStructValue($.cloneStructValue(init.mu)) : $.markAsStructValue(new sync.Mutex())),
-			timer: $.varRef(init?.timer ?? (null! as time.Timer | $.VarRef<time.Timer> | null)),
-			cancel: $.varRef(init?.cancel ?? (null! as $.Channel<{}> | null))
-		}
+	constructor(__goscriptValue?: boolean, mu$?: sync.Mutex, timer$?: time.Timer | $.VarRef<time.Timer> | null, cancel$?: $.Channel<{}> | null) {
+		this.mu = mu$ ?? $.markAsStructValue(new sync.Mutex())
+		this.timer = timer$ ?? (null! as time.Timer | $.VarRef<time.Timer> | null)
+		this.cancel = cancel$ ?? (null! as $.Channel<{}> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): pipeDeadline {
-		const cloned = new pipeDeadline()
-		cloned._fields = {
-			mu: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.mu.value))),
-			timer: $.varRef(this._fields.timer.value),
-			cancel: $.varRef(this._fields.cancel.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new pipeDeadline(true, $.markAsStructValue($.cloneStructValue(this.mu)), this.timer, this.cancel)
+	}
+
+	public __goscriptAssign(source: pipeDeadline): this {
+		$.assignStruct(this.mu, source.mu)
+		this.timer = source.timer
+		this.cancel = source.cancel
+		return this
 	}
 
 	public async ["set"](t: time.Time): globalThis.Promise<void> {
-		let d: pipeDeadline | $.VarRef<pipeDeadline> | null = this
+		const d: pipeDeadline | $.VarRef<pipeDeadline> | null = this;
 		using __defer = new $.DisposableStack()
-		await $.pointerValue<pipeDeadline>(d).mu.Lock()
-		__defer.defer(() => { $.pointerValue<pipeDeadline>(d).mu.Unlock() })
+		const d$: pipeDeadline = d == null ? $.pointerTarget<pipeDeadline>(d) : (d as any).__isVarRef === true ? (d as any).value : (d as any).__goValue === undefined ? (d as any) : $.pointerTarget<pipeDeadline>(d)
+		await (d$ as pipeDeadline).mu.Lock()
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef($.unsafePointer($.pointedPart<pipeDeadline>(d), __goscriptStatic0()), "mu")), __goscriptStatic1(), "sync.(*Mutex).Unlock-fm")
+		__defer.defer(() => { __goscriptDeferCallee0() })
 
-		if (($.pointerValue<pipeDeadline>(d).timer != null) && !time.Timer.prototype.Stop.call($.pointerValue<time.Timer>($.pointerValue<pipeDeadline>(d).timer))) {
-			await $.chanRecv($.pointerValue<pipeDeadline>(d).cancel)
+		if (((d$ as pipeDeadline).timer != null) && !time.Timer.prototype.Stop.call($.pointerValue<time.Timer>((d$ as pipeDeadline).timer))) {
+			await $.chanRecv((d$ as pipeDeadline).cancel)
 		}
-		$.pointerValue<pipeDeadline>(d).timer = null
+		;(d$ as pipeDeadline).timer = null
 
 		// Time is zero, then there is no deadline.
-		let closed = await isClosedChan($.pointerValue<pipeDeadline>(d).cancel)
+		let closed = await isClosedChan((d$ as pipeDeadline).cancel)
 		if ($.markAsStructValue($.cloneStructValue(t)).IsZero()) {
 			if (closed) {
-				$.pointerValue<pipeDeadline>(d).cancel = $.makeChannel<{}>(0, {}, "both")
+				;(d$ as pipeDeadline).cancel = $.makeChannel<{}>(0, {}, "both")
 			}
 			return
 		}
@@ -89,52 +62,51 @@ export class pipeDeadline {
 			let dur = time.Until($.markAsStructValue($.cloneStructValue(t)))
 			if (dur > 0n) {
 				if (closed) {
-					$.pointerValue<pipeDeadline>(d).cancel = $.makeChannel<{}>(0, {}, "both")
+					;(d$ as pipeDeadline).cancel = $.makeChannel<{}>(0, {}, "both")
 				}
-				$.pointerValue<pipeDeadline>(d).timer = time.AfterFunc(dur, $.functionValue((): void => {
-					$.pointerValue<pipeDeadline>(d).cancel!.close()
-				}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+				;(d$ as pipeDeadline).timer = time.AfterFunc(dur, $.functionValue(() => {
+					$.closeChannel((d$ as pipeDeadline).cancel)
+				}, __goscriptStatic1()))
 				return
 			}
 		}
 
 		// Time in the past, so close immediately.
 		if (!closed) {
-			$.pointerValue<pipeDeadline>(d).cancel!.close()
+			$.closeChannel((d$ as pipeDeadline).cancel)
 		}
 	}
 
 	public async wait(): globalThis.Promise<$.Channel<{}> | null> {
-		const d: pipeDeadline | $.VarRef<pipeDeadline> | null = this
+		const d: pipeDeadline | $.VarRef<pipeDeadline> | null = this;
 		using __defer = new $.DisposableStack()
-		await $.pointerValue<pipeDeadline>(d).mu.Lock()
-		__defer.defer(() => { $.pointerValue<pipeDeadline>(d).mu.Unlock() })
-		return $.pointerValue<pipeDeadline>(d).cancel
+		const d$: pipeDeadline = d == null ? $.pointerTarget<pipeDeadline>(d) : (d as any).__isVarRef === true ? (d as any).value : (d as any).__goValue === undefined ? (d as any) : $.pointerTarget<pipeDeadline>(d)
+		await (d$ as pipeDeadline).mu.Lock()
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef($.unsafePointer($.pointedPart<pipeDeadline>(d), __goscriptStatic0()), "mu")), __goscriptStatic1(), "sync.(*Mutex).Unlock-fm")
+		__defer.defer(() => { __goscriptDeferCallee1() })
+		return (d$ as pipeDeadline).cancel
 	}
 
 	static __typeInfo = $.registerStructType(
 		"net.pipeDeadline",
 		() => new pipeDeadline(),
-		[{ name: "set", args: [{ name: "t", type: "time.Time" }], returns: [] }, { name: "wait", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Channel, direction: "both", elemType: { kind: $.TypeKind.Struct, methods: [], fields: [] } } }] }],
+		() => [{ name: "set", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "wait", args: [], returns: [{ type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both") }], pointerReceiver: true }],
 		pipeDeadline,
-		[{ name: "mu", key: "mu", type: "sync.Mutex", pkgPath: "net", index: [0], offset: 0, exported: false }, { name: "timer", key: "timer", type: { kind: $.TypeKind.Pointer, elemType: "time.Timer" }, pkgPath: "net", index: [1], offset: 8, exported: false }, { name: "cancel", key: "cancel", type: { kind: $.TypeKind.Channel, direction: "both", elemType: { kind: $.TypeKind.Struct, methods: [], fields: [] } }, pkgPath: "net", index: [2], offset: 16, exported: false }]
+		() => [{ name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "timer", key: "timer", type: /* @__PURE__ */ $.pointerType("time.Timer") }, { name: "cancel", key: "cancel", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both") }]
 	)
 }
 
 export class pipeAddr {
-	public _fields: {
-	}
-
-	constructor(init?: Partial<{}>) {
-		this._fields = {
-		}
+	constructor(__goscriptValue?: boolean) {
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): pipeAddr {
-		const cloned = new pipeAddr()
-		cloned._fields = {
-		}
-		return $.markAsStructValue(cloned)
+		return new pipeAddr(true)
+	}
+
+	public __goscriptAssign(source: pipeAddr): this {
+		return this
 	}
 
 	public Network(): string {
@@ -148,343 +120,256 @@ export class pipeAddr {
 	static __typeInfo = $.registerStructType(
 		"net.pipeAddr",
 		() => new pipeAddr(),
-		[{ name: "Network", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "String", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }],
-		pipeAddr,
-		[]
+		() => [{ name: "Network", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
+		pipeAddr
 	)
 }
 
 export class pipe {
-	public get wrMu(): sync.Mutex {
-		return this._fields.wrMu.value
-	}
-	public set wrMu(value: sync.Mutex) {
-		this._fields.wrMu.value = value
-	}
+	public declare wrMu: sync.Mutex
 
 	// Used by local Read to interact with remote Write.
 	// Successful receive on rdRx is always followed by send on rdTx.
-	public get rdRx(): $.Channel<$.Slice<number>> | null {
-		return this._fields.rdRx.value
-	}
-	public set rdRx(value: $.Channel<$.Slice<number>> | null) {
-		this._fields.rdRx.value = value
-	}
+	public declare rdRx: $.Channel<$.Slice<number>> | null
 
-	public get rdTx(): $.Channel<number> | null {
-		return this._fields.rdTx.value
-	}
-	public set rdTx(value: $.Channel<number> | null) {
-		this._fields.rdTx.value = value
-	}
+	public declare rdTx: $.Channel<number> | null
 
 	// Used by local Write to interact with remote Read.
 	// Successful send on wrTx is always followed by receive on wrRx.
-	public get wrTx(): $.Channel<$.Slice<number>> | null {
-		return this._fields.wrTx.value
-	}
-	public set wrTx(value: $.Channel<$.Slice<number>> | null) {
-		this._fields.wrTx.value = value
-	}
+	public declare wrTx: $.Channel<$.Slice<number>> | null
 
-	public get wrRx(): $.Channel<number> | null {
-		return this._fields.wrRx.value
-	}
-	public set wrRx(value: $.Channel<number> | null) {
-		this._fields.wrRx.value = value
-	}
+	public declare wrRx: $.Channel<number> | null
 
-	public get once(): sync.Once {
-		return this._fields.once.value
-	}
-	public set once(value: sync.Once) {
-		this._fields.once.value = value
-	}
+	public declare once: sync.Once
 
-	public get localDone(): $.Channel<{}> | null {
-		return this._fields.localDone.value
-	}
-	public set localDone(value: $.Channel<{}> | null) {
-		this._fields.localDone.value = value
-	}
+	public declare localDone: $.Channel<{}> | null
 
-	public get remoteDone(): $.Channel<{}> | null {
-		return this._fields.remoteDone.value
-	}
-	public set remoteDone(value: $.Channel<{}> | null) {
-		this._fields.remoteDone.value = value
-	}
+	public declare remoteDone: $.Channel<{}> | null
 
-	public get readDeadline(): pipeDeadline {
-		return this._fields.readDeadline.value
-	}
-	public set readDeadline(value: pipeDeadline) {
-		this._fields.readDeadline.value = value
-	}
+	public declare readDeadline: pipeDeadline
 
-	public get writeDeadline(): pipeDeadline {
-		return this._fields.writeDeadline.value
-	}
-	public set writeDeadline(value: pipeDeadline) {
-		this._fields.writeDeadline.value = value
-	}
+	public declare writeDeadline: pipeDeadline
 
-	public _fields: {
-		wrMu: $.VarRef<sync.Mutex>
-		rdRx: $.VarRef<$.Channel<$.Slice<number>> | null>
-		rdTx: $.VarRef<$.Channel<number> | null>
-		wrTx: $.VarRef<$.Channel<$.Slice<number>> | null>
-		wrRx: $.VarRef<$.Channel<number> | null>
-		once: $.VarRef<sync.Once>
-		localDone: $.VarRef<$.Channel<{}> | null>
-		remoteDone: $.VarRef<$.Channel<{}> | null>
-		readDeadline: $.VarRef<pipeDeadline>
-		writeDeadline: $.VarRef<pipeDeadline>
-	}
-
-	constructor(init?: Partial<{wrMu?: sync.Mutex, rdRx?: $.Channel<$.Slice<number>> | null, rdTx?: $.Channel<number> | null, wrTx?: $.Channel<$.Slice<number>> | null, wrRx?: $.Channel<number> | null, once?: sync.Once, localDone?: $.Channel<{}> | null, remoteDone?: $.Channel<{}> | null, readDeadline?: pipeDeadline, writeDeadline?: pipeDeadline}>) {
-		this._fields = {
-			wrMu: $.varRef(init?.wrMu ? $.markAsStructValue($.cloneStructValue(init.wrMu)) : $.markAsStructValue(new sync.Mutex())),
-			rdRx: $.varRef(init?.rdRx ?? (null! as $.Channel<$.Slice<number>> | null)),
-			rdTx: $.varRef(init?.rdTx ?? (null! as $.Channel<number> | null)),
-			wrTx: $.varRef(init?.wrTx ?? (null! as $.Channel<$.Slice<number>> | null)),
-			wrRx: $.varRef(init?.wrRx ?? (null! as $.Channel<number> | null)),
-			once: $.varRef(init?.once ? $.markAsStructValue($.cloneStructValue(init.once)) : $.markAsStructValue(new sync.Once())),
-			localDone: $.varRef(init?.localDone ?? (null! as $.Channel<{}> | null)),
-			remoteDone: $.varRef(init?.remoteDone ?? (null! as $.Channel<{}> | null)),
-			readDeadline: $.varRef(init?.readDeadline ? $.markAsStructValue($.cloneStructValue(init.readDeadline)) : $.markAsStructValue(new pipeDeadline())),
-			writeDeadline: $.varRef(init?.writeDeadline ? $.markAsStructValue($.cloneStructValue(init.writeDeadline)) : $.markAsStructValue(new pipeDeadline()))
-		}
+	constructor(__goscriptValue?: boolean, wrMu$?: sync.Mutex, rdRx$?: $.Channel<$.Slice<number>> | null, rdTx$?: $.Channel<number> | null, wrTx$?: $.Channel<$.Slice<number>> | null, wrRx$?: $.Channel<number> | null, once$?: sync.Once, localDone$?: $.Channel<{}> | null, remoteDone$?: $.Channel<{}> | null, readDeadline$?: pipeDeadline, writeDeadline$?: pipeDeadline) {
+		this.wrMu = wrMu$ ?? $.markAsStructValue(new sync.Mutex())
+		this.rdRx = rdRx$ ?? (null! as $.Channel<$.Slice<number>> | null)
+		this.rdTx = rdTx$ ?? (null! as $.Channel<number> | null)
+		this.wrTx = wrTx$ ?? (null! as $.Channel<$.Slice<number>> | null)
+		this.wrRx = wrRx$ ?? (null! as $.Channel<number> | null)
+		this.once = once$ ?? $.markAsStructValue(new sync.Once())
+		this.localDone = localDone$ ?? (null! as $.Channel<{}> | null)
+		this.remoteDone = remoteDone$ ?? (null! as $.Channel<{}> | null)
+		this.readDeadline = readDeadline$ ?? new pipeDeadline(true)
+		this.writeDeadline = writeDeadline$ ?? new pipeDeadline(true)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): pipe {
-		const cloned = new pipe()
-		cloned._fields = {
-			wrMu: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.wrMu.value))),
-			rdRx: $.varRef(this._fields.rdRx.value),
-			rdTx: $.varRef(this._fields.rdTx.value),
-			wrTx: $.varRef(this._fields.wrTx.value),
-			wrRx: $.varRef(this._fields.wrRx.value),
-			once: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.once.value))),
-			localDone: $.varRef(this._fields.localDone.value),
-			remoteDone: $.varRef(this._fields.remoteDone.value),
-			readDeadline: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.readDeadline.value))),
-			writeDeadline: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.writeDeadline.value)))
-		}
-		return $.markAsStructValue(cloned)
+		return new pipe(true, $.markAsStructValue($.cloneStructValue(this.wrMu)), this.rdRx, this.rdTx, this.wrTx, this.wrRx, $.markAsStructValue($.cloneStructValue(this.once)), this.localDone, this.remoteDone, this.readDeadline.clone(), this.writeDeadline.clone())
 	}
 
-	public async Close(): globalThis.Promise<$.GoError> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		await $.pointerValue<pipe>(p).once.Do($.functionValue((): void => {
-			$.pointerValue<pipe>(p).localDone!.close()
-		}, ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)))
+	public __goscriptAssign(source: pipe): this {
+		$.assignStruct(this.wrMu, source.wrMu)
+		this.rdRx = source.rdRx
+		this.rdTx = source.rdTx
+		this.wrTx = source.wrTx
+		this.wrRx = source.wrRx
+		$.assignStruct(this.once, source.once)
+		this.localDone = source.localDone
+		this.remoteDone = source.remoteDone
+		this.readDeadline.__goscriptAssign(source.readDeadline)
+		this.writeDeadline.__goscriptAssign(source.writeDeadline)
+		return this
+	}
+
+	public Close(): $.GoError {
+		const p: pipe | $.VarRef<pipe> | null = this;
+		const p$: pipe = p == null ? $.pointerTarget<pipe>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<pipe>(p)
+		void (p$ as pipe).once.Do($.functionValue(() => {
+			$.closeChannel((p$ as pipe).localDone)
+		}, __goscriptStatic1()))
 		return null
 	}
 
 	public LocalAddr(): __goscript_net.Addr | null {
-		return $.interfaceValue<__goscript_net.Addr | null>($.markAsStructValue(new pipeAddr()), "net.pipeAddr", "net.pipeAddr")
+		return $.structInterfaceValue<__goscript_net.Addr | null>(new pipeAddr(true), "net.pipeAddr", "net.pipeAddr")
 	}
 
 	public async Read(b: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		let [n, err] = await pipe.prototype.read.call(p, b)
+		const p: pipe | $.VarRef<pipe> | null = this;
+		let [n, err] = await (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as pipe).read(b) : pipe.prototype.read.call(p, b))
 		if (((err != null) && (!$.comparableEqual(err, io.EOF))) && (!$.comparableEqual(err, io.ErrClosedPipe))) {
-			err = $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "read", Net: "pipe", Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })
+			err = $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "read", "pipe", undefined, undefined, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))
 		}
 		return [n, err]
 	}
 
 	public RemoteAddr(): __goscript_net.Addr | null {
-		return $.interfaceValue<__goscript_net.Addr | null>($.markAsStructValue(new pipeAddr()), "net.pipeAddr", "net.pipeAddr")
+		return $.structInterfaceValue<__goscript_net.Addr | null>(new pipeAddr(true), "net.pipeAddr", "net.pipeAddr")
 	}
 
 	public async SetDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		if (await isClosedChan($.pointerValue<pipe>(p).localDone) || await isClosedChan($.pointerValue<pipe>(p).remoteDone)) {
+		const p: pipe | $.VarRef<pipe> | null = this;
+		const p$: pipe = p == null ? $.pointerTarget<pipe>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<pipe>(p)
+		if (await isClosedChan((p$ as pipe).localDone) || await isClosedChan((p$ as pipe).remoteDone)) {
 			return io.ErrClosedPipe
 		}
-		await $.pointerValue<pipe>(p).readDeadline.set($.markAsStructValue($.cloneStructValue(t)))
-		await $.pointerValue<pipe>(p).writeDeadline.set($.markAsStructValue($.cloneStructValue(t)))
+		await pipeDeadline.prototype["set"].call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "readDeadline"), t)
+		await pipeDeadline.prototype["set"].call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "writeDeadline"), t)
 		return null
 	}
 
 	public async SetReadDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		if (await isClosedChan($.pointerValue<pipe>(p).localDone) || await isClosedChan($.pointerValue<pipe>(p).remoteDone)) {
+		const p: pipe | $.VarRef<pipe> | null = this;
+		const p$: pipe = p == null ? $.pointerTarget<pipe>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<pipe>(p)
+		if (await isClosedChan((p$ as pipe).localDone) || await isClosedChan((p$ as pipe).remoteDone)) {
 			return io.ErrClosedPipe
 		}
-		await $.pointerValue<pipe>(p).readDeadline.set($.markAsStructValue($.cloneStructValue(t)))
+		await pipeDeadline.prototype["set"].call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "readDeadline"), t)
 		return null
 	}
 
 	public async SetWriteDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		if (await isClosedChan($.pointerValue<pipe>(p).localDone) || await isClosedChan($.pointerValue<pipe>(p).remoteDone)) {
+		const p: pipe | $.VarRef<pipe> | null = this;
+		const p$: pipe = p == null ? $.pointerTarget<pipe>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<pipe>(p)
+		if (await isClosedChan((p$ as pipe).localDone) || await isClosedChan((p$ as pipe).remoteDone)) {
 			return io.ErrClosedPipe
 		}
-		await $.pointerValue<pipe>(p).writeDeadline.set($.markAsStructValue($.cloneStructValue(t)))
+		await pipeDeadline.prototype["set"].call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "writeDeadline"), t)
 		return null
 	}
 
 	public async Write(b: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		let [n, err] = await pipe.prototype.write.call(p, b)
+		const p: pipe | $.VarRef<pipe> | null = this;
+		let [n, err] = await (p !== null && (p as any).__isVarRef !== true && (p as any).__goValue === undefined ? ((p as any) as pipe).write(b) : pipe.prototype.write.call(p, b))
 		if ((err != null) && (!$.comparableEqual(err, io.ErrClosedPipe))) {
-			err = $.interfaceValue<$.GoError>(new __goscript_net.OpError({Op: "write", Net: "pipe", Err: err}), "*net.OpError", { kind: $.TypeKind.Pointer, elemType: "net.OpError" })
+			err = $.interfaceValue<$.GoError>(new __goscript_net.OpError(false, "write", "pipe", undefined, undefined, err), "*net.OpError", /* @__PURE__ */ $.pointerType("net.OpError"))
 		}
 		return [n, err]
 	}
 
 	public async read(b: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		let n: number = 0
+		const p: pipe | $.VarRef<pipe> | null = this;
+		let n = 0
 		let err: $.GoError = null! as $.GoError
-		switch (true) {
-			case await isClosedChan($.pointerValue<pipe>(p).localDone):
+		const p$: pipe = p == null ? $.pointerTarget<pipe>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<pipe>(p)
+		switch ((true as boolean)) {
+			case await isClosedChan((p$ as pipe).localDone):
 			{
 				return [0, io.ErrClosedPipe]
 				break
 			}
-			case await isClosedChan($.pointerValue<pipe>(p).remoteDone):
+			case await isClosedChan((p$ as pipe).remoteDone):
 			{
 				return [0, io.EOF]
 				break
 			}
-			case await isClosedChan(await $.pointerValue<pipe>(p).readDeadline.wait()):
+			case await isClosedChan(await pipeDeadline.prototype.wait.call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "readDeadline"))):
 			{
 				return [0, os.ErrDeadlineExceeded]
 				break
 			}
 		}
 
-		const [__goscriptSelect1HasReturn, __goscriptSelect1Value] = await $.selectStatement<any, [number, $.GoError]>([
+		const __goscriptSelect1 = await $.selectStatement([[(p$ as pipe).rdRx], [(p$ as pipe).localDone], [(p$ as pipe).remoteDone], [await pipeDeadline.prototype.wait.call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "readDeadline"))]])
+		switch (__goscriptSelect1.id) {
+			case 0:
 			{
-				id: 0,
-				isSend: false,
-				channel: $.pointerValue<pipe>(p).rdRx,
-				onSelected: async (__goscriptSelect1Result) => {
-					let bw = __goscriptSelect1Result.value
-					let nr = $.copy(b, bw)
-					await $.chanSend($.pointerValue<pipe>(p).rdTx, nr)
-					return [nr, null]
-				}
-			},
-			{
-				id: 1,
-				isSend: false,
-				channel: $.pointerValue<pipe>(p).localDone,
-				onSelected: async (__goscriptSelect1Result) => {
-					return [0, io.ErrClosedPipe]
-				}
-			},
-			{
-				id: 2,
-				isSend: false,
-				channel: $.pointerValue<pipe>(p).remoteDone,
-				onSelected: async (__goscriptSelect1Result) => {
-					return [0, io.EOF]
-				}
-			},
-			{
-				id: 3,
-				isSend: false,
-				channel: await $.pointerValue<pipe>(p).readDeadline.wait(),
-				onSelected: async (__goscriptSelect1Result) => {
-					return [0, os.ErrDeadlineExceeded]
-				}
+				let bw = __goscriptSelect1.value
+				let nr = $.copy(b, bw)
+				await $.chanSend((p$ as pipe).rdTx, nr)
+				return [nr, null]
+				break
 			}
-		], false)
-		if (__goscriptSelect1HasReturn) {
-			return __goscriptSelect1Value
+			case 1:
+			{
+				return [0, io.ErrClosedPipe]
+				break
+			}
+			case 2:
+			{
+				return [0, io.EOF]
+				break
+			}
+			default:
+			{
+				return [0, os.ErrDeadlineExceeded]
+				break
+			}
 		}
-		throw new Error("unreachable select")
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async write(b: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const p: pipe | $.VarRef<pipe> | null = this
-		let n: number = 0
+		const p: pipe | $.VarRef<pipe> | null = this;
+		let n = 0
 		let err: $.GoError = null! as $.GoError
 		using __defer = new $.DisposableStack()
-		switch (true) {
-			case await isClosedChan($.pointerValue<pipe>(p).localDone):
+		const p$: pipe = p == null ? $.pointerTarget<pipe>(p) : (p as any).__isVarRef === true ? (p as any).value : (p as any).__goValue === undefined ? (p as any) : $.pointerTarget<pipe>(p)
+		switch ((true as boolean)) {
+			case await isClosedChan((p$ as pipe).localDone):
 			{
 				return [0, io.ErrClosedPipe]
 				break
 			}
-			case await isClosedChan($.pointerValue<pipe>(p).remoteDone):
+			case await isClosedChan((p$ as pipe).remoteDone):
 			{
 				return [0, io.ErrClosedPipe]
 				break
 			}
-			case await isClosedChan(await $.pointerValue<pipe>(p).writeDeadline.wait()):
+			case await isClosedChan(await pipeDeadline.prototype.wait.call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "writeDeadline"))):
 			{
 				return [0, os.ErrDeadlineExceeded]
 				break
 			}
 		}
 
-		await $.pointerValue<pipe>(p).wrMu.Lock()
-		__defer.defer(() => { $.pointerValue<pipe>(p).wrMu.Unlock() })
-		for (let once = true; once || ($.len(b) > 0); once = false) {
-			const [__goscriptSelect2HasReturn, __goscriptSelect2Value] = await $.selectStatement<any, [number, $.GoError]>([
+		await (p$ as pipe).wrMu.Lock()
+		const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "wrMu")), __goscriptStatic1(), "sync.(*Mutex).Unlock-fm")
+		__defer.defer(() => { __goscriptDeferCallee2() })
+		for (let once = true; once || ($.sliceLen(b) > 0); once = false) {
+			const __goscriptSelect2 = await $.selectStatement([[(p$ as pipe).wrTx, b], [(p$ as pipe).localDone], [(p$ as pipe).remoteDone], [await pipeDeadline.prototype.wait.call($.fieldRef($.unsafePointer($.pointedPart<pipe>(p), __goscriptStatic2()), "writeDeadline"))]])
+			switch (__goscriptSelect2.id) {
+				case 0:
 				{
-					id: 0,
-					isSend: true,
-					channel: $.pointerValue<pipe>(p).wrTx,
-					value: b,
-					onSelected: async (__goscriptSelect2Result) => {
-						let nw = await $.chanRecv($.pointerValue<pipe>(p).wrRx)
-						b = $.goSlice(b, nw, undefined)
-						n = n + (nw)
-					}
-				},
-				{
-					id: 1,
-					isSend: false,
-					channel: $.pointerValue<pipe>(p).localDone,
-					onSelected: async (__goscriptSelect2Result) => {
-						const __goscriptReturn0: [number, $.GoError] = [n, io.ErrClosedPipe]
-						n = __goscriptReturn0[0]
-						err = __goscriptReturn0[1]
-						__defer.dispose()
-						return [n, err]
-					}
-				},
-				{
-					id: 2,
-					isSend: false,
-					channel: $.pointerValue<pipe>(p).remoteDone,
-					onSelected: async (__goscriptSelect2Result) => {
-						const __goscriptReturn1: [number, $.GoError] = [n, io.ErrClosedPipe]
-						n = __goscriptReturn1[0]
-						err = __goscriptReturn1[1]
-						__defer.dispose()
-						return [n, err]
-					}
-				},
-				{
-					id: 3,
-					isSend: false,
-					channel: await $.pointerValue<pipe>(p).writeDeadline.wait(),
-					onSelected: async (__goscriptSelect2Result) => {
-						const __goscriptReturn2: [number, $.GoError] = [n, os.ErrDeadlineExceeded]
-						n = __goscriptReturn2[0]
-						err = __goscriptReturn2[1]
-						__defer.dispose()
-						return [n, err]
-					}
+					let nw: number = await $.chanRecv((p$ as pipe).wrRx)
+					b = $.goSlice(b, nw, undefined)
+					n += nw
+					break
 				}
-			], false)
-			if (__goscriptSelect2HasReturn) {
-				return __goscriptSelect2Value
+				case 1:
+				{
+					const __goscriptReturn0: [number, $.GoError] = [n, io.ErrClosedPipe]
+					n = __goscriptReturn0[0]
+					err = __goscriptReturn0[1]
+					await __defer.dispose()
+					return [n, err]
+					break
+				}
+				case 2:
+				{
+					const __goscriptReturn1: [number, $.GoError] = [n, io.ErrClosedPipe]
+					n = __goscriptReturn1[0]
+					err = __goscriptReturn1[1]
+					await __defer.dispose()
+					return [n, err]
+					break
+				}
+				default:
+				{
+					const __goscriptReturn2: [number, $.GoError] = [n, os.ErrDeadlineExceeded]
+					n = __goscriptReturn2[0]
+					err = __goscriptReturn2[1]
+					await __defer.dispose()
+					return [n, err]
+					break
+				}
 			}
 		}
 		const __goscriptReturn3: [number, $.GoError] = [n, null]
 		n = __goscriptReturn3[0]
 		err = __goscriptReturn3[1]
-		__defer.dispose()
+		await __defer.dispose()
 		return [n, err]
 		throw new globalThis.Error("goscript: unreachable return")
 	}
@@ -492,51 +377,57 @@ export class pipe {
 	static __typeInfo = $.registerStructType(
 		"net.pipe",
 		() => new pipe(),
-		[{ name: "Close", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "LocalAddr", args: [], returns: [{ name: "_r0", type: "net.Addr" }] }, { name: "Read", args: [{ name: "b", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "RemoteAddr", args: [], returns: [{ name: "_r0", type: "net.Addr" }] }, { name: "SetDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetReadDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetWriteDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "Write", args: [{ name: "b", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "read", args: [{ name: "b", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "write", args: [{ name: "b", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }],
+		() => [{ name: "Close", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "LocalAddr", args: [], returns: [{ type: "net.Addr" }], pointerReceiver: true }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "RemoteAddr", args: [], returns: [{ type: "net.Addr" }], pointerReceiver: true }, { name: "SetDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetReadDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetWriteDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }],
 		pipe,
-		[{ name: "wrMu", key: "wrMu", type: "sync.Mutex", pkgPath: "net", index: [0], offset: 0, exported: false }, { name: "rdRx", key: "rdRx", type: { kind: $.TypeKind.Channel, direction: "receive", elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, pkgPath: "net", index: [1], offset: 8, exported: false }, { name: "rdTx", key: "rdTx", type: { kind: $.TypeKind.Channel, direction: "send", elemType: { kind: $.TypeKind.Basic, name: "int" } }, pkgPath: "net", index: [2], offset: 16, exported: false }, { name: "wrTx", key: "wrTx", type: { kind: $.TypeKind.Channel, direction: "send", elemType: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, pkgPath: "net", index: [3], offset: 24, exported: false }, { name: "wrRx", key: "wrRx", type: { kind: $.TypeKind.Channel, direction: "receive", elemType: { kind: $.TypeKind.Basic, name: "int" } }, pkgPath: "net", index: [4], offset: 32, exported: false }, { name: "once", key: "once", type: "sync.Once", pkgPath: "net", index: [5], offset: 40, exported: false }, { name: "localDone", key: "localDone", type: { kind: $.TypeKind.Channel, direction: "both", elemType: { kind: $.TypeKind.Struct, methods: [], fields: [] } }, pkgPath: "net", index: [6], offset: 56, exported: false }, { name: "remoteDone", key: "remoteDone", type: { kind: $.TypeKind.Channel, direction: "receive", elemType: { kind: $.TypeKind.Struct, methods: [], fields: [] } }, pkgPath: "net", index: [7], offset: 64, exported: false }, { name: "readDeadline", key: "readDeadline", type: "net.pipeDeadline", pkgPath: "net", index: [8], offset: 72, exported: false }, { name: "writeDeadline", key: "writeDeadline", type: "net.pipeDeadline", pkgPath: "net", index: [9], offset: 96, exported: false }]
+		() => [{ name: "wrMu", key: "wrMu", type: "sync.Mutex", goSize: [8, 4] }, { name: "rdRx", key: "rdRx", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "receive") }, { name: "rdTx", key: "rdTx", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "send") }, { name: "wrTx", key: "wrTx", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "send") }, { name: "wrRx", key: "wrRx", type: /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.basicType("int"), "receive") }, { name: "once", key: "once", type: "sync.Once", goSize: [12, 4] }, { name: "localDone", key: "localDone", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both") }, { name: "remoteDone", key: "remoteDone", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive") }, { name: "readDeadline", key: "readDeadline", type: "net.pipeDeadline" }, { name: "writeDeadline", key: "writeDeadline", type: "net.pipeDeadline" }]
 	)
 }
 
 export function makePipeDeadline(): pipeDeadline {
-	return $.markAsStructValue(new pipeDeadline({cancel: $.makeChannel<{}>(0, {}, "both")}))
+	return new pipeDeadline(true, undefined, undefined, $.makeChannel<{}>(0, {}, "both"))
 }
 
 export async function isClosedChan(c: $.Channel<{}> | null): globalThis.Promise<boolean> {
-	const [__goscriptSelect0HasReturn, __goscriptSelect0Value] = await $.selectStatement<any, boolean>([
+	const __goscriptSelect0 = await $.selectStatement([[c]], true)
+	switch (__goscriptSelect0.id) {
+		case 0:
 		{
-			id: 0,
-			isSend: false,
-			channel: c,
-			onSelected: async (__goscriptSelect0Result) => {
-				return true
-			}
-		},
-		{
-			id: -1,
-			isSend: false,
-			channel: null,
-			onSelected: async (__goscriptSelect0Result) => {
-				return false
-			}
+			return true
+			break
 		}
-	], true)
-	if (__goscriptSelect0HasReturn) {
-		return __goscriptSelect0Value
+		default:
+		{
+			return false
+			break
+		}
 	}
-	throw new Error("unreachable select")
 	throw new globalThis.Error("goscript: unreachable return")
 }
 
 export function Pipe(): [__goscript_net.Conn | null, __goscript_net.Conn | null] {
-	let cb1: $.Channel<$.Slice<number>> | null = $.makeChannel<$.Slice<number>>(0, null! as $.Slice<number>, "both")
-	let cb2: $.Channel<$.Slice<number>> | null = $.makeChannel<$.Slice<number>>(0, null! as $.Slice<number>, "both")
-	let cn1: $.Channel<number> | null = $.makeChannel<number>(0, 0, "both")
-	let cn2: $.Channel<number> | null = $.makeChannel<number>(0, 0, "both")
-	let done1: $.Channel<{}> | null = $.makeChannel<{}>(0, {}, "both")
-	let done2: $.Channel<{}> | null = $.makeChannel<{}>(0, {}, "both")
+	let cb1 = $.makeChannel<$.Slice<number>>(0, null! as $.Slice<number>, "both")
+	let cb2 = $.makeChannel<$.Slice<number>>(0, null! as $.Slice<number>, "both")
+	let cn1 = $.makeChannel<number>(0, 0, "both")
+	let cn2 = $.makeChannel<number>(0, 0, "both")
+	let done1 = $.makeChannel<{}>(0, {}, "both")
+	let done2 = $.makeChannel<{}>(0, {}, "both")
 
-	let p1: pipe | $.VarRef<pipe> | null = (() => { const __goscriptLiteralField0 = $.markAsStructValue($.cloneStructValue(makePipeDeadline())); const __goscriptLiteralField1 = $.markAsStructValue($.cloneStructValue(makePipeDeadline())); return new pipe({rdRx: cb1, rdTx: cn1, wrTx: cb2, wrRx: cn2, localDone: done1, remoteDone: done2, readDeadline: __goscriptLiteralField0, writeDeadline: __goscriptLiteralField1}) })()
-	let p2: pipe | $.VarRef<pipe> | null = (() => { const __goscriptLiteralField2 = $.markAsStructValue($.cloneStructValue(makePipeDeadline())); const __goscriptLiteralField3 = $.markAsStructValue($.cloneStructValue(makePipeDeadline())); return new pipe({rdRx: cb2, rdTx: cn2, wrTx: cb1, wrRx: cn1, localDone: done2, remoteDone: done1, readDeadline: __goscriptLiteralField2, writeDeadline: __goscriptLiteralField3}) })()
-	return [$.interfaceValue<__goscript_net.Conn | null>(p1, "*net.pipe", { kind: $.TypeKind.Pointer, elemType: "net.pipe" }), $.interfaceValue<__goscript_net.Conn | null>(p2, "*net.pipe", { kind: $.TypeKind.Pointer, elemType: "net.pipe" })]
+	let p1 = (() => { const __goscriptLiteralField0 = makePipeDeadline(); const __goscriptLiteralField1 = makePipeDeadline(); return new pipe(false, undefined, cb1, cn1, cb2, cn2, undefined, done1, done2, __goscriptLiteralField0, __goscriptLiteralField1) })()
+	let p2 = (() => { const __goscriptLiteralField2 = makePipeDeadline(); const __goscriptLiteralField3 = makePipeDeadline(); return new pipe(false, undefined, cb2, cn2, cb1, cn1, undefined, done2, done1, __goscriptLiteralField2, __goscriptLiteralField3) })()
+	return [$.interfaceValue<__goscript_net.Conn | null>(p1, "*net.pipe", /* @__PURE__ */ $.pointerType("net.pipe")), $.interfaceValue<__goscript_net.Conn | null>(p2, "*net.pipe", /* @__PURE__ */ $.pointerType("net.pipe"))]
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ size: 24, align: 8, kind: "struct", create: () => new pipeDeadline(), fields: [{ key: "mu", offset: 0, layout: { size: 8, align: 4, kind: "reference", reference: "sync.Mutex" } }, { key: "timer", offset: 8, layout: { size: 8, align: 8, kind: "reference", reference: "pointer" } }, { key: "cancel", offset: 16, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }] })
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({ size: 120, align: 8, kind: "struct", create: () => new pipe(), fields: [{ key: "wrMu", offset: 0, layout: { size: 8, align: 4, kind: "reference", reference: "sync.Mutex" } }, { key: "rdRx", offset: 8, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "rdTx", offset: 16, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "wrTx", offset: 24, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "wrRx", offset: 32, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "once", offset: 40, layout: { size: 12, align: 4, kind: "reference", reference: "sync.Once" } }, { key: "localDone", offset: 56, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "remoteDone", offset: 64, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }, { key: "readDeadline", offset: 72, layout: { size: 24, align: 8, kind: "struct", create: () => new pipeDeadline(), fields: [{ key: "mu", offset: 0, layout: { size: 8, align: 4, kind: "reference", reference: "sync.Mutex" } }, { key: "timer", offset: 8, layout: { size: 8, align: 8, kind: "reference", reference: "pointer" } }, { key: "cancel", offset: 16, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }] } }, { key: "writeDeadline", offset: 96, layout: { size: 24, align: 8, kind: "struct", create: () => new pipeDeadline(), fields: [{ key: "mu", offset: 0, layout: { size: 8, align: 4, kind: "reference", reference: "sync.Mutex" } }, { key: "timer", offset: 8, layout: { size: 8, align: 8, kind: "reference", reference: "pointer" } }, { key: "cancel", offset: 16, layout: { size: 8, align: 8, kind: "reference", reference: "chan" } }] } }] })
 }

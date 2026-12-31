@@ -3,10 +3,21 @@
 
 import * as $ from "@goscript/builtin/index.js"
 
-import * as __goscript_math from "./math.gs.ts"
-import "./math.gs.ts"
+$.registerTypePackagePath("internal/strconv", ["strconv·f5y6by.Error"])
 
 export type Error = number
+
+$.registerNamedValueType(
+	"strconv·f5y6by.Error",
+	{Error: (receiver: any) => (Error_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
+	[$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])]
+);
+
+$.registerNamedValueType(
+	"*strconv·f5y6by.Error",
+	{Error: (receiver: any) => (Error_Error as any)($.pointerValue(receiver))},
+	[$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])]
+);
 
 export const ErrRange: Error = 1
 
@@ -54,13 +65,13 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 	const fnParseUint: string = "ParseUint"
 
 	if ($.stringEqual(s, "")) {
-		return [0n, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		return [0n, __goscriptStatic3()]
 	}
 
 	let base0 = base == 0
 
 	let s0 = s
-	switch (true) {
+	switch ((true as boolean)) {
 		case (2 <= base) && (base <= 36):
 		{
 			break
@@ -68,21 +79,21 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 		case base == 0:
 		{
 			base = 10
-			if ($.uint($.indexStringOrBytes(s, 0), 8) == $.uint(48, 8)) {
-				switch (true) {
-					case ($.len(s) >= 3) && ($.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(98, 8)):
+			if ($.indexString(s, 0) == 48) {
+				switch ((true as boolean)) {
+					case ($.stringLen(s) >= 3) && (lower($.indexString(s, 1)) == 98):
 					{
 						base = 2
 						s = $.sliceStringOrBytes(s, 2, undefined)
 						break
 					}
-					case ($.len(s) >= 3) && ($.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(111, 8)):
+					case ($.stringLen(s) >= 3) && (lower($.indexString(s, 1)) == 111):
 					{
 						base = 8
 						s = $.sliceStringOrBytes(s, 2, undefined)
 						break
 					}
-					case ($.len(s) >= 3) && ($.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(120, 8)):
+					case ($.stringLen(s) >= 3) && (lower($.indexString(s, 1)) == 120):
 					{
 						base = 16
 						s = $.sliceStringOrBytes(s, 2, undefined)
@@ -100,7 +111,7 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 		}
 		default:
 		{
-			return [0n, $.namedValueInterfaceValue<$.GoError>(3, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+			return [0n, __goscriptStatic4()]
 			break
 		}
 	}
@@ -109,13 +120,14 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 		bitSize = 64
 	} else {
 		if ((bitSize < 0) || (bitSize > 64)) {
-			return [0n, $.namedValueInterfaceValue<$.GoError>(4, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+			return [0n, __goscriptStatic5()]
 		}
 	}
 
 	// Cutoff is the smallest number such that cutoff*base > maxUint64.
 	// Use compile-time constants for common cases.
-	let cutoff: bigint = 0n
+	const maxUint64: number = 18446744073709551615
+	let cutoff = 0n
 	switch (base) {
 		case 10:
 		{
@@ -134,74 +146,74 @@ export function ParseUint(s: string, base: number, bitSize: number): [bigint, $.
 		}
 	}
 
-	let maxVal = $.uint64Sub(($.uint64Shl(1n, $.uint(bitSize, 64))), 1n)
+	let maxVal = $.uint64Sub(($.uint64Bit($.uint(bitSize, 64))), 1n)
 
 	let underscores = false
-	let n: bigint = 0n
-	for (let __goscriptRangeTarget0 = $.stringToBytes(s), __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-		let c = __goscriptRangeTarget0![__rangeIndex]
-		let d: number = 0
-		switch (true) {
-			case ($.uint(c, 8) == $.uint(95, 8)) && base0:
+	let n = 0n
+	for (let __goscriptRangeTarget0 = $.stringToBytes(s), __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let c = $.uint((__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as number), 8)
+		let d = 0
+		switch ((true as boolean)) {
+			case (c == 95) && base0:
 			{
 				underscores = true
 				continue
 				break
 			}
-			case ($.uint(48, 8) <= $.uint(c, 8)) && ($.uint(c, 8) <= $.uint(57, 8)):
+			case (48 <= c) && (c <= 57):
 			{
-				d = $.uint(c - 48, 8)
+				d = $.uint(((c - 48) & 0xff), 8)
 				break
 			}
-			case ($.uint(97, 8) <= $.uint(lower($.uint(c, 8)), 8)) && ($.uint(lower($.uint(c, 8)), 8) <= $.uint(122, 8)):
+			case (97 <= lower(c)) && (lower(c) <= 122):
 			{
-				d = $.uint((lower($.uint(c, 8)) - 97) + 10, 8)
+				d = $.uint((((((lower(c) - 97) & 0xff)) + 10) & 0xff), 8)
 				break
 			}
 			default:
 			{
-				return [0n, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+				return [0n, __goscriptStatic3()]
 				break
 			}
 		}
 
-		if ($.uint(d, 8) >= $.uint($.uint(base, 8), 8)) {
-			return [0n, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		if (d >= $.uint(base, 8)) {
+			return [0n, __goscriptStatic3()]
 		}
 
 		if (n >= cutoff) {
 			// n*base overflows
-			return [maxVal, $.namedValueInterfaceValue<$.GoError>(1, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+			return [maxVal, __goscriptStatic6()]
 		}
 		n = $.uint64Mul(n, $.uint64(base))
 
-		let n1 = $.uint64Add(n, $.uint64(d))
+		let n1: bigint = $.uint64Add(n, $.uint64(d))
 		if ((n1 < n) || (n1 > maxVal)) {
 			// n+d overflows
-			return [maxVal, $.namedValueInterfaceValue<$.GoError>(1, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+			return [maxVal, __goscriptStatic6()]
 		}
 		n = n1
 	}
 
 	if (underscores && !underscoreOK(s0)) {
-		return [0n, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		return [0n, __goscriptStatic3()]
 	}
 
 	return [n, null]
 }
 
 export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.GoError] {
-	let i: bigint = 0n
+	let i = 0n
 	let err: $.GoError = null! as $.GoError
 	const fnParseInt: string = "ParseInt"
 
 	if ($.stringEqual(s, "")) {
-		return [0n, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		return [0n, __goscriptStatic3()]
 	}
 
 	// Pick off leading sign.
 	let neg = false
-	switch ($.indexStringOrBytes(s, 0)) {
+	switch ($.indexString(s, 0)) {
 		case 43:
 		{
 			s = $.sliceStringOrBytes(s, 1, undefined)
@@ -216,11 +228,11 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 	}
 
 	// Convert unsigned and check range.
-	let un: bigint = 0n
+	let un = 0n
 	let __goscriptTuple0: any = ParseUint(s, base, bitSize)
 	un = __goscriptTuple0[0]
 	err = __goscriptTuple0[1]
-	if ((err != null) && (!$.comparableEqual(err, 1))) {
+	if ((err != null) && (!$.comparableEqual(err, __goscriptStatic6()))) {
 		return [0n, err]
 	}
 
@@ -228,16 +240,16 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 		bitSize = 64
 	}
 
-	let cutoff = $.uint64($.uint64Shl(1n, $.uint(bitSize - 1, 64)))
+	let cutoff = ($.uint64Bit($.uint(bitSize - 1, 64)))
 	if (!neg && (un >= cutoff)) {
-		return [$.int64($.uint64Sub(cutoff, 1n)), $.namedValueInterfaceValue<$.GoError>(1, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		return [$.int64($.uint64Sub(cutoff, 1n)), __goscriptStatic6()]
 	}
 	if (neg && (un > cutoff)) {
-		return [-$.int64(cutoff), $.namedValueInterfaceValue<$.GoError>(1, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		return [$.int64Sub(0n, $.int64(cutoff)), __goscriptStatic6()]
 	}
 	let n = $.int64(un)
 	if (neg) {
-		n = -n
+		n = $.int64Sub(0n, n)
 	}
 	return [n, null]
 }
@@ -245,27 +257,27 @@ export function ParseInt(s: string, base: number, bitSize: number): [bigint, $.G
 export function Atoi(s: string): [number, $.GoError] {
 	const fnAtoi: string = "Atoi"
 
-	let sLen = $.len(s)
+	let sLen = $.stringLen(s)
 	if ((((64 as number) == 32) && ((0 < sLen) && (sLen < 10))) || (((64 as number) == 64) && ((0 < sLen) && (sLen < 19)))) {
 		// Fast path for small integers that fit int type.
 		let s0 = s
-		if (($.uint($.indexStringOrBytes(s, 0), 8) == $.uint(45, 8)) || ($.uint($.indexStringOrBytes(s, 0), 8) == $.uint(43, 8))) {
+		if (($.indexString(s, 0) == 45) || ($.indexString(s, 0) == 43)) {
 			s = $.sliceStringOrBytes(s, 1, undefined)
-			if ($.len(s) < 1) {
-				return [0, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+			if ($.stringLen(s) < 1) {
+				return [0, __goscriptStatic3()]
 			}
 		}
 
 		let n = 0
-		for (let __goscriptRangeTarget1 = $.stringToBytes(s), __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget1); __rangeIndex++) {
-			let ch = __goscriptRangeTarget1![__rangeIndex]
-			ch = ch - ($.uint(48, 8))
-			if ($.uint(ch, 8) > $.uint(9, 8)) {
-				return [0, $.namedValueInterfaceValue<$.GoError>(2, "strconv.Error", {"Error": Error_Error}, { kind: $.TypeKind.Basic, name: "int", typeName: "strconv.Error" })]
+		for (let __goscriptRangeTarget1 = $.stringToBytes(s), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow1.length; __rangeIndex++) {
+			let ch = $.uint((__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + __rangeIndex] as number), 8)
+			ch = ((ch - 48) & 0xff)
+			if (ch > 9) {
+				return [0, __goscriptStatic3()]
 			}
-			n = (n * 10) + $.int(ch)
+			n = (n * 10) + ch
 		}
-		if ($.uint($.indexStringOrBytes(s0, 0), 8) == $.uint(45, 8)) {
+		if ($.indexString(s0, 0) == 45) {
 			n = -n
 		}
 		return [n, null]
@@ -273,7 +285,7 @@ export function Atoi(s: string): [number, $.GoError] {
 
 	// Slow path for invalid, big, or underscored integers.
 	let [i64, err] = ParseInt(s, 10, 0)
-	return [$.int(i64), err]
+	return [$.int64ToNumber(i64), err]
 }
 
 export function underscoreOK(s: string): boolean {
@@ -282,43 +294,78 @@ export function underscoreOK(s: string): boolean {
 	// 0 for a digit or base prefix,
 	// _ for an underscore,
 	// ! for none of the above.
-	let saw = $.int(94, 32)
+	let saw = 94
 	let i = 0
 
 	// Optional sign.
-	if (($.len(s) >= 1) && (($.uint($.indexStringOrBytes(s, 0), 8) == $.uint(45, 8)) || ($.uint($.indexStringOrBytes(s, 0), 8) == $.uint(43, 8)))) {
+	if (($.stringLen(s) >= 1) && (($.indexString(s, 0) == 45) || ($.indexString(s, 0) == 43))) {
 		s = $.sliceStringOrBytes(s, 1, undefined)
 	}
 
 	// Optional base prefix.
 	let hex = false
-	if ((($.len(s) >= 2) && ($.uint($.indexStringOrBytes(s, 0), 8) == $.uint(48, 8))) && ((($.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(98, 8)) || ($.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(111, 8))) || ($.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(120, 8)))) {
+	if ((($.stringLen(s) >= 2) && ($.indexString(s, 0) == 48)) && (((lower($.indexString(s, 1)) == 98) || (lower($.indexString(s, 1)) == 111)) || (lower($.indexString(s, 1)) == 120))) {
 		i = 2
-		saw = $.int(48, 32)
-		hex = $.uint(lower($.uint($.indexStringOrBytes(s, 1), 8)), 8) == $.uint(120, 8)
+		saw = 48
+		hex = lower($.indexString(s, 1)) == 120
 	}
 
 	// Number proper.
-	for (; i < $.len(s); i++) {
+	for (; i < $.stringLen(s); i++) {
 		// Digits are always okay.
-		if ((($.uint(48, 8) <= $.uint($.indexStringOrBytes(s, i), 8)) && ($.uint($.indexStringOrBytes(s, i), 8) <= $.uint(57, 8))) || ((hex && ($.uint(97, 8) <= $.uint(lower($.uint($.indexStringOrBytes(s, i), 8)), 8))) && ($.uint(lower($.uint($.indexStringOrBytes(s, i), 8)), 8) <= $.uint(102, 8)))) {
-			saw = $.int(48, 32)
+		if (((48 <= $.indexString(s, i)) && ($.indexString(s, i) <= 57)) || ((hex && (97 <= lower($.indexString(s, i)))) && (lower($.indexString(s, i)) <= 102))) {
+			saw = 48
 			continue
 		}
 		// Underscore must follow digit.
-		if ($.uint($.indexStringOrBytes(s, i), 8) == $.uint(95, 8)) {
-			if ($.int(saw, 32) != $.int(48, 32)) {
+		if ($.indexString(s, i) == 95) {
+			if (saw != 48) {
 				return false
 			}
-			saw = $.int(95, 32)
+			saw = 95
 			continue
 		}
 		// Underscore must also be followed by digit.
-		if ($.int(saw, 32) == $.int(95, 32)) {
+		if (saw == 95) {
 			return false
 		}
 		// Saw non-digit, non-underscore.
-		saw = $.int(33, 32)
+		saw = 33
 	}
-	return $.int(saw, 32) != $.int(95, 32)
+	return saw != 95
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({Error: (receiver: any) => (Error_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (/* @__PURE__ */ $.basicType("int", "strconv·f5y6by.Error"))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ($.namedValueInterfaceValue<$.GoError>(2, "strconv·f5y6by.Error", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ($.namedValueInterfaceValue<$.GoError>(3, "strconv·f5y6by.Error", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ($.namedValueInterfaceValue<$.GoError>(4, "strconv·f5y6by.Error", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ($.namedValueInterfaceValue<$.GoError>(1, "strconv·f5y6by.Error", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2()))
 }

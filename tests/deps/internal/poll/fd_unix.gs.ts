@@ -2,197 +2,120 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
-
 import * as atomic from "@goscript/sync/atomic/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as strconv from "@goscript/internal/strconv/index.js"
-
 import * as unix from "@goscript/internal/syscall/unix/index.js"
-
 import * as __goscript_fd from "./fd.gs.ts"
-
-import * as __goscript_fd_fsync_posix from "./fd_fsync_posix.gs.ts"
-
+import type * as __goscript_fd_fsync_posix from "./fd_fsync_posix.gs.ts"
 import * as __goscript_fd_mutex from "./fd_mutex.gs.ts"
-
 import * as __goscript_fd_poll_js from "./fd_poll_js.gs.ts"
-
 import * as __goscript_fd_posix from "./fd_posix.gs.ts"
-
 import * as __goscript_fd_unixjs from "./fd_unixjs.gs.ts"
-
 import * as __goscript_sys_cloexec from "./sys_cloexec.gs.ts"
-import "@goscript/syscall/index.js"
-import "@goscript/sync/atomic/index.js"
 import "@goscript/time/index.js"
 import "@goscript/io/index.js"
-import "@goscript/internal/strconv/index.js"
-import "@goscript/internal/syscall/unix/index.js"
-import "./fd.gs.ts"
-import "./fd_fsync_posix.gs.ts"
-import "./fd_mutex.gs.ts"
-import "./fd_poll_js.gs.ts"
-import "./fd_posix.gs.ts"
-import "./fd_unixjs.gs.ts"
-import "./sys_cloexec.gs.ts"
+
+$.registerTypePackagePath("internal/poll", ["poll.FD"])
 
 export class FD {
 	// Lock sysfd and serialize access to Read and Write methods.
-	public get fdmu(): __goscript_fd_mutex.fdMutex {
-		return this._fields.fdmu.value
-	}
-	public set fdmu(value: __goscript_fd_mutex.fdMutex) {
-		this._fields.fdmu.value = value
-	}
+	public declare fdmu: __goscript_fd_mutex.fdMutex
 
 	// System file descriptor. Immutable until Close.
-	public get Sysfd(): number {
-		return this._fields.Sysfd.value
-	}
-	public set Sysfd(value: number) {
-		this._fields.Sysfd.value = value
-	}
+	public declare Sysfd: number
 
-	public get SysFile(): __goscript_fd_unixjs.SysFile {
-		return this._fields.SysFile.value
-	}
-	public set SysFile(value: __goscript_fd_unixjs.SysFile) {
-		this._fields.SysFile.value = value
-	}
+	public declare SysFile: __goscript_fd_unixjs.SysFile
 
 	// I/O poller.
-	public get pd(): __goscript_fd_poll_js.pollDesc {
-		return this._fields.pd.value
-	}
-	public set pd(value: __goscript_fd_poll_js.pollDesc) {
-		this._fields.pd.value = value
-	}
+	public declare pd: __goscript_fd_poll_js.pollDesc
 
 	// Semaphore signaled when file is closed.
-	public get csema(): number {
-		return this._fields.csema.value
-	}
-	public set csema(value: number) {
-		this._fields.csema.value = value
-	}
+	public declare csema: number
 
 	// Non-zero if this file has been set to blocking mode.
-	public get isBlocking(): number {
-		return this._fields.isBlocking.value
-	}
-	public set isBlocking(value: number) {
-		this._fields.isBlocking.value = value
-	}
+	public declare isBlocking: number
 
 	// Whether this is a streaming descriptor, as opposed to a
 	// packet-based descriptor like a UDP socket. Immutable.
-	public get IsStream(): boolean {
-		return this._fields.IsStream.value
-	}
-	public set IsStream(value: boolean) {
-		this._fields.IsStream.value = value
-	}
+	public declare IsStream: boolean
 
 	// Whether a zero byte read indicates EOF. This is false for a
 	// message based socket connection.
-	public get ZeroReadIsEOF(): boolean {
-		return this._fields.ZeroReadIsEOF.value
-	}
-	public set ZeroReadIsEOF(value: boolean) {
-		this._fields.ZeroReadIsEOF.value = value
-	}
+	public declare ZeroReadIsEOF: boolean
 
 	// Whether this is a file rather than a network socket.
-	public get isFile(): boolean {
-		return this._fields.isFile.value
-	}
-	public set isFile(value: boolean) {
-		this._fields.isFile.value = value
-	}
+	public declare isFile: boolean
 
-	public _fields: {
-		fdmu: $.VarRef<__goscript_fd_mutex.fdMutex>
-		Sysfd: $.VarRef<number>
-		SysFile: $.VarRef<__goscript_fd_unixjs.SysFile>
-		pd: $.VarRef<__goscript_fd_poll_js.pollDesc>
-		csema: $.VarRef<number>
-		isBlocking: $.VarRef<number>
-		IsStream: $.VarRef<boolean>
-		ZeroReadIsEOF: $.VarRef<boolean>
-		isFile: $.VarRef<boolean>
-	}
-
-	constructor(init?: Partial<{fdmu?: __goscript_fd_mutex.fdMutex, Sysfd?: number, SysFile?: __goscript_fd_unixjs.SysFile, pd?: __goscript_fd_poll_js.pollDesc, csema?: number, isBlocking?: number, IsStream?: boolean, ZeroReadIsEOF?: boolean, isFile?: boolean}>) {
-		this._fields = {
-			fdmu: $.varRef(init?.fdmu ? $.markAsStructValue($.cloneStructValue(init.fdmu)) : $.markAsStructValue(new __goscript_fd_mutex.fdMutex())),
-			Sysfd: $.varRef(init?.Sysfd ?? (0 as number)),
-			SysFile: $.varRef(init?.SysFile ? $.markAsStructValue($.cloneStructValue(init.SysFile)) : $.markAsStructValue(new __goscript_fd_unixjs.SysFile())),
-			pd: $.varRef(init?.pd ? $.markAsStructValue($.cloneStructValue(init.pd)) : $.markAsStructValue(new __goscript_fd_poll_js.pollDesc())),
-			csema: $.varRef(init?.csema ?? (0 as number)),
-			isBlocking: $.varRef(init?.isBlocking ?? (0 as number)),
-			IsStream: $.varRef(init?.IsStream ?? (false as boolean)),
-			ZeroReadIsEOF: $.varRef(init?.ZeroReadIsEOF ?? (false as boolean)),
-			isFile: $.varRef(init?.isFile ?? (false as boolean))
-		}
+	constructor(__goscriptValue?: boolean, fdmu$?: __goscript_fd_mutex.fdMutex, Sysfd$?: number, SysFile$?: __goscript_fd_unixjs.SysFile, pd$?: __goscript_fd_poll_js.pollDesc, csema$?: number, isBlocking$?: number, IsStream$?: boolean, ZeroReadIsEOF$?: boolean, isFile$?: boolean) {
+		this.fdmu = fdmu$ ?? new __goscript_fd_mutex.fdMutex(true)
+		this.Sysfd = Sysfd$ ?? 0
+		this.SysFile = SysFile$ ?? new __goscript_fd_unixjs.SysFile(true)
+		this.pd = pd$ ?? new __goscript_fd_poll_js.pollDesc(true)
+		this.csema = csema$ ?? 0
+		this.isBlocking = isBlocking$ ?? 0
+		this.IsStream = IsStream$ ?? false
+		this.ZeroReadIsEOF = ZeroReadIsEOF$ ?? false
+		this.isFile = isFile$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): FD {
-		const cloned = new FD()
-		cloned._fields = {
-			fdmu: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.fdmu.value))),
-			Sysfd: $.varRef(this._fields.Sysfd.value),
-			SysFile: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.SysFile.value))),
-			pd: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.pd.value))),
-			csema: $.varRef(this._fields.csema.value),
-			isBlocking: $.varRef(this._fields.isBlocking.value),
-			IsStream: $.varRef(this._fields.IsStream.value),
-			ZeroReadIsEOF: $.varRef(this._fields.ZeroReadIsEOF.value),
-			isFile: $.varRef(this._fields.isFile.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new FD(true, this.fdmu.clone(), this.Sysfd, this.SysFile.clone(), this.pd.clone(), this.csema, this.isBlocking, this.IsStream, this.ZeroReadIsEOF, this.isFile)
+	}
+
+	public __goscriptAssign(source: FD): this {
+		this.fdmu.__goscriptAssign(source.fdmu)
+		this.Sysfd = source.Sysfd
+		this.SysFile.__goscriptAssign(source.SysFile)
+		this.pd.__goscriptAssign(source.pd)
+		this.csema = source.csema
+		this.isBlocking = source.isBlocking
+		this.IsStream = source.IsStream
+		this.ZeroReadIsEOF = source.ZeroReadIsEOF
+		this.isFile = source.isFile
+		return this
 	}
 
 	public async Accept(): globalThis.Promise<[number, syscall.Sockaddr | null, string, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [-1, null, "", err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee0() })
 
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [-1, null, "", err]
 			}
 		}
 		while (true) {
-			let [s, rsa, errcall, err] = await __goscript_sys_cloexec.accept($.pointerValue<FD>(fd).Sysfd)
+			let [s, rsa, errcall, err] = await __goscript_sys_cloexec.accept((fd$ as FD).Sysfd)
 			if (err == null) {
 				return [s, rsa, "", err]
 			}
 			{
 				let __goscriptSwitch0 = err
-				switch (true) {
-					case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" })):
+				switch ((true as boolean)) {
+					case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())):
 					{
 						continue
 						break
 					}
-					case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" })):
+					case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())):
 					{
-						if ($.pointerValue<FD>(fd).pd.pollable()) {
+						if ((fd$ as FD).pd.pollable()) {
 							{
-								err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+								err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 								if (err == null) {
 									continue
 								}
@@ -200,7 +123,7 @@ export class FD {
 						}
 						break
 					}
-					case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(syscall.ECONNABORTED, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" })):
+					case $.comparableEqual(__goscriptSwitch0, $.namedValueInterfaceValue<$.GoError>(syscall.ECONNABORTED, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())):
 					{
 						continue
 						break
@@ -213,9 +136,10 @@ export class FD {
 	}
 
 	public async Close(): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
-		if (!$.pointerValue<FD>(fd).fdmu.increfAndClose()) {
-			return __goscript_fd.errClosing($.pointerValue<FD>(fd).isFile)
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		if (!(fd$ as FD).fdmu.increfAndClose()) {
+			return __goscript_fd.errClosing((fd$ as FD).isFile)
 		}
 
 		// Unblock any I/O.  Once it all unblocks and returns,
@@ -223,11 +147,11 @@ export class FD {
 		// the final decref will close fd.sysfd. This should happen
 		// fairly quickly, since all the I/O is non-blocking, and any
 		// attempts to block in the pollDesc will return errClosing(fd.isFile).
-		$.pointerValue<FD>(fd).pd.evict()
+		void (fd$ as FD).pd.evict()
 
 		// The call to decref will call destroy if there are no other
 		// references.
-		let err = await FD.prototype.decref.call(fd)
+		let err = await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).decref() : FD.prototype.decref.call(fd))
 
 		// Wait until the descriptor is closed. If this was the only
 		// reference, it is already closed. Only wait if the file has
@@ -235,189 +159,200 @@ export class FD {
 		// may be blocking, and that would block the Close.
 		// No need for an atomic read of isBlocking, increfAndClose means
 		// we have exclusive access to fd.
-		if ($.uint($.pointerValue<FD>(fd).isBlocking, 32) == $.uint(0, 32)) {
-			__goscript_fd_mutex.runtime_Semacquire($.pointerValue<FD>(fd)._fields.csema)
+		if ((fd$ as FD).isBlocking == 0) {
+			__goscript_fd_mutex.runtime_Semacquire($.fieldRef((fd$ as FD), "csema"))
 		}
 
 		return err
 	}
 
 	public async Dup(): globalThis.Promise<[number, string, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return [-1, "", err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
-		return await DupCloseOnExec($.pointerValue<FD>(fd).Sysfd)
+		const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee1() })
+		return DupCloseOnExec($.pointerValue<FD>(fd).Sysfd)
 	}
 
 	public async Fchdir(): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee2 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee2() })
 		return syscall.Fchdir($.pointerValue<FD>(fd).Sysfd)
 	}
 
 	public async Fchmod(mode: number): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee3 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee3() })
 		return await __goscript_fd_posix.ignoringEINTR($.functionValue((): $.GoError => {
-			return syscall.Fchmod($.pointerValue<FD>(fd).Sysfd, $.uint(mode, 32))
-		}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+			return syscall.Fchmod($.pointerValue<FD>(fd).Sysfd, mode)
+		}, __goscriptStatic4()))
 	}
 
 	public async Fchown(uid: number, gid: number): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee4 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee4() })
 		return await __goscript_fd_posix.ignoringEINTR($.functionValue((): $.GoError => {
 			return syscall.Fchown($.pointerValue<FD>(fd).Sysfd, uid, gid)
-		}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic4()))
 	}
 
 	public async Fstat(s: syscall.Stat_t | $.VarRef<syscall.Stat_t> | null): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee5 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee5() })
 		return await __goscript_fd_posix.ignoringEINTR($.functionValue((): $.GoError => {
 			return syscall.Fstat($.pointerValue<FD>(fd).Sysfd, s)
-		}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic4()))
 	}
 
 	public async Fsync(): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee6 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee6() })
 		return await __goscript_fd_posix.ignoringEINTR($.functionValue((): $.GoError => {
 			return syscall.Fsync($.pointerValue<FD>(fd).Sysfd)
-		}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic4()))
 	}
 
 	public async Ftruncate(size: bigint): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee7 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee7() })
 		return await __goscript_fd_posix.ignoringEINTR($.functionValue((): $.GoError => {
 			return syscall.Ftruncate($.pointerValue<FD>(fd).Sysfd, size)
-		}, ({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo)))
+		}, __goscriptStatic4()))
 	}
 
 	public Init(net: string, pollable: boolean): $.GoError {
-		let fd: FD | $.VarRef<FD> | null = this
-		$.pointerValue<FD>(fd).SysFile.init()
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		void (fd$ as FD).SysFile.init()
 
 		// We don't actually care about the various network types.
 		if ($.stringEqual(net, "file")) {
-			$.pointerValue<FD>(fd).isFile = true
+			;(fd$ as FD).isFile = true
 		}
 		if (!pollable) {
-			$.pointerValue<FD>(fd).isBlocking = $.uint(1, 32)
+			;(fd$ as FD).isBlocking = 1
 			return null
 		}
-		let err = $.pointerValue<FD>(fd).pd.init(fd)
+		let err = (fd$ as FD).pd.init(fd)
 		if (err != null) {
 			// If we could not initialize the runtime poller,
 			// assume we are using blocking mode.
-			$.pointerValue<FD>(fd).isBlocking = $.uint(1, 32)
+			;(fd$ as FD).isBlocking = 1
 		}
 		return err
 	}
 
 	public async Pread(p: $.Slice<number>, off: bigint): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		// Call incref, not readLock, because since pread specifies the
 		// offset it is independent from other reads.
 		// Similarly, using the poller doesn't make sense for pread.
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		if ($.pointerValue<FD>(fd).IsStream && ($.len(p) > 1073741824)) {
+		if ((fd$ as FD).IsStream && ($.sliceLen(p) > 1073741824)) {
 			p = $.goSlice(p, undefined, 1073741824)
 		}
-		let __goscriptTuple0: any = await __goscript_fd_posix.ignoringEINTR2(undefined, $.functionValue((): [number, $.GoError] => {
-			return syscall.Pread($.pointerValue<FD>(fd).Sysfd, p, off)
-		}, ({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Basic, name: "int" }, "error"] } as $.FunctionTypeInfo)))
-		let n = (__goscriptTuple0[0] as number)
-		let err = __goscriptTuple0[1]
+		let __goscriptTuple0: any = await __goscript_fd_posix.ignoringEINTR2(__goscriptStatic6(), $.functionValue((): [number, $.GoError] => {
+			return syscall.Pread((fd$ as FD).Sysfd, p, off)
+		}, __goscriptStatic5()))
+		let n: number = (__goscriptTuple0[0] as number)
+		let err: $.GoError = __goscriptTuple0[1]
 		if (err != null) {
 			n = 0
 		}
-		await FD.prototype.decref.call(fd)
-		err = FD.prototype.eofError.call(fd, n, err)
+		await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).decref() : FD.prototype.decref.call(fd))
+		err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 		return [n, err]
 	}
 
 	public async Pwrite(p: $.Slice<number>, off: bigint): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		// Call incref, not writeLock, because since pwrite specifies the
 		// offset it is independent from other writes.
 		// Similarly, using the poller doesn't make sense for pwrite.
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
-		let nn: number = 0
+		const __goscriptDeferCallee8 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee8() })
+		let nn = 0
 		while (true) {
-			let max = $.len(p)
-			if ($.pointerValue<FD>(fd).IsStream && ((max - nn) > 1073741824)) {
+			let max = $.sliceLen(p)
+			if ((fd$ as FD).IsStream && ((max - nn) > 1073741824)) {
 				max = nn + 1073741824
 			}
-			let [n, err] = syscall.Pwrite($.pointerValue<FD>(fd).Sysfd, $.goSlice(p, nn, max), $.int64Add(off, $.int64(nn)))
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let [n, err] = syscall.Pwrite((fd$ as FD).Sysfd, $.goSlice(p, nn, max), $.int64Add(off, $.int64(nn)))
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
 			if (n > 0) {
-				nn = nn + (n)
+				nn += n
 			}
-			if (nn == $.len(p)) {
+			if (nn == $.sliceLen(p)) {
 				return [nn, err]
 			}
 			if (err != null) {
@@ -431,41 +366,44 @@ export class FD {
 	}
 
 	public async RawControl(f: ((_p0: number) => void) | null): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
-		await f!($.uint($.uint($.pointerValue<FD>(fd).Sysfd, 64), 64))
+		const __goscriptDeferCallee9 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee9() })
+		void (__goscriptAwait = f!($.uint($.pointerValue<FD>(fd).Sysfd, 64)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		return null
 	}
 
 	public async RawRead(f: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee10 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee10() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return err
 			}
 		}
 		while (true) {
-			if (await f!($.uint($.uint($.pointerValue<FD>(fd).Sysfd, 64), 64))) {
+			if ((__goscriptAwait = f!($.uint((fd$ as FD).Sysfd, 64)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 				return null
 			}
 			{
-				let err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+				let err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 				if (err != null) {
 					return err
 				}
@@ -475,27 +413,29 @@ export class FD {
 	}
 
 	public async RawWrite(f: ((_p0: number) => boolean | globalThis.Promise<boolean>) | null): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee11 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee11() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return err
 			}
 		}
 		while (true) {
-			if (await f!($.uint($.uint($.pointerValue<FD>(fd).Sysfd, 64), 64))) {
+			if ((__goscriptAwait = f!($.uint((fd$ as FD).Sysfd, 64)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)) {
 				return null
 			}
 			{
-				let err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+				let err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 				if (err != null) {
 					return err
 				}
@@ -505,394 +445,422 @@ export class FD {
 	}
 
 	public async Read(p: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
-		if ($.len(p) == 0) {
+		const __goscriptDeferCallee12 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee12() })
+		if ($.sliceLen(p) == 0) {
 			// If the caller wanted a zero byte read, return immediately
 			// without trying (but after acquiring the readLock).
 			// Otherwise syscall.Read returns 0, nil which looks like
 			// io.EOF.
-			// TODO(bradfitz): make it wait for readability? (Issue 15735)
+			//
+			// Waiting for readability instead was proposed in
+			// go.dev/cl/22031 and abandoned. Blocking would change
+			// the behavior of existing callers, and the netpoller's
+			// edge-triggered notifications alone cannot detect data
+			// that is already buffered. See go.dev/issue/15735.
 			return [0, null]
 		}
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		if ($.pointerValue<FD>(fd).IsStream && ($.len(p) > 1073741824)) {
+		if ((fd$ as FD).IsStream && ($.sliceLen(p) > 1073741824)) {
 			p = $.goSlice(p, undefined, 1073741824)
 		}
 		while (true) {
-			let [n, err] = await ignoringEINTRIO(syscall.Read, $.pointerValue<FD>(fd).Sysfd, p)
+			let [n, err] = await ignoringEINTRIO(syscall.Read, (fd$ as FD).Sysfd, p)
 			if (err != null) {
 				n = 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadDirent(buf: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee13 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee13() })
 		while (true) {
-			let [n, err] = await ignoringEINTRIO(syscall.ReadDirent, $.pointerValue<FD>(fd).Sysfd, buf)
+			let [n, err] = await ignoringEINTRIO(syscall.ReadDirent, (fd$ as FD).Sysfd, buf)
 			if (err != null) {
 				n = 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-
+			// Do not call eofError; caller does not expect to see io.EOF.
 			return [n, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadFrom(p: $.Slice<number>): globalThis.Promise<[number, syscall.Sockaddr | null, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, null, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee14 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee14() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, null, err]
 			}
 		}
 		while (true) {
-			let [n, sa, err] = syscall.Recvfrom($.pointerValue<FD>(fd).Sysfd, p, 0)
+			let [n, sa, err] = syscall.Recvfrom((fd$ as FD).Sysfd, p, 0)
 			if (err != null) {
-				if ($.comparableEqual(err, syscall.EINTR)) {
+				if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 					continue
 				}
 				n = 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, sa, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadFromInet4(p: $.Slice<number>, _from: syscall.SockaddrInet4 | $.VarRef<syscall.SockaddrInet4> | null): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee15 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee15() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
 		while (true) {
-			let [n, err] = unix.RecvfromInet4($.pointerValue<FD>(fd).Sysfd, p, 0, _from)
+			let [n, err] = unix.RecvfromInet4((fd$ as FD).Sysfd, p, 0, _from)
 			if (err != null) {
-				if ($.comparableEqual(err, syscall.EINTR)) {
+				if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 					continue
 				}
 				n = 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadFromInet6(p: $.Slice<number>, _from: syscall.SockaddrInet6 | $.VarRef<syscall.SockaddrInet6> | null): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee16 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee16() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
 		while (true) {
-			let [n, err] = unix.RecvfromInet6($.pointerValue<FD>(fd).Sysfd, p, 0, _from)
+			let [n, err] = unix.RecvfromInet6((fd$ as FD).Sysfd, p, 0, _from)
 			if (err != null) {
-				if ($.comparableEqual(err, syscall.EINTR)) {
+				if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 					continue
 				}
 				n = 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadMsg(p: $.Slice<number>, oob: $.Slice<number>, flags: number): globalThis.Promise<[number, number, number, syscall.Sockaddr | null, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, 0, 0, null, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee17 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee17() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, 0, 0, null, err]
 			}
 		}
 		while (true) {
-			let [n, oobn, sysflags, sa, err] = syscall.Recvmsg($.pointerValue<FD>(fd).Sysfd, p, oob, flags)
+			let [n, oobn, sysflags, sa, err] = syscall.Recvmsg((fd$ as FD).Sysfd, p, oob, flags)
 			if (err != null) {
-				if ($.comparableEqual(err, syscall.EINTR)) {
+				if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 					continue
 				}
 				// TODO(dfc) should n and oobn be set to 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, oobn, sysflags, sa, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadMsgInet4(p: $.Slice<number>, oob: $.Slice<number>, flags: number, sa4: syscall.SockaddrInet4 | $.VarRef<syscall.SockaddrInet4> | null): globalThis.Promise<[number, number, number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, 0, 0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee18 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee18() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, 0, 0, err]
 			}
 		}
 		while (true) {
-			let [n, oobn, sysflags, err] = unix.RecvmsgInet4($.pointerValue<FD>(fd).Sysfd, p, oob, flags, sa4)
+			let [n, oobn, sysflags, err] = unix.RecvmsgInet4((fd$ as FD).Sysfd, p, oob, flags, sa4)
 			if (err != null) {
-				if ($.comparableEqual(err, syscall.EINTR)) {
+				if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 					continue
 				}
 				// TODO(dfc) should n and oobn be set to 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, oobn, sysflags, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async ReadMsgInet6(p: $.Slice<number>, oob: $.Slice<number>, flags: number, sa6: syscall.SockaddrInet6 | $.VarRef<syscall.SockaddrInet6> | null): globalThis.Promise<[number, number, number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.readLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).readLock() : FD.prototype.readLock.call(fd))
 			if (err != null) {
 				return [0, 0, 0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.readUnlock.call(fd) })
+		const __goscriptDeferCallee19 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).readUnlock() : FD.prototype.readUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).readUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee19() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareRead($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareRead((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, 0, 0, err]
 			}
 		}
 		while (true) {
-			let [n, oobn, sysflags, err] = unix.RecvmsgInet6($.pointerValue<FD>(fd).Sysfd, p, oob, flags, sa6)
+			let [n, oobn, sysflags, err] = unix.RecvmsgInet6((fd$ as FD).Sysfd, p, oob, flags, sa6)
 			if (err != null) {
-				if ($.comparableEqual(err, syscall.EINTR)) {
+				if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 					continue
 				}
 				// TODO(dfc) should n and oobn be set to 0
-				if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+				if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 					{
-						err = $.pointerValue<FD>(fd).pd.waitRead($.pointerValue<FD>(fd).isFile)
+						err = (fd$ as FD).pd.waitRead((fd$ as FD).isFile)
 						if (err == null) {
 							continue
 						}
 					}
 				}
 			}
-			err = FD.prototype.eofError.call(fd, n, err)
+			err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).eofError(n, err) : FD.prototype.eofError.call(fd, n, err))
 			return [n, oobn, sysflags, err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async Seek(offset: bigint, whence: number): globalThis.Promise<[bigint, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return [0n, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee20 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee20() })
 		return syscall.Seek($.pointerValue<FD>(fd).Sysfd, offset, whence)
 	}
 
 	public async SetBlocking(): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee21 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee21() })
 		// Atomic store so that concurrent calls to SetBlocking
 		// do not cause a race condition. isBlocking only ever goes
 		// from 0 to 1 so there is no real race here.
-		atomic.StoreUint32($.pointerValue<FD>(fd)._fields.isBlocking, $.uint(1, 32))
-		return syscall.SetNonblock($.pointerValue<FD>(fd).Sysfd, false)
+		atomic.StoreUint32($.fieldRef((fd$ as FD), "isBlocking"), 1)
+		return syscall.SetNonblock((fd$ as FD).Sysfd, false)
 	}
 
 	public async SetDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
-		return __goscript_fd_poll_js.setDeadlineImpl(fd, $.markAsStructValue($.cloneStructValue(t)), 114 + 119)
+		const fd: FD | $.VarRef<FD> | null = this;
+		return __goscript_fd_poll_js.setDeadlineImpl(fd, t, 233)
 	}
 
 	public async SetReadDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
-		return __goscript_fd_poll_js.setDeadlineImpl(fd, $.markAsStructValue($.cloneStructValue(t)), 114)
+		const fd: FD | $.VarRef<FD> | null = this;
+		return __goscript_fd_poll_js.setDeadlineImpl(fd, t, 114)
 	}
 
 	public async SetWriteDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
-		return __goscript_fd_poll_js.setDeadlineImpl(fd, $.markAsStructValue($.cloneStructValue(t)), 119)
+		const fd: FD | $.VarRef<FD> | null = this;
+		return __goscript_fd_poll_js.setDeadlineImpl(fd, t, 119)
 	}
 
 	public async Shutdown(how: number): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.incref.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).incref() : FD.prototype.incref.call(fd))
 			if (err != null) {
 				return err
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.decref.call(fd) })
+		const __goscriptDeferCallee22 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).decref() : FD.prototype.decref.call(__receiver)))(fd), __goscriptStatic4(), "internal/poll.(*FD).decref-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee22() })
 		return syscall.Shutdown($.pointerValue<FD>(fd).Sysfd, how)
 	}
 
 	public WaitWrite(): $.GoError {
-		const fd: FD | $.VarRef<FD> | null = this
-		return $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		return (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 	}
 
 	public async Write(p: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee23 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee23() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		let nn: number = 0
+		let nn = 0
 		while (true) {
-			let max = $.len(p)
-			if ($.pointerValue<FD>(fd).IsStream && ((max - nn) > 1073741824)) {
+			let max = $.sliceLen(p)
+			if ((fd$ as FD).IsStream && ((max - nn) > 1073741824)) {
 				max = nn + 1073741824
 			}
-			let [n, err] = await ignoringEINTRIO(syscall.Write, $.pointerValue<FD>(fd).Sysfd, $.goSlice(p, nn, max))
+			let [n, err] = await ignoringEINTRIO(syscall.Write, (fd$ as FD).Sysfd, $.goSlice(p, nn, max))
 			if (n > 0) {
 				if (n > (max - nn)) {
 					// This can reportedly happen when using
@@ -900,16 +868,16 @@ export class FD {
 					// If we don't check this we will panic
 					// with slice bounds out of range.
 					// Use a more informative panic.
-					$.panic((("invalid return from write: got " + strconv.Itoa(n)) + " from a write of ") + strconv.Itoa(max - nn))
+					$.panic("invalid return from write: got " + strconv.Itoa(n) + " from a write of " + strconv.Itoa(max - nn))
 				}
-				nn = nn + (n)
+				nn += n
 			}
-			if (nn == $.len(p)) {
+			if (nn == $.sliceLen(p)) {
 				return [nn, err]
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -926,29 +894,31 @@ export class FD {
 	}
 
 	public async WriteMsg(p: $.Slice<number>, oob: $.Slice<number>, sa: syscall.Sockaddr | null): globalThis.Promise<[number, number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, 0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee24 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee24() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, 0, err]
 			}
 		}
 		while (true) {
-			let [n, err] = syscall.SendmsgN($.pointerValue<FD>(fd).Sysfd, p, oob, sa, 0)
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let [n, err] = syscall.SendmsgN((fd$ as FD).Sysfd, p, oob, sa, 0)
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -957,35 +927,37 @@ export class FD {
 			if (err != null) {
 				return [n, 0, err]
 			}
-			return [n, $.len(oob), err]
+			return [n, $.sliceLen(oob), err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async WriteMsgInet4(p: $.Slice<number>, oob: $.Slice<number>, sa: syscall.SockaddrInet4 | $.VarRef<syscall.SockaddrInet4> | null): globalThis.Promise<[number, number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, 0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee25 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee25() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, 0, err]
 			}
 		}
 		while (true) {
-			let [n, err] = unix.SendmsgNInet4($.pointerValue<FD>(fd).Sysfd, p, oob, sa, 0)
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let [n, err] = unix.SendmsgNInet4((fd$ as FD).Sysfd, p, oob, sa, 0)
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -994,35 +966,37 @@ export class FD {
 			if (err != null) {
 				return [n, 0, err]
 			}
-			return [n, $.len(oob), err]
+			return [n, $.sliceLen(oob), err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async WriteMsgInet6(p: $.Slice<number>, oob: $.Slice<number>, sa: syscall.SockaddrInet6 | $.VarRef<syscall.SockaddrInet6> | null): globalThis.Promise<[number, number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, 0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee26 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee26() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, 0, err]
 			}
 		}
 		while (true) {
-			let [n, err] = unix.SendmsgNInet6($.pointerValue<FD>(fd).Sysfd, p, oob, sa, 0)
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let [n, err] = unix.SendmsgNInet6((fd$ as FD).Sysfd, p, oob, sa, 0)
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -1031,48 +1005,51 @@ export class FD {
 			if (err != null) {
 				return [n, 0, err]
 			}
-			return [n, $.len(oob), err]
+			return [n, $.sliceLen(oob), err]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async WriteOnce(p: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee27 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee27() })
 		return await ignoringEINTRIO(syscall.Write, $.pointerValue<FD>(fd).Sysfd, p)
 	}
 
 	public async WriteTo(p: $.Slice<number>, sa: syscall.Sockaddr | null): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee28 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee28() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
 		while (true) {
-			let err = syscall.Sendto($.pointerValue<FD>(fd).Sysfd, p, 0, sa)
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let err: $.GoError = syscall.Sendto((fd$ as FD).Sysfd, p, 0, sa)
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -1081,35 +1058,37 @@ export class FD {
 			if (err != null) {
 				return [0, err]
 			}
-			return [$.len(p), null]
+			return [$.sliceLen(p), null]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async WriteToInet4(p: $.Slice<number>, sa: syscall.SockaddrInet4 | $.VarRef<syscall.SockaddrInet4> | null): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee29 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee29() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
 		while (true) {
-			let err = unix.SendtoInet4($.pointerValue<FD>(fd).Sysfd, p, 0, sa)
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let err = unix.SendtoInet4((fd$ as FD).Sysfd, p, 0, sa)
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -1118,35 +1097,37 @@ export class FD {
 			if (err != null) {
 				return [0, err]
 			}
-			return [$.len(p), null]
+			return [$.sliceLen(p), null]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public async WriteToInet6(p: $.Slice<number>, sa: syscall.SockaddrInet6 | $.VarRef<syscall.SockaddrInet6> | null): globalThis.Promise<[number, $.GoError]> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		await using __defer = new $.AsyncDisposableStack()
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		{
-			let err = FD.prototype.writeLock.call(fd)
+			let err = (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).writeLock() : FD.prototype.writeLock.call(fd))
 			if (err != null) {
 				return [0, err]
 			}
 		}
-		__defer.defer(async () => { await FD.prototype.writeUnlock.call(fd) })
+		const __goscriptDeferCallee30 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as FD).writeUnlock() : FD.prototype.writeUnlock.call(__receiver)))(fd), __goscriptStatic0(), "internal/poll.(*FD).writeUnlock-fm")
+		__defer.defer(async () => { await __goscriptDeferCallee30() })
 		{
-			let err = $.pointerValue<FD>(fd).pd.prepareWrite($.pointerValue<FD>(fd).isFile)
+			let err = (fd$ as FD).pd.prepareWrite((fd$ as FD).isFile)
 			if (err != null) {
 				return [0, err]
 			}
 		}
 		while (true) {
-			let err = unix.SendtoInet6($.pointerValue<FD>(fd).Sysfd, p, 0, sa)
-			if ($.comparableEqual(err, syscall.EINTR)) {
+			let err = unix.SendtoInet6((fd$ as FD).Sysfd, p, 0, sa)
+			if ($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 				continue
 			}
-			if (($.comparableEqual(err, syscall.EAGAIN)) && $.pointerValue<FD>(fd).pd.pollable()) {
+			if (($.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EAGAIN, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) && (fd$ as FD).pd.pollable()) {
 				{
-					err = $.pointerValue<FD>(fd).pd.waitWrite($.pointerValue<FD>(fd).isFile)
+					err = (fd$ as FD).pd.waitWrite((fd$ as FD).isFile)
 					if (err == null) {
 						continue
 					}
@@ -1155,39 +1136,40 @@ export class FD {
 			if (err != null) {
 				return [0, err]
 			}
-			return [$.len(p), null]
+			return [$.sliceLen(p), null]
 		}
 		throw new globalThis.Error("goscript: unreachable return")
 	}
 
 	public closing(): boolean {
-		const fd: FD | $.VarRef<FD> | null = this
-		return ($.uint64And(atomic.LoadUint64($.pointerValue<FD>(fd).fdmu._fields.state), 1n)) != 0n
+		const fd: FD | $.VarRef<FD> | null = this;
+		return ($.uint64And(atomic.LoadUint64($.fieldRef($.pointerValue<FD>(fd).fdmu, "state")), 1n)) != 0n
 	}
 
 	public async decref(): globalThis.Promise<$.GoError> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		if ($.pointerValue<FD>(fd).fdmu.decref()) {
-			return FD.prototype.destroy.call(fd)
+			return (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).destroy() : FD.prototype.destroy.call(fd))
 		}
 		return null
 	}
 
 	public async destroy(): globalThis.Promise<$.GoError> {
-		let fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
 		// Poller may want to unregister fd in readiness notification mechanism,
 		// so this must be executed before CloseFunc.
-		$.pointerValue<FD>(fd).pd.close()
+		void (fd$ as FD).pd.close()
 
-		let err = await $.pointerValue<FD>(fd).SysFile.destroy($.pointerValue<FD>(fd).Sysfd)
+		let err = await (fd$ as FD).SysFile.destroy((fd$ as FD).Sysfd);
 
-		$.pointerValue<FD>(fd).Sysfd = -1
-		__goscript_fd_mutex.runtime_Semrelease($.pointerValue<FD>(fd)._fields.csema)
+		;(fd$ as FD).Sysfd = -1
+		__goscript_fd_mutex.runtime_Semrelease($.fieldRef((fd$ as FD), "csema"))
 		return err
 	}
 
 	public eofError(n: number, err: $.GoError): $.GoError {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		if (((n == 0) && (err == null)) && $.pointerValue<FD>(fd).ZeroReadIsEOF) {
 			return io.EOF
 		}
@@ -1195,56 +1177,88 @@ export class FD {
 	}
 
 	public incref(): $.GoError {
-		const fd: FD | $.VarRef<FD> | null = this
-		if (!$.pointerValue<FD>(fd).fdmu.incref()) {
-			return __goscript_fd.errClosing($.pointerValue<FD>(fd).isFile)
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		if (!(fd$ as FD).fdmu.incref()) {
+			return __goscript_fd.errClosing((fd$ as FD).isFile)
 		}
 		return null
 	}
 
 	public readLock(): $.GoError {
-		const fd: FD | $.VarRef<FD> | null = this
-		if (!$.pointerValue<FD>(fd).fdmu.rwlock(true)) {
-			return __goscript_fd.errClosing($.pointerValue<FD>(fd).isFile)
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		if (!(fd$ as FD).fdmu.rwlock(true, true)) {
+			return __goscript_fd.errClosing((fd$ as FD).isFile)
 		}
 		return null
 	}
 
 	public async readUnlock(): globalThis.Promise<void> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		if ($.pointerValue<FD>(fd).fdmu.rwunlock(true)) {
-			await FD.prototype.destroy.call(fd)
+			await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).destroy() : FD.prototype.destroy.call(fd))
 		}
 	}
 
-	public readWriteLock(): $.GoError {
-		const fd: FD | $.VarRef<FD> | null = this
-		if (!$.pointerValue<FD>(fd).fdmu.rwlock(true) || !$.pointerValue<FD>(fd).fdmu.rwlock(false)) {
-			return __goscript_fd.errClosing($.pointerValue<FD>(fd).isFile)
+	public async readWriteLock(): globalThis.Promise<$.GoError> {
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		if (!(fd$ as FD).fdmu.rwlock(true, true)) {
+			return __goscript_fd.errClosing((fd$ as FD).isFile)
+		}
+		if (!(fd$ as FD).fdmu.rwlock(false, true)) {
+			if ((fd$ as FD).fdmu.rwunlock(true)) {
+				await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).destroy() : FD.prototype.destroy.call(fd))
+			}
+			return __goscript_fd.errClosing((fd$ as FD).isFile)
 		}
 		return null
 	}
 
 	public async readWriteUnlock(): globalThis.Promise<void> {
-		const fd: FD | $.VarRef<FD> | null = this
-		$.pointerValue<FD>(fd).fdmu.rwunlock(true)
-		if ($.pointerValue<FD>(fd).fdmu.rwunlock(false)) {
-			await FD.prototype.destroy.call(fd)
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		void (fd$ as FD).fdmu.rwunlock(true)
+		if ((fd$ as FD).fdmu.rwunlock(false)) {
+			await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).destroy() : FD.prototype.destroy.call(fd))
 		}
 	}
 
+	public async tryReadWriteLock(): globalThis.Promise<[boolean, $.GoError]> {
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		if (!(fd$ as FD).fdmu.rwlock(true, false)) {
+			if ((fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).closing() : FD.prototype.closing.call(fd))) {
+				return [false, __goscript_fd.errClosing((fd$ as FD).isFile)]
+			}
+			return [false, null]
+		}
+		if (!(fd$ as FD).fdmu.rwlock(false, false)) {
+			if ((fd$ as FD).fdmu.rwunlock(true)) {
+				await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).destroy() : FD.prototype.destroy.call(fd))
+			}
+			if ((fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).closing() : FD.prototype.closing.call(fd))) {
+				return [false, __goscript_fd.errClosing((fd$ as FD).isFile)]
+			}
+			return [false, null]
+		}
+		return [true, null]
+	}
+
 	public writeLock(): $.GoError {
-		const fd: FD | $.VarRef<FD> | null = this
-		if (!$.pointerValue<FD>(fd).fdmu.rwlock(false)) {
-			return __goscript_fd.errClosing($.pointerValue<FD>(fd).isFile)
+		const fd: FD | $.VarRef<FD> | null = this;
+		const fd$: FD = fd == null ? $.pointerTarget<FD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<FD>(fd)
+		if (!(fd$ as FD).fdmu.rwlock(false, true)) {
+			return __goscript_fd.errClosing((fd$ as FD).isFile)
 		}
 		return null
 	}
 
 	public async writeUnlock(): globalThis.Promise<void> {
-		const fd: FD | $.VarRef<FD> | null = this
+		const fd: FD | $.VarRef<FD> | null = this;
 		if ($.pointerValue<FD>(fd).fdmu.rwunlock(false)) {
-			await FD.prototype.destroy.call(fd)
+			await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as FD).destroy() : FD.prototype.destroy.call(fd))
 		}
 	}
 
@@ -1255,31 +1269,31 @@ export class FD {
 	static __typeInfo = $.registerStructType(
 		"poll.FD",
 		() => new FD(),
-		[{ name: "Accept", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "syscall.Sockaddr" }, { name: "_r2", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "_r3", type: "error" }] }, { name: "Close", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "Dup", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "_r2", type: "error" }] }, { name: "Fchdir", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "Fchmod", args: [{ name: "mode", type: { kind: $.TypeKind.Basic, name: "uint32" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "Fchown", args: [{ name: "uid", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "gid", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "Fstat", args: [{ name: "s", type: { kind: $.TypeKind.Pointer, elemType: "syscall.Stat_t" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "Fsync", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "Ftruncate", args: [{ name: "size", type: { kind: $.TypeKind.Basic, name: "int64" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "Init", args: [{ name: "net", type: { kind: $.TypeKind.Basic, name: "string" } }, { name: "pollable", type: { kind: $.TypeKind.Basic, name: "bool" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "Pread", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "off", type: { kind: $.TypeKind.Basic, name: "int64" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "Pwrite", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "off", type: { kind: $.TypeKind.Basic, name: "int64" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "RawControl", args: [{ name: "f", type: ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "uintptr" }], results: [] } as $.FunctionTypeInfo) }], returns: [{ name: "_r0", type: "error" }] }, { name: "RawRead", args: [{ name: "f", type: ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "uintptr" }], results: [{ kind: $.TypeKind.Basic, name: "bool" }] } as $.FunctionTypeInfo) }], returns: [{ name: "_r0", type: "error" }] }, { name: "RawWrite", args: [{ name: "f", type: ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Basic, name: "uintptr" }], results: [{ kind: $.TypeKind.Basic, name: "bool" }] } as $.FunctionTypeInfo) }], returns: [{ name: "_r0", type: "error" }] }, { name: "Read", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "ReadDirent", args: [{ name: "buf", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "ReadFrom", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "syscall.Sockaddr" }, { name: "_r2", type: "error" }] }, { name: "ReadFromInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "from", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "ReadFromInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "from", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "ReadMsg", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "flags", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r2", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r3", type: "syscall.Sockaddr" }, { name: "_r4", type: "error" }] }, { name: "ReadMsgInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "flags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "sa4", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r2", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r3", type: "error" }] }, { name: "ReadMsgInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "flags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "sa6", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r2", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r3", type: "error" }] }, { name: "Seek", args: [{ name: "offset", type: { kind: $.TypeKind.Basic, name: "int64" } }, { name: "whence", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int64" } }, { name: "_r1", type: "error" }] }, { name: "SetBlocking", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "SetDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetReadDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetWriteDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "Shutdown", args: [{ name: "how", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "WaitWrite", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "Write", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "WriteMsg", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: "syscall.Sockaddr" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r2", type: "error" }] }, { name: "WriteMsgInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r2", type: "error" }] }, { name: "WriteMsgInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r2", type: "error" }] }, { name: "WriteOnce", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "WriteTo", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: "syscall.Sockaddr" }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "WriteToInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "WriteToInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "_r1", type: "error" }] }, { name: "closing", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "decref", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "destroy", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "eofError", args: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }], returns: [{ name: "_r0", type: "error" }] }, { name: "incref", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "readLock", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "readUnlock", args: [], returns: [] }, { name: "readWriteLock", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "readWriteUnlock", args: [], returns: [] }, { name: "writeLock", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "writeUnlock", args: [], returns: [] }, { name: "init", args: [], returns: [] }],
+		() => [{ name: "Accept", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "syscall.Sockaddr" }, { type: /* @__PURE__ */ $.basicType("string") }, { type: "error" }], pointerReceiver: true }, { name: "Close", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Dup", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("string") }, { type: "error" }], pointerReceiver: true }, { name: "Fchdir", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Fchmod", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Fchown", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Fstat", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Fsync", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Ftruncate", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Init", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Pread", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "Pwrite", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "RawControl", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "RawRead", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "RawWrite", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "ReadDirent", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "ReadFrom", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "syscall.Sockaddr" }, { type: "error" }], pointerReceiver: true }, { name: "ReadFromInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "ReadFromInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "ReadMsg", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "syscall.Sockaddr" }, { type: "error" }], pointerReceiver: true }, { name: "ReadMsgInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "ReadMsgInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "Seek", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int64") }, { type: "error" }], pointerReceiver: true }, { name: "SetBlocking", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetReadDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetWriteDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Shutdown", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "WaitWrite", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteMsg", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteMsgInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteMsgInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteOnce", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteTo", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteToInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "WriteToInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "closing", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "decref", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "destroy", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "eofError", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "incref", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "readLock", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "readUnlock", args: [], returns: [], pointerReceiver: true }, { name: "readWriteLock", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "readWriteUnlock", args: [], returns: [], pointerReceiver: true }, { name: "tryReadWriteLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }, { type: "error" }], pointerReceiver: true }, { name: "writeLock", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "writeUnlock", args: [], returns: [], pointerReceiver: true }, { name: "init", args: [], returns: [], pointerReceiver: true }],
 		FD,
-		[{ name: "fdmu", key: "fdmu", type: "poll.fdMutex", pkgPath: "internal/poll", index: [0], offset: 0, exported: false }, { name: "Sysfd", key: "Sysfd", type: { kind: $.TypeKind.Basic, name: "int" }, index: [1], offset: 16, exported: true }, { name: "SysFile", key: "SysFile", type: "poll.SysFile", anonymous: true, index: [2], offset: 24, exported: true }, { name: "pd", key: "pd", type: "poll.pollDesc", pkgPath: "internal/poll", index: [3], offset: 32, exported: false }, { name: "csema", key: "csema", type: { kind: $.TypeKind.Basic, name: "uint32" }, pkgPath: "internal/poll", index: [4], offset: 48, exported: false }, { name: "isBlocking", key: "isBlocking", type: { kind: $.TypeKind.Basic, name: "uint32" }, pkgPath: "internal/poll", index: [5], offset: 52, exported: false }, { name: "IsStream", key: "IsStream", type: { kind: $.TypeKind.Basic, name: "bool" }, index: [6], offset: 56, exported: true }, { name: "ZeroReadIsEOF", key: "ZeroReadIsEOF", type: { kind: $.TypeKind.Basic, name: "bool" }, index: [7], offset: 57, exported: true }, { name: "isFile", key: "isFile", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "internal/poll", index: [8], offset: 58, exported: false }]
+		() => [{ name: "fdmu", key: "fdmu", type: "poll.fdMutex" }, { name: "Sysfd", key: "Sysfd", type: /* @__PURE__ */ $.basicType("int") }, { name: "SysFile", key: "SysFile", type: "poll.SysFile", anonymous: true }, { name: "pd", key: "pd", type: "poll.pollDesc" }, { name: "csema", key: "csema", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "isBlocking", key: "isBlocking", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "IsStream", key: "IsStream", type: /* @__PURE__ */ $.basicType("bool") }, { name: "ZeroReadIsEOF", key: "ZeroReadIsEOF", type: /* @__PURE__ */ $.basicType("bool") }, { name: "isFile", key: "isFile", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
 }
 
 export const maxRW: number = 1073741824
 
-export let dupCloexecUnsupported: $.VarRef<atomic.Bool> = $.varRef($.markAsStructValue(new atomic.Bool()))
+export let dupCloexecUnsupported = $.varRef($.markAsStructValue(new atomic.Bool()))
 
 export function __goscript_set_dupCloexecUnsupported(__goscriptValue: atomic.Bool): void {
-	dupCloexecUnsupported.value = __goscriptValue
+	$.assignStruct(dupCloexecUnsupported.value, __goscriptValue)
 }
 
-export async function DupCloseOnExec(fd: number): globalThis.Promise<[number, string, $.GoError]> {
-	if (((syscall.F_DUPFD_CLOEXEC as number) != 0) && !dupCloexecUnsupported.value.Load()) {
-		let [r0, err] = unix.Fcntl(fd, syscall.F_DUPFD_CLOEXEC, 0)
+export function DupCloseOnExec(fd: number): [number, string, $.GoError] {
+	if (((1 as number) != 0) && !dupCloexecUnsupported.value.Load()) {
+		let [r0, err] = unix.Fcntl(fd, 1, 0)
 		if (err == null) {
 			return [r0, "", null]
 		}
 		{
 			let __goscriptSwitch1 = err
-			switch (true) {
-				case $.comparableEqual(__goscriptSwitch1, $.namedValueInterfaceValue<$.GoError>(syscall.EINVAL, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" })):
-				case $.comparableEqual(__goscriptSwitch1, $.namedValueInterfaceValue<$.GoError>(syscall.ENOSYS, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" })):
+			switch ((true as boolean)) {
+				case $.comparableEqual(__goscriptSwitch1, $.namedValueInterfaceValue<$.GoError>(syscall.EINVAL, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())):
+				case $.comparableEqual(__goscriptSwitch1, $.namedValueInterfaceValue<$.GoError>(syscall.ENOSYS, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())):
 				{
 					dupCloexecUnsupported.value.Store(true)
 					break
@@ -1297,10 +1311,47 @@ export async function DupCloseOnExec(fd: number): globalThis.Promise<[number, st
 
 export async function ignoringEINTRIO(fn: ((fd: number, p: $.Slice<number>) => [number, $.GoError] | globalThis.Promise<[number, $.GoError]>) | null, fd: number, p: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
 	while (true) {
-		let [n, err] = await fn!(fd, p)
-		if (!$.comparableEqual(err, syscall.EINTR)) {
+		let [n, err] = ((__goscriptAwait = fn!(fd, p), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.GoError])
+		if (!$.comparableEqual(err, $.namedValueInterfaceValue<$.GoError>(syscall.EINTR, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3()))) {
 			return [n, err]
 		}
 	}
 	throw new globalThis.Error("goscript: unreachable return")
 }
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({Error: (receiver: any) => (syscall.Errno_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Is: (receiver: any, ...args: any[]) => (syscall.Errno_Is as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Temporary: (receiver: any) => (syscall.Errno_Temporary as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Timeout: (receiver: any) => (syscall.Errno_Timeout as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.basicType("uintptr", "syscall.Errno"))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Is", [["target", "error"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Temporary", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Timeout", [], [/* @__PURE__ */ $.basicType("bool")])])
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: ["error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int"), "error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptAwait: any

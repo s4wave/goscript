@@ -12,8 +12,11 @@ import * as http from "@goscript/net/http/index.js"
 import * as cookiejar from "@goscript/net/http/cookiejar/index.js"
 import * as httptest from "@goscript/net/http/httptest/index.js"
 import * as url from "@goscript/net/url/index.js"
+import * as reflect from "@goscript/reflect/index.js"
 import * as strings from "@goscript/strings/index.js"
 import * as time from "@goscript/time/index.js"
+import * as multipart from "@goscript/mime/multipart/index.js"
+import "@goscript/mime/multipart/index.js"
 
 export class direct {
 	public declare h: http.Handler | null
@@ -57,9 +60,123 @@ export class direct {
 	static __typeInfo = $.registerStructType(
 		"main.direct",
 		() => new direct(),
-		() => [{ name: "RoundTrip", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("http.Response") }, { type: "error" }] }],
+		() => [$.methodSignature("RoundTrip", [["r", /* @__PURE__ */ $.pointerType("http.Request")]], [/* @__PURE__ */ $.pointerType("http.Response"), "error"])],
 		direct,
-		() => [{ name: "h", key: "h", type: "http.Handler" }]
+		() => [/* @__PURE__ */ $.structField("h", "http.Handler", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/http_client_and_server" })]
+	)
+}
+
+export class submission {
+	public declare Request: http.Request | $.VarRef<http.Request> | null
+
+	constructor(__goscriptValue?: boolean, Request$?: http.Request | $.VarRef<http.Request> | null) {
+		this.Request = Request$ ?? (null! as http.Request | $.VarRef<http.Request> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): submission {
+		return new submission(true, this.Request)
+	}
+
+	public __goscriptAssign(source: submission): this {
+		this.Request = source.Request
+		return this
+	}
+
+	public AddCookie(c: any): any {
+		return $.pointerValue<http.Request>(this.Request).AddCookie(c)
+	}
+
+	public BasicAuth(): any {
+		return $.pointerValue<http.Request>(this.Request).BasicAuth()
+	}
+
+	public Clone(ctx: any): any {
+		return $.pointerValue<http.Request>(this.Request).Clone(ctx)
+	}
+
+	public Context(): any {
+		return $.pointerValue<http.Request>(this.Request).Context()
+	}
+
+	public Cookie(name: any): any {
+		return $.pointerValue<http.Request>(this.Request).Cookie(name)
+	}
+
+	public Cookies(): any {
+		return $.pointerValue<http.Request>(this.Request).Cookies()
+	}
+
+	public CookiesNamed(name: any): any {
+		return $.pointerValue<http.Request>(this.Request).CookiesNamed(name)
+	}
+
+	public FormFile(key: any): any {
+		return $.pointerValue<http.Request>(this.Request).FormFile(key)
+	}
+
+	public FormValue(key: any): any {
+		return $.pointerValue<http.Request>(this.Request).FormValue(key)
+	}
+
+	public MultipartReader(): any {
+		return $.pointerValue<http.Request>(this.Request).MultipartReader()
+	}
+
+	public ParseForm(): any {
+		return $.pointerValue<http.Request>(this.Request).ParseForm()
+	}
+
+	public ParseMultipartForm(maxMemory: any): any {
+		return $.pointerValue<http.Request>(this.Request).ParseMultipartForm(maxMemory)
+	}
+
+	public PathValue(name: any): any {
+		return $.pointerValue<http.Request>(this.Request).PathValue(name)
+	}
+
+	public PostFormValue(key: any): any {
+		return $.pointerValue<http.Request>(this.Request).PostFormValue(key)
+	}
+
+	public ProtoAtLeast(major: any, minor: any): any {
+		return $.pointerValue<http.Request>(this.Request).ProtoAtLeast(major, minor)
+	}
+
+	public Referer(): any {
+		return $.pointerValue<http.Request>(this.Request).Referer()
+	}
+
+	public SetBasicAuth(username: any, password: any): any {
+		return $.pointerValue<http.Request>(this.Request).SetBasicAuth(username, password)
+	}
+
+	public SetPathValue(name: any, value: any): any {
+		return $.pointerValue<http.Request>(this.Request).SetPathValue(name, value)
+	}
+
+	public UserAgent(): any {
+		return $.pointerValue<http.Request>(this.Request).UserAgent()
+	}
+
+	public WithContext(ctx: any): any {
+		return $.pointerValue<http.Request>(this.Request).WithContext(ctx)
+	}
+
+	public Write(w: any): any {
+		return $.pointerValue<http.Request>(this.Request).Write(w)
+	}
+
+	public WriteProxy(w: any): any {
+		return $.pointerValue<http.Request>(this.Request).WriteProxy(w)
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.submission",
+		() => new submission(),
+		() => [$.methodSignature("AddCookie", [["c", /* @__PURE__ */ $.pointerType("http.Cookie")]]), $.methodSignature("BasicAuth", [], [["username", /* @__PURE__ */ $.basicType("string")], ["password", /* @__PURE__ */ $.basicType("string")], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Clone", [["ctx", "context.Context"]], [/* @__PURE__ */ $.pointerType("http.Request")]), $.methodSignature("Context", [], ["context.Context"]), $.methodSignature("Cookie", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.pointerType("http.Cookie"), "error"]), $.methodSignature("Cookies", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("http.Cookie"))]), $.methodSignature("CookiesNamed", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("http.Cookie"))]), $.methodSignature("FormFile", [["key", /* @__PURE__ */ $.basicType("string")]], ["multipart.File", /* @__PURE__ */ $.pointerType("multipart.FileHeader"), "error"]), $.methodSignature("FormValue", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("MultipartReader", [], [/* @__PURE__ */ $.pointerType("multipart.Reader"), "error"]), $.methodSignature("ParseForm", [], ["error"]), $.methodSignature("ParseMultipartForm", [["maxMemory", /* @__PURE__ */ $.basicType("int64")]], ["error"]), $.methodSignature("PathValue", [["name", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("PostFormValue", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("ProtoAtLeast", [["major", /* @__PURE__ */ $.basicType("int")], ["minor", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Referer", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("SetBasicAuth", [["username", /* @__PURE__ */ $.basicType("string")], ["password", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("SetPathValue", [["name", /* @__PURE__ */ $.basicType("string")], ["value", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("UserAgent", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("WithContext", [["ctx", "context.Context"]], [/* @__PURE__ */ $.pointerType("http.Request")]), $.methodSignature("Write", [["w", "io.Writer"]], ["error"]), $.methodSignature("WriteProxy", [["w", "io.Writer"]], ["error"])],
+		submission,
+		() => [/* @__PURE__ */ $.structField("Request", /* @__PURE__ */ $.pointerType("http.Request"), [0], 0, true, { anonymous: true })]
 	)
 }
 
@@ -224,7 +341,69 @@ export async function testCookies(): globalThis.Promise<void> {
 	fmt.Println(...(() => { const __goscriptTupleArg1 = http.ParseCookie("a=1; b;c"); return [$.interfaceValue(__goscriptTupleArg1[0], "[]*http.Cookie", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("http.Cookie"))), (__goscriptTupleArg1[1] as any)] as [any, any] })())
 }
 
+export function formRequest(contentType: string): submission {
+	const body: string = "--xB\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nbody\r\n--xB\r\nContent-Disposition: form-data; name=\"upload\"; filename=\"abc.txt\"\r\n\r\none\x00two\r\n--xB--\r\n"
+	let __goscriptTuple18: any = http.NewRequest(http.MethodPost, "/?a=query", $.pointerValueOrNil($.interfaceValue<io.Reader | null>(strings.NewReader("--xB\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nbody\r\n--xB\r\nContent-Disposition: form-data; name=\"upload\"; filename=\"abc.txt\"\r\n\r\none\x00two\r\n--xB--\r\n"), "*strings.Reader", __goscriptStatic12()))!)
+	let r: http.Request | $.VarRef<http.Request> | null = __goscriptTuple18[0]
+	http.Header_Set($.pointerValue<http.Request>(r).Header, "Content-Type", contentType)
+	return new submission(true, r)
+}
+
+export async function testMultipart(): globalThis.Promise<void> {
+	const form: string = "multipart/form-data; boundary=xB"
+	let r = $.varRef(formRequest("multipart/form-data; boundary=xB"))
+	fmt.Println("values", await $.pointerValue<http.Request>(r.value.Request).FormValue("a"), await $.pointerValue<http.Request>(r.value.Request).PostFormValue("a"))
+	let __goscriptTuple19: any = await $.pointerValue<http.Request>(r.value.Request).FormFile("upload")
+	let f: multipart.File | null = __goscriptTuple19[0]
+	let h: multipart.FileHeader | $.VarRef<multipart.FileHeader> | null = __goscriptTuple19[1]
+	let err: $.GoError = __goscriptTuple19[2]
+	let h$: multipart.FileHeader = h == null ? $.pointerTarget<multipart.FileHeader>(h) : (h as any).__isVarRef === true ? (h as any).value : (h as any).__goValue === undefined ? (h as any) : $.pointerTarget<multipart.FileHeader>(h)
+	if (err != null) {
+		$.panic((err as any))
+	}
+	let __goscriptTuple20: any = await io.ReadAll($.pointerValueOrNil((f as io.Reader | null))!)
+	let data: $.Slice<number> = __goscriptTuple20[0]
+	err = __goscriptTuple20[1]
+	await fmt.Printf("file %s %d %q %v\n", (h$ as multipart.FileHeader).Filename, $.basicInterfaceValue((h$ as multipart.FileHeader).Size, "int64"), $.interfaceValue(data, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (err as any))
+	void (__goscriptAwait = (f !== null && (f as any).__isVarRef !== true && ((f as any).__goValue === undefined || (f as any).__goType?.charCodeAt(0) !== 42) ? (f as Exclude<multipart.File, null>) : $.pointerValue<Exclude<multipart.File, null>>(f)).Close(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+	let __goscriptTuple21: any = await $.pointerValue<http.Request>(r.value.Request).FormFile("none")
+	err = __goscriptTuple21[2]
+	await fmt.Println("missing", $.comparableEqual(err, http.ErrMissingFile), (await $.pointerValue<http.Request>(r.value.Request).ParseMultipartForm(1n) as any), $.basicInterfaceValue($.sliceLen($.mapGet<string, $.Slice<string>, $.Slice<string>>($.pointerValue<http.Request>(r.value.Request).PostForm, "a", null)[0]), "int"))
+	let __goscriptTuple22: any = await $.pointerValue<http.Request>(r.value.Request).MultipartReader()
+	err = __goscriptTuple22[1]
+	await fmt.Println((err as any))
+	r.value = r.value.__goscriptAssign(formRequest("multipart/mixed; boundary=xB"))
+	let __goscriptTuple23: any = await $.pointerValue<http.Request>(r.value.Request).MultipartReader()
+	let stream: multipart.Reader | $.VarRef<multipart.Reader> | null = __goscriptTuple23[0]
+	err = __goscriptTuple23[1]
+	if (err != null) {
+		$.panic((err as any))
+	}
+	let __goscriptTuple24: any = await (stream !== null && (stream as any).__isVarRef !== true && (stream as any).__goValue === undefined ? ((stream as any) as multipart.Reader).NextPart() : multipart.Reader.prototype.NextPart.call(stream))
+	let part: multipart.Part | $.VarRef<multipart.Part> | null = __goscriptTuple24[0]
+	err = __goscriptTuple24[1]
+	if (err != null) {
+		$.panic((err as any))
+	}
+	let __goscriptTuple25: any = await io.ReadAll($.pointerValueOrNil($.interfaceValue<io.Reader | null>(part, "*multipart.Part", /* @__PURE__ */ $.pointerType("multipart.Part")))!)
+	data = __goscriptTuple25[0]
+	err = __goscriptTuple25[1]
+	await fmt.Println("part", (part !== null && (part as any).__isVarRef !== true && (part as any).__goValue === undefined ? ((part as any) as multipart.Part).FormName() : multipart.Part.prototype.FormName.call(part)), $.bytesToString(data), (err as any))
+	let __goscriptTuple26: any = await $.pointerValue<http.Request>(r.value.Request).MultipartReader()
+	err = __goscriptTuple26[1]
+	await fmt.Println((err as any), (await $.pointerValue<http.Request>(r.value.Request).ParseMultipartForm(1n) as any))
+	let __goscriptTuple27: any = await $.pointerValue<http.Request>(r.value.Request).FormFile("upload")
+	err = __goscriptTuple27[2]
+	await fmt.Println((err as any))
+	let __goscriptTuple28: any = await $.pointerValue<http.Request>(formRequest("multipart/form-data").Request).MultipartReader()
+	err = __goscriptTuple28[1]
+	fmt.Println("boundary", $.comparableEqual(err, $.interfaceValue<$.GoError>(http.ErrMissingBoundary, "*http.ProtocolError", __goscriptStatic16())))
+}
+
 export async function main(): globalThis.Promise<void> {
+	let clone: http.RoundTripper | null = $.interfaceValue<http.RoundTripper | null>(http.Transport.prototype.Clone.call($.pointerValue<http.Transport>($.mustTypeAssert<http.Transport | $.VarRef<http.Transport> | null>(http.DefaultTransport, /* @__PURE__ */ $.pointerType("http.Transport")))), "*http.Transport", __goscriptStatic17())
+	fmt.Println("transport", reflect.ValueOf((http.DefaultTransport as any)).Kind() == 22, reflect.ValueOf((clone as any)).Kind() == 22, !$.comparableEqual(clone, http.DefaultTransport))
+	await testMultipart()
 	await testClient()
 	await testWire()
 	await testCookies()
@@ -272,7 +451,7 @@ function __goscriptStatic7(): any {
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({Add: (receiver: any, ...args: any[]) => (http.Header_Add as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any) => (http.Header_Clone as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Del: (receiver: any, ...args: any[]) => (http.Header_Del as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (http.Header_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (http.Header_Set as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Values: (receiver: any, ...args: any[]) => (http.Header_Values as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Write: (receiver: any, ...args: any[]) => (http.Header_Write as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), WriteSubset: (receiver: any, ...args: any[]) => (http.Header_WriteSubset as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), get: (receiver: any, ...args: any[]) => (http.Header__get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), has: (receiver: any, ...args: any[]) => (http.Header_has as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), sortedKeyValues: (receiver: any, ...args: any[]) => (http.Header_sortedKeyValues as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), write: (receiver: any, ...args: any[]) => (http.Header_write as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), writeSubset: (receiver: any, ...args: any[]) => (http.Header_writeSubset as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic8$value ??= ({Add: (receiver: any, ...args: any[]) => (http.Header_Add as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any) => (http.Header_Clone as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Del: (receiver: any, ...args: any[]) => (http.Header_Del as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (http.Header_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (http.Header_Set as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Values: (receiver: any, ...args: any[]) => (http.Header_Values as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Write: (receiver: any, ...args: any[]) => (http.Header_Write as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), WriteSubset: (receiver: any, ...args: any[]) => (http.Header_WriteSubset as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic9$value: any
@@ -308,6 +487,16 @@ function __goscriptStatic14(): any {
 var __goscriptStatic15$value: any
 function __goscriptStatic15(): any {
 	return __goscriptStatic15$value ??= ($.overrideTypeMethods("time.Time", "time.Time", () => [$.methodSignature("Add", [["d", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], ["time.Time"]), $.methodSignature("AddDate", [["years", /* @__PURE__ */ $.basicType("int")], ["months", /* @__PURE__ */ $.basicType("int")], ["days", /* @__PURE__ */ $.basicType("int")]], ["time.Time"]), $.methodSignature("After", [["u", "time.Time"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("AppendBinary", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("AppendFormat", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["layout", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("AppendText", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("Before", [["u", "time.Time"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Clock", [], [["hour", /* @__PURE__ */ $.basicType("int")], ["min", /* @__PURE__ */ $.basicType("int")], ["sec", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Compare", [["u", "time.Time"]], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Date", [], [["year", /* @__PURE__ */ $.basicType("int")], ["month", /* @__PURE__ */ $.basicType("int", "time.Month")], ["day", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Day", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Equal", [["u", "time.Time"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Format", [["layout", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("GoString", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("GobDecode", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true), $.methodSignature("GobEncode", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("Hour", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("ISOWeek", [], [["year", /* @__PURE__ */ $.basicType("int")], ["week", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("In", [["loc", /* @__PURE__ */ $.pointerType("time.Location")]], ["time.Time"]), $.methodSignature("IsDST", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsZero", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Local", [], ["time.Time"]), $.methodSignature("Location", [], [/* @__PURE__ */ $.pointerType("time.Location")]), $.methodSignature("MarshalBinary", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("MarshalJSON", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("MarshalText", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("Minute", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Month", [], [/* @__PURE__ */ $.basicType("int", "time.Month")]), $.methodSignature("Nanosecond", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Round", [["d", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], ["time.Time"]), $.methodSignature("Second", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Sub", [["u", "time.Time"]], [/* @__PURE__ */ $.basicType("int64", "time.Duration")]), $.methodSignature("Truncate", [["d", /* @__PURE__ */ $.basicType("int64", "time.Duration")]], ["time.Time"]), $.methodSignature("UTC", [], ["time.Time"]), $.methodSignature("Unix", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("UnixMicro", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("UnixMilli", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("UnixNano", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("UnmarshalBinary", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true), $.methodSignature("UnmarshalJSON", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true), $.methodSignature("UnmarshalText", [["data", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], ["error"], true), $.methodSignature("Weekday", [], [/* @__PURE__ */ $.basicType("int", "time.Weekday")]), $.methodSignature("Year", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("YearDay", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Zone", [], [["name", /* @__PURE__ */ $.basicType("string")], ["offset", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("ZoneBounds", [], [["start", "time.Time"], ["end", "time.Time"]])]))
+}
+
+var __goscriptStatic16$value: any
+function __goscriptStatic16(): any {
+	return __goscriptStatic16$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("http.ProtocolError"), "http.ProtocolError", () => [$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Is", [["err", "error"]], [/* @__PURE__ */ $.basicType("bool")], true)]))
+}
+
+var __goscriptStatic17$value: any
+function __goscriptStatic17(): any {
+	return __goscriptStatic17$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("http.Transport"), "http.Transport", () => [$.methodSignature("CancelRequest", [["req", /* @__PURE__ */ $.pointerType("http.Request")]], [], true), $.methodSignature("Clone", [], [/* @__PURE__ */ $.pointerType("http.Transport")], true), $.methodSignature("CloseIdleConnections", [], [], true), $.methodSignature("NewClientConn", [["ctx", "context.Context"], ["scheme", /* @__PURE__ */ $.basicType("string")], ["address", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.pointerType("http.ClientConn"), "error"], true), $.methodSignature("RegisterProtocol", [["scheme", /* @__PURE__ */ $.basicType("string")], ["rt", "http.RoundTripper"]], [], true), $.methodSignature("RoundTrip", [["req", /* @__PURE__ */ $.pointerType("http.Request")]], [/* @__PURE__ */ $.pointerType("http.Response"), "error"], true)]))
 }
 
 var __goscriptAwait: any

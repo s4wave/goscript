@@ -2,232 +2,159 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as poll from "@goscript/internal/poll/index.js"
-
 import * as runtime from "@goscript/runtime/index.js"
-
 import * as time from "@goscript/time/index.js"
-
 import * as os from "@goscript/os/index.js"
-
 import * as syscall from "@goscript/syscall/index.js"
-
 import type * as netip from "@goscript/net/netip/index.js"
-
 import * as atomic from "@goscript/sync/atomic/index.js"
-
 import * as __goscript_error_posix from "./error_posix.gs.ts"
-
-import * as __goscript_fd_js from "./fd_js.gs.ts"
-
-import * as __goscript_ip from "./ip.gs.ts"
-
+import type * as __goscript_fd_js from "./fd_js.gs.ts"
+import type * as __goscript_ip from "./ip.gs.ts"
 import * as __goscript_iprawsock_posix from "./iprawsock_posix.gs.ts"
-
-import * as __goscript_net from "./net.gs.ts"
-
+import type * as __goscript_net from "./net.gs.ts"
 import * as __goscript_net_fake from "./net_fake.gs.ts"
-
-import * as __goscript_sockaddr_posix from "./sockaddr_posix.gs.ts"
-
+import type * as __goscript_sockaddr_posix from "./sockaddr_posix.gs.ts"
 import * as __goscript_tcpsock from "./tcpsock.gs.ts"
-
 import * as __goscript_tcpsock_posix from "./tcpsock_posix.gs.ts"
-
 import * as __goscript_udpsock from "./udpsock.gs.ts"
-
 import * as __goscript_udpsock_posix from "./udpsock_posix.gs.ts"
-
 import * as __goscript_unixsock_posix from "./unixsock_posix.gs.ts"
-import "@goscript/internal/poll/index.js"
-import "@goscript/runtime/index.js"
 import "@goscript/time/index.js"
-import "@goscript/os/index.js"
 import "@goscript/syscall/index.js"
 import "@goscript/sync/atomic/index.js"
-import "./error_posix.gs.ts"
-import "./fd_js.gs.ts"
-import "./ip.gs.ts"
 import "./iprawsock_posix.gs.ts"
-import "./net.gs.ts"
 import "./net_fake.gs.ts"
-import "./sockaddr_posix.gs.ts"
-import "./tcpsock.gs.ts"
 import "./tcpsock_posix.gs.ts"
-import "./udpsock.gs.ts"
 import "./udpsock_posix.gs.ts"
 import "./unixsock_posix.gs.ts"
 
 export class netFD {
-	public get pfd(): poll.FD {
-		return this._fields.pfd.value
-	}
-	public set pfd(value: poll.FD) {
-		this._fields.pfd.value = value
-	}
+	public declare pfd: poll.FD
 
 	// immutable until Close
-	public get family(): number {
-		return this._fields.family.value
-	}
-	public set family(value: number) {
-		this._fields.family.value = value
-	}
+	public declare family: number
 
-	public get sotype(): number {
-		return this._fields.sotype.value
-	}
-	public set sotype(value: number) {
-		this._fields.sotype.value = value
-	}
+	public declare sotype: number
 
-	public get isConnected(): boolean {
-		return this._fields.isConnected.value
-	}
-	public set isConnected(value: boolean) {
-		this._fields.isConnected.value = value
-	}
+	public declare isConnected: boolean
 
-	public get net(): string {
-		return this._fields.net.value
-	}
-	public set net(value: string) {
-		this._fields.net.value = value
-	}
+	public declare net: string
 
-	public get laddr(): __goscript_net.Addr | null {
-		return this._fields.laddr.value
-	}
-	public set laddr(value: __goscript_net.Addr | null) {
-		this._fields.laddr.value = value
-	}
+	public declare laddr: __goscript_net.Addr | null
 
-	public get raddr(): __goscript_net.Addr | null {
-		return this._fields.raddr.value
-	}
-	public set raddr(value: __goscript_net.Addr | null) {
-		this._fields.raddr.value = value
-	}
+	public declare raddr: __goscript_net.Addr | null
 
-	public get fakeNetFD(): __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null {
-		return this._fields.fakeNetFD.value
-	}
-	public set fakeNetFD(value: __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null) {
-		this._fields.fakeNetFD.value = value
-	}
+	public declare fakeNetFD: __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null
 
-	public _fields: {
-		pfd: $.VarRef<poll.FD>
-		family: $.VarRef<number>
-		sotype: $.VarRef<number>
-		isConnected: $.VarRef<boolean>
-		net: $.VarRef<string>
-		laddr: $.VarRef<__goscript_net.Addr | null>
-		raddr: $.VarRef<__goscript_net.Addr | null>
-		fakeNetFD: $.VarRef<__goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null>
-	}
-
-	constructor(init?: Partial<{pfd?: poll.FD, family?: number, sotype?: number, isConnected?: boolean, net?: string, laddr?: __goscript_net.Addr | null, raddr?: __goscript_net.Addr | null, fakeNetFD?: __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null}>) {
-		this._fields = {
-			pfd: $.varRef(init?.pfd ? $.markAsStructValue($.cloneStructValue(init.pfd)) : $.markAsStructValue(new poll.FD())),
-			family: $.varRef(init?.family ?? (0 as number)),
-			sotype: $.varRef(init?.sotype ?? (0 as number)),
-			isConnected: $.varRef(init?.isConnected ?? (false as boolean)),
-			net: $.varRef(init?.net ?? ("" as string)),
-			laddr: $.varRef(init?.laddr ?? (null! as __goscript_net.Addr | null)),
-			raddr: $.varRef(init?.raddr ?? (null! as __goscript_net.Addr | null)),
-			fakeNetFD: $.varRef(init?.fakeNetFD ?? (null! as __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null))
-		}
+	constructor(__goscriptValue?: boolean, pfd$?: poll.FD, family$?: number, sotype$?: number, isConnected$?: boolean, net$?: string, laddr$?: __goscript_net.Addr | null, raddr$?: __goscript_net.Addr | null, fakeNetFD$?: __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null) {
+		this.pfd = pfd$ ?? new poll.FD(true)
+		this.family = family$ ?? 0
+		this.sotype = sotype$ ?? 0
+		this.isConnected = isConnected$ ?? false
+		this.net = net$ ?? ""
+		this.laddr = laddr$ ?? (null! as __goscript_net.Addr | null)
+		this.raddr = raddr$ ?? (null! as __goscript_net.Addr | null)
+		this.fakeNetFD = fakeNetFD$ ?? (null! as __goscript_net_fake.fakeNetFD | $.VarRef<__goscript_net_fake.fakeNetFD> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): netFD {
-		const cloned = new netFD()
-		cloned._fields = {
-			pfd: $.varRef($.markAsStructValue($.cloneStructValue(this._fields.pfd.value))),
-			family: $.varRef(this._fields.family.value),
-			sotype: $.varRef(this._fields.sotype.value),
-			isConnected: $.varRef(this._fields.isConnected.value),
-			net: $.varRef(this._fields.net.value),
-			laddr: $.varRef(this._fields.laddr.value),
-			raddr: $.varRef(this._fields.raddr.value),
-			fakeNetFD: $.varRef(this._fields.fakeNetFD.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new netFD(true, this.pfd.clone(), this.family, this.sotype, this.isConnected, this.net, this.laddr, this.raddr, this.fakeNetFD)
+	}
+
+	public __goscriptAssign(source: netFD): this {
+		this.pfd.__goscriptAssign(source.pfd)
+		this.family = source.family
+		this.sotype = source.sotype
+		this.isConnected = source.isConnected
+		this.net = source.net
+		this.laddr = $.assignFieldValue(this.laddr, source.laddr)
+		this.raddr = $.assignFieldValue(this.raddr, source.raddr)
+		this.fakeNetFD = source.fakeNetFD
+		return this
 	}
 
 	public async Close(): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.Close.call($.pointerValue<netFD>(fd).fakeNetFD)
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.Close.call((fd$ as netFD).fakeNetFD)
 		}
 		// TODO Replace with runtime.AddCleanup.
-		runtime.SetFinalizer($.interfaceValue(fd, "*net.netFD", { kind: $.TypeKind.Pointer, elemType: "net.netFD" }), null)
-		return $.pointerValue<netFD>(fd).pfd.Close()
+		runtime.SetFinalizer($.interfaceValue(fd, "*net.netFD", /* @__PURE__ */ $.pointerType("net.netFD")), null)
+		return (fd$ as netFD).pfd.Close()
 	}
 
 	public async Read(p: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		let n: number = 0
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		let n = 0
 		let err: $.GoError = null! as $.GoError
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.Read.call($.pointerValue<netFD>(fd).fakeNetFD, p)
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.Read.call((fd$ as netFD).fakeNetFD, p)
 		}
-		let __goscriptTuple0: any = await $.pointerValue<netFD>(fd).pfd.Read(p)
+		let __goscriptTuple0: any = await poll.FD.prototype.Read.call($.fieldRef($.pointedPart<netFD>(fd), "pfd"), p)
 		n = __goscriptTuple0[0]
 		err = __goscriptTuple0[1]
-		runtime.KeepAlive($.interfaceValue(fd, "*net.netFD", { kind: $.TypeKind.Pointer, elemType: "net.netFD" }))
+		runtime.KeepAlive($.interfaceValue(fd, "*net.netFD", /* @__PURE__ */ $.pointerType("net.netFD")))
 		return [n, __goscript_error_posix.wrapSyscallError("fd_read", err)]
 	}
 
 	public async SetDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.SetDeadline.call($.pointerValue<netFD>(fd).fakeNetFD, $.markAsStructValue($.cloneStructValue(t)))
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.SetDeadline.call((fd$ as netFD).fakeNetFD, t)
 		}
-		return $.pointerValue<netFD>(fd).pfd.SetDeadline($.markAsStructValue($.cloneStructValue(t)))
+		return (fd$ as netFD).pfd.SetDeadline(t)
 	}
 
 	public async SetReadDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.SetReadDeadline.call($.pointerValue<netFD>(fd).fakeNetFD, $.markAsStructValue($.cloneStructValue(t)))
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.SetReadDeadline.call((fd$ as netFD).fakeNetFD, t)
 		}
-		return $.pointerValue<netFD>(fd).pfd.SetReadDeadline($.markAsStructValue($.cloneStructValue(t)))
+		return (fd$ as netFD).pfd.SetReadDeadline(t)
 	}
 
 	public async SetWriteDeadline(t: time.Time): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.SetWriteDeadline.call($.pointerValue<netFD>(fd).fakeNetFD, $.markAsStructValue($.cloneStructValue(t)))
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.SetWriteDeadline.call((fd$ as netFD).fakeNetFD, t)
 		}
-		return $.pointerValue<netFD>(fd).pfd.SetWriteDeadline($.markAsStructValue($.cloneStructValue(t)))
+		return (fd$ as netFD).pfd.SetWriteDeadline(t)
 	}
 
 	public async Write(p: $.Slice<number>): globalThis.Promise<[number, $.GoError]> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		let nn: number = 0
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		let nn = 0
 		let err: $.GoError = null! as $.GoError
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.Write.call($.pointerValue<netFD>(fd).fakeNetFD, p)
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.Write.call((fd$ as netFD).fakeNetFD, p)
 		}
-		let __goscriptTuple1: any = await $.pointerValue<netFD>(fd).pfd.Write(p)
+		let __goscriptTuple1: any = await poll.FD.prototype.Write.call($.fieldRef($.pointedPart<netFD>(fd), "pfd"), p)
 		nn = __goscriptTuple1[0]
 		err = __goscriptTuple1[1]
-		runtime.KeepAlive($.interfaceValue(fd, "*net.netFD", { kind: $.TypeKind.Pointer, elemType: "net.netFD" }))
+		runtime.KeepAlive($.interfaceValue(fd, "*net.netFD", /* @__PURE__ */ $.pointerType("net.netFD")))
 		return [nn, __goscript_error_posix.wrapSyscallError("fd_write", err)]
 	}
 
 	public async accept(): globalThis.Promise<[netFD | $.VarRef<netFD> | null, $.GoError]> {
-		const fd: netFD | $.VarRef<netFD> | null = this
+		const fd: netFD | $.VarRef<netFD> | null = this;
 		let netfd: netFD | $.VarRef<netFD> | null = null! as netFD | $.VarRef<netFD> | null
 		let err: $.GoError = null! as $.GoError
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.accept.call($.pointerValue<netFD>(fd).fakeNetFD, $.pointerValue<netFD>(fd).laddr)
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.accept.call((fd$ as netFD).fakeNetFD, (fd$ as netFD).laddr)
 		}
-		let __goscriptTuple2: any = await $.pointerValue<netFD>(fd).pfd.Accept()
-		let d = __goscriptTuple2[0]
-		let errcall = __goscriptTuple2[2]
+		let __goscriptTuple2: any = await poll.FD.prototype.Accept.call($.fieldRef($.pointedPart<netFD>(fd), "pfd"))
+		let d: number = __goscriptTuple2[0]
+		let errcall: string = __goscriptTuple2[2]
 		err = __goscriptTuple2[3]
 		if (err != null) {
 			if (!$.stringEqual(errcall, "")) {
@@ -237,9 +164,9 @@ export class netFD {
 		}
 		netfd = newFD("tcp", d)
 		{
-			err = netFD.prototype.init.call(netfd)
+			err = (netfd !== null && (netfd as any).__isVarRef !== true && (netfd as any).__goValue === undefined ? ((netfd as any) as netFD).init() : netFD.prototype.init.call(netfd))
 			if (err != null) {
-				await netFD.prototype.Close.call(netfd)
+				await (netfd !== null && (netfd as any).__isVarRef !== true && (netfd as any).__goValue === undefined ? ((netfd as any) as netFD).Close() : netFD.prototype.Close.call(netfd))
 				return [null, err]
 			}
 		}
@@ -247,12 +174,13 @@ export class netFD {
 	}
 
 	public addrFunc(): ((_p0: syscall.Sockaddr | null) => __goscript_net.Addr | null | globalThis.Promise<__goscript_net.Addr | null>) | null {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		switch ($.pointerValue<netFD>(fd).family) {
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		switch ((fd$ as netFD).family) {
 			case syscall.AF_INET:
 			case syscall.AF_INET6:
 			{
-				switch ($.pointerValue<netFD>(fd).sotype) {
+				switch ((fd$ as netFD).sotype) {
 					case syscall.SOCK_STREAM:
 					{
 						return __goscript_tcpsock_posix.sockaddrToTCP
@@ -273,7 +201,7 @@ export class netFD {
 			}
 			case syscall.AF_UNIX:
 			{
-				switch ($.pointerValue<netFD>(fd).sotype) {
+				switch ((fd$ as netFD).sotype) {
 					case syscall.SOCK_STREAM:
 					{
 						return __goscript_unixsock_posix.sockaddrToUnix
@@ -295,50 +223,55 @@ export class netFD {
 		}
 		return $.functionValue((_p0: syscall.Sockaddr | null): __goscript_net.Addr | null => {
 			return null
-		}, ({ kind: $.TypeKind.Function, params: ["syscall.Sockaddr"], results: ["net.Addr"] } as $.FunctionTypeInfo))
+		}, __goscriptStatic0())
 	}
 
 	public async closeRead(): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.closeRead.call($.pointerValue<netFD>(fd).fakeNetFD)
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.closeRead.call((fd$ as netFD).fakeNetFD)
 		}
-		return os.NewSyscallError("closeRead", $.namedValueInterfaceValue<$.GoError>(syscall.ENOTSUP, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" }))
+		return os.NewSyscallError("closeRead", $.namedValueInterfaceValue<$.GoError>(syscall.ENOTSUP, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())!)
 	}
 
 	public async closeWrite(): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
-			return __goscript_net_fake.fakeNetFD.prototype.closeWrite.call($.pointerValue<netFD>(fd).fakeNetFD)
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
+			return __goscript_net_fake.fakeNetFD.prototype.closeWrite.call((fd$ as netFD).fakeNetFD)
 		}
-		return os.NewSyscallError("closeRead", $.namedValueInterfaceValue<$.GoError>(syscall.ENOTSUP, "syscall.Errno", {"Error": syscall.Errno_Error}, { kind: $.TypeKind.Basic, name: "uintptr", typeName: "syscall.Errno" }))
+		return os.NewSyscallError("closeRead", $.namedValueInterfaceValue<$.GoError>(syscall.ENOTSUP, "syscall.Errno", __goscriptStatic1(), __goscriptStatic2(), __goscriptStatic3())!)
 	}
 
 	public init(): $.GoError {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		return $.pointerValue<netFD>(fd).pfd.Init($.pointerValue<netFD>(fd).net, true)
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		return poll.FD.prototype.Init.call($.fieldRef($.pointedPart<netFD>(fd), "pfd"), (fd$ as netFD).net, true)
 	}
 
 	public name(): string {
-		const fd: netFD | $.VarRef<netFD> | null = this
+		const fd: netFD | $.VarRef<netFD> | null = this;
 		return "unknown"
 	}
 
 	public setAddr(laddr: __goscript_net.Addr | null, raddr: __goscript_net.Addr | null): void {
-		let fd: netFD | $.VarRef<netFD> | null = this
-		$.pointerValue<netFD>(fd).laddr = laddr
-		$.pointerValue<netFD>(fd).raddr = raddr
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd);
+		;(fd$ as netFD).laddr = laddr;
+		;(fd$ as netFD).raddr = raddr
 		// TODO Replace with runtime.AddCleanup.
-		runtime.SetFinalizer($.interfaceValue(fd, "*net.netFD", { kind: $.TypeKind.Pointer, elemType: "net.netFD" }), $.interfaceValue($.functionValue(async (fd: netFD | $.VarRef<netFD> | null): globalThis.Promise<$.GoError> => await $.pointerValue<netFD>(fd).Close(), ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Pointer, elemType: "net.netFD" }], results: ["error"] } as $.FunctionTypeInfo)), "func(*net.netFD) error", ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Pointer, elemType: "net.netFD" }], results: ["error"] } as $.FunctionTypeInfo)))
+		runtime.SetFinalizer($.interfaceValue(fd, "*net.netFD", /* @__PURE__ */ $.pointerType("net.netFD")), $.interfaceValue($.functionValue(async (fd: netFD | $.VarRef<netFD> | null): globalThis.Promise<$.GoError> => await (fd !== null && (fd as any).__isVarRef !== true && (fd as any).__goValue === undefined ? ((fd as any) as netFD).Close() : netFD.prototype.Close.call(fd)), __goscriptStatic4()), "func(*net.netFD) error", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("net.netFD")], results: ["error"] } as $.FunctionTypeInfo)))
 	}
 
 	public async shutdown(how: number): globalThis.Promise<$.GoError> {
-		const fd: netFD | $.VarRef<netFD> | null = this
-		if ($.pointerValue<netFD>(fd).fakeNetFD != null) {
+		const fd: netFD | $.VarRef<netFD> | null = this;
+		const fd$: netFD = fd == null ? $.pointerTarget<netFD>(fd) : (fd as any).__isVarRef === true ? (fd as any).value : (fd as any).__goValue === undefined ? (fd as any) : $.pointerTarget<netFD>(fd)
+		if ((fd$ as netFD).fakeNetFD != null) {
 			return null
 		}
-		let err = await $.pointerValue<netFD>(fd).pfd.Shutdown(how)
-		runtime.KeepAlive($.interfaceValue(fd, "*net.netFD", { kind: $.TypeKind.Pointer, elemType: "net.netFD" }))
+		let err = await poll.FD.prototype.Shutdown.call($.fieldRef($.pointedPart<netFD>(fd), "pfd"), how)
+		runtime.KeepAlive($.interfaceValue(fd, "*net.netFD", /* @__PURE__ */ $.pointerType("net.netFD")))
 		return __goscript_error_posix.wrapSyscallError("shutdown", err)
 	}
 
@@ -413,26 +346,23 @@ export class netFD {
 	static __typeInfo = $.registerStructType(
 		"net.netFD",
 		() => new netFD(),
-		[{ name: "Close", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "Read", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "SetDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetReadDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "SetWriteDeadline", args: [{ name: "t", type: "time.Time" }], returns: [{ name: "_r0", type: "error" }] }, { name: "Write", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "nn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "accept", args: [], returns: [{ name: "netfd", type: { kind: $.TypeKind.Pointer, elemType: "net.netFD" } }, { name: "err", type: "error" }] }, { name: "addrFunc", args: [], returns: [{ name: "_r0", type: ({ kind: $.TypeKind.Function, params: ["syscall.Sockaddr"], results: ["net.Addr"] } as $.FunctionTypeInfo) }] }, { name: "closeRead", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "closeWrite", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "init", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "name", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "setAddr", args: [{ name: "laddr", type: "net.Addr" }, { name: "raddr", type: "net.Addr" }], returns: [] }, { name: "shutdown", args: [{ name: "how", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "assignFakeAddr", args: [{ name: "addr", type: "net.sockaddr" }], returns: [{ name: "_r0", type: "error" }] }, { name: "dup", args: [], returns: [{ name: "f", type: { kind: $.TypeKind.Pointer, elemType: "os.File" } }, { name: "err", type: "error" }] }, { name: "readFrom", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "sa", type: "syscall.Sockaddr" }, { name: "err", type: "error" }] }, { name: "readFromInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "readFromInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "readMsg", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "flags", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "oobn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "retflags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "sa", type: "syscall.Sockaddr" }, { name: "err", type: "error" }] }, { name: "readMsgInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "flags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "oobn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "retflags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "readMsgInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "flags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "oobn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "retflags", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "setLinger", args: [{ name: "sec", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "setReadBuffer", args: [{ name: "bytes", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "setWriteBuffer", args: [{ name: "bytes", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: "error" }] }, { name: "writeMsg", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: "syscall.Sockaddr" }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "oobn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "writeMsgInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa4", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "oobn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "writeMsgInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "oob", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa6", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "oobn", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "writeTo", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: "syscall.Sockaddr" }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "writeToInet4", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet4" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }, { name: "writeToInet6", args: [{ name: "p", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "sa", type: { kind: $.TypeKind.Pointer, elemType: "syscall.SockaddrInet6" } }], returns: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }, { name: "err", type: "error" }] }],
+		() => [{ name: "Close", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Read", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "SetDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetReadDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "SetWriteDeadline", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }, { name: "accept", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("net.netFD") }, { type: "error" }], pointerReceiver: true }, { name: "addrFunc", args: [], returns: [{ type: ({ kind: $.TypeKind.Function, params: ["syscall.Sockaddr"], results: ["net.Addr"] } as $.FunctionTypeInfo) }], pointerReceiver: true }, { name: "closeRead", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "closeWrite", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "init", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "name", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "setAddr", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "shutdown", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "assignFakeAddr", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "dup", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("os.File") }, { type: "error" }] }, { name: "readFrom", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "syscall.Sockaddr" }, { type: "error" }] }, { name: "readFromInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "readFromInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "readMsg", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "syscall.Sockaddr" }, { type: "error" }] }, { name: "readMsgInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "readMsgInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "setLinger", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "setReadBuffer", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "setWriteBuffer", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }] }, { name: "writeMsg", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "writeMsgInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "writeMsgInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "writeTo", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "writeToInet4", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }, { name: "writeToInet6", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }] }],
 		netFD,
-		[{ name: "pfd", key: "pfd", type: "poll.FD", pkgPath: "net", index: [0], offset: 0, exported: false }, { name: "family", key: "family", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "net", index: [1], offset: 64, exported: false }, { name: "sotype", key: "sotype", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "net", index: [2], offset: 72, exported: false }, { name: "isConnected", key: "isConnected", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "net", index: [3], offset: 80, exported: false }, { name: "net", key: "net", type: { kind: $.TypeKind.Basic, name: "string" }, pkgPath: "net", index: [4], offset: 88, exported: false }, { name: "laddr", key: "laddr", type: "net.Addr", pkgPath: "net", index: [5], offset: 104, exported: false }, { name: "raddr", key: "raddr", type: "net.Addr", pkgPath: "net", index: [6], offset: 120, exported: false }, { name: "fakeNetFD", key: "fakeNetFD", type: { kind: $.TypeKind.Pointer, elemType: "net.fakeNetFD" }, pkgPath: "net", anonymous: true, index: [7], offset: 136, exported: false }]
+		() => [{ name: "pfd", key: "pfd", type: "poll.FD" }, { name: "family", key: "family", type: /* @__PURE__ */ $.basicType("int") }, { name: "sotype", key: "sotype", type: /* @__PURE__ */ $.basicType("int") }, { name: "isConnected", key: "isConnected", type: /* @__PURE__ */ $.basicType("bool") }, { name: "net", key: "net", type: /* @__PURE__ */ $.basicType("string") }, { name: "laddr", key: "laddr", type: "net.Addr" }, { name: "raddr", key: "raddr", type: "net.Addr" }, { name: "fakeNetFD", key: "fakeNetFD", type: /* @__PURE__ */ $.pointerType("net.fakeNetFD"), anonymous: true }]
 	)
 }
 
 export class unknownAddr {
-	public _fields: {
-	}
-
-	constructor(init?: Partial<{}>) {
-		this._fields = {
-		}
+	constructor(__goscriptValue?: boolean) {
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): unknownAddr {
-		const cloned = new unknownAddr()
-		cloned._fields = {
-		}
-		return $.markAsStructValue(cloned)
+		return new unknownAddr(true)
+	}
+
+	public __goscriptAssign(source: unknownAddr): this {
+		return this
 	}
 
 	public Network(): string {
@@ -446,9 +376,8 @@ export class unknownAddr {
 	static __typeInfo = $.registerStructType(
 		"net.unknownAddr",
 		() => new unknownAddr(),
-		[{ name: "Network", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "String", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }],
-		unknownAddr,
-		[]
+		() => [{ name: "Network", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }] }],
+		unknownAddr
 	)
 }
 
@@ -457,7 +386,7 @@ export const readSyscallName: string = "fd_read"
 export const writeSyscallName: string = "fd_write"
 
 export function newFD(net: string, sysfd: number): netFD | $.VarRef<netFD> | null {
-	return newPollFD(net, $.markAsStructValue(new poll.FD({Sysfd: sysfd, IsStream: true, ZeroReadIsEOF: true})))
+	return newPollFD(net, new poll.FD(true, undefined, sysfd, undefined, undefined, undefined, undefined, true, true))
 }
 
 export function newPollFD(net: string, pfd: poll.FD): netFD | $.VarRef<netFD> | null {
@@ -473,22 +402,47 @@ export function newPollFD(net: string, pfd: poll.FD): netFD | $.VarRef<netFD> | 
 	switch (net) {
 		case "tcp":
 		{
-			laddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_tcpsock.TCPAddr(), "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" })
-			raddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_tcpsock.TCPAddr(), "*net.TCPAddr", { kind: $.TypeKind.Pointer, elemType: "net.TCPAddr" })
+			laddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_tcpsock.TCPAddr(), "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr"))
+			raddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_tcpsock.TCPAddr(), "*net.TCPAddr", /* @__PURE__ */ $.pointerType("net.TCPAddr"))
 			break
 		}
 		case "udp":
 		{
-			laddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_udpsock.UDPAddr(), "*net.UDPAddr", { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" })
-			raddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_udpsock.UDPAddr(), "*net.UDPAddr", { kind: $.TypeKind.Pointer, elemType: "net.UDPAddr" })
+			laddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_udpsock.UDPAddr(), "*net.UDPAddr", /* @__PURE__ */ $.pointerType("net.UDPAddr"))
+			raddr = $.interfaceValue<__goscript_net.Addr | null>(new __goscript_udpsock.UDPAddr(), "*net.UDPAddr", /* @__PURE__ */ $.pointerType("net.UDPAddr"))
 			break
 		}
 		default:
 		{
-			laddr = $.interfaceValue<__goscript_net.Addr | null>($.markAsStructValue(new unknownAddr()), "net.unknownAddr", "net.unknownAddr")
-			raddr = $.interfaceValue<__goscript_net.Addr | null>($.markAsStructValue(new unknownAddr()), "net.unknownAddr", "net.unknownAddr")
+			laddr = $.structInterfaceValue<__goscript_net.Addr | null>(new unknownAddr(true), "net.unknownAddr", "net.unknownAddr")
+			raddr = $.structInterfaceValue<__goscript_net.Addr | null>(new unknownAddr(true), "net.unknownAddr", "net.unknownAddr")
 			break
 		}
 	}
-	return new netFD({pfd: $.markAsStructValue($.cloneStructValue(pfd)), net: net, laddr: laddr, raddr: raddr})
+	return new netFD(false, (pfd).clone(), undefined, undefined, undefined, net, laddr, raddr)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: ["syscall.Sockaddr"], results: ["net.Addr"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({Error: (receiver: any) => (syscall.Errno_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Is: (receiver: any, ...args: any[]) => (syscall.Errno_Is as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Temporary: (receiver: any) => (syscall.Errno_Temporary as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Timeout: (receiver: any) => (syscall.Errno_Timeout as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (/* @__PURE__ */ $.basicType("uintptr", "syscall.Errno"))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Is", [["target", "error"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Temporary", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Timeout", [], [/* @__PURE__ */ $.basicType("bool")])])
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("net.netFD")], results: ["error"] } as $.FunctionTypeInfo))
 }

@@ -2,211 +2,137 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as bytes from "@goscript/bytes/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-
 import * as io from "@goscript/io/index.js"
-
 import * as utf8 from "@goscript/unicode/utf8/index.js"
-
-import * as __goscript_bufio from "./bufio.gs.ts"
-import "@goscript/bytes/index.js"
-import "@goscript/errors/index.js"
+import type * as __goscript_bufio from "./bufio.gs.ts"
+import "@goscript/strings/index.js"
 import "@goscript/io/index.js"
-import "@goscript/unicode/utf8/index.js"
-import "./bufio.gs.ts"
 
 export type SplitFunc = ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null
 
 export class Scanner {
-	public get r(): io.Reader | null {
-		return this._fields.r.value
-	}
-	public set r(value: io.Reader | null) {
-		this._fields.r.value = value
-	}
+	public declare r: io.Reader | null
 
-	public get split(): ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null {
-		return this._fields.split.value
-	}
-	public set split(value: ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null) {
-		this._fields.split.value = value
-	}
+	public declare split: ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null
 
-	public get maxTokenSize(): number {
-		return this._fields.maxTokenSize.value
-	}
-	public set maxTokenSize(value: number) {
-		this._fields.maxTokenSize.value = value
-	}
+	public declare maxTokenSize: number
 
-	public get token(): $.Slice<number> {
-		return this._fields.token.value
-	}
-	public set token(value: $.Slice<number>) {
-		this._fields.token.value = value
-	}
+	public declare token: $.Slice<number>
 
-	public get buf(): $.Slice<number> {
-		return this._fields.buf.value
-	}
-	public set buf(value: $.Slice<number>) {
-		this._fields.buf.value = value
-	}
+	public declare buf: $.Slice<number>
 
-	public get start(): number {
-		return this._fields.start.value
-	}
-	public set start(value: number) {
-		this._fields.start.value = value
-	}
+	public declare start: number
 
-	public get end(): number {
-		return this._fields.end.value
-	}
-	public set end(value: number) {
-		this._fields.end.value = value
-	}
+	public declare end: number
 
-	public get err(): $.GoError {
-		return this._fields.err.value
-	}
-	public set err(value: $.GoError) {
-		this._fields.err.value = value
-	}
+	public declare err: $.GoError
 
-	public get empties(): number {
-		return this._fields.empties.value
-	}
-	public set empties(value: number) {
-		this._fields.empties.value = value
-	}
+	public declare empties: number
 
-	public get scanCalled(): boolean {
-		return this._fields.scanCalled.value
-	}
-	public set scanCalled(value: boolean) {
-		this._fields.scanCalled.value = value
-	}
+	public declare scanCalled: boolean
 
-	public get done(): boolean {
-		return this._fields.done.value
-	}
-	public set done(value: boolean) {
-		this._fields.done.value = value
-	}
+	public declare done: boolean
 
-	public _fields: {
-		r: $.VarRef<io.Reader | null>
-		split: $.VarRef<((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null>
-		maxTokenSize: $.VarRef<number>
-		token: $.VarRef<$.Slice<number>>
-		buf: $.VarRef<$.Slice<number>>
-		start: $.VarRef<number>
-		end: $.VarRef<number>
-		err: $.VarRef<$.GoError>
-		empties: $.VarRef<number>
-		scanCalled: $.VarRef<boolean>
-		done: $.VarRef<boolean>
-	}
-
-	constructor(init?: Partial<{r?: io.Reader | null, split?: ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null, maxTokenSize?: number, token?: $.Slice<number>, buf?: $.Slice<number>, start?: number, end?: number, err?: $.GoError, empties?: number, scanCalled?: boolean, done?: boolean}>) {
-		this._fields = {
-			r: $.varRef(init?.r ?? (null! as io.Reader | null)),
-			split: $.varRef(init?.split ?? (null! as ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null)),
-			maxTokenSize: $.varRef(init?.maxTokenSize ?? (0 as number)),
-			token: $.varRef(init?.token ?? (null! as $.Slice<number>)),
-			buf: $.varRef(init?.buf ?? (null! as $.Slice<number>)),
-			start: $.varRef(init?.start ?? (0 as number)),
-			end: $.varRef(init?.end ?? (0 as number)),
-			err: $.varRef(init?.err ?? (null! as $.GoError)),
-			empties: $.varRef(init?.empties ?? (0 as number)),
-			scanCalled: $.varRef(init?.scanCalled ?? (false as boolean)),
-			done: $.varRef(init?.done ?? (false as boolean))
-		}
+	constructor(__goscriptValue?: boolean, r$?: io.Reader | null, split$?: ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null, maxTokenSize$?: number, token$?: $.Slice<number>, buf$?: $.Slice<number>, start$?: number, end$?: number, err$?: $.GoError, empties$?: number, scanCalled$?: boolean, done$?: boolean) {
+		this.r = r$ ?? (null! as io.Reader | null)
+		this.split = split$ ?? (null! as ((data: $.Slice<number>, atEOF: boolean) => [number, $.Slice<number>, $.GoError] | globalThis.Promise<[number, $.Slice<number>, $.GoError]>) | null)
+		this.maxTokenSize = maxTokenSize$ ?? 0
+		this.token = token$ ?? (null! as $.Slice<number>)
+		this.buf = buf$ ?? (null! as $.Slice<number>)
+		this.start = start$ ?? 0
+		this.end = end$ ?? 0
+		this.err = err$ ?? (null! as $.GoError)
+		this.empties = empties$ ?? 0
+		this.scanCalled = scanCalled$ ?? false
+		this.done = done$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Scanner {
-		const cloned = new Scanner()
-		cloned._fields = {
-			r: $.varRef(this._fields.r.value),
-			split: $.varRef(this._fields.split.value),
-			maxTokenSize: $.varRef(this._fields.maxTokenSize.value),
-			token: $.varRef(this._fields.token.value),
-			buf: $.varRef(this._fields.buf.value),
-			start: $.varRef(this._fields.start.value),
-			end: $.varRef(this._fields.end.value),
-			err: $.varRef(this._fields.err.value),
-			empties: $.varRef(this._fields.empties.value),
-			scanCalled: $.varRef(this._fields.scanCalled.value),
-			done: $.varRef(this._fields.done.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new Scanner(true, this.r, this.split, this.maxTokenSize, this.token, this.buf, this.start, this.end, this.err, this.empties, this.scanCalled, this.done)
+	}
+
+	public __goscriptAssign(source: Scanner): this {
+		this.r = $.assignFieldValue(this.r, source.r)
+		this.split = source.split
+		this.maxTokenSize = source.maxTokenSize
+		this.token = source.token
+		this.buf = source.buf
+		this.start = source.start
+		this.end = source.end
+		this.err = $.assignFieldValue(this.err, source.err)
+		this.empties = source.empties
+		this.scanCalled = source.scanCalled
+		this.done = source.done
+		return this
 	}
 
 	public Buffer(buf: $.Slice<number>, max: number): void {
-		let s: Scanner | $.VarRef<Scanner> | null = this
-		if ($.pointerValue<Scanner>(s).scanCalled) {
+		const s: Scanner | $.VarRef<Scanner> | null = this;
+		const s$: Scanner = s == null ? $.pointerTarget<Scanner>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Scanner>(s)
+		if ((s$ as Scanner).scanCalled) {
 			$.panic("Buffer called after Scan")
 		}
-		$.pointerValue<Scanner>(s).buf = $.goSlice(buf, 0, $.cap(buf))
-		$.pointerValue<Scanner>(s).maxTokenSize = max
+		;(s$ as Scanner).buf = $.goSlice(buf, 0, $.cap(buf));
+		;(s$ as Scanner).maxTokenSize = max
 	}
 
 	public Bytes(): $.Slice<number> {
-		const s: Scanner | $.VarRef<Scanner> | null = this
+		const s: Scanner | $.VarRef<Scanner> | null = this;
 		return $.pointerValue<Scanner>(s).token
 	}
 
 	public Err(): $.GoError {
-		const s: Scanner | $.VarRef<Scanner> | null = this
-		if ($.comparableEqual($.pointerValue<Scanner>(s).err, io.EOF)) {
+		const s: Scanner | $.VarRef<Scanner> | null = this;
+		const s$: Scanner = s == null ? $.pointerTarget<Scanner>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Scanner>(s)
+		if ($.comparableEqual((s$ as Scanner).err, io.EOF)) {
 			return null
 		}
-		return $.pointerValue<Scanner>(s).err
+		return (s$ as Scanner).err
 	}
 
 	public async Scan(): globalThis.Promise<boolean> {
-		let s: Scanner | $.VarRef<Scanner> | null = this
-		if ($.pointerValue<Scanner>(s).done) {
+		const s: Scanner | $.VarRef<Scanner> | null = this;
+		const s$: Scanner = s == null ? $.pointerTarget<Scanner>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Scanner>(s)
+		if ((s$ as Scanner).done) {
 			return false
 		}
-		$.pointerValue<Scanner>(s).scanCalled = true
+		;(s$ as Scanner).scanCalled = true
 		// Loop until we have a token.
 		while (true) {
 			// See if we can get a token with what we already have.
 			// If we've run out of data but have an error, give the split function
 			// a chance to recover any remaining, possibly empty token.
-			if (($.pointerValue<Scanner>(s).end > $.pointerValue<Scanner>(s).start) || ($.pointerValue<Scanner>(s).err != null)) {
-				let __goscriptTuple0: any = await $.pointerValue<Scanner>(s).split!($.goSlice($.pointerValue<Scanner>(s).buf, $.pointerValue<Scanner>(s).start, $.pointerValue<Scanner>(s).end), $.pointerValue<Scanner>(s).err != null)
-				let advance = __goscriptTuple0[0]
+			if (((s$ as Scanner).end > (s$ as Scanner).start) || ((s$ as Scanner).err != null)) {
+				let __goscriptTuple0: any = ((__goscriptAwait = (s$ as Scanner).split!($.goSlice((s$ as Scanner).buf, (s$ as Scanner).start, (s$ as Scanner).end), (s$ as Scanner).err != null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [number, $.Slice<number>, $.GoError])
+				let advance: number = __goscriptTuple0[0]
 				let token: $.Slice<number> = __goscriptTuple0[1]
-				let err = __goscriptTuple0[2]
+				let err: $.GoError = __goscriptTuple0[2]
 				if (err != null) {
 					if ($.comparableEqual(err, ErrFinalToken)) {
-						$.pointerValue<Scanner>(s).token = token
-						$.pointerValue<Scanner>(s).done = true
+						;(s$ as Scanner).token = token;
+						;(s$ as Scanner).done = true
 						// When token is not nil, it means the scanning stops
 						// with a trailing token, and thus the return value
 						// should be true to indicate the existence of the token.
 						return token != null
 					}
-					Scanner.prototype.setErr.call(s, err)
+					void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(err) : Scanner.prototype.setErr.call(s, err))
 					return false
 				}
-				if (!Scanner.prototype.advance.call(s, advance)) {
+				if (!(s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).advance(advance) : Scanner.prototype.advance.call(s, advance))) {
 					return false
 				}
-				$.pointerValue<Scanner>(s).token = token
+				;(s$ as Scanner).token = token
 				if (token != null) {
-					if (($.pointerValue<Scanner>(s).err == null) || (advance > 0)) {
-						$.pointerValue<Scanner>(s).empties = 0
+					if (((s$ as Scanner).err == null) || (advance > 0)) {
+						;(s$ as Scanner).empties = 0
 					} else {
 						// Returning tokens not advancing input at EOF.
-						$.pointerValue<Scanner>(s).empties++
-						if ($.pointerValue<Scanner>(s).empties > 100) {
+						;(s$ as Scanner).empties++
+						if ((s$ as Scanner).empties > 100) {
 							$.panic("bufio.Scan: too many empty tokens without progressing")
 						}
 					}
@@ -215,60 +141,60 @@ export class Scanner {
 			}
 			// We cannot generate a token with what we are holding.
 			// If we've already hit EOF or an I/O error, we are done.
-			if ($.pointerValue<Scanner>(s).err != null) {
+			if ((s$ as Scanner).err != null) {
 				// Shut it down.
-				$.pointerValue<Scanner>(s).start = 0
-				$.pointerValue<Scanner>(s).end = 0
+				;(s$ as Scanner).start = 0;
+				;(s$ as Scanner).end = 0
 				return false
 			}
 			// Must read more data.
 			// First, shift data to beginning of buffer if there's lots of empty space
 			// or space is needed.
-			if (($.pointerValue<Scanner>(s).start > 0) && (($.pointerValue<Scanner>(s).end == $.len($.pointerValue<Scanner>(s).buf)) || ($.pointerValue<Scanner>(s).start > (Math.trunc($.len($.pointerValue<Scanner>(s).buf) / 2))))) {
-				$.copy($.pointerValue<Scanner>(s).buf, $.goSlice($.pointerValue<Scanner>(s).buf, $.pointerValue<Scanner>(s).start, $.pointerValue<Scanner>(s).end))
-				$.pointerValue<Scanner>(s).end = $.pointerValue<Scanner>(s).end - ($.pointerValue<Scanner>(s).start)
-				$.pointerValue<Scanner>(s).start = 0
+			if (((s$ as Scanner).start > 0) && (((s$ as Scanner).end == $.sliceLen((s$ as Scanner).buf)) || ((s$ as Scanner).start > (globalThis.Math.trunc($.sliceLen((s$ as Scanner).buf) / 2))))) {
+				$.copy((s$ as Scanner).buf, $.goSlice((s$ as Scanner).buf, (s$ as Scanner).start, (s$ as Scanner).end));
+				;(s$ as Scanner).end -= (s$ as Scanner).start;
+				;(s$ as Scanner).start = 0
 			}
 			// Is the buffer full? If so, resize.
-			if ($.pointerValue<Scanner>(s).end == $.len($.pointerValue<Scanner>(s).buf)) {
+			if ((s$ as Scanner).end == $.sliceLen((s$ as Scanner).buf)) {
 				// Guarantee no overflow in the multiplication below.
 				const maxInt: number = 9223372036854775807
-				if (($.len($.pointerValue<Scanner>(s).buf) >= $.pointerValue<Scanner>(s).maxTokenSize) || ($.len($.pointerValue<Scanner>(s).buf) > $.int("4611686018427387903", 64))) {
-					Scanner.prototype.setErr.call(s, ErrTooLong)
+				if (($.sliceLen((s$ as Scanner).buf) >= (s$ as Scanner).maxTokenSize) || ($.sliceLen((s$ as Scanner).buf) > $.int("4611686018427387903", 64))) {
+					void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(ErrTooLong) : Scanner.prototype.setErr.call(s, ErrTooLong))
 					return false
 				}
-				let newSize = $.len($.pointerValue<Scanner>(s).buf) * 2
+				let newSize = $.sliceLen((s$ as Scanner).buf) * 2
 				if (newSize == 0) {
 					newSize = 4096
 				}
-				newSize = $.min(newSize, $.pointerValue<Scanner>(s).maxTokenSize)
-				let newBuf: $.Slice<number> = $.makeSlice<number>(newSize, undefined, "byte")
-				$.copy(newBuf, $.goSlice($.pointerValue<Scanner>(s).buf, $.pointerValue<Scanner>(s).start, $.pointerValue<Scanner>(s).end))
-				$.pointerValue<Scanner>(s).buf = newBuf
-				$.pointerValue<Scanner>(s).end = $.pointerValue<Scanner>(s).end - ($.pointerValue<Scanner>(s).start)
-				$.pointerValue<Scanner>(s).start = 0
+				newSize = $.min(newSize, (s$ as Scanner).maxTokenSize)
+				let newBuf = $.makeSlice<number>(newSize, undefined, "byte")
+				$.copy(newBuf, $.goSlice((s$ as Scanner).buf, (s$ as Scanner).start, (s$ as Scanner).end));
+				;(s$ as Scanner).buf = newBuf;
+				;(s$ as Scanner).end -= (s$ as Scanner).start;
+				;(s$ as Scanner).start = 0
 			}
 			// Finally we can read some input. Make sure we don't get stuck with
 			// a misbehaving Reader. Officially we don't need to do this, but let's
 			// be extra careful: Scanner is for safe, simple jobs.
 			for (let loop = 0; ; ) {
-				let [n, err] = await $.pointerValue<Exclude<io.Reader, null>>($.pointerValue<Scanner>(s).r).Read($.goSlice($.pointerValue<Scanner>(s).buf, $.pointerValue<Scanner>(s).end, $.len($.pointerValue<Scanner>(s).buf)))
-				if ((n < 0) || (($.len($.pointerValue<Scanner>(s).buf) - $.pointerValue<Scanner>(s).end) < n)) {
-					Scanner.prototype.setErr.call(s, ErrBadReadCount)
+				let [n, err] = await $.pointerValue<Exclude<io.Reader, null>>((s$ as Scanner).r).Read($.goSlice((s$ as Scanner).buf, (s$ as Scanner).end, $.sliceLen((s$ as Scanner).buf)))
+				if ((n < 0) || (($.sliceLen((s$ as Scanner).buf) - (s$ as Scanner).end) < n)) {
+					void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(ErrBadReadCount) : Scanner.prototype.setErr.call(s, ErrBadReadCount))
 					break
 				}
-				$.pointerValue<Scanner>(s).end = $.pointerValue<Scanner>(s).end + (n)
+				;(s$ as Scanner).end += n
 				if (err != null) {
-					Scanner.prototype.setErr.call(s, err)
+					void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(err) : Scanner.prototype.setErr.call(s, err))
 					break
 				}
 				if (n > 0) {
-					$.pointerValue<Scanner>(s).empties = 0
+					;(s$ as Scanner).empties = 0
 					break
 				}
 				loop++
 				if (loop > 100) {
-					Scanner.prototype.setErr.call(s, io.ErrNoProgress)
+					void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(io.ErrNoProgress) : Scanner.prototype.setErr.call(s, io.ErrNoProgress))
 					break
 				}
 			}
@@ -277,45 +203,48 @@ export class Scanner {
 	}
 
 	public Split(split: SplitFunc | null): void {
-		let s: Scanner | $.VarRef<Scanner> | null = this
-		if ($.pointerValue<Scanner>(s).scanCalled) {
+		const s: Scanner | $.VarRef<Scanner> | null = this;
+		const s$: Scanner = s == null ? $.pointerTarget<Scanner>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Scanner>(s)
+		if ((s$ as Scanner).scanCalled) {
 			$.panic("Split called after Scan")
 		}
-		$.pointerValue<Scanner>(s).split = split
+		;(s$ as Scanner).split = split
 	}
 
 	public Text(): string {
-		const s: Scanner | $.VarRef<Scanner> | null = this
+		const s: Scanner | $.VarRef<Scanner> | null = this;
 		return $.bytesToString($.pointerValue<Scanner>(s).token)
 	}
 
 	public advance(n: number): boolean {
-		let s: Scanner | $.VarRef<Scanner> | null = this
+		const s: Scanner | $.VarRef<Scanner> | null = this;
+		const s$: Scanner = s == null ? $.pointerTarget<Scanner>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Scanner>(s)
 		if (n < 0) {
-			Scanner.prototype.setErr.call(s, ErrNegativeAdvance)
+			void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(ErrNegativeAdvance) : Scanner.prototype.setErr.call(s, ErrNegativeAdvance))
 			return false
 		}
-		if (n > ($.pointerValue<Scanner>(s).end - $.pointerValue<Scanner>(s).start)) {
-			Scanner.prototype.setErr.call(s, ErrAdvanceTooFar)
+		if (n > ((s$ as Scanner).end - (s$ as Scanner).start)) {
+			void (s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as Scanner).setErr(ErrAdvanceTooFar) : Scanner.prototype.setErr.call(s, ErrAdvanceTooFar))
 			return false
 		}
-		$.pointerValue<Scanner>(s).start = $.pointerValue<Scanner>(s).start + (n)
+		;(s$ as Scanner).start += n
 		return true
 	}
 
 	public setErr(err: $.GoError): void {
-		let s: Scanner | $.VarRef<Scanner> | null = this
-		if (($.pointerValue<Scanner>(s).err == null) || ($.comparableEqual($.pointerValue<Scanner>(s).err, io.EOF))) {
-			$.pointerValue<Scanner>(s).err = err
+		const s: Scanner | $.VarRef<Scanner> | null = this;
+		const s$: Scanner = s == null ? $.pointerTarget<Scanner>(s) : (s as any).__isVarRef === true ? (s as any).value : (s as any).__goValue === undefined ? (s as any) : $.pointerTarget<Scanner>(s)
+		if (((s$ as Scanner).err == null) || ($.comparableEqual((s$ as Scanner).err, io.EOF))) {
+			;(s$ as Scanner).err = err
 		}
 	}
 
 	static __typeInfo = $.registerStructType(
 		"bufio.Scanner",
 		() => new Scanner(),
-		[{ name: "Buffer", args: [{ name: "buf", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }, { name: "max", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [] }, { name: "Bytes", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } } }] }, { name: "Err", args: [], returns: [{ name: "_r0", type: "error" }] }, { name: "Scan", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "Split", args: [{ name: "split", type: ({ kind: $.TypeKind.Function, name: "bufio.SplitFunc", params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Basic, name: "bool" }], results: [{ kind: $.TypeKind.Basic, name: "int" }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, "error"] } as $.FunctionTypeInfo) }], returns: [] }, { name: "Text", args: [], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "string" } }] }, { name: "advance", args: [{ name: "n", type: { kind: $.TypeKind.Basic, name: "int" } }], returns: [{ name: "_r0", type: { kind: $.TypeKind.Basic, name: "bool" } }] }, { name: "setErr", args: [{ name: "err", type: "error" }], returns: [] }],
+		() => [{ name: "Buffer", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "Bytes", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }], pointerReceiver: true }, { name: "Err", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "Scan", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Split", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }, { name: "Text", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "advance", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "setErr", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		Scanner,
-		[{ name: "r", key: "r", type: "io.Reader", pkgPath: "bufio", index: [0], offset: 0, exported: false }, { name: "split", key: "split", type: ({ kind: $.TypeKind.Function, name: "bufio.SplitFunc", params: [{ kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, { kind: $.TypeKind.Basic, name: "bool" }], results: [{ kind: $.TypeKind.Basic, name: "int" }, { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, "error"] } as $.FunctionTypeInfo), pkgPath: "bufio", index: [1], offset: 16, exported: false }, { name: "maxTokenSize", key: "maxTokenSize", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "bufio", index: [2], offset: 24, exported: false }, { name: "token", key: "token", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, pkgPath: "bufio", index: [3], offset: 32, exported: false }, { name: "buf", key: "buf", type: { kind: $.TypeKind.Slice, elemType: { kind: $.TypeKind.Basic, name: "uint8" } }, pkgPath: "bufio", index: [4], offset: 56, exported: false }, { name: "start", key: "start", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "bufio", index: [5], offset: 80, exported: false }, { name: "end", key: "end", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "bufio", index: [6], offset: 88, exported: false }, { name: "err", key: "err", type: "error", pkgPath: "bufio", index: [7], offset: 96, exported: false }, { name: "empties", key: "empties", type: { kind: $.TypeKind.Basic, name: "int" }, pkgPath: "bufio", index: [8], offset: 112, exported: false }, { name: "scanCalled", key: "scanCalled", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "bufio", index: [9], offset: 120, exported: false }, { name: "done", key: "done", type: { kind: $.TypeKind.Basic, name: "bool" }, pkgPath: "bufio", index: [10], offset: 121, exported: false }]
+		() => [{ name: "r", key: "r", type: "io.Reader" }, { name: "split", key: "split", type: ({ kind: $.TypeKind.Function, name: "bufio.SplitFunc", params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"] } as $.FunctionTypeInfo) }, { name: "maxTokenSize", key: "maxTokenSize", type: /* @__PURE__ */ $.basicType("int") }, { name: "token", key: "token", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { name: "buf", key: "buf", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { name: "start", key: "start", type: /* @__PURE__ */ $.basicType("int") }, { name: "end", key: "end", type: /* @__PURE__ */ $.basicType("int") }, { name: "err", key: "err", type: "error" }, { name: "empties", key: "empties", type: /* @__PURE__ */ $.basicType("int") }, { name: "scanCalled", key: "scanCalled", type: /* @__PURE__ */ $.basicType("bool") }, { name: "done", key: "done", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
 }
 
@@ -348,7 +277,7 @@ export function __goscript_set_ErrBadReadCount(__goscriptValue: $.GoError): void
 }
 
 export function NewScanner(r: io.Reader | null): Scanner | $.VarRef<Scanner> | null {
-	return new Scanner({r: r, split: ScanLines, maxTokenSize: 65536})
+	return new Scanner(false, r, ScanLines, 65536)
 }
 
 export let ErrFinalToken: $.GoError = errors.New("final token")
@@ -358,10 +287,10 @@ export function __goscript_set_ErrFinalToken(__goscriptValue: $.GoError): void {
 }
 
 export function ScanBytes(data: $.Slice<number>, atEOF: boolean): [number, $.Slice<number>, $.GoError] {
-	let advance: number = 0
+	let advance = 0
 	let token: $.Slice<number> = null! as $.Slice<number>
 	let err: $.GoError = null! as $.GoError
-	if (atEOF && ($.len(data) == 0)) {
+	if (atEOF && ($.sliceLen(data) == 0)) {
 		return [0, null, null]
 	}
 	return [1, $.goSlice(data, 0, 1), null]
@@ -374,15 +303,15 @@ export function __goscript_set_errorRune(__goscriptValue: $.Slice<number>): void
 }
 
 export function ScanRunes(data: $.Slice<number>, atEOF: boolean): [number, $.Slice<number>, $.GoError] {
-	let advance: number = 0
+	let advance = 0
 	let token: $.Slice<number> = null! as $.Slice<number>
 	let err: $.GoError = null! as $.GoError
-	if (atEOF && ($.len(data) == 0)) {
+	if (atEOF && ($.sliceLen(data) == 0)) {
 		return [0, null, null]
 	}
 
 	// Fast path 1: ASCII.
-	if ($.uint($.arrayIndex(data!, 0), 8) < $.uint(utf8.RuneSelf, 8)) {
+	if ($.typedSliceIndex(data!, 0) < 128) {
 		return [1, $.goSlice(data, 0, 1), null]
 	}
 
@@ -409,21 +338,21 @@ export function ScanRunes(data: $.Slice<number>, atEOF: boolean): [number, $.Sli
 }
 
 export function dropCR(data: $.Slice<number>): $.Slice<number> {
-	if (($.len(data) > 0) && ($.uint($.arrayIndex(data!, $.len(data) - 1), 8) == $.uint(13, 8))) {
-		return $.goSlice(data, 0, $.len(data) - 1)
+	if (($.sliceLen(data) > 0) && ($.typedSliceIndex(data!, $.sliceLen(data) - 1) == 13)) {
+		return $.goSlice(data, 0, $.sliceLen(data) - 1)
 	}
 	return data
 }
 
 export function ScanLines(data: $.Slice<number>, atEOF: boolean): [number, $.Slice<number>, $.GoError] {
-	let advance: number = 0
+	let advance = 0
 	let token: $.Slice<number> = null! as $.Slice<number>
 	let err: $.GoError = null! as $.GoError
-	if (atEOF && ($.len(data) == 0)) {
+	if (atEOF && ($.sliceLen(data) == 0)) {
 		return [0, null, null]
 	}
 	{
-		let i = bytes.IndexByte(data, $.uint(10, 8))
+		let i = bytes.IndexByte(data, 10)
 		if (i >= 0) {
 			// We have a full newline-terminated line.
 			return [i + 1, dropCR($.goSlice(data, 0, i)), null]
@@ -431,14 +360,14 @@ export function ScanLines(data: $.Slice<number>, atEOF: boolean): [number, $.Sli
 	}
 	// If we're at EOF, we have a final, non-terminated line. Return it.
 	if (atEOF) {
-		return [$.len(data), dropCR(data), null]
+		return [$.sliceLen(data), dropCR(data), null]
 	}
 	// Request more data.
 	return [0, null, null]
 }
 
 export function isSpace(r: number): boolean {
-	if ($.int(r, 32) <= $.int(255, 32)) {
+	if (r <= 255) {
 		// Obvious ASCII ones: \t through \r plus space. Plus two Latin-1 oddballs.
 		switch (r) {
 			case 32:
@@ -461,7 +390,7 @@ export function isSpace(r: number): boolean {
 		return false
 	}
 	// High-valued ones.
-	if (($.int(8192, 32) <= $.int(r, 32)) && ($.int(r, 32) <= $.int(8202, 32))) {
+	if ((8192 <= r) && (r <= 8202)) {
 		return true
 	}
 	switch (r) {
@@ -480,34 +409,36 @@ export function isSpace(r: number): boolean {
 }
 
 export function ScanWords(data: $.Slice<number>, atEOF: boolean): [number, $.Slice<number>, $.GoError] {
-	let advance: number = 0
+	let advance = 0
 	let token: $.Slice<number> = null! as $.Slice<number>
 	let err: $.GoError = null! as $.GoError
 	// Skip leading spaces.
 	let start = 0
-	for (let width = 0; start < $.len(data); start = start + (width)) {
-		let r: number = 0
-		let __goscriptTuple1: any = utf8.DecodeRune($.goSlice(data, start, undefined))
-		r = $.int(__goscriptTuple1[0], 32)
+	for (let width = 0; start < $.sliceLen(data); start += width) {
+		let r = 0
+		let __goscriptTuple1: any = utf8.DecodeRune(data, start)
+		r = __goscriptTuple1[0]
 		width = __goscriptTuple1[1]
-		if (!isSpace($.int(r, 32))) {
+		if (!isSpace(r)) {
 			break
 		}
 	}
 	// Scan until space, marking end of word.
-	for (let width = 0, i = start; i < $.len(data); i = i + (width)) {
-		let r: number = 0
-		let __goscriptTuple2: any = utf8.DecodeRune($.goSlice(data, i, undefined))
-		r = $.int(__goscriptTuple2[0], 32)
+	for (let width = 0, i = start; i < $.sliceLen(data); i += width) {
+		let r = 0
+		let __goscriptTuple2: any = utf8.DecodeRune(data, i)
+		r = __goscriptTuple2[0]
 		width = __goscriptTuple2[1]
-		if (isSpace($.int(r, 32))) {
+		if (isSpace(r)) {
 			return [i + width, $.goSlice(data, start, i), null]
 		}
 	}
 	// If we're at EOF, we have a final, non-empty, non-terminated word. Return it.
-	if (atEOF && ($.len(data) > start)) {
-		return [$.len(data), $.goSlice(data, start, undefined), null]
+	if (atEOF && ($.sliceLen(data) > start)) {
+		return [$.sliceLen(data), $.goSlice(data, start, undefined), null]
 	}
 	// Request more data.
 	return [start, null, null]
 }
+
+var __goscriptAwait: any

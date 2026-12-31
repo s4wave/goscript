@@ -3,6 +3,7 @@ node_modules
 *.swp
 .DS_Store
 vendor
+!tests/deps/vendor
 dist
 buildtarget
 .idea

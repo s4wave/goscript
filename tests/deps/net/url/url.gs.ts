@@ -2,37 +2,17 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as bytes from "@goscript/bytes/index.js"
-
 import * as errors from "@goscript/errors/index.js"
-
 import * as fmt from "@goscript/fmt/index.js"
-
 import * as godebug from "@goscript/internal/godebug/index.js"
-
 import * as netip from "@goscript/net/netip/index.js"
-
 import * as path2 from "@goscript/path/index.js"
-
 import * as slices from "@goscript/slices/index.js"
-
 import * as strconv from "@goscript/strconv/index.js"
-
 import * as strings from "@goscript/strings/index.js"
-
 import "@goscript/unsafe/index.js"
-
 import * as __goscript_encoding_table from "./encoding_table.gs.ts"
-import "@goscript/bytes/index.js"
-import "@goscript/errors/index.js"
-import "@goscript/fmt/index.js"
-import "@goscript/internal/godebug/index.js"
-import "@goscript/net/netip/index.js"
-import "@goscript/path/index.js"
-import "@goscript/slices/index.js"
-import "@goscript/strconv/index.js"
-import "@goscript/strings/index.js"
 import "./encoding_table.gs.ts"
 
 $.registerTypePackagePath("net/url", ["url.Error", "url.EscapeError", "url.InvalidHostError", "url.URL", "url.Userinfo", "url.Values"])
@@ -41,13 +21,13 @@ export type EscapeError = string
 
 $.registerNamedValueType(
 	"url.EscapeError",
-	{Error: (receiver: any, ...args: any[]) => (EscapeError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))},
+	{Error: (receiver: any) => (EscapeError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
 	[$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 $.registerNamedValueType(
 	"*url.EscapeError",
-	{Error: (receiver: any, ...args: any[]) => (EscapeError_Error as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args))},
+	{Error: (receiver: any) => (EscapeError_Error as any)($.pointerValue(receiver))},
 	[$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
@@ -55,13 +35,13 @@ export type InvalidHostError = string
 
 $.registerNamedValueType(
 	"url.InvalidHostError",
-	{Error: (receiver: any, ...args: any[]) => (InvalidHostError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))},
+	{Error: (receiver: any) => (InvalidHostError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
 	[$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
 $.registerNamedValueType(
 	"*url.InvalidHostError",
-	{Error: (receiver: any, ...args: any[]) => (InvalidHostError_Error as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args))},
+	{Error: (receiver: any) => (InvalidHostError_Error as any)($.pointerValue(receiver))},
 	[$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])]
 );
 
@@ -71,13 +51,13 @@ $.registerNamedType("url.Values", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.ba
 
 $.registerNamedValueType(
 	"url.Values",
-	{Add: (receiver: any, ...args: any[]) => (Values_Add as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any, ...args: any[]) => (Values_Clone as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Del: (receiver: any, ...args: any[]) => (Values_Del as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Encode: (receiver: any, ...args: any[]) => (Values_Encode as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (Values_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Has: (receiver: any, ...args: any[]) => (Values_Has as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (Values_Set as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))},
+	{Add: (receiver: any, ...args: any[]) => (Values_Add as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any) => (Values_Clone as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Del: (receiver: any, ...args: any[]) => (Values_Del as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Encode: (receiver: any) => (Values_Encode as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Get: (receiver: any, ...args: any[]) => (Values_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Has: (receiver: any, ...args: any[]) => (Values_Has as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (Values_Set as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))},
 	[$.methodSignature("Add", [["key", /* @__PURE__ */ $.basicType("string")], ["value", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("Clone", [], ["url.Values"]), $.methodSignature("Del", [["key", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("Encode", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Get", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Has", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Set", [["key", /* @__PURE__ */ $.basicType("string")], ["value", /* @__PURE__ */ $.basicType("string")]])]
 );
 
 $.registerNamedValueType(
 	"*url.Values",
-	{Add: (receiver: any, ...args: any[]) => (Values_Add as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any, ...args: any[]) => (Values_Clone as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Del: (receiver: any, ...args: any[]) => (Values_Del as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Encode: (receiver: any, ...args: any[]) => (Values_Encode as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (Values_Get as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Has: (receiver: any, ...args: any[]) => (Values_Has as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (Values_Set as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args))},
+	{Add: (receiver: any, ...args: any[]) => (Values_Add as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any) => (Values_Clone as any)($.pointerValue(receiver)), Del: (receiver: any, ...args: any[]) => (Values_Del as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Encode: (receiver: any) => (Values_Encode as any)($.pointerValue(receiver)), Get: (receiver: any, ...args: any[]) => (Values_Get as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Has: (receiver: any, ...args: any[]) => (Values_Has as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (Values_Set as any)($.pointerValue(receiver), ...$.stripGenericTypeArgs(args))},
 	[$.methodSignature("Add", [["key", /* @__PURE__ */ $.basicType("string")], ["value", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("Clone", [], ["url.Values"]), $.methodSignature("Del", [["key", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("Encode", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Get", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Has", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Set", [["key", /* @__PURE__ */ $.basicType("string")], ["value", /* @__PURE__ */ $.basicType("string")]])]
 );
 
@@ -88,21 +68,21 @@ export class Error {
 
 	public declare Err: $.GoError
 
-	constructor(init?: Partial<{Op?: string, URL?: string, Err?: $.GoError}>, __goscriptValue?: boolean) {
-		this.Op = init?.Op ?? ("" as string)
-		this.URL = init?.URL ?? ("" as string)
-		this.Err = init?.Err ?? (null! as $.GoError)
-		;(this as any)[$.structValueMarker] = __goscriptValue === true
+	constructor(__goscriptValue?: boolean, Op$?: string, URL$?: string, Err$?: $.GoError) {
+		this.Op = Op$ ?? ""
+		this.URL = URL$ ?? ""
+		this.Err = Err$ ?? (null! as $.GoError)
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Error {
-		return new Error(this, true)
+		return new Error(true, this.Op, this.URL, this.Err)
 	}
 
 	public __goscriptAssign(source: Error): this {
 		this.Op = source.Op
 		this.URL = source.URL
-		this.Err = $.assignFieldValue(this.Err, source.Err, "error")
+		this.Err = $.assignFieldValue(this.Err, source.Err)
 		return this
 	}
 
@@ -114,14 +94,14 @@ export class Error {
 
 	public async Temporary(): globalThis.Promise<boolean> {
 		const e: Error | $.VarRef<Error> | null = this;
-		let [t, ok] = $.typeAssertTuple<any>($.pointerValue<Error>(e).Err, { kind: $.TypeKind.Interface, methods: [{ name: "Temporary", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.basicType("bool") }] }] })
-		return ok && (__goscriptAwait = (t !== null && (t as any).__isVarRef !== true && (t as any).__goValue === undefined ? (t as any) : $.pointerValue<any>(t)).Temporary(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		let [t, ok] = $.typeAssertTuple<any>($.pointerValue<Error>(e).Err, __goscriptStatic0())
+		return ok && (__goscriptAwait = (t !== null && (t as any).__isVarRef !== true && ((t as any).__goValue === undefined || (t as any).__goType?.charCodeAt(0) !== 42) ? (t as any) : $.pointerValue<any>(t)).Temporary(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	}
 
 	public async Timeout(): globalThis.Promise<boolean> {
 		const e: Error | $.VarRef<Error> | null = this;
-		let [t, ok] = $.typeAssertTuple<any>($.pointerValue<Error>(e).Err, { kind: $.TypeKind.Interface, methods: [{ name: "Timeout", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.basicType("bool") }] }] })
-		return ok && (__goscriptAwait = (t !== null && (t as any).__isVarRef !== true && (t as any).__goValue === undefined ? (t as any) : $.pointerValue<any>(t)).Timeout(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
+		let [t, ok] = $.typeAssertTuple<any>($.pointerValue<Error>(e).Err, __goscriptStatic1())
+		return ok && (__goscriptAwait = (t !== null && (t as any).__isVarRef !== true && ((t as any).__goValue === undefined || (t as any).__goType?.charCodeAt(0) !== 42) ? (t as any) : $.pointerValue<any>(t)).Timeout(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	}
 
 	public Unwrap(): $.GoError {
@@ -175,23 +155,23 @@ export class URL {
 	// When set, the String method will not include the host when it is empty.
 	public declare OmitHost: boolean
 
-	constructor(init?: Partial<{Scheme?: string, Opaque?: string, User?: Userinfo | $.VarRef<Userinfo> | null, Host?: string, Path?: string, Fragment?: string, RawQuery?: string, RawPath?: string, RawFragment?: string, ForceQuery?: boolean, OmitHost?: boolean}>, __goscriptValue?: boolean) {
-		this.Scheme = init?.Scheme ?? ("" as string)
-		this.Opaque = init?.Opaque ?? ("" as string)
-		this.User = init?.User ?? (null! as Userinfo | $.VarRef<Userinfo> | null)
-		this.Host = init?.Host ?? ("" as string)
-		this.Path = init?.Path ?? ("" as string)
-		this.Fragment = init?.Fragment ?? ("" as string)
-		this.RawQuery = init?.RawQuery ?? ("" as string)
-		this.RawPath = init?.RawPath ?? ("" as string)
-		this.RawFragment = init?.RawFragment ?? ("" as string)
-		this.ForceQuery = init?.ForceQuery ?? (false as boolean)
-		this.OmitHost = init?.OmitHost ?? (false as boolean)
-		;(this as any)[$.structValueMarker] = __goscriptValue === true
+	constructor(__goscriptValue?: boolean, Scheme$?: string, Opaque$?: string, User$?: Userinfo | $.VarRef<Userinfo> | null, Host$?: string, Path$?: string, Fragment$?: string, RawQuery$?: string, RawPath$?: string, RawFragment$?: string, ForceQuery$?: boolean, OmitHost$?: boolean) {
+		this.Scheme = Scheme$ ?? ""
+		this.Opaque = Opaque$ ?? ""
+		this.User = User$ ?? (null! as Userinfo | $.VarRef<Userinfo> | null)
+		this.Host = Host$ ?? ""
+		this.Path = Path$ ?? ""
+		this.Fragment = Fragment$ ?? ""
+		this.RawQuery = RawQuery$ ?? ""
+		this.RawPath = RawPath$ ?? ""
+		this.RawFragment = RawFragment$ ?? ""
+		this.ForceQuery = ForceQuery$ ?? false
+		this.OmitHost = OmitHost$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): URL {
-		return new URL(this, true)
+		return new URL(true, this.Scheme, this.Opaque, this.User, this.Host, this.Path, this.Fragment, this.RawQuery, this.RawPath, this.RawFragment, this.ForceQuery, this.OmitHost)
 	}
 
 	public __goscriptAssign(source: URL): this {
@@ -284,7 +264,7 @@ export class URL {
 		const u: URL | $.VarRef<URL> | null = this;
 		let __goscriptTuple1: any = Parse(ref)
 		let refURL: URL | $.VarRef<URL> | null = __goscriptTuple1[0]
-		let err = __goscriptTuple1[1]
+		let err: $.GoError = __goscriptTuple1[1]
 		if (err != null) {
 			return [null, err]
 		}
@@ -385,7 +365,7 @@ export class URL {
 	public String(): string {
 		const u: URL | $.VarRef<URL> | null = this;
 		const u$: URL = u == null ? $.pointerTarget<URL>(u) : (u as any).__isVarRef === true ? (u as any).value : (u as any).__goValue === undefined ? (u as any) : $.pointerTarget<URL>(u)
-		let buf: $.VarRef<strings.Builder> = $.varRef($.markAsStructValue(new strings.Builder()))
+		let buf = $.varRef($.markAsStructValue(new strings.Builder()))
 
 		let n = $.stringLen((u$ as URL).Scheme)
 		if (!$.stringEqual((u$ as URL).Opaque, "")) {
@@ -469,10 +449,10 @@ export class URL {
 	}
 
 	public UnmarshalBinary(text: $.Slice<number>): $.GoError {
-		let u: URL | $.VarRef<URL> | null = this;
+		const u: URL | $.VarRef<URL> | null = this;
 		let __goscriptTuple3: any = Parse($.bytesToString(text))
 		let u1: URL | $.VarRef<URL> | null = __goscriptTuple3[0]
-		let err = __goscriptTuple3[1]
+		let err: $.GoError = __goscriptTuple3[1]
 		if (err != null) {
 			return err
 		}
@@ -483,18 +463,18 @@ export class URL {
 	public joinPath(elem: $.Slice<string>): [URL | $.VarRef<URL> | null, $.GoError] {
 		const u: URL | $.VarRef<URL> | null = this;
 		elem = $.appendSlice($.arrayToSlice<string>([(u !== null && (u as any).__isVarRef !== true && (u as any).__goValue === undefined ? ((u as any) as URL).EscapedPath() : URL.prototype.EscapedPath.call(u))]), elem)
-		let p: string = ""
-		if (!strings.HasPrefix($.arrayIndex(elem!, 0), "/")) {
+		let p = ""
+		if (!strings.HasPrefix($.plainSliceIndex(elem!, 0), "/")) {
 			// Return a relative path if u is relative,
 			// but ensure that it contains no ../ elements.
-			$.sliceElems(elem!)[$.sliceSlot(elem!, 0)] = "/" + $.arrayIndex(elem!, 0)
+			$.sliceElems(elem!)[$.sliceSlot(elem!, 0)] = "/" + $.plainSliceIndex(elem!, 0)
 			p = $.sliceStringOrBytes(path2.Join(...(elem ?? [])), 1, undefined)
 		} else {
 			p = path2.Join(...(elem ?? []))
 		}
 		// path.Join will remove any trailing slashes.
 		// Preserve at least one.
-		if (strings.HasSuffix($.arrayIndex(elem!, $.sliceLen(elem) - 1), "/") && !strings.HasSuffix(p, "/")) {
+		if (strings.HasSuffix($.plainSliceIndex(elem!, $.sliceLen(elem) - 1), "/") && !strings.HasSuffix(p, "/")) {
 			p += "/"
 		}
 		let url = $.varRef(($.pointerValue<URL>(u)).clone())
@@ -503,7 +483,7 @@ export class URL {
 	}
 
 	public setFragment(f: string): $.GoError {
-		let u: URL | $.VarRef<URL> | null = this;
+		const u: URL | $.VarRef<URL> | null = this;
 		const u$: URL = u == null ? $.pointerTarget<URL>(u) : (u as any).__isVarRef === true ? (u as any).value : (u as any).__goValue === undefined ? (u as any) : $.pointerTarget<URL>(u)
 		let [frag, err] = unescape(f, 64)
 		if (err != null) {
@@ -523,7 +503,7 @@ export class URL {
 	}
 
 	public setPath(p: string): $.GoError {
-		let u: URL | $.VarRef<URL> | null = this;
+		const u: URL | $.VarRef<URL> | null = this;
 		const u$: URL = u == null ? $.pointerTarget<URL>(u) : (u as any).__isVarRef === true ? (u as any).value : (u as any).__goValue === undefined ? (u as any) : $.pointerTarget<URL>(u)
 		let [__goscriptShadow1, err] = unescape(p, 1)
 		if (err != null) {
@@ -545,7 +525,7 @@ export class URL {
 	static __typeInfo = $.registerStructType(
 		"url.URL",
 		() => new URL(),
-		() => [{ name: "AppendBinary", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { type: "error" }], pointerReceiver: true }, { name: "Clone", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }], pointerReceiver: true }, { name: "EscapedFragment", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "EscapedPath", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "Hostname", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "IsAbs", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "JoinPath", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }], pointerReceiver: true }, { name: "MarshalBinary", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { type: "error" }], pointerReceiver: true }, { name: "Parse", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }, { type: "error" }], pointerReceiver: true }, { name: "Port", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "Query", args: [], returns: [{ type: "url.Values" }], pointerReceiver: true }, { name: "Redacted", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "RequestURI", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "ResolveReference", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }], pointerReceiver: true }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "UnmarshalBinary", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "joinPath", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }, { type: "error" }], pointerReceiver: true }, { name: "setFragment", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "setPath", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }],
+		() => [{ name: "AppendBinary", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { type: "error" }], pointerReceiver: true }, { name: "Clone", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }], pointerReceiver: true }, { name: "EscapedFragment", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "EscapedPath", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "Hostname", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "IsAbs", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "JoinPath", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }], pointerReceiver: true, variadic: true }, { name: "MarshalBinary", args: [], returns: [{ type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")) }, { type: "error" }], pointerReceiver: true }, { name: "Parse", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }, { type: "error" }], pointerReceiver: true }, { name: "Port", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "Query", args: [], returns: [{ type: "url.Values" }], pointerReceiver: true }, { name: "Redacted", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "RequestURI", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "ResolveReference", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }], pointerReceiver: true }, { name: "String", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("string") }], pointerReceiver: true }, { name: "UnmarshalBinary", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "joinPath", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("url.URL") }, { type: "error" }], pointerReceiver: true, variadic: true }, { name: "setFragment", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }, { name: "setPath", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: "error" }], pointerReceiver: true }],
 		URL,
 		() => [{ name: "Scheme", key: "Scheme", type: /* @__PURE__ */ $.basicType("string") }, { name: "Opaque", key: "Opaque", type: /* @__PURE__ */ $.basicType("string") }, { name: "User", key: "User", type: /* @__PURE__ */ $.pointerType("url.Userinfo") }, { name: "Host", key: "Host", type: /* @__PURE__ */ $.basicType("string") }, { name: "Path", key: "Path", type: /* @__PURE__ */ $.basicType("string") }, { name: "Fragment", key: "Fragment", type: /* @__PURE__ */ $.basicType("string") }, { name: "RawQuery", key: "RawQuery", type: /* @__PURE__ */ $.basicType("string") }, { name: "RawPath", key: "RawPath", type: /* @__PURE__ */ $.basicType("string") }, { name: "RawFragment", key: "RawFragment", type: /* @__PURE__ */ $.basicType("string") }, { name: "ForceQuery", key: "ForceQuery", type: /* @__PURE__ */ $.basicType("bool") }, { name: "OmitHost", key: "OmitHost", type: /* @__PURE__ */ $.basicType("bool") }]
 	)
@@ -558,15 +538,15 @@ export class Userinfo {
 
 	public declare passwordSet: boolean
 
-	constructor(init?: Partial<{username?: string, password?: string, passwordSet?: boolean}>, __goscriptValue?: boolean) {
-		this.username = init?.username ?? ("" as string)
-		this.password = init?.password ?? ("" as string)
-		this.passwordSet = init?.passwordSet ?? (false as boolean)
-		;(this as any)[$.structValueMarker] = __goscriptValue === true
+	constructor(__goscriptValue?: boolean, username$?: string, password$?: string, passwordSet$?: boolean) {
+		this.username = username$ ?? ""
+		this.password = password$ ?? ""
+		this.passwordSet = passwordSet$ ?? false
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): Userinfo {
-		return new Userinfo(this, true)
+		return new Userinfo(true, this.username, this.password, this.passwordSet)
 	}
 
 	public __goscriptAssign(source: Userinfo): this {
@@ -626,11 +606,11 @@ export function __goscript_set_urlstrictcolons(__goscriptValue: godebug.Setting 
 }
 
 export function ishex(c: number): boolean {
-	return $.uint(($.arrayIndex(__goscript_encoding_table.table, c) & 128), 8) != 0
+	return $.uint((__goscript_encoding_table.table[c] & 128), 8) != 0
 }
 
 export function unhex(c: number): number {
-	return $.uint((((9 * ($.uintShr(c, 6, 8))) + (c & 15)) & 0xff), 8)
+	return $.uint((((((9 * ($.uintShr(c, 6, 8))) & 0xff)) + (c & 15)) & 0xff), 8)
 }
 
 export function EscapeError_Error(e: EscapeError): string {
@@ -642,7 +622,7 @@ export function InvalidHostError_Error(e: InvalidHostError): string {
 }
 
 export function shouldEscape(c: number, mode: __goscript_encoding_table.encoding): boolean {
-	return $.uint(($.arrayIndex(__goscript_encoding_table.table, c) & mode), 8) == 0
+	return $.uint((__goscript_encoding_table.table[c] & mode), 8) == 0
 }
 
 export function QueryUnescape(s: string): [string, $.GoError] {
@@ -667,7 +647,7 @@ export function unescape(s: string, mode: __goscript_encoding_table.encoding): [
 					if ($.stringLen(s) > 3) {
 						s = $.sliceStringOrBytes(s, undefined, 3)
 					}
-					return ["", $.namedValueInterfaceValue<$.GoError>(s, "url.EscapeError", {"Error": EscapeError_Error}, /* @__PURE__ */ $.basicType("string", "url.EscapeError"))]
+					return ["", $.namedValueInterfaceValue<$.GoError>(s, "url.EscapeError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 				}
 				// Per https://tools.ietf.org/html/rfc3986#page-21
 				// in the host component %-encoding can only be used
@@ -675,8 +655,8 @@ export function unescape(s: string, mode: __goscript_encoding_table.encoding): [
 				// But https://tools.ietf.org/html/rfc6874#section-2
 				// introduces %25 being allowed to escape a percent sign
 				// in IPv6 scoped-address literals. Yay.
-				if (((mode == 4) && (unhex($.indexString(s, i + 1)) < 8)) && (!$.stringEqual($.sliceStringOrBytes(s, i, i + 3), "%25"))) {
-					return ["", $.namedValueInterfaceValue<$.GoError>($.sliceStringOrBytes(s, i, i + 3), "url.EscapeError", {"Error": EscapeError_Error}, /* @__PURE__ */ $.basicType("string", "url.EscapeError"))]
+				if (((mode == 4) && (unhex($.indexString(s, i + 1)) < 8)) && (!$.sliceStringEqual(s, i, i + 3, "%25"))) {
+					return ["", $.namedValueInterfaceValue<$.GoError>($.sliceStringOrBytes(s, i, i + 3), "url.EscapeError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 				}
 				if (mode == 8) {
 					// RFC 6874 says basically "anything goes" for zone identifiers
@@ -687,8 +667,8 @@ export function unescape(s: string, mode: __goscript_encoding_table.encoding): [
 					// to introduce bytes you couldn't just write directly.
 					// But Windows puts spaces here! Yay.
 					let v = $.uint((((unhex($.indexString(s, i + 1)) << 4) & 0xff)) | unhex($.indexString(s, i + 2)), 8)
-					if (((!$.stringEqual($.sliceStringOrBytes(s, i, i + 3), "%25")) && (v != 32)) && shouldEscape(v, 4)) {
-						return ["", $.namedValueInterfaceValue<$.GoError>($.sliceStringOrBytes(s, i, i + 3), "url.EscapeError", {"Error": EscapeError_Error}, /* @__PURE__ */ $.basicType("string", "url.EscapeError"))]
+					if (((!$.sliceStringEqual(s, i, i + 3, "%25")) && (v != 32)) && shouldEscape(v, 4)) {
+						return ["", $.namedValueInterfaceValue<$.GoError>($.sliceStringOrBytes(s, i, i + 3), "url.EscapeError", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4())]
 					}
 				}
 				i += 3
@@ -703,7 +683,7 @@ export function unescape(s: string, mode: __goscript_encoding_table.encoding): [
 			default:
 			{
 				if ((((mode == 4) || (mode == 8)) && ($.indexString(s, i) < 0x80)) && shouldEscape($.indexString(s, i), mode)) {
-					return ["", $.namedValueInterfaceValue<$.GoError>($.sliceStringOrBytes(s, i, i + 1), "url.InvalidHostError", {"Error": InvalidHostError_Error}, /* @__PURE__ */ $.basicType("string", "url.InvalidHostError"))]
+					return ["", $.namedValueInterfaceValue<$.GoError>($.sliceStringOrBytes(s, i, i + 1), "url.InvalidHostError", __goscriptStatic5(), __goscriptStatic6(), __goscriptStatic4())]
 				}
 				i++
 				break
@@ -715,7 +695,7 @@ export function unescape(s: string, mode: __goscript_encoding_table.encoding): [
 		return [s, null]
 	}
 
-	let unescapedPlusSign: number = 0
+	let unescapedPlusSign = 0
 	switch (mode) {
 		case 32:
 		{
@@ -728,7 +708,7 @@ export function unescape(s: string, mode: __goscript_encoding_table.encoding): [
 			break
 		}
 	}
-	let t: $.VarRef<strings.Builder> = $.varRef($.markAsStructValue(new strings.Builder()))
+	let t = $.varRef($.markAsStructValue(new strings.Builder()))
 	t.value.Grow($.stringLen(s) - (2 * n))
 	for (let i = 0; i < $.stringLen(s); i++) {
 		switch ($.indexString(s, i)) {
@@ -829,16 +809,16 @@ export function escape(s: string, mode: __goscript_encoding_table.encoding): str
 }
 
 export function User(username: string): Userinfo | $.VarRef<Userinfo> | null {
-	return new Userinfo({username: username, password: "", passwordSet: false})
+	return new Userinfo(false, username, "", false)
 }
 
 export function UserPassword(username: string, password: string): Userinfo | $.VarRef<Userinfo> | null {
-	return new Userinfo({username: username, password: password, passwordSet: true})
+	return new Userinfo(false, username, password, true)
 }
 
 export function getScheme(rawURL: string): [string, string, $.GoError] {
-	let scheme: string = ""
-	let path: string = ""
+	let scheme = ""
+	let path = ""
 	let err: $.GoError = null! as $.GoError
 	for (let i = 0; i < $.stringLen(rawURL); i++) {
 		let c = $.indexString(rawURL, i)
@@ -877,9 +857,9 @@ export function Parse(rawURL: string): [URL | $.VarRef<URL> | null, $.GoError] {
 	let [u, frag, ] = strings.Cut(rawURL, "#")
 	let __goscriptTuple4: any = parse(u, false)
 	let url: URL | $.VarRef<URL> | null = __goscriptTuple4[0]
-	let err = __goscriptTuple4[1]
+	let err: $.GoError = __goscriptTuple4[1]
 	if (err != null) {
-		return [null, $.interfaceValue<$.GoError>(new Error({Op: "parse", URL: u, Err: err}), "*url.Error", /* @__PURE__ */ $.pointerType("url.Error"))]
+		return [null, $.interfaceValue<$.GoError>(new Error(false, "parse", u, err), "*url.Error", /* @__PURE__ */ $.pointerType("url.Error"))]
 	}
 	if ($.stringEqual(frag, "")) {
 		return [url, null]
@@ -887,7 +867,7 @@ export function Parse(rawURL: string): [URL | $.VarRef<URL> | null, $.GoError] {
 	{
 		err = (url !== null && (url as any).__isVarRef !== true && (url as any).__goValue === undefined ? ((url as any) as URL).setFragment(frag) : URL.prototype.setFragment.call(url, frag))
 		if (err != null) {
-			return [null, $.interfaceValue<$.GoError>(new Error({Op: "parse", URL: rawURL, Err: err}), "*url.Error", /* @__PURE__ */ $.pointerType("url.Error"))]
+			return [null, $.interfaceValue<$.GoError>(new Error(false, "parse", rawURL, err), "*url.Error", /* @__PURE__ */ $.pointerType("url.Error"))]
 		}
 	}
 	return [url, null]
@@ -896,15 +876,15 @@ export function Parse(rawURL: string): [URL | $.VarRef<URL> | null, $.GoError] {
 export function ParseRequestURI(rawURL: string): [URL | $.VarRef<URL> | null, $.GoError] {
 	let __goscriptTuple5: any = parse(rawURL, true)
 	let url: URL | $.VarRef<URL> | null = __goscriptTuple5[0]
-	let err = __goscriptTuple5[1]
+	let err: $.GoError = __goscriptTuple5[1]
 	if (err != null) {
-		return [null, $.interfaceValue<$.GoError>(new Error({Op: "parse", URL: rawURL, Err: err}), "*url.Error", /* @__PURE__ */ $.pointerType("url.Error"))]
+		return [null, $.interfaceValue<$.GoError>(new Error(false, "parse", rawURL, err), "*url.Error", /* @__PURE__ */ $.pointerType("url.Error"))]
 	}
 	return [url, null]
 }
 
 export function parse(rawURL: string, viaRequest: boolean): [URL | $.VarRef<URL> | null, $.GoError] {
-	let rest: string = ""
+	let rest = ""
 	let err: $.GoError = null! as $.GoError
 
 	if (stringContainsCTLByte(rawURL)) {
@@ -970,7 +950,7 @@ export function parse(rawURL: string, viaRequest: boolean): [URL | $.VarRef<URL>
 	}
 
 	if (((!$.stringEqual((url$ as URL).Scheme, "")) || (!viaRequest && !strings.HasPrefix(rest, "///"))) && strings.HasPrefix(rest, "//")) {
-		let authority: string = ""
+		let authority = ""
 		let __goscriptAssign0_0: string = $.sliceStringOrBytes(rest, 2, undefined)
 		let __goscriptAssign0_1: string = ""
 		authority = __goscriptAssign0_0
@@ -1014,7 +994,7 @@ export function parse(rawURL: string, viaRequest: boolean): [URL | $.VarRef<URL>
 
 export function parseAuthority(scheme: string, authority: string): [Userinfo | $.VarRef<Userinfo> | null, string, $.GoError] {
 	let user: Userinfo | $.VarRef<Userinfo> | null = null! as Userinfo | $.VarRef<Userinfo> | null
-	let host: string = ""
+	let host = ""
 	let err: $.GoError = null! as $.GoError
 	let i = strings.LastIndex(authority, "@")
 	if (i < 0) {
@@ -1093,7 +1073,7 @@ export function parseHost(scheme: string, host: string): [string, $.GoError] {
 				}
 
 				let hostname = $.sliceStringOrBytes(host, openBracketIdx + 1, closeBracketIdx)
-				let unescapedHostname: string = ""
+				let unescapedHostname = ""
 				// RFC 6874 defines that %25 (%-encoded percent) introduces
 				// the zone identifier, and the zone identifier can use basically
 				// any %-encoding it likes. That's different from the host, which
@@ -1107,7 +1087,7 @@ export function parseHost(scheme: string, host: string): [string, $.GoError] {
 						return ["", __goscriptShadow3]
 					}
 					let __goscriptTuple14: any = unescape($.sliceStringOrBytes(hostname, zoneIdx, undefined), 8)
-					let zonePart = __goscriptTuple14[0]
+					let zonePart: string = __goscriptTuple14[0]
 					__goscriptShadow3 = __goscriptTuple14[1]
 					if (__goscriptShadow3 != null) {
 						return ["", __goscriptShadow3]
@@ -1127,7 +1107,7 @@ export function parseHost(scheme: string, host: string): [string, $.GoError] {
 				// IPv6 address can be enclosed by square brackets.
 				// This excludes any IPv4, but notably not IPv4-mapped addresses.
 				let __goscriptTuple16: any = netip.ParseAddr(unescapedHostname)
-				let addr = __goscriptTuple16[0]
+				let addr: netip.Addr = __goscriptTuple16[0]
 				err = __goscriptTuple16[1]
 				if (err != null) {
 					return ["", fmt.Errorf("invalid host: %w", (err as any))]
@@ -1153,8 +1133,8 @@ export function parseHost(scheme: string, host: string): [string, $.GoError] {
 							//
 							// See https://go.dev/issue/75223 and https://go.dev/issue/78077.
 							if (($.stringEqual(scheme, "http")) || ($.stringEqual(scheme, "https"))) {
-								if ($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(urlstrictcolons)), "0")) {
-									godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(urlstrictcolons))
+								if ($.stringEqual((urlstrictcolons !== null && (urlstrictcolons as any).__isVarRef !== true && (urlstrictcolons as any).__goValue === undefined ? ((urlstrictcolons as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(urlstrictcolons))), "0")) {
+									void (urlstrictcolons !== null && (urlstrictcolons as any).__isVarRef !== true && (urlstrictcolons as any).__goValue === undefined ? ((urlstrictcolons as any) as godebug.Setting).IncNonDefault() : godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(urlstrictcolons)))
 									i = lastColon
 								}
 							} else {
@@ -1253,7 +1233,7 @@ export function Values_Get(v: Values, key: string): string {
 	if ($.sliceLen(vs) == 0) {
 		return ""
 	}
-	return $.arrayIndex(vs!, 0)
+	return $.plainSliceIndex(vs!, 0)
 }
 
 export function Values_Set(v: Values, key: string, value: string): void {
@@ -1279,7 +1259,7 @@ export function Values_Clone(vs: Values): Values {
 	}
 
 	let newVals = $.makeMap<string, $.Slice<string>>()
-	for (let [k, v] of vs?.entries() ?? []) {
+	for (const [k, v] of vs?.entries() ?? []) {
 		$.mapSet(newVals, k, (slices.Clone(v) as $.Slice<string>))
 	}
 	return newVals
@@ -1299,16 +1279,16 @@ export function __goscript_set_urlmaxqueryparams(__goscriptValue: godebug.Settin
 
 export function urlParamsWithinMax(params: number): boolean {
 	let withinDefaultMax = params <= 10000
-	if ($.stringEqual(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(urlmaxqueryparams)), "")) {
+	if ($.stringEqual((urlmaxqueryparams !== null && (urlmaxqueryparams as any).__isVarRef !== true && (urlmaxqueryparams as any).__goValue === undefined ? ((urlmaxqueryparams as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(urlmaxqueryparams))), "")) {
 		return withinDefaultMax
 	}
-	let [customMax, err] = strconv.Atoi(godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(urlmaxqueryparams)))
+	let [customMax, err] = strconv.Atoi((urlmaxqueryparams !== null && (urlmaxqueryparams as any).__isVarRef !== true && (urlmaxqueryparams as any).__goValue === undefined ? ((urlmaxqueryparams as any) as godebug.Setting).Value() : godebug.Setting.prototype.Value.call($.pointerValue<godebug.Setting>(urlmaxqueryparams))))
 	if (err != null) {
 		return withinDefaultMax
 	}
 	let withinCustomMax = (customMax == 0) || (params < customMax)
 	if (withinDefaultMax != withinCustomMax) {
-		godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(urlmaxqueryparams))
+		void (urlmaxqueryparams !== null && (urlmaxqueryparams as any).__isVarRef !== true && (urlmaxqueryparams as any).__goValue === undefined ? ((urlmaxqueryparams as any) as godebug.Setting).IncNonDefault() : godebug.Setting.prototype.IncNonDefault.call($.pointerValue<godebug.Setting>(urlmaxqueryparams)))
 	}
 	return withinCustomMax
 }
@@ -1319,7 +1299,7 @@ export function parseQuery(m: Values, query: string): $.GoError {
 		return errors.New("number of URL query parameters exceeded limit")
 	}
 	while (!$.stringEqual(query, "")) {
-		let key: string = ""
+		let key = ""
 		let __goscriptTuple18: any = strings.Cut(query, "&")
 		key = __goscriptTuple18[0]
 		query = __goscriptTuple18[1]
@@ -1332,10 +1312,10 @@ export function parseQuery(m: Values, query: string): $.GoError {
 		}
 		let __goscriptTuple19: any = strings.Cut(key, "=")
 		key = __goscriptTuple19[0]
-		let value = __goscriptTuple19[1]
+		let value: string = __goscriptTuple19[1]
 		let __goscriptTuple20: any = QueryUnescape(key)
 		key = __goscriptTuple20[0]
-		let err1 = __goscriptTuple20[1]
+		let err1: $.GoError = __goscriptTuple20[1]
 		if (err1 != null) {
 			if (err == null) {
 				err = err1
@@ -1360,11 +1340,11 @@ export function Values_Encode(v: Values): string {
 	if ($.len(v) == 0) {
 		return ""
 	}
-	let buf: $.VarRef<strings.Builder> = $.varRef($.markAsStructValue(new strings.Builder()))
+	let buf = $.varRef($.markAsStructValue(new strings.Builder()))
 	// To minimize allocations, we eschew iterators and pre-size the slice in
 	// which we collect v's keys.
 	let keys = $.makeSlice<string>($.len(v), undefined, "string")
-	let i: number = 0
+	let i = 0
 	for (const [k, __rangeValue] of v?.entries() ?? []) {
 		$.sliceElems(keys!)[$.sliceSlot(keys!, i)] = k
 		i++
@@ -1388,7 +1368,7 @@ export function Values_Encode(v: Values): string {
 }
 
 export function resolvePath(base: string, ref: string): string {
-	let full: string = ""
+	let full = ""
 	if ($.stringEqual(ref, "")) {
 		full = base
 	} else {
@@ -1404,7 +1384,7 @@ export function resolvePath(base: string, ref: string): string {
 	}
 
 	let dst: $.Slice<number> = $.makeSlice<number>(0, $.stringLen(full) + 1, "byte")
-	dst = $.append(dst, $.uint(47, 8), $.byteSliceHint)
+	dst = $.append(dst, 47, $.byteSliceHint)
 	let elem = ""
 	let remaining = full
 	let found = true
@@ -1437,7 +1417,7 @@ export function resolvePath(base: string, ref: string): string {
 			default:
 			{
 				if (!first) {
-					dst = $.append(dst, $.uint(47, 8), $.byteSliceHint)
+					dst = $.append(dst, 47, $.byteSliceHint)
 				}
 				dst = $.appendSlice(dst, $.stringToBytes(elem), $.byteSliceHint)
 				first = false
@@ -1447,19 +1427,19 @@ export function resolvePath(base: string, ref: string): string {
 	}
 
 	if (($.stringEqual(elem, ".")) || ($.stringEqual(elem, ".."))) {
-		dst = $.append(dst, $.uint(47, 8), $.byteSliceHint)
+		dst = $.append(dst, 47, $.byteSliceHint)
 	}
 
 	// We wrote an initial '/', but we don't want two.
-	if (($.sliceLen(dst) > 1) && ($.arrayIndex(dst!, 1) == 47)) {
+	if (($.sliceLen(dst) > 1) && ($.typedSliceIndex(dst!, 1) == 47)) {
 		return $.bytesToString($.goSlice(dst, 1, undefined))
 	}
 	return $.bytesToString(dst)
 }
 
 export function splitHostPort(hostPort: string): [string, string] {
-	let host: string = ""
-	let port: string = ""
+	let host = ""
+	let port = ""
 	host = hostPort
 
 	let colon: number = strings.LastIndexByte(host, 58)
@@ -1537,7 +1517,7 @@ export function stringContainsCTLByte(s: string): boolean {
 }
 
 export function JoinPath(base: string, elem: $.Slice<string>): [string, $.GoError] {
-	let result: string = ""
+	let result = ""
 	let err: $.GoError = null! as $.GoError
 	let __goscriptTuple23: any = Parse(base)
 	let url: URL | $.VarRef<URL> | null = __goscriptTuple23[0]
@@ -1552,6 +1532,41 @@ export function JoinPath(base: string, elem: $.Slice<string>): [string, $.GoErro
 		return ["", err]
 	}
 	return [(res !== null && (res as any).__isVarRef !== true && (res as any).__goValue === undefined ? ((res as any) as URL).String() : URL.prototype.String.call(res)), null]
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Temporary", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.basicType("bool") }] }] })
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ({ kind: $.TypeKind.Interface, methods: [{ name: "Timeout", args: [], returns: [{ name: "_r0", type: /* @__PURE__ */ $.basicType("bool") }] }] })
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({Error: (receiver: any) => (EscapeError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.basicType("string", "url.EscapeError"))
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= ([$.methodSignature("Error", [], [/* @__PURE__ */ $.basicType("string")])])
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ({Error: (receiver: any) => (InvalidHostError_Error as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= (/* @__PURE__ */ $.basicType("string", "url.InvalidHostError"))
 }
 
 var __goscriptAwait: any

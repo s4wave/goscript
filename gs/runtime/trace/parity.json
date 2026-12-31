@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "strict": false,
   "symbols": {
+    "FlightRecorder": {
+      "status": "real"
+    },
+    "FlightRecorderConfig": {
+      "status": "real"
+    },
+    "NewFlightRecorder": {
+      "status": "real"
+    },
     "IsEnabled": {
       "status": "real"
     },

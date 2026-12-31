@@ -2,91 +2,76 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
-
 import * as cmp from "@goscript/cmp/index.js"
-
 import * as bytealg from "@goscript/internal/bytealg/index.js"
-
 import * as strconv from "@goscript/internal/strconv/index.js"
-
 import * as slices from "@goscript/slices/index.js"
-
 import "@goscript/unsafe/index.js"
-
 import * as dnsmessage from "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-
 import * as __goscript_ip from "./ip.gs.ts"
-
-import * as __goscript_mac from "./mac.gs.ts"
-
+import type * as __goscript_mac from "./mac.gs.ts"
 import * as __goscript_net from "./net.gs.ts"
-import "@goscript/cmp/index.js"
-import "@goscript/internal/bytealg/index.js"
-import "@goscript/internal/strconv/index.js"
-import "@goscript/slices/index.js"
 import "@goscript/vendor/golang.org/x/net/dns/dnsmessage/index.js"
-import "./ip.gs.ts"
-import "./mac.gs.ts"
-import "./net.gs.ts"
 
 export type byPriorityWeight = $.Slice<SRV | $.VarRef<SRV> | null>
 
+$.registerNamedType("net.byPriorityWeight", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("net.SRV")));
+
+$.registerNamedValueType(
+	"net.byPriorityWeight",
+	{shuffleByWeight: (receiver: any) => (byPriorityWeight_shuffleByWeight as any)(($.isVarRef(receiver) ? receiver.value : receiver)), sort: (receiver: any) => (byPriorityWeight_sort as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
+	[$.methodSignature("shuffleByWeight"), $.methodSignature("sort")]
+);
+
+$.registerNamedValueType(
+	"*net.byPriorityWeight",
+	{shuffleByWeight: (receiver: any) => (byPriorityWeight_shuffleByWeight as any)($.pointerValue(receiver)), sort: (receiver: any) => (byPriorityWeight_sort as any)($.pointerValue(receiver))},
+	[$.methodSignature("shuffleByWeight"), $.methodSignature("sort")]
+);
+
 export type byPref = $.Slice<MX | $.VarRef<MX> | null>
 
+$.registerNamedType("net.byPref", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("net.MX")));
+
+$.registerNamedValueType(
+	"net.byPref",
+	{sort: (receiver: any) => (byPref_sort as any)(($.isVarRef(receiver) ? receiver.value : receiver))},
+	[$.methodSignature("sort")]
+);
+
+$.registerNamedValueType(
+	"*net.byPref",
+	{sort: (receiver: any) => (byPref_sort as any)($.pointerValue(receiver))},
+	[$.methodSignature("sort")]
+);
+
 export class SRV {
-	public get Target(): string {
-		return this._fields.Target.value
-	}
-	public set Target(value: string) {
-		this._fields.Target.value = value
-	}
+	public declare Target: string
 
-	public get Port(): number {
-		return this._fields.Port.value
-	}
-	public set Port(value: number) {
-		this._fields.Port.value = value
-	}
+	public declare Port: number
 
-	public get Priority(): number {
-		return this._fields.Priority.value
-	}
-	public set Priority(value: number) {
-		this._fields.Priority.value = value
-	}
+	public declare Priority: number
 
-	public get Weight(): number {
-		return this._fields.Weight.value
-	}
-	public set Weight(value: number) {
-		this._fields.Weight.value = value
-	}
+	public declare Weight: number
 
-	public _fields: {
-		Target: $.VarRef<string>
-		Port: $.VarRef<number>
-		Priority: $.VarRef<number>
-		Weight: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{Target?: string, Port?: number, Priority?: number, Weight?: number}>) {
-		this._fields = {
-			Target: $.varRef(init?.Target ?? ("" as string)),
-			Port: $.varRef(init?.Port ?? (0 as number)),
-			Priority: $.varRef(init?.Priority ?? (0 as number)),
-			Weight: $.varRef(init?.Weight ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, Target$?: string, Port$?: number, Priority$?: number, Weight$?: number) {
+		this.Target = Target$ ?? ""
+		this.Port = Port$ ?? 0
+		this.Priority = Priority$ ?? 0
+		this.Weight = Weight$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): SRV {
-		const cloned = new SRV()
-		cloned._fields = {
-			Target: $.varRef(this._fields.Target.value),
-			Port: $.varRef(this._fields.Port.value),
-			Priority: $.varRef(this._fields.Priority.value),
-			Weight: $.varRef(this._fields.Weight.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new SRV(true, this.Target, this.Port, this.Priority, this.Weight)
+	}
+
+	public __goscriptAssign(source: SRV): this {
+		this.Target = source.Target
+		this.Port = source.Port
+		this.Priority = source.Priority
+		this.Weight = source.Weight
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -94,44 +79,29 @@ export class SRV {
 		() => new SRV(),
 		[],
 		SRV,
-		[{ name: "Target", key: "Target", type: { kind: $.TypeKind.Basic, name: "string" }, index: [0], offset: 0, exported: true }, { name: "Port", key: "Port", type: { kind: $.TypeKind.Basic, name: "uint16" }, index: [1], offset: 16, exported: true }, { name: "Priority", key: "Priority", type: { kind: $.TypeKind.Basic, name: "uint16" }, index: [2], offset: 18, exported: true }, { name: "Weight", key: "Weight", type: { kind: $.TypeKind.Basic, name: "uint16" }, index: [3], offset: 20, exported: true }]
+		() => [{ name: "Target", key: "Target", type: /* @__PURE__ */ $.basicType("string") }, { name: "Port", key: "Port", type: /* @__PURE__ */ $.basicType("uint16") }, { name: "Priority", key: "Priority", type: /* @__PURE__ */ $.basicType("uint16") }, { name: "Weight", key: "Weight", type: /* @__PURE__ */ $.basicType("uint16") }]
 	)
 }
 
 export class MX {
-	public get Host(): string {
-		return this._fields.Host.value
-	}
-	public set Host(value: string) {
-		this._fields.Host.value = value
-	}
+	public declare Host: string
 
-	public get Pref(): number {
-		return this._fields.Pref.value
-	}
-	public set Pref(value: number) {
-		this._fields.Pref.value = value
-	}
+	public declare Pref: number
 
-	public _fields: {
-		Host: $.VarRef<string>
-		Pref: $.VarRef<number>
-	}
-
-	constructor(init?: Partial<{Host?: string, Pref?: number}>) {
-		this._fields = {
-			Host: $.varRef(init?.Host ?? ("" as string)),
-			Pref: $.varRef(init?.Pref ?? (0 as number))
-		}
+	constructor(__goscriptValue?: boolean, Host$?: string, Pref$?: number) {
+		this.Host = Host$ ?? ""
+		this.Pref = Pref$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): MX {
-		const cloned = new MX()
-		cloned._fields = {
-			Host: $.varRef(this._fields.Host.value),
-			Pref: $.varRef(this._fields.Pref.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new MX(true, this.Host, this.Pref)
+	}
+
+	public __goscriptAssign(source: MX): this {
+		this.Host = source.Host
+		this.Pref = source.Pref
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -139,34 +109,25 @@ export class MX {
 		() => new MX(),
 		[],
 		MX,
-		[{ name: "Host", key: "Host", type: { kind: $.TypeKind.Basic, name: "string" }, index: [0], offset: 0, exported: true }, { name: "Pref", key: "Pref", type: { kind: $.TypeKind.Basic, name: "uint16" }, index: [1], offset: 16, exported: true }]
+		() => [{ name: "Host", key: "Host", type: /* @__PURE__ */ $.basicType("string") }, { name: "Pref", key: "Pref", type: /* @__PURE__ */ $.basicType("uint16") }]
 	)
 }
 
 export class NS {
-	public get Host(): string {
-		return this._fields.Host.value
-	}
-	public set Host(value: string) {
-		this._fields.Host.value = value
-	}
+	public declare Host: string
 
-	public _fields: {
-		Host: $.VarRef<string>
-	}
-
-	constructor(init?: Partial<{Host?: string}>) {
-		this._fields = {
-			Host: $.varRef(init?.Host ?? ("" as string))
-		}
+	constructor(__goscriptValue?: boolean, Host$?: string) {
+		this.Host = Host$ ?? ""
+		;(this as any).__goStructValue = __goscriptValue === true
 	}
 
 	public clone(): NS {
-		const cloned = new NS()
-		cloned._fields = {
-			Host: $.varRef(this._fields.Host.value)
-		}
-		return $.markAsStructValue(cloned)
+		return new NS(true, this.Host)
+	}
+
+	public __goscriptAssign(source: NS): this {
+		this.Host = source.Host
+		return this
 	}
 
 	static __typeInfo = $.registerStructType(
@@ -174,38 +135,38 @@ export class NS {
 		() => new NS(),
 		[],
 		NS,
-		[{ name: "Host", key: "Host", type: { kind: $.TypeKind.Basic, name: "string" }, index: [0], offset: 0, exported: true }]
+		() => [{ name: "Host", key: "Host", type: /* @__PURE__ */ $.basicType("string") }]
 	)
 }
 
 export function runtime_rand(): bigint {
-	return 0n
+	return $.runtimeRand()
 }
 
 export function randInt(): number {
-	return $.int($.uint($.uint64Shr($.uint(runtime_rand(), 64), 1n), 64))
+	return $.int($.wideUintShr($.uint(runtime_rand(), 64), 1))
 }
 
 export function randIntn(n: number): number {
-	return randInt() % n
+	return $.intRem(randInt(), n)
 }
 
 export function reverseaddr(addr: string): [string, $.GoError] {
-	let arpa: string = ""
+	let arpa = ""
 	let err: $.GoError = null! as $.GoError
-	let ip: __goscript_ip.IP = (__goscript_ip.ParseIP(addr) as __goscript_ip.IP)
+	let ip = (__goscript_ip.ParseIP(addr) as __goscript_ip.IP)
 	if (ip == null) {
-		return ["", $.interfaceValue<$.GoError>(new __goscript_net.DNSError({Err: "unrecognized address", Name: addr}), "*net.DNSError", { kind: $.TypeKind.Pointer, elemType: "net.DNSError" })]
+		return ["", $.interfaceValue<$.GoError>(new __goscript_net.DNSError(false, undefined, "unrecognized address", addr), "*net.DNSError", /* @__PURE__ */ $.pointerType("net.DNSError"))]
 	}
 	if (__goscript_ip.IP_To4(ip) != null) {
-		return [((((((strconv.Itoa($.int($.arrayIndex(ip!, 15))) + ".") + strconv.Itoa($.int($.arrayIndex(ip!, 14)))) + ".") + strconv.Itoa($.int($.arrayIndex(ip!, 13)))) + ".") + strconv.Itoa($.int($.arrayIndex(ip!, 12)))) + ".in-addr.arpa.", null]
+		return [strconv.Itoa($.typedSliceIndex(ip!, 15)) + "." + strconv.Itoa($.typedSliceIndex(ip!, 14)) + "." + strconv.Itoa($.typedSliceIndex(ip!, 13)) + "." + strconv.Itoa($.typedSliceIndex(ip!, 12)) + ".in-addr.arpa.", null]
 	}
 	// Must be IPv6
-	let buf: $.Slice<number> = $.makeSlice<number>(0, ($.len((ip as __goscript_ip.IP)) * 4) + 9, "byte")
+	let buf: $.Slice<number> = $.makeSlice<number>(0, ($.sliceLen((ip as __goscript_ip.IP)) * 4) + 9, "byte")
 	// Add it, in reverse, to the buffer
-	for (let i = $.len((ip as __goscript_ip.IP)) - 1; i >= 0; i--) {
-		let v = $.uint($.arrayIndex(ip!, i), 8)
-		buf = $.append(buf, $.uint($.indexStringOrBytes("0123456789abcdef", v & 0xF), 8), $.uint(46, 8), $.uint($.indexStringOrBytes("0123456789abcdef", $.uintShr(v, 4, 8)), 8), $.uint(46, 8), $.byteSliceHint)
+	for (let __goscriptSliceWindow0 = $.sliceRange(ip), i = $.sliceLen((ip as __goscript_ip.IP)) - 1; i >= 0; i--) {
+		let v = ((__goscriptSliceWindow0.backing as any[])[$.windowSlot(__goscriptSliceWindow0, i)] as number)
+		buf = $.append(buf, $.indexByteString("\x30\x31\x32\x33\x34\x35\x36\x37\x38\x39\x61\x62\x63\x64\x65\x66", v & 0xF), 46, $.indexByteString("\x30\x31\x32\x33\x34\x35\x36\x37\x38\x39\x61\x62\x63\x64\x65\x66", $.uintShr(v, 4, 8)), 46, $.byteSliceHint)
 	}
 	// Append "ip6.arpa." and return (buf already has the final .)
 	buf = $.appendSlice(buf, $.stringToBytes("ip6.arpa."), $.byteSliceHint)
@@ -213,19 +174,19 @@ export function reverseaddr(addr: string): [string, $.GoError] {
 }
 
 export function equalASCIIName(x: dnsmessage.Name, y: dnsmessage.Name): boolean {
-	if ($.uint(x.Length, 8) != $.uint(y.Length, 8)) {
+	if (x.Length != y.Length) {
 		return false
 	}
-	for (let i = 0; i < $.int(x.Length); i++) {
-		let a = $.uint($.arrayIndex(x.Data, i), 8)
-		let b = $.uint($.arrayIndex(y.Data, i), 8)
-		if (($.uint(65, 8) <= $.uint(a, 8)) && ($.uint(a, 8) <= $.uint(90, 8))) {
-			a = a + ($.uint(0x20, 8))
+	for (let i = 0; i < x.Length; i++) {
+		let a = x.Data[$.checkArrayIndex(i, 255)]
+		let b = y.Data[$.checkArrayIndex(i, 255)]
+		if ((65 <= a) && (a <= 90)) {
+			a = ((a + (0x20)) & 0xff)
 		}
-		if (($.uint(65, 8) <= $.uint(b, 8)) && ($.uint(b, 8) <= $.uint(90, 8))) {
-			b = b + ($.uint(0x20, 8))
+		if ((65 <= b) && (b <= 90)) {
+			b = ((b + (0x20)) & 0xff)
 		}
-		if ($.uint(a, 8) != $.uint(b, 8)) {
+		if (a != b) {
 			return false
 		}
 	}
@@ -246,45 +207,45 @@ export function isDomainName(s: string): boolean {
 	// maximum total length is 255.
 	// So our _effective_ maximum is 253, but 254 is not rejected if the last
 	// character is a dot.
-	let l = $.len(s)
-	if (((l == 0) || (l > 254)) || ((l == 254) && ($.uint($.indexStringOrBytes(s, l - 1), 8) != $.uint(46, 8)))) {
+	let l = $.stringLen(s)
+	if (((l == 0) || (l > 254)) || ((l == 254) && ($.indexString(s, l - 1) != 46))) {
 		return false
 	}
 
-	let last = $.uint($.uint(46, 8), 8)
+	let last = 46
 	let nonNumeric = false
 	let partlen = 0
-	for (let i = 0; i < $.len(s); i++) {
-		let c = $.uint($.indexStringOrBytes(s, i), 8)
-		switch (true) {
+	for (let i = 0; i < $.stringLen(s); i++) {
+		let c = $.indexString(s, i)
+		switch ((true as boolean)) {
 			default:
 			{
 				return false
 				break
 			}
-			case ((($.uint(97, 8) <= $.uint(c, 8)) && ($.uint(c, 8) <= $.uint(122, 8))) || (($.uint(65, 8) <= $.uint(c, 8)) && ($.uint(c, 8) <= $.uint(90, 8)))) || ($.uint(c, 8) == $.uint(95, 8)):
+			case (((97 <= c) && (c <= 122)) || ((65 <= c) && (c <= 90))) || (c == 95):
 			{
 				nonNumeric = true
 				partlen++
 				break
 			}
-			case ($.uint(48, 8) <= $.uint(c, 8)) && ($.uint(c, 8) <= $.uint(57, 8)):
+			case (48 <= c) && (c <= 57):
 			{
 				partlen++
 				break
 			}
-			case $.uint(c, 8) == $.uint(45, 8):
+			case c == 45:
 			{
-				if ($.uint(last, 8) == $.uint(46, 8)) {
+				if (last == 46) {
 					return false
 				}
 				partlen++
 				nonNumeric = true
 				break
 			}
-			case $.uint(c, 8) == $.uint(46, 8):
+			case c == 46:
 			{
-				if (($.uint(last, 8) == $.uint(46, 8)) || ($.uint(last, 8) == $.uint(45, 8))) {
+				if ((last == 46) || (last == 45)) {
 					return false
 				}
 				if ((partlen > 63) || (partlen == 0)) {
@@ -294,9 +255,9 @@ export function isDomainName(s: string): boolean {
 				break
 			}
 		}
-		last = $.uint(c, 8)
+		last = c
 	}
-	if (($.uint(last, 8) == $.uint(45, 8)) || (partlen > 63)) {
+	if ((last == 45) || (partlen > 63)) {
 		return false
 	}
 
@@ -304,51 +265,51 @@ export function isDomainName(s: string): boolean {
 }
 
 export function absDomainName(s: string): string {
-	if ((bytealg.IndexByteString(s, $.uint(46, 8)) != -1) && ($.uint($.indexStringOrBytes(s, $.len(s) - 1), 8) != $.uint(46, 8))) {
-		s = s + (".")
+	if ((bytealg.IndexByteString(s, 46) != -1) && ($.indexString(s, $.stringLen(s) - 1) != 46)) {
+		s += "."
 	}
 	return s
 }
 
 export function byPriorityWeight_shuffleByWeight(addrs: byPriorityWeight): void {
 	let sum = 0
-	for (let __goscriptRangeTarget0 = addrs, __rangeIndex = 0; __rangeIndex < $.len(__goscriptRangeTarget0); __rangeIndex++) {
-		let addr = __goscriptRangeTarget0![__rangeIndex]
-		sum = sum + ($.int($.pointerValue<SRV>(addr).Weight))
+	for (let __goscriptRangeTarget0 = addrs, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
+		let addr = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as SRV | $.VarRef<SRV> | null)
+		sum += $.pointerValue<SRV>(addr).Weight
 	}
-	while ((sum > 0) && ($.len((addrs as byPriorityWeight)) > 1)) {
+	while ((sum > 0) && ($.sliceLen((addrs as byPriorityWeight)) > 1)) {
 		let s = 0
 		let n = randIntn(sum)
-		for (let __goscriptRangeTarget1 = addrs, i = 0; i < $.len(__goscriptRangeTarget1); i++) {
-			s = s + ($.int($.pointerValue<SRV>($.arrayIndex(addrs!, i)).Weight))
+		for (let __goscriptRangeTarget1 = addrs, __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+			s += $.pointerValue<SRV>(((__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i] as SRV | $.VarRef<SRV> | null)).Weight
 			if (s > n) {
 				if (i > 0) {
-					let __goscriptAssign0_0: SRV | $.VarRef<SRV> | null = $.arrayIndex(addrs!, i)
-					let __goscriptAssign0_1: SRV | $.VarRef<SRV> | null = $.arrayIndex(addrs!, 0)
-					addrs![0] = __goscriptAssign0_0
-					addrs![i] = __goscriptAssign0_1
+					let __goscriptAssign0_0: SRV | $.VarRef<SRV> | null = ((__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i] as SRV | $.VarRef<SRV> | null)
+					let __goscriptAssign0_1: SRV | $.VarRef<SRV> | null = ((__goscriptRangeWindow1.backing as any[])[$.windowSlot(__goscriptRangeWindow1, 0)] as SRV | $.VarRef<SRV> | null);
+					;(__goscriptRangeWindow1.backing as any[])[$.windowSlot(__goscriptRangeWindow1, 0)] = __goscriptAssign0_0;
+					;(__goscriptRangeWindow1.backing as any[])[__goscriptRangeWindow1.offset + i] = __goscriptAssign0_1
 				}
 				break
 			}
 		}
-		sum = sum - ($.int($.pointerValue<SRV>($.arrayIndex(addrs!, 0)).Weight))
+		sum -= $.pointerValue<SRV>($.plainSliceIndex(addrs!, 0)).Weight
 		addrs = ($.goSlice(addrs, 1, undefined) as byPriorityWeight)
 	}
 }
 
-export async function byPriorityWeight_sort(addrs: byPriorityWeight): globalThis.Promise<void> {
-	await slices.SortFunc((addrs as byPriorityWeight), $.functionValue((a: SRV | $.VarRef<SRV> | null, b: SRV | $.VarRef<SRV> | null): number => {
+export function byPriorityWeight_sort(addrs: byPriorityWeight): void {
+	slices.SortFunc((addrs as byPriorityWeight), $.functionValue((a: SRV | $.VarRef<SRV> | null, b: SRV | $.VarRef<SRV> | null): number => {
 		{
-			let r = cmp.Compare($.uint($.pointerValue<SRV>(a).Priority, 16), $.uint($.pointerValue<SRV>(b).Priority, 16))
+			let r = cmp.Compare($.pointerValue<SRV>(a).Priority, $.pointerValue<SRV>(b).Priority)
 			if (r != 0) {
 				return r
 			}
 		}
-		return cmp.Compare($.uint($.pointerValue<SRV>(a).Weight, 16), $.uint($.pointerValue<SRV>(b).Weight, 16))
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Pointer, elemType: "net.SRV" }, { kind: $.TypeKind.Pointer, elemType: "net.SRV" }], results: [{ kind: $.TypeKind.Basic, name: "int" }] } as $.FunctionTypeInfo)))
+		return cmp.Compare($.pointerValue<SRV>(a).Weight, $.pointerValue<SRV>(b).Weight)
+	}, __goscriptStatic0()))
 	let i = 0
-	for (let j = 1; j < $.len((addrs as byPriorityWeight)); j++) {
-		if ($.uint($.pointerValue<SRV>($.arrayIndex(addrs!, i)).Priority, 16) != $.uint($.pointerValue<SRV>($.arrayIndex(addrs!, j)).Priority, 16)) {
+	for (let __goscriptSliceWindow1 = $.sliceRange(addrs), j = 1; j < __goscriptSliceWindow1.length; j++) {
+		if ($.pointerValue<SRV>(((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, i)] as SRV | $.VarRef<SRV> | null)).Priority != $.pointerValue<SRV>(((__goscriptSliceWindow1.backing as any[])[$.windowSlot(__goscriptSliceWindow1, j)] as SRV | $.VarRef<SRV> | null)).Priority) {
 			byPriorityWeight_shuffleByWeight($.goSlice(addrs, i, j))
 			i = j
 		}
@@ -356,15 +317,25 @@ export async function byPriorityWeight_sort(addrs: byPriorityWeight): globalThis
 	byPriorityWeight_shuffleByWeight($.goSlice(addrs, i, undefined))
 }
 
-export async function byPref_sort(s: byPref): globalThis.Promise<void> {
-	for (let __goscriptRangeTarget2 = s, i = 0; i < $.len(__goscriptRangeTarget2); i++) {
+export function byPref_sort(s: byPref): void {
+	for (let __goscriptRangeTarget2 = s, __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), i = 0; i < __goscriptRangeWindow2.length; i++) {
 		let j = randIntn(i + 1)
-		let __goscriptAssign1_0: MX | $.VarRef<MX> | null = $.arrayIndex(s!, j)
-		let __goscriptAssign1_1: MX | $.VarRef<MX> | null = $.arrayIndex(s!, i)
-		s![i] = __goscriptAssign1_0
-		s![j] = __goscriptAssign1_1
+		let __goscriptAssign1_0: MX | $.VarRef<MX> | null = ((__goscriptRangeWindow2.backing as any[])[$.windowSlot(__goscriptRangeWindow2, j)] as MX | $.VarRef<MX> | null)
+		let __goscriptAssign1_1: MX | $.VarRef<MX> | null = ((__goscriptRangeWindow2.backing as any[])[__goscriptRangeWindow2.offset + i] as MX | $.VarRef<MX> | null);
+		;(__goscriptRangeWindow2.backing as any[])[__goscriptRangeWindow2.offset + i] = __goscriptAssign1_0;
+		;(__goscriptRangeWindow2.backing as any[])[$.windowSlot(__goscriptRangeWindow2, j)] = __goscriptAssign1_1
 	}
-	await slices.SortFunc((s as byPref), $.functionValue((a: MX | $.VarRef<MX> | null, b: MX | $.VarRef<MX> | null): number => {
-		return cmp.Compare($.uint($.pointerValue<MX>(a).Pref, 16), $.uint($.pointerValue<MX>(b).Pref, 16))
-	}, ({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Pointer, elemType: "net.MX" }, { kind: $.TypeKind.Pointer, elemType: "net.MX" }], results: [{ kind: $.TypeKind.Basic, name: "int" }] } as $.FunctionTypeInfo)))
+	slices.SortFunc((s as byPref), $.functionValue((a: MX | $.VarRef<MX> | null, b: MX | $.VarRef<MX> | null): number => {
+		return cmp.Compare($.pointerValue<MX>(a).Pref, $.pointerValue<MX>(b).Pref)
+	}, __goscriptStatic1()))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("net.SRV"), /* @__PURE__ */ $.pointerType("net.SRV")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("net.MX"), /* @__PURE__ */ $.pointerType("net.MX")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }

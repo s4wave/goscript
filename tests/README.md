@@ -82,10 +82,10 @@ The test system handles dependencies per fixture:
 
 1. **Builtin packages** - Handwritten TypeScript in `gs/` directory
 2. **Fixture dependencies** - Compiled into the fixture's own `run/output/@goscript/` closure and type checked from there
-3. **Path mapping** - TypeScript imports resolve `@goscript/*` to the fixture's emitted output first, then `gs/`, then the legacy `tests/deps/` tree
+3. **Path mapping** - TypeScript imports resolve `@goscript/*` to the fixture's emitted output first, then `gs/`, then the `tests/deps/` snapshot
 4. **Standard library** - Loaded from the Go release that `fixtureToolchain` in `compiler/compliance_test.go` names, whatever release runs the tests. The generated files depend on the source of the packages they call, so another release can add or drop an `await`. The go command downloads that release when it is not installed. Change it together with the release in `.github/workflows/tests.yml`.
 
-Each fixture type checks against exactly the bytes its own compilation graph produced; no test writes to `tests/deps/`. That tree is a legacy explicit repository test-library input kept for older consumers and is scheduled for removal.
+Each fixture type checks against exactly the bytes its own compilation graph produced; no test writes to `tests/deps/`. That tree holds compiled packages that the handwritten overrides import, such as `net/url`, for the type checker, the npm build and Vitest, which run outside any fixture.
 
 ## Running Tests
 

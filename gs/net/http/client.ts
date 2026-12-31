@@ -5,6 +5,7 @@ import * as base64 from '@goscript/encoding/base64/index.js'
 import * as errors from '@goscript/errors/index.js'
 import * as io from '@goscript/io/index.js'
 import * as mime from '@goscript/mime/index.js'
+import type * as multipart from '@goscript/mime/multipart/index.js'
 import * as url from '@goscript/net/url/index.js'
 import * as strconv from '@goscript/strconv/index.js'
 import * as time from '@goscript/time/index.js'
@@ -31,8 +32,11 @@ import {
   DetectContentType,
   ErrBodyNotAllowed,
   ErrBodyReadAfterClose,
+  ErrMissingBoundary,
+  ErrMissingFile,
   ErrNoCookie,
   ErrNoLocation,
+  ErrNotMultipart,
   ErrNotSupported,
   ErrUseLastResponse,
   Header,
@@ -233,7 +237,7 @@ export class Request {
   public Host: string
   public Form: any
   public PostForm: any
-  public MultipartForm: any
+  public MultipartForm: multipart.Form | $.VarRef<multipart.Form> | null
   public Trailer: Header
   public RequestURI: string
   public RemoteAddr: string
@@ -424,7 +428,7 @@ export class Request {
   // the form if that was not done yet, and leaves out any error.
   public async FormValue(key: string): Promise<string> {
     if (this.Form === null) {
-      await this.ParseForm()
+      await this.ParseMultipartForm(defaultMaxMemory)
     }
     return url.Values_Get(this.Form, key)
   }
@@ -432,7 +436,7 @@ export class Request {
   // PostFormValue is FormValue without the URL query.
   public async PostFormValue(key: string): Promise<string> {
     if (this.PostForm === null) {
-      await this.ParseForm()
+      await this.ParseMultipartForm(defaultMaxMemory)
     }
     return url.Values_Get(this.PostForm, key)
   }
@@ -498,6 +502,105 @@ export class Request {
   // WriteProxy is Write for a proxy, which needs the whole URL.
   public WriteProxy(w: io.Writer | null): Promise<$.GoError> {
     return writeRequest(this, w!, true)
+  }
+
+  // MultipartReader hands ownership of the body to the streaming reader.
+  // Go records the choice even if the first read of Content-Type fails.
+  public async MultipartReader(): Promise<
+    [multipart.Reader | null, $.GoError]
+  > {
+    if (this.MultipartForm === multipartByReader) {
+      return [null, errors.New('http: MultipartReader called twice')]
+    }
+    if (this.MultipartForm != null) {
+      return [null, errors.New('http: multipart handled by ParseMultipartForm')]
+    }
+
+    // Mark the request with a form that is not nil, as Go does.
+    if (multipartByReader === undefined) {
+      const { Form } = await loadMultipart()
+      multipartByReader = new Form()
+      multipartByReader.Value = new Map()
+      multipartByReader.File = new Map()
+    }
+    this.MultipartForm = multipartByReader
+    return this.multipartReader(true)
+  }
+
+  // multipartReader returns a reader of the multipart body, which is
+  // form-data, or also mixed if allowMixed is set.
+  private async multipartReader(
+    allowMixed: boolean,
+  ): Promise<[multipart.Reader | null, $.GoError]> {
+    // Require a multipart body with a boundary.
+    const header = Header_Get(this.Header, 'Content-Type')
+    if (!header) return [null, ErrNotMultipart]
+    if (this.Body == null) return [null, errors.New('missing form body')]
+    const [mediaType, params, err] = mime.ParseMediaType(header)
+    if (
+      err != null ||
+      (mediaType !== 'multipart/form-data' &&
+        !(allowMixed && mediaType === 'multipart/mixed'))
+    ) {
+      return [null, ErrNotMultipart]
+    }
+    const boundary = params?.get('boundary')
+    if (boundary === undefined) return [null, ErrMissingBoundary]
+
+    // Read the body with Go's reader.
+    const { NewReader } = await loadMultipart()
+    return [$.pointerValue(NewReader(this.Body, boundary)), null]
+  }
+
+  // ParseMultipartForm parses a multipart/form-data body and adds its values
+  // to Form and PostForm. It keeps up to maxMemory bytes of files in memory.
+  public async ParseMultipartForm(maxMemory: bigint): Promise<$.GoError> {
+    // Parse the URL query first, unless the body was already handled.
+    if (this.MultipartForm === multipartByReader) {
+      return errors.New('http: multipart handled by MultipartReader')
+    }
+    const formErr = this.Form == null ? await this.ParseForm() : null
+    if (this.MultipartForm != null) return null
+
+    // Read the whole form.
+    const [reader, readerErr] = await this.multipartReader(false)
+    if (reader == null) return readerErr
+    const [form, readErr] = await reader.ReadForm(maxMemory)
+    if (form == null) return readErr
+
+    // Add its values to those of the URL query.
+    const values = $.pointerValue(form).Value
+    this.PostForm ??= new Map<string, $.Slice<string>>()
+    appendValues(this.Form, values)
+    appendValues(this.PostForm, values)
+    this.MultipartForm = form
+    return formErr
+  }
+
+  // FormFile opens the first file of the form key, and parses the form if
+  // that was not done yet.
+  public async FormFile(
+    key: string,
+  ): Promise<[multipart.File | null, multipart.FileHeader | null, $.GoError]> {
+    // Parse the form, unless MultipartReader took the body.
+    if (this.MultipartForm === multipartByReader) {
+      return [
+        null,
+        null,
+        errors.New('http: multipart handled by MultipartReader'),
+      ]
+    }
+    if (this.MultipartForm == null) {
+      const err = await this.ParseMultipartForm(defaultMaxMemory)
+      if (err != null) return [null, null, err]
+    }
+
+    // Open the file.
+    const files = $.pointerValue(this.MultipartForm).File?.get(key)
+    if (files == null || $.len(files) === 0) return [null, null, ErrMissingFile]
+    const header = $.pointerValue($.asArray(files)[0])
+    const [file, err] = await header.Open()
+    return [file, header, err]
   }
 
   // ParseForm fills PostForm from an application/x-www-form-urlencoded
@@ -1115,6 +1218,17 @@ function addressWithoutUser(address: url.URL): string {
   return copy.String()
 }
 
+// loadMultipart loads Go's multipart package when a request first needs it.
+// It brings in net and os, which other net/http programs start without.
+const loadMultipart = () => import('@goscript/mime/multipart/index.js')
+
+// defaultMaxMemory is the memory limit of the forms that FormValue parses.
+const defaultMaxMemory = 32n << 20n
+
+// multipartByReader is the form of every request whose body MultipartReader
+// took. It is undefined until the first of them.
+let multipartByReader: multipart.Form | undefined
+
 // maxFormSize caps the url-encoded body ParseForm reads, as net/http does.
 const maxFormSize = 10n << 20n
 
@@ -1427,7 +1541,11 @@ export class Transport implements RoundTripper {
   )
 }
 
-export let DefaultTransport: RoundTripper = new Transport()
+export let DefaultTransport = $.interfaceValue<RoundTripper>(
+  new Transport(),
+  '*http.Transport',
+  $.pointerType('http.Transport'),
+)
 
 export function __goscript_set_DefaultTransport(
   value: RoundTripper | null,
