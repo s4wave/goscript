@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import * as $ from '@goscript/builtin/index.js'
 
@@ -6,6 +6,7 @@ import {
   Caller,
   Compiler,
   FuncForPC,
+  GC,
   Gosched,
   MemStats,
   NumCgoCall,
@@ -20,6 +21,36 @@ import {
   StartTrace,
   StopTrace,
 } from './runtime.js'
+
+describe('runtime.GC', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('requests a synchronous collection on Bun', () => {
+    const gc = vi.fn()
+    vi.stubGlobal('gc', undefined)
+    vi.stubGlobal('Bun', { gc })
+    GC()
+    expect(gc).toHaveBeenCalledExactlyOnceWith(true)
+  })
+
+  it('uses the global collector once when present', () => {
+    const gc = vi.fn()
+    const bun = vi.fn()
+    vi.stubGlobal('gc', gc)
+    vi.stubGlobal('Bun', { gc: bun })
+    GC()
+    expect(gc).toHaveBeenCalledExactlyOnceWith()
+    expect(bun).not.toHaveBeenCalled()
+  })
+
+  it('returns when neither hook is exposed', () => {
+    vi.stubGlobal('gc', undefined)
+    vi.stubGlobal('Bun', undefined)
+    expect(GC()).toBeUndefined()
+  })
+})
 
 describe('runtime override', () => {
   it('copies a stack into the caller buffer within its bounds', () => {

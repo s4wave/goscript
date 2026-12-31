@@ -69,16 +69,15 @@ export function NumCgoCall(): bigint {
   return 0n
 }
 
-// GC runs a garbage collection and blocks the caller until the
-// garbage collection is complete. In JavaScript, we can suggest GC but not force it.
+// GC requests a synchronous collection when the host exposes a collector.
+// Bun exposes its hook on the Bun object and takes a flag to wait for it.
 export function GC(): void {
-  // In JavaScript, we can't force garbage collection
-  // Some engines have gc() function in development, but it's not standard
-  const gc = (globalThis as { gc?: () => void }).gc
-  if (typeof gc === 'function') {
-    gc()
+  const host = globalThis as {
+    gc?: () => void
+    Bun?: { gc?: (force: boolean) => void }
   }
-  // Otherwise, this is a no-op
+  if (typeof host.gc === 'function') host.gc()
+  else if (typeof host.Bun?.gc === 'function') host.Bun.gc(true)
 }
 
 // Gosched yields the processor, allowing other goroutines to run.
