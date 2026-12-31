@@ -1,24 +1,186 @@
 import * as $ from '@goscript/builtin/index.js'
 import * as testing from '@goscript/testing/index.js'
+import * as time from '@goscript/time/index.js'
 
-// A bubble needs a scheduler that knows when every goroutine in it is durably
-// blocked, both for Wait and to advance the bubble's fake clock. Goroutines
-// run as JavaScript tasks with no such scheduler, so Test skips its test
-// rather than run it on the real clock.
+type AsyncHooks = { AsyncLocalStorage?: new () => $.BubbleContext }
+let storage: $.BubbleContext | undefined
 
-// Test skips t: goscript cannot run f in a bubble.
-export function Test(
+function getStorage(): $.BubbleContext | undefined {
+  if (storage === undefined) {
+    const host = globalThis as {
+      process?: { getBuiltinModule?: (name: string) => unknown }
+    }
+    const hooks = host.process?.getBuiltinModule?.('async_hooks') as
+      | AsyncHooks
+      | undefined
+    if (hooks?.AsyncLocalStorage) {
+      storage = new hooks.AsyncLocalStorage()
+      $.installBubbleContext(storage)
+    }
+  }
+  return storage
+}
+
+type Timer = { at: bigint; fire: () => void; ready?: () => boolean }
+
+// Count runnable goroutines, including ones which have only been queued.
+// A host promise, I/O or a mutex is not a durable block. A wakeup may
+// already be queued as a promise reaction when the last goroutine parks.
+// Recheck at a task boundary, after those reactions have run.
+class Bubble implements $.Bubble {
+  elapsed = 0n
+  private live = 0
+  private runnable = 0
+  private queued = false
+  private rootDone = false
+  private closed = false
+  private waiter?: () => void
+  private readonly timers = new Set<Timer>()
+  private resolve!: () => void
+  private reject!: (error: unknown) => void
+
+  run(root: () => Promise<void>): Promise<void> {
+    const done = new Promise<void>((resolve, reject) => {
+      this.resolve = resolve
+      this.reject = reject
+    })
+    const finish = this.start()
+    root().then(
+      () => {
+        this.rootDone = true
+        finish()
+      },
+      (error) => this.fail(error),
+    )
+    return done
+  }
+
+  start(): () => void {
+    if (this.closed) $.panic('synctest: goroutine started in finished bubble')
+    this.live++
+    this.runnable++
+    return () => {
+      this.live--
+      this.runnable--
+      this.check()
+    }
+  }
+
+  park<T>(operation: Promise<T>): Promise<T> {
+    this.runnable--
+    this.check()
+    return operation.finally(() => {
+      this.runnable++
+    })
+  }
+
+  wait(): Promise<void> {
+    if (this.waiter) $.panic('synctest: Wait already in progress')
+    return this.park(
+      new Promise<void>((resolve) => {
+        this.waiter = resolve
+      }),
+    )
+  }
+
+  timer(delay: bigint, fire: () => void, ready?: () => boolean): () => void {
+    const event = { at: this.elapsed + (delay > 0n ? delay : 0n), fire, ready }
+    this.timers.add(event)
+    return () => this.timers.delete(event)
+  }
+
+  private check(): void {
+    if (this.queued || this.closed || this.runnable !== 0) return
+    this.queued = true
+    $.queueTask(() => {
+      this.queued = false
+      if (this.closed || this.runnable !== 0) return
+      try {
+        this.advance()
+      } catch (err) {
+        this.fail(err)
+      }
+    })
+  }
+
+  private advance(): void {
+    if (this.live === 0) {
+      this.closed = true
+      this.timers.clear()
+      this.resolve()
+      return
+    }
+    if (!this.rootDone && this.fireDue()) {
+      this.check()
+      return
+    }
+    if (this.waiter) {
+      const wake = this.waiter
+      this.waiter = undefined
+      wake()
+      return
+    }
+
+    // The root must stay alive to drive the clock. Wake all timers at
+    // the same instant before considering a later deadline.
+    let next: bigint | undefined
+    for (const { at, ready } of this.timers) {
+      if (ready && !ready()) continue
+      if (next === undefined || at < next) next = at
+    }
+    if (this.rootDone || next === undefined) {
+      $.panic('deadlock: all goroutines in bubble are blocked')
+    }
+    this.elapsed = next
+    this.fireDue()
+    this.check()
+  }
+
+  private fireDue(): boolean {
+    let fired = false
+    for (const event of [...this.timers]) {
+      if (event.at > this.elapsed || (event.ready && !event.ready())) continue
+      if (this.timers.delete(event)) {
+        fired = true
+        event.fire()
+      }
+    }
+    return fired
+  }
+
+  private fail(error: unknown): void {
+    this.closed = true
+    this.timers.clear()
+    this.reject(error)
+  }
+}
+
+// Test runs f with its own clock and test lifetime. A host without async
+// context cannot isolate a bubble across awaits and must report a skip.
+export async function Test(
   t: testing.T | $.VarRef<testing.T> | null,
-  _f: testing.TestFunc | null,
-): void {
-  $.pointerValue(t).Skip(
-    'testing/synctest: goscript has no goroutine scheduler to run a bubble',
-  )
+  f: testing.TestFunc | null,
+): Promise<void> {
+  const parent = $.pointerValue(t)
+  const store = getStorage()
+  if (!store) return parent.Skip('testing/synctest: host lacks async context')
+  if ($.currentBubble()) $.panic('synctest.Test called inside a bubble')
+  const bubble = new Bubble()
+  const child = new testing.T(parent.Name())
+  try {
+    await store.run(bubble, () => bubble.run(() => child.runInBubble(f!)))
+  } finally {
+    await child.flushLogs()
+  }
+  if (child.Failed()) parent.FailNow()
 }
 
-// Wait panics: no goroutine runs in a bubble under goscript.
-export function Wait(): void {
-  $.panic('goroutine is not in a bubble')
+export function Wait(): Promise<void> {
+  const bubble = $.currentBubble() ?? $.panic('goroutine is not in a bubble')
+  return bubble.wait()
 }
 
-export * from './stubs.gs.js'
+export async function Sleep(d: time.Duration): Promise<void> {
+  await time.Sleep(d)
+  await Wait()
+}

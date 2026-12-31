@@ -18,6 +18,7 @@ import "embed"
 //go:embed gs/builtin/map.ts
 //go:embed gs/builtin/meta.json
 //go:embed gs/builtin/panic.ts
+//go:embed gs/builtin/runtime/bubble.ts
 //go:embed gs/builtin/runtime/callback.ts
 //go:embed gs/builtin/runtime/deferred-package.ts
 //go:embed gs/builtin/runtime/errors.ts
@@ -433,7 +434,6 @@ import "embed"
 //go:embed gs/testing/stubs.gs.ts
 //go:embed gs/testing/synctest/index.ts
 //go:embed gs/testing/synctest/meta.json
-//go:embed gs/testing/synctest/stubs.gs.ts
 //go:embed gs/testing/testing.ts
 //go:embed gs/time/format.ts
 //go:embed gs/time/index.ts

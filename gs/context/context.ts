@@ -483,11 +483,11 @@ export function AfterFunc(ctx: Context, f: (() => void) | null): () => boolean {
   let ended = false
   const run = () => {
     ended = true
-    queueMicrotask(() => {
+    $.go(() => {
       if (f === null) {
         throw new Error('context: nil AfterFunc callback')
       }
-      f()
+      return f()
     })
   }
   let withdraw = () => {}

@@ -223,6 +223,7 @@ export class T {
   }
 
   public async Run(name: string, fn: TestFunc | null): Promise<boolean> {
+    if ($.currentBubble()) $.panic('testing: Run called inside synctest bubble')
     const child = new T(this.subtestName(name))
     if (verboseMode) {
       console.log('=== RUN   ' + $.jsString(child.testName))
@@ -306,7 +307,10 @@ export class T {
     return path
   }
 
-  public Parallel(): void {}
+  public Parallel(): void {
+    if ($.currentBubble())
+      $.panic('testing: Parallel called inside synctest bubble')
+  }
 
   public Setenv(key: string, value: string): void {
     const env = (globalThis as HostGlobal).process?.env
@@ -351,6 +355,8 @@ export class T {
   // Deadline returns the time at which the test binary runs out of time, which
   // a test here does not know.
   public Deadline(): [time.Time, boolean] {
+    if ($.currentBubble())
+      $.panic('testing: Deadline called inside synctest bubble')
     return [new time.Time(), false]
   }
 
@@ -361,6 +367,20 @@ export class T {
   }
 
   public private(): void {}
+
+  // FailNow and SkipNow end the bubble's test goroutine. Propagate the
+  // result to the parent only after the other goroutines have stopped.
+  public async runInBubble(f: TestFunc): Promise<void> {
+    try {
+      try {
+        await f(this)
+      } finally {
+        await this.runCleanups()
+      }
+    } catch (err) {
+      if (!(err instanceof TestControl)) throw err
+    }
+  }
 
   // runCleanups calls the cleanups, the last one first, with those that they
   // add. Each is called even if another panics.

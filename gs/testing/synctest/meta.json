@@ -1,3 +1,5 @@
 {
-  "dependencies": ["testing"]
+  "dependencies": ["testing", "time"],
+  "asyncFunctions": { "Test": true, "Wait": true, "Sleep": true },
+  "asyncCallbacks": { "Test": ["f"] }
 }

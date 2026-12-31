@@ -1,4 +1,5 @@
 import { GoPanic, RuntimeError, runtimePanic } from './panic.js'
+import { associateBubble, bubbleOf, currentBubble } from './runtime/bubble.js'
 import { queueTask } from './runtime/scheduler.js'
 
 /**
@@ -24,7 +25,8 @@ function scheduleClosedChannelWake(wake: () => void): void {
   // around the close can observe state published before the blocked receiver
   // resumes. queueTask (not setTimeout) so close-heavy paths that wake many
   // blocked goroutines in sequence never hit setTimeout's 4ms nesting clamp.
-  queueTask(wake)
+  if (currentBubble()) queueMicrotask(wake)
+  else queueTask(wake)
 }
 
 /**
@@ -168,6 +170,26 @@ export type SelectCase = readonly [
   ...value: [] | [any],
 ]
 
+// A select parks the goroutine once, regardless of its case count.
+// A case on a channel from outside the bubble can wake independently.
+function channelBubble(channel: Channel<any> | null) {
+  if (channel === null) return currentBubble()
+  while (channel instanceof ChannelRef) channel = channel.channel
+  const owner = bubbleOf(channel)
+  if (owner && owner !== currentBubble()) {
+    runtimePanic('synctest: channel operation from outside bubble')
+  }
+  return owner
+}
+
+function channelWait<T>(
+  channel: Channel<any> | null,
+  wait: Promise<T>,
+): Promise<T> {
+  const owner = channelBubble(channel)
+  return owner ? owner.park(wait) : wait
+}
+
 // blockForever returns the promise of an operation that never proceeds, such
 // as one on a nil channel.
 function blockForever<T>(): Promise<T> {
@@ -195,11 +217,13 @@ export function selectStatement(
   hasDefault = false,
 ): SelectResult<any> | Promise<SelectResult<any>> {
   // Choose pseudo-randomly among the cases that are ready.
+  let durable = currentBubble()
   let selected = -1
   let ready = 0
   for (let id = 0; id < cases.length; id++) {
     const c = cases[id]
     const channel = c[0]
+    if (channelBubble(channel) !== durable) durable = undefined
     if (
       channel !== null &&
       (c.length === 2 ?
@@ -236,7 +260,9 @@ export function selectStatement(
       )
     }
   })
-  return waits.length === 0 ? blockForever() : Promise.race(waits)
+  const result =
+    waits.length === 0 ? blockForever<SelectResult<any>>() : Promise.race(waits)
+  return durable ? durable.park(result) : result
 }
 
 /**
@@ -248,7 +274,8 @@ export function chanSend<T>(
   channel: Channel<T> | ChannelRef<T> | null,
   value: T,
 ): Promise<void> {
-  return channel === null ? blockForever() : channel.send(value)
+  if (channel === null) return channelWait(null, blockForever<void>())
+  return channel.send(value)
 }
 
 /**
@@ -259,7 +286,9 @@ export function chanSend<T>(
 export function chanRecv<T>(
   channel: Channel<T> | ChannelRef<T> | null,
 ): Promise<T> {
-  return channel === null ? blockForever() : channel.receive()
+  return channel === null ?
+      channelWait(null, blockForever<T>())
+    : channel.receive()
 }
 
 /**
@@ -271,7 +300,9 @@ export function chanRecv<T>(
 export function chanRecvWithOk<T>(
   channel: Channel<T> | ChannelRef<T> | null,
 ): Promise<ChannelReceiveResult<T>> {
-  return channel === null ? blockForever() : channel.receiveWithOk()
+  return channel === null ?
+      channelWait(null, blockForever<ChannelReceiveResult<T>>())
+    : channel.receiveWithOk()
 }
 
 // closeChannel closes a channel, as Go's built-in close does.
@@ -318,6 +349,7 @@ export function makeChannel<T>(
     runtimePanic('makechan: size out of range')
   }
   const channel = new BufferedChannel<T>(bufferSize, zeroValue)
+  associateBubble(channel)
 
   return direction === 'both' ? channel : makeChannelRef(channel, direction)
 }
@@ -363,6 +395,7 @@ class BufferedChannel<T> implements Channel<T> {
   // takeValue removes the next value that needs no waiting, from the buffer
   // or a waiting sender, or returns undefined if there is none.
   private takeValue(wait?: SelectWait): ChannelReceiveResult<T> | undefined {
+    channelBubble(this)
     if (this.buffer.length > 0) {
       const value = this.buffer.shift()!
       // The buffer was full if a sender waits, and now has room for its value.
@@ -404,13 +437,17 @@ class BufferedChannel<T> implements Channel<T> {
   }
 
   send(value: T): Promise<void> {
+    channelBubble(this)
     if (this.closed) return Promise.reject(closedSendPanic())
     const handedOff = this.handOff(value)
     if (handedOff !== undefined) return handedOff
     if (this.bufferValue(value)) return Promise.resolve()
-    return new Promise<void>((resolve, reject) => {
-      this.senders.push({ value, resolve, reject })
-    })
+    return channelWait(
+      this,
+      new Promise<void>((resolve, reject) => {
+        this.senders.push({ value, resolve, reject })
+      }),
+    )
   }
 
   async receive(): Promise<T> {
@@ -426,9 +463,12 @@ class BufferedChannel<T> implements Channel<T> {
   // waitForValue receives from a channel that has no value to take.
   private waitForValue(): Promise<ChannelReceiveResult<T>> {
     if (this.closed) return this.closedResult()
-    return new Promise((resolve) => {
-      this.receivers.push({ resolve })
-    })
+    return channelWait(
+      this,
+      new Promise<ChannelReceiveResult<T>>((resolve) => {
+        this.receivers.push({ resolve })
+      }),
+    )
   }
 
   trySelectReceive(id: number): SelectResult<T> | undefined {
@@ -458,6 +498,7 @@ class BufferedChannel<T> implements Channel<T> {
   }
 
   trySelectSend(value: T, id: number): SelectResult<boolean> | undefined {
+    channelBubble(this)
     if (this.closed) {
       throw closedSendPanic()
     }
@@ -500,6 +541,7 @@ class BufferedChannel<T> implements Channel<T> {
   }
 
   close(): void {
+    channelBubble(this)
     if (this.closed) {
       runtimePanic('close of closed channel')
     }

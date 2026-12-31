@@ -13,6 +13,8 @@ const maxTimerDelayMilliseconds = 0x7fffffff
 // fraction of a millisecond early and bound its delay, so an early callback
 // waits out the rest: a Go timer never fires before its duration.
 function startTimer(d: Duration, f: () => void): () => void {
+  const bubble = $.currentBubble()
+  if (bubble) return bubble.timer(d, f)
   let handle: ReturnType<typeof setTimeout>
   const wait = (ms: number) => {
     handle = setTimeout(fire, Math.min(ms, maxTimerDelayMilliseconds))
@@ -36,6 +38,10 @@ class TimeChannel {
   private readonly channel = makeChannel(1, new Time(), 'both')
   public readonly ref = makeChannelRef(this.channel, 'receive')
 
+  public pending(): boolean {
+    return this.channel.len() !== 0
+  }
+
   public send(): void {
     this.channel.trySelectSend(Now(), 0)
   }
@@ -48,7 +54,15 @@ class TimeChannel {
 
 // Sleep pauses the current goroutine for at least the duration d.
 export async function Sleep(d: Duration): Promise<void> {
-  return new Promise((resolve) => startTimer(d, resolve))
+  if (d <= 0n) return
+  const wait = new Promise<void>((resolve) => startTimer(d, resolve))
+  return $.currentBubble()?.park(wait) ?? wait
+}
+
+function checkTimer(timer: Timer | Ticker): void {
+  const owner = $.bubbleOf(timer)
+  if (owner && owner !== $.currentBubble())
+    $.panic('synctest: timer from outside bubble')
 }
 
 // Timer represents a single event. A Timer made without a duration is the
@@ -75,6 +89,7 @@ export class Timer {
       this.C = channel.ref
       callback = () => channel.send()
     }
+    $.associateBubble(this)
     this.fire = callback
     this.start(duration, callback)
   }
@@ -96,6 +111,7 @@ export class Timer {
   }
 
   private initialized(method: string): () => void {
+    checkTimer(this)
     return (
       this.fire ?? $.panic('time: ' + method + ' called on uninitialized Timer')
     )
@@ -123,6 +139,7 @@ export class Ticker {
   public C: Channel<Time> | null = null
   private channel?: TimeChannel
   private interval?: ReturnType<typeof setInterval>
+  private cancelTick?: () => void
 
   constructor(duration?: Duration | { C?: Channel<Time> | null }) {
     if (typeof duration !== 'bigint') {
@@ -130,12 +147,16 @@ export class Ticker {
     } else {
       this.channel = new TimeChannel()
       this.C = this.channel.ref
+      $.associateBubble(this)
       this.Reset(duration)
     }
   }
 
   // Stop turns off a ticker. It does not close the channel.
   public Stop(): void {
+    checkTimer(this)
+    this.cancelTick?.()
+    this.cancelTick = undefined
     clearInterval(this.interval)
     this.channel?.drain()
   }
@@ -148,6 +169,23 @@ export class Ticker {
     const channel =
       this.channel ?? $.panic('time: Reset called on uninitialized Ticker')
     this.Stop()
+    const bubble = $.currentBubble()
+    if (bubble) {
+      // A ticker with an unread tick cannot wake anyone. Skip the ticks
+      // in that interval without advancing an otherwise deadlocked clock.
+      let due = bubble.elapsed + d
+      const tick = () => {
+        channel.send()
+        due += ((bubble.elapsed - due) / d + 1n) * d
+        this.cancelTick = bubble.timer(
+          due - bubble.elapsed,
+          tick,
+          () => !channel.pending(),
+        )
+      }
+      this.cancelTick = bubble.timer(d, tick)
+      return
+    }
     this.interval = setInterval(
       () => channel.send(),
       Math.min(Number(d) / 1000000, maxTimerDelayMilliseconds),
@@ -164,14 +202,13 @@ export function After(d: Duration): Channel<Time> | null {
 // AfterFunc waits for the duration to elapse and then calls f. A nil f
 // panics when the timer fires, as calling it would in Go.
 export function AfterFunc(d: Duration, f: (() => void) | null): Timer {
-  return new Timer(
-    d,
+  const fire =
     f ??
-      (() =>
-        $.runtimePanic(
-          'runtime error: invalid memory address or nil pointer dereference',
-        )),
-  )
+    (() =>
+      $.runtimePanic(
+        'runtime error: invalid memory address or nil pointer dereference',
+      ))
+  return new Timer(d, $.currentBubble() ? () => $.go(fire) : fire)
 }
 
 // NewTimer creates a Timer that sends the current time on its channel after
