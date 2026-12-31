@@ -199,6 +199,17 @@ describe('time constants and timers', () => {
     expect(resolved).toBe(true)
   })
 
+  it('Sleep(0) lets host timers run in a polling loop', async () => {
+    let done = false
+    setTimeout(() => {
+      done = true
+    }, 1)
+    for (let i = 0; !done; i++) {
+      expect(i).toBeLessThan(100_000)
+      await Sleep(0n)
+    }
+  })
+
   it('Sleep waits out a host timer that fires early', async () => {
     // The host timer fires on time, but the monotonic clock reads 0.05 ms
     // short of the deadline, as when Node fires setTimeout early.

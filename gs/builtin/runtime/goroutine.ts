@@ -3,6 +3,7 @@ import {
   hasHostProcess,
   writeHostStderrText,
 } from '../hostio.js'
+import { currentBubble } from './bubble.js'
 import { GoPanic, panicMessage } from '../panic.js'
 import { goString, jsString } from '../slice.js'
 
@@ -43,10 +44,12 @@ export function go(task: () => unknown): void {
   if (dead) {
     return
   }
+  const done = currentBubble()?.start()
   const id = ++nextGoroutine
   liveGoroutines++
   queueMicrotask(() => {
     if (dead) {
+      done?.()
       liveGoroutines--
       return
     }
@@ -54,18 +57,24 @@ export function go(task: () => unknown): void {
     try {
       result = task()
     } catch (err) {
+      done?.()
       goroutineFailed(id, err)
       return
     }
     if (!isPromiseLike(result)) {
+      done?.()
       liveGoroutines--
       return
     }
     result.then(
       () => {
+        done?.()
         liveGoroutines--
       },
-      (err: unknown) => goroutineFailed(id, err),
+      (err: unknown) => {
+        done?.()
+        goroutineFailed(id, err)
+      },
     )
   })
 }

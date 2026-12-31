@@ -263,12 +263,23 @@ func TestRunnerReportsTesting(t *testing.T) {
 			"import (",
 			"\t\"testing\"",
 			"\t\"testing/synctest\"",
+			"\t\"time\"",
 			")",
 			"",
 			"func TestBubble(t *testing.T) {",
 			"\tsynctest.Test(t, func(t *testing.T) {",
+			"\t\tstart := time.Now()",
+			"\t\tch := make(chan time.Duration)",
+			"\t\tgo func() {",
+			"\t\t\ttime.Sleep(time.Hour)",
+			"\t\t\tch <- time.Since(start)",
+			"\t\t}()",
 			"\t\tsynctest.Wait()",
+			"\t\tif time.Since(start) != 0 || <-ch != time.Hour {",
+			"\t\t\tt.Fatal(\"unexpected clock advance\")",
+			"\t\t}",
 			"\t})",
+			"\tt.Log(\"bubble completed\")",
 			"}",
 			"",
 		}, "\n"),
@@ -278,12 +289,16 @@ func TestRunnerReportsTesting(t *testing.T) {
 		Dir:      moduleDir,
 		Patterns: []string{"."},
 		Timeout:  30 * time.Second,
+		Verbose:  true,
 	})
 	if err != nil {
 		t.Fatalf("run testing package: %v", err)
 	}
 	if !result.Passed() {
 		t.Fatalf("expected testing package to pass: %#v", result.Packages)
+	}
+	if len(result.Packages) != 1 || !strings.Contains(result.Packages[0].Output, "bubble completed") {
+		t.Fatalf("synctest did not run: %#v", result.Packages)
 	}
 }
 

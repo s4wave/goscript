@@ -1,4 +1,5 @@
 export * from './builtin.js'
+export * from './runtime/bubble.js'
 export * from './runtime/callback.js'
 export * from './runtime/float.js'
 export * from './runtime/rand.js'

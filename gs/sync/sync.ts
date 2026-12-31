@@ -5,6 +5,11 @@
 
 import {
   GoPanic,
+  associateBubble,
+  currentBubble,
+  bubbleOf,
+  go,
+  releaseBubble,
   comparableEqual,
   deleteMapEntry,
   makeMap,
@@ -205,11 +210,17 @@ export class WaitGroup {
 
   // Add adds delta, which may be negative, to the WaitGroup counter
   public Add(delta: number): void {
+    if (this._counter === 0 && delta > 0) associateBubble(this)
+    const owner = bubbleOf(this)
+    if (owner !== currentBubble() && (owner || delta > 0)) {
+      runtimePanic('sync: WaitGroup.Add across synctest bubbles')
+    }
     this._counter += delta
     if (this._counter < 0) {
       throw new Error('sync: negative WaitGroup counter')
     }
     if (this._counter === 0) {
+      releaseBubble(this)
       // Wake up all waiters
       const waiters = this._waiters.splice(0)
       queueMicrotask(() => {
@@ -226,7 +237,7 @@ export class WaitGroup {
   // Go calls f in a new goroutine and adds that task to the WaitGroup.
   public Go(f: (() => void | Promise<void>) | null): void {
     this.Add(1)
-    queueMicrotask(async () => {
+    go(async () => {
       try {
         await f!()
       } finally {
@@ -241,9 +252,13 @@ export class WaitGroup {
       return
     }
 
-    return new Promise<void>((resolve) => {
+    const owner = bubbleOf(this)
+    if (owner && owner !== currentBubble())
+      runtimePanic('sync: WaitGroup.Wait outside synctest bubble')
+    const wait = new Promise<void>((resolve) => {
       this._waiters.push(resolve)
     })
+    return owner ? owner.park(wait) : wait
   }
 
   // clone returns a copy of this WaitGroup instance
@@ -300,18 +315,14 @@ export class Cond {
 
   // Broadcast wakes all goroutines waiting on c
   public Broadcast(): void {
-    const waiters = this._waiters.splice(0)
-    queueMicrotask(() => {
-      waiters.forEach((waiter) => waiter())
-    })
+    // Resolving the promises queues the waiters. Check the wakeup in
+    // the caller's context before it returns.
+    for (const wake of this._waiters.splice(0)) wake()
   }
 
   // Signal wakes one goroutine waiting on c, if there is any
   public Signal(): void {
-    if (this._waiters.length > 0) {
-      const waiter = this._waiters.shift()!
-      queueMicrotask(() => waiter())
-    }
+    this._waiters.shift()?.()
   }
 
   // Wait atomically unlocks c.L and suspends execution of the calling goroutine
@@ -324,14 +335,26 @@ export class Cond {
       )
     }
     const l = pointerValue<Locker>(this.L)
-    await l.Unlock()
-
-    return new Promise<void>((resolve) => {
-      this._waiters.push(async () => {
-        await l.Lock()
+    // Register before unlocking. Once woken, reacquiring the lock does
+    // not count as durable blocking.
+    const owner = currentBubble()
+    let wake!: () => void
+    const wait = new Promise<void>((resolve) => {
+      wake = () => {
+        if (owner && owner !== currentBubble())
+          runtimePanic('sync: Cond awakened outside synctest bubble')
         resolve()
-      })
+      }
     })
+    this._waiters.push(wake)
+    try {
+      await l.Unlock()
+    } catch (err) {
+      this._waiters = this._waiters.filter((w) => w !== wake)
+      throw err
+    }
+    await (owner ? owner.park(wait) : wait)
+    await l.Lock()
   }
 
   // clone returns a copy of this Cond instance

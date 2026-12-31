@@ -826,6 +826,15 @@ $.registerTextMethod('time.Weekday', 'String', Weekday_String)
 // integer nanoseconds as in Go. Sub cannot take a fractional one. A reading is
 // at least 1, since 0 means none.
 export function Now(): Time {
+  const bubble = $.currentBubble()
+  if (bubble) {
+    // Midnight UTC on January 1, 2000. Keep the nanosecond remainder.
+    const ns = bubble.elapsed
+    return Time.fromUnix(
+      946684800000 + Number(ns / 1000000n),
+      Number(ns % 1000000n),
+    )
+  }
   const monotonic = Math.max(1, Math.floor(performance.now() * 1000000))
   return Time.fromUnix(globalThis.Date.now(), 0, Local, monotonic)
 }
