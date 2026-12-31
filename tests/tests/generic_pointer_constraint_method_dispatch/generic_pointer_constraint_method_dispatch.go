@@ -59,7 +59,17 @@ func countFlags[T flagConstraint](i T, values []int64) int64 {
 	return n + int64(i)
 }
 
+type tagged struct {
+	Value string `protobuf:"bytes,1,opt,name=value,proto3"`
+}
+
+func (v *tagged) Valid() bool { return v != nil && v.Value != "" }
+
+func valid[T interface{ Valid() bool }](v T) bool { return v.Valid() }
+
 func main() {
+	var absent *tagged
+	println("tagged:", valid(absent), valid(&tagged{Value: "v"}))
 	msg, err := decodeLocalPairing[*pairingOffer]([]byte("hi"))
 	if err != nil {
 		println("decode error")

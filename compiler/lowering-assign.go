@@ -1103,7 +1103,8 @@ func (o *LoweringOwner) lowerParallelAssignStmt(ctx lowerFileContext, stmt *ast.
 		if ident, ok := lhs.(*ast.Ident); ok && ident.Name == "_" {
 			continue
 		}
-		targetStmt, targetDiagnostics := o.lowerTupleTargetAssignmentStmt(ctx, lhs, tempPrefix+strconv.Itoa(idx), false)
+		declare := stmt.Tok == token.DEFINE && isShortAssignTargetNew(ctx, lhs)
+		targetStmt, targetDiagnostics := o.lowerTupleTargetAssignmentStmt(ctx, lhs, tempPrefix+strconv.Itoa(idx), declare)
 		diagnostics = append(diagnostics, targetDiagnostics...)
 		stmts = append(stmts, targetStmt)
 	}

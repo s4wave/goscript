@@ -110,8 +110,9 @@ This option deliberately delays package initialization until first use. Unconfig
 ### Functions and Methods
 
 *   Go functions are translated to TypeScript functions.
-*   Go methods are translated to TypeScript class methods.
+*   Go methods are translated to TypeScript class methods. Generic dispatch to a declared pointer method can call the generated prototype with a nil receiver. This also applies to structs that supply their own clone method or carry protobuf tags.
 *   Multiple return values are handled by returning tuples (arrays) or objects. The call site uses destructuring assignment.
+*   A short declaration that reuses a variable evaluates all right-hand values before assigning any of them. In `in, head := in[n:], in[:n:n]`, both slices refer to the original input.
 *   Variadic functions (`...T`) are translated using rest parameters (`...args: T[]`).
 
 ### Operators

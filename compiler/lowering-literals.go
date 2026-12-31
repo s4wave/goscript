@@ -1176,10 +1176,10 @@ func (o *LoweringOwner) hasGeneratedClone(named *types.Named) bool {
 	return o.hasGeneratedClassShape(named.Origin())
 }
 
-// hasGeneratedClassShape reports whether named, which may be generic, is a
-// struct type declared at package level in Go source whose class has the
-// clone method, which no field or method of its own takes the name of.
-func (o *LoweringOwner) hasGeneratedClassShape(named *types.Named) bool {
+// hasGeneratedStructPrototype reports whether GoScript emits a package-level
+// struct class. Pointer methods can use its prototype even when a custom
+// clone method or a protobuf tag rules out the generated clone fast path.
+func (o *LoweringOwner) hasGeneratedStructPrototype(named *types.Named) bool {
 	// A named type declared at package level in Go source.
 	if named == nil || named.Obj() == nil || named.Obj().Pkg() == nil {
 		return false
@@ -1189,11 +1189,16 @@ func (o *LoweringOwner) hasGeneratedClassShape(named *types.Named) bool {
 		return false
 	}
 
-	// A struct that declares no clone or protobuf field.
-	structType, ok := named.Underlying().(*types.Struct)
-	if !ok {
+	_, ok := named.Underlying().(*types.Struct)
+	return ok
+}
+
+// hasGeneratedClassShape additionally requires the generated clone method.
+func (o *LoweringOwner) hasGeneratedClassShape(named *types.Named) bool {
+	if !o.hasGeneratedStructPrototype(named) {
 		return false
 	}
+	structType := named.Underlying().(*types.Struct)
 	for idx := range structType.NumFields() {
 		if structType.Field(idx).Name() == "clone" || strings.Contains(structType.Tag(idx), "protobuf") {
 			return false

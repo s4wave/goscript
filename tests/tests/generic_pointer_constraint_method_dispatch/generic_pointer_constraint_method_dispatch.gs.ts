@@ -78,6 +78,37 @@ export class pairingOffer {
 	)
 }
 
+export class tagged {
+	public declare Value: string
+
+	constructor(init?: Partial<{Value?: string}>, __goscriptValue?: boolean) {
+		this.Value = init?.Value ?? ("" as string)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): tagged {
+		return new tagged(this, true)
+	}
+
+	public __goscriptAssign(source: tagged): this {
+		this.Value = source.Value
+		return this
+	}
+
+	public Valid(): boolean {
+		const v: tagged | $.VarRef<tagged> | null = this;
+		return (v != null) && (!$.stringEqual($.pointerValue<tagged>(v).Value, ""))
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.tagged",
+		() => new tagged(),
+		() => [{ name: "Valid", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }],
+		tagged,
+		() => [{ name: "Value", key: "Value", type: /* @__PURE__ */ $.basicType("string"), tag: "protobuf:\"bytes,1,opt,name=value,proto3\"" }]
+	)
+}
+
 export async function decodeLocalPairing(__typeArgs: $.GenericTypeArgs | undefined, data: $.Slice<number>): globalThis.Promise<[any, $.GoError]> {
 	let msg: $.VarRef<any> = $.varRef($.genericZero(__typeArgs, "T", null))
 	let err = (__goscriptAwait = $.callGenericMethod(__typeArgs, "M", "UnmarshalVT", $.genericInterfaceValue(msg, "*T", /* @__PURE__ */ $.pointerType(__typeArgs?.["T"]?.type ?? { kind: $.TypeKind.Interface, methods: [] })), data), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
@@ -110,8 +141,14 @@ export function countFlags(__typeArgs: $.GenericTypeArgs | undefined, __goscript
 	return $.int64Add(n, $.genericConvertFrom(__typeArgs, "T", "int64", i.value))
 }
 
+export async function valid(__typeArgs: $.GenericTypeArgs | undefined, v: any): globalThis.Promise<boolean> {
+	return $.callGenericMethod(__typeArgs, "T", "Valid", v)
+}
+
 export async function main(): globalThis.Promise<void> {
-	let __goscriptTuple0: any = await decodeLocalPairing(__goscriptStatic0(), new Uint8Array([104, 105]))
+	let absent: tagged | $.VarRef<tagged> | null = null! as tagged | $.VarRef<tagged> | null
+	await $.println("tagged:", await valid(__goscriptStatic0(), absent), await valid(__goscriptStatic0(), new tagged({Value: "v"})))
+	let __goscriptTuple0: any = await decodeLocalPairing(__goscriptStatic1(), new Uint8Array([104, 105]))
 	let msg: pairingOffer = (__goscriptTuple0[0] as pairingOffer)
 	let err: $.GoError = __goscriptTuple0[1]
 	if (err != null) {
@@ -120,7 +157,7 @@ export async function main(): globalThis.Promise<void> {
 	}
 	await $.println(msg.Note)
 
-	let __goscriptTuple1: any = await encodeLocalPairing(__goscriptStatic0(), new pairingOffer(false, "note"))
+	let __goscriptTuple1: any = await encodeLocalPairing(__goscriptStatic1(), new pairingOffer(false, "note"))
 	let encoded: $.Slice<number> = __goscriptTuple1[0]
 	err = __goscriptTuple1[1]
 	if (err != null) {
@@ -129,10 +166,10 @@ export async function main(): globalThis.Promise<void> {
 	}
 	await $.println("encoded:", $.bytesToString(encoded))
 
-	await $.println("count:", countFlags(__goscriptStatic1(), 3n, $.arrayToSlice<bigint>([1n, 2n, 4n])))
+	await $.println("count:", countFlags(__goscriptStatic2(), 3n, $.arrayToSlice<bigint>([1n, 2n, 4n])))
 	let fl: $.VarRef<flag> = $.varRef(1n)
 	{
-		let [s, ok] = $.typeAssertTuple<setter | null>($.namedValueInterfaceValue<any>(fl, "*main.flag", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4()), "main.setter")
+		let [s, ok] = $.typeAssertTuple<setter | null>($.namedValueInterfaceValue<any>(fl, "*main.flag", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), "main.setter")
 		if (ok) {
 			void (__goscriptAwait = (s !== null && (s as any).__isVarRef !== true && ((s as any).__goValue === undefined || (s as any).__goType?.charCodeAt(0) !== 42) ? (s as Exclude<setter, null>) : $.pointerValue<Exclude<setter, null>>(s)).Set(2n), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		}
@@ -142,27 +179,32 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: /* @__PURE__ */ $.pointerType("main.pairingOffer"), zero: () => null, methods: {MarshalVT: (receiver: any) => (pairingOffer.prototype.MarshalVT as any).call($.pointerValueOrNil(receiver)), UnmarshalVT: (receiver: any, ...args: any[]) => (pairingOffer.prototype.UnmarshalVT as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }, T: { type: "main.pairingOffer", zero: () => new pairingOffer(true) }})
+	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.tagged"), zero: () => null, methods: {Valid: (receiver: any) => (tagged.prototype.Valid as any).call($.pointerValueOrNil(receiver))} }})
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64", "main.flag"), zero: () => 0n }})
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, M: { type: /* @__PURE__ */ $.pointerType("main.pairingOffer"), zero: () => null, methods: {MarshalVT: (receiver: any) => (pairingOffer.prototype.MarshalVT as any).call($.pointerValueOrNil(receiver)), UnmarshalVT: (receiver: any, ...args: any[]) => (pairingOffer.prototype.UnmarshalVT as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }, T: { type: "main.pairingOffer", zero: () => new pairingOffer(true) }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Has: (receiver: any, ...args: any[]) => (flag_Has as any)(receiver, ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (flag_Set as any)(receiver, ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int64", "main.flag"), zero: () => 0n }})
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int64", "main.flag")))
+	return __goscriptStatic3$value ??= ({Has: (receiver: any, ...args: any[]) => (flag_Has as any)(receiver, ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (flag_Set as any)(receiver, ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([$.methodSignature("Has", [["v", /* @__PURE__ */ $.basicType("int64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Set", [["v", /* @__PURE__ */ $.basicType("int64")]])])
+	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int64", "main.flag")))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ([$.methodSignature("Has", [["v", /* @__PURE__ */ $.basicType("int64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Set", [["v", /* @__PURE__ */ $.basicType("int64")]])])
 }
 
 var __goscriptAwait: any
