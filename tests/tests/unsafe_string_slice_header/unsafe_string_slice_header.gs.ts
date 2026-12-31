@@ -71,6 +71,36 @@ export class header {
 	)
 }
 
+export class dataPrefix {
+	public declare data: any
+
+	public declare size: number
+
+	constructor(__goscriptValue?: boolean, data$?: any, size$?: number) {
+		this.data = data$ ?? (null! as any)
+		this.size = size$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): dataPrefix {
+		return new dataPrefix(true, this.data, this.size)
+	}
+
+	public __goscriptAssign(source: dataPrefix): this {
+		this.data = source.data
+		this.size = source.size
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.dataPrefix",
+		() => new dataPrefix(),
+		[],
+		dataPrefix,
+		() => [/* @__PURE__ */ $.structField("data", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_string_slice_header" }), /* @__PURE__ */ $.structField("size", /* @__PURE__ */ $.basicType("uint"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_string_slice_header" })]
+	)
+}
+
 export async function sliceWords(__goscriptParam0: $.Slice<number>): globalThis.Promise<void> {
 	let s: $.VarRef<$.Slice<number>> = $.varRef(__goscriptParam0)
 	let h = $.unsafeByteView<header | $.VarRef<header> | null>((s as any), header, __goscriptStatic0())
@@ -136,7 +166,34 @@ export function samePointers(s: $.VarRef<string> | null, b: $.VarRef<$.Slice<num
 	return [s, b]
 }
 
+export async function dataPrefixes(): globalThis.Promise<void> {
+	let text = $.varRef("\xcf\x80\x00\xff")
+	let str = $.unsafeByteView<dataPrefix | $.VarRef<dataPrefix> | null>((text as any), dataPrefix, __goscriptStatic2())
+	let str$: dataPrefix = str == null ? $.pointerTarget<dataPrefix>(str) : (str as any).__isVarRef === true ? (str as any).value : (str as any).__goValue === undefined ? (str as any) : $.pointerTarget<dataPrefix>(str)
+	let saved = ((str$ as dataPrefix)).clone()
+	await $.println("string prefix", (str$ as dataPrefix).size, $.uint($.unsafePointerRef<number>((str$ as dataPrefix).data, "uint8").value, 8), $.uint($.unsafePointerRef<number>(unsafe.Add!(saved.data, 3), "uint8").value, 8))
+	text.value = "changed"
+	await $.println("string copy", (str$ as dataPrefix).size, saved.size, $.uint($.unsafePointerRef<number>(saved.data, "uint8").value, 8))
+	text.value = ""
+	await $.println("empty string", (str$ as dataPrefix).size)
+
+	let b = $.makeSlice<number>(6, 10, "byte")
+	$.copy(b, "offset")
+	let part: $.VarRef<$.Slice<number>> = $.varRef($.goSlice(b, 1, 5))
+	let prefix = $.unsafeByteView<dataPrefix | $.VarRef<dataPrefix> | null>((part as any), dataPrefix, __goscriptStatic0())
+	let prefix$: dataPrefix = prefix == null ? $.pointerTarget<dataPrefix>(prefix) : (prefix as any).__isVarRef === true ? (prefix as any).value : (prefix as any).__goValue === undefined ? (prefix as any) : $.pointerTarget<dataPrefix>(prefix)
+	let snapshot = ((prefix$ as dataPrefix)).clone()
+	$.unsafePointerRef<number>((prefix$ as dataPrefix).data, "uint8").value = 70;
+	;(prefix$ as dataPrefix).size = 2
+	await $.println("slice prefix", $.sliceLen(part.value), $.cap(part.value), snapshot.size, $.typedSliceIndex(b!, 1))
+	part.value = $.goSlice(b, 3, undefined)
+	await $.println("slice copy", (prefix$ as dataPrefix).size, $.uint($.unsafePointerRef<number>((prefix$ as dataPrefix).data, "uint8").value, 8), $.uint($.unsafePointerRef<number>(snapshot.data, "uint8").value, 8))
+	part.value = null
+	await $.println("nil prefix", (prefix$ as dataPrefix).size, (prefix$ as dataPrefix).data == null)
+}
+
 export async function main(): globalThis.Promise<void> {
+	await dataPrefixes()
 	await sliceWords(null)
 	await sliceWords(new Uint8Array([]) as $.Slice<number>)
 	await sliceWords($.makeSlice<number>(3, 6, "byte"))
@@ -173,6 +230,11 @@ function __goscriptStatic0(): any {
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
 	return __goscriptStatic1$value ??= ({ size: 4, align: 1, kind: "array", length: 4, element: { size: 1, align: 1, kind: "scalar", scalar: "uint8" } })
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({ size: 16, align: 8, kind: "reference", reference: "string" })
 }
 
 if ($.isMainScript(import.meta)) {

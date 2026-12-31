@@ -1,3 +1,5 @@
+field methods true false
+amount 9007199254740993
 readfile param true
 time Format true 2 string
 time pointer methods 47

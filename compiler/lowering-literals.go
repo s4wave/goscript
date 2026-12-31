@@ -805,8 +805,8 @@ func (o *LoweringOwner) lowerInterfaceValueCall(
 		typeInfo + ")"
 }
 
-// overrideTypeInfo returns typeInfo, the type information of a value of
-// sourceType converted to an interface. A struct or interface type of an
+// overrideTypeInfo returns typeInfo for an interface value or a reflected
+// struct field of sourceType. A struct or interface type of an
 // override package, or a pointer to one, is registered by its hand-written
 // TypeScript, whose method signatures may be missing or inexact, so the type
 // information also gives them, from the Go types, for reflection.
