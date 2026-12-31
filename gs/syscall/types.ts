@@ -23,9 +23,9 @@ $.registerTextMethod('syscall.Signal', 'String', Signal_String)
 
 // RawConn interface - stub implementation for JavaScript environment.
 export interface RawConn {
-  Control(f: (fd: uintptr) => void): $.GoError
-  Read(f: (fd: uintptr) => boolean): $.GoError
-  Write(f: (fd: uintptr) => boolean): $.GoError
+  Control(f: ((fd: uintptr) => void) | null): $.GoError
+  Read(f: ((fd: uintptr) => boolean) | null): $.GoError
+  Write(f: ((fd: uintptr) => boolean) | null): $.GoError
 }
 
 export interface Sockaddr {}

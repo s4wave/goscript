@@ -51,16 +51,26 @@ import {
   SOMAXCONN,
   Socket,
   StopIO,
+  StubRawConn,
   Write,
   readv,
   writev,
 } from './index.js'
-import type { Errno } from './index.js'
+import type { Errno, RawConn } from './index.js'
 
 // errENOSYS is the error that every stub returns.
 const errENOSYS = Connect(-1, null)
 
 describe('syscall network stubs', () => {
+  test('accepts nil function values on RawConn without opening a descriptor', () => {
+    const conn: RawConn = new StubRawConn()
+    for (const err of [conn.Control(null), conn.Read(null), conn.Write(null)]) {
+      expect(err?.Error()).toBe(
+        'operation not implemented in JavaScript environment',
+      )
+    }
+  })
+
   test('exports network constants used by generated net', () => {
     // Match syscall/net_fake.go, which the compiler loads for js/wasm.
     expect(AF_UNIX).toBe(1)
