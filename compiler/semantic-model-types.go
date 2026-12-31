@@ -317,8 +317,10 @@ type semanticImport struct {
 }
 
 type semanticType struct {
-	name        string
-	named       *types.Named
+	name  string
+	named *types.Named
+	// definedFrom retains the named RHS that Underlying strips away.
+	definedFrom *types.Named
 	isInterface bool
 	fields      []semanticField
 	position    sourcePosition

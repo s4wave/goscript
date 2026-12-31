@@ -2,6 +2,7 @@ import * as $ from '@goscript/builtin/index.js'
 import * as context from '@goscript/context/index.js'
 import * as fmt from '@goscript/fmt/index.js'
 import type * as io from '@goscript/io/index.js'
+import { useTestSources } from '@goscript/runtime/index.js'
 import * as strconv from '@goscript/strconv/index.js'
 import * as time from '@goscript/time/index.js'
 
@@ -751,6 +752,12 @@ export async function runTests(
   let skipped = 0
   const benchmarks = tests.filter((test) => test.benchmark)
   tests = tests.filter((test) => !test.benchmark)
+  // The runner switches to the package directory before each run. Keep
+  // the original directory even if an individual test changes it.
+  const restoreSources = useTestSources(
+    packagePath,
+    (globalThis as HostGlobal).process?.cwd?.(),
+  )
   try {
     for (let run = 0; run < count; run++) {
       for (const test of tests) {
@@ -827,6 +834,7 @@ export async function runTests(
     console.log('FAIL\t' + packagePath)
     return { ok: false, failed, skipped }
   } finally {
+    restoreSources()
     shortMode = previousShortMode
     verboseMode = previousVerboseMode
   }

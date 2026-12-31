@@ -201,7 +201,9 @@ func (o *LoweringOwner) callNeedsAwait(ctx lowerFileContext, fun ast.Expr) bool 
 func (o *LoweringOwner) callNeedsAwaitWithCalled(ctx lowerFileContext, fun ast.Expr, called *types.Func) bool {
 	// Check direct function, override, and interface-method async rules first.
 	pkg := ctx.semPkg.source
-	if ctx.protobufGeneratedSyncFunction && called != nil && protobufTypeScriptBindingReplacesMethodName(called.Name()) {
+	// A generated binding can stand in for an open method, but a concrete
+	// generated callee that suspends makes its caller suspend too.
+	if ctx.protobufGeneratedSyncFunction && called != nil && !o.protobufAsync[called] && protobufTypeScriptBindingReplacesMethodName(called.Name()) {
 		return false
 	}
 	if o.functionAsync(ctx, called) || o.overrideCallNeedsAwaitWithCalled(ctx, fun, called) {

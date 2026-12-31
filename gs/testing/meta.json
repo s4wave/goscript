@@ -7,5 +7,5 @@
     "TB.Cleanup": [""],
     "common.Cleanup": ["f"]
   },
-  "dependencies": ["context", "fmt", "io", "strconv", "time"]
+  "dependencies": ["context", "fmt", "io", "runtime", "strconv", "time"]
 }

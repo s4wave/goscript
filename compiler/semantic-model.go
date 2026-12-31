@@ -780,6 +780,11 @@ func (o *SemanticModelOwner) addType(
 		return nil
 	}
 	semType, created := model.registerType(semPkg, named, obj.Name(), typeExpr, sizes, position)
+	if typeExpr != nil && semType.definedFrom == nil {
+		if rhs := semPkg.source.TypesInfo.TypeOf(typeExpr); rhs != nil {
+			semType.definedFrom, _ = types.Unalias(rhs).(*types.Named)
+		}
+	}
 	if created {
 		if iface, ok := named.Underlying().(*types.Interface); ok {
 			iface.Complete()

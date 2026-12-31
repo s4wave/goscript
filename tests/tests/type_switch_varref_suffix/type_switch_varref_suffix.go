@@ -16,7 +16,18 @@ func accept(b *branch) int {
 	return b.n
 }
 
+func address(v any) *bool {
+	switch v := v.(type) {
+	case bool:
+		return &v
+	}
+	return nil
+}
+
 func main() {
+	p, q := address(true), address(false)
+	*p = false
+	println("case pointer", p != q, *p, *q, address(1) == nil)
 	var v node = &branch{n: 3}
 	switch e := v.(type) {
 	case *branch:

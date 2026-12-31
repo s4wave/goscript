@@ -160,7 +160,25 @@ export class Int {
   static __goscriptPointerMethods = true
 
   // __typeInfo registers Int with the runtime type system (see below).
-  static __typeInfo = $.registerStructType('big.Int', () => new Int(), [], Int)
+  static __typeInfo = $.registerStructType(
+    'big.Int',
+    () => new Int(),
+    [],
+    Int,
+    () => [
+      $.structField('neg', $.basicType('bool'), [0], 0, false, {
+        pkgPath: 'math/big',
+      }),
+      $.structField(
+        'abs',
+        $.sliceType($.basicType('uint', 'big.Word'), 'big.nat'),
+        [1],
+        8,
+        false,
+        { pkgPath: 'math/big' },
+      ),
+    ],
+  )
 
   constructor(_init?: Partial<{}>, _isArrayElement?: boolean) {}
 
@@ -182,6 +200,12 @@ export class Int {
 
   public set neg(neg: boolean) {
     this._v = neg ? -abs(this._v) : abs(this._v)
+  }
+
+  // The unexported magnitude that reflect reads is the same little-endian
+  // slice of words that Bits returns.
+  public get abs(): $.Slice<Word> {
+    return this.Bits()
   }
 
   public put(v: bigint): Int {

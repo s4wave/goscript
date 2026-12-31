@@ -29,6 +29,7 @@ import "embed"
 //go:embed gs/builtin/runtime/scheduler.ts
 //go:embed gs/builtin/slice/byte-layout.ts
 //go:embed gs/builtin/slice/memory.ts
+//go:embed gs/builtin/slice/reference-header.ts
 //go:embed gs/builtin/slice/slice-core.ts
 //go:embed gs/builtin/slice/slice-ops.ts
 //go:embed gs/builtin/slice.ts

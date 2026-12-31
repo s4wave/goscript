@@ -10,6 +10,23 @@ type localSliceHeader struct {
 	cap int
 }
 
+type header struct {
+	ptr         unsafe.Pointer
+	n, capacity int
+}
+
+func sliceWords(s []byte) {
+	h := (*header)(unsafe.Pointer(&s))
+	saved := *h
+	println("header", saved.ptr == nil, saved.n, saved.capacity)
+	if saved.n > 1 {
+		h.n = 1
+		println("shortened", len(s), saved.n, h.n)
+		s = s[:2]
+		println("resliced", h.n, saved.n)
+	}
+}
+
 // stringBytes views a standard string header through the slice header contract.
 func stringBytes(s string) (b []byte) {
 	// Copy the string's data and length into the empty slice header.
@@ -47,6 +64,9 @@ func samePointers(s *string, b *[]byte) (*string, *[]byte) {
 }
 
 func main() {
+	sliceWords(nil)
+	sliceWords([]byte{})
+	sliceWords(make([]byte, 3, 6))
 	// Read byte views produced from both standard and local string headers.
 	b := stringBytes("abc")
 	println(len(b), cap(b), b[0], b[1], b[2])

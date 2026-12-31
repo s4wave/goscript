@@ -914,6 +914,7 @@ export function forwardStructFields(view: object, read: () => unknown): void {
 export function destinationPointerView(
   source: PointerCastSource,
   target: PointerCastTarget,
+  backingKey?: string,
 ): object {
   let views = pointerViews.get(source.identity)
   if (views === undefined) {
@@ -928,7 +929,16 @@ export function destinationPointerView(
   // copies the properties of other storage.
   const view = Object.create(target.prototype)
   const ref = source.ref
-  if (ref !== undefined) {
+  if (backingKey !== undefined) {
+    // A defined type wraps an override in one field. A pointer cast in
+    // either direction must still address the original storage.
+    const read = () => (ref === undefined ? source.object : ref.value)
+    if (Object.hasOwn(source.object, backingKey)) {
+      forwardStructFields(view, () => Reflect.get(read() as object, backingKey))
+    } else {
+      Object.defineProperty(view, backingKey, { enumerable: true, get: read })
+    }
+  } else if (ref !== undefined) {
     forwardStructFields(view, () => ref.value)
   } else if (isStructObject(source.object)) {
     const object = source.object
@@ -948,12 +958,13 @@ export function destinationPointerView(
 export function unsafePointerCast<T>(
   value: unknown,
   target?: PointerCastTarget,
+  backingKey?: string,
 ): T {
   const source = pointerCastSource(value)
   if (source === null || target === undefined) {
     return value as T
   }
-  return destinationPointerView(source, target) as T
+  return destinationPointerView(source, target, backingKey) as T
 }
 
 // Symbol that marks a JavaScript array as a Go array value. It holds the

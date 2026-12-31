@@ -791,6 +791,15 @@ func (o *LoweringOwner) lowerStructType(ctx lowerFileContext, semType *semanticT
 		lowered.cloneMethod = "__goscriptClone"
 	}
 	lowered.positional = o.hasGeneratedClassShape(semType.named)
+	if base := o.opaqueStructBase(ctx, semType.named); base != nil {
+		lowered.reflectedFields = lowered.fields
+		lowered.fields = []loweredStructField{{
+			name:        opaqueStructField,
+			typ:         o.tsTypeFor(ctx, base),
+			zero:        o.lowerZeroValueExprFor(ctx, base),
+			structValue: true,
+		}}
+	}
 	return lowered, diagnostics
 }
 

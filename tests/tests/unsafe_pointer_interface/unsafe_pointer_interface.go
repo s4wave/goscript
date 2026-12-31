@@ -10,6 +10,40 @@ type S struct{ N int }
 
 type UP unsafe.Pointer
 
+type words struct {
+	_         [0]any
+	tag, data unsafe.Pointer
+}
+
+func header(x any) words {
+	return *(*words)(unsafe.Pointer(&x))
+}
+
+func unpack(w words) (v any) {
+	*(*words)(unsafe.Pointer(&v)) = w
+	return
+}
+
+type fields struct {
+	n     int
+	value any
+	m     map[string]string
+	s     []int
+}
+
+func word(p unsafe.Pointer, offset uintptr) unsafe.Pointer {
+	return *(*unsafe.Pointer)(unsafe.Add(p, offset))
+}
+
+func headerWords() {
+	f := new(fields)
+	p := unsafe.Pointer(f)
+	a, b, c := unsafe.Offsetof(f.value), unsafe.Offsetof(f.m), unsafe.Offsetof(f.s)
+	println("zero words", word(p, a) == nil, word(p, b) == nil, word(p, c) == nil)
+	f.value, f.m, f.s = (*int)(nil), make(map[string]string), []int{8}
+	println("words", word(p, a) != nil, word(p, b) != nil, word(p, c) == unsafe.Pointer(&f.s[0]))
+}
+
 func desc(name string, v any) {
 	if v == nil {
 		println(name, "untyped nil")
@@ -41,7 +75,19 @@ func sw(v any) string {
 }
 
 func main() {
+	headerWords()
+	zero, first, second := header(nil), header(int32(3)), header(int32(4))
+	println("types", zero.tag == nil, zero.data == nil, first.tag != nil, first.tag == second.tag, first.tag == header(uint32(3)).tag)
+	println("round trip", unpack(first).(int32), unpack(second).(int32), unpack(zero) == nil)
+	println("typed nil", header((*S)(nil)).tag != nil, header((*S)(nil)).data == nil)
+	// Pointer data occupies the interface's second word directly.
+	stored := &S{N: 3}
+	h := header(stored)
+	(*S)(h.data).N++
+	println("struct pointer", h.data == unsafe.Pointer(stored), unpack(h).(*S) == stored, stored.N)
 	x := 5
+	number := header(&x)
+	println("int pointer", number.data == unsafe.Pointer(&x), unpack(number).(*int) == &x)
 	var up unsafe.Pointer
 	var a any = up
 	desc("any up", a)

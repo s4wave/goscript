@@ -7,6 +7,31 @@ import { B, F, Init, Short, T, type TB, Verbose } from './testing.js'
 import { runTests } from './testing.js'
 
 describe('testing.T', () => {
+  it('rewrites subtest names and disambiguates explicit suffixes', async () => {
+    const t = new T('root')
+    const names: string[] = []
+    for (const name of [
+      'two words',
+      'two_words#01',
+      'two\twords',
+      '',
+      '',
+      'a\x00b',
+    ]) {
+      await t.Run(name, (child) => {
+        names.push(child.Name())
+      })
+    }
+    expect(names).toEqual([
+      'root/two_words',
+      'root/two_words#01',
+      'root/two_words#02',
+      'root/#00',
+      'root/#01',
+      'root/a\\x00b',
+    ])
+  })
+
   it('runs passing subtests', async () => {
     const t = new T('root')
 
@@ -110,7 +135,10 @@ describe('testing.T', () => {
 
     // The lines have the format of go test.
     expect(logs[0]).toMatch(/^BenchmarkN\t +\d+\t +[\d.]+ ns\/op$/)
-    expect(logs[1]).toMatch(/ns\/op\t +[\d.]+ MB\/s$/)
+    // The field has width eight. At 10000 MB/s the digits fill it.
+    expect(logs[1]).toMatch(/ns\/op\t *\d+\.\d{2} MB\/s$/)
+    const rate = logs[1].split('\t').at(-1)!.slice(0, -' MB/s'.length)
+    expect(rate).toBe(rate.trim().padStart(8))
   })
 
   it('skips benchmarks when a test fails', async () => {

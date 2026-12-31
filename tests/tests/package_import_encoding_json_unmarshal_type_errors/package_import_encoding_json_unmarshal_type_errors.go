@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"reflect"
 )
@@ -11,10 +12,20 @@ type Item struct {
 	Count int
 }
 
+// JSON wrappers forward pointer parameters and supply reflect.Type values
+// in errors constructed outside the package.
+func format(dst *bytes.Buffer, src []byte, typ reflect.Type) {
+	json.HTMLEscape(dst, src)
+	println(json.Compact(dst, src) == nil, json.Indent(dst, src, "", " ") == nil, dst.String())
+	err := &json.UnmarshalTypeError{Value: "number", Type: typ}
+	println(err.Error())
+}
+
 // main tests that Unmarshal leaves a value of a basic type unchanged for
 // a JSON value of another type, with an UnmarshalTypeError, decoding the
 // other values, and for a JSON null, without an error.
 func main() {
+	format(new(bytes.Buffer), []byte(`"<"`), reflect.TypeOf(false))
 	b := true
 	err := json.Unmarshal([]byte(`"x"`), &b)
 	_, isType := err.(*json.UnmarshalTypeError)

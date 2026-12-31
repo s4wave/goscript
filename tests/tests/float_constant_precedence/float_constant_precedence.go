@@ -18,6 +18,9 @@ func main() {
 	x := 12.0
 	n := 5
 
+	// A large untyped integer is converted to the other operand's type.
+	fmt.Println("scale:", math.MaxUint64/x == float64(1<<64)/x)
+
 	fmt.Println("div:", x/third, x/negThird, x/twoThirds, x/-negTenth)
 	fmt.Println("sub:", third-x, negThird-x, x-third, x-negThird)
 	fmt.Println("mul:", x*third, third*x, x*negThird, x*twoThirds*x)

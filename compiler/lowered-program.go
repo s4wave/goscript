@@ -148,7 +148,9 @@ type loweredStruct struct {
 	// hoistRegistration), or "" for a type whose class is created once.
 	registration string
 	fields       []loweredStructField
-	methods      []loweredFunction
+	// reflectedFields preserves the Go layout when the storage is opaque.
+	reflectedFields []loweredStructField
+	methods         []loweredFunction
 }
 
 type loweredStructField struct {

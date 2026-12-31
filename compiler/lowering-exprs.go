@@ -53,9 +53,13 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 	case *ast.Ident:
 		return o.lowerIdent(ctx, typed, false), nil
 	case *ast.BinaryExpr:
-		if value := ctx.semPkg.source.TypesInfo.Types[typed].Value; value != nil {
-			if (typed.Op == token.SHL || typed.Op == token.SHR) && (value.Kind() == constant.Int || value.Kind() == constant.Float) {
-				if constantValue, ok := lowerConstantValue(value); ok {
+		if tv := ctx.semPkg.source.TypesInfo.Types[typed]; tv.Value != nil {
+			// A folded shift or wide integer can flow straight into an
+			// interface. Preserve its representation before boxing it.
+			value := tv.Value
+			if (typed.Op == token.SHL || typed.Op == token.SHR || isBigIntBackedType(tv.Type)) &&
+				(value.Kind() == constant.Int || value.Kind() == constant.Float) {
+				if constantValue, ok := lowerConstantValueForType(value, tv.Type); ok {
 					return constantValue, nil
 				}
 			}
@@ -63,7 +67,7 @@ func (o *LoweringOwner) lowerExpr(ctx lowerFileContext, expr ast.Expr) (string, 
 				return constantValue, nil
 			}
 			// Go computes a constant exactly, and rounds only its value.
-			if basic, ok := ctx.semPkg.source.TypesInfo.TypeOf(typed).Underlying().(*types.Basic); ok && basic.Info()&types.IsFloat != 0 {
+			if basic, ok := tv.Type.Underlying().(*types.Basic); ok && basic.Info()&types.IsFloat != 0 {
 				if constantValue, ok := lowerConstantValueForType(value, basic); ok {
 					return constantValue, nil
 				}

@@ -1,3 +1,10 @@
+zero words true true true
+words true true true
+types true true true true false
+round trip 3 4 true
+typed nil true true
+struct pointer true true 4
+int pointer true true
 any up unsafe.Pointer unsafe.Pointer true
 any nil up unsafe.Pointer unsafe.Pointer true
 false true false unsafe.Pointer

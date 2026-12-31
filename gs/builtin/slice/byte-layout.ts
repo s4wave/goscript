@@ -1,5 +1,6 @@
 import { runtimePanic } from '../panic.js'
-import { byteLayoutHooks, type VarRef } from '../varRef.js'
+import { referenceHeader, referenceView } from './reference-header.js'
+import { byteLayoutHooks, isVarRef, type VarRef } from '../varRef.js'
 import {
   arrayIndex,
   arrayPointerFromIndexRef,
@@ -15,6 +16,7 @@ import {
   enablePointerAliases,
   markAsStructValue,
   markPointerAlias,
+  unsafePointerCast,
   type TypedSlice,
   type TypedSliceConstructor,
 } from '../type.js'
@@ -138,7 +140,16 @@ export function unsafeByteView<T>(
     : target
   const from = typed ? (source ?? layoutOfPointer(pointer)) : undefined
   if (typed && layout !== undefined) {
-    if (from !== undefined && sameLayout(from, layout)) return pointer as T
+    if (
+      from?.kind === 'reference' &&
+      layout.kind === 'reference' &&
+      isVarRef(pointer)
+    ) {
+      const view = referenceView(pointer, from, layout)
+      if (view !== undefined) return view as T
+    }
+    if (from !== undefined && sameLayout(from, layout))
+      return storedPointer(pointer, layout, target)
     const elements = elementReference(pointer, layout)
     if (elements !== undefined) return elements as T
   }
@@ -178,7 +189,12 @@ export function unsafeByteView<T>(
   // have, stays as it is.
   if (bytes instanceof ValueMemory) {
     const reference = bytes.pointerTo(offset, layout)
-    if (reference !== undefined) return reference as T
+    if (reference !== undefined)
+      return storedPointer(reference, layout, target, place)
+    if (from?.kind === 'reference' && layout.kind === 'struct') {
+      const header = referenceHeader(pointer, from, layout)
+      if (header !== undefined) return header as T
+    }
     if (from !== undefined && hasReferences(from) && hasReferences(layout))
       return pointer as T
   }
@@ -202,6 +218,31 @@ export function unsafeByteView<T>(
   const reference = byteReference({ bytes, offset, layout })
   if (typed) markPointerAlias(reference, pointer)
   return reference as T
+}
+
+// A pointer to a field at offset zero can name a different defined type
+// with the same layout. Its methods come from the target, its storage
+// from the field. Inline layouts have a factory instead of a class.
+function storedPointer<T>(
+  pointer: object,
+  layout: ByteLayout,
+  target: ByteLayout | StructClass | null,
+  place?: Place,
+): T {
+  if (layout.kind === 'struct') {
+    const ctor =
+      typeof target === 'function' ? target : layout.create?.().constructor
+    const value = isVarRef(pointer) ? pointer.value : pointer
+    if (ctor && ctor !== Object && !(value instanceof ctor)) {
+      const view = unsafePointerCast<object>(pointer, ctor)
+      // A cast back to the containing struct must find the original
+      // address, including for a view of its first field.
+      place ??= placeOf(pointer, layout)
+      if (place !== undefined) byteViews.set(view, { ...place, layout })
+      return view as T
+    }
+  }
+  return pointer as T
 }
 
 // stringPlace returns the bytes of a string for its data pointer, which reads
@@ -295,6 +336,9 @@ const noMemory = new OutOfRange()
 // byteReference keeps pointer casts tied to their original bytes, even for scalars.
 function byteReference(memory: ByteMemory): VarRef<unknown> {
   const { bytes, offset, layout } = memory
+  // A managed field already has a reference. Its current value may be
+  // replaced after the caller has taken its address.
+  if (layout.kind === 'reference') return storedReference(bytes, offset, layout)
   const view =
     layout.kind === 'scalar' ? undefined : readByteValue(bytes, offset, layout)
   const { backing, index } = elementOf(memory)

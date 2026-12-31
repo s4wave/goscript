@@ -167,9 +167,24 @@ func (o *LoweringOwner) lowerConversionExpr(
 		source := pointerToNamedStructType(sourceType)
 		if source != nil && !types.Identical(target, source) &&
 			types.IdenticalIgnoreTags(target.Underlying(), source.Underlying()) {
+			args := value + ", " + namedValueExpr(ctx, target)
+			if (o.opaqueStructBase(ctx, source) != nil) != (o.opaqueStructBase(ctx, target) != nil) {
+				args += ", " + strconv.Quote(opaqueStructField)
+			}
 			return o.runtimeOwner.QualifiedHelper(RuntimeHelperUnsafePointerCast) +
-				"<" + o.tsTypeFor(ctx, targetType) + ">(" + value + ", " +
-				namedValueExpr(ctx, target) + ")", diagnostics
+				"<" + o.tsTypeFor(ctx, targetType) + ">(" + args + ")", diagnostics
+		}
+	}
+	if target, source := namedStructType(targetType), namedStructType(sourceType); target != nil && source != nil && !types.Identical(target, source) {
+		// A defined type has its own method set. Copy the override's value,
+		// rather than pretending the source's clone has the target's methods.
+		to, from := o.opaqueStructBase(ctx, target), o.opaqueStructBase(ctx, source)
+		if from != nil {
+			value = "(" + value + ")." + opaqueStructField
+		}
+		if to != nil {
+			copy := o.runtimeOwner.QualifiedHelper(RuntimeHelperCloneStructValue) + "(" + value + ")"
+			return o.lowerPositionalStructExpr(ctx, target, true, []string{copy}), diagnostics
 		}
 	}
 	if conversion, ok := o.lowerNamedStructConversion(ctx, expr.Args[0], targetType, sourceType, value); ok {
@@ -638,6 +653,34 @@ func (o *LoweringOwner) conversionValueNeedsAwait(ctx lowerFileContext, expr ast
 	}
 }
 
+const opaqueStructField = "__goscriptBacking"
+
+// A type defined from an override with only private fields cannot access
+// those fields directly. The override's storage can differ from the Go
+// layout, so keep its value intact inside the generated class.
+func (o *LoweringOwner) opaqueStructBase(ctx lowerFileContext, named *types.Named) *types.Named {
+	if !o.hasGeneratedClassShape(named) {
+		return nil
+	}
+	for decl := ctx.model.semanticTypeOrOrigin(named); decl != nil && decl.definedFrom != nil; decl = ctx.model.semanticTypeOrOrigin(decl.definedFrom) {
+		base := decl.definedFrom
+		if !o.typeUsesOverride(base) {
+			continue
+		}
+		fields := structUnderlyingType(base)
+		if fields == nil || fields.NumFields() == 0 {
+			return nil
+		}
+		for f := range fields.Fields() {
+			if f.Exported() {
+				return nil
+			}
+		}
+		return base
+	}
+	return nil
+}
+
 func (o *LoweringOwner) typeUsesOverride(named *types.Named) bool {
 	if named == nil || named.Obj() == nil || named.Obj().Pkg() == nil {
 		return false
@@ -933,6 +976,16 @@ func (o *LoweringOwner) lowerPromotedFieldAddressValue(ctx lowerFileContext, bas
 
 // lowerSelectorExpr resolves package exports, methods, and field selections.
 func (o *LoweringOwner) lowerSelectorExpr(ctx lowerFileContext, expr *ast.SelectorExpr) (string, []Diagnostic) {
+	// An imported untyped integer can be a bigint in its defining package
+	// and a float at this use. Use the rounded Go constant in that case.
+	info := ctx.semPkg.source.TypesInfo
+	if tv := info.Types[expr]; tv.Value != nil && isFloatType(tv.Type) {
+		if c, ok := info.Uses[expr.Sel].(*types.Const); ok && c.Val().Kind() == constant.Int && constant.BitLen(c.Val()) > 53 {
+			if literal, ok := lowerConstantValueForType(tv.Value, tv.Type); ok {
+				return literal, nil
+			}
+		}
+	}
 	// Resolve package exports and retain deferred initialization results.
 	if ident, ok := expr.X.(*ast.Ident); ok {
 		if pkgName, _ := objectForIdent(ctx, ident).(*types.PkgName); pkgName != nil {
@@ -1157,7 +1210,14 @@ func (o *LoweringOwner) lowerFieldSelectionExpr(
 			if address {
 				return o.lowerFieldAddressExpr(receiver, name, transient), diagnostics
 			}
-			return receiver + "." + name, diagnostics
+			value := receiver + "." + name
+			// The class stores a []T field as Slice<any>, which also admits
+			// typed arrays. Recover the instantiated element type on a read,
+			// keeping the original slice and its backing store.
+			if instantiatedSliceField(typ, fieldIndex, field.Type()) {
+				value = "(" + value + " as " + o.tsTypeFor(ctx, field.Type()) + ")"
+			}
+			return value, diagnostics
 		}
 
 		// An embedded field is the receiver of the next, through a pointer.
@@ -1179,6 +1239,20 @@ func (o *LoweringOwner) lowerFieldSelectionExpr(
 		return o.lowerFieldAddressExpr(receiver, tsStructFieldName(expr.Sel.Name, 0), transient), diagnostics
 	}
 	return receiver + "." + tsStructFieldName(expr.Sel.Name, 0), diagnostics
+}
+
+func instantiatedSliceField(typ types.Type, idx int, actual types.Type) bool {
+	named := namedStructType(typ)
+	if named == nil || named.TypeArgs().Len() == 0 {
+		return false
+	}
+	concrete, ok := actual.Underlying().(*types.Slice)
+	if !ok || isTypeParamType(concrete.Elem()) {
+		return false
+	}
+	decl := structUnderlyingType(named.Origin())
+	slice, ok := decl.Field(idx).Type().Underlying().(*types.Slice)
+	return ok && isTypeParamType(slice.Elem())
 }
 
 // lowerFieldAddressExpr returns the reference to the field of the struct
