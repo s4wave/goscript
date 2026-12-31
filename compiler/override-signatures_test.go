@@ -61,8 +61,10 @@ func TestOverrideMethodSignatures(t *testing.T) {
 	// Describe the methods of each Go type as compiled code describes them.
 	owner := NewLoweringOwner(nil)
 	goTypes := make(map[string][]string)
+	var paths []string
 	var imports strings.Builder
 	for _, goPkg := range loadOverrideGoPackages(t, facts) {
+		paths = append(paths, goPkg.PkgPath)
 		imports.WriteString("import '@goscript/" + goPkg.PkgPath + "/index.js'\n")
 		scope := goPkg.Types.Scope()
 		for _, name := range scope.Names() {
@@ -84,6 +86,17 @@ func TestOverrideMethodSignatures(t *testing.T) {
 		}
 	}
 
+	// Emit the overrides and their declared native dependencies together.
+	// The signature check runs before the JavaScript build on a clean checkout.
+	dir := t.TempDir()
+	comp, err := NewCompiler(&Config{Dir: root, OutputPath: dir}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := comp.CompilePackages(t.Context(), paths...); err != nil {
+		t.Fatal(err)
+	}
+
 	// Compare them with the registered ones.
 	var script strings.Builder
 	script.WriteString("import * as $ from '@goscript/builtin/index.js'\n" +
@@ -94,10 +107,8 @@ func TestOverrideMethodSignatures(t *testing.T) {
 		script.WriteString("  [" + strconv.Quote(name) + ", [" + strings.Join(goTypes[name], ", ") + "]],\n")
 	}
 	script.WriteString("]\n" + overrideSignatureCheck)
-	dir := writePackageGraphFixture(t, map[string]string{
-		"check.ts":      script.String(),
-		"tsconfig.json": `{"compilerOptions":{"paths":{"@goscript/*":["` + filepath.ToSlash(root) + `/gs/*"]}}}`,
-	})
+	writeFixtureFile(t, dir, "check.ts", script.String())
+	writeFixtureFile(t, dir, "tsconfig.json", `{"compilerOptions":{"paths":{"@goscript/*":["./@goscript/*"]}}}`)
 	if err := os.Symlink(filepath.Join(root, "node_modules"), filepath.Join(dir, "node_modules")); err != nil {
 		t.Fatal(err)
 	}
