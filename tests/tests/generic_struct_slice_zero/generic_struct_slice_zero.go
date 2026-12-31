@@ -10,6 +10,10 @@ type arena[T any] struct {
 	data []T
 }
 
+type table struct {
+	values []string
+}
+
 func (a *arena[T]) New() *T {
 	if len(a.data) == cap(a.data) {
 		nextSize := 1
@@ -25,4 +29,9 @@ func main() {
 	value := a.New()
 	value.Text = "ok"
 	println(value.Text)
+
+	names := arena[string]{data: []string{"first"}}
+	t := table{values: names.data}
+	t.values[0] = "shared"
+	println(names.data[0])
 }

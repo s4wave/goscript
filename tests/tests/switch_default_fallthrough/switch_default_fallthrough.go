@@ -34,7 +34,23 @@ func selectKind(value int, small bool) string {
 	return result
 }
 
+type state struct{ kind int }
+
+func active(s state) bool {
+	switch s.kind {
+	case 1:
+		if s.kind < 0 {
+			return false
+		}
+		fallthrough
+	case 3:
+		return s.kind == 1 || s.kind == 2 || s.kind == 3
+	}
+	return false
+}
+
 func main() {
+	println(active(state{1}), active(state{2}), active(state{3}))
 	println(classify(0))
 	println(classify(1))
 	println(classify(2))

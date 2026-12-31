@@ -48,11 +48,30 @@ export function accept(b: branch | $.VarRef<branch> | null): number {
 	return $.pointerValue<branch>(b).n
 }
 
-export async function main(): globalThis.Promise<void> {
-	let v: node | null = $.interfaceValue<node | null>(new branch(false, 3), "*main.branch", /* @__PURE__ */ $.pointerType("main.branch"))
+export function address(v: any): $.VarRef<boolean> | null {
 	{
 		const __goscriptTypeSwitchValue: any = v
 		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic0())) {
+			case 0:
+				{
+					let v: $.VarRef<boolean> = $.varRef($.typeAssert<boolean>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.basicType("bool")).value)
+					return v
+				}
+				break
+		}
+	}
+	return null
+}
+
+export async function main(): globalThis.Promise<void> {
+	let p = address(true)
+	let q = address(false)
+	p!.value = false
+	await $.println("case pointer", (p !== q && !(($.pointerAliasesMade || (p as any)?.__goElementBacking !== undefined) && $.pointerEqual(p, q))), $.pointerValue<boolean>(p), $.pointerValue<boolean>(q), address($.basicInterfaceValue(1, "int")) == null)
+	let v: node | null = $.interfaceValue<node | null>(new branch(false, 3), "*main.branch", /* @__PURE__ */ $.pointerType("main.branch"))
+	{
+		const __goscriptTypeSwitchValue: any = v
+		switch ($.typeSwitchCase(__goscriptTypeSwitchValue, __goscriptStatic1())) {
 			case 0:
 				{
 					let e: branch | $.VarRef<branch> | null = $.typeAssert<branch | $.VarRef<branch> | null>(__goscriptTypeSwitchValue, /* @__PURE__ */ $.pointerType("main.branch")).value
@@ -74,7 +93,12 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.pointerType("main.branch")]))
+	return __goscriptStatic0$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.basicType("bool")]))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ($.typeSwitchSite([/* @__PURE__ */ $.pointerType("main.branch")]))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -1,3 +1,5 @@
+true true "\u003c""<""<"
+json: cannot unmarshal number into Go value of type bool
 bool from string: true true true
 bool from null: true true
 int from bool: true 3

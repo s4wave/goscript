@@ -1,1 +1,1 @@
-export { localSliceHeader } from "./unsafe_string_slice_header.gs.ts"
+export { header, localSliceHeader } from "./unsafe_string_slice_header.gs.ts"

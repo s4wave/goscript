@@ -2,9 +2,22 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
+import * as reflect from "@goscript/reflect/index.js"
 import * as atomic from "@goscript/sync/atomic/index.js"
 import * as unsafe from "@goscript/unsafe/index.js"
 import "@goscript/unsafe/index.js"
+
+export type view = {
+	linkTo(_p0: $.VarRef<number> | null): void
+	linked(): $.VarRef<number> | null
+	outer(): record | $.VarRef<record> | null
+}
+
+$.registerInterfaceType(
+	"main.view",
+	null,
+	() => [$.methodSignature("linkTo", [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))]), $.methodSignature("linked", [], [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))]), $.methodSignature("outer", [], [/* @__PURE__ */ $.pointerType("main.record")])]
+);
 
 export class point {
 	public declare x: number
@@ -32,7 +45,7 @@ export class point {
 		() => new point(),
 		[],
 		point,
-		() => [{ name: "x", key: "x", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "y", key: "y", type: /* @__PURE__ */ $.basicType("uint32") }]
+		() => [/* @__PURE__ */ $.structField("x", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" }), /* @__PURE__ */ $.structField("y", /* @__PURE__ */ $.basicType("uint32"), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" })]
 	)
 }
 
@@ -62,7 +75,7 @@ export class size {
 		() => new size(),
 		[],
 		size,
-		() => [{ name: "width", key: "width", type: /* @__PURE__ */ $.basicType("uint32") }, { name: "height", key: "height", type: /* @__PURE__ */ $.basicType("uint32") }]
+		() => [/* @__PURE__ */ $.structField("width", /* @__PURE__ */ $.basicType("uint32"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" }), /* @__PURE__ */ $.structField("height", /* @__PURE__ */ $.basicType("uint32"), [1], 4, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" })]
 	)
 }
 
@@ -88,8 +101,109 @@ export class holder {
 		() => new holder(),
 		[],
 		holder,
-		() => [{ name: "ptr", key: "ptr", type: /* @__PURE__ */ $.basicType("unsafe.Pointer") }]
+		() => [/* @__PURE__ */ $.structField("ptr", /* @__PURE__ */ $.basicType("unsafe.Pointer"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" })]
 	)
+}
+
+export class state {
+	public declare link: $.VarRef<number> | null
+
+	constructor(__goscriptValue?: boolean, link$?: $.VarRef<number> | null) {
+		this.link = link$ ?? (null! as $.VarRef<number> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): state {
+		return new state(true, this.link)
+	}
+
+	public __goscriptAssign(source: state): this {
+		this.link = source.link
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.state",
+		() => new state(),
+		[],
+		state,
+		() => [/* @__PURE__ */ $.structField("link", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" })]
+	)
+}
+
+export class stateView {
+	public declare link: $.VarRef<number> | null
+
+	constructor(__goscriptValue?: boolean, link$?: $.VarRef<number> | null) {
+		this.link = link$ ?? (null! as $.VarRef<number> | null)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): stateView {
+		return new stateView(true, this.link)
+	}
+
+	public __goscriptAssign(source: stateView): this {
+		this.link = source.link
+		return this
+	}
+
+	public linkTo(p: $.VarRef<number> | null): void {
+		const v: stateView | $.VarRef<stateView> | null = this;
+		atomic.StorePointer(($.fieldRef($.pointedPart<stateView>(v), "link") as any), $.unsafePointer(p, __goscriptStatic0()))
+	}
+
+	public linked(): $.VarRef<number> | null {
+		const v: stateView | $.VarRef<stateView> | null = this;
+		return $.unsafeByteView<$.VarRef<number> | null>(atomic.LoadPointer(($.fieldRef($.pointedPart<stateView>(v), "link") as any)), __goscriptStatic0())
+	}
+
+	public outer(): record | $.VarRef<record> | null {
+		const v: stateView | $.VarRef<stateView> | null = this;
+		return $.mustTypeAssert<record | $.VarRef<record> | null>(reflect.NewAt($.pointerValueOrNil(reflect.TypeOf($.structInterfaceValue(new record(true), "main.record", "main.record")))!, (v as any)).Interface(), /* @__PURE__ */ $.pointerType("main.record"))
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.stateView",
+		() => new stateView(),
+		() => [$.methodSignature("linkTo", [["p", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))]], [], true), $.methodSignature("linked", [], [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int"))], true), $.methodSignature("outer", [], [/* @__PURE__ */ $.pointerType("main.record")], true)],
+		stateView,
+		() => [/* @__PURE__ */ $.structField("link", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" })]
+	)
+}
+
+export class record {
+	public declare first: state
+
+	public declare value: number
+
+	constructor(__goscriptValue?: boolean, first$?: state, value$?: number) {
+		this.first = first$ ?? new state(true)
+		this.value = value$ ?? 0
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): record {
+		return new record(true, this.first.clone(), this.value)
+	}
+
+	public __goscriptAssign(source: record): this {
+		this.first.__goscriptAssign(source.first)
+		this.value = source.value
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.record",
+		() => new record(),
+		[],
+		record,
+		() => [/* @__PURE__ */ $.structField("first", "main.state", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" }), /* @__PURE__ */ $.structField("value", /* @__PURE__ */ $.basicType("int"), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/unsafe_pointer_source_type" })]
+	)
+}
+
+export function viewOf(p: any): view | null {
+	return $.interfaceValue<view | null>($.unsafeByteView<stateView | $.VarRef<stateView> | null>(p, stateView), "*main.stateView", /* @__PURE__ */ $.pointerType("main.stateView"))
 }
 
 export function bits(p: any): number {
@@ -103,15 +217,22 @@ export function same(p: any): any {
 export async function main(): globalThis.Promise<void> {
 	const __defer = new $.AsyncDisposableStack()
 	try {
+		let r = new record(false, undefined, 5)
+		let r$: record = r == null ? $.pointerTarget<record>(r) : (r as any).__isVarRef === true ? (r as any).value : (r as any).__goValue === undefined ? (r as any) : $.pointerTarget<record>(r)
+		let first = viewOf((r as any))
+		await $.println("initial", ((__goscriptAwait = (first !== null && (first as any).__isVarRef !== true && ((first as any).__goValue === undefined || (first as any).__goType?.charCodeAt(0) !== 42) ? (first as Exclude<view, null>) : $.pointerValue<Exclude<view, null>>(first)).linked(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.VarRef<number> | null) == null)
+		void (__goscriptAwait = (first !== null && (first as any).__isVarRef !== true && ((first as any).__goValue === undefined || (first as any).__goType?.charCodeAt(0) !== 42) ? (first as Exclude<view, null>) : $.pointerValue<Exclude<view, null>>(first)).linkTo($.fieldRef($.pointedPart<record>(r), "value")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait);
+		;(r$ as record).value++
+		await $.println("first field method", $.pointerValue<number>((r$ as record).first.link), $.pointerEqual(((__goscriptAwait = (first !== null && (first as any).__isVarRef !== true && ((first as any).__goValue === undefined || (first as any).__goType?.charCodeAt(0) !== 42) ? (first as Exclude<view, null>) : $.pointerValue<Exclude<view, null>>(first)).linked(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.VarRef<number> | null), $.fieldRef($.pointedPart<record>(r), "value")), $.pointerEqual(((__goscriptAwait = (first !== null && (first as any).__isVarRef !== true && ((first as any).__goValue === undefined || (first as any).__goType?.charCodeAt(0) !== 42) ? (first as Exclude<view, null>) : $.pointerValue<Exclude<view, null>>(first)).outer(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as record | $.VarRef<record> | null), r), $.pointerValue<record>(((__goscriptAwait = (first !== null && (first as any).__isVarRef !== true && ((first as any).__goValue === undefined || (first as any).__goType?.charCodeAt(0) !== 42) ? (first as Exclude<view, null>) : $.pointerValue<Exclude<view, null>>(first)).outer(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as record | $.VarRef<record> | null)).value)
 		// An unsafe.Pointer that is kept reads the bits of what it points to.
 		let f = $.varRef(1.5)
-		let p = $.unsafePointer(f, __goscriptStatic0())
+		let p = $.unsafePointer(f, __goscriptStatic1())
 		await $.println("variable", $.uint($.unsafePointerRef<number>(p, "uint32").value, 32))
-		await $.println("argument", bits($.unsafePointer(f, __goscriptStatic0())))
-		await $.println("result", $.uint($.unsafeByteView<$.VarRef<number> | null>(same($.unsafePointer(f, __goscriptStatic0())), __goscriptStatic1(), __goscriptStatic0())!.value, 32))
-		let kept = $.makeMap<string, any>([["f", $.unsafePointer(f, __goscriptStatic0())]])
+		await $.println("argument", bits($.unsafePointer(f, __goscriptStatic1())))
+		await $.println("result", $.uint($.unsafeByteView<$.VarRef<number> | null>(same($.unsafePointer(f, __goscriptStatic1())), __goscriptStatic2(), __goscriptStatic1())!.value, 32))
+		let kept = $.makeMap<string, any>([["f", $.unsafePointer(f, __goscriptStatic1())]])
 		await $.println("map", $.uint($.unsafePointerRef<number>($.mapGet<string, any, any>(kept, "f", null)[0], "uint32").value, 32))
-		await $.println("field", $.uint($.unsafePointerRef<number>(new holder(true, $.unsafePointer(f, __goscriptStatic0())).ptr, "uint32").value, 32))
+		await $.println("field", $.uint($.unsafePointerRef<number>(new holder(true, $.unsafePointer(f, __goscriptStatic1())).ptr, "uint32").value, 32))
 		let _any: any = $.basicInterfaceValue<any>(p, "unsafe.Pointer")
 		await $.println("interface", $.uint($.unsafePointerRef<number>($.mustTypeAssert<any>(_any, /* @__PURE__ */ $.basicType("unsafe.Pointer")), "uint32").value, 32))
 		await $.println("byte", $.uint($.unsafePointerRef<number>((p as any), "uint8").value, 8), $.uint($.unsafePointerRef<number>(p, "uint16").value, 16))
@@ -121,14 +242,14 @@ export async function main(): globalThis.Promise<void> {
 		await $.println("write", f.value == 2)
 		$.unsafePointerRef<number>(p, "uint32").value = ($.unsafePointerRef<number>(p, "uint32").value ^ 2147483648) >>> 0
 		await $.println("compound", f.value == -2)
-		await $.println("same", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic0()), f), $.unsafePointerEqual(p, $.unsafePointer(f, __goscriptStatic0())), $.unsafePointerRef<number>(p, "float32").value == -2)
+		await $.println("same", $.pointerEqual($.unsafeByteView<$.VarRef<number> | null>(p, __goscriptStatic1()), f), $.unsafePointerEqual(p, $.unsafePointer(f, __goscriptStatic1())), $.unsafePointerRef<number>(p, "float32").value == -2)
 
 		// Integers of the size of a word are numbers in JavaScript.
 		let n = $.varRef(-7)
-		let q = $.unsafePointer(n, __goscriptStatic2())
+		let q = $.unsafePointer(n, __goscriptStatic0())
 		await $.println("int", $.unsafePointerRef<bigint>(q, "uint64").value, $.uint($.unsafePointerRef<number>(q, "uint32").value, 32), $.int($.unsafePointerRef<number>(q, "int8").value, 8))
 		let u = $.varRef(18446744073709551615n)
-		await $.println("uint64", $.unsafeByteView<$.VarRef<number> | null>((u as any), __goscriptStatic2(), __goscriptStatic3())!.value)
+		await $.println("uint64", $.unsafeByteView<$.VarRef<number> | null>((u as any), __goscriptStatic0(), __goscriptStatic3())!.value)
 		let flag = $.varRef(1)
 		await $.println("bool", $.unsafeByteView<$.VarRef<boolean> | null>((flag as any), __goscriptStatic4(), __goscriptStatic5())!.value)
 
@@ -156,8 +277,8 @@ export async function main(): globalThis.Promise<void> {
 
 		// A nil pointer stays nil, and reading it panics.
 		let none: $.VarRef<number> | null = null! as $.VarRef<number> | null
-		let zero = $.unsafePointer(none, __goscriptStatic0())
-		await $.println("nil", zero == null, $.unsafeByteView<$.VarRef<number> | null>(zero, __goscriptStatic1()) == null)
+		let zero = $.unsafePointer(none, __goscriptStatic1())
+		await $.println("nil", zero == null, $.unsafeByteView<$.VarRef<number> | null>(zero, __goscriptStatic2()) == null)
 		__defer.defer(async () => { await (async () => {
 			const __goscriptPanic = $.recovering()
 			await $.println("panics", $.recover(__goscriptPanic) != null)
@@ -175,17 +296,17 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
+	return __goscriptStatic0$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "uint32" })
+	return __goscriptStatic1$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "float32" })
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+	return __goscriptStatic2$value ??= ({ size: 4, align: 4, kind: "scalar", scalar: "uint32" })
 }
 
 var __goscriptStatic3$value: any
@@ -217,6 +338,8 @@ var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
 	return __goscriptStatic8$value ??= ({ size: 8, align: 4, kind: "array", length: 2, element: { size: 4, align: 4, kind: "scalar", scalar: "uint32" } })
 }
+
+var __goscriptAwait: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

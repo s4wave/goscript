@@ -5,11 +5,16 @@ import (
 	"go/token"
 	"math/big"
 	"math/rand"
+	"reflect"
 )
 
 func main() {
 	y := uint64(0xC000000000000000)
 	b := new(big.Int).SetUint64(y)
+	// A formatter can read the unexported fields without using Interface.
+	rv := reflect.ValueOf(new(big.Int).Neg(b)).Elem()
+	sign, words := rv.FieldByName("neg"), rv.FieldByName("abs")
+	println("fields", rv.NumField(), sign.CanInterface(), sign.Bool(), words.Type().String(), words.Len(), words.Index(0).Uint())
 	println("rsh", new(big.Int).Rsh(b, 11).String())
 	println("lsh", new(big.Int).Lsh(b, 3).String())
 	println("mul", new(big.Int).Mul(b, b).String())

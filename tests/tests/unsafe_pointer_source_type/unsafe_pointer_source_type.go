@@ -1,6 +1,7 @@
 package main
 
 import (
+	"reflect"
 	"sync/atomic"
 	"unsafe"
 )
@@ -11,11 +12,46 @@ type size struct{ width, height uint32 }
 
 type holder struct{ ptr unsafe.Pointer }
 
+type state struct{ link *int }
+type stateView state
+type record struct {
+	first state
+	value int
+}
+
+func (v *stateView) linkTo(p *int) {
+	atomic.StorePointer((*unsafe.Pointer)(unsafe.Pointer(&v.link)), unsafe.Pointer(p))
+}
+
+func (v *stateView) linked() *int {
+	return (*int)(atomic.LoadPointer((*unsafe.Pointer)(unsafe.Pointer(&v.link))))
+}
+
+func (v *stateView) outer() *record {
+	return reflect.NewAt(reflect.TypeOf(record{}), unsafe.Pointer(v)).Interface().(*record)
+}
+
+type view interface {
+	linkTo(*int)
+	linked() *int
+	outer() *record
+}
+
+func viewOf(p unsafe.Pointer) view {
+	return (*stateView)(p)
+}
+
 func bits(p unsafe.Pointer) uint32 { return *(*uint32)(p) }
 
 func same(p unsafe.Pointer) unsafe.Pointer { return p }
 
 func main() {
+	r := &record{value: 5}
+	first := viewOf(unsafe.Pointer(r))
+	println("initial", first.linked() == nil)
+	first.linkTo(&r.value)
+	r.value++
+	println("first field method", *r.first.link, first.linked() == &r.value, first.outer() == r, first.outer().value)
 	// An unsafe.Pointer that is kept reads the bits of what it points to.
 	f := float32(1.5)
 	p := unsafe.Pointer(&f)

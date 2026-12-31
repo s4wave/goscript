@@ -786,6 +786,13 @@ func (o *LoweringOwner) lowerSwitchStmt(ctx lowerFileContext, stmt *ast.SwitchSt
 		})
 	}
 
+	// A fallthrough enters the next body without testing its case. Keep
+	// TypeScript from narrowing the original tag to the next case's value.
+	if stmt.Tag != nil && !compareCases && slices.ContainsFunc(switchIR.cases, func(c loweredSwitchCase) bool { return c.fallsThrough }) {
+		tag := ctx.tempName("Switch")
+		init = append(init, loweredStmt{text: "let " + tag + " = " + value})
+		switchIR.value = tag
+	}
 	lowered := loweredStmt{switchStmt: switchIR}
 	if len(init) == 0 {
 		return []loweredStmt{lowered}, diagnostics
@@ -924,9 +931,13 @@ func (o *LoweringOwner) lowerTypeSwitchStmt(ctx lowerFileContext, stmt *ast.Type
 		}
 		body, bodyDiagnostics := o.lowerStmtList(ctx.withoutRangeBreak().withSwitchBreak(switchIR.label), clause.Body)
 		diagnostics = append(diagnostics, bodyDiagnostics...)
+		// Each case declares a distinct implicit variable. Taking only its
+		// address needs a box even if the body never reads the value.
+		caseRef := varRef || ctx.model.objectNeedsVarRef(ctx.semPkg.source.TypesInfo.Implicits[clause]) ||
+			loweredStmtsUseVarRefName(body, varName)
 		if len(clause.List) == 0 {
 			switchIR.defaultBody = body
-			switchIR.defaultRef = varRef || loweredStmtsUseVarRefName(body, varName)
+			switchIR.defaultRef = caseRef
 			continue
 		}
 		types := make([]string, 0, len(clause.List))
@@ -956,7 +967,7 @@ func (o *LoweringOwner) lowerTypeSwitchStmt(ctx lowerFileContext, stmt *ast.Type
 			types:   types,
 			tsTypes: tsTypes,
 			binding: binding,
-			varRef:  varRef || loweredStmtsUseVarRefName(body, varName),
+			varRef:  caseRef,
 			body:    body,
 		})
 	}
@@ -1417,7 +1428,7 @@ func (o *LoweringOwner) lowerStructEqualityExpr(ctx lowerFileContext, expr *ast.
 	// the operands call runtime readers that more than two fields would
 	// repeat.
 	if types.Identical(leftType, rightType) && isRereadableStructOperand(left) && isRereadableStructOperand(right) {
-		inline, ok := o.lowerInlineStructEqual(leftType, left, right)
+		inline, ok := o.lowerInlineStructEqual(ctx, leftType, left, right)
 		if ok && (strings.Count(inline, " && ") < 2 || (!hasSimpleOperandCall(left) && !hasSimpleOperandCall(right))) {
 			value = "(" + inline + ")"
 		}

@@ -68,12 +68,43 @@ export class arena {
 	)
 }
 
+export class table {
+	public declare values: $.Slice<string>
+
+	constructor(__goscriptValue?: boolean, values$?: $.Slice<string>) {
+		this.values = values$ ?? (null! as $.Slice<string>)
+		;(this as any).__goStructValue = __goscriptValue === true
+	}
+
+	public clone(): table {
+		return new table(true, this.values)
+	}
+
+	public __goscriptAssign(source: table): this {
+		this.values = source.values
+		return this
+	}
+
+	static __typeInfo = $.registerStructType(
+		"main.table",
+		() => new table(),
+		[],
+		table,
+		() => [{ name: "values", key: "values", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
+	)
+}
+
 export async function main(): globalThis.Promise<void> {
 	let a: $.VarRef<arena> = $.varRef($.genericInstance(new arena(true), __goscriptStatic1))
 	let value = (a.value.New(__goscriptStatic0()) as item | $.VarRef<item> | null)
 	let value$: item = value == null ? $.pointerTarget<item>(value) : (value as any).__isVarRef === true ? (value as any).value : (value as any).__goValue === undefined ? (value as any) : $.pointerTarget<item>(value);
 	;(value$ as item).Text = "ok"
 	await $.println((value$ as item).Text)
+
+	let names = $.genericInstance(new arena(true, $.arrayToSlice<string>(["first"])), __goscriptStatic3)
+	let t = new table(true, (names.data as $.Slice<string>))
+	$.sliceElems(t.values!)[$.sliceSlot(t.values!, 0)] = "shared"
+	await $.println($.plainSliceIndex((names.data as $.Slice<string>)!, 0))
 }
 
 var __goscriptStatic0$value: any
@@ -84,6 +115,16 @@ function __goscriptStatic0(): any {
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
 	return __goscriptStatic1$value ??= ([{New: (receiver: any) => (arena.prototype.New as any).call($.pointerValueOrNil(receiver), __goscriptStatic0())}, [$.methodSignature("New", [], [/* @__PURE__ */ $.pointerType("main.item")], true, false)]])
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ([{New: (receiver: any) => (arena.prototype.New as any).call($.pointerValueOrNil(receiver), __goscriptStatic2())}, [$.methodSignature("New", [], [/* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("string"))], true, false)]])
 }
 
 if ($.isMainScript(import.meta)) {

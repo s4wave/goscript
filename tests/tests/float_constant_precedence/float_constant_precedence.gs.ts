@@ -19,6 +19,9 @@ export async function main(): globalThis.Promise<void> {
 	let x = 12.0
 	let n = 5
 
+	// A large untyped integer is converted to the other operand's type.
+	fmt.Println("scale:", (1.8446744073709552e+19 / x) == ((18446744073709551616) / x))
+
 	fmt.Println("div:", $.basicInterfaceValue(x / 0.3333333333333333, "float64"), $.basicInterfaceValue(x / -0.3333333333333333, "float64"), $.basicInterfaceValue(x / 0.6666666666666666, "float64"), $.basicInterfaceValue(x / -(-0.1), "float64"))
 	fmt.Println("sub:", $.basicInterfaceValue(0.3333333333333333 - x, "float64"), $.basicInterfaceValue(-0.3333333333333333 - x, "float64"), $.basicInterfaceValue(x - 0.3333333333333333, "float64"), $.basicInterfaceValue(x - -0.3333333333333333, "float64"))
 	fmt.Println("mul:", $.basicInterfaceValue(x * 0.3333333333333333, "float64"), $.basicInterfaceValue(0.3333333333333333 * x, "float64"), $.basicInterfaceValue(x * -0.3333333333333333, "float64"), $.basicInterfaceValue((x * 0.6666666666666666) * x, "float64"))

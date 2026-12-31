@@ -654,6 +654,10 @@ export function equalsItself(
   )
 }
 
+// opaqueStructKey is the field of a generated class that holds the value of the
+// override that its type is defined from. The compiler emits the same name.
+const opaqueStructKey = '__goscriptBacking'
+
 /**
  * structEqual compares two values of the same struct type, as for == on
  * operands whose static type is that struct, by comparing their fields.
@@ -675,6 +679,12 @@ export function structEqual(
   // type, and both hold their fields as own properties.
   if (!isStructOperand(a) || !isStructOperand(b)) {
     return comparableEqual(a, b)
+  }
+
+  // A type defined from an override keeps the override's value in one field,
+  // in place of the fields that its type info describes.
+  if (opaqueStructKey in a && opaqueStructKey in b) {
+    return structEqual(a[opaqueStructKey], b[opaqueStructKey])
   }
 
   // The fields are compared in the order of the struct type of either side.

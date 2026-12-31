@@ -696,6 +696,8 @@ func TestCompilePackagesKeepsGeneratedProtobufVTMethodsSync(t *testing.T) {
 			"  return <-ch",
 			"}",
 			"func (m *Msg) String() string { return describe() }",
+			"type Wrapper struct { M *Msg }",
+			"func (w *Wrapper) String() string { return w.M.String() }",
 			"",
 		}, "\n"),
 	})
@@ -720,9 +722,10 @@ func TestCompilePackagesKeepsGeneratedProtobufVTMethodsSync(t *testing.T) {
 		}
 	}
 
-	// A replaceable method whose body suspends keeps its async coloring.
-	if !strings.Contains(text, "public async String(): globalThis.Promise<string>") {
-		t.Fatalf("generated protobuf String calling a suspending function should be async in:\n%s", text)
+	// A replaceable method whose body suspends and its concrete caller
+	// must both keep their async coloring.
+	if strings.Count(text, "public async String(): globalThis.Promise<string>") != 2 {
+		t.Fatalf("generated caller of the suspending method should be async in:\n%s", text)
 	}
 }
 

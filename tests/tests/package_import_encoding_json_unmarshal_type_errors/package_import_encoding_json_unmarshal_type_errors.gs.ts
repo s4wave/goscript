@@ -2,6 +2,7 @@
 // Updated when compliance tests are re-run, DO NOT EDIT!
 
 import * as $ from "@goscript/builtin/index.js"
+import * as bytes from "@goscript/bytes/index.js"
 import * as json from "@goscript/encoding/json/index.js"
 import * as reflect from "@goscript/reflect/index.js"
 
@@ -39,7 +40,15 @@ export class Item {
 	)
 }
 
+export async function format(dst: bytes.Buffer | $.VarRef<bytes.Buffer> | null, src: $.Slice<number>, typ: reflect.Type | null): globalThis.Promise<void> {
+	json.HTMLEscape(dst, src)
+	await $.println(json.Compact(dst, src) == null, json.Indent(dst, src, "", " ") == null, bytes.Buffer.prototype.String.call($.pointerValueOrNil(dst)))
+	let err = new json.UnmarshalTypeError({Value: "number", Type: typ})
+	await $.println((err !== null && (err as any).__isVarRef !== true && (err as any).__goValue === undefined ? ((err as any) as json.UnmarshalTypeError).Error() : json.UnmarshalTypeError.prototype.Error.call($.pointerValue<json.UnmarshalTypeError>(err))))
+}
+
 export async function main(): globalThis.Promise<void> {
+	await format(new bytes.Buffer(), new Uint8Array([34, 60, 34]), reflect.TypeOf(false))
 	let b = $.varRef(true)
 	let err: $.GoError = (json.Unmarshal(new Uint8Array([34, 120, 34]), $.interfaceValue(b, "*bool", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("bool")))) as $.GoError)
 	let [, isType] = $.typeAssertTuple<json.UnmarshalTypeError | $.VarRef<json.UnmarshalTypeError> | null>(err, /* @__PURE__ */ $.pointerType("json.UnmarshalTypeError"))

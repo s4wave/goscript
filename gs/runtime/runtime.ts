@@ -159,6 +159,34 @@ const v8FrameRe =
 // "name@file:1:2".
 const geckoFrameRe = /^(.*?)@(.*):(\d+):\d+$/
 
+// testSources is the package under test and the directory of its Go source,
+// which only the test runner knows.
+let testSources: { path: string; dir: string } | undefined
+
+// useTestSources makes stack frames of the package at path, and of its external
+// tests, report files in dir. It returns a function that restores the previous
+// source directory.
+export function useTestSources(path: string, dir?: string): () => void {
+  const previous = testSources
+  testSources = dir ? { path, dir } : undefined
+  return () => {
+    testSources = previous
+  }
+}
+
+// sourceFile returns the Go file that a generated file of the package under test
+// comes from, which has the same name with .go in place of .gs.ts, or any other
+// file unchanged.
+function sourceFile(file: string): string {
+  if (!testSources || !file.endsWith('.gs.ts')) return file
+  const path = file.replaceAll('\\', '/')
+  const slash = path.lastIndexOf('/')
+  const pkg = path.slice(0, slash)
+  const suffix = '/@goscript/' + testSources.path
+  if (!pkg.endsWith(suffix) && !pkg.endsWith(suffix + '_test')) return file
+  return testSources.dir + path.slice(slash, -'.gs.ts'.length) + '.go'
+}
+
 // currentFrames returns the frames of the current JavaScript stack, with
 // the caller of currentFrames first.
 function currentFrames(limit: number): stackFrame[] {
@@ -177,14 +205,18 @@ function currentFrames(limit: number): stackFrame[] {
     if (v8 !== null) {
       frames.push(
         v8[2] !== undefined ?
-          { name: v8[1], file: v8[2], line: Number(v8[3]) }
-        : { name: '', file: v8[4], line: Number(v8[5]) },
+          { name: v8[1], file: sourceFile(v8[2]), line: Number(v8[3]) }
+        : { name: '', file: sourceFile(v8[4]), line: Number(v8[5]) },
       )
       continue
     }
     const gecko = geckoFrameRe.exec(text)
     if (gecko !== null) {
-      frames.push({ name: gecko[1], file: gecko[2], line: Number(gecko[3]) })
+      frames.push({
+        name: gecko[1],
+        file: sourceFile(gecko[2]),
+        line: Number(gecko[3]),
+      })
     }
   }
   // Drop the frame of currentFrames itself.
@@ -197,7 +229,8 @@ function currentFrames(limit: number): stackFrame[] {
 // the call sites of the marked functions that called it, and the frames that
 // chain reaches report their Go file and line. Other frames come from the
 // JavaScript stack trace, and their file and line refer to the generated
-// JavaScript.
+// JavaScript. In package tests the runner can recover the source filename
+// of a generated frame in that package, but its line is still generated.
 export function Caller(
   skip: number,
   site?: $.CallSite,

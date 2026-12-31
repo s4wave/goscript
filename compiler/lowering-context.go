@@ -903,7 +903,8 @@ func lazyPackageVarsWithDeclFiles(semPkg *semanticPackage, declFiles map[types.O
 	}
 	funcRefs := packageVarsReferencedFromOtherFileTopLevelCalls(semPkg, declFiles)
 	lazy := make(map[types.Object]bool)
-	otherFile := make(map[types.Object]bool)
+	pending := make(map[types.Object]bool)
+	forward := make(map[types.Object][]types.Object)
 	var inits []packageVarInit
 	for idx, file := range semPkg.source.Syntax {
 		sourcePath := sourceFilePath(semPkg, idx, file)
@@ -928,32 +929,37 @@ func lazyPackageVarsWithDeclFiles(semPkg *semanticPackage, declFiles map[types.O
 						lazy[obj] = true
 						continue
 					}
-					if valueIdx < len(valueSpec.Values) &&
-						initializerReferencesLaterPackageVar(semPkg, varOrder, obj, valueSpec.Values[valueIdx]) {
-						lazy[obj] = true
-						continue
+					if valueIdx < len(valueSpec.Values) {
+						expr := valueSpec.Values[valueIdx]
+						if later := laterPackageVarsRead(semPkg, varOrder, obj, expr); len(later) > 0 {
+							lazy[obj] = true
+							forward[obj] = later
+							inits = append(inits, packageVarInit{obj: obj, expr: expr})
+							continue
+						}
 					}
 					if valueIdx < len(valueSpec.Values) &&
 						initializerReferencesOtherFileObject(semPkg, declFiles, sourcePath, valueSpec.Values[valueIdx]) {
 						lazy[obj] = true
-						otherFile[obj] = true
+						pending[obj] = true
 						continue
 					}
 					if valueIdx < len(valueSpec.Values) &&
 						initializerCallsFunctionReferencingOtherFileObject(semPkg, declFiles, sourcePath, valueSpec.Values[valueIdx]) {
 						lazy[obj] = true
-						otherFile[obj] = true
+						pending[obj] = true
 						continue
 					}
 					if valueIdx < len(valueSpec.Values) &&
 						initializerCallsFunctionReferencingLaterPackageVar(semPkg, varOrder, obj, valueSpec.Values[valueIdx]) {
 						lazy[obj] = true
+						pending[obj] = true
 						continue
 					}
 					if valueIdx >= len(valueSpec.Values) &&
 						zeroValueReferencesOtherFileObject(semPkg, declFiles, sourcePath, obj.Type()) {
 						lazy[obj] = true
-						otherFile[obj] = true
+						pending[obj] = true
 						continue
 					}
 					if funcRefs[obj] &&
@@ -963,26 +969,34 @@ func lazyPackageVarsWithDeclFiles(semPkg *semanticPackage, declFiles map[types.O
 						continue
 					}
 
-					// The other initializers may read variables that need other files (see markLazyReaders).
+					// Readers can reach a later declaration through this initializer.
 					if valueIdx < len(valueSpec.Values) && len(valueSpec.Names) == len(valueSpec.Values) {
 						inits = append(inits, packageVarInit{obj: obj, expr: valueSpec.Values[valueIdx]})
 					}
 				}
 				if len(valueSpec.Values) == 1 && len(valueSpec.Names) > 1 {
-					markLazyTuple(semPkg, lazy, otherFile, valueSpec.Names)
+					markLazyTuple(semPkg, lazy, pending, valueSpec.Names)
 				}
 			}
 		}
 	}
-	markLazyReaders(semPkg, lazy, otherFile, inits)
+	// A getter can safely call another hoisted getter, for example the
+	// getter of a deferred constant table. Only a forward read of an eager
+	// declaration has to wait. Reach other pending getters transitively.
+	for reader, later := range forward {
+		if slices.ContainsFunc(later, func(v types.Object) bool { return !lazy[v] }) {
+			pending[reader] = true
+		}
+	}
+	markLazyReaders(semPkg, lazy, pending, inits)
 	return lazy
 }
 
 // markLazyTuple marks every variable that one call initializes as lazy when any
-// of them is, and likewise for otherFile. The call runs once for all of them,
+// of them is, and likewise for pending. The call runs once for all of them,
 // so a reader of any must go through its getter.
-func markLazyTuple(semPkg *semanticPackage, lazy, otherFile map[types.Object]bool, names []*ast.Ident) {
-	for _, vars := range []map[types.Object]bool{lazy, otherFile} {
+func markLazyTuple(semPkg *semanticPackage, lazy, pending map[types.Object]bool, names []*ast.Ident) {
+	for _, vars := range []map[types.Object]bool{lazy, pending} {
 		if !slices.ContainsFunc(names, func(name *ast.Ident) bool { return vars[semPkg.source.TypesInfo.Defs[name]] }) {
 			continue
 		}
@@ -1000,37 +1014,26 @@ type packageVarInit struct {
 	expr ast.Expr
 }
 
-// markLazyReaders marks as lazy the variables of the given initializers that
-// read a variable of otherFile, the lazy variables whose initializers need
-// declarations of other files, and adds them to otherFile, until no more are
-// marked. Reading such a variable runs its initializer, which may need a
-// declaration, such as a class, of a file that is not evaluated yet, when the
-// file of the reader is evaluated first. Initializers with runtime effects
-// stay eager, so they still run at package initialization, as do those of
-// blank variables, which are never read.
-func markLazyReaders(semPkg *semanticPackage, lazy, otherFile map[types.Object]bool, inits []packageVarInit) {
-	if len(otherFile) == 0 || len(inits) == 0 {
+// markLazyReaders keeps each reader of a variable that needs a later
+// declaration, in this file or another, out of module evaluation too.
+// Otherwise its getter may run before that declaration. lowerPackageInit
+// schedules these initializers in Go dependency order, including calls
+// with effects. Blank variables have no getter.
+func markLazyReaders(semPkg *semanticPackage, lazy, pending map[types.Object]bool, inits []packageVarInit) {
+	if len(pending) == 0 || len(inits) == 0 {
 		return
 	}
 	// Each pass marks the readers of the variables marked so far.
-	var ctx lowerFileContext
 	for changed := true; changed; {
 		changed = false
 		for _, init := range inits {
-			// Skip the variables that are lazy, never read, or not readers.
-			if lazy[init.obj] || init.obj.Name() == "_" || !initializerReadsVar(semPkg, otherFile, init.expr) {
+			// A lazy variable may itself read a pending getter.
+			if pending[init.obj] || init.obj.Name() == "_" || !initializerReadsVar(semPkg, pending, init.expr) {
 				continue
 			}
 
-			// Mark a reader whose initializer has no runtime effects.
-			if ctx.lowerFileShared == nil {
-				ctx = lowerFileContext{lowerFileShared: &lowerFileShared{semPkg: semPkg}}
-			}
-			if initializerMayHaveRuntimeEffects(ctx, init.expr) {
-				continue
-			}
 			lazy[init.obj] = true
-			otherFile[init.obj] = true
+			pending[init.obj] = true
 			changed = true
 		}
 	}
@@ -1223,21 +1226,20 @@ func (o *LoweringOwner) packageVarHasAsyncLazyInit(ctx lowerFileContext, obj typ
 	return false
 }
 
-func initializerReferencesLaterPackageVar(
+// laterPackageVarsRead returns the package variables declared after current
+// that expr reads, other than in the bodies of function literals.
+func laterPackageVarsRead(
 	semPkg *semanticPackage,
 	varOrder map[types.Object]int,
 	current types.Object,
 	expr ast.Expr,
-) bool {
+) []types.Object {
 	currentIdx, ok := varOrder[current]
 	if !ok {
-		return false
+		return nil
 	}
-	references := false
+	var later []types.Object
 	ast.Inspect(expr, func(node ast.Node) bool {
-		if references {
-			return false
-		}
 		if _, ok := node.(*ast.FuncLit); ok {
 			return false
 		}
@@ -1250,12 +1252,11 @@ func initializerReferencesLaterPackageVar(
 			return true
 		}
 		if idx, ok := varOrder[obj]; ok && idx > currentIdx {
-			references = true
-			return false
+			later = append(later, obj)
 		}
 		return true
 	})
-	return references
+	return later
 }
 
 func initializerCallsFunctionReferencingLaterPackageVar(

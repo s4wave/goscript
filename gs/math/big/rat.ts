@@ -162,6 +162,12 @@ export class Rat {
         d /= g
       }
     }
+    return this.setReduced(n, d)
+  }
+
+  // Read both parts before writing either field. The receiver may also
+  // be the operand of Set, Abs, Neg or Inv.
+  private setReduced(n: bigint, d = 1n): Rat {
     this._a.put(n)
     this._b.put(d)
     return this
@@ -235,47 +241,36 @@ export class Rat {
 
   // SetInt sets z to x (by making a copy of x) and returns z.
   public SetInt(x: IntRef): Rat {
-    return ratOf(this).setInteger(intOf(x)._v)
+    return ratOf(this).setReduced(intOf(x)._v)
   }
 
   // SetInt64 sets z to x and returns z.
   public SetInt64(x: bigint): Rat {
-    return ratOf(this).setInteger(BigInt.asIntN(64, BigInt(x)))
+    return ratOf(this).setReduced(BigInt.asIntN(64, BigInt(x)))
   }
 
   // SetUint64 sets z to x and returns z.
   public SetUint64(x: number | bigint): Rat {
-    return ratOf(this).setInteger(BigInt.asUintN(64, BigInt(x)))
-  }
-
-  private setInteger(n: bigint): Rat {
-    this._a.put(n)
-    this._b.put(1n)
-    return this
+    return ratOf(this).setReduced(BigInt.asUintN(64, BigInt(x)))
   }
 
   // Set sets z to x (by making a copy of x) and returns z.
   public Set(x: RatRef): Rat {
     const z = ratOf(this)
     const y = ratOf(x)
-    return z.setInteger(y.num).setDen(y.den)
-  }
-
-  private setDen(d: bigint): Rat {
-    this._b.put(d)
-    return this
+    return z.setReduced(y.num, y.den)
   }
 
   // Abs sets z to |x| (the absolute value of x) and returns z.
   public Abs(x: RatRef): Rat {
     const y = ratOf(x)
-    return ratOf(this).setInteger(abs(y.num)).setDen(y.den)
+    return ratOf(this).setReduced(abs(y.num), y.den)
   }
 
   // Neg sets z to -x and returns z.
   public Neg(x: RatRef): Rat {
     const y = ratOf(x)
-    return ratOf(this).setInteger(-y.num).setDen(y.den)
+    return ratOf(this).setReduced(-y.num, y.den)
   }
 
   // Inv sets z to 1/x and returns z. If x == 0, Inv panics.
@@ -284,9 +279,7 @@ export class Rat {
     if (y.num === 0n) {
       $.panic(divisionByZero)
     }
-    return ratOf(this)
-      .setInteger(y.num < 0n ? -y.den : y.den)
-      .setDen(abs(y.num))
+    return ratOf(this).setReduced(y.num < 0n ? -y.den : y.den, abs(y.num))
   }
 
   // Sign returns:

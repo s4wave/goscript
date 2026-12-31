@@ -100,7 +100,7 @@ function syntaxError(text: string): $.GoError {
   }
 }
 
-type Buffer = bytes.Buffer | $.VarRef<bytes.Buffer>
+type Buffer = bytes.Buffer | $.VarRef<bytes.Buffer> | null
 
 export function Compact(dst: Buffer, src: $.Slice<number>): $.GoError {
   return rewrite(dst, src, compact)

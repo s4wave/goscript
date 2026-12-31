@@ -506,6 +506,16 @@ describe('math/big Float', () => {
 })
 
 describe('math/big Rat', () => {
+  it('reads both parts before replacing an aliased operand', () => {
+    const r = NewRat(-5n, 7n)
+    expect(r.Set(r).String()).toBe('-5/7')
+    expect(r.Abs(r).String()).toBe('5/7')
+    expect(r.Neg(r).String()).toBe('-5/7')
+    expect(r.Inv(r).String()).toBe('-7/5')
+    r.SetInt64(100n)
+    expect(r.Inv(r).String()).toBe('1/100')
+  })
+
   it('normalizes', () => {
     expect(NewRat(6n, -4n).String()).toBe('-3/2')
   })

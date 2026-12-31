@@ -1,4 +1,6 @@
 import { runtimePanic } from '../panic.js'
+import { referenceView } from './reference-header.js'
+import { elementPointer, sameElement } from '../type/type-match.js'
 import {
   byteLayoutHooks,
   fieldRef,
@@ -53,7 +55,7 @@ export type ByteLayout = { size: number; align: number } & (
       kind: 'scalar'
       scalar: NumericKind | 'bool' | 'int' | 'uint' | 'uintptr'
     }
-  | { kind: 'reference'; reference: string }
+  | { kind: 'reference'; reference: string; pointerElement?: PointerElement }
   | { kind: 'array'; length: number; element: ByteLayout }
   | {
       kind: 'struct'
@@ -66,6 +68,10 @@ export type ByteLayout = { size: number; align: number } & (
 export type ScalarLayout = Extract<ByteLayout, { kind: 'scalar' }>
 
 type StructLayout = Extract<ByteLayout, { kind: 'struct' }>
+
+// PointerElement describes the elements of a slice of pointers: true for the
+// pointers themselves, or the field and factory of a struct that wraps one.
+export type PointerElement = true | { key: string; create: () => object }
 
 /** StructClass is a generated struct class, which describes its own layout. */
 export type StructClass = abstract new (...args: any[]) => object
@@ -495,11 +501,26 @@ export class ValueMemory implements ByteAddressSource {
   pointerTo(offset: number, layout: ByteLayout): object | undefined {
     // A value of the layout has a pointer of its own.
     const slot = this.slotAt(offset, layout)
-    if (slot?.offset === 0 && sameLayout(slot.layout, layout)) {
-      if (slot.container === undefined) return this.root
-      return typeof slot.key === 'number' ?
-          indexRef(slot.container, slot.key)
-        : fieldRef(slot.container, slot.key)
+    if (slot?.offset === 0) {
+      const match = sameLayout(slot.layout, layout)
+      if (
+        match ||
+        (slot.layout.kind === 'reference' && layout.kind === 'reference')
+      ) {
+        const pointer =
+          slot.container === undefined ? this.root
+          : typeof slot.key === 'number' ? indexRef(slot.container, slot.key)
+          : fieldRef(slot.container, slot.key)
+        if (
+          slot.layout.kind === 'reference' &&
+          layout.kind === 'reference' &&
+          isVarRef(pointer)
+        ) {
+          const view = referenceView(pointer, slot.layout, layout)
+          if (view !== undefined) return view
+        }
+        if (match) return pointer
+      }
     }
 
     // An array of the same elements as those there is a window on them.
@@ -1166,6 +1187,13 @@ export function unsafePointerEqual(a: unknown, b: unknown): boolean {
   if (b === null || b === undefined) return false
   if (typeof a === 'function' || typeof b === 'function')
     return unsafeAddress(a) === unsafeAddress(b)
+  // A slice data word has no element layout, but retains the original
+  // backing and index, just as a separately taken element address does.
+  if (typeof a === 'object' && typeof b === 'object') {
+    const x = elementPointer(a)
+    const y = elementPointer(b)
+    if (x && y && sameElement(x, y)) return true
+  }
   return samePlace(a, b)
 }
 
@@ -1381,8 +1409,22 @@ function describeType(type: TypeInfo): ByteLayout | undefined {
       return reference('chan', 8)
     case TypeKind.Interface:
       return reference('interface', 16)
-    case TypeKind.Slice:
+    case TypeKind.Slice: {
+      const elem = type.elemType
+      if (
+        typeof elem === 'object' &&
+        (elem.kind === TypeKind.Pointer ||
+          (elem.kind === TypeKind.Basic && elem.name === 'unsafe.Pointer'))
+      )
+        return {
+          size: 24,
+          align: 8,
+          kind: 'reference',
+          reference: 'slice',
+          pointerElement: true,
+        }
       return reference('slice', 24)
+    }
     case TypeKind.Basic: {
       const name =
         type.name === 'byte' ? 'uint8'

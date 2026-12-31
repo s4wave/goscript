@@ -17,8 +17,8 @@ const structEqualInlineMax = 8
 // most structEqualInlineMax comparisons of basic values, pointers and
 // interfaces. Other structs are compared by the runtime's structEqual,
 // which finds the type info of each field at each comparison.
-func (o *LoweringOwner) lowerInlineStructEqual(typ types.Type, left string, right string) (string, bool) {
-	comparisons, ok := o.appendStructFieldComparisons(nil, typ, left, right)
+func (o *LoweringOwner) lowerInlineStructEqual(ctx lowerFileContext, typ types.Type, left string, right string) (string, bool) {
+	comparisons, ok := o.appendStructFieldComparisons(ctx, nil, typ, left, right)
 	if !ok || len(comparisons) > structEqualInlineMax {
 		return "", false
 	}
@@ -32,10 +32,11 @@ func (o *LoweringOwner) lowerInlineStructEqual(typ types.Type, left string, righ
 // each field of the struct values left and right of type typ, recursing
 // into fields of struct types, and reports false for a type it does not
 // compare inline.
-func (o *LoweringOwner) appendStructFieldComparisons(comparisons []string, typ types.Type, left string, right string) ([]string, bool) {
-	// Only a comparable generated class has fields of known names.
+func (o *LoweringOwner) appendStructFieldComparisons(ctx lowerFileContext, comparisons []string, typ types.Type, left string, right string) ([]string, bool) {
+	// Only a comparable generated class has fields of known names. A type
+	// defined from an override stores the override's value instead.
 	named := namedStructType(typ)
-	if named == nil || !o.isGeneratedStructClass(named) || !types.Comparable(named) {
+	if named == nil || !o.isGeneratedStructClass(named) || !types.Comparable(named) || o.opaqueStructBase(ctx, named) != nil {
 		return nil, false
 	}
 	structType, ok := named.Underlying().(*types.Struct)
@@ -50,7 +51,7 @@ func (o *LoweringOwner) appendStructFieldComparisons(comparisons []string, typ t
 			continue
 		}
 		name := "." + tsStructFieldName(field.Name(), idx)
-		comparisons, ok = o.appendFieldComparison(comparisons, field.Type(), left+name, right+name)
+		comparisons, ok = o.appendFieldComparison(ctx, comparisons, field.Type(), left+name, right+name)
 		if !ok || len(comparisons) > structEqualInlineMax {
 			return nil, false
 		}
@@ -60,7 +61,7 @@ func (o *LoweringOwner) appendStructFieldComparisons(comparisons []string, typ t
 
 // appendFieldComparison appends the comparison of the field values left and
 // right of type typ.
-func (o *LoweringOwner) appendFieldComparison(comparisons []string, typ types.Type, left string, right string) ([]string, bool) {
+func (o *LoweringOwner) appendFieldComparison(ctx lowerFileContext, comparisons []string, typ types.Type, left string, right string) ([]string, bool) {
 	// Basic values other than complex numbers and unsafe pointers are
 	// JavaScript primitives that === compares as Go does, as it does
 	// channels. The runtime compares pointers, which may alias other
@@ -81,7 +82,7 @@ func (o *LoweringOwner) appendFieldComparison(comparisons []string, typ types.Ty
 	case *types.Interface:
 		return append(comparisons, o.runtimeOwner.QualifiedHelper(RuntimeHelperComparableEqual)+"("+left+", "+right+")"), true
 	case *types.Struct:
-		return o.appendStructFieldComparisons(comparisons, typ, left, right)
+		return o.appendStructFieldComparisons(ctx, comparisons, typ, left, right)
 	}
 	return nil, false
 }

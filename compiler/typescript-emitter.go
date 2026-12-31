@@ -1028,9 +1028,13 @@ func renderStructBody(b *bytes.Buffer, structType *loweredStruct, runtimeOwner *
 	}
 	b.WriteString(",\n\t\t")
 	b.WriteString(structType.name)
-	if len(structType.fields) > 0 {
+	fields := structType.fields
+	if structType.reflectedFields != nil {
+		fields = structType.reflectedFields
+	}
+	if len(fields) > 0 {
 		b.WriteString(",\n\t\t() => [")
-		for idx, field := range structType.fields {
+		for idx, field := range fields {
 			if idx != 0 {
 				b.WriteString(", ")
 			}

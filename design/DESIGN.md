@@ -60,7 +60,7 @@ This option deliberately delays package initialization until first use. Unconfig
 *   **Composite Types:**
     *   **Structs:** Translated to TypeScript classes. Fields are mapped to class properties. Value semantics are maintained by cloning instances on assignment or passing as arguments, unless pointers are used. See the [Type Mapping](#type-mapping) section for detailed struct translation rules.
     *   **Arrays:** Translated to TypeScript arrays (`T[]`). Go's fixed-size nature might require runtime checks or specific handling if strictness is needed.
-    *   **Slices:** Translated to the `$.Slice<T>` type which is a union: `T[] | SliceProxy<T> | null`. For `[]byte`, the type `$.Bytes` (which is `Uint8Array | $.Slice<number>`) is used. The runtime provides helper functions for slice operations.
+    *   **Slices:** Translated to the `$.Slice<T>` type which accepts an array, a slice window or nil, and also typed arrays for numeric elements. For `[]byte`, the type `$.Bytes` (which is `Uint8Array | $.Slice<number>`) is used. The runtime provides helper functions for slice operations.
     *   **Maps:** Translated to TypeScript `Map<K, V>` through `$.makeMap`. The runtime indexes string keys by their byte values and flat structs containing only strings by their field names and byte values. Struct buckets use the shared Go comparison routine to decide equality; updates retain the original stored key. Pointer maps retain the declared key type, including generic instantiations, and index keys through the runtime pointer-alias identity. They do not inspect pointee fields. Other comparable keys use the existing comparison scan.
     *   **Channels:** Translated using the `$.Channel<T>` interface from the runtime. Channel operations (`send`, `receive`, `receiveWithOk`) are async and use Promises.
     *   **Interfaces:** Translated to TypeScript interfaces. Type assertions and type switches require runtime type information or helper functions. See the [Type Mapping](#type-mapping) section for detailed interface translation rules including embedded interfaces and type assertions.
@@ -76,7 +76,7 @@ This option deliberately delays package initialization until first use. Unconfig
 ### Control Flow
 
 *   **`if`/`else`:** Translated directly to TypeScript `if`/`else`. Scoped simple statements (`if x := foo(); x > 0`) are handled by declaring the variable before the `if`.
-*   **`switch`:** Type switches are translated using runtime type information. Expression switches are not part of the current v2 compiler yet and currently report an unsupported lowering diagnostic.
+*   **`switch`:** Expression switches evaluate their tag once. Type switches use runtime type information. Each case that takes the address of its implicit variable gets its own reference.
 *   **`for`:**
     *   Standard `for` loops (`for init; cond; post`) are translated directly to TypeScript `for` loops.
     *   `for cond` loops are translated to TypeScript `while (cond)`.
@@ -231,9 +231,32 @@ This is the typical package structure of the output TypeScript import path:
 
 This section highlights key areas where GoScript's generated TypeScript behavior differs from standard Go, primarily due to the challenges of mapping Go's memory model and semantics directly to JavaScript/TypeScript.
 
-• **Expression Switches:**
-  - Go expression switches are not lowered by the current v2 compiler.
-  - Type switches are supported through runtime type descriptors and `$.typeSwitch`; expression switches should fail with a structured unsupported lowering diagnostic until they are scoped.
+### Package initialization and tests
+
+A package initializer can reach a later declaration through a function call.
+Readers of such an initializer also participate in the package initialization
+plan. The plan runs in Go dependency order after module evaluation. A large
+table of constant data may still be built on first read.
+
+The package test runner maps stack frames from generated files in the tested
+package and its external tests back to the package source directory. Without
+a recorded Go call site, the line number still refers to the generated file.
+Subtests and sub-benchmarks share the Go name rewriting and numbering rules.
+
+### Views of managed references
+
+GoScript can expose the type and data words of a boxed interface and the
+data, length and capacity of a slice through matching Go struct layouts.
+A data word can refer to existing managed storage. The runtime cannot turn
+arbitrary bytes into JavaScript references. A pointer slice viewed through
+single-pointer structs retains its backing window until a growing append
+allocates new storage.
+
+A defined type based on a hand-written struct with only private Go fields
+stores the override value inside its generated class. Value conversions copy
+this storage, while pointer conversions share it. The defined type has its
+own methods. For example, a type defined from `big.Int` does not inherit
+the methods of `big.Int`.
 
 ## Implementation Considerations
 
@@ -432,7 +455,7 @@ After reviewing the code and tests, some important implementation considerations
             3.  Object destructuring is used to extract the `value` and `ok` properties into the corresponding variables from the Go code (e.g., `let { value: v, ok } = ...`). If a variable is the blank identifier (`_`), it's assigned using `value: _` in the destructuring pattern.
 
     -   **Panic Assertion (`v := i.(T)`):** This form asserts that `i` holds type `T` and panics if it doesn't. Handled in expression logic (`WriteTypeAssertExpr`). The translation uses the same `$.typeAssert` helper but wraps it in an IIFE that checks `ok` and throws an error if false, otherwise returns the `value`.
-- **Slices:** Go slices (`[]T`) are mapped to the `$.Slice<T>` type which is a union: `T[] | SliceProxy<T> | null`. For complex slicing operations, a `SliceProxy<T>` is used which wraps the backing array with metadata for offset, length, and capacity. Runtime helpers from `@goscript/builtin` are crucial for correct behavior.
+- **Slices:** Go slices (`[]T`) are mapped to the `$.Slice<T>` type which accepts an array, a slice window or nil, and also typed arrays for numeric elements. For complex slicing operations, a `SliceProxy<T>` is used which wraps the backing array with metadata for offset, length, and capacity. Runtime helpers from `@goscript/builtin` are crucial for correct behavior.
     -   **Representation:** A Go slice is represented in TypeScript as `$.Slice<T>` which can be a plain array, a `SliceProxy<T>` (for slices with non-zero offset or capacity different from length), or `null` (for nil slices). The `SliceProxy` uses a `__meta__` property containing `{ backing: T[], offset: number, length: number, capacity: number }`.
     -   **Creation (`make`):** `make([]T, len)` and `make([]T, len, cap)` are translated using the generic runtime helper `$.makeSlice<T>(len, cap?)`.
         ```go
@@ -939,7 +962,7 @@ Go's `switch` statement is translated into a standard TypeScript `switch` statem
             break
     }
     ```
--   **Fallthrough:** Go's explicit `fallthrough` keyword is *not* currently supported and would require specific handling if implemented.
+-   **Fallthrough:** A case ending in `fallthrough` enters the next body without testing its condition. A separate tag variable keeps TypeScript from narrowing the original value to that next case.
 
 -   **Type Switch:** Go's type switch statement, which switches on the dynamic type of an interface value, is translated using the `$.typeSwitch` runtime helper.
     ```go

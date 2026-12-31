@@ -362,6 +362,22 @@ func (o *LoweringOwner) byteLayoutExpr(ctx lowerFileContext, typ types.Type) (st
 			create = ", create: () => " + o.lowerAnonymousStructValue("{}", shape)
 		}
 		return prefix + ", kind: \"struct\"" + create + ", fields: [" + strings.Join(entries, ", ") + "] }", true
+	case *types.Slice:
+		// A slice of pointers can also be viewed through a one-word
+		// struct. Keep just this distinction, without walking recursive
+		// types such as a node containing a slice of its own children.
+		element := shape.Elem()
+		extra := ""
+		if referenceKind(element.Underlying()) == "pointer" {
+			extra = ", pointerElement: true"
+		} else if s, ok := element.Underlying().(*types.Struct); ok && s.NumFields() == 1 &&
+			referenceKind(s.Field(0).Type().Underlying()) == "pointer" {
+			if named := namedStructType(element); named != nil && !o.typeUsesOverride(named) && o.canSpellNamedType(ctx, named) {
+				key := strconv.Quote(tsStructFieldName(s.Field(0).Name(), 0))
+				extra = ", pointerElement: { key: " + key + ", create: () => new " + namedValueExpr(ctx, named) + "() }"
+			}
+		}
+		return prefix + ", kind: \"reference\", reference: \"slice\"" + extra + " }", true
 	default:
 		kind := referenceKind(shape)
 		return prefix + ", kind: \"reference\", reference: " + strconv.Quote(kind) + " }", kind != ""
