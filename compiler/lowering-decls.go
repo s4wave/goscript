@@ -1054,7 +1054,7 @@ func (o *LoweringOwner) lowerEmbeddedMethodForwarders(
 			continue
 		}
 		var genericArgs string
-		if valueReceiver == nil {
+		if !o.methodSelectionUsesOverridePackage(ctx, selection) {
 			genericArgs = o.genericReceiverTypeArgsExpr(ctx, selection)
 		}
 		if strings.Contains(genericArgs, "__typeArgs") {
@@ -1080,10 +1080,11 @@ func (o *LoweringOwner) lowerEmbeddedMethodForwarders(
 		}
 		if receiver == nil {
 			targetType := o.tsEmbeddedForwarderTargetType(ctx, field.typ)
-			target = o.embeddedForwarderTargetExpr(ctx, field, selection, targetType)
-			if named := methodReceiverNamedType(method); !isPointerType(signature.Recv().Type()) && namedNonInterfaceNonStructType(named) {
+			if named := methodReceiverNamedType(method); namedNonInterfaceNonStructType(named) {
 				receiver = named.Origin()
 			}
+			address := receiver != nil && isPointerType(signature.Recv().Type())
+			target = o.embeddedForwarderTargetExpr(ctx, field, selection, targetType, address)
 		}
 
 		// The forwarder calls the method, and its twin the method's twin.
@@ -1118,16 +1119,14 @@ type embeddedForwarderTarget struct {
 // method or its twin, that the forwarder of forward makes, and the statements
 // that precede it.
 func (o *LoweringOwner) embeddedForwarderCall(ctx lowerFileContext, forward embeddedForwarderTarget, name string) (string, []loweredStmt) {
-	// A method of a named non-struct type is a function taking the receiver.
-	if forward.receiver != nil {
-		callArgs := append([]string{forward.target}, forward.args...)
-		return o.methodFunctionExpr(ctx, forward.receiver, forward.method, forward.method.Name()) + "(" + strings.Join(callArgs, ", ") + ")", nil
-	}
-
-	// Any other method is a member of the receiver.
 	callArgs := forward.args
 	if forward.genericArgs != "" {
 		callArgs = append([]string{forward.genericArgs}, callArgs...)
+	}
+	// Free method functions take the receiver before the type arguments.
+	if forward.receiver != nil {
+		callArgs = append([]string{forward.target}, callArgs...)
+		return o.methodFunctionExpr(ctx, forward.receiver, forward.method, forward.method.Name()) + "(" + strings.Join(callArgs, ", ") + ")", nil
 	}
 	call := forward.target + "." + name + "(" + strings.Join(callArgs, ", ") + ")"
 
@@ -1198,6 +1197,7 @@ func (o *LoweringOwner) embeddedForwarderTargetExpr(
 	field semanticField,
 	selection *types.Selection,
 	targetType string,
+	address bool,
 ) string {
 	pointerValue := o.runtimeOwner.QualifiedHelper(RuntimeHelperPointerValue)
 	expr := pointerValue + "<" + targetType + ">(this." + tsStructFieldName(field.name, 0) + ")"
@@ -1206,13 +1206,18 @@ func (o *LoweringOwner) embeddedForwarderTargetExpr(
 	}
 
 	typ := field.typ
-	for _, index := range selection.Index()[:len(selection.Index())-1] {
+	fields := selection.Index()[:len(selection.Index())-1]
+	for i, index := range fields {
 		structType, ok := types.Unalias(derefPointerType(typ)).Underlying().(*types.Struct)
 		if !ok || index < 0 || index >= structType.NumFields() {
 			return expr
 		}
 		field := structType.Field(index)
-		expr += "." + tsStructFieldName(field.Name(), index)
+		name := tsStructFieldName(field.Name(), index)
+		if address && i == len(fields)-1 && !isPointerType(field.Type()) {
+			return o.runtimeOwner.QualifiedHelper(RuntimeHelperFieldRef) + "(" + expr + ", " + strconv.Quote(name) + ")"
+		}
+		expr += "." + name
 		typ = field.Type()
 		expr = o.embeddedForwarderSelectableExpr(ctx, typ, expr)
 	}

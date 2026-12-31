@@ -1109,7 +1109,7 @@ func (o *LoweringOwner) lowerGenericFunctionValue(
 ) (string, []Diagnostic) {
 	// An override function that takes no type arguments, such as those of
 	// the slices override, is its own value, as calls of it pass none.
-	calleeExpr, diagnostics := o.lowerExpr(ctx, callee)
+	calleeExpr, diagnostics := o.lowerUnboundExpr(ctx, callee)
 	if !o.calleeTakesTypeArgs(ctx, callee) {
 		return calleeExpr, diagnostics
 	}

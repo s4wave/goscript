@@ -184,7 +184,7 @@ export async function main(): globalThis.Promise<void> {
 	let w$: MyWindow = w == null ? $.pointerTarget<MyWindow>(w) : (w as any).__isVarRef === true ? (w as any).value : (w as any).__goValue === undefined ? (w as any) : $.pointerTarget<MyWindow>(w);
 	;(w$ as MyWindow).WindowBase.name = "main";
 	;(w$ as MyWindow).WindowBase.App = a;
-	;(a$ as MyApp).AppBase.Windows = $.appendOne((a$ as MyApp).AppBase.Windows, w, $.appendZeros.nil)
+	;((a$ as MyApp).AppBase.Windows as $.Slice<MyWindow | $.VarRef<MyWindow> | null>) = $.appendOne(((a$ as MyApp).AppBase.Windows as $.Slice<MyWindow | $.VarRef<MyWindow> | null>), w, $.appendZeros.nil)
 	let app: App | null = $.namedValueInterfaceValue<App | null>(a, "*main.MyApp", __goscriptStatic4(), __goscriptStatic5(), __goscriptStatic6())
 	await $.println((__goscriptAwait = $.pointerValue<Exclude<Window, null>>((__goscriptAwait = (app !== null && (app as any).__isVarRef !== true && ((app as any).__goValue === undefined || (app as any).__goType?.charCodeAt(0) !== 42) ? (app as Exclude<App, null>) : $.pointerValue<Exclude<App, null>>(app)).Window(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	await $.println((__goscriptAwait = $.pointerValue<Exclude<Window, null>>($.pointerValue<MyApp>((w$ as MyWindow).WindowBase.App).AppBase.Window(__goscriptStatic0())).Name(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
