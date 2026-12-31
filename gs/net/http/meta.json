@@ -35,6 +35,7 @@
     "Client.Head": true,
     "Client.Post": true,
     "Client.PostForm": true,
+    "ClientConn.RoundTrip": true,
     "Handler.ServeHTTP": true,
     "HandlerFunc.ServeHTTP": true,
     "ServeMux.ServeHTTP": true,

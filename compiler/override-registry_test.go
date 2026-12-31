@@ -460,6 +460,10 @@ func TestCompilePackagesPropagatesOverrideAsyncInterfaceMethods(t *testing.T) {
 			"func (c *client) Do(req *http.Request) (*http.Response, error) {",
 			"  return c.rt.RoundTrip(req)",
 			"}",
+			"func Ping(c *http.ClientConn, req *http.Request) error {",
+			"  _, err := c.RoundTrip(req)",
+			"  return err",
+			"}",
 			"func Use(c *client, req *http.Request) (*http.Response, error) {",
 			"  return c.Do(req)",
 			"}",
@@ -487,6 +491,8 @@ func TestCompilePackagesPropagatesOverrideAsyncInterfaceMethods(t *testing.T) {
 	for _, want := range []string{
 		"public async Do(req: http.Request | $.VarRef<http.Request> | null): globalThis.Promise<[http.Response | $.VarRef<http.Response> | null, $.GoError]>",
 		"return $.pointerValue<Exclude<http.RoundTripper, null>>($.pointerValue<client>(c).rt).RoundTrip(req)",
+		"export async function Ping(",
+		"let [, err] = await ",
 		"export async function Use(c: client | $.VarRef<client> | null, req: http.Request | $.VarRef<http.Request> | null): globalThis.Promise<[http.Response | $.VarRef<http.Response> | null, $.GoError]>",
 		"return (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as client).Do(req) : client.prototype.Do.call(c, req))",
 	} {
