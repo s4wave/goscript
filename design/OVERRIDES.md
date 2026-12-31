@@ -411,6 +411,14 @@ functions and `File` methods that access files are async (see
 only adds `await` to direct calls such as `os.ReadFile`. `io/fs.ReadFile` and
 `fs.FS.Open` may return a Promise for the same reason.
 
+## Host garbage collection
+
+An explicit `runtime.GC()` calls the global `gc()` hook when present. On
+Bun it can instead call `Bun.gc(true)` for synchronous collection. It has
+no effect on hosts without a collector hook. JavaScript retains an object
+observed through a weak reference for the rest of the current job, so a
+caller may need to yield before it can observe reclamation.
+
 ## Runtime tracing
 
 `runtime/trace` supports one ordinary trace and one rolling flight recorder
