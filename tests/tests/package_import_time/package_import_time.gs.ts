@@ -42,8 +42,8 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("weekday", time.Weekday_String($.markAsStructValue($.cloneStructValue(setTime)).Weekday()))
 	await $.println("location", time.Location.prototype.String.call($.pointerValue<time.Location>($.markAsStructValue($.cloneStructValue(setTime)).Location())))
 	await $.println("utc", $.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(setTime)).UTC())).Format("2006-01-02T15:04:05Z07:00"))
-	await $.println("seconds", $.printNumber(time.Duration_Seconds(($.int64Mul(1500n, 1000000n))), "float64"))
-	await $.println("duration string", time.Duration_String(($.int64Mul(1500n, 1000000n))))
+	await $.println("seconds", $.printNumber(time.Duration_Seconds((1500000000n)), "float64"))
+	await $.println("duration string", time.Duration_String((1500000000n)))
 	await $.println("negative duration before", $.markAsStructValue($.cloneStructValue(time.Now())).After($.markAsStructValue($.cloneStructValue($.markAsStructValue($.cloneStructValue(time.Now())).Add(-60000000000n)))))
 
 	let [duration, durationErr] = time.ParseDuration("1.5s")

@@ -1295,7 +1295,7 @@ function __goscriptStatic45(): any {
 
 var __goscriptStatic46$value: any
 function __goscriptStatic46(): any {
-	return __goscriptStatic46$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [$.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")])] }, zero: () => null }})
+	return __goscriptStatic46$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Interface, methods: [{ name: "Set", args: [{ name: "_p0", type: /* @__PURE__ */ $.basicType("int") }], returns: [] }] }, zero: () => null }})
 }
 
 var __goscriptAwait: any

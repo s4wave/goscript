@@ -50,7 +50,7 @@ export async function testTimeout(): globalThis.Promise<void> {
 			void (__goscriptAwait = (w !== null && (w as any).__isVarRef !== true && ((w as any).__goValue === undefined || (w as any).__goType?.charCodeAt(0) !== 42) ? (w as Exclude<http.ResponseWriter, null>) : $.pointerValue<Exclude<http.ResponseWriter, null>>(w)).WriteHeader(201), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 			await time.Sleep(d)
 			let [, err] = await io.WriteString($.pointerValueOrNil((w as io.Writer | null))!, "late")
-			fmt.Println("write", (err as any), ((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((r !== null && (r as any).__isVarRef !== true && (r as any).__goValue === undefined ? ((r as any) as http.Request).Context() : http.Request.prototype.Context.call($.pointerValue<http.Request>(r)))).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as any), errors.Is($.pointerValueOrNil(err)!, $.pointerValueOrNil(http.ErrHandlerTimeout)!))
+			await fmt.Println("write", (err as any), ((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((r !== null && (r as any).__isVarRef !== true && (r as any).__goValue === undefined ? ((r as any) as http.Request).Context() : http.Request.prototype.Context.call($.pointerValue<http.Request>(r)))).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as any), errors.Is($.pointerValueOrNil(err)!, $.pointerValueOrNil(http.ErrHandlerTimeout)!))
 			{
 				let [, ok] = ((__goscriptAwait = $.pointerValue<Exclude<context.Context, null>>((r !== null && (r as any).__isVarRef !== true && (r as any).__goValue === undefined ? ((r as any) as http.Request).Context() : http.Request.prototype.Context.call($.pointerValue<http.Request>(r)))).Deadline(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [time.Time, boolean])
 				if (!ok) {
@@ -67,26 +67,27 @@ export async function testTimeout(): globalThis.Promise<void> {
 	let [ctx, cancel] = context.WithCancel($.pointerValueOrNil(context.Background())!)
 	$.go(async () => {
 		await time.Sleep(10000000n)
-		cancel!()
+		void (__goscriptAwait = cancel!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	})
 	await show("canceled", http.TimeoutHandler($.pointerValueOrNil(h(60000000n, (null as ((w: http.ResponseWriter | null) => void) | null)))!, 1000000000n, ""), http.Request.prototype.WithContext.call($.pointerValue<http.Request>(httptest.NewRequest("GET", "/", null!)), $.pointerValueOrNil(ctx)!))
 	await time.Sleep(100000000n)
 	await (async () => {
-		const __defer = new $.DisposableStack()
+		const __defer = new $.AsyncDisposableStack()
 		try {
-			__defer.defer(() => { (() => {
-				fmt.Println($.recover())
+			__defer.defer(async () => { await (async () => {
+				const __goscriptPanic = $.recovering()
+				await fmt.Println($.recover(__goscriptPanic))
 			})() })
 			await $.pointerValue<Exclude<http.Handler, null>>(http.TimeoutHandler($.pointerValueOrNil($.namedValueInterfaceValue<http.Handler | null>($.namedFunction($.functionValue((_p0: http.ResponseWriter | null, _p1: http.Request | $.VarRef<http.Request> | null) => {
 				$.panic("boom")
 			}, __goscriptStatic4()), "http.HandlerFunc", __goscriptStatic5()), "http.HandlerFunc", __goscriptStatic6(), __goscriptStatic5(), __goscriptStatic7()))!, 1000000000n, "")).ServeHTTP($.pointerValueOrNil($.interfaceValue<http.ResponseWriter | null>(httptest.NewRecorder(), "*httptest.ResponseRecorder", __goscriptStatic0()))!, httptest.NewRequest("GET", "/", null!))
 		} catch (e) {
-			__defer.disposePanic(e)
+			await __defer.disposePanic(e)
 			if (!$.recovered(e)) {
 				throw e
 			}
 		} finally {
-			__defer.dispose()
+			await __defer.dispose()
 		}
 	})()
 }
@@ -97,20 +98,20 @@ export async function testMax(): globalThis.Promise<void> {
 	let b: $.Slice<number> = __goscriptTuple1[0]
 	let err: $.GoError = __goscriptTuple1[1]
 	let me: $.VarRef<http.MaxBytesError | $.VarRef<http.MaxBytesError> | null> = $.varRef(null! as http.MaxBytesError | $.VarRef<http.MaxBytesError> | null)
-	fmt.Printf("%q %v %v\n", $.interfaceValue(b, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (err as any), errors.As($.pointerValueOrNil(err)!, $.interfaceValue(me, "**http.MaxBytesError", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.pointerType("http.MaxBytesError")))))
+	await fmt.Printf("%q %v %v\n", $.interfaceValue(b, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (err as any), errors.As($.pointerValueOrNil(err)!, $.interfaceValue(me, "**http.MaxBytesError", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.pointerType("http.MaxBytesError")))))
 	fmt.Println($.basicInterfaceValue($.pointerValue<http.MaxBytesError>(me.value).Limit, "int64"))
 	let tr = new http.Transport({Proxy: http.ProxyFromEnvironment})
 	let cl = new http.Client({Transport: $.interfaceValue<http.RoundTripper | null>(tr, "*http.Transport", __goscriptStatic11()), CheckRedirect: $.functionValue((req: http.Request | $.VarRef<http.Request> | null, via: $.Slice<http.Request | $.VarRef<http.Request> | null>): $.GoError => {
 		return http.ErrUseLastResponse
 	}, __goscriptStatic10())})
-	fmt.Println((($.pointerValue<http.Client>(cl).CheckRedirect!(null, null) as $.GoError) as any), $.pointerValue<http.Transport>(tr).Proxy != null)
+	await fmt.Println((($.pointerValue<http.Client>(cl).CheckRedirect!(null, null) as $.GoError) as any), $.pointerValue<http.Transport>(tr).Proxy != null)
 	let p = $.varRef($.markAsStructValue(new http.Protocols()))
 	p.value.SetHTTP1(true)
 	let q = $.varRef($.markAsStructValue($.cloneStructValue(p.value)))
 	q.value.SetHTTP2(true)
 	fmt.Println($.structInterfaceValue($.markAsStructValue($.cloneStructValue(p.value)), "http.Protocols", __goscriptStatic12()), $.structInterfaceValue($.markAsStructValue($.cloneStructValue(q.value)), "http.Protocols", __goscriptStatic12()), $.markAsStructValue($.cloneStructValue(q.value)).HTTP2(), $.markAsStructValue($.cloneStructValue(p.value)).HTTP2())
 	let s = new http.Server({Addr: ":0", ReadTimeout: 1000000000n, MaxHeaderBytes: 5, Protocols: p})
-	fmt.Println(((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as http.Server).Shutdown($.pointerValueOrNil(context.Background())!) : http.Server.prototype.Shutdown.call($.pointerValue<http.Server>(s), $.pointerValueOrNil(context.Background())!)) as any), ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as http.Server).ListenAndServe() : http.Server.prototype.ListenAndServe.call($.pointerValue<http.Server>(s))) as any))
+	await fmt.Println(((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as http.Server).Shutdown($.pointerValueOrNil(context.Background())!) : http.Server.prototype.Shutdown.call($.pointerValue<http.Server>(s), $.pointerValueOrNil(context.Background())!)) as any), ((s !== null && (s as any).__isVarRef !== true && (s as any).__goValue === undefined ? ((s as any) as http.Server).ListenAndServe() : http.Server.prototype.ListenAndServe.call($.pointerValue<http.Server>(s))) as any))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -126,7 +127,7 @@ function __goscriptStatic0(): any {
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ({Add: (receiver: any, ...args: any[]) => (http.Header_Add as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any) => (http.Header_Clone as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Del: (receiver: any, ...args: any[]) => (http.Header_Del as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (http.Header_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (http.Header_Set as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Values: (receiver: any, ...args: any[]) => (http.Header_Values as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Write: (receiver: any, ...args: any[]) => (http.Header_Write as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), WriteSubset: (receiver: any, ...args: any[]) => (http.Header_WriteSubset as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), get: (receiver: any, ...args: any[]) => (http.Header__get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), has: (receiver: any, ...args: any[]) => (http.Header_has as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), sortedKeyValues: (receiver: any, ...args: any[]) => (http.Header_sortedKeyValues as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), write: (receiver: any, ...args: any[]) => (http.Header_write as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), writeSubset: (receiver: any, ...args: any[]) => (http.Header_writeSubset as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic1$value ??= ({Add: (receiver: any, ...args: any[]) => (http.Header_Add as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Clone: (receiver: any) => (http.Header_Clone as any)(($.isVarRef(receiver) ? receiver.value : receiver)), Del: (receiver: any, ...args: any[]) => (http.Header_Del as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Get: (receiver: any, ...args: any[]) => (http.Header_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Set: (receiver: any, ...args: any[]) => (http.Header_Set as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Values: (receiver: any, ...args: any[]) => (http.Header_Values as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Write: (receiver: any, ...args: any[]) => (http.Header_Write as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), WriteSubset: (receiver: any, ...args: any[]) => (http.Header_WriteSubset as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic2$value: any

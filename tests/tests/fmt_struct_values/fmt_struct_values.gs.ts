@@ -267,7 +267,7 @@ export async function main(): globalThis.Promise<void> {
 	let app = new App(false, undefined, "app")
 	let app$: App = app == null ? $.pointerTarget<App>(app) : (app as any).__isVarRef === true ? (app as any).value : (app as any).__goValue === undefined ? (app as any) : $.pointerTarget<App>(app)
 	let win = new Win(false, app, "main");
-	;(app$ as App).Base.Windows = $.appendOne((app$ as App).Base.Windows, win, $.appendZeros.nil);
+	;((app$ as App).Base.Windows as $.Slice<Win | $.VarRef<Win> | null>) = $.appendOne(((app$ as App).Base.Windows as $.Slice<Win | $.VarRef<Win> | null>), win, $.appendZeros.nil);
 	;(app$ as App).Base.Active = win
 	let names = strings.NewReplacer((fmt.Sprintf("%p", $.interfaceValue(root, "*main.Node", /* @__PURE__ */ $.pointerType("main.Node"))) as string), "<root>", (fmt.Sprintf("%p", $.interfaceValue(kid, "*main.Node", /* @__PURE__ */ $.pointerType("main.Node"))) as string), "<kid>", (fmt.Sprintf("%p", $.interfaceValue(app, "*main.App", /* @__PURE__ */ $.pointerType("main.App"))) as string), "<app>", (fmt.Sprintf("%p", $.interfaceValue(win, "*main.Win", /* @__PURE__ */ $.pointerType("main.Win"))) as string), "<win>")
 	await $.println((names !== null && (names as any).__isVarRef !== true && (names as any).__goValue === undefined ? ((names as any) as strings.Replacer).Replace((fmt.Sprint($.interfaceValue(root, "*main.Node", /* @__PURE__ */ $.pointerType("main.Node"))) as string)) : strings.Replacer.prototype.Replace.call($.pointerValue<strings.Replacer>(names), (fmt.Sprint($.interfaceValue(root, "*main.Node", /* @__PURE__ */ $.pointerType("main.Node"))) as string))))
