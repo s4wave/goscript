@@ -87,7 +87,7 @@ export class T {
 		() => new T(),
 		[],
 		T,
-		() => [{ name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int64") }, { name: "i", key: "i", type: "atomic.Int32", goSize: [4, 4] }, { name: "u", key: "u", type: "atomic.Uint64", goSize: [8, 8] }, { name: "p", key: "p", type: "atomic.Pointer", goSize: [8, 8] }, { name: "v", key: "v", type: "atomic.Value", goSize: [16, 8] }, { name: "b", key: "b", type: "atomic.Bool", goSize: [4, 4] }, { name: "ip", key: "ip", type: "atomic.Uintptr", goSize: [8, 8] }]
+		() => [{ name: "n", key: "n", type: /* @__PURE__ */ $.basicType("int64") }, { name: "i", key: "i", type: __goscriptStatic0(), goSize: [4, 4] }, { name: "u", key: "u", type: __goscriptStatic1(), goSize: [8, 8] }, { name: "p", key: "p", type: "atomic.Pointer", goSize: [8, 8] }, { name: "v", key: "v", type: __goscriptStatic2(), goSize: [16, 8] }, { name: "b", key: "b", type: __goscriptStatic3(), goSize: [4, 4] }, { name: "ip", key: "ip", type: __goscriptStatic4(), goSize: [8, 8] }]
 	)
 }
 
@@ -173,19 +173,19 @@ export function testFuncs(): void {
 	fmt.Println($.basicInterfaceValue(i32.value, "int32"), $.basicInterfaceValue(u32.value, "uint32"), $.basicInterfaceValue(i64.value, "int64"), $.basicInterfaceValue(u64.value, "uint64"), $.basicInterfaceValue(up.value, "uintptr"))
 	let x = new T()
 	let x$: T = x == null ? $.pointerTarget<T>(x) : (x as any).__isVarRef === true ? (x as any).value : (x as any).__goValue === undefined ? (x as any) : $.pointerTarget<T>(x)
-	atomic.AddInt64($.fieldRef($.unsafePointer($.pointedPart<T>(x), __goscriptStatic0()), "n"), 5n)
+	atomic.AddInt64($.fieldRef($.unsafePointer($.pointedPart<T>(x), __goscriptStatic5()), "n"), 5n)
 	let arr = ($.typedSliceOf(Int32Array, [1, 2]) as $.Slice<number>)
 	atomic.AddInt32($.indexRef(arr!, 1), 5)
 	fmt.Println($.basicInterfaceValue((x$ as T).n, "int64"), $.interfaceValue(arr, "[]int32", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int32"))))
 	let np: $.VarRef<number> | null = null! as $.VarRef<number> | null
 	_try("nil", $.functionValue(() => {
 		atomic.AddInt32(np, 1)
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	let a = $.varRef(1)
-	let ptr = $.varRef($.unsafePointer(a, __goscriptStatic2()))
+	let ptr = $.varRef($.unsafePointer(a, __goscriptStatic7()))
 	let b = $.varRef(2)
-	fmt.Println($.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(atomic.LoadPointer(ptr), __goscriptStatic2())!.value, "int"), atomic.CompareAndSwapPointer(ptr, $.unsafePointer(a, __goscriptStatic2()), $.unsafePointer(b, __goscriptStatic2())), $.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(ptr.value, __goscriptStatic2())!.value, "int"))
-	fmt.Println($.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(atomic.SwapPointer(ptr, $.unsafePointer(a, __goscriptStatic2())), __goscriptStatic2())!.value, "int"), $.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(ptr.value, __goscriptStatic2())!.value, "int"))
+	fmt.Println($.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(atomic.LoadPointer(ptr), __goscriptStatic7())!.value, "int"), atomic.CompareAndSwapPointer(ptr, $.unsafePointer(a, __goscriptStatic7()), $.unsafePointer(b, __goscriptStatic7())), $.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(ptr.value, __goscriptStatic7())!.value, "int"))
+	fmt.Println($.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(atomic.SwapPointer(ptr, $.unsafePointer(a, __goscriptStatic7())), __goscriptStatic7())!.value, "int"), $.basicInterfaceValue($.unsafeByteView<$.VarRef<number> | null>(ptr.value, __goscriptStatic7())!.value, "int"))
 	atomic.StorePointer(ptr, null)
 	fmt.Println(ptr.value == null)
 }
@@ -227,7 +227,7 @@ export function testTypes(): void {
 	let np: atomic.Int32 | $.VarRef<atomic.Int32> | null = null! as atomic.Int32 | $.VarRef<atomic.Int32> | null
 	_try("nilm", $.functionValue(() => {
 		void (np !== null && (np as any).__isVarRef !== true && (np as any).__goValue === undefined ? ((np as any) as atomic.Int32).Add(1) : atomic.Int32.prototype.Add.call($.pointerValue<atomic.Int32>(np), 1))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	let arr = $.makeSlice<atomic.Int64>(3, undefined, undefined, () => $.markAsStructValue(new atomic.Int64()))
 	$.plainSliceIndex(arr!, 1).Add(4n)
 	fmt.Println($.basicInterfaceValue($.plainSliceIndex(arr!, 1).Load(), "int64"), $.basicInterfaceValue($.plainSliceIndex(arr!, 0).Load(), "int64"))
@@ -237,7 +237,7 @@ export function testTypes(): void {
 	let tp = new T()
 	let tp$: T = tp == null ? $.pointerTarget<T>(tp) : (tp as any).__isVarRef === true ? (tp as any).value : (tp as any).__goValue === undefined ? (tp as any) : $.pointerTarget<T>(tp)
 	void (tp$ as T).i.Store(5)
-	let f: ((delta: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (delta: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as atomic.Int32).Add(delta) : atomic.Int32.prototype.Add.call($.pointerValue<atomic.Int32>(__receiver), delta)))($.fieldRef($.unsafePointer($.pointedPart<T>(tp), __goscriptStatic0()), "i")), __goscriptStatic7(), "sync/atomic.(*Int32).Add-fm")
+	let f: ((delta: number) => number | globalThis.Promise<number>) | null = $.functionValue(((__receiver) => (delta: number) => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as atomic.Int32).Add(delta) : atomic.Int32.prototype.Add.call($.pointerValue<atomic.Int32>(__receiver), delta)))($.fieldRef($.unsafePointer($.pointedPart<T>(tp), __goscriptStatic5()), "i")), __goscriptStatic12(), "sync/atomic.(*Int32).Add-fm")
 	f!(3)
 	fmt.Println($.basicInterfaceValue((tp$ as T).i.Load(), "int32"))
 }
@@ -247,32 +247,32 @@ export function testValue(): void {
 	fmt.Println(v.value.Load())
 	_try("cas nil new", $.functionValue(() => {
 		v.value.CompareAndSwap(null, null)
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	_try("store nil", $.functionValue(() => {
 		v.value.Store(null)
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	_try("swap nil", $.functionValue(() => {
 		v.value.Swap(null)
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	fmt.Println(v.value.Swap($.basicInterfaceValue(1, "int")), v.value.Load())
 	_try("store type", $.functionValue(() => {
 		v.value.Store("a")
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	_try("swap type", $.functionValue(() => {
 		v.value.Swap($.basicInterfaceValue(1n, "int64"))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	_try("cas type", $.functionValue(() => {
 		v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), "b")
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	_try("cas old type", $.functionValue(() => {
 		fmt.Println(v.value.CompareAndSwap("a", $.basicInterfaceValue(2, "int")))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	fmt.Println(v.value.CompareAndSwap($.basicInterfaceValue(2, "int"), $.basicInterfaceValue(3, "int")), v.value.CompareAndSwap($.basicInterfaceValue(1, "int"), $.basicInterfaceValue(3, "int")), v.value.Load())
 	let w = $.varRef($.markAsStructValue(new atomic.Value()))
 	w.value.Store($.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
 	_try("cas uncomparable", $.functionValue(() => {
 		w.value.CompareAndSwap($.interfaceValue($.arrayToSlice<number>([1]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.interfaceValue($.arrayToSlice<number>([2]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	w.value.Store($.interfaceValue(null, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))))
 	fmt.Println($.mustTypeAssert<$.Slice<number>>(w.value.Load(), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))) == null)
 	let z = $.varRef($.markAsStructValue(new atomic.Value()))
@@ -280,7 +280,7 @@ export function testValue(): void {
 	fmt.Println(z.value.CompareAndSwap($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P"), $.structInterfaceValue(new P(true, 3, 4), "main.P", "main.P")), z.value.Load(), z.value.CompareAndSwap($.structInterfaceValue(new P(true, 1, 2), "main.P", "main.P"), $.structInterfaceValue(new P(true), "main.P", "main.P")))
 	_try("ptr type", $.functionValue(() => {
 		z.value.Store($.interfaceValue(new P(), "*main.P", /* @__PURE__ */ $.pointerType("main.P")))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	let y = $.varRef($.markAsStructValue(new atomic.Value()))
 	fmt.Println(y.value.CompareAndSwap(null, "x"), y.value.Load(), y.value.CompareAndSwap(null, "z"), y.value.Load())
 	let e = $.varRef($.markAsStructValue(new atomic.Value()))
@@ -290,17 +290,17 @@ export function testValue(): void {
 	let fn = $.varRef($.markAsStructValue(new atomic.Value()))
 	fn.value.Store($.interfaceValue($.functionValue((): number => {
 		return 4
-	}, __goscriptStatic8()), "func() int", ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
+	}, __goscriptStatic13()), "func() int", ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo)))
 	fmt.Println($.basicInterfaceValue(($.mustTypeAssert<(() => number | globalThis.Promise<number>) | null>(fn.value.Load(), ({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))!() as number), "int"))
 	type my = number
 	_try("named", $.functionValue(() => {
 		v.value.Store($.namedValueInterfaceValue<any>(1, "main.my", {}, /* @__PURE__ */ $.basicType("int", "main.my")))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 	let ev = $.varRef($.markAsStructValue(new atomic.Value()))
 	ev.value.Store((fmt.Errorf("a") as any))
 	_try("err", $.functionValue(() => {
 		ev.value.Store((null as any))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic6()))
 }
 
 export async function testConc(): globalThis.Promise<void> {
@@ -343,47 +343,72 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({ size: 64, align: 8, kind: "struct", create: () => new T(), fields: [{ key: "n", offset: 0, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "i", offset: 8, layout: { size: 4, align: 4, kind: "reference", reference: "sync/atomic.Int32" } }, { key: "u", offset: 16, layout: { size: 8, align: 8, kind: "reference", reference: "sync/atomic.Uint64" } }, { key: "p", offset: 24, layout: { size: 8, align: 8, kind: "reference", reference: "sync/atomic.Pointer" } }, { key: "v", offset: 32, layout: { size: 16, align: 8, kind: "reference", reference: "sync/atomic.Value" } }, { key: "b", offset: 48, layout: { size: 4, align: 4, kind: "reference", reference: "sync/atomic.Bool" } }, { key: "ip", offset: 56, layout: { size: 8, align: 8, kind: "reference", reference: "sync/atomic.Uintptr" } }] })
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("atomic.Int32", "atomic.Int32", () => [$.methodSignature("Add", [["delta", /* @__PURE__ */ $.basicType("int32")]], [["new", /* @__PURE__ */ $.basicType("int32")]], true), $.methodSignature("And", [["mask", /* @__PURE__ */ $.basicType("int32")]], [["old", /* @__PURE__ */ $.basicType("int32")]], true), $.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("int32")], ["new", /* @__PURE__ */ $.basicType("int32")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("int32")], true), $.methodSignature("Or", [["mask", /* @__PURE__ */ $.basicType("int32")]], [["old", /* @__PURE__ */ $.basicType("int32")]], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("int32")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("int32")]], [["old", /* @__PURE__ */ $.basicType("int32")]], true)]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods("atomic.Uint64", "atomic.Uint64", () => [$.methodSignature("Add", [["delta", /* @__PURE__ */ $.basicType("uint64")]], [["new", /* @__PURE__ */ $.basicType("uint64")]], true), $.methodSignature("And", [["mask", /* @__PURE__ */ $.basicType("uint64")]], [["old", /* @__PURE__ */ $.basicType("uint64")]], true), $.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("uint64")], ["new", /* @__PURE__ */ $.basicType("uint64")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("uint64")], true), $.methodSignature("Or", [["mask", /* @__PURE__ */ $.basicType("uint64")]], [["old", /* @__PURE__ */ $.basicType("uint64")]], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("uint64")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("uint64")]], [["old", /* @__PURE__ */ $.basicType("uint64")]], true)]))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods("atomic.Value", "atomic.Value", () => [$.methodSignature("CompareAndSwap", [["old", { kind: $.TypeKind.Interface, methods: [] }], ["new", { kind: $.TypeKind.Interface, methods: [] }]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [["val", { kind: $.TypeKind.Interface, methods: [] }]], true), $.methodSignature("Store", [["val", { kind: $.TypeKind.Interface, methods: [] }]], [], true), $.methodSignature("Swap", [["new", { kind: $.TypeKind.Interface, methods: [] }]], [["old", { kind: $.TypeKind.Interface, methods: [] }]], true)]))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.P", zero: () => new P(true) }})
+	return __goscriptStatic3$value ??= ($.overrideTypeMethods("atomic.Bool", "atomic.Bool", () => [$.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("bool")], ["new", /* @__PURE__ */ $.basicType("bool")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("bool")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("bool")]], [["old", /* @__PURE__ */ $.basicType("bool")]], true)]))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic4$value ??= ($.overrideTypeMethods("atomic.Uintptr", "atomic.Uintptr", () => [$.methodSignature("Add", [["delta", /* @__PURE__ */ $.basicType("uintptr")]], [["new", /* @__PURE__ */ $.basicType("uintptr")]], true), $.methodSignature("And", [["mask", /* @__PURE__ */ $.basicType("uintptr")]], [["old", /* @__PURE__ */ $.basicType("uintptr")]], true), $.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("uintptr")], ["new", /* @__PURE__ */ $.basicType("uintptr")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("uintptr")], true), $.methodSignature("Or", [["mask", /* @__PURE__ */ $.basicType("uintptr")]], [["old", /* @__PURE__ */ $.basicType("uintptr")]], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("uintptr")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("uintptr")]], [["old", /* @__PURE__ */ $.basicType("uintptr")]], true)]))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")), zero: () => null }})
+	return __goscriptStatic5$value ??= ({ size: 64, align: 8, kind: "struct", create: () => new T(), fields: [{ key: "n", offset: 0, layout: { size: 8, align: 8, kind: "scalar", scalar: "int64" } }, { key: "i", offset: 8, layout: { size: 4, align: 4, kind: "reference", reference: "sync/atomic.Int32" } }, { key: "u", offset: 16, layout: { size: 8, align: 8, kind: "reference", reference: "sync/atomic.Uint64" } }, { key: "p", offset: 24, layout: { size: 8, align: 8, kind: "reference", reference: "sync/atomic.Pointer" } }, { key: "v", offset: 32, layout: { size: 16, align: 8, kind: "reference", reference: "sync/atomic.Value" } }, { key: "b", offset: 48, layout: { size: 4, align: 4, kind: "reference", reference: "sync/atomic.Bool" } }, { key: "ip", offset: 56, layout: { size: 8, align: 8, kind: "reference", reference: "sync/atomic.Uintptr" } }] })
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
+	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo))
+	return __goscriptStatic7$value ??= ({ size: 8, align: 8, kind: "scalar", scalar: "int" })
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: "main.P", zero: () => new P(true) }})
+}
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+}
+
+var __goscriptStatic10$value: any
+function __goscriptStatic10(): any {
+	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")), zero: () => null }})
+}
+
+var __goscriptStatic11$value: any
+function __goscriptStatic11(): any {
+	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("int")), zero: () => null }})
+}
+
+var __goscriptStatic12$value: any
+function __goscriptStatic12(): any {
+	return __goscriptStatic12$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int32")], results: [/* @__PURE__ */ $.basicType("int32")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic13$value: any
+function __goscriptStatic13(): any {
+	return __goscriptStatic13$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -329,7 +329,7 @@ export class Top {
 		() => new Top(),
 		() => [$.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Oth", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("POth", [], [], true), $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"]), $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true), $.methodSignature("LowM", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("PLowM", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])],
 		Top,
-		() => [/* @__PURE__ */ $.structField("Mid", "main.Mid", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("lower", "main.lower", [1], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup", anonymous: true }), /* @__PURE__ */ $.structField("Stringer", "fmt.Stringer", [2], 64, true, { anonymous: true }), /* @__PURE__ */ $.structField("Extra", /* @__PURE__ */ $.basicType("string"), [3], 80, true), /* @__PURE__ */ $.structField("Fn", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), [4], 96, true), /* @__PURE__ */ $.structField("hidden", /* @__PURE__ */ $.basicType("int"), [5], 104, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup" }), /* @__PURE__ */ $.structField("Named", "main.Base", [6], 112, true), /* @__PURE__ */ $.structField("PB", /* @__PURE__ */ $.pointerType("main.Base"), [7], 144, true)]
+		() => [/* @__PURE__ */ $.structField("Mid", "main.Mid", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("lower", "main.lower", [1], 48, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup", anonymous: true }), /* @__PURE__ */ $.structField("Stringer", __goscriptStatic0(), [2], 64, true, { anonymous: true }), /* @__PURE__ */ $.structField("Extra", /* @__PURE__ */ $.basicType("string"), [3], 80, true), /* @__PURE__ */ $.structField("Fn", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("int")], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo), [4], 96, true), /* @__PURE__ */ $.structField("hidden", /* @__PURE__ */ $.basicType("int"), [5], 104, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup" }), /* @__PURE__ */ $.structField("Named", "main.Base", [6], 112, true), /* @__PURE__ */ $.structField("PB", /* @__PURE__ */ $.pointerType("main.Base"), [7], 144, true)]
 	)
 }
 
@@ -707,7 +707,7 @@ export class EmbG {
 	public declare N: number
 
 	constructor(__goscriptValue?: boolean, G$?: G, N$?: number) {
-		this.G = G$ ?? $.genericInstance(new G(true, ""), __goscriptStatic1)
+		this.G = G$ ?? $.genericInstance(new G(true, ""), __goscriptStatic2)
 		this.N = N$ ?? 0
 		;(this as any).__goStructValue = __goscriptValue === true
 	}
@@ -723,7 +723,7 @@ export class EmbG {
 	}
 
 	public GV(): any {
-		return $.pointerValue<G>(this.G).GV(__goscriptStatic0())
+		return $.pointerValue<G>(this.G).GV(__goscriptStatic1())
 	}
 
 	public Get(): any {
@@ -739,7 +739,7 @@ export class EmbG {
 	}
 
 	public SetV(t: any): any {
-		return $.pointerValue<G>(this.G).SetV(__goscriptStatic0(), t)
+		return $.pointerValue<G>(this.G).SetV(__goscriptStatic1(), t)
 	}
 
 	public Two(x: any): any {
@@ -873,11 +873,11 @@ export function top(): Top | $.VarRef<Top> | null {
 }
 
 export function sf(f: reflect.StructField): string {
-	return (fmt.Sprintf("%s pkg=%v %v tag=%q off=%d idx=%v anon=%v exp=%v", f.Name, !$.stringEqual(f.PkgPath, ""), (f.Type as any), $.namedValueInterfaceValue<any>(f.Tag, "reflect.StructTag", __goscriptStatic2(), __goscriptStatic3(), __goscriptStatic4()), $.basicInterfaceValue(f.Offset, "uintptr"), $.interfaceValue(f.Index, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), f.Anonymous, $.markAsStructValue($.cloneStructValue(f)).IsExported()) as string)
+	return (fmt.Sprintf("%s pkg=%v %v tag=%q off=%d idx=%v anon=%v exp=%v", f.Name, !$.stringEqual(f.PkgPath, ""), (f.Type as any), $.namedValueInterfaceValue<any>(f.Tag, "reflect.StructTag", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()), $.basicInterfaceValue(f.Offset, "uintptr"), $.interfaceValue(f.Index, "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), f.Anonymous, $.markAsStructValue($.cloneStructValue(f)).IsExported()) as string)
 }
 
 export function testFields(): void {
-	let ts = $.arrayToSlice<reflect.Type | null>([T(__goscriptStatic5()), T(__goscriptStatic6()), T(__goscriptStatic7()), T(__goscriptStatic8()), T(__goscriptStatic9()), T(__goscriptStatic10()), T(__goscriptStatic11()), T(__goscriptStatic12()), T(__goscriptStatic15()), T(__goscriptStatic16()), T(__goscriptStatic17()), T(__goscriptStatic18()), T(__goscriptStatic19())])
+	let ts = $.arrayToSlice<reflect.Type | null>([T(__goscriptStatic6()), T(__goscriptStatic7()), T(__goscriptStatic8()), T(__goscriptStatic9()), T(__goscriptStatic10()), T(__goscriptStatic11()), T(__goscriptStatic12()), T(__goscriptStatic13()), T(__goscriptStatic16()), T(__goscriptStatic17()), T(__goscriptStatic18()), T(__goscriptStatic19()), T(__goscriptStatic20())])
 	let names = $.arrayToSlice<string>(["ID", "name", "Dup", "Only", "inner", "Exp", "unexp", "Extra", "Mid", "Base", "Other", "lower", "Stringer", "A", "B", "C", "D", "L3", "X", "Y", "Z", "V", "Loop", "MyInt", "int", "Buffer", "Val", "G", "N", "Iface", "Mutex", "y", "", "nope", "_"])
 	for (let __goscriptRangeTarget2 = ts, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow0.length; __rangeIndex++) {
 		let ty = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + __rangeIndex] as reflect.Type | null)
@@ -898,69 +898,69 @@ export function testFields(): void {
 		_try("bynamefunc " + ((ty !== null && (ty as any).__isVarRef !== true && ((ty as any).__goValue === undefined || (ty as any).__goType?.charCodeAt(0) !== 42) ? (ty as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(ty)).String() as string), $.functionValue((): any => {
 			let [f, ok] = ((ty !== null && (ty as any).__isVarRef !== true && ((ty as any).__goValue === undefined || (ty as any).__goType?.charCodeAt(0) !== 42) ? (ty as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(ty)).FieldByNameFunc($.functionValue((s: string): boolean => {
 				return strings.EqualFold(s, "x")
-			}, __goscriptStatic20())) as [reflect.StructField, boolean])
+			}, __goscriptStatic21())) as [reflect.StructField, boolean])
 			return (fmt.Sprint(ok, sf0(f, ok)) as string)
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("bynamefunc2 " + ((ty !== null && (ty as any).__isVarRef !== true && ((ty as any).__goValue === undefined || (ty as any).__goType?.charCodeAt(0) !== 42) ? (ty as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(ty)).String() as string), $.functionValue((): any => {
 			let [f, ok] = ((ty !== null && (ty as any).__isVarRef !== true && ((ty as any).__goValue === undefined || (ty as any).__goType?.charCodeAt(0) !== 42) ? (ty as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(ty)).FieldByNameFunc($.functionValue((s: string): boolean => {
 				return strings.HasPrefix(s, "D")
-			}, __goscriptStatic20())) as [reflect.StructField, boolean])
+			}, __goscriptStatic21())) as [reflect.StructField, boolean])
 			return (fmt.Sprint(ok, sf0(f, ok)) as string)
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("bynamefunc3 " + ((ty !== null && (ty as any).__isVarRef !== true && ((ty as any).__goValue === undefined || (ty as any).__goType?.charCodeAt(0) !== 42) ? (ty as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(ty)).String() as string), $.functionValue((): any => {
 			let [f, ok] = ((ty !== null && (ty as any).__isVarRef !== true && ((ty as any).__goValue === undefined || (ty as any).__goType?.charCodeAt(0) !== 42) ? (ty as Exclude<reflect.Type, null>) : $.pointerValue<Exclude<reflect.Type, null>>(ty)).FieldByNameFunc($.functionValue((s: string): boolean => {
 				return ($.stringEqual(s, "A")) || ($.stringEqual(s, "B"))
-			}, __goscriptStatic20())) as [reflect.StructField, boolean])
+			}, __goscriptStatic21())) as [reflect.StructField, boolean])
 			return (fmt.Sprint(ok, sf0(f, ok)) as string)
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 	}
 	_try("field range", $.functionValue((): any => {
-		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic5())).Field(5) as reflect.StructField))), "reflect.StructField", __goscriptStatic22())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic6())).Field(5) as reflect.StructField))), "reflect.StructField", __goscriptStatic23())
+	}, __goscriptStatic22()))
 	_try("field neg", $.functionValue((): any => {
-		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic5())).Field(-1) as reflect.StructField))), "reflect.StructField", __goscriptStatic22())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic6())).Field(-1) as reflect.StructField))), "reflect.StructField", __goscriptStatic23())
+	}, __goscriptStatic22()))
 	_try("field non", $.functionValue((): any => {
-		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic23())).Field(0) as reflect.StructField))), "reflect.StructField", __goscriptStatic22())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic24())).Field(0) as reflect.StructField))), "reflect.StructField", __goscriptStatic23())
+	}, __goscriptStatic22()))
 	_try("numfield non", $.functionValue((): any => {
-		return $.basicInterfaceValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic23())).NumField() as number), "int")
-	}, __goscriptStatic21()))
+		return $.basicInterfaceValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic24())).NumField() as number), "int")
+	}, __goscriptStatic22()))
 	_try("byname non", $.functionValue((): any => {
-		let [, ok] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic23())).FieldByName("a") as [reflect.StructField, boolean])
+		let [, ok] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic24())).FieldByName("a") as [reflect.StructField, boolean])
 		return ok
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("byname ptr", $.functionValue((): any => {
-		let [, ok] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic24())).FieldByName("ID") as [reflect.StructField, boolean])
+		let [, ok] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic25())).FieldByName("ID") as [reflect.StructField, boolean])
 		return ok
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("bynamefunc non", $.functionValue((): any => {
-		let [, ok] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic23())).FieldByNameFunc($.functionValue((_p0: string): boolean => {
+		let [, ok] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic24())).FieldByNameFunc($.functionValue((_p0: string): boolean => {
 			return true
-		}, __goscriptStatic20())) as [reflect.StructField, boolean])
+		}, __goscriptStatic21())) as [reflect.StructField, boolean])
 		return ok
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("byindex", $.functionValue((): any => {
-		return sf($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic7())).FieldByIndex($.arrayToSlice<number>([0, 0, 0])) as reflect.StructField))))
-	}, __goscriptStatic21()))
+		return sf($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic8())).FieldByIndex($.arrayToSlice<number>([0, 0, 0])) as reflect.StructField))))
+	}, __goscriptStatic22()))
 	_try("byindex2", $.functionValue((): any => {
-		return sf($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic7())).FieldByIndex($.arrayToSlice<number>([0, 1, 1])) as reflect.StructField))))
-	}, __goscriptStatic21()))
+		return sf($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic8())).FieldByIndex($.arrayToSlice<number>([0, 1, 1])) as reflect.StructField))))
+	}, __goscriptStatic22()))
 	_try("byindex empty", $.functionValue((): any => {
-		return (($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic7())).FieldByIndex(null) as reflect.StructField).Type as any)
-	}, __goscriptStatic21()))
+		return (($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic8())).FieldByIndex(null) as reflect.StructField).Type as any)
+	}, __goscriptStatic22()))
 	_try("byindex bad", $.functionValue((): any => {
-		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic7())).FieldByIndex($.arrayToSlice<number>([0, 9])) as reflect.StructField))), "reflect.StructField", __goscriptStatic22())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic8())).FieldByIndex($.arrayToSlice<number>([0, 9])) as reflect.StructField))), "reflect.StructField", __goscriptStatic23())
+	}, __goscriptStatic22()))
 	_try("byindex nonstruct", $.functionValue((): any => {
-		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic23())).FieldByIndex($.arrayToSlice<number>([0])) as reflect.StructField))), "reflect.StructField", __goscriptStatic22())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue($.markAsStructValue($.cloneStructValue(($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic24())).FieldByIndex($.arrayToSlice<number>([0])) as reflect.StructField))), "reflect.StructField", __goscriptStatic23())
+	}, __goscriptStatic22()))
 	_try("tag", $.functionValue((): any => {
-		let [f, ] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic5())).FieldByName("ID") as [reflect.StructField, boolean])
+		let [f, ] = ($.pointerValue<Exclude<reflect.Type, null>>(T(__goscriptStatic6())).FieldByName("ID") as [reflect.StructField, boolean])
 		let [v, ok] = reflect.StructTag_Lookup(f.Tag, "db")
 		let [, ok2] = reflect.StructTag_Lookup(f.Tag, "zz")
 		return (fmt.Sprint(reflect.StructTag_Get(f.Tag, "json"), v, ok, ok2) as string)
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 }
 
 export function sf0(f: reflect.StructField, ok: boolean): string {
@@ -976,7 +976,7 @@ export function acc(v: reflect.Value): string {
 	}
 	let s = (fmt.Sprintf("%s set=%v addr=%v iface=%v", (v.Type() as any), v.CanSet(), v.CanAddr(), v.CanInterface()) as string)
 	if ((v.Kind() == 2) || (v.Kind() == 24)) {
-		s += (fmt.Sprint(" ", $.structInterfaceValue(v, "reflect.Value", __goscriptStatic25())) as string)
+		s += (fmt.Sprint(" ", $.structInterfaceValue(v, "reflect.Value", __goscriptStatic26())) as string)
 	}
 	return s
 }
@@ -990,86 +990,86 @@ export function testValueFields(): void {
 			let n = (__goscriptRangeWindow4.backing[__goscriptRangeWindow4.offset + __rangeIndex] as string)
 			_try("vf " + n, $.functionValue((): any => {
 				return acc(v.FieldByName(n))
-			}, __goscriptStatic21()))
+			}, __goscriptStatic22()))
 		}
 		_try("vfb", $.functionValue((): any => {
 			return acc(v.FieldByIndex($.arrayToSlice<number>([0, 0, 0])))
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfb2", $.functionValue((): any => {
 			return acc(v.FieldByIndex($.arrayToSlice<number>([1, 0])))
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfb3", $.functionValue((): any => {
 			return acc(v.FieldByIndex($.arrayToSlice<number>([1, 1])))
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfb empty", $.functionValue((): any => {
 			return acc(v.FieldByIndex(null))
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfb nil ptr", $.functionValue((): any => {
 			return acc(v.FieldByIndex($.arrayToSlice<number>([7, 0])))
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfb range", $.functionValue((): any => {
 			return acc(v.FieldByIndex($.arrayToSlice<number>([70])))
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfberr", $.functionValue((): any => {
 			let [f, err] = v.FieldByIndexErr($.arrayToSlice<number>([7, 0]))
 			return (fmt.Sprint(acc(f), (err as any)) as string)
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfberr ok", $.functionValue((): any => {
 			let [f, err] = v.FieldByIndexErr($.arrayToSlice<number>([0, 0, 0]))
 			return (fmt.Sprint(acc(f), (err as any)) as string)
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfberr non", $.functionValue((): any => {
 			let [f, err] = v.FieldByIndexErr($.arrayToSlice<number>([3, 0]))
 			return (fmt.Sprint(acc(f), (err as any)) as string)
-		}, __goscriptStatic21()))
+		}, __goscriptStatic22()))
 		_try("vfbf", $.functionValue((): any => {
 			return acc(v.FieldByNameFunc($.functionValue((s: string): boolean => {
 				return $.stringEqual(s, "Only")
-			}, __goscriptStatic20())))
-		}, __goscriptStatic21()))
+			}, __goscriptStatic21())))
+		}, __goscriptStatic22()))
 		_try("vfbf none", $.functionValue((): any => {
 			return acc(v.FieldByNameFunc($.functionValue((s: string): boolean => {
 				return $.stringEqual(s, "Dupx")
-			}, __goscriptStatic20())))
-		}, __goscriptStatic21()))
+			}, __goscriptStatic21())))
+		}, __goscriptStatic22()))
 	}
 	_try("nil emb", $.functionValue((): any => {
 		return acc((V!($.structInterfaceValue(new Mid(true), "main.Mid", "main.Mid")) as reflect.Value).FieldByName("ID"))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("nil emb err", $.functionValue((): any => {
 		let [, err] = (V!($.structInterfaceValue(new Mid(true), "main.Mid", "main.Mid")) as reflect.Value).FieldByIndexErr($.arrayToSlice<number>([0, 0]))
 		return (err as any)
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("nil pl", $.functionValue((): any => {
 		return acc((V!($.structInterfaceValue(new pl(true), "main.pl", "main.pl")) as reflect.Value).FieldByName("Exp"))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("pl", $.functionValue((): any => {
 		return acc((V!($.structInterfaceValue(new pl(true, new lower(false, 1, 2)), "main.pl", "main.pl")) as reflect.Value).FieldByName("Exp"))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("pl set", $.functionValue((): any => {
 		let p = new pl(true, new lower(false, 1, 2))
 		void (V!($.structInterfaceValue((p).clone(), "main.pl", "main.pl")) as reflect.Value).FieldByName("Exp").SetInt(9n)
 		return $.basicInterfaceValue($.pointerValue<lower>(p.lower).Exp, "int")
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("set promoted", $.functionValue((): any => {
 		void (V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("ID").SetInt(77n)
 		void (V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("Exp").SetInt(78n)
 		return (fmt.Sprint($.basicInterfaceValue($.pointerValue<Base>((x$ as Top).Mid.Base).ID, "int"), $.basicInterfaceValue((x$ as Top).lower.Exp, "int")) as string)
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("set lower", $.functionValue((): any => {
 		void (V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("lower").Set((V!($.structInterfaceValue(new lower(true), "main.lower", "main.lower")) as reflect.Value))
 		return $.basicInterfaceValue(0, "int")
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("set unexp", $.functionValue((): any => {
 		void (V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("unexp").SetInt(1n)
 		return $.basicInterfaceValue(0, "int")
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("iface unexp", $.functionValue((): any => {
 		return (V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("hidden").Interface()
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("fmt unexp", $.functionValue((): any => {
-		return (fmt.Sprint($.structInterfaceValue((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("hidden"), "reflect.Value", __goscriptStatic25()), $.structInterfaceValue((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("lower"), "reflect.Value", __goscriptStatic25())) as string)
-	}, __goscriptStatic21()))
+		return (fmt.Sprint($.structInterfaceValue((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("hidden"), "reflect.Value", __goscriptStatic26()), $.structInterfaceValue((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("lower"), "reflect.Value", __goscriptStatic26())) as string)
+	}, __goscriptStatic22()))
 	_try("unexp chain", $.functionValue((): any => {
 		class _in {
 			public declare E: {"F": $.Slice<number>}
@@ -1088,7 +1088,7 @@ export function testValueFields(): void {
 				return this
 			}
 
-			static __typeInfo = __goscriptType26 ??= $.registerStructType(
+			static __typeInfo = __goscriptType27 ??= $.registerStructType(
 				"main.in",
 				() => new _in(),
 				[],
@@ -1113,7 +1113,7 @@ export function testValueFields(): void {
 				return this
 			}
 
-			static __typeInfo = __goscriptType27 ??= $.registerStructType(
+			static __typeInfo = __goscriptType28 ??= $.registerStructType(
 				"main.o",
 				() => new o(),
 				[],
@@ -1123,37 +1123,37 @@ export function testValueFields(): void {
 		}
 		let v = (V!($.interfaceValue(new o({p: $.markAsStructValue(new _in({E: $.anonymousStructValue({F: $.arrayToSlice<number>([1])}, { kind: $.TypeKind.Struct, methods: [], fields: [/* @__PURE__ */ $.structField("F", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")), [0], 0, true)] })}))}), "*main.o", /* @__PURE__ */ $.pointerType("main.o"))) as reflect.Value).Elem().Field(0).Field(0).Field(0)
 		return acc(v) + acc(v.Index(0)) + acc(v.Addr())
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("fbn non", $.functionValue((): any => {
-		return $.structInterfaceValue((V!($.basicInterfaceValue(1, "int")) as reflect.Value).FieldByName("x"), "reflect.Value", __goscriptStatic25())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue((V!($.basicInterfaceValue(1, "int")) as reflect.Value).FieldByName("x"), "reflect.Value", __goscriptStatic26())
+	}, __goscriptStatic22()))
 	_try("fbn ptr", $.functionValue((): any => {
-		return $.structInterfaceValue((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).FieldByName("ID"), "reflect.Value", __goscriptStatic25())
-	}, __goscriptStatic21()))
+		return $.structInterfaceValue((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).FieldByName("ID"), "reflect.Value", __goscriptStatic26())
+	}, __goscriptStatic22()))
 	_try("addr iface", $.functionValue((): any => {
 		return $.comparableEqual((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("Named").Addr().Interface(), $.interfaceValue($.fieldRef((x$ as Top), "Named"), "*main.Base", /* @__PURE__ */ $.pointerType("main.Base")))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("addr iface2", $.functionValue((): any => {
 		return $.comparableEqual((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("Extra").Addr().Interface(), $.interfaceValue($.fieldRef((x$ as Top), "Extra"), "*string", /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("string"))))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("addr ptr", $.functionValue((): any => {
 		return $.pointerEqual($.mustTypeAssert<Base | $.VarRef<Base> | null>((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("Named").Addr().Interface(), /* @__PURE__ */ $.pointerType("main.Base")), $.fieldRef((x$ as Top), "Named"))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("addr set", $.functionValue((): any => {
 		Base.prototype.Set.call($.mustTypeAssert<Base | $.VarRef<Base> | null>((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().FieldByName("Named").Addr().Interface(), /* @__PURE__ */ $.pointerType("main.Base")), 55)
 		return $.basicInterfaceValue((x$ as Top).Named.ID, "int")
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("elem addr", $.functionValue((): any => {
 		let s = $.arrayToSlice<Base>([new Base(true, 1)])
 		return $.pointerEqual($.mustTypeAssert<Base | $.VarRef<Base> | null>((V!($.interfaceValue(s, "[]main.Base", /* @__PURE__ */ $.sliceType("main.Base"))) as reflect.Value).Index(0).Addr().Interface(), /* @__PURE__ */ $.pointerType("main.Base")), $.indexRef(s!, 0))
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("local method", $.functionValue((): any => {
 		return $.pointerEqual($.mustTypeAssert<Base | $.VarRef<Base> | null>((V!($.interfaceValue(x, "*main.Top", /* @__PURE__ */ $.pointerType("main.Top"))) as reflect.Value).Elem().Field(0).Field(0).Interface(), /* @__PURE__ */ $.pointerType("main.Base")), (x$ as Top).Mid.Base)
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 	_try("anon", $.functionValue((): any => {
 		let a = $.varRef($.anonymousStructValue({Base: new Base(true, 4), Z: 5}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Z", /* @__PURE__ */ $.basicType("int"), [1], 32, true)] }))
 		return (fmt.Sprint(acc((V!($.interfaceValue($.markAsStructValue($.cloneStructValue(a.value)), "struct{main.Base; Z int}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Z", /* @__PURE__ */ $.basicType("int"), [1], 32, true)] })) as reflect.Value).FieldByName("ID")), acc((V!($.interfaceValue(a, "*struct{main.Base; Z int}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Z", /* @__PURE__ */ $.basicType("int"), [1], 32, true)] }))) as reflect.Value).Elem().FieldByName("Z")), $.basicInterfaceValue((V!($.interfaceValue($.markAsStructValue($.cloneStructValue(a.value)), "struct{main.Base; Z int}", { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Z", /* @__PURE__ */ $.basicType("int"), [1], 32, true)] })) as reflect.Value).NumMethod(), "int"), $.basicInterfaceValue((V!($.interfaceValue(a, "*struct{main.Base; Z int}", /* @__PURE__ */ $.pointerType({ kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("Z", /* @__PURE__ */ $.basicType("int"), [1], 32, true)] }))) as reflect.Value).NumMethod(), "int")) as string)
-	}, __goscriptStatic21()))
+	}, __goscriptStatic22()))
 }
 
 export async function main(): globalThis.Promise<void> {
@@ -1163,137 +1163,142 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("fmt.Stringer", "fmt.Stringer", () => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")])]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ([{GV: (receiver: any) => $.pointerValue(receiver).GV(__goscriptStatic0()), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), SetV: (receiver: any, ...args: any[]) => (G.prototype.SetV as any).call($.pointerValueOrNil(receiver), __goscriptStatic0(), ...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()}, [$.methodSignature("GV", [], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], false, false), $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("SetV", [/* @__PURE__ */ $.basicType("string")], [], true, false), $.methodSignature("Two", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.basicType("int"), "error"], false, false), $.methodSignature("Var", [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], [/* @__PURE__ */ $.basicType("int")], false, true), $.methodSignature("hidden", [], [], false, false)]])
+	return __goscriptStatic1$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("string"), zero: () => "" }})
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({Get: (receiver: any, ...args: any[]) => (reflect.StructTag_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Lookup: (receiver: any, ...args: any[]) => (reflect.StructTag_Lookup as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic2$value ??= ([{GV: (receiver: any) => $.pointerValue(receiver).GV(__goscriptStatic1()), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), SetV: (receiver: any, ...args: any[]) => (G.prototype.SetV as any).call($.pointerValueOrNil(receiver), __goscriptStatic1(), ...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()}, [$.methodSignature("GV", [], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], false, false), $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("SetV", [/* @__PURE__ */ $.basicType("string")], [], true, false), $.methodSignature("Two", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.basicType("int"), "error"], false, false), $.methodSignature("Var", [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], [/* @__PURE__ */ $.basicType("int")], false, true), $.methodSignature("hidden", [], [], false, false)]])
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (/* @__PURE__ */ $.basicType("string", "reflect.StructTag"))
+	return __goscriptStatic3$value ??= ({Get: (receiver: any, ...args: any[]) => (reflect.StructTag_Get as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), Lookup: (receiver: any, ...args: any[]) => (reflect.StructTag_Lookup as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= ([$.methodSignature("Get", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Lookup", [["key", /* @__PURE__ */ $.basicType("string")]], [["value", /* @__PURE__ */ $.basicType("string")], ["ok", /* @__PURE__ */ $.basicType("bool")]])])
+	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.basicType("string", "reflect.StructTag"))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Base", zero: () => new Base(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
+	return __goscriptStatic5$value ??= ([$.methodSignature("Get", [["key", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Lookup", [["key", /* @__PURE__ */ $.basicType("string")]], [["value", /* @__PURE__ */ $.basicType("string")], ["ok", /* @__PURE__ */ $.basicType("bool")]])])
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Mid", zero: () => new Mid(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), Oth: (receiver: any) => $.pointerValue(receiver).Oth(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
+	return __goscriptStatic6$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Base", zero: () => new Base(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Top", zero: () => new Top(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), LowM: (receiver: any) => $.pointerValue(receiver).LowM(), Oth: (receiver: any) => $.pointerValue(receiver).Oth(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), String: (receiver: any) => $.pointerValue(receiver).String(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic7$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Mid", zero: () => new Mid(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), Oth: (receiver: any) => $.pointerValue(receiver).Oth(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Deep", zero: () => new Deep(true) }})
+	return __goscriptStatic8$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Top", zero: () => new Top(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), LowM: (receiver: any) => $.pointerValue(receiver).LowM(), Oth: (receiver: any) => $.pointerValue(receiver).Oth(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), String: (receiver: any) => $.pointerValue(receiver).String(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Amb", zero: () => new Amb(true) }})
+	return __goscriptStatic9$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Deep", zero: () => new Deep(true) }})
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.AmbWin", zero: () => new AmbWin(true) }})
+	return __goscriptStatic10$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Amb", zero: () => new Amb(true) }})
 }
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Loop", zero: () => new Loop(true) }})
+	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.AmbWin", zero: () => new AmbWin(true) }})
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.EmbInt", zero: () => new EmbInt(true), methods: {Inc: (receiver: any) => $.pointerValue(receiver).Inc()} }})
+	return __goscriptStatic12$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.Loop", zero: () => new Loop(true) }})
 }
 
 var __goscriptStatic13$value: any
 function __goscriptStatic13(): any {
-	return __goscriptStatic13$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic13$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.EmbInt", zero: () => new EmbInt(true), methods: {Inc: (receiver: any) => $.pointerValue(receiver).Inc()} }})
 }
 
 var __goscriptStatic14$value: any
 function __goscriptStatic14(): any {
-	return __goscriptStatic14$value ??= ([{GV: (receiver: any) => $.pointerValue(receiver).GV(__goscriptStatic13()), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), SetV: (receiver: any, ...args: any[]) => (G.prototype.SetV as any).call($.pointerValueOrNil(receiver), __goscriptStatic13(), ...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()}, [$.methodSignature("GV", [], [/* @__PURE__ */ $.basicType("int")], false, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], false, false), $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("SetV", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("Two", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.basicType("int"), "error"], false, false), $.methodSignature("Var", [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], [/* @__PURE__ */ $.basicType("int")], false, true), $.methodSignature("hidden", [], [], false, false)]])
+	return __goscriptStatic14$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic15$value: any
 function __goscriptStatic15(): any {
-	return __goscriptStatic15$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.genericStructType("main.G", "main.G[int]", () => [/* @__PURE__ */ $.structField("Val", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Base", "main.Base", [1], 8, true, { anonymous: true })]), zero: () => $.genericInstance(new G(true, 0), __goscriptStatic14), methods: {GV: (receiver: any) => $.pointerValue(receiver).GV(__goscriptStatic13()), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
+	return __goscriptStatic15$value ??= ([{GV: (receiver: any) => $.pointerValue(receiver).GV(__goscriptStatic14()), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Set(...$.stripGenericTypeArgs(args)), SetV: (receiver: any, ...args: any[]) => (G.prototype.SetV as any).call($.pointerValueOrNil(receiver), __goscriptStatic14(), ...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()}, [$.methodSignature("GV", [], [/* @__PURE__ */ $.basicType("int")], false, false), $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")], false, false), $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")], false, false), $.methodSignature("Set", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("SetV", [/* @__PURE__ */ $.basicType("int")], [], true, false), $.methodSignature("Two", [/* @__PURE__ */ $.basicType("int")], [/* @__PURE__ */ $.basicType("int"), "error"], false, false), $.methodSignature("Var", [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))], [/* @__PURE__ */ $.basicType("int")], false, true), $.methodSignature("hidden", [], [], false, false)]])
 }
 
 var __goscriptStatic16$value: any
 function __goscriptStatic16(): any {
-	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.EmbG", zero: () => new EmbG(true), methods: {GV: (receiver: any) => $.pointerValue(receiver).GV(), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
+	return __goscriptStatic16$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.genericStructType("main.G", "main.G[int]", () => [/* @__PURE__ */ $.structField("Val", /* @__PURE__ */ $.basicType("int"), [0], 0, true), /* @__PURE__ */ $.structField("Base", "main.Base", [1], 8, true, { anonymous: true })]), zero: () => $.genericInstance(new G(true, 0), __goscriptStatic15), methods: {GV: (receiver: any) => $.pointerValue(receiver).GV(__goscriptStatic14()), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
 }
 
 var __goscriptStatic17$value: any
 function __goscriptStatic17(): any {
-	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.pl", zero: () => new pl(true), methods: {LowM: (receiver: any) => $.pointerValue(receiver).LowM(), PLowM: (receiver: any) => $.pointerValue(receiver).PLowM()} }})
+	return __goscriptStatic17$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.EmbG", zero: () => new EmbG(true), methods: {GV: (receiver: any) => $.pointerValue(receiver).GV(), Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
 }
 
 var __goscriptStatic18$value: any
 function __goscriptStatic18(): any {
-	return __goscriptStatic18$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.IfEmb", zero: () => new IfEmb(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), hid: (receiver: any) => $.pointerValue(receiver).hid()} }})
+	return __goscriptStatic18$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.pl", zero: () => new pl(true), methods: {LowM: (receiver: any) => $.pointerValue(receiver).LowM(), PLowM: (receiver: any) => $.pointerValue(receiver).PLowM()} }})
 }
 
 var __goscriptStatic19$value: any
 function __goscriptStatic19(): any {
-	return __goscriptStatic19$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [1], 32, true, { tag: "a:\"b\"" }), /* @__PURE__ */ $.structField("y", /* @__PURE__ */ $.basicType("int"), [2], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup" })] }, zero: () => $.anonymousStructValue({"Base": new Base(true), "X": 0, "y": 0}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [1], 32, true, { tag: "a:\"b\"" }), /* @__PURE__ */ $.structField("y", /* @__PURE__ */ $.basicType("int"), [2], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup" })] }) }})
+	return __goscriptStatic19$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: "main.IfEmb", zero: () => new IfEmb(true), methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), hid: (receiver: any) => $.pointerValue(receiver).hid()} }})
 }
 
 var __goscriptStatic20$value: any
 function __goscriptStatic20(): any {
-	return __goscriptStatic20$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+	return __goscriptStatic20$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [1], 32, true, { tag: "a:\"b\"" }), /* @__PURE__ */ $.structField("y", /* @__PURE__ */ $.basicType("int"), [2], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup" })] }, zero: () => $.anonymousStructValue({"Base": new Base(true), "X": 0, "y": 0}, { kind: $.TypeKind.Struct, methods: [$.promotedMethod("Base", $.methodSignature("Get", [], [/* @__PURE__ */ $.basicType("int")])), $.promotedMethod("Base", $.methodSignature("Over", [], [/* @__PURE__ */ $.basicType("string")])), $.promotedMethod("Base", $.methodSignature("Set", [["n", /* @__PURE__ */ $.basicType("int")]], [], true)), $.promotedMethod("Base", $.methodSignature("Two", [["x", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int"), "error"])), $.promotedMethod("Base", $.methodSignature("Var", [["a", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], [/* @__PURE__ */ $.basicType("int")], false, true)), $.promotedMethod("Base", $.methodSignature("hidden"))], fields: [/* @__PURE__ */ $.structField("Base", "main.Base", [0], 0, true, { anonymous: true }), /* @__PURE__ */ $.structField("X", /* @__PURE__ */ $.basicType("int"), [1], 32, true, { tag: "a:\"b\"" }), /* @__PURE__ */ $.structField("y", /* @__PURE__ */ $.basicType("int"), [2], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/reflect_field_lookup" })] }) }})
 }
 
 var __goscriptStatic21$value: any
 function __goscriptStatic21(): any {
-	return __goscriptStatic21$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	return __goscriptStatic21$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic22$value: any
 function __goscriptStatic22(): any {
-	return __goscriptStatic22$value ??= ($.overrideTypeMethods("reflect.StructField", "reflect.StructField", () => [$.methodSignature("IsExported", [], [/* @__PURE__ */ $.basicType("bool")])]))
+	return __goscriptStatic22$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic23$value: any
 function __goscriptStatic23(): any {
-	return __goscriptStatic23$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
+	return __goscriptStatic23$value ??= ($.overrideTypeMethods("reflect.StructField", "reflect.StructField", () => [$.methodSignature("IsExported", [], [/* @__PURE__ */ $.basicType("bool")])]))
 }
 
 var __goscriptStatic24$value: any
 function __goscriptStatic24(): any {
-	return __goscriptStatic24$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.pointerType("main.Base"), zero: () => null, methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => (Base.prototype.Set as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
+	return __goscriptStatic24$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.basicType("int"), zero: () => 0 }})
 }
 
 var __goscriptStatic25$value: any
 function __goscriptStatic25(): any {
-	return __goscriptStatic25$value ??= ($.overrideTypeMethods("reflect.Value", "reflect.Value", () => [$.methodSignature("Addr", [], ["reflect.Value"]), $.methodSignature("Bool", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("Call", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CallSlice", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CanAddr", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanComplex", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanConvert", [["t", "reflect.Type"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanFloat", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInt", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInterface", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanSet", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanUint", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Clear"), $.methodSignature("Close"), $.methodSignature("Comparable", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Complex", [], [/* @__PURE__ */ $.basicType("complex128")]), $.methodSignature("Convert", [["t", "reflect.Type"]], ["reflect.Value"]), $.methodSignature("Elem", [], ["reflect.Value"]), $.methodSignature("Equal", [["u", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Field", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("FieldByIndex", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value"]), $.methodSignature("FieldByIndexErr", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value", "error"]), $.methodSignature("FieldByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("FieldByNameFunc", [["match", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)]], ["reflect.Value"]), $.methodSignature("Fields", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.StructField", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Float", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Index", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Int", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Interface", [], [["i", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("InterfaceData", [], [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uintptr"), 2)]), $.methodSignature("IsNil", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsValid", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsZero", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")]), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("MapIndex", [["key", "reflect.Value"]], ["reflect.Value"]), $.methodSignature("MapKeys", [], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("MapRange", [], [/* @__PURE__ */ $.pointerType("reflect.MapIter")]), $.methodSignature("Method", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("MethodByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("Methods", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Method", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("NumField", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("NumMethod", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("OverflowComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowFloat", [["x", /* @__PURE__ */ $.basicType("float64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowInt", [["x", /* @__PURE__ */ $.basicType("int64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowUint", [["x", /* @__PURE__ */ $.basicType("uint64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Pointer", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("Recv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Send", [["x", "reflect.Value"]]), $.methodSignature("Seq", [], [({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Seq2", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Set", [["x", "reflect.Value"]]), $.methodSignature("SetBool", [["x", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("SetBytes", [["x", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]]), $.methodSignature("SetCap", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]]), $.methodSignature("SetFloat", [["x", /* @__PURE__ */ $.basicType("float64")]]), $.methodSignature("SetInt", [["x", /* @__PURE__ */ $.basicType("int64")]]), $.methodSignature("SetIterKey", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetIterValue", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetLen", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetMapIndex", [["key", "reflect.Value"], ["elem", "reflect.Value"]]), $.methodSignature("SetPointer", [["x", /* @__PURE__ */ $.basicType("unsafe.Pointer")]]), $.methodSignature("SetString", [["x", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("SetUint", [["x", /* @__PURE__ */ $.basicType("uint64")]]), $.methodSignature("SetZero"), $.methodSignature("Slice", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Slice3", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")], ["k", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("TryRecv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("TrySend", [["x", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Type", [], ["reflect.Type"]), $.methodSignature("Uint", [], [/* @__PURE__ */ $.basicType("uint64")]), $.methodSignature("UnsafeAddr", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("UnsafePointer", [], [/* @__PURE__ */ $.basicType("unsafe.Pointer")])]))
+	return __goscriptStatic25$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, A: { type: /* @__PURE__ */ $.pointerType("main.Base"), zero: () => null, methods: {Get: (receiver: any) => $.pointerValue(receiver).Get(), Over: (receiver: any) => $.pointerValue(receiver).Over(), Set: (receiver: any, ...args: any[]) => (Base.prototype.Set as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Two: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Two(...$.stripGenericTypeArgs(args)), Var: (receiver: any, ...args: any[]) => $.pointerValue(receiver).Var(...$.stripGenericTypeArgs(args)), hidden: (receiver: any) => $.pointerValue(receiver).hidden()} }})
 }
 
-var __goscriptType26: any
+var __goscriptStatic26$value: any
+function __goscriptStatic26(): any {
+	return __goscriptStatic26$value ??= ($.overrideTypeMethods("reflect.Value", "reflect.Value", () => [$.methodSignature("Addr", [], ["reflect.Value"]), $.methodSignature("Bool", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]), $.methodSignature("Call", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CallSlice", [["in", /* @__PURE__ */ $.sliceType("reflect.Value")]], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("CanAddr", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanComplex", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanConvert", [["t", "reflect.Type"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanFloat", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInt", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanInterface", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanSet", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("CanUint", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Clear"), $.methodSignature("Close"), $.methodSignature("Comparable", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Complex", [], [/* @__PURE__ */ $.basicType("complex128")]), $.methodSignature("Convert", [["t", "reflect.Type"]], ["reflect.Value"]), $.methodSignature("Elem", [], ["reflect.Value"]), $.methodSignature("Equal", [["u", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Field", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("FieldByIndex", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value"]), $.methodSignature("FieldByIndexErr", [["index", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))]], ["reflect.Value", "error"]), $.methodSignature("FieldByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("FieldByNameFunc", [["match", ({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string")], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)]], ["reflect.Value"]), $.methodSignature("Fields", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.StructField", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Float", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("Index", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Int", [], [/* @__PURE__ */ $.basicType("int64")]), $.methodSignature("Interface", [], [["i", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("InterfaceData", [], [/* @__PURE__ */ $.arrayType(/* @__PURE__ */ $.basicType("uintptr"), 2)]), $.methodSignature("IsNil", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsValid", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsZero", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Kind", [], [/* @__PURE__ */ $.basicType("uint", "reflect.Kind")]), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("MapIndex", [["key", "reflect.Value"]], ["reflect.Value"]), $.methodSignature("MapKeys", [], [/* @__PURE__ */ $.sliceType("reflect.Value")]), $.methodSignature("MapRange", [], [/* @__PURE__ */ $.pointerType("reflect.MapIter")]), $.methodSignature("Method", [["i", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("MethodByName", [["name", /* @__PURE__ */ $.basicType("string")]], ["reflect.Value"]), $.methodSignature("Methods", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Method", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("NumField", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("NumMethod", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("OverflowComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowFloat", [["x", /* @__PURE__ */ $.basicType("float64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowInt", [["x", /* @__PURE__ */ $.basicType("int64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("OverflowUint", [["x", /* @__PURE__ */ $.basicType("uint64")]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Pointer", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("Recv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Send", [["x", "reflect.Value"]]), $.methodSignature("Seq", [], [({ kind: $.TypeKind.Function, name: "iter.Seq", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Seq2", [], [({ kind: $.TypeKind.Function, name: "iter.Seq2", params: [({ kind: $.TypeKind.Function, params: ["reflect.Value", "reflect.Value"], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo)]), $.methodSignature("Set", [["x", "reflect.Value"]]), $.methodSignature("SetBool", [["x", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("SetBytes", [["x", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]]), $.methodSignature("SetCap", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetComplex", [["x", /* @__PURE__ */ $.basicType("complex128")]]), $.methodSignature("SetFloat", [["x", /* @__PURE__ */ $.basicType("float64")]]), $.methodSignature("SetInt", [["x", /* @__PURE__ */ $.basicType("int64")]]), $.methodSignature("SetIterKey", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetIterValue", [["iter", /* @__PURE__ */ $.pointerType("reflect.MapIter")]]), $.methodSignature("SetLen", [["n", /* @__PURE__ */ $.basicType("int")]]), $.methodSignature("SetMapIndex", [["key", "reflect.Value"], ["elem", "reflect.Value"]]), $.methodSignature("SetPointer", [["x", /* @__PURE__ */ $.basicType("unsafe.Pointer")]]), $.methodSignature("SetString", [["x", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("SetUint", [["x", /* @__PURE__ */ $.basicType("uint64")]]), $.methodSignature("SetZero"), $.methodSignature("Slice", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("Slice3", [["i", /* @__PURE__ */ $.basicType("int")], ["j", /* @__PURE__ */ $.basicType("int")], ["k", /* @__PURE__ */ $.basicType("int")]], ["reflect.Value"]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("TryRecv", [], [["x", "reflect.Value"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("TrySend", [["x", "reflect.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Type", [], ["reflect.Type"]), $.methodSignature("Uint", [], [/* @__PURE__ */ $.basicType("uint64")]), $.methodSignature("UnsafeAddr", [], [/* @__PURE__ */ $.basicType("uintptr")]), $.methodSignature("UnsafePointer", [], [/* @__PURE__ */ $.basicType("unsafe.Pointer")])]))
+}
 
 var __goscriptType27: any
+
+var __goscriptType28: any
 
 if ($.isMainScript(import.meta)) {
 	await $.runMain(main)

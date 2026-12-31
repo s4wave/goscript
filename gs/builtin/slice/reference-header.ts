@@ -1,5 +1,13 @@
 import { runtimePanic } from '../panic.js'
-import { cap, goSlice, sliceDataRef, sliceLen, type Slice } from '../slice.js'
+import {
+  cap,
+  goSlice,
+  sliceDataRef,
+  sliceLen,
+  stringLen,
+  type Slice,
+} from '../slice.js'
+import { stringDataRef } from '../string-data.js'
 import {
   dynamicTypeString,
   interfaceValue,
@@ -38,7 +46,7 @@ export function referenceView(
         return value
       },
       set value(_value: unknown) {
-        runtimePanic('unsafe: cannot overwrite a managed reference word')
+        rejectReferenceWrite()
       },
     }
   } else if (
@@ -140,17 +148,28 @@ function pointerSlice(
   return sliceProxyFromBacking(view, offset, length, capacity)
 }
 
-// referenceHeader returns a view of the Go header of the interface or slice at
-// pointer as a struct of its words, or undefined for any other layout. The
-// words are never pointers made from JavaScript numbers. Zero-sized alignment
-// fields do not take up a word.
+// rejectReferenceWrite panics on a write to a word that only its variable may
+// change.
+function rejectReferenceWrite(): never {
+  return runtimePanic('unsafe: cannot overwrite a managed reference word')
+}
+
+// referenceHeader returns a view of the Go header of the interface, string or
+// slice at pointer as a struct of its words, or undefined for any other layout.
+// The words are never pointers made from JavaScript numbers. Zero-sized
+// alignment fields do not take up a word.
 export function referenceHeader(
   pointer: object,
   source: Extract<ByteLayout, { kind: 'reference' }>,
   layout: Extract<ByteLayout, { kind: 'struct' }>,
 ): object | undefined {
-  // The words must be eight bytes each and fill the header.
-  if (!isVarRef(pointer) || !layout.create || layout.size !== source.size)
+  // The words must be eight bytes each and fill the header, except that a
+  // slice can also be viewed through its first two words.
+  if (!isVarRef(pointer) || !layout.create) return undefined
+  if (
+    layout.size !== source.size &&
+    !(source.reference === 'slice' && layout.size === 16)
+  )
     return undefined
   const fields = layout.fields.filter((f) => f.layout.size !== 0)
   if (fields.some((f, i) => f.offset !== i * 8 || f.layout.size !== 8))
@@ -158,9 +177,10 @@ export function referenceHeader(
   const isPointer = (word: ByteLayout) =>
     word.kind === 'reference' && word.reference === 'pointer'
   const isInt = (word: ByteLayout) =>
-    word.kind === 'scalar' && word.scalar === 'int'
+    word.kind === 'scalar' && (word.scalar === 'int' || word.scalar === 'uint')
 
-  // Match the layout to a type and data word, or to a slice's three words.
+  // Match the layout to a type and data word, a data and length word, or a
+  // slice's three words.
   let view: object
   if (
     source.reference === 'interface' &&
@@ -170,11 +190,26 @@ export function referenceHeader(
     view = layout.create()
     interfaceHeader(view, fields, pointer)
   } else if (
-    source.reference === 'slice' &&
-    fields.length === 3 &&
+    source.reference === 'string' &&
+    fields.length === 2 &&
     isPointer(fields[0].layout) &&
-    isInt(fields[1].layout) &&
-    isInt(fields[2].layout)
+    isInt(fields[1].layout)
+  ) {
+    view = layout.create()
+    const text = pointer as VarRef<string>
+    Object.defineProperty(view, fields[0].key, {
+      get: () => stringDataRef(text.value),
+      set: rejectReferenceWrite,
+    })
+    Object.defineProperty(view, fields[1].key, {
+      get: () => stringLen(text.value),
+      set: rejectReferenceWrite,
+    })
+  } else if (
+    source.reference === 'slice' &&
+    (fields.length === 2 || (fields.length === 3 && isInt(fields[2].layout))) &&
+    isPointer(fields[0].layout) &&
+    isInt(fields[1].layout)
   ) {
     view = layout.create()
     sliceHeader(view, fields, pointer as VarRef<Slice<unknown>>)
@@ -265,6 +300,9 @@ function sliceHeader(
       return ptr
     },
     set(value: object | null) {
+      // Rebinding only the data word would retain a capacity that might
+      // exceed the new backing store.
+      if (fields.length === 2) rejectReferenceWrite()
       if (value === null) source.value = null
       else {
         const original = slices.get(value)
@@ -279,6 +317,7 @@ function sliceHeader(
       source.value = goSlice(source.value, 0, len)
     },
   })
+  if (fields.length === 2) return
   Object.defineProperty(view, fields[2].key, {
     get: () => cap(source.value),
     set: (capacity: number) => {

@@ -34,7 +34,7 @@ export class MyStruct {
 		() => new MyStruct(),
 		[],
 		MyStruct,
-		() => [{ name: "closed", key: "closed", type: "atomic.Bool", goSize: [4, 4] }, { name: "count", key: "count", type: "atomic.Int32", goSize: [4, 4] }, { name: "flag", key: "flag", type: "atomic.Uint32", goSize: [4, 4] }]
+		() => [{ name: "closed", key: "closed", type: __goscriptStatic0(), goSize: [4, 4] }, { name: "count", key: "count", type: __goscriptStatic1(), goSize: [4, 4] }, { name: "flag", key: "flag", type: __goscriptStatic2(), goSize: [4, 4] }]
 	)
 }
 
@@ -63,6 +63,21 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("s2 flag:", s2.flag.Load())
 
 	await $.println("atomic struct field test finished")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("atomic.Bool", "atomic.Bool", () => [$.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("bool")], ["new", /* @__PURE__ */ $.basicType("bool")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("bool")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("bool")]], [["old", /* @__PURE__ */ $.basicType("bool")]], true)]))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods("atomic.Int32", "atomic.Int32", () => [$.methodSignature("Add", [["delta", /* @__PURE__ */ $.basicType("int32")]], [["new", /* @__PURE__ */ $.basicType("int32")]], true), $.methodSignature("And", [["mask", /* @__PURE__ */ $.basicType("int32")]], [["old", /* @__PURE__ */ $.basicType("int32")]], true), $.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("int32")], ["new", /* @__PURE__ */ $.basicType("int32")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("int32")], true), $.methodSignature("Or", [["mask", /* @__PURE__ */ $.basicType("int32")]], [["old", /* @__PURE__ */ $.basicType("int32")]], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("int32")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("int32")]], [["old", /* @__PURE__ */ $.basicType("int32")]], true)]))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods("atomic.Uint32", "atomic.Uint32", () => [$.methodSignature("Add", [["delta", /* @__PURE__ */ $.basicType("uint32")]], [["new", /* @__PURE__ */ $.basicType("uint32")]], true), $.methodSignature("And", [["mask", /* @__PURE__ */ $.basicType("uint32")]], [["old", /* @__PURE__ */ $.basicType("uint32")]], true), $.methodSignature("CompareAndSwap", [["old", /* @__PURE__ */ $.basicType("uint32")], ["new", /* @__PURE__ */ $.basicType("uint32")]], [["swapped", /* @__PURE__ */ $.basicType("bool")]], true), $.methodSignature("Load", [], [/* @__PURE__ */ $.basicType("uint32")], true), $.methodSignature("Or", [["mask", /* @__PURE__ */ $.basicType("uint32")]], [["old", /* @__PURE__ */ $.basicType("uint32")]], true), $.methodSignature("Store", [["val", /* @__PURE__ */ $.basicType("uint32")]], [], true), $.methodSignature("Swap", [["new", /* @__PURE__ */ $.basicType("uint32")]], [["old", /* @__PURE__ */ $.basicType("uint32")]], true)]))
 }
 
 if ($.isMainScript(import.meta)) {

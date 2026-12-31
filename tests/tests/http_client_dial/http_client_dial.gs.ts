@@ -84,7 +84,7 @@ export class wrap {
 		() => new wrap(),
 		() => [{ name: "RoundTrip", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("http.Response") }, { type: "error" }] }],
 		wrap,
-		() => [{ name: "rt", key: "rt", type: "http.RoundTripper" }, { name: "n", key: "n", type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")) }]
+		() => [{ name: "rt", key: "rt", type: __goscriptStatic2() }, { name: "n", key: "n", type: /* @__PURE__ */ $.pointerType(/* @__PURE__ */ $.basicType("int")) }]
 	)
 }
 
@@ -156,9 +156,9 @@ export async function dial(network: string, addr: string): globalThis.Promise<[n
 export async function testDial(): globalThis.Promise<void> {
 	let dc = $.functionValue(async (ctx: context.Context | null, network: string, addr: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
 		return dial(network, addr)
-	}, __goscriptStatic2())
+	}, __goscriptStatic3())
 	let n = $.varRef(0)
-	let rts = $.arrayToSlice<http.RoundTripper | null>([$.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: dc}), "*http.Transport", __goscriptStatic3()), $.interfaceValue<http.RoundTripper | null>(new http.Transport({Dial: dial}), "*http.Transport", __goscriptStatic3()), $.structInterfaceValue<http.RoundTripper | null>(new wrap(true, $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: dc}), "*http.Transport", __goscriptStatic3()), n), "main.wrap", "main.wrap"), $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialTLSContext: dc}), "*http.Transport", __goscriptStatic3()), $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialTLS: dial}), "*http.Transport", __goscriptStatic3())])
+	let rts = $.arrayToSlice<http.RoundTripper | null>([$.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: dc}), "*http.Transport", __goscriptStatic4()), $.interfaceValue<http.RoundTripper | null>(new http.Transport({Dial: dial}), "*http.Transport", __goscriptStatic4()), $.structInterfaceValue<http.RoundTripper | null>(new wrap(true, $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: dc}), "*http.Transport", __goscriptStatic4()), n), "main.wrap", "main.wrap"), $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialTLSContext: dc}), "*http.Transport", __goscriptStatic4()), $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialTLS: dial}), "*http.Transport", __goscriptStatic4())])
 	for (let __goscriptRangeTarget0 = rts, __goscriptRangeWindow0 = $.sliceRange(__goscriptRangeTarget0), i = 0; i < __goscriptRangeWindow0.length; i++) {
 		let rt = (__goscriptRangeWindow0.backing[__goscriptRangeWindow0.offset + i] as http.RoundTripper | null)
 		let base = "http"
@@ -173,7 +173,7 @@ export async function testDial(): globalThis.Promise<void> {
 				return http.ErrUseLastResponse
 			}
 			return null
-		}, __goscriptStatic4()), Jar: $.interfaceValue<http.CookieJar | null>(j, "*main.jar", /* @__PURE__ */ $.pointerType("main.jar")), Timeout: 5000000000n})
+		}, __goscriptStatic5()), Jar: $.interfaceValue<http.CookieJar | null>(j, "*main.jar", /* @__PURE__ */ $.pointerType("main.jar")), Timeout: 5000000000n})
 		let show = $.functionValue(async (res: http.Response | $.VarRef<http.Response> | null, err: $.GoError) => {
 			if (res == null) {
 				await fmt.Println($.basicInterfaceValue(i, "int"), "nil", (err as any))
@@ -185,7 +185,7 @@ export async function testDial(): globalThis.Promise<void> {
 			await fmt.Printf("%d %d %q %v %v %v %v\n", $.basicInterfaceValue(i, "int"), $.basicInterfaceValue($.pointerValue<http.Response>(res).StatusCode, "int"), $.interfaceValue(b, "[]byte", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))), (e as any), (err as any), $.interfaceValue(seen, "[]string", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string"))), $.interfaceValue($.pointerValue<http.Request>($.pointerValue<http.Response>(res).Request).URL, "*url.URL", /* @__PURE__ */ $.pointerType("url.URL")))
 			await $.pointerValue<Exclude<io.ReadCloser, null>>($.pointerValue<http.Response>(res).Body).Close()
 			seen = null
-		}, __goscriptStatic5())
+		}, __goscriptStatic6())
 		await show(...((await (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as http.Client).Get(base + "://a.test/login") : http.Client.prototype.Get.call($.pointerValue<http.Client>(c), base + "://a.test/login"))) as [http.Response | $.VarRef<http.Response> | null, $.GoError]))
 		await show(...((await (c !== null && (c as any).__isVarRef !== true && (c as any).__goValue === undefined ? ((c as any) as http.Client).Get(base + "://a.test:82/loop") : http.Client.prototype.Get.call($.pointerValue<http.Client>(c), base + "://a.test:82/loop"))) as [http.Response | $.VarRef<http.Response> | null, $.GoError]))
 		if (i < 3) {
@@ -201,18 +201,18 @@ export async function testTimeouts(): globalThis.Promise<void> {
 	let hang = $.makeChannel<{}>(0, {}, "both")
 	for (let __goscriptRangeTarget3 = $.arrayToSlice<((ctx: context.Context | null, network: string, addr: string) => [net.Conn | null, $.GoError] | globalThis.Promise<[net.Conn | null, $.GoError]>) | null>([$.functionValue(async (ctx: context.Context | null, network: string, addr: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
 		return dial(network, addr)
-	}, __goscriptStatic2()), $.functionValue(async (ctx: context.Context | null, network: string, addr: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
+	}, __goscriptStatic3()), $.functionValue(async (ctx: context.Context | null, network: string, addr: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
 		await $.chanRecv(((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null))
 		return [null, (__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)]
-	}, __goscriptStatic2()), $.functionValue(async (ctx: context.Context | null, network: string, addr: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
+	}, __goscriptStatic3()), $.functionValue(async (ctx: context.Context | null, network: string, addr: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
 		await $.chanRecv(hang)
 		return [null, errors.New("late")]
-	}, __goscriptStatic2())]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow1.length; i++) {
+	}, __goscriptStatic3())]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget3), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		let d = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as ((ctx: context.Context | null, network: string, addr: string) => [net.Conn | null, $.GoError] | globalThis.Promise<[net.Conn | null, $.GoError]>) | null)
 		for (let __goscriptRangeTarget2 = $.arrayToSlice<string>(["/slow", "/slowbody"]), __goscriptRangeWindow2 = $.sliceRange(__goscriptRangeTarget2), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow2.length; __rangeIndex++) {
 			let p = (__goscriptRangeWindow2.backing[__goscriptRangeWindow2.offset + __rangeIndex] as string)
 			let n = $.varRef(0)
-			for (let __goscriptRangeTarget1 = $.arrayToSlice<http.RoundTripper | null>([$.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: d}), "*http.Transport", __goscriptStatic3()), $.structInterfaceValue<http.RoundTripper | null>(new wrap(true, $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: d}), "*http.Transport", __goscriptStatic3()), n), "main.wrap", "main.wrap")]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
+			for (let __goscriptRangeTarget1 = $.arrayToSlice<http.RoundTripper | null>([$.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: d}), "*http.Transport", __goscriptStatic4()), $.structInterfaceValue<http.RoundTripper | null>(new wrap(true, $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: d}), "*http.Transport", __goscriptStatic4()), n), "main.wrap", "main.wrap")]), __goscriptRangeWindow3 = $.sliceRange(__goscriptRangeTarget1), __rangeIndex = 0; __rangeIndex < __goscriptRangeWindow3.length; __rangeIndex++) {
 				let rt = (__goscriptRangeWindow3.backing[__goscriptRangeWindow3.offset + __rangeIndex] as http.RoundTripper | null)
 				let start = $.markAsStructValue($.cloneStructValue(time.Now()))
 				let c = new http.Client({Transport: rt, Jar: $.interfaceValue<http.CookieJar | null>(new jar(false, $.makeMap<string, $.Slice<http.Cookie | $.VarRef<http.Cookie> | null>>([])), "*main.jar", /* @__PURE__ */ $.pointerType("main.jar")), Timeout: 50000000n})
@@ -244,7 +244,7 @@ export async function testTimeouts(): globalThis.Promise<void> {
 	let [, err] = await http.Client.prototype.Do.call($.pointerValue<http.Client>((new http.Client({Transport: $.interfaceValue<http.RoundTripper | null>(new http.Transport({DialContext: $.functionValue(async (_p0: context.Context | null, _p1: string, _p2: string): globalThis.Promise<[net.Conn | null, $.GoError]> => {
 		await $.chanRecv(hang)
 		return [null, null]
-	}, __goscriptStatic2())}), "*http.Transport", __goscriptStatic3())}))), r)
+	}, __goscriptStatic3())}), "*http.Transport", __goscriptStatic4())}))), r)
 	await fmt.Println((err as any))
 	hang.close()
 }
@@ -266,22 +266,27 @@ function __goscriptStatic1(): any {
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")], results: ["net.Conn", "error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods("http.RoundTripper", "http.RoundTripper", () => [$.methodSignature("RoundTrip", [/* @__PURE__ */ $.pointerType("http.Request")], [/* @__PURE__ */ $.pointerType("http.Response"), "error"])]))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("http.Transport"), "http.Transport", () => [$.methodSignature("CancelRequest", [["req", /* @__PURE__ */ $.pointerType("http.Request")]], [], true), $.methodSignature("Clone", [], [/* @__PURE__ */ $.pointerType("http.Transport")], true), $.methodSignature("CloseIdleConnections", [], [], true), $.methodSignature("NewClientConn", [["ctx", "context.Context"], ["scheme", /* @__PURE__ */ $.basicType("string")], ["address", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.pointerType("http.ClientConn"), "error"], true), $.methodSignature("RegisterProtocol", [["scheme", /* @__PURE__ */ $.basicType("string")], ["rt", "http.RoundTripper"]], [], true), $.methodSignature("RoundTrip", [["req", /* @__PURE__ */ $.pointerType("http.Request")]], [/* @__PURE__ */ $.pointerType("http.Response"), "error"], true)]))
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string")], results: ["net.Conn", "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("http.Request"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("http.Request"))], results: ["error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic4$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("http.Transport"), "http.Transport", () => [$.methodSignature("CancelRequest", [["req", /* @__PURE__ */ $.pointerType("http.Request")]], [], true), $.methodSignature("Clone", [], [/* @__PURE__ */ $.pointerType("http.Transport")], true), $.methodSignature("CloseIdleConnections", [], [], true), $.methodSignature("NewClientConn", [["ctx", "context.Context"], ["scheme", /* @__PURE__ */ $.basicType("string")], ["address", /* @__PURE__ */ $.basicType("string")]], [/* @__PURE__ */ $.pointerType("http.ClientConn"), "error"], true), $.methodSignature("RegisterProtocol", [["scheme", /* @__PURE__ */ $.basicType("string")], ["rt", "http.RoundTripper"]], [], true), $.methodSignature("RoundTrip", [["req", /* @__PURE__ */ $.pointerType("http.Request")]], [/* @__PURE__ */ $.pointerType("http.Response"), "error"], true)]))
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("http.Response"), "error"], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("http.Request"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.pointerType("http.Request"))], results: ["error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("http.Response"), "error"], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

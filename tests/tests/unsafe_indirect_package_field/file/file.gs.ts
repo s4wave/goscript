@@ -37,6 +37,11 @@ export class File {
 		() => new File(),
 		[],
 		File,
-		() => [{ name: "Mu", key: "Mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "Saved", key: "Saved", type: "stamp.Stamp" }, { name: "Names", key: "Names", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
+		() => [{ name: "Mu", key: "Mu", type: __goscriptStatic0(), goSize: [8, 4] }, { name: "Saved", key: "Saved", type: "stamp.Stamp" }, { name: "Names", key: "Names", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("string")) }]
 	)
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("sync.Mutex", "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }

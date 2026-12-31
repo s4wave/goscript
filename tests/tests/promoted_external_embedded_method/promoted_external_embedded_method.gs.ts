@@ -48,7 +48,7 @@ export class raw {
 		() => new raw(),
 		() => [{ name: "Lock", args: [], returns: [], pointerReceiver: true }, { name: "TryLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Unlock", args: [], returns: [], pointerReceiver: true }],
 		raw,
-		() => [{ name: "Mutex", key: "Mutex", type: "sync.Mutex", anonymous: true, goSize: [8, 4] }]
+		() => [{ name: "Mutex", key: "Mutex", type: __goscriptStatic0(), anonymous: true, goSize: [8, 4] }]
 	)
 }
 
@@ -140,7 +140,7 @@ export class rawRW {
 		() => new rawRW(),
 		() => [{ name: "Lock", args: [], returns: [], pointerReceiver: true }, { name: "RLock", args: [], returns: [], pointerReceiver: true }, { name: "RLocker", args: [], returns: [{ type: "sync.Locker" }], pointerReceiver: true }, { name: "RUnlock", args: [], returns: [], pointerReceiver: true }, { name: "TryLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "TryRLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Unlock", args: [], returns: [], pointerReceiver: true }],
 		rawRW,
-		() => [{ name: "RWMutex", key: "RWMutex", type: "sync.RWMutex", anonymous: true, goSize: [24, 4] }]
+		() => [{ name: "RWMutex", key: "RWMutex", type: __goscriptStatic1(), anonymous: true, goSize: [24, 4] }]
 	)
 }
 
@@ -298,6 +298,16 @@ export async function main(): globalThis.Promise<void> {
 	let or = new outerRunner(true, new rawRunner(true, $.structInterfaceValue<runner | null>(new runnable(true), "main.runnable", "main.runnable")))
 	await $.println($.pointerValue<Exclude<runner, null>>(or.rawRunner.runner).Run())
 	await $.println("ok")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("sync.Mutex", "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods("sync.RWMutex", "sync.RWMutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("RLock", [], [], true), $.methodSignature("RLocker", [], ["sync.Locker"], true), $.methodSignature("RUnlock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("TryRLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 var __goscriptAwait: any

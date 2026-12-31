@@ -1,3 +1,9 @@
+string prefix 4 207 255
+string copy 7 4 207
+empty string 0
+slice prefix 2 9 4 70
+slice copy 3 115 70
+nil prefix 0 true
 header true 0 0
 header false 0 0
 header false 3 6

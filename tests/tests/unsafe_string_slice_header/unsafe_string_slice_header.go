@@ -63,7 +63,37 @@ func samePointers(s *string, b *[]byte) (*string, *[]byte) {
 	return (*string)(s), (*[]byte)(b)
 }
 
+type dataPrefix struct {
+	data unsafe.Pointer
+	size uint
+}
+
+func dataPrefixes() {
+	text := "π\x00\xff"
+	str := (*dataPrefix)(unsafe.Pointer(&text))
+	saved := *str
+	println("string prefix", str.size, *(*byte)(str.data), *(*byte)(unsafe.Add(saved.data, 3)))
+	text = "changed"
+	println("string copy", str.size, saved.size, *(*byte)(saved.data))
+	text = ""
+	println("empty string", str.size)
+
+	b := make([]byte, 6, 10)
+	copy(b, "offset")
+	part := b[1:5]
+	prefix := (*dataPrefix)(unsafe.Pointer(&part))
+	snapshot := *prefix
+	*(*byte)(prefix.data) = 'F'
+	prefix.size = 2
+	println("slice prefix", len(part), cap(part), snapshot.size, b[1])
+	part = b[3:]
+	println("slice copy", prefix.size, *(*byte)(prefix.data), *(*byte)(snapshot.data))
+	part = nil
+	println("nil prefix", prefix.size, prefix.data == nil)
+}
+
 func main() {
+	dataPrefixes()
 	sliceWords(nil)
 	sliceWords([]byte{})
 	sliceWords(make([]byte, 3, 6))

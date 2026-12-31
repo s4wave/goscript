@@ -242,7 +242,7 @@ export class memoryRpcStream {
 		;(m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as memoryRpcStream).CloseSend() : memoryRpcStream.prototype.CloseSend.call(m))
 		await (m$ as memoryRpcStream).cancelLocal.Do($.functionValue(async () => {
 			void (__goscriptAwait = (m$ as memoryRpcStream).cancel!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
-		}, __goscriptStatic0()))
+		}, __goscriptStatic2()))
 		return null
 	}
 
@@ -251,7 +251,7 @@ export class memoryRpcStream {
 		const m$: memoryRpcStream = m == null ? $.pointerTarget<memoryRpcStream>(m) : (m as any).__isVarRef === true ? (m as any).value : (m as any).__goValue === undefined ? (m as any) : $.pointerTarget<memoryRpcStream>(m)
 		void (m$ as memoryRpcStream).closeSend.Do($.functionValue(() => {
 			$.closeChannel((m$ as memoryRpcStream).send)
-		}, __goscriptStatic0()))
+		}, __goscriptStatic2()))
 		return null
 	}
 
@@ -337,7 +337,7 @@ export class memoryRpcStream {
 		() => new memoryRpcStream(),
 		() => [$.methodSignature("Close", [], ["error"], true), $.methodSignature("CloseSend", [], ["error"], true), $.methodSignature("Context", [], ["context.Context"], true), $.methodSignature("MsgRecv", [["msg", "protobuf_go_lite.Message"]], ["error"], true), $.methodSignature("MsgSend", [["msg", "protobuf_go_lite.Message"]], ["error"], true), $.methodSignature("Recv", [], [/* @__PURE__ */ $.pointerType("rpcstream.RpcStreamPacket"), "error"], true), $.methodSignature("Send", [["pkt", /* @__PURE__ */ $.pointerType("rpcstream.RpcStreamPacket")]], ["error"], true)],
 		memoryRpcStream,
-		() => [/* @__PURE__ */ $.structField("ctx", "context.Context", [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("cancel", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), [1], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("recv", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.pointerType("rpcstream.RpcStreamPacket"), "receive"), [2], 24, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("send", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.pointerType("rpcstream.RpcStreamPacket"), "send"), [3], 32, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("closeSend", "sync.Once", [4], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc", goSize: [12, 4] }), /* @__PURE__ */ $.structField("cancelLocal", "sync.Once", [5], 52, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc", goSize: [12, 4] })]
+		() => [/* @__PURE__ */ $.structField("ctx", __goscriptStatic0(), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("cancel", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), [1], 16, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("recv", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.pointerType("rpcstream.RpcStreamPacket"), "receive"), [2], 24, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("send", /* @__PURE__ */ $.channelType(/* @__PURE__ */ $.pointerType("rpcstream.RpcStreamPacket"), "send"), [3], 32, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("closeSend", __goscriptStatic1(), [4], 40, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc", goSize: [12, 4] }), /* @__PURE__ */ $.structField("cancelLocal", __goscriptStatic1(), [5], 52, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc", goSize: [12, 4] })]
 	)
 }
 
@@ -400,7 +400,7 @@ export class memoryRpcContext {
 		() => new memoryRpcContext(),
 		() => [$.methodSignature("Deadline", [], ["time.Time", /* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Done", [], [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")], true), $.methodSignature("Err", [], ["error"], true), $.methodSignature("Value", [["key", { kind: $.TypeKind.Interface, methods: [] }]], [{ kind: $.TypeKind.Interface, methods: [] }], true)],
 		memoryRpcContext,
-		() => [/* @__PURE__ */ $.structField("done", /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("once", "sync.Once", [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc", goSize: [12, 4] })]
+		() => [/* @__PURE__ */ $.structField("done", /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both"), [0], 0, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc" }), /* @__PURE__ */ $.structField("once", __goscriptStatic1(), [1], 8, false, { pkgPath: "github.com/s4wave/goscript/tests/tests/package_import_starpc_srpc", goSize: [12, 4] })]
 	)
 }
 
@@ -419,8 +419,8 @@ export function newMemoryRpcContext(): [memoryRpcContext | $.VarRef<memoryRpcCon
 	return [ctx, $.functionValue(() => {
 		void (ctx$ as memoryRpcContext).once.Do($.functionValue(() => {
 			$.closeChannel((ctx$ as memoryRpcContext).done)
-		}, __goscriptStatic0()))
-	}, __goscriptStatic0())]
+		}, __goscriptStatic2()))
+	}, __goscriptStatic2())]
 }
 
 export function newMemoryRpcStreamPair(): [memoryRpcStream | $.VarRef<memoryRpcStream> | null, memoryRpcStream | $.VarRef<memoryRpcStream> | null] {
@@ -579,7 +579,7 @@ export async function probeStream(ctx: context.Context | null, client: srpc.Clie
 }
 
 export async function newRoutedRpcStreamClient(ctx: context.Context | null, componentID: string, getter: ((ctx: context.Context | null, componentID: string, released: (() => void) | null) => [srpc.Invoker | null, (() => void) | null, $.GoError] | globalThis.Promise<[srpc.Invoker | null, (() => void) | null, $.GoError]>) | null, waitAck: boolean, results: $.Channel<rpcStreamServerResult> | null): globalThis.Promise<srpc.Client | null> {
-	return rpcstream.NewRpcStreamClient(__goscriptStatic2(), $.functionValue(async (callCtx: context.Context | null): globalThis.Promise<[memoryRpcStream | $.VarRef<memoryRpcStream> | null, $.GoError]> => {
+	return rpcstream.NewRpcStreamClient(__goscriptStatic4(), $.functionValue(async (callCtx: context.Context | null): globalThis.Promise<[memoryRpcStream | $.VarRef<memoryRpcStream> | null, $.GoError]> => {
 		let __goscriptTuple4: any = newMemoryRpcStreamPair()
 		let client: memoryRpcStream | $.VarRef<memoryRpcStream> | null = __goscriptTuple4[0]
 		let server: memoryRpcStream | $.VarRef<memoryRpcStream> | null = __goscriptTuple4[1]
@@ -617,7 +617,7 @@ export async function newRoutedRpcStreamClient(ctx: context.Context | null, comp
 			}
 		})
 		return [client, null]
-	}, __goscriptStatic1()), componentID, waitAck)
+	}, __goscriptStatic3()), componentID, waitAck)
 }
 
 export async function exerciseRpcStreamClientPressure(ctx: context.Context | null): globalThis.Promise<boolean> {
@@ -636,7 +636,7 @@ export async function exerciseRpcStreamClientPressure(ctx: context.Context | nul
 			return [null, (null as (() => void) | null), null]
 		}
 		return [(mux as srpc.Invoker | null), (null as (() => void) | null), null]
-	}, __goscriptStatic3())
+	}, __goscriptStatic5())
 
 	let rootClient = await newRoutedRpcStreamClient(ctx, "component-root", getter, true, results)
 	let __goscriptTuple5: any = await openHeldStreams(ctx, rootClient, 64)
@@ -690,8 +690,8 @@ export async function exerciseRpcStreamHandle(): globalThis.Promise<boolean> {
 			return [$.namedValueInterfaceValue<srpc.Invoker | null>($.namedFunction($.functionValue(async (serviceID: string, methodID: string, strm: srpc.Stream | null): globalThis.Promise<[boolean, $.GoError]> => {
 				await $.chanSend(invoked, ($.stringEqual(serviceID, "svc")) && ($.stringEqual(methodID, "method")))
 				return [true, null]
-			}, __goscriptStatic4()), "srpc.InvokerFunc", __goscriptStatic5()), "srpc.InvokerFunc", __goscriptStatic6(), __goscriptStatic5(), __goscriptStatic7()), (null as (() => void) | null), null]
-		}, __goscriptStatic3())))
+			}, __goscriptStatic6()), "srpc.InvokerFunc", __goscriptStatic7()), "srpc.InvokerFunc", __goscriptStatic8(), __goscriptStatic7(), __goscriptStatic9()), (null as (() => void) | null), null]
+		}, __goscriptStatic5())))
 	})
 
 	{
@@ -795,17 +795,17 @@ export async function exercisePushablePacketWriter(): globalThis.Promise<boolean
 		js.CopyBytesToGo(data, $.markAsStructValue($.cloneStructValue($.plainSliceIndex(args!, 0))))
 		pushed = $.appendOne(pushed, data, $.appendZeros.nil)
 		return null
-	}, __goscriptStatic8()))))
-	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Release())($.markAsStructValue($.cloneStructValue(pushFn))), __goscriptStatic0(), "syscall/js.Func.Release-fm")
+	}, __goscriptStatic10()))))
+	const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => __receiver.Release())($.markAsStructValue($.cloneStructValue(pushFn))), __goscriptStatic2(), "syscall/js.Func.Release-fm")
 	__defer.defer(() => { __goscriptDeferCallee0() })
 	let endFn = $.markAsStructValue($.cloneStructValue(js.FuncOf($.functionValue((_this: js.Value, args: $.Slice<js.Value>): any => {
 		ended = true
 		return null
-	}, __goscriptStatic8()))))
-	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Release())($.markAsStructValue($.cloneStructValue(endFn))), __goscriptStatic0(), "syscall/js.Func.Release-fm")
+	}, __goscriptStatic10()))))
+	const __goscriptDeferCallee1 = $.functionValue(((__receiver) => () => __receiver.Release())($.markAsStructValue($.cloneStructValue(endFn))), __goscriptStatic2(), "syscall/js.Func.Release-fm")
 	__defer.defer(() => { __goscriptDeferCallee1() })
 
-	let writer = srpc.NewPushablePacketWriter(js.ValueOf($.interfaceValue($.makeMap<string, any>([["push", $.structInterfaceValue($.markAsStructValue($.cloneStructValue(pushFn)), "js.Func", __goscriptStatic9())], ["end", $.structInterfaceValue($.markAsStructValue($.cloneStructValue(endFn)), "js.Func", __goscriptStatic9())]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))))
+	let writer = srpc.NewPushablePacketWriter(js.ValueOf($.interfaceValue($.makeMap<string, any>([["push", $.structInterfaceValue($.markAsStructValue($.cloneStructValue(pushFn)), "js.Func", __goscriptStatic11())], ["end", $.structInterfaceValue($.markAsStructValue($.cloneStructValue(endFn)), "js.Func", __goscriptStatic11())]]), "map[string]interface{}", /* @__PURE__ */ $.mapType(/* @__PURE__ */ $.basicType("string"), { kind: $.TypeKind.Interface, methods: [] }))))
 	{
 		let err = (writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as srpc.PushablePacketWriter).WritePacket(srpc.NewCallStartPacket("svc", "push", new Uint8Array([7, 8, 9]) as $.Slice<number>, false)) : srpc.PushablePacketWriter.prototype.WritePacket.call(writer, srpc.NewCallStartPacket("svc", "push", new Uint8Array([7, 8, 9]) as $.Slice<number>, false)))
 		if (err != null) {
@@ -844,7 +844,7 @@ export async function exercisePushablePacketWriter(): globalThis.Promise<boolean
 		}
 		sawStart = (($.stringEqual((start !== null && (start as any).__isVarRef !== true && (start as any).__goValue === undefined ? ((start as any) as srpc.CallStart).GetRpcService() : srpc.CallStart.prototype.GetRpcService.call(start)), "svc")) && ($.stringEqual((start !== null && (start as any).__isVarRef !== true && (start as any).__goValue === undefined ? ((start as any) as srpc.CallStart).GetRpcMethod() : srpc.CallStart.prototype.GetRpcMethod.call(start)), "push"))) && ($.stringEqual($.bytesToString((start !== null && (start as any).__isVarRef !== true && (start as any).__goValue === undefined ? ((start as any) as srpc.CallStart).GetData() : srpc.CallStart.prototype.GetData.call(start))), $.bytesToString(new Uint8Array([7, 8, 9]) as $.Slice<number>)))
 		return null
-	}, __goscriptStatic10()))
+	}, __goscriptStatic12()))
 	{
 		let err = (__goscriptAwait = startHandler!($.plainSliceIndex(pushed!, 0)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		if (err != null) {
@@ -861,7 +861,7 @@ export async function exercisePushablePacketWriter(): globalThis.Promise<boolean
 	let cancelHandler: ((data: $.Slice<number>) => $.GoError | globalThis.Promise<$.GoError>) | null = srpc.NewPacketDataHandler($.functionValue((pkt: srpc.Packet | $.VarRef<srpc.Packet> | null): $.GoError => {
 		sawCancel = (pkt !== null && (pkt as any).__isVarRef !== true && (pkt as any).__goValue === undefined ? ((pkt as any) as srpc.Packet).GetCallCancel() : srpc.Packet.prototype.GetCallCancel.call(pkt))
 		return null
-	}, __goscriptStatic10()))
+	}, __goscriptStatic12()))
 	{
 		let err = (__goscriptAwait = cancelHandler!($.plainSliceIndex(pushed!, 1)), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 		if (err != null) {
@@ -887,7 +887,7 @@ export async function main(): globalThis.Promise<void> {
 	;(__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).Register($.structInterfaceValue<srpc.Handler | null>(new handler(true), "main.handler", "main.handler")), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait);
 	;((__goscriptAwait = (mux !== null && (mux as any).__isVarRef !== true && ((mux as any).__goValue === undefined || (mux as any).__goType?.charCodeAt(0) !== 42) ? (mux as Exclude<srpc.Mux, null>) : $.pointerValue<Exclude<srpc.Mux, null>>(mux)).InvokeMethod("svc", "method", null), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as [boolean, $.GoError])
 	closeEmbedded
-	$.functionValue(async (strm: srpc.StreamRecv | null): globalThis.Promise<$.GoError> => await recvOne(__goscriptStatic11(), strm), __goscriptStatic12())
+	$.functionValue(async (strm: srpc.StreamRecv | null): globalThis.Promise<$.GoError> => await recvOne(__goscriptStatic13(), strm), __goscriptStatic14())
 	srpc.NewRawMessage(new Uint8Array([1, 2, 3]) as $.Slice<number>, true)
 	let server = srpc.NewServer((mux as srpc.Invoker | null))
 	let client = await srpc.NewClient(srpc.NewServerPipe(server))
@@ -962,67 +962,77 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("context.Context", "context.Context", () => [$.methodSignature("Deadline", [], [["deadline", "time.Time"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Done", [], [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")]), $.methodSignature("Err", [], ["error"]), $.methodSignature("Value", [["key", { kind: $.TypeKind.Interface, methods: [] }]], [{ kind: $.TypeKind.Interface, methods: [] }])]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context"], results: [/* @__PURE__ */ $.pointerType("main.memoryRpcStream"), "error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods("sync.Once", "sync.Once", () => [$.methodSignature("Do", [["f", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)]], [], true)]))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.memoryRpcStream"), zero: () => null, methods: {Close: (receiver: any) => (memoryRpcStream.prototype.Close as any).call($.pointerValueOrNil(receiver)), CloseSend: (receiver: any) => (memoryRpcStream.prototype.CloseSend as any).call($.pointerValueOrNil(receiver)), Context: (receiver: any) => (memoryRpcStream.prototype.Context as any).call($.pointerValueOrNil(receiver)), MsgRecv: (receiver: any, ...args: any[]) => (memoryRpcStream.prototype.MsgRecv as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), MsgSend: (receiver: any, ...args: any[]) => (memoryRpcStream.prototype.MsgSend as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Recv: (receiver: any) => (memoryRpcStream.prototype.Recv as any).call($.pointerValueOrNil(receiver)), Send: (receiver: any, ...args: any[]) => (memoryRpcStream.prototype.Send as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: ["srpc.Invoker", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context"], results: [/* @__PURE__ */ $.pointerType("main.memoryRpcStream"), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "srpc.Stream"], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic4$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: /* @__PURE__ */ $.pointerType("main.memoryRpcStream"), zero: () => null, methods: {Close: (receiver: any) => (memoryRpcStream.prototype.Close as any).call($.pointerValueOrNil(receiver)), CloseSend: (receiver: any) => (memoryRpcStream.prototype.CloseSend as any).call($.pointerValueOrNil(receiver)), Context: (receiver: any) => (memoryRpcStream.prototype.Context as any).call($.pointerValueOrNil(receiver)), MsgRecv: (receiver: any, ...args: any[]) => (memoryRpcStream.prototype.MsgRecv as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), MsgSend: (receiver: any, ...args: any[]) => (memoryRpcStream.prototype.MsgSend as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args)), Recv: (receiver: any) => (memoryRpcStream.prototype.Recv as any).call($.pointerValueOrNil(receiver)), Send: (receiver: any, ...args: any[]) => (memoryRpcStream.prototype.Send as any).call($.pointerValueOrNil(receiver), ...$.stripGenericTypeArgs(args))} }})
 }
 
 var __goscriptStatic5$value: any
 function __goscriptStatic5(): any {
-	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, name: "srpc.InvokerFunc", params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "srpc.Stream"], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: ["context.Context", /* @__PURE__ */ $.basicType("string"), ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: ["srpc.Invoker", ({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= ({InvokeMethod: (receiver: any, ...args: any[]) => (srpc.InvokerFunc_InvokeMethod as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
+	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "srpc.Stream"], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic7$value: any
 function __goscriptStatic7(): any {
-	return __goscriptStatic7$value ??= ([$.methodSignature("InvokeMethod", [["serviceID", /* @__PURE__ */ $.basicType("string")], ["methodID", /* @__PURE__ */ $.basicType("string")], ["strm", "srpc.Stream"]], [/* @__PURE__ */ $.basicType("bool"), "error"])])
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, name: "srpc.InvokerFunc", params: [/* @__PURE__ */ $.basicType("string"), /* @__PURE__ */ $.basicType("string"), "srpc.Stream"], results: [/* @__PURE__ */ $.basicType("bool"), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic8$value: any
 function __goscriptStatic8(): any {
-	return __goscriptStatic8$value ??= (({ kind: $.TypeKind.Function, params: ["js.Value", /* @__PURE__ */ $.sliceType("js.Value")], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	return __goscriptStatic8$value ??= ({InvokeMethod: (receiver: any, ...args: any[]) => (srpc.InvokerFunc_InvokeMethod as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args))})
 }
 
 var __goscriptStatic9$value: any
 function __goscriptStatic9(): any {
-	return __goscriptStatic9$value ??= ($.overrideTypeMethods("js.Func", "js.Func", () => [$.methodSignature("Bool", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Call", [["m", /* @__PURE__ */ $.basicType("string")], ["args", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })]], ["js.Value"], false, true), $.methodSignature("Delete", [["p", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("Equal", [["w", "js.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Float", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Get", [["p", /* @__PURE__ */ $.basicType("string")]], ["js.Value"]), $.methodSignature("Index", [["i", /* @__PURE__ */ $.basicType("int")]], ["js.Value"]), $.methodSignature("InstanceOf", [["t", "js.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Int", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Invoke", [["args", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })]], ["js.Value"], false, true), $.methodSignature("IsNaN", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsNull", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsUndefined", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Length", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("New", [["args", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })]], ["js.Value"], false, true), $.methodSignature("Release"), $.methodSignature("Set", [["p", /* @__PURE__ */ $.basicType("string")], ["x", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("SetIndex", [["i", /* @__PURE__ */ $.basicType("int")], ["x", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Truthy", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Type", [], [/* @__PURE__ */ $.basicType("int", "js.Type")])]))
+	return __goscriptStatic9$value ??= ([$.methodSignature("InvokeMethod", [["serviceID", /* @__PURE__ */ $.basicType("string")], ["methodID", /* @__PURE__ */ $.basicType("string")], ["strm", "srpc.Stream"]], [/* @__PURE__ */ $.basicType("bool"), "error"])])
 }
 
 var __goscriptStatic10$value: any
 function __goscriptStatic10(): any {
-	return __goscriptStatic10$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("srpc.Packet")], results: ["error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic10$value ??= (({ kind: $.TypeKind.Function, params: ["js.Value", /* @__PURE__ */ $.sliceType("js.Value")], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
 }
 
 var __goscriptStatic11$value: any
 function __goscriptStatic11(): any {
-	return __goscriptStatic11$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+	return __goscriptStatic11$value ??= ($.overrideTypeMethods("js.Func", "js.Func", () => [$.methodSignature("Bool", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Call", [["m", /* @__PURE__ */ $.basicType("string")], ["args", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })]], ["js.Value"], false, true), $.methodSignature("Delete", [["p", /* @__PURE__ */ $.basicType("string")]]), $.methodSignature("Equal", [["w", "js.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Float", [], [/* @__PURE__ */ $.basicType("float64")]), $.methodSignature("Get", [["p", /* @__PURE__ */ $.basicType("string")]], ["js.Value"]), $.methodSignature("Index", [["i", /* @__PURE__ */ $.basicType("int")]], ["js.Value"]), $.methodSignature("InstanceOf", [["t", "js.Value"]], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Int", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Invoke", [["args", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })]], ["js.Value"], false, true), $.methodSignature("IsNaN", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsNull", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("IsUndefined", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Length", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("New", [["args", /* @__PURE__ */ $.sliceType({ kind: $.TypeKind.Interface, methods: [] })]], ["js.Value"], false, true), $.methodSignature("Release"), $.methodSignature("Set", [["p", /* @__PURE__ */ $.basicType("string")], ["x", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("SetIndex", [["i", /* @__PURE__ */ $.basicType("int")], ["x", { kind: $.TypeKind.Interface, methods: [] }]]), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("Truthy", [], [/* @__PURE__ */ $.basicType("bool")]), $.methodSignature("Type", [], [/* @__PURE__ */ $.basicType("int", "js.Type")])]))
 }
 
 var __goscriptStatic12$value: any
 function __goscriptStatic12(): any {
-	return __goscriptStatic12$value ??= (({ kind: $.TypeKind.Function, params: ["srpc.StreamRecv"], results: ["error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic12$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("srpc.Packet")], results: ["error"] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic13$value: any
+function __goscriptStatic13(): any {
+	return __goscriptStatic13$value ??= ({[$.genericTypeArgsMarker]: $.genericTypeArgsBrand, T: { type: { kind: $.TypeKind.Interface, methods: [] }, zero: () => null }})
+}
+
+var __goscriptStatic14$value: any
+function __goscriptStatic14(): any {
+	return __goscriptStatic14$value ??= (({ kind: $.TypeKind.Function, params: ["srpc.StreamRecv"], results: ["error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

@@ -48,7 +48,7 @@ export class own {
 		using __defer = new $.DisposableStack()
 		const o$: own = o == null ? $.pointerTarget<own>(o) : (o as any).__isVarRef === true ? (o as any).value : (o as any).__goValue === undefined ? (o as any) : $.pointerTarget<own>(o)
 		void (o$ as own).mu.Lock()
-		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef((o$ as own), "mu")), __goscriptStatic0(), "sync.(*Mutex).Unlock-fm")
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef((o$ as own), "mu")), __goscriptStatic2(), "sync.(*Mutex).Unlock-fm")
 		__defer.defer(() => { __goscriptDeferCallee0() })
 		return (o$ as own).err
 	}
@@ -75,7 +75,7 @@ export class own {
 		() => new own(),
 		() => [{ name: "Done", args: [], returns: [{ type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive") }], pointerReceiver: true }, { name: "Err", args: [], returns: [{ type: "error" }], pointerReceiver: true }, { name: "cancel", args: [], returns: [], pointerReceiver: true }, { name: "Deadline", args: [], returns: [{ type: "time.Time" }, { type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Value", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }],
 		own,
-		() => [{ name: "Context", key: "Context", type: "context.Context", anonymous: true }, { name: "done", key: "done", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both") }, { name: "mu", key: "mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "err", key: "err", type: "error" }]
+		() => [{ name: "Context", key: "Context", type: __goscriptStatic0(), anonymous: true }, { name: "done", key: "done", type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "both") }, { name: "mu", key: "mu", type: __goscriptStatic1(), goSize: [8, 4] }, { name: "err", key: "err", type: "error" }]
 	)
 }
 
@@ -114,7 +114,7 @@ export class calls {
 			let [, ok] = $.mapGet<number, (() => void) | null, (() => void) | null>((c$ as calls).fs, n, null)
 			$.deleteMapEntry((c$ as calls).fs, n)
 			return ok
-		}, __goscriptStatic1())
+		}, __goscriptStatic3())
 	}
 
 	public Deadline(): any {
@@ -211,16 +211,16 @@ export async function testAfterFunc(): globalThis.Promise<void> {
 	let ran = $.makeChannel<number>(4, 0, "both")
 	let stop1: (() => boolean | globalThis.Promise<boolean>) | null = context.AfterFunc($.pointerValueOrNil(ctx)!, $.functionValue(async () => {
 		await $.chanSend(ran, 1)
-	}, __goscriptStatic0()))
+	}, __goscriptStatic2()))
 	let stop2: (() => boolean | globalThis.Promise<boolean>) | null = context.AfterFunc($.pointerValueOrNil(ctx)!, $.functionValue(async () => {
 		await $.chanSend(ran, 2)
-	}, __goscriptStatic0()))
+	}, __goscriptStatic2()))
 	fmt.Println((__goscriptAwait = stop1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), (__goscriptAwait = stop1!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait))
 	void (__goscriptAwait = cancel!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	fmt.Println($.basicInterfaceValue(await $.chanRecv(ran), "int"), (__goscriptAwait = stop2!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), $.basicInterfaceValue($.len(ran), "int"))
 	context.AfterFunc($.pointerValueOrNil(ctx)!, $.functionValue(async () => {
 		await $.chanSend(ran, 3)
-	}, __goscriptStatic0()))
+	}, __goscriptStatic2()))
 	fmt.Println($.basicInterfaceValue(await $.chanRecv(ran), "int"))
 	let free = context.WithoutCancel($.pointerValueOrNil(ctx)!)
 	fmt.Println(((__goscriptAwait = (free !== null && (free as any).__isVarRef !== true && ((free as any).__goValue === undefined || (free as any).__goType?.charCodeAt(0) !== 42) ? (free as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(free)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as any), ((__goscriptAwait = (free !== null && (free as any).__isVarRef !== true && ((free as any).__goValue === undefined || (free as any).__goType?.charCodeAt(0) !== 42) ? (free as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(free)).Done(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as $.Channel<{}> | null) == null, ((__goscriptAwait = (ctx !== null && (ctx as any).__isVarRef !== true && ((ctx as any).__goValue === undefined || (ctx as any).__goType?.charCodeAt(0) !== 42) ? (ctx as Exclude<context.Context, null>) : $.pointerValue<Exclude<context.Context, null>>(ctx)).Err(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait) as any))
@@ -235,12 +235,22 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("context.Context", "context.Context", () => [$.methodSignature("Deadline", [], [["deadline", "time.Time"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Done", [], [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")]), $.methodSignature("Err", [], ["error"]), $.methodSignature("Value", [["key", { kind: $.TypeKind.Interface, methods: [] }]], [{ kind: $.TypeKind.Interface, methods: [] }])]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods("sync.Mutex", "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

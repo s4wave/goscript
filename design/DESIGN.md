@@ -194,6 +194,10 @@ Standalone variable references retain distinct mutable cells. Variable and field
 
 ByteLayout describes byte-backed numeric arrays and structs using the loaded Go target's sizes, alignment and field offsets. Target-sized `int`, `uint` and `uintptr` views preserve GoScript's JavaScript number representation; fixed `int64` and `uint64` views use bigint. Word views inherit the number representation's precision limit. A three-index byte slice over string data respects its declared array and explicit slice bounds without constructing an oversized array.
 
+A struct with a managed pointer and an `int` or `uint` length can read the first two words of a string or slice. The length of a string counts bytes. Reading the data word preserves the source bytes and the offset of a subslice. A copied header keeps its original reference. The string words and a slice prefix's data pointer are read only. A write to the slice prefix's length reslices the existing backing store within its original capacity.
+
+Field descriptors for named structs and interfaces from runtime overrides carry the Go method signatures even when accessed before an interface conversion. Reflection distinguishes the value and pointer method sets so a decoder can discover a pointer receiver on a nested field.
+
 The `io.Copy` and `io.CopyN` fallback starts with a 32 KiB buffer and grows it after full reads to a 256 KiB ceiling. This bounds memory while reducing asynchronous reader/writer transitions for bulk transfers. `CopyBuffer` preserves a caller-supplied buffer, and `WriterTo` or `ReaderFrom` still owns copying when available.
 
 Generated protobuf adapters declare their Go method types and install binary, JSON, clone, equality, and reset forwarding methods through the shared protobuf bridge. Installation occurs in the class static block, captures the declaring constructor for nil receiver calls, and preserves non-enumerable prototype methods. Handwritten methods and native proto-text bodies remain on their declaring classes.

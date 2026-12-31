@@ -42,7 +42,7 @@ export class embeddedMutex {
 		() => new embeddedMutex(),
 		() => [{ name: "Lock", args: [], returns: [], pointerReceiver: true }, { name: "TryLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Unlock", args: [], returns: [], pointerReceiver: true }],
 		embeddedMutex,
-		() => [{ name: "Mutex", key: "Mutex", type: "sync.Mutex", anonymous: true, goSize: [8, 4] }, { name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
+		() => [{ name: "Mutex", key: "Mutex", type: __goscriptStatic0(), anonymous: true, goSize: [8, 4] }, { name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
@@ -100,7 +100,7 @@ export class embeddedRWMutex {
 		() => new embeddedRWMutex(),
 		() => [{ name: "Lock", args: [], returns: [], pointerReceiver: true }, { name: "RLock", args: [], returns: [], pointerReceiver: true }, { name: "RLocker", args: [], returns: [{ type: "sync.Locker" }], pointerReceiver: true }, { name: "RUnlock", args: [], returns: [], pointerReceiver: true }, { name: "TryLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "TryRLock", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("bool") }], pointerReceiver: true }, { name: "Unlock", args: [], returns: [], pointerReceiver: true }],
 		embeddedRWMutex,
-		() => [{ name: "RWMutex", key: "RWMutex", type: "sync.RWMutex", anonymous: true, goSize: [24, 4] }, { name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
+		() => [{ name: "RWMutex", key: "RWMutex", type: __goscriptStatic1(), anonymous: true, goSize: [24, 4] }, { name: "value", key: "value", type: /* @__PURE__ */ $.basicType("int") }]
 	)
 }
 
@@ -134,7 +134,7 @@ export class queue {
 		const q$: queue = q == null ? $.pointerTarget<queue>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queue>(q)
 		await (q$ as queue).Mu.Lock()
 		if ((q$ as queue).Cond.L == null) {
-			;(q$ as queue).Cond.L = $.interfaceValue<sync.Locker | null>($.fieldRef((q$ as queue), "Mu"), "*sync.Mutex", __goscriptStatic0())
+			;(q$ as queue).Cond.L = $.interfaceValue<sync.Locker | null>($.fieldRef((q$ as queue), "Mu"), "*sync.Mutex", __goscriptStatic3())
 		}
 	}
 
@@ -143,7 +143,7 @@ export class queue {
 		using __defer = new $.DisposableStack()
 		const q$: queue = q == null ? $.pointerTarget<queue>(q) : (q as any).__isVarRef === true ? (q as any).value : (q as any).__goValue === undefined ? (q as any) : $.pointerTarget<queue>(q)
 		await (q !== null && (q as any).__isVarRef !== true && (q as any).__goValue === undefined ? ((q as any) as queue).lockAndInit() : queue.prototype.lockAndInit.call(q))
-		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef((q$ as queue), "Mu")), __goscriptStatic1(), "sync.(*Mutex).Unlock-fm")
+		const __goscriptDeferCallee0 = $.functionValue(((__receiver) => () => (__receiver !== null && (__receiver as any).__isVarRef !== true && (__receiver as any).__goValue === undefined ? ((__receiver as any) as sync.Mutex).Unlock() : sync.Mutex.prototype.Unlock.call($.pointerValue<sync.Mutex>(__receiver))))($.fieldRef((q$ as queue), "Mu")), __goscriptStatic4(), "sync.(*Mutex).Unlock-fm")
 		__defer.defer(() => { __goscriptDeferCallee0() })
 		while ($.sliceLen((q$ as queue).items) == 0) {
 			await (q$ as queue).Cond.Wait()
@@ -167,7 +167,7 @@ export class queue {
 		() => new queue(),
 		() => [{ name: "lockAndInit", args: [], returns: [], pointerReceiver: true }, { name: "pop", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "push", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		queue,
-		() => [{ name: "Mu", key: "Mu", type: "sync.Mutex", goSize: [8, 4] }, { name: "Cond", key: "Cond", type: "sync.Cond", goSize: [56, 8] }, { name: "items", key: "items", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }]
+		() => [{ name: "Mu", key: "Mu", type: __goscriptStatic0(), goSize: [8, 4] }, { name: "Cond", key: "Cond", type: __goscriptStatic2(), goSize: [56, 8] }, { name: "items", key: "items", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }]
 	)
 }
 
@@ -217,17 +217,17 @@ export async function main(): globalThis.Promise<void> {
 	await once.value.Do($.functionValue(async () => {
 		counter++
 		await $.println("Once function executed, counter:", counter)
-	}, __goscriptStatic1()))
+	}, __goscriptStatic4()))
 	await once.value.Do($.functionValue(async () => {
 		counter++
 		await $.println("This should not execute")
-	}, __goscriptStatic1()))
+	}, __goscriptStatic4()))
 	await $.println("Final counter:", counter)
 
 	// Test OnceFunc
 	let onceFunc: (() => void) | null = sync.OnceFunc($.functionValue(async () => {
 		await $.println("OnceFunc executed")
-	}, __goscriptStatic1()))
+	}, __goscriptStatic4()))
 	void (__goscriptAwait = onceFunc!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	void (__goscriptAwait = onceFunc!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 
@@ -235,7 +235,7 @@ export async function main(): globalThis.Promise<void> {
 	let onceValue: (() => number | globalThis.Promise<number>) | null = (sync.OnceValue($.functionValue(async (): globalThis.Promise<number> => {
 		await $.println("OnceValue function executed")
 		return 42
-	}, __goscriptStatic2())) as (() => number | globalThis.Promise<number>) | null)
+	}, __goscriptStatic5())) as (() => number | globalThis.Promise<number>) | null)
 	let val1 = (__goscriptAwait = onceValue!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	let val2 = (__goscriptAwait = onceValue!(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait)
 	await $.println("OnceValue results:", val1, val2)
@@ -287,7 +287,7 @@ export async function main(): globalThis.Promise<void> {
 	await m.value.Range($.functionValue(async (key: any, value: any): globalThis.Promise<boolean> => {
 		await $.println("Range:", key, "->", value)
 		return true
-	}, __goscriptStatic3()))
+	}, __goscriptStatic6()))
 
 	m.value.Delete("key1")
 	{
@@ -301,7 +301,7 @@ export async function main(): globalThis.Promise<void> {
 	let pool = new sync.Pool({New: $.functionValue(async (): globalThis.Promise<any> => {
 		await $.println("Pool creating new object")
 		return "new object"
-	}, __goscriptStatic4())})
+	}, __goscriptStatic7())})
 
 	let obj1 = await (pool !== null && (pool as any).__isVarRef !== true && (pool as any).__goValue === undefined ? ((pool as any) as sync.Pool).Get() : sync.Pool.prototype.Get.call($.pointerValue<sync.Pool>(pool)))
 	await $.println("Got from pool:", obj1)
@@ -337,7 +337,7 @@ export async function mapKeys(): globalThis.Promise<void> {
 			return this
 		}
 
-		static __typeInfo = __goscriptType5 ??= $.registerStructType(
+		static __typeInfo = __goscriptType8 ??= $.registerStructType(
 			"main.point",
 			() => new point(),
 			[],
@@ -368,15 +368,15 @@ export async function mapKeys(): globalThis.Promise<void> {
 	// Every method hashes its key, even on an empty map.
 	for (let __goscriptRangeTarget1 = $.arrayToSlice<((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => void) | null>([$.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
 		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).Load(key) : sync.Map.prototype.Load.call($.pointerValue<sync.Map>(m), key))
-	}, __goscriptStatic6()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+	}, __goscriptStatic9()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
 		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).Store(key, $.basicInterfaceValue(1, "int")) : sync.Map.prototype.Store.call($.pointerValue<sync.Map>(m), key, $.basicInterfaceValue(1, "int")))
-	}, __goscriptStatic6()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+	}, __goscriptStatic9()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
 		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).Delete(key) : sync.Map.prototype.Delete.call($.pointerValue<sync.Map>(m), key))
-	}, __goscriptStatic6()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+	}, __goscriptStatic9()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
 		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).LoadOrStore(key, $.basicInterfaceValue(1, "int")) : sync.Map.prototype.LoadOrStore.call($.pointerValue<sync.Map>(m), key, $.basicInterfaceValue(1, "int")))
-	}, __goscriptStatic6()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
+	}, __goscriptStatic9()), $.functionValue((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => {
 		void (m !== null && (m as any).__isVarRef !== true && (m as any).__goValue === undefined ? ((m as any) as sync.Map).CompareAndDelete(key, $.basicInterfaceValue(1, "int")) : sync.Map.prototype.CompareAndDelete.call($.pointerValue<sync.Map>(m), key, $.basicInterfaceValue(1, "int")))
-	}, __goscriptStatic6())]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
+	}, __goscriptStatic9())]), __goscriptRangeWindow1 = $.sliceRange(__goscriptRangeTarget1), i = 0; i < __goscriptRangeWindow1.length; i++) {
 		let use = (__goscriptRangeWindow1.backing[__goscriptRangeWindow1.offset + i] as ((m: sync.Map | $.VarRef<sync.Map> | null, key: any) => void) | null)
 		await (async () => {
 			const __defer = new $.AsyncDisposableStack()
@@ -419,40 +419,55 @@ export async function condZeroValue(): globalThis.Promise<void> {
 		await $.println("got:", await $.chanRecv(results))
 	}
 
-	let c = sync.NewCond($.pointerValueOrNil($.interfaceValue<sync.Locker | null>(new sync.Mutex(), "*sync.Mutex", __goscriptStatic0()))!)
+	let c = sync.NewCond($.pointerValueOrNil($.interfaceValue<sync.Locker | null>(new sync.Mutex(), "*sync.Mutex", __goscriptStatic3()))!)
 	await $.println("NewCond L is nil:", $.pointerValue<sync.Cond>(c).L == null)
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("sync.Mutex"), "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("sync.Mutex", "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods("sync.RWMutex", "sync.RWMutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("RLock", [], [], true), $.methodSignature("RLocker", [], ["sync.Locker"], true), $.methodSignature("RUnlock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("TryRLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods("sync.Cond", "sync.Cond", () => [$.methodSignature("Broadcast", [], [], true), $.methodSignature("Signal", [], [], true), $.methodSignature("Wait", [], [], true)]))
 }
 
 var __goscriptStatic3$value: any
 function __goscriptStatic3(): any {
-	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+	return __goscriptStatic3$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("sync.Mutex"), "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 var __goscriptStatic4$value: any
 function __goscriptStatic4(): any {
-	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+	return __goscriptStatic4$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
-var __goscriptType5: any
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= (({ kind: $.TypeKind.Function, params: [], results: [/* @__PURE__ */ $.basicType("int")] } as $.FunctionTypeInfo))
+}
 
 var __goscriptStatic6$value: any
 function __goscriptStatic6(): any {
-	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic6$value ??= (({ kind: $.TypeKind.Function, params: [{ kind: $.TypeKind.Interface, methods: [] }, { kind: $.TypeKind.Interface, methods: [] }], results: [/* @__PURE__ */ $.basicType("bool")] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic7$value: any
+function __goscriptStatic7(): any {
+	return __goscriptStatic7$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+}
+
+var __goscriptType8: any
+
+var __goscriptStatic9$value: any
+function __goscriptStatic9(): any {
+	return __goscriptStatic9$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.pointerType("sync.Map"), { kind: $.TypeKind.Interface, methods: [] }], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

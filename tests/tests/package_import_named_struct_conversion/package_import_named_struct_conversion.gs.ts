@@ -27,7 +27,7 @@ export class LocalTime {
 		() => new LocalTime(),
 		[],
 		LocalTime,
-		() => [{ name: "wall", key: "wall", type: /* @__PURE__ */ $.basicType("uint64") }, { name: "ext", key: "ext", type: /* @__PURE__ */ $.basicType("int64") }, { name: "loc", key: "loc", type: /* @__PURE__ */ $.pointerType("time.Location") }]
+		() => [{ name: "wall", key: "wall", type: /* @__PURE__ */ $.basicType("uint64") }, { name: "ext", key: "ext", type: /* @__PURE__ */ $.basicType("int64") }, { name: "loc", key: "loc", type: __goscriptStatic0() }]
 	)
 }
 
@@ -109,6 +109,11 @@ export async function main(): globalThis.Promise<void> {
 	$.mapSet(seen, (later).clone(), 5)
 	await $.println("compare:", $.structEqual(second, same), $.structEqual(second, later), $.comparableEqual($.structInterfaceValue((second).clone(), "main.LocalTime", "main.LocalTime"), $.structInterfaceValue((same).clone(), "main.LocalTime", "main.LocalTime")))
 	await $.println("keys:", $.len(seen), $.mapGet<LocalTime, number, number>(seen, second, 0)[0], $.mapGet<LocalTime, number, number>(seen, later, 0)[0])
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("time.Location"), "time.Location", () => [$.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true)]))
 }
 
 var __goscriptAwait: any

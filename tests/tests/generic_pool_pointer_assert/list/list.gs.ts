@@ -156,7 +156,7 @@ export class List {
 		() => new List(),
 		() => [{ name: "Front", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("list.Element") }], pointerReceiver: true }, { name: "Init", args: [], returns: [{ type: /* @__PURE__ */ $.pointerType("list.List") }], pointerReceiver: true }, { name: "Len", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }], pointerReceiver: true }, { name: "PushFront", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("list.Element") }], pointerReceiver: true }, { name: "insert", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("list.Element") }], pointerReceiver: true }, { name: "insertValue", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.pointerType("list.Element") }], pointerReceiver: true }],
 		List,
-		() => [{ name: "root", key: "root", type: "list.Element" }, { name: "len", key: "len", type: /* @__PURE__ */ $.basicType("int") }, { name: "pool", key: "pool", type: /* @__PURE__ */ $.pointerType("sync.Pool") }]
+		() => [{ name: "root", key: "root", type: "list.Element" }, { name: "len", key: "len", type: /* @__PURE__ */ $.basicType("int") }, { name: "pool", key: "pool", type: __goscriptStatic1() }]
 	)
 }
 
@@ -174,4 +174,9 @@ export function NewWithPool(__typeArgs: $.GenericTypeArgs | undefined, pool: syn
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
 	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [{ kind: $.TypeKind.Interface, methods: [] }] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic1$value: any
+function __goscriptStatic1(): any {
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("sync.Pool"), "sync.Pool", () => [$.methodSignature("Get", [], [{ kind: $.TypeKind.Interface, methods: [] }], true), $.methodSignature("Put", [["x", { kind: $.TypeKind.Interface, methods: [] }]], [], true)]))
 }

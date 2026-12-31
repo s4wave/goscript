@@ -27,7 +27,7 @@ export class holder {
 		() => new holder(),
 		[],
 		holder,
-		() => [{ name: "w", key: "w", type: "io.Writer" }]
+		() => [{ name: "w", key: "w", type: __goscriptStatic0() }]
 	)
 }
 
@@ -42,6 +42,11 @@ export async function main(): globalThis.Promise<void> {
 		return
 	}
 	await $.println("writer present")
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("io.Writer", "io.Writer", () => [$.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]])]))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -77,7 +77,7 @@ export class wrapped {
 		() => new wrapped(),
 		() => [{ name: "Deadline", args: [], returns: [{ type: "time.Time" }, { type: /* @__PURE__ */ $.basicType("bool") }] }, { name: "Done", args: [], returns: [{ type: /* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive") }] }, { name: "Err", args: [], returns: [{ type: "error" }] }, { name: "Value", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: { kind: $.TypeKind.Interface, methods: [] } }] }],
 		wrapped,
-		() => [{ name: "Context", key: "Context", type: "context.Context", anonymous: true }]
+		() => [{ name: "Context", key: "Context", type: __goscriptStatic0(), anonymous: true }]
 	)
 }
 
@@ -225,26 +225,31 @@ export async function misuse(): globalThis.Promise<void> {
 		} finally {
 			await __defer.dispose()
 		}
-	}, __goscriptStatic0())
+	}, __goscriptStatic1())
 	await _try($.functionValue(() => {
 		context.WithValue($.pointerValueOrNil(context.Background())!, null, $.basicInterfaceValue(1, "int"))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic2()))
 	await _try($.functionValue(() => {
 		context.WithValue($.pointerValueOrNil(context.Background())!, $.interfaceValue($.arrayToSlice<number>([]), "[]int", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int"))), $.basicInterfaceValue(1, "int"))
-	}, __goscriptStatic1()))
+	}, __goscriptStatic2()))
 	await _try($.functionValue(() => {
 		context.WithCancel(null!)
-	}, __goscriptStatic1()))
+	}, __goscriptStatic2()))
 }
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("context.Context", "context.Context", () => [$.methodSignature("Deadline", [], [["deadline", "time.Time"], ["ok", /* @__PURE__ */ $.basicType("bool")]]), $.methodSignature("Done", [], [/* @__PURE__ */ $.channelType({ kind: $.TypeKind.Struct, methods: [], fields: [] }, "receive")]), $.methodSignature("Err", [], ["error"]), $.methodSignature("Value", [["key", { kind: $.TypeKind.Interface, methods: [] }]], [{ kind: $.TypeKind.Interface, methods: [] }])]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo)], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

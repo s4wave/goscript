@@ -113,12 +113,12 @@ export class failWriter {
 		() => new failWriter(),
 		() => [{ name: "Write", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [{ type: /* @__PURE__ */ $.basicType("int") }, { type: "error" }], pointerReceiver: true }],
 		failWriter,
-		() => [{ name: "limit", key: "limit", type: /* @__PURE__ */ $.basicType("int") }, { name: "buf", key: "buf", type: "bytes.Buffer", goSize: [40, 8] }, { name: "err", key: "err", type: "error" }]
+		() => [{ name: "limit", key: "limit", type: /* @__PURE__ */ $.basicType("int") }, { name: "buf", key: "buf", type: __goscriptStatic0(), goSize: [40, 8] }, { name: "err", key: "err", type: "error" }]
 	)
 }
 
 export async function main(): globalThis.Promise<void> {
-	let reader = bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader("alpha beta\ngamma delta\n"), "*strings.Reader", __goscriptStatic0()))
+	let reader = bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader("alpha beta\ngamma delta\n"), "*strings.Reader", __goscriptStatic1()))
 	await $.println("Size:", (reader !== null && (reader as any).__isVarRef !== true && (reader as any).__goValue === undefined ? ((reader as any) as bufio.Reader).Size() : bufio.Reader.prototype.Size.call(reader)))
 	await $.println("Buffered:", (reader !== null && (reader as any).__isVarRef !== true && (reader as any).__goValue === undefined ? ((reader as any) as bufio.Reader).Buffered() : bufio.Reader.prototype.Buffered.call(reader)))
 
@@ -165,7 +165,7 @@ export async function main(): globalThis.Promise<void> {
 	let line: $.Slice<number> = __goscriptTuple7[0]
 	err = __goscriptTuple7[1]
 	await $.println("ReadSlice:", $.bytesToString(line), err == null)
-	let full = bufio.NewReaderSize($.interfaceValue<io.Reader | null>(strings.NewReader(strings.Repeat("x", 8) + "end"), "*strings.Reader", __goscriptStatic0()), 8)
+	let full = bufio.NewReaderSize($.interfaceValue<io.Reader | null>(strings.NewReader(strings.Repeat("x", 8) + "end"), "*strings.Reader", __goscriptStatic1()), 8)
 	let __goscriptTuple8: any = await (full !== null && (full as any).__isVarRef !== true && (full as any).__goValue === undefined ? ((full as any) as bufio.Reader).ReadSlice(101) : bufio.Reader.prototype.ReadSlice.call(full, 101))
 	let part: $.Slice<number> = __goscriptTuple8[0]
 	err = __goscriptTuple8[1]
@@ -182,7 +182,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("ReadString missing:", $.stringLen(tail), $.comparableEqual(err, io.EOF))
 
 	// Discard counts the bytes it skips, including a negative request.
-	let buffered = bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader("0123456789"), "*strings.Reader", __goscriptStatic0()))
+	let buffered = bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader("0123456789"), "*strings.Reader", __goscriptStatic1()))
 	let __goscriptTuple11: any = await (buffered !== null && (buffered as any).__isVarRef !== true && (buffered as any).__goValue === undefined ? ((buffered as any) as bufio.Reader).Discard(4) : bufio.Reader.prototype.Discard.call(buffered, 4))
 	let skipped: number = __goscriptTuple11[0]
 	err = __goscriptTuple11[1]
@@ -198,7 +198,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// A writer buffers writes until it fills or flushes.
 	let out = $.varRef($.markAsStructValue(new bytes.Buffer()))
-	let writer = bufio.NewWriterSize($.interfaceValue<io.Writer | null>(out, "*bytes.Buffer", __goscriptStatic1()), 8)
+	let writer = bufio.NewWriterSize($.interfaceValue<io.Writer | null>(out, "*bytes.Buffer", __goscriptStatic2()), 8)
 	await $.println("Writer Size/Available/Buffered:", (writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as bufio.Writer).Size() : bufio.Writer.prototype.Size.call(writer)), (writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as bufio.Writer).Available() : bufio.Writer.prototype.Available.call(writer)), (writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as bufio.Writer).Buffered() : bufio.Writer.prototype.Buffered.call(writer)))
 	let __goscriptTuple14: any = await (writer !== null && (writer as any).__isVarRef !== true && (writer as any).__goValue === undefined ? ((writer as any) as bufio.Writer).WriteString("ab") : bufio.Writer.prototype.WriteString.call(writer, "ab"))
 	let n: number = __goscriptTuple14[0]
@@ -218,7 +218,7 @@ export async function main(): globalThis.Promise<void> {
 
 	// WriteRune reports the byte width of the rune it wrote.
 	let wide = $.varRef($.markAsStructValue(new bytes.Buffer()))
-	let wideW = bufio.NewWriterSize($.interfaceValue<io.Writer | null>(wide, "*bytes.Buffer", __goscriptStatic1()), 8)
+	let wideW = bufio.NewWriterSize($.interfaceValue<io.Writer | null>(wide, "*bytes.Buffer", __goscriptStatic2()), 8)
 	let __goscriptTuple17: any = await (wideW !== null && (wideW as any).__isVarRef !== true && (wideW as any).__goValue === undefined ? ((wideW as any) as bufio.Writer).WriteRune(0x4e16) : bufio.Writer.prototype.WriteRune.call(wideW, 0x4e16))
 	n = __goscriptTuple17[0]
 	err = __goscriptTuple17[1]
@@ -230,8 +230,8 @@ export async function main(): globalThis.Promise<void> {
 
 	// ReadFrom drains a reader into the writer.
 	let copied = $.varRef($.markAsStructValue(new bytes.Buffer()))
-	let drain = bufio.NewWriter($.interfaceValue<io.Writer | null>(copied, "*bytes.Buffer", __goscriptStatic1()))
-	let __goscriptTuple19: any = await (drain !== null && (drain as any).__isVarRef !== true && (drain as any).__goValue === undefined ? ((drain as any) as bufio.Writer).ReadFrom($.interfaceValue<io.Reader | null>(strings.NewReader("streamed text"), "*strings.Reader", __goscriptStatic0())) : bufio.Writer.prototype.ReadFrom.call(drain, $.interfaceValue<io.Reader | null>(strings.NewReader("streamed text"), "*strings.Reader", __goscriptStatic0())))
+	let drain = bufio.NewWriter($.interfaceValue<io.Writer | null>(copied, "*bytes.Buffer", __goscriptStatic2()))
+	let __goscriptTuple19: any = await (drain !== null && (drain as any).__isVarRef !== true && (drain as any).__goValue === undefined ? ((drain as any) as bufio.Writer).ReadFrom($.interfaceValue<io.Reader | null>(strings.NewReader("streamed text"), "*strings.Reader", __goscriptStatic1())) : bufio.Writer.prototype.ReadFrom.call(drain, $.interfaceValue<io.Reader | null>(strings.NewReader("streamed text"), "*strings.Reader", __goscriptStatic1())))
 	let _from: bigint = __goscriptTuple19[0]
 	err = __goscriptTuple19[1]
 	await $.println("ReadFrom:", _from, err == null, copied.value.String())
@@ -253,48 +253,48 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("ReadAll short:", $.bytesToString(all), err == null)
 
 	// Scanner tokens split on words, lines, runes and bytes.
-	let scanner: bufio.Scanner | $.VarRef<bufio.Scanner> | null = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("one two\nthree\n"), "*strings.Reader", __goscriptStatic0()))
+	let scanner: bufio.Scanner | $.VarRef<bufio.Scanner> | null = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("one two\nthree\n"), "*strings.Reader", __goscriptStatic1()))
 	void (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Split(bufio.ScanWords) : bufio.Scanner.prototype.Split.call(scanner, bufio.ScanWords))
 	let words = 0
 	while (await (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Scan() : bufio.Scanner.prototype.Scan.call(scanner))) {
 		words++
 	}
 	await $.println("ScanWords:", words, (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Err() : bufio.Scanner.prototype.Err.call(scanner)) == null)
-	scanner = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("a\nb\n"), "*strings.Reader", __goscriptStatic0()))
+	scanner = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("a\nb\n"), "*strings.Reader", __goscriptStatic1()))
 	let lines = 0
 	while (await (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Scan() : bufio.Scanner.prototype.Scan.call(scanner))) {
 		lines++
 	}
 	await $.println("ScanLines:", lines)
-	scanner = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("\xe4\xb8\x96\xe7\x95\x8c"), "*strings.Reader", __goscriptStatic0()))
+	scanner = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("\xe4\xb8\x96\xe7\x95\x8c"), "*strings.Reader", __goscriptStatic1()))
 	void (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Split(bufio.ScanRunes) : bufio.Scanner.prototype.Split.call(scanner, bufio.ScanRunes))
 	let runes = 0
 	while (await (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Scan() : bufio.Scanner.prototype.Scan.call(scanner))) {
 		runes++
 	}
 	await $.println("ScanRunes:", runes)
-	scanner = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("abc"), "*strings.Reader", __goscriptStatic0()))
+	scanner = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("abc"), "*strings.Reader", __goscriptStatic1()))
 	void (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Split(bufio.ScanBytes) : bufio.Scanner.prototype.Split.call(scanner, bufio.ScanBytes))
 	let nbytes = 0
 	while (await (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as bufio.Scanner).Scan() : bufio.Scanner.prototype.Scan.call(scanner))) {
 		nbytes++
 	}
 	await $.println("ScanBytes:", nbytes)
-	let big = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader(strings.Repeat("z", 20)), "*strings.Reader", __goscriptStatic0()))
+	let big = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader(strings.Repeat("z", 20)), "*strings.Reader", __goscriptStatic1()))
 	void (big !== null && (big as any).__isVarRef !== true && (big as any).__goValue === undefined ? ((big as any) as bufio.Scanner).Buffer($.makeSlice<number>(4, undefined, "byte"), 8) : bufio.Scanner.prototype.Buffer.call(big, $.makeSlice<number>(4, undefined, "byte"), 8))
 	await $.println("Scan too long:", await (big !== null && (big as any).__isVarRef !== true && (big as any).__goValue === undefined ? ((big as any) as bufio.Scanner).Scan() : bufio.Scanner.prototype.Scan.call(big)), $.comparableEqual((big !== null && (big as any).__isVarRef !== true && (big as any).__goValue === undefined ? ((big as any) as bufio.Scanner).Err() : bufio.Scanner.prototype.Err.call(big)), bufio.ErrTooLong))
 	await $.println("MaxScanTokenSize:", 65536)
 
 	// Scanner stops at the first error a split function returns.
-	let stop = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("xxxx"), "*strings.Reader", __goscriptStatic0()))
+	let stop = bufio.NewScanner($.interfaceValue<io.Reader | null>(strings.NewReader("xxxx"), "*strings.Reader", __goscriptStatic1()))
 	bufio.Scanner.prototype.Split.call(stop, $.functionValue((data: $.Slice<number>, atEOF: boolean): [number, $.Slice<number>, $.GoError] => {
 		return [0, null, errors.New("stop here")]
-	}, __goscriptStatic2()))
+	}, __goscriptStatic3()))
 	await $.println("Scan error:", await (stop !== null && (stop as any).__isVarRef !== true && (stop as any).__goValue === undefined ? ((stop as any) as bufio.Scanner).Scan() : bufio.Scanner.prototype.Scan.call(stop)), ((stop !== null && (stop as any).__isVarRef !== true && (stop as any).__goValue === undefined ? ((stop as any) as bufio.Scanner).Err() : bufio.Scanner.prototype.Err.call(stop)) != null) && ($.stringEqual((__goscriptAwait = $.pointerValue<Exclude<$.GoError, null>>((stop !== null && (stop as any).__isVarRef !== true && (stop as any).__goValue === undefined ? ((stop as any) as bufio.Scanner).Err() : bufio.Scanner.prototype.Err.call(stop))).Error(), __goscriptAwait instanceof Promise ? await __goscriptAwait : __goscriptAwait), "stop here")))
 
 	// ReadWriter reads through its Reader and writes through its Writer.
 	let rwOut = $.varRef($.markAsStructValue(new bytes.Buffer()))
-	let rw = bufio.NewReadWriter(bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader("in"), "*strings.Reader", __goscriptStatic0())), bufio.NewWriter($.interfaceValue<io.Writer | null>(rwOut, "*bytes.Buffer", __goscriptStatic1())))
+	let rw = bufio.NewReadWriter(bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader("in"), "*strings.Reader", __goscriptStatic1())), bufio.NewWriter($.interfaceValue<io.Writer | null>(rwOut, "*bytes.Buffer", __goscriptStatic2())))
 	let __goscriptTuple22: any = await $.pointerValue<bufio.Reader>($.pointerValue<bufio.ReadWriter>(rw).Reader).ReadByte()
 	let got: number = __goscriptTuple22[0]
 	err = __goscriptTuple22[1]
@@ -304,7 +304,7 @@ export async function main(): globalThis.Promise<void> {
 	await $.println("ReadWriter write:", err == null, await $.pointerValue<bufio.Writer>($.pointerValue<bufio.ReadWriter>(rw).Writer).Flush() == null, rwOut.value.String())
 
 	// Errors a reader reports reach the caller.
-	let failing = bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader(""), "*strings.Reader", __goscriptStatic0()))
+	let failing = bufio.NewReader($.interfaceValue<io.Reader | null>(strings.NewReader(""), "*strings.Reader", __goscriptStatic1()))
 	let __goscriptTuple24: any = await (failing !== null && (failing as any).__isVarRef !== true && (failing as any).__goValue === undefined ? ((failing as any) as bufio.Reader).ReadByte() : bufio.Reader.prototype.ReadByte.call(failing))
 	err = __goscriptTuple24[1]
 	await $.println("ReadByte at EOF:", $.comparableEqual(err, io.EOF))
@@ -317,17 +317,22 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("bytes.Buffer", "bytes.Buffer", () => [$.methodSignature("Available", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("AvailableBuffer", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Next", [["n", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Peek", [["n", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadBytes", [["delim", /* @__PURE__ */ $.basicType("uint8")]], [["line", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["err", "error"]], true), $.methodSignature("ReadFrom", [["r", "io.Reader"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true), $.methodSignature("ReadRune", [], [["r", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadString", [["delim", /* @__PURE__ */ $.basicType("uint8")]], [["line", /* @__PURE__ */ $.basicType("string")], ["err", "error"]], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Truncate", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("bytes.Buffer"), "bytes.Buffer", () => [$.methodSignature("Available", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("AvailableBuffer", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Next", [["n", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Peek", [["n", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadBytes", [["delim", /* @__PURE__ */ $.basicType("uint8")]], [["line", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["err", "error"]], true), $.methodSignature("ReadFrom", [["r", "io.Reader"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true), $.methodSignature("ReadRune", [], [["r", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadString", [["delim", /* @__PURE__ */ $.basicType("uint8")]], [["line", /* @__PURE__ */ $.basicType("string")], ["err", "error"]], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Truncate", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+	return __goscriptStatic1$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("strings.Reader"), "strings.Reader", () => [$.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Read", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadAt", [["b", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["off", /* @__PURE__ */ $.basicType("int64")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadRune", [], [["ch", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("Reset", [["s", /* @__PURE__ */ $.basicType("string")]], [], true), $.methodSignature("Seek", [["offset", /* @__PURE__ */ $.basicType("int64")], ["whence", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.basicType("int64"), "error"], true), $.methodSignature("Size", [], [/* @__PURE__ */ $.basicType("int64")], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
 }
 
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
-	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"] } as $.FunctionTypeInfo))
+	return __goscriptStatic2$value ??= ($.overrideTypeMethods(/* @__PURE__ */ $.pointerType("bytes.Buffer"), "bytes.Buffer", () => [$.methodSignature("Available", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("AvailableBuffer", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Bytes", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Cap", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Grow", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("Len", [], [/* @__PURE__ */ $.basicType("int")], true), $.methodSignature("Next", [["n", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], true), $.methodSignature("Peek", [["n", /* @__PURE__ */ $.basicType("int")]], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"], true), $.methodSignature("Read", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadByte", [], [/* @__PURE__ */ $.basicType("uint8"), "error"], true), $.methodSignature("ReadBytes", [["delim", /* @__PURE__ */ $.basicType("uint8")]], [["line", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["err", "error"]], true), $.methodSignature("ReadFrom", [["r", "io.Reader"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true), $.methodSignature("ReadRune", [], [["r", /* @__PURE__ */ $.basicType("int32")], ["size", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("ReadString", [["delim", /* @__PURE__ */ $.basicType("uint8")]], [["line", /* @__PURE__ */ $.basicType("string")], ["err", "error"]], true), $.methodSignature("Reset", [], [], true), $.methodSignature("String", [], [/* @__PURE__ */ $.basicType("string")], true), $.methodSignature("Truncate", [["n", /* @__PURE__ */ $.basicType("int")]], [], true), $.methodSignature("UnreadByte", [], ["error"], true), $.methodSignature("UnreadRune", [], ["error"], true), $.methodSignature("Write", [["p", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteByte", [["c", /* @__PURE__ */ $.basicType("uint8")]], ["error"], true), $.methodSignature("WriteRune", [["r", /* @__PURE__ */ $.basicType("int32")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteString", [["s", /* @__PURE__ */ $.basicType("string")]], [["n", /* @__PURE__ */ $.basicType("int")], ["err", "error"]], true), $.methodSignature("WriteTo", [["w", "io.Writer"]], [["n", /* @__PURE__ */ $.basicType("int64")], ["err", "error"]], true)]))
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= (({ kind: $.TypeKind.Function, params: [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), /* @__PURE__ */ $.basicType("bool")], results: [/* @__PURE__ */ $.basicType("int"), /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any

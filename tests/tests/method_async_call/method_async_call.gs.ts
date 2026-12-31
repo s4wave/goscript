@@ -38,7 +38,7 @@ export class FileTracker {
 		() => new FileTracker(),
 		() => [{ name: "AddLine", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [], pointerReceiver: true }],
 		FileTracker,
-		() => [{ name: "mutex", key: "mutex", type: "sync.Mutex", goSize: [8, 4] }, { name: "lines", key: "lines", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }]
+		() => [{ name: "mutex", key: "mutex", type: __goscriptStatic0(), goSize: [8, 4] }, { name: "lines", key: "lines", type: /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("int")) }]
 	)
 }
 
@@ -78,6 +78,11 @@ export async function main(): globalThis.Promise<void> {
 	let scanner = new Scanner(false, tracker)
 	void (scanner !== null && (scanner as any).__isVarRef !== true && (scanner as any).__goValue === undefined ? ((scanner as any) as Scanner).next() : Scanner.prototype.next.call(scanner))
 	await $.println($.sliceLen($.pointerValue<FileTracker>(tracker).lines))
+}
+
+var __goscriptStatic0$value: any
+function __goscriptStatic0(): any {
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("sync.Mutex", "sync.Mutex", () => [$.methodSignature("Lock", [], [], true), $.methodSignature("TryLock", [], [/* @__PURE__ */ $.basicType("bool")], true), $.methodSignature("Unlock", [], [], true)]))
 }
 
 if ($.isMainScript(import.meta)) {

@@ -43,7 +43,7 @@ export class wrapped {
 		() => new wrapped(),
 		() => [{ name: "Encrypt", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }, { name: "BlockSize", args: [], returns: [{ type: /* @__PURE__ */ $.basicType("int") }] }, { name: "Decrypt", args: [{ type: { kind: $.TypeKind.Basic, name: "unknown" } }, { type: { kind: $.TypeKind.Basic, name: "unknown" } }], returns: [] }],
 		wrapped,
-		() => [{ name: "Block", key: "Block", type: "cipher.Block", anonymous: true }]
+		() => [{ name: "Block", key: "Block", type: __goscriptStatic0(), anonymous: true }]
 	)
 }
 
@@ -125,8 +125,8 @@ export async function testGCM(): globalThis.Promise<void> {
 		fmt.Println((err as any))
 		await _try("nonce", $.functionValue(async () => {
 			await (a !== null && (a as any).__isVarRef !== true && ((a as any).__goValue === undefined || (a as any).__goType?.charCodeAt(0) !== 42) ? (a as Exclude<cipher.AEAD, null>) : $.pointerValue<Exclude<cipher.AEAD, null>>(a)).Seal(null, $.goSlice(nonce, 1, undefined), text, null)
-		}, __goscriptStatic0()))
-	}, __goscriptStatic1())
+		}, __goscriptStatic1()))
+	}, __goscriptStatic2())
 	await show(...(cipher.NewGCM($.pointerValueOrNil(b)!) as [cipher.AEAD | null, $.GoError]))
 	await show(...(cipher.NewGCM($.structInterfaceValue<cipher.Block | null>(new wrapped(true, b), "main.wrapped", "main.wrapped")!) as [cipher.AEAD | null, $.GoError]))
 	await show(...(cipher.NewGCMWithNonceSize($.pointerValueOrNil(b)!, 16) as [cipher.AEAD | null, $.GoError]))
@@ -146,31 +146,31 @@ export async function testSizes(): globalThis.Promise<void> {
 	let buf = $.makeSlice<number>(64, undefined, "byte")
 	await _try("iv cbc", $.functionValue(() => {
 		cipher.NewCBCEncrypter($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 15))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("iv ctr", $.functionValue(() => {
 		cipher.NewCTR($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 17))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("iv cfb", $.functionValue(() => {
 		cipher.NewCFBDecrypter($.pointerValueOrNil(b)!, null)
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("blocks", $.functionValue(() => {
 		$.pointerValue<Exclude<cipher.BlockMode, null>>(cipher.NewCBCEncrypter($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 16))).CryptBlocks(buf, $.goSlice(buf, undefined, 17))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("short", $.functionValue(() => {
 		$.pointerValue<Exclude<cipher.BlockMode, null>>(cipher.NewCBCDecrypter($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 16))).CryptBlocks($.goSlice(buf, undefined, 16), $.goSlice(buf, undefined, 32))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("overlap", $.functionValue(() => {
 		$.pointerValue<Exclude<cipher.BlockMode, null>>(cipher.NewCBCEncrypter($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 16))).CryptBlocks($.goSlice(buf, 1, undefined), $.goSlice(buf, undefined, 32))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("stream", $.functionValue(() => {
 		$.pointerValue<Exclude<cipher.Stream, null>>(cipher.NewCTR($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 16))).XORKeyStream($.goSlice(buf, undefined, 3), $.goSlice(buf, undefined, 4))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("stream overlap", $.functionValue(() => {
 		$.pointerValue<Exclude<cipher.Stream, null>>(cipher.NewOFB($.pointerValueOrNil(b)!, $.goSlice(buf, undefined, 16))).XORKeyStream($.goSlice(buf, 1, undefined), $.goSlice(buf, undefined, 32))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	await _try("block", $.functionValue(() => {
 		void (b !== null && (b as any).__isVarRef !== true && ((b as any).__goValue === undefined || (b as any).__goType?.charCodeAt(0) !== 42) ? (b as Exclude<cipher.Block, null>) : $.pointerValue<Exclude<cipher.Block, null>>(b)).Encrypt(buf, $.goSlice(buf, undefined, 15))
-	}, __goscriptStatic0()))
+	}, __goscriptStatic1()))
 	let [, err] = aes.NewCipher($.goSlice(buf, undefined, 15))
 	let [, ok] = $.typeAssertTuple<aes.KeySizeError>(err, /* @__PURE__ */ $.basicType("int", "aes.KeySizeError"))
 	fmt.Println((err as any), ok)
@@ -187,12 +187,17 @@ export async function main(): globalThis.Promise<void> {
 
 var __goscriptStatic0$value: any
 function __goscriptStatic0(): any {
-	return __goscriptStatic0$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic0$value ??= ($.overrideTypeMethods("cipher.Block", "cipher.Block", () => [$.methodSignature("BlockSize", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("Decrypt", [["dst", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["src", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]]), $.methodSignature("Encrypt", [["dst", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))], ["src", /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8"))]])]))
 }
 
 var __goscriptStatic1$value: any
 function __goscriptStatic1(): any {
-	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: ["cipher.AEAD", "error"], results: [] } as $.FunctionTypeInfo))
+	return __goscriptStatic1$value ??= (({ kind: $.TypeKind.Function, params: [], results: [] } as $.FunctionTypeInfo))
+}
+
+var __goscriptStatic2$value: any
+function __goscriptStatic2(): any {
+	return __goscriptStatic2$value ??= (({ kind: $.TypeKind.Function, params: ["cipher.AEAD", "error"], results: [] } as $.FunctionTypeInfo))
 }
 
 var __goscriptAwait: any
