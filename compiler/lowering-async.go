@@ -911,7 +911,7 @@ func (o *LoweringOwner) genericMethodDescriptorsForType(
 func (o *LoweringOwner) callsNilReceiver(ctx lowerFileContext, named *types.Named, method *types.Func) bool {
 	signature, _ := method.Type().(*types.Signature)
 	return signature != nil && signature.Recv() != nil && isPointerType(signature.Recv().Type()) &&
-		o.hasGeneratedClassShape(named.Origin()) &&
+		o.hasGeneratedStructPrototype(named.Origin()) &&
 		o.canSpellNamedType(ctx, named) &&
 		!crossPackageUnexportedNamedType(ctx, named)
 }

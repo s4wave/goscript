@@ -1241,7 +1241,10 @@ func (o *LoweringOwner) lowerAssignStmt(ctx lowerFileContext, stmt *ast.AssignSt
 		stmts, diagnostics := o.lowerTupleReassignmentStmt(ctx, stmt, right, diagnostics)
 		return append(prelude, stmts...), diagnostics
 	}
-	if len(stmt.Rhs) > 1 && len(stmt.Lhs) == len(stmt.Rhs) && stmt.Tok == token.ASSIGN {
+	// A short declaration can update an existing variable. Later expressions
+	// on the right must still see its old value, as in s, head := s[n:], s[:n].
+	if len(stmt.Rhs) > 1 && len(stmt.Lhs) == len(stmt.Rhs) &&
+		(stmt.Tok == token.ASSIGN || (stmt.Tok == token.DEFINE && !allShortAssignTargetsNew(ctx, stmt.Lhs))) {
 		return o.lowerParallelAssignStmt(ctx, stmt)
 	}
 

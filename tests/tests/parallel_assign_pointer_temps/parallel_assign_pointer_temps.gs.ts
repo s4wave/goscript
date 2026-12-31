@@ -185,6 +185,14 @@ export async function main(): globalThis.Promise<void> {
 	i.value = __goscriptTuple1[0]
 	$.sliceElems(s!)[$.sliceSlot(s!, __goscriptOperand7)] = __goscriptTuple1[1]
 	await $.println("tuple index:", $.plainSliceIndex(s!, 0), $.plainSliceIndex(s!, 1), $.plainSliceIndex(s!, 2), i.value)
+
+	let a = $.varRef(5)
+	let alias = a
+	let __goscriptAssign7_0: number = 9
+	let __goscriptAssign7_1: number = $.pointerValue<number>(alias)
+	a.value = __goscriptAssign7_0
+	let old: number = __goscriptAssign7_1
+	await $.println("old:", old, $.pointerValue<number>(alias))
 }
 
 var __goscriptStatic0$value: any

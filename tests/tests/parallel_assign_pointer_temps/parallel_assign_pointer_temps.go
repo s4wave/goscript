@@ -74,4 +74,9 @@ func main() {
 	i = 0
 	i, s[i] = pair()
 	println("tuple index:", s[0], s[1], s[2], i)
+
+	a := 5
+	alias := &a
+	a, old := 9, *alias
+	println("old:", old, *alias)
 }
