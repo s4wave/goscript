@@ -960,6 +960,9 @@ func (o *compilerCacheKeyOwner) sharedIdentity() string {
 	writeKeyField(&b, "schema", compilerCacheSchema)
 	writeCompilerIdentity(&b)
 	req := o.req
+	if req.HostSources {
+		writeKeyField(&b, "host-sources", runtime.GOOS+"/"+runtime.GOARCH)
+	}
 	for _, flag := range goScriptBuildFlags(req.BuildFlags) {
 		writeKeyField(&b, "build-flag", flag)
 	}

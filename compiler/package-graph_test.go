@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -89,6 +90,13 @@ func TestCompileRequestValidation(t *testing.T) {
 			code: "goscript/request:dependency-mode",
 		},
 		{
+			name: "host sources with automatic dependency emission",
+			req: owner.NewRequest(Config{
+				Dir: moduleDir, OutputPath: filepath.Join(t.TempDir(), "out"), HostSources: true,
+			}, []string{"."}),
+			code: "goscript/request:host-sources",
+		},
+		{
 			name: "runtime emission mode",
 			req: &CompileRequest{
 				Patterns:            []string{"."},
@@ -165,6 +173,65 @@ func TestPackageGraphReportsDependencyLoadErrors(t *testing.T) {
 		RuntimeEmissionMode: RuntimeEmissionModeEmit,
 	})
 	requireDiagnosticCode(t, diagnostics, "goscript/package-graph:load-error")
+}
+
+func TestPackageGraphHostSourceSelection(t *testing.T) {
+	if runtime.GOOS == "js" {
+		t.Skip("requires the native go command")
+	}
+	const module = "example.test/selection"
+	dir := writePackageGraphFixture(t, map[string]string{
+		"go.mod":              "module " + module + "\n\ngo 1.25.3\n",
+		"portable_js_wasm.go": "package selection\nconst Target = 1\n",
+		"host_" + runtime.GOOS + "_" + runtime.GOARCH + ".go": "package selection\nconst Target = 2\n",
+		"tag.go":   "//go:build goscript && custom && !cgo\n\npackage selection\nconst Enabled = Target\n",
+		"check.go": "package selection\nvar _ = Enabled\n",
+	})
+	// The process environment must neither select the target nor retain it
+	// after a request. Check the default on both sides of the host load.
+	t.Setenv("GOOS", "js")
+	t.Setenv("GOARCH", "wasm")
+	t.Setenv("CGO_ENABLED", "1")
+	conf := Config{Dir: dir, OutputPath: t.TempDir(), SkipDependencies: true, BuildFlags: []string{"-tags=custom"}}
+	conf.CacheRoot = t.TempDir()
+	owner := NewCompileRequestOwner()
+	target := "host_" + runtime.GOOS + "_" + runtime.GOARCH + ".go"
+	for _, host := range []bool{false, true, false} {
+		conf.HostSources = host
+		req := owner.NewRequest(conf, []string{"."})
+		graph := loadPackageGraph(t, req)
+		var names []string
+		for _, file := range graph.Nodes[0].CompiledGoFiles {
+			names = append(names, filepath.Base(file))
+		}
+		if !slices.Contains(names, "tag.go") || slices.Contains(names, target) != host || slices.Contains(names, "portable_js_wasm.go") == host {
+			t.Fatalf("HostSources=%v selected %v", host, names)
+		}
+		// Isolate the cache identity from any differences in package files.
+		other := *req
+		other.HostSources = !host
+		if newCompilerCacheKeyOwner(req, graph).identity == newCompilerCacheKeyOwner(&other, graph).identity {
+			t.Fatal("host and portable requests share a compiler cache key")
+		}
+		compiler, err := NewCompiler(&conf, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := compiler.CompilePackages(context.Background(), "."); err != nil {
+			t.Fatal(err)
+		}
+		out := filepath.Join(conf.OutputPath, "@goscript", module)
+		for _, name := range []string{target, "portable_js_wasm.go"} {
+			_, err := os.Stat(filepath.Join(out, strings.TrimSuffix(name, ".go")+".gs.ts"))
+			if (name == target) == host && err != nil {
+				t.Fatal(err)
+			}
+			if (name == target) != host && !os.IsNotExist(err) {
+				t.Fatalf("HostSources=%v left an unexpected output for %s: %v", host, name, err)
+			}
+		}
+		conf.OutputPath = t.TempDir()
+	}
 }
 
 func TestPackageGraphHonorsBuildFlags(t *testing.T) {
