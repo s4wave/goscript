@@ -643,13 +643,15 @@ func estimateLoweredStmtsSize(stmts []loweredStmt) int {
 // sortedStructDecls emits zero-value dependencies before their containing structs.
 func sortedStructDecls(decls []loweredDecl) []loweredDecl {
 	structs := make([]loweredDecl, 0)
-	names := make(map[string]bool)
+	// A single field default can construct multiple local types. Break
+	// ties in declaration order so map iteration cannot affect the output.
+	var names []string
 	for _, decl := range decls {
 		if decl.structType == nil {
 			continue
 		}
 		structs = append(structs, decl)
-		names[decl.structType.name] = true
+		names = append(names, decl.structType.name)
 	}
 	if len(structs) < 2 {
 		return structs
@@ -684,13 +686,13 @@ func sortedStructDecls(decls []loweredDecl) []loweredDecl {
 }
 
 // structZeroValueDeps finds local struct constructors referenced by field defaults.
-func structZeroValueDeps(structType *loweredStruct, names map[string]bool) []string {
+func structZeroValueDeps(structType *loweredStruct, names []string) []string {
 	var deps []string
 	for _, field := range structType.fields {
 		if !field.structValue {
 			continue
 		}
-		for name := range names {
+		for _, name := range names {
 			if name == structType.name {
 				continue
 			}
