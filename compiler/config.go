@@ -24,6 +24,10 @@ type Config struct {
 	// SkipDependencies compiles only the requested packages. By default the
 	// compiler also emits every package they import, so the output runs alone.
 	SkipDependencies bool
+	// HostSources selects Go files for the compiler host instead of js/wasm.
+	// The caller supplies imported packages, including platform services.
+	// Requires SkipDependencies. Cgo remains disabled.
+	HostSources bool
 	// DisableEmitBuiltin controls whether runtime packages are emitted.
 	DisableEmitBuiltin bool
 	// ProtobufTypeScriptBinding binds .pb.go files to sibling .pb.ts files.

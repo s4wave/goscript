@@ -35,7 +35,7 @@ func (o *PackageGraphOwner) LoadTestGraph(ctx context.Context, req *CompileReque
 	cfg := &packages.Config{
 		Context:    ctx,
 		Dir:        req.Dir,
-		Env:        goScriptLoaderEnv(),
+		Env:        req.loaderEnv(),
 		BuildFlags: goScriptBuildFlags(req.BuildFlags),
 		Tests:      true,
 		Mode: packages.NeedName |

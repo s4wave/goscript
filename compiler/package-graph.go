@@ -95,6 +95,16 @@ func goScriptLoaderEnv() []string {
 	return append(os.Environ(), "GOOS=js", "GOARCH=wasm", "CGO_ENABLED=0")
 }
 
+// Select files per request. A caller loading a platform-specific package
+// supplies the imported implementations separately. This only changes
+// Go build constraints, not the TypeScript runtime or its memory layout.
+func (req *CompileRequest) loaderEnv() []string {
+	if req.HostSources {
+		return append(os.Environ(), "GOOS="+runtime.GOOS, "GOARCH="+runtime.GOARCH, "CGO_ENABLED=0")
+	}
+	return goScriptLoaderEnv()
+}
+
 // LoadIdentity builds the package identity graph: names, files and imports,
 // without syntax or types. Check completes it.
 func (o *PackageGraphOwner) LoadIdentity(ctx context.Context, req *CompileRequest) (*PackageGraph, []Diagnostic) {
@@ -107,7 +117,7 @@ func (o *PackageGraphOwner) LoadIdentity(ctx context.Context, req *CompileReques
 	cfg := &packages.Config{
 		Context:    ctx,
 		Dir:        req.Dir,
-		Env:        goScriptLoaderEnv(),
+		Env:        req.loaderEnv(),
 		BuildFlags: goScriptBuildFlags(req.BuildFlags),
 		Tests:      req.Tests,
 		Mode:       packageGraphLoadMode,

@@ -16,6 +16,7 @@ goscript compile --package ./my-go-package --output ./output
 | `--output <dir>` | Root of the generated TypeScript tree. Default `./output`. |
 | `--dir <dir>` | Directory to load the Go module from. Default: the current directory. |
 | `--skip-dependencies`, `--no-deps` | Compile only the requested packages and `@goscript/builtin`, not the packages they import. |
+| `--host-sources` | Use the compiler host's GOOS and GOARCH to select Go files. Requires a native compiler and `--skip-dependencies`. Cgo stays disabled. |
 | `--build-flags <flag>`, `-b` | Go build flag, such as `-tags=goscript`. Repeatable. |
 | `--gs-path <dir>` | Extra override root laid out like [gs/](../gs/README.md). Repeatable. |
 | `--package-blocklist <paths>` | Comma-separated import paths that fail the build if they appear in the package graph. |
