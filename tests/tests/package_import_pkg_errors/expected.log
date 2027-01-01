@@ -13,4 +13,15 @@ Wrap with nil error variable returns nil
 Unwrap error: wrapped message: base error
 Is check passed
 stack trace formatter true
+frame unknown|0|unknown|unknown:0
+frame flags unknown
+	unknown|unknown
+	unknown:0|
+nil trace []||[]errors.Frame(nil)|[]
+empty trace []||[]errors.Frame{}|[]
+two frames [unknown:0 unknown:0]|
+unknown
+	unknown:0
+unknown
+	unknown:0|[]errors.Frame{unknown:0, unknown:0}|[unknown unknown]
 test finished
