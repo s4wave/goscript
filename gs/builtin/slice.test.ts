@@ -343,6 +343,14 @@ describe('builtin string byte representation', () => {
     }
   })
 
+  it.each(['\uFEFF', '\uFEFFhello', '\uFEFF\uFEFF', 'a\uFEFFb'])(
+    'preserves byte order marks in Go string content %j',
+    (text) => {
+      expect(jsString(goString(text))).toBe(text)
+      expect(jsString(bytesToString(new TextEncoder().encode(text)))).toBe(text)
+    },
+  )
+
   it.each(['aé🙂z', '你好', '\ud800', '\udc00', 'a\u2028', 'a\u2029'])(
     'keeps UTF-8 byte reads for %j',
     (text) => {
