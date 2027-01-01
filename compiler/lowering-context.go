@@ -1215,10 +1215,13 @@ func (o *LoweringOwner) packageVarHasAsyncLazyInit(ctx lowerFileContext, obj typ
 					continue
 				}
 				for idx, ident := range valueSpec.Names {
-					if ident.Name != varObj.Name() || idx >= len(valueSpec.Values) {
+					if ident.Name != varObj.Name() {
 						continue
 					}
-					return o.topLevelInitializerNeedsAwait(initCtx, valueSpec.Values[idx])
+					if len(valueSpec.Values) == 1 && len(valueSpec.Names) > 1 {
+						return o.tupleInitializerNeedsAwait(initCtx, valueSpec.Values[0])
+					}
+					return idx < len(valueSpec.Values) && o.topLevelInitializerNeedsAwait(initCtx, valueSpec.Values[idx])
 				}
 			}
 		}
@@ -1510,6 +1513,12 @@ func zeroValueReferencesOtherFileObjectSeen(
 	return false
 }
 
+// A tuple may suspend in the call itself, in one of its arguments, or
+// while waiting for another package's initialization.
+func (o *LoweringOwner) tupleInitializerNeedsAwait(ctx lowerFileContext, expr ast.Expr) bool {
+	return o.nodeAwaits(ctx, expr) || o.topLevelInitializerNeedsAwait(ctx, expr)
+}
+
 func (o *LoweringOwner) lowerTupleValueSpec(
 	ctx lowerFileContext,
 	decl *ast.GenDecl,
@@ -1529,7 +1538,12 @@ func (o *LoweringOwner) lowerTupleValueSpec(
 	}
 	var decls []loweredDecl
 	tupleExpr := tempName
-	if lazyTuple {
+	var tupleInit string
+	var assignments []string
+	if lazyTuple && o.tupleInitializerNeedsAwait(ctx, spec.Values[0]) {
+		tupleInit = packageVarInitName(tempName)
+		right = o.lowerTopLevelInitializerValue(ctx, spec.Values[0], right)
+	} else if lazyTuple {
 		tupleGetterName := packageVarGetterName(tempName)
 		decls = append(decls, loweredDecl{code: "var " + tempName + ": any = undefined as any"})
 		decls = append(decls, loweredDecl{code: "function " + tupleGetterName + "(): any {\n\t" +
@@ -1574,16 +1588,46 @@ func (o *LoweringOwner) lowerTupleValueSpec(
 		}
 		decls = append(decls, loweredDecl{code: code, indexExport: indexExport})
 		if lazy {
+			declName := o.lowerIdent(ctx, name, true)
 			getterName := packageVarGetterName(name.Name)
+			beforeRead := declName + " = " + value
+			if tupleInit != "" {
+				// Each name can be read first, but all share the same initializer.
+				assignments = append(assignments, beforeRead)
+				initName := packageVarInitName(name.Name)
+				initExport := ""
+				if ast.IsExported(name.Name) {
+					initExport = initName
+				}
+				decls = append(decls, loweredDecl{
+					code:        "export function " + initName + "(): globalThis.Promise<void> {\n\treturn " + tupleInit + "()\n}",
+					indexExport: initExport,
+				})
+				beforeRead = "throw new globalThis.Error(" + strconv.Quote("goscript package variable "+name.Name+" read before initialization") + ")"
+			}
 			getterCode := "export function " + getterName + "(): " + variableType + " {\n\t" +
-				"if (((" + o.lowerIdent(ctx, name, true) + ") as any) === undefined) {\n\t\t" +
-				o.lowerIdent(ctx, name, true) + " = " + value + "\n\t}\n\treturn " + o.lowerIdent(ctx, name, true) + "\n}"
+				"if (((" + declName + ") as any) === undefined) {\n\t\t" +
+				beforeRead + "\n\t}\n\treturn " + declName + "\n}"
 			getterIndexExport := ""
 			if ast.IsExported(name.Name) {
 				getterIndexExport = getterName
 			}
 			decls = append(decls, loweredDecl{code: getterCode, indexExport: getterIndexExport})
 		}
+	}
+	if tupleInit != "" {
+		// Schedule one call at the tuple's place in Go's initialization order.
+		// Share its promise so overlapping reads cannot start another call.
+		pending := tempName + "Pending"
+		decls = append(decls,
+			loweredDecl{code: "var " + pending + ": globalThis.Promise<void> | undefined"},
+			loweredDecl{code: "export function " + tupleInit + "(): globalThis.Promise<void> {\n\t" +
+				"return " + pending + " ??= (async () => {\n\t\tconst " + tempName + " = " + right +
+				"\n\t\t" + strings.Join(assignments, "\n\t\t") + "\n\t})()\n}"},
+			loweredDecl{packageInit: &packageInitCall{
+				obj: ctx.semPkg.source.TypesInfo.Defs[spec.Names[0]], name: tupleInit, async: true,
+			}},
+		)
 	}
 	return decls, diagnostics
 }
