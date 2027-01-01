@@ -3,6 +3,7 @@ package compiler
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -342,6 +343,64 @@ func TestCompilePackagesInitializesLazyAsyncPackageVarsBeforeInit(t *testing.T) 
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in generated output:\n%s", want, text)
 		}
+	}
+}
+
+// A package-level tuple call can read a later declaration and suspend.
+// Every result shares the call, even if the first result is discarded.
+func TestCompilePackagesInitializesLazyAsyncTupleOnce(t *testing.T) {
+	dir := writePackageGraphFixture(t, map[string]string{
+		"go.mod": "module example.test/lazytuple\n\ngo 1.27.0\n",
+		"state/vars.go": `package state
+
+var First, Second = pair()
+var _, Last = pair()
+func init() { println(Second, First, Last, calls) }
+`,
+		"state/pair.go": `package state
+
+import "sync"
+
+var calls int
+var lock sync.Mutex
+var locker sync.Locker = &lock
+
+func pair() (int, int) {
+	lock.Lock()
+	defer lock.Unlock()
+	calls++
+	return calls, 40 + calls
+}
+`,
+		"main.go": `package main
+
+import "example.test/lazytuple/state"
+
+func main() { println(state.Last, state.Second, state.First) }
+`,
+	})
+	output := compileModuleOutput(t, dir)
+	text := mustReadOutputFile(t, output, "@goscript", "example.test", "lazytuple", "state", "vars.gs.ts")
+	for _, name := range []string{"First", "Second", "Last"} {
+		if !strings.Contains(text, "await __goscript_init_"+name+"()") {
+			t.Fatalf("missing await for %s in:\n%s", name, text)
+		}
+	}
+
+	// Check both initialization order and the number of calls in the emitted program.
+	bun, err := exec.LookPath("bun")
+	if err != nil {
+		t.Skip("bun is not installed")
+	}
+	config := `{"compilerOptions":{"paths":{"@goscript/*":["./@goscript/*"]}}}`
+	if err := os.WriteFile(filepath.Join(output, "tsconfig.json"), []byte(config), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(t.Context(), bun, "run", "./@goscript/example.test/lazytuple/main.gs.ts")
+	cmd.Dir = output
+	out, err := cmd.CombinedOutput()
+	if err != nil || string(out) != "41 1 42 2\n42 41 1\n" {
+		t.Fatalf("unexpected tuple initialization: %v\n%s", err, out)
 	}
 }
 
