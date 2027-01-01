@@ -112,6 +112,12 @@ func newCompileCommand() *cli.Command {
 				EnvVars:     []string{"GOSCRIPT_SKIP_DEPENDENCIES"},
 			},
 			&cli.BoolFlag{
+				Name:        "host-sources",
+				Usage:       "select Go source files for the compiler host with cgo disabled (requires --skip-dependencies)",
+				Destination: &config.HostSources,
+				EnvVars:     []string{"GOSCRIPT_HOST_SOURCES"},
+			},
+			&cli.BoolFlag{
 				Name:        "protobuf-ts-binding",
 				Usage:       "bind .pb.go files to sibling .pb.ts files instead of emitting .pb.gs.ts",
 				Destination: &config.ProtobufTypeScriptBinding,

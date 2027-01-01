@@ -159,6 +159,14 @@ goscript compile --package ./pkg/... --output ./output
 requested packages and every package they import. `--skip-dependencies` emits
 only the requested packages and the runtime, for builds that compile
 dependencies separately.
+
+GoScript normally loads Go files for `js/wasm`. If you supply the imported
+packages yourself, `goscript compile --skip-dependencies --host-sources --package .`
+selects files for the operating system and architecture of the compiler
+binary. Cgo stays disabled. The output still uses GoScript's TypeScript
+runtime and data layout. A package that calls native services such as file
+locking needs a matching implementation of those services before it can run.
+
 [docs/cli.md](./docs/cli.md) lists every option.
 
 ### Run Go tests

@@ -3,6 +3,7 @@ package compiler
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 )
@@ -48,6 +49,8 @@ type CompileRequest struct {
 	PackageBlocklist []string
 	// DependencyMode controls whether dependencies are included in the graph.
 	DependencyMode DependencyMode
+	// HostSources uses the compiler host's build constraints for source selection.
+	HostSources bool
 	// RuntimeEmissionMode controls runtime package emission policy.
 	RuntimeEmissionMode RuntimeEmissionMode
 	// ProtobufTypeScriptBinding binds .pb.go files to sibling .pb.ts files.
@@ -103,6 +106,7 @@ func (o *CompileRequestOwner) NewRequest(conf Config, patterns []string) *Compil
 		PackageBlocklist:          normalizePackageBlocklist(conf.PackageBlocklist),
 		DeferredFunctions:         normalizePackageBlocklist(conf.DeferredFunctions),
 		DependencyMode:            dependencyMode,
+		HostSources:               conf.HostSources,
 		RuntimeEmissionMode:       runtimeEmissionMode,
 		ProtobufTypeScriptBinding: conf.ProtobufTypeScriptBinding,
 		AdditionalBindingRoots:    slices.Clone(conf.AdditionalBindingRoots),
@@ -191,6 +195,13 @@ func (o *CompileRequestOwner) Validate(req *CompileRequest) []Diagnostic {
 			Severity: DiagnosticSeverityError,
 			Code:     "goscript/request:dependency-mode",
 			Message:  "dependency mode is invalid",
+		})
+	}
+	if req.HostSources && (req.DependencyMode != DependencyModeRequested || runtime.GOOS == "js") {
+		diagnostics = append(diagnostics, Diagnostic{
+			Severity: DiagnosticSeverityError,
+			Code:     "goscript/request:host-sources",
+			Message:  "host source selection requires a native compiler and --skip-dependencies",
 		})
 	}
 	if req.RuntimeEmissionMode != RuntimeEmissionModeEmit &&

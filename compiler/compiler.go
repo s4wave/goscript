@@ -8,8 +8,9 @@
 //
 //   - CompileRequestOwner validates the request.
 //   - PackageGraphOwner loads the package graph with go/packages for
-//     GOOS=js, GOARCH=wasm and CGO_ENABLED=0. DependencyModeAll follows every
-//     dependency; DependencyModeRequested compiles only the named packages.
+//     js/wasm by default, or the compiler host with HostSources. Both modes
+//     disable cgo. DependencyModeAll follows every dependency.
+//     DependencyModeRequested compiles only the named packages.
 //   - OverrideRegistryOwner plans which hand-written packages from the
 //     override directories (the gs/ tree) replace Go packages, and reports
 //     the facts they declare, such as which of their functions are async.
