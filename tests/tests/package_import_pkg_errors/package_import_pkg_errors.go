@@ -77,5 +77,17 @@ func main() {
 	var formatter fmt.Formatter = trace
 	_, hasTrace := formatter.(errors.StackTrace)
 	println("stack trace formatter", hasTrace)
+	// A zero program counter has no source location in either runtime.
+	formatter = errors.Frame(0)
+	println("frame", fmt.Sprintf("%s|%d|%n|%v", formatter, formatter, formatter, formatter))
+	println("frame flags", fmt.Sprintf("%+s|%+v|%q", formatter, formatter, formatter))
+	println("nil trace", formatTrace(nil))
+	println("empty trace", formatTrace(errors.StackTrace{}))
+	println("two frames", formatTrace(errors.StackTrace{0, 0}))
 	println("test finished")
+}
+
+func formatTrace(trace errors.StackTrace) string {
+	var formatter fmt.Formatter = trace
+	return fmt.Sprintf("%v|%+v|%#v|%s", formatter, formatter, formatter, formatter)
 }
