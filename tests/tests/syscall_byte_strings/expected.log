@@ -1,0 +1,15 @@
+bytes 1 1 true true 0 0
+through pointer 65 0
+through slice 66
+bytes 4 4 true true 0 0
+through pointer 65 97
+through slice 66
+bytes 6 6 true true 0 0
+through pointer 65 99
+through slice 66
+bytes 3 3 true true 0 0
+through pointer 65 255
+through slice 66
+NUL true true true true
+NUL true true true true
+NUL true true true true

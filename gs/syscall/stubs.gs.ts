@@ -4,14 +4,6 @@
 
 import * as $ from '@goscript/builtin/index.js'
 
-export function BytePtrFromString(..._args: any[]): any {
-  return $.notImplemented("syscall.BytePtrFromString")
-}
-
-export function ByteSliceFromString(..._args: any[]): any {
-  return $.notImplemented("syscall.ByteSliceFromString")
-}
-
 export function Chdir(..._args: any[]): any {
   return $.notImplemented("syscall.Chdir")
 }

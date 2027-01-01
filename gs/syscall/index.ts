@@ -4,6 +4,8 @@ export * from './types.js'
 // Re-export all constants
 export * from './constants.js'
 
+export { BytePtrFromString, ByteSliceFromString } from './string.js'
+
 // Re-export environment functions
 export * from './env.js'
 
