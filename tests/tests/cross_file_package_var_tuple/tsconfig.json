@@ -19,6 +19,7 @@
   },
   "extends": "../../../tests/tsconfig.base.json",
   "include": [
+    "__goscript_package_init.gs.ts",
     "index.ts",
     "main.gs.ts",
     "pick.gs.ts"

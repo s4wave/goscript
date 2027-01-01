@@ -642,30 +642,7 @@ func (o *LoweringOwner) lowerGenDecl(ctx lowerFileContext, decl *ast.GenDecl) ([
 					decls = append(decls, loweredDecl{code: getterCode, indexExport: getterIndexExport})
 				}
 				if ctx.topLevel && name.Name != "_" && keyword != "const" {
-					setterName := packageVarSetterName(name.Name)
-					setterType := o.tsPackageVarSetterValueTypeFor(ctx, obj.Type())
-					setterTarget := declName
-					if ctx.model.objectNeedsVarRef(obj) {
-						if lazy {
-							setterTarget = packageVarGetterName(name.Name) + "().value"
-						} else {
-							setterTarget += ".value"
-						}
-					}
-					setterValue := "__goscriptValue"
-					assignment := setterTarget + " = " + setterValue
-					if isStructValueType(obj.Type()) {
-						assignment = o.lowerStructAssignment(setterTarget, setterValue)
-					}
-					if isArrayValueType(obj.Type()) {
-						assignment = setterTarget + " = " + o.lowerArrayAssignment(ctx, setterTarget, setterValue, obj.Type())
-					}
-					setterCode := "export function " + setterName + "(" + setterValue + ": " + setterType + "): void {\n\t" + assignment + "\n}"
-					setterIndexExport := ""
-					if ast.IsExported(name.Name) {
-						setterIndexExport = setterName
-					}
-					decls = append(decls, loweredDecl{code: setterCode, indexExport: setterIndexExport})
+					decls = append(decls, o.lowerPackageVarSetter(ctx, name.Name, declName, obj, lazy))
 				}
 			}
 		default:
@@ -673,6 +650,46 @@ func (o *LoweringOwner) lowerGenDecl(ctx lowerFileContext, decl *ast.GenDecl) ([
 		}
 	}
 	return decls, diagnostics
+}
+
+// lowerPackageVarSetter declares the function that assigns the package variable
+// obj from another module, which cannot assign an imported binding. declName is
+// the variable's name in TypeScript, and lazy whether a getter initializes it.
+func (o *LoweringOwner) lowerPackageVarSetter(
+	ctx lowerFileContext,
+	name, declName string,
+	obj types.Object,
+	lazy bool,
+) loweredDecl {
+	// A variable whose address is taken is assigned through its reference.
+	target := declName
+	if ctx.model.objectNeedsVarRef(obj) {
+		if lazy {
+			target = packageVarGetterName(name) + "()"
+		}
+		target += ".value"
+	}
+
+	// Structs and arrays are assigned by value.
+	const value = "__goscriptValue"
+	assignment := target + " = " + value
+	if isStructValueType(obj.Type()) {
+		assignment = o.lowerStructAssignment(target, value)
+	}
+	if isArrayValueType(obj.Type()) {
+		assignment = target + " = " + o.lowerArrayAssignment(ctx, target, value, obj.Type())
+	}
+
+	// The package index exports the setters of exported variables.
+	setterName := packageVarSetterName(name)
+	setterType := o.tsPackageVarSetterValueTypeFor(ctx, obj.Type())
+	setter := loweredDecl{
+		code: "export function " + setterName + "(" + value + ": " + setterType + "): void {\n\t" + assignment + "\n}",
+	}
+	if ast.IsExported(name) {
+		setter.indexExport = setterName
+	}
+	return setter
 }
 
 func (o *LoweringOwner) lowerTopLevelInitializerValue(ctx lowerFileContext, expr ast.Expr, value string) string {
@@ -1513,56 +1530,62 @@ func zeroValueReferencesOtherFileObjectSeen(
 	return false
 }
 
-// A tuple may suspend in the call itself, in one of its arguments, or
-// while waiting for another package's initialization.
+// tupleInitializerNeedsAwait reports whether the initializer of a package tuple
+// may suspend: in the call itself, in one of its arguments, or while it waits
+// for another package's initialization.
 func (o *LoweringOwner) tupleInitializerNeedsAwait(ctx lowerFileContext, expr ast.Expr) bool {
 	return o.nodeAwaits(ctx, expr) || o.topLevelInitializerNeedsAwait(ctx, expr)
 }
 
+// lowerTupleValueSpec lowers a var declaration whose names take the results of
+// one call or comma-ok expression. The results share a temporary. When a
+// package initializes the names lazily they share its initializer as well, which
+// runs once at the tuple's place in Go's initialization order.
 func (o *LoweringOwner) lowerTupleValueSpec(
 	ctx lowerFileContext,
 	decl *ast.GenDecl,
 	spec *ast.ValueSpec,
 ) ([]loweredDecl, []Diagnostic) {
-	right, diagnostics := o.lowerTupleExpr(ctx, spec.Values[0])
+	// A receive names its results. Every other tuple is an array.
+	expr := spec.Values[0]
 	tempName := ctx.tempName("Tuple")
-	lazyTuple := false
-	if ctx.topLevel {
-		for _, name := range spec.Names {
-			obj := ctx.semPkg.source.TypesInfo.Defs[name]
-			if obj != nil && ctx.lazyPackageVars[obj] {
-				lazyTuple = true
-				break
-			}
-		}
-	}
-	var decls []loweredDecl
-	tupleExpr := tempName
-	var tupleInit string
-	var assignments []string
-	if lazyTuple && o.tupleInitializerNeedsAwait(ctx, spec.Values[0]) {
-		tupleInit = packageVarInitName(tempName)
-		right = o.lowerTopLevelInitializerValue(ctx, spec.Values[0], right)
-	} else if lazyTuple {
-		tupleGetterName := packageVarGetterName(tempName)
-		decls = append(decls, loweredDecl{code: "var " + tempName + ": any = undefined as any"})
-		decls = append(decls, loweredDecl{code: "function " + tupleGetterName + "(): any {\n\t" +
-			"if (((" + tempName + ") as any) === undefined) {\n\t\t" +
-			tempName + " = " + right + "\n\t}\n\treturn " + tempName + "\n}"})
-		tupleExpr = tupleGetterName + "()"
+	result := func(idx int) string { return tempName + "[" + strconv.Itoa(idx) + "]" }
+	var right string
+	var diagnostics []Diagnostic
+	if receive, ok := unwrapParenExpr(expr).(*ast.UnaryExpr); ok && receive.Op == token.ARROW {
+		right, diagnostics = o.lowerExpr(ctx, receive.X)
+		right = "await " + o.runtimeOwner.QualifiedHelper(RuntimeHelperChanRecvWithOk) + "(" + right + ")"
+		result = func(idx int) string { return tempName + []string{".value", ".ok"}[idx] }
 	} else {
-		decls = append(decls, loweredDecl{code: "const " + tempName + " = " + right})
+		right, diagnostics = o.lowerTupleExpr(ctx, expr)
 	}
+
+	// The names are all lazy or all eager (see markLazyTuple).
+	lazy := ctx.topLevel && slices.ContainsFunc(spec.Names, func(name *ast.Ident) bool {
+		return ctx.lazyPackageVars[ctx.semPkg.source.TypesInfo.Defs[name]]
+	})
+	async := lazy && o.tupleInitializerNeedsAwait(ctx, expr)
+	initName := packageVarInitName(tempName)
+	var decls []loweredDecl
+	var assignments []string
+	if async {
+		right = o.lowerTopLevelInitializerValue(ctx, expr, right)
+	}
+	if !lazy {
+		decls = append(decls, loweredDecl{
+			code:       "const " + tempName + " = " + right,
+			sideEffect: ctx.topLevel && initializerMayHaveRuntimeEffects(ctx, expr),
+		})
+	}
+
+	// Declare each name, with the accessors other modules use.
 	for idx, name := range spec.Names {
-		if name.Name == "_" {
-			continue
-		}
 		obj := ctx.semPkg.source.TypesInfo.Defs[name]
-		if obj == nil {
+		if obj == nil || name.Name == "_" {
 			continue
 		}
-		value := tupleExpr + "[" + strconv.Itoa(idx) + "]"
-		if idx == 0 && o.commaOkCopies(ctx, name, spec.Values[0]) {
+		value := result(idx)
+		if idx == 0 && o.commaOkCopies(ctx, name, expr) {
 			value = o.lowerFieldValueCopy(ctx, obj.Type(), value)
 		}
 		value = o.lowerDeclaredValue(ctx, name, value)
@@ -1570,14 +1593,15 @@ func (o *LoweringOwner) lowerTupleValueSpec(
 		if _, ok := obj.(*types.Const); ok || decl.Tok == token.CONST {
 			keyword = "const"
 		}
+		declName := o.lowerIdent(ctx, name, true)
 		variableType := o.tsVariableTypeFor(ctx, obj.Type(), ctx.model.objectNeedsVarRef(obj))
-		code := keyword + " " + o.lowerIdent(ctx, name, true) + ": " + variableType + " = " + value
-		lazy := lazyTuple || ctx.topLevel && ctx.lazyPackageVars[obj]
+		code := keyword + " " + declName + ": " + variableType + " = " + value
 		if lazy {
-			// The lazy variable holds undefined until its getter runs the
-			// initializer; declaring it without an initializer keeps the
-			// declared type T while the runtime value starts as undefined.
-			code = "var " + o.lowerIdent(ctx, name, true) + ": " + variableType
+			// The lazy variable holds undefined until the initializer runs;
+			// declaring it without one keeps the declared type T while the
+			// runtime value starts as undefined.
+			code = "var " + declName + ": " + variableType
+			assignments = append(assignments, declName+" = "+value)
 		}
 		indexExport := ""
 		if ctx.topLevel {
@@ -1588,48 +1612,75 @@ func (o *LoweringOwner) lowerTupleValueSpec(
 		}
 		decls = append(decls, loweredDecl{code: code, indexExport: indexExport})
 		if lazy {
-			declName := o.lowerIdent(ctx, name, true)
-			getterName := packageVarGetterName(name.Name)
-			beforeRead := declName + " = " + value
-			if tupleInit != "" {
-				// Each name can be read first, but all share the same initializer.
-				assignments = append(assignments, beforeRead)
-				initName := packageVarInitName(name.Name)
-				initExport := ""
-				if ast.IsExported(name.Name) {
-					initExport = initName
-				}
-				decls = append(decls, loweredDecl{
-					code:        "export function " + initName + "(): globalThis.Promise<void> {\n\treturn " + tupleInit + "()\n}",
-					indexExport: initExport,
-				})
-				beforeRead = "throw new globalThis.Error(" + strconv.Quote("goscript package variable "+name.Name+" read before initialization") + ")"
-			}
-			getterCode := "export function " + getterName + "(): " + variableType + " {\n\t" +
-				"if (((" + declName + ") as any) === undefined) {\n\t\t" +
-				beforeRead + "\n\t}\n\treturn " + declName + "\n}"
-			getterIndexExport := ""
-			if ast.IsExported(name.Name) {
-				getterIndexExport = getterName
-			}
-			decls = append(decls, loweredDecl{code: getterCode, indexExport: getterIndexExport})
+			decls = append(decls, lazyTupleVarAccessors(name.Name, declName, variableType, initName, async)...)
+		}
+		if ctx.topLevel {
+			decls = append(decls, o.lowerPackageVarSetter(ctx, name.Name, declName, obj, lazy))
 		}
 	}
-	if tupleInit != "" {
-		// Schedule one call at the tuple's place in Go's initialization order.
-		// Share its promise so overlapping reads cannot start another call.
-		pending := tempName + "Pending"
-		decls = append(decls,
-			loweredDecl{code: "var " + pending + ": globalThis.Promise<void> | undefined"},
-			loweredDecl{code: "export function " + tupleInit + "(): globalThis.Promise<void> {\n\t" +
-				"return " + pending + " ??= (async () => {\n\t\tconst " + tempName + " = " + right +
-				"\n\t\t" + strings.Join(assignments, "\n\t\t") + "\n\t})()\n}"},
-			loweredDecl{packageInit: &packageInitCall{
-				obj: ctx.semPkg.source.TypesInfo.Defs[spec.Names[0]], name: tupleInit, async: true,
-			}},
-		)
+	if lazy {
+		first := ctx.semPkg.source.TypesInfo.Defs[spec.Names[0]]
+		decls = append(decls, lazyTupleInitializer(tempName, right, assignments, packageInitCall{
+			obj: first, name: initName, async: async,
+		})...)
 	}
 	return decls, diagnostics
+}
+
+// lazyTupleVarAccessors declares the functions through which readers reach the
+// lazily initialized tuple variable name, declared as declName. tupleInit is
+// the initializer it shares with the other results. A getter runs a
+// synchronous initializer itself. Readers await an async one first.
+func lazyTupleVarAccessors(name, declName, variableType, tupleInit string, async bool) []loweredDecl {
+	// Each name can be read first, so each has a function to await.
+	exported := ast.IsExported(name)
+	var decls []loweredDecl
+	beforeRead := tupleInit + "()"
+	if async {
+		beforeRead = "throw new globalThis.Error(" + strconv.Quote("goscript package variable "+name+" read before initialization") + ")"
+		initName := packageVarInitName(name)
+		init := loweredDecl{code: "export function " + initName + "(): globalThis.Promise<void> {\n\treturn " + tupleInit + "()\n}"}
+		if exported {
+			init.indexExport = initName
+		}
+		decls = append(decls, init)
+	}
+
+	// The getter returns the variable once it has a value.
+	getterName := packageVarGetterName(name)
+	getter := loweredDecl{code: "export function " + getterName + "(): " + variableType + " {\n\t" +
+		"if (((" + declName + ") as any) === undefined) {\n\t\t" +
+		beforeRead + "\n\t}\n\treturn " + declName + "\n}"}
+	if exported {
+		getter.indexExport = getterName
+	}
+	return append(decls, getter)
+}
+
+// lazyTupleInitializer declares call's function, which evaluates right once
+// into tempName and makes the assignments from it, and schedules the call.
+func lazyTupleInitializer(tempName, right string, assignments []string, call packageInitCall) []loweredDecl {
+	// Overlapping readers of an async initializer share its promise, so they
+	// cannot start another call.
+	if call.async {
+		pending := tempName + "Pending"
+		body := append([]string{"const " + tempName + " = " + right}, assignments...)
+		return []loweredDecl{
+			{code: "var " + pending + ": globalThis.Promise<void> | undefined"},
+			{code: "export function " + call.name + "(): globalThis.Promise<void> {\n\t" +
+				"return " + pending + " ??= (async () => {\n\t\t" + strings.Join(body, "\n\t\t") + "\n\t})()\n}"},
+			{packageInit: &call},
+		}
+	}
+
+	// A synchronous initializer runs again only if the first run panicked.
+	body := append([]string{tempName + " = " + right}, assignments...)
+	return []loweredDecl{
+		{code: "var " + tempName + ": any"},
+		{code: "export function " + call.name + "(): void {\n\t" +
+			"if (" + tempName + " === undefined) {\n\t\t" + strings.Join(body, "\n\t\t") + "\n\t}\n}"},
+		{packageInit: &call},
+	}
 }
 
 func lowerConstantValue(value constant.Value) (string, bool) {

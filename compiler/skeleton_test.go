@@ -248,7 +248,7 @@ func TestCompilePackagesLazilyInitializesFunctionBodyPackageVarDependencies(t *t
 	for _, want := range []string{
 		"export var first: Point | $.VarRef<Point> | null",
 		"export function __goscript_get_first(): Point | $.VarRef<Point> | null",
-		"function __goscript_get___goscriptTuple",
+		"function __goscript_init___goscriptTuple0(): void",
 		"export let later = 7",
 	} {
 		if !strings.Contains(text, want) {
