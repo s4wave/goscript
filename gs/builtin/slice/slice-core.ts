@@ -931,7 +931,8 @@ export function stringToBytes(
   return new Uint8Array(isArrayOrGoSlice(s) ? s : [])
 }
 
-export const sharedTextDecoder = new TextDecoder('utf-8')
+// Go strings are byte sequences. A leading U+FEFF is part of the text.
+export const sharedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true })
 
 export type ArrayIndexValue<C> =
   C extends TypedSlice ? number
