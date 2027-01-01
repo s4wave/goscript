@@ -4,7 +4,6 @@
 import * as $ from "@goscript/builtin/index.js"
 import * as fmt from "@goscript/fmt/index.js"
 import * as errors from "@goscript/github.com/pkg/errors/index.js"
-import "@goscript/fmt/index.js"
 
 export async function main(): globalThis.Promise<void> {
 	// Test New
@@ -77,7 +76,19 @@ export async function main(): globalThis.Promise<void> {
 	let formatter: fmt.Formatter | null = $.namedValueInterfaceValue<fmt.Formatter | null>(trace, "errors.StackTrace", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
 	let [, hasTrace] = $.typeAssertTuple<errors.StackTrace>(formatter, /* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uintptr", "errors.Frame"), "errors.StackTrace"))
 	await $.println("stack trace formatter", hasTrace)
+	// A zero program counter has no source location in either runtime.
+	formatter = __goscriptStatic6()
+	await $.println("frame", (fmt.Sprintf("%s|%d|%n|%v", (formatter as any), (formatter as any), (formatter as any), (formatter as any)) as string))
+	await $.println("frame flags", (fmt.Sprintf("%+s|%+v|%q", (formatter as any), (formatter as any), (formatter as any)) as string))
+	await $.println("nil trace", formatTrace((null as errors.StackTrace)))
+	await $.println("empty trace", formatTrace(($.arrayToSlice<errors.Frame>([]) as errors.StackTrace)))
+	await $.println("two frames", formatTrace(($.arrayToSlice<errors.Frame>([0, 0]) as errors.StackTrace)))
 	await $.println("test finished")
+}
+
+export function formatTrace(trace: errors.StackTrace): string {
+	let formatter: fmt.Formatter | null = $.namedValueInterfaceValue<fmt.Formatter | null>(trace, "errors.StackTrace", __goscriptStatic0(), __goscriptStatic1(), __goscriptStatic2())
+	return (fmt.Sprintf("%v|%+v|%#v|%s", (formatter as any), (formatter as any), (formatter as any), (formatter as any)) as string)
 }
 
 var __goscriptStatic0$value: any
@@ -93,6 +104,26 @@ function __goscriptStatic1(): any {
 var __goscriptStatic2$value: any
 function __goscriptStatic2(): any {
 	return __goscriptStatic2$value ??= ([$.methodSignature("Format", [["s", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]]), $.methodSignature("formatSlice", [["s", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]])])
+}
+
+var __goscriptStatic3$value: any
+function __goscriptStatic3(): any {
+	return __goscriptStatic3$value ??= ({Format: (receiver: any, ...args: any[]) => (errors.Frame_Format as any)(($.isVarRef(receiver) ? receiver.value : receiver), ...$.stripGenericTypeArgs(args)), MarshalText: (receiver: any) => (errors.Frame_MarshalText as any)(($.isVarRef(receiver) ? receiver.value : receiver))})
+}
+
+var __goscriptStatic4$value: any
+function __goscriptStatic4(): any {
+	return __goscriptStatic4$value ??= (/* @__PURE__ */ $.basicType("uintptr", "errors.Frame"))
+}
+
+var __goscriptStatic5$value: any
+function __goscriptStatic5(): any {
+	return __goscriptStatic5$value ??= ([$.methodSignature("Format", [["s", "fmt.State"], ["verb", /* @__PURE__ */ $.basicType("int32")]]), $.methodSignature("MarshalText", [], [/* @__PURE__ */ $.sliceType(/* @__PURE__ */ $.basicType("uint8")), "error"]), $.methodSignature("file", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("line", [], [/* @__PURE__ */ $.basicType("int")]), $.methodSignature("name", [], [/* @__PURE__ */ $.basicType("string")]), $.methodSignature("pc", [], [/* @__PURE__ */ $.basicType("uintptr")])])
+}
+
+var __goscriptStatic6$value: any
+function __goscriptStatic6(): any {
+	return __goscriptStatic6$value ??= ($.namedValueInterfaceValue<fmt.Formatter | null>(0, "errors.Frame", __goscriptStatic3(), __goscriptStatic4(), __goscriptStatic5()))
 }
 
 var __goscriptAwait: any
