@@ -426,6 +426,7 @@ import "embed"
 //go:embed gs/syscall/js/index.ts
 //go:embed gs/syscall/js/meta.json
 //go:embed gs/syscall/rawconn.ts
+//go:embed gs/syscall/string.ts
 //go:embed gs/syscall/stubs.gs.ts
 //go:embed gs/syscall/types.ts
 //go:embed gs/testing/index.ts
