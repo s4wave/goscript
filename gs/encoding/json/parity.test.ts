@@ -312,6 +312,33 @@ describe('encoding/json marshal parity with go 1.27', () => {
 })
 
 describe('encoding/json unmarshal parity with go 1.27', () => {
+  it('reports the Go root name without package and local type hashes', () => {
+    class Envelope {
+      public Method = ''
+      static __typeInfo = $.registerStructType(
+        'réseau·ab13.Envelope·cd42',
+        new Envelope(),
+        [],
+        Envelope,
+        [
+          {
+            name: 'Method',
+            key: 'Method',
+            type: $.basicType('string'),
+            tag: 'json:"method"',
+          },
+        ],
+      )
+    }
+
+    const target = $.varRef(new Envelope())
+    const err = Unmarshal($.stringToBytes('{"method":42}'), target)
+    expect(err).toMatchObject({ Struct: 'Envelope', Field: 'method' })
+    expect(err?.Error()).toBe(
+      'json: cannot unmarshal number into Go struct field Envelope.method of type string',
+    )
+  })
+
   it('reports type errors as go does', () => {
     const unmarshal = (input: string, target: unknown) =>
       Unmarshal($.stringToBytes(input), target)?.Error() ?? ''
