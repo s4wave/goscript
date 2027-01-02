@@ -153,7 +153,9 @@ class ValueDecoder {
         Value: value,
         Type: goType(type ?? 'interface {}'),
         Offset: BigInt(offset),
-        Struct: /^\w+\.(.*)$/s.exec(root)?.[1] ?? '',
+        Struct:
+          /^[\p{L}_][\p{L}\p{Nd}_]*\.(.+)$/su.exec($.goTypeString(root))?.[1] ??
+          '',
         Field: this.path.join('.'),
         Err: err,
       }),
