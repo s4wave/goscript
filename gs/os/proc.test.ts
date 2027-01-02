@@ -2,6 +2,7 @@ import {
   resetHostRuntimeForTests,
   restoreHostGlobalsForTests,
 } from '@goscript/builtin/hostio.js'
+import { goStringBytes } from '@goscript/builtin/slice/slice-core.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Args, Exit, ProcessExitError } from './proc.gs.js'
@@ -64,6 +65,24 @@ describe('os process control', () => {
       ;(globalThis as { process?: unknown }).process = originalProcess
     }
   })
+
+  it.each(['process', 'Deno'])(
+    'exposes the program name and arguments as UTF-8 bytes on %s',
+    (host) => {
+      const name = './café.js'
+      const args = ['--ሰላም', '𠮷', '', '-v']
+      const input =
+        host === 'Deno'
+          ? { mainModule: name, args }
+          : { argv: ['bun', name, ...args] }
+      Object.assign(globalThis, { [host]: input })
+      resetHostRuntimeForTests()
+
+      const actual = Array.from(runtime_args() ?? [], (arg) => goStringBytes(arg))
+      const encoder = new TextEncoder()
+      expect(actual).toEqual([name, ...args].map((arg) => encoder.encode(arg)))
+    },
+  )
 
   it('names the program "js" in a browser, as Go does', () => {
     const originalProcess = (globalThis as { process?: unknown }).process
